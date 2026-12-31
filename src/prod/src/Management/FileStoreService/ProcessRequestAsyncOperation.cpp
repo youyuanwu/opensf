@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Store;
@@ -20,7 +19,7 @@ StringLiteral const TraceComponent("ProcessRequestAsyncOperation");
 
 ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
     RequestManager & requestManager,
-    wstring const & storeRelativePath,
+    std::wstring const & storeRelativePath,
     OperationKind const operationKind,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -32,7 +31,7 @@ ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
     requestManager_(requestManager),
     storeRelativePath_(storeRelativePath),
     operationKind_(operationKind),
-    receiverContext_(move(receiverContext)),
+    receiverContext_(std::move(receiverContext)),
     timeoutHelper_(timeout),
     reply_(),
     metadataDeletionCompleted_(false)
@@ -50,8 +49,8 @@ ErrorCode ProcessRequestAsyncOperation::End(AsyncOperationSPtr const & asyncOper
 {
     auto thisSPtr = AsyncOperation::End<ProcessRequestAsyncOperation>(asyncOperation);    
 
-    receiverContext = move(thisSPtr->receiverContext_);
-    reply = move(thisSPtr->reply_);
+    receiverContext = std::move(thisSPtr->receiverContext_);
+    reply = std::move(thisSPtr->reply_);
     activityId = thisSPtr->ActivityId;
 
     return thisSPtr->Error;
@@ -198,15 +197,15 @@ void ProcessRequestAsyncOperation::NormalizeStoreRelativePath()
     if(storeRelativePath_.empty()) { return; }
 
 #if !defined(PLATFORM_UNIX)
-    StringUtility::Replace<wstring>(storeRelativePath_, L"/", L"\\");
+    StringUtility::Replace<std::wstring>(storeRelativePath_, L"/", L"\\");
     StringUtility::TrimSpaces(storeRelativePath_);    
-    StringUtility::TrimLeading<wstring>(storeRelativePath_, L"\\");
-    StringUtility::TrimTrailing<wstring>(storeRelativePath_, L"\\");
+    StringUtility::TrimLeading<std::wstring>(storeRelativePath_, L"\\");
+    StringUtility::TrimTrailing<std::wstring>(storeRelativePath_, L"\\");
 #else
-    StringUtility::Replace<wstring>(storeRelativePath_, L"\\", L"/");
+    StringUtility::Replace<std::wstring>(storeRelativePath_, L"\\", L"/");
     StringUtility::TrimSpaces(storeRelativePath_);
-    StringUtility::TrimLeading<wstring>(storeRelativePath_, L"/");
-    StringUtility::TrimTrailing<wstring>(storeRelativePath_, L"/");
+    StringUtility::TrimLeading<std::wstring>(storeRelativePath_, L"/");
+    StringUtility::TrimTrailing<std::wstring>(storeRelativePath_, L"/");
 #endif
 }
 

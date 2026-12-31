@@ -8,7 +8,6 @@
 
 import std;
 
-using namespace std;
 using namespace ClientTest;
 using namespace Common;
 using namespace Api;
@@ -263,9 +262,9 @@ ErrorCode MockFabricClientImpl::UnRegisterServicePartitionResolutionChangeHandle
 }
 
 AsyncOperationSPtr MockFabricClientImpl::BeginGetServiceManifest(
-    wstring const &,
-    wstring const &,
-    wstring const &,
+    std::wstring const &,
+    std::wstring const &,
+    std::wstring const &,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const &parent)
@@ -275,7 +274,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginGetServiceManifest(
 
 ErrorCode MockFabricClientImpl::EndGetServiceManifest(
     AsyncOperationSPtr const &operation,
-    /* [in][out] */ wstring &)
+    /* [in][out] */ std::wstring &)
 {
     return TimedAsyncOperation::End(operation);
 }

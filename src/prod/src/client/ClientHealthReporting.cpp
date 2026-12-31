@@ -13,13 +13,12 @@ import opensf.common.tracing;
 namespace Client
 {
     using namespace Common;
-    using namespace std;
     using namespace Transport;
     
     ClientHealthReporting::ClientHealthReporting(
         ComponentRoot const & root,
         /* [in] */ FabricClientImpl &client,
-        wstring const & traceContext)
+        std::wstring const & traceContext)
         : RootedObject(root)
         , healthReportTransportUPtr_()
         , healthClient_()
@@ -30,9 +29,9 @@ namespace Client
 
     ErrorCode ClientHealthReporting::OnOpen()
     {
-        healthReportTransportUPtr_ = make_unique<FabricClientHealthReportTransport>(get_Root(), client_);
+        healthReportTransportUPtr_ = std::make_unique<FabricClientHealthReportTransport>(get_Root(), client_);
 
-        healthClient_ = make_shared<HealthReportingComponent>(
+        healthClient_ = std::make_shared<HealthReportingComponent>(
             *healthReportTransportUPtr_,
             FabricClientInternalSettingsHolder(client_),
             traceContext_);
@@ -65,7 +64,7 @@ namespace Client
         Common::AsyncOperationSPtr const & parent)
     {
         return client_.BeginInternalForwardToService(
-            move(ClientServerRequestMessageTransportMessageWrapper::Create(move(message))), 
+            std::move(ClientServerRequestMessageTransportMessageWrapper::Create(std::move(message))),
             timeout,
             callback,
             parent);
@@ -79,7 +78,7 @@ namespace Client
         ErrorCode error = client_.EndInternalForwardToService(operation, replyMsg);
         if (error.IsSuccess())
         {
-            reply = move(replyMsg->GetTcpMessage());
+            reply = std::move(replyMsg->GetTcpMessage());
         }
         return error;
     }

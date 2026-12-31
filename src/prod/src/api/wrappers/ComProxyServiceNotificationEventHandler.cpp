@@ -11,7 +11,6 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 

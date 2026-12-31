@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -31,7 +30,7 @@ EntityEntryBaseList LocalFailoverUnitMap::GetFMFailoverUnitEntries() const
         return v;
     }
 
-    v.push_back(move(entry));
+    v.push_back(std::move(entry));
     return v;
 }
 

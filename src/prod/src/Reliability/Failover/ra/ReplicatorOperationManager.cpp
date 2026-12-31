@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Common::ApiMonitoring;
@@ -88,7 +87,7 @@ void ReplicatorOperationManager::RemoveOperationForCancel(ApiName::Enum operatio
 
 FABRIC_QUERY_REPLICATOR_OPERATION_NAME ReplicatorOperationManager::GetNameForQuery() const
 {
-    vector<ApiName::Enum> currentApis;
+    std::vector<ApiName::Enum> currentApis;
     DateTime value;
 
     opMgr_.GetDetailsForQuery(currentApis, value);
@@ -119,7 +118,7 @@ void ReplicatorOperationManager::GetApiCallDescriptionProperties(
     }
 }
 
-FABRIC_QUERY_REPLICATOR_OPERATION_NAME ReplicatorOperationManager::GetNameForQuery(vector<ApiName::Enum> const & apis)
+FABRIC_QUERY_REPLICATOR_OPERATION_NAME ReplicatorOperationManager::GetNameForQuery(std::vector<ApiName::Enum> const & apis)
 {
     if (apis.empty())
     {

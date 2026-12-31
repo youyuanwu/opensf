@@ -17,7 +17,6 @@ import opensf.common.xml;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,8 +33,8 @@ ConfigSection::ConfigSection(ConfigSection const & other)
 }
 
 ConfigSection::ConfigSection(ConfigSection && other)
-    : Name(move(other.Name)),
-    Parameters(move(other.Parameters))
+    : Name(std::move(other.Name)),
+    Parameters(std::move(other.Parameters))
 {
 }
 
@@ -54,8 +53,8 @@ ConfigSection const & ConfigSection::operator = (ConfigSection && other)
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->Parameters = move(other.Parameters);
+        this->Name = std::move(other.Name);
+        this->Parameters = std::move(other.Parameters);
     }
 
     return *this;
@@ -136,9 +135,9 @@ void ConfigSection::ReadFromXml(XmlReaderUPtr const & xmlReader)
             {
                 ConfigParameter parameter;
                 parameter.ReadFromXml(xmlReader);
-                wstring parameterName(parameter.Name);
+                std::wstring parameterName(parameter.Name);
 
-                if (!TryAddParameter(move(parameter)))
+                if (!TryAddParameter(std::move(parameter)))
                 {
                     Trace.WriteError(
                         "Common",
@@ -178,7 +177,7 @@ void ConfigSection::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC
         auto publicItems = heap.AddArray<FABRIC_CONFIGURATION_PARAMETER>(parameterCount);
         publicParameterList->Items = publicItems.GetRawArray();
 
-        size_t ix = 0;
+        std::size_t ix = 0;
         for(auto iter = this->Parameters.cbegin(); iter != this->Parameters.cend(); ++iter)
         {
             iter->second.ToPublicApi(heap, publicItems[ix]);
@@ -189,7 +188,7 @@ void ConfigSection::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC
 
 bool ConfigSection::TryAddParameter(ConfigParameter && parameter)
 {
-    wstring parameterName(parameter.Name);
+    std::wstring parameterName(parameter.Name);
 
     auto iter = this->Parameters.find(parameterName);
     if (iter != this->Parameters.end())
@@ -198,23 +197,23 @@ bool ConfigSection::TryAddParameter(ConfigParameter && parameter)
     }
     else
     {
-        this->Parameters.insert(make_pair(move(parameterName), move(parameter)));
+        this->Parameters.insert(std::make_pair(std::move(parameterName), std::move(parameter)));
         return true;
     }
 }
 
 void ConfigSection::Set(ConfigParameter && parameter)
 {
-    wstring parameterName(parameter.Name);
+    std::wstring parameterName(parameter.Name);
 
     auto iter = this->Parameters.find(parameterName);
     if (iter != this->Parameters.end())
     {
-        iter->second = move(parameter);
+        iter->second = std::move(parameter);
     }
     else
     {
-        this->Parameters.insert(make_pair(move(parameterName), move(parameter)));
+        this->Parameters.insert(std::make_pair(std::move(parameterName), std::move(parameter)));
     }
 }
 

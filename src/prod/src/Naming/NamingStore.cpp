@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -34,7 +33,7 @@ namespace Naming
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)
             : AsyncOperation(callback, root)
-            , txSPtr_(move(txSPtr))
+            , txSPtr_(std::move(txSPtr))
             , timeoutHelper_(timeout)
             , lsn_(0)
         {
@@ -120,7 +119,7 @@ namespace Naming
                 return ErrorCode(ErrorCodeValue::ReconfigurationPending, error.TakeMessage());
 
             default:
-                return move(error);
+                return std::move(error);
         }
     }
 
@@ -146,20 +145,20 @@ namespace Naming
 
     ErrorCode NamingStore::TryGetCurrentSequenceNumber(
         TransactionSPtr const & txSPtr, 
-        wstring const & type, 
-        wstring const & key, 
+        std::wstring const & type,
+        std::wstring const & key,
         /* [out] */ std::int64_t & result)
     {
         // TODO: Optimize with GetSequenceNumber API from v2 stack
         //
-        vector<byte> unusedBuffer;
+        std::vector<byte> unusedBuffer;
         return iReplicatedStore_.ReadExact(txSPtr, type, key, unusedBuffer, result);
     }
 
     ErrorCode NamingStore::TryGetCurrentSequenceNumber(
         TransactionSPtr const & txSPtr, 
-        wstring const & type, 
-        wstring const & key, 
+        std::wstring const & type,
+        std::wstring const & key,
         /* [out] */ std::int64_t & result,
         /* [out] */ EnumerationSPtr & enumSPtr)
     {
@@ -206,8 +205,8 @@ namespace Naming
     }
 
     ErrorCode NamingStore::TrySeekToDataItem(
-        wstring const & type, 
-        wstring const & key, 
+        std::wstring const & type,
+        std::wstring const & key,
         EnumerationSPtr const & enumSPtr)
     {
         ErrorCode error = enumSPtr->MoveNext();
@@ -224,7 +223,7 @@ namespace Naming
             return (error.IsError(ErrorCodeValue::EnumerationCompleted) ? ErrorCodeValue::NotFound : error);
         }
 
-        wstring currentKey;
+        std::wstring currentKey;
         if (!(error = enumSPtr->CurrentKey(currentKey)).IsSuccess())
         {
             return error;
@@ -252,8 +251,8 @@ namespace Naming
 
     ErrorCode NamingStore::CreateEnumeration(
         TransactionSPtr const & txSPtr,
-        wstring const & storeType,
-        wstring const & storeName,
+        std::wstring const & storeType,
+        std::wstring const & storeName,
         EnumerationSPtr & enumSPtr)
     {
         return iReplicatedStore_.CreateEnumerationByTypeAndKey(txSPtr, storeType, storeName, enumSPtr);
@@ -262,7 +261,7 @@ namespace Naming
     AsyncOperationSPtr NamingStore::BeginAcquireNamedLockHelper(
         NamingUri const & name,
         bool const isForceDelete,
-        wstring const & traceId,
+        std::wstring const & traceId,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & operation)
@@ -293,7 +292,7 @@ namespace Naming
             if (searchIter == operationQueues_.end())
             {
                 // no lock, create it
-                lockSPtr = make_shared<AsyncExclusiveLock>();
+                lockSPtr = std::make_shared<AsyncExclusiveLock>();
                 operationQueues_[name] = lockSPtr;
             }
             else
@@ -314,7 +313,7 @@ namespace Naming
 
     AsyncOperationSPtr NamingStore::BeginAcquireNamedLock(
         NamingUri const & name,
-        wstring const & traceId,
+        std::wstring const & traceId,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & operation)
@@ -330,7 +329,7 @@ namespace Naming
 
     ErrorCode NamingStore::EndAcquireNamedLock(
         NamingUri const & name, 
-        wstring const & traceId,
+        std::wstring const & traceId,
         AsyncOperationSPtr const & operation)
     {   
         AsyncExclusiveLockSPtr lockSPtr;
@@ -364,7 +363,7 @@ namespace Naming
     AsyncOperationSPtr NamingStore::BeginAcquireDeleteServiceNamedLock(
         NamingUri const & name,
         bool const isForceDelete,
-        wstring const & traceId,
+        std::wstring const & traceId,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & operation)
@@ -380,7 +379,7 @@ namespace Naming
 
     ErrorCode NamingStore::EndAcquireDeleteServiceNamedLock(
         NamingUri const & name,
-        wstring const & traceId,
+        std::wstring const & traceId,
         AsyncOperationSPtr const & operation)
     {
         return EndAcquireNamedLock(
@@ -391,7 +390,7 @@ namespace Naming
 
     void NamingStore::ReleaseNamedLock(
         NamingUri const & name, 
-        wstring const & traceId,
+        std::wstring const & traceId,
         AsyncOperationSPtr const & operation)
     {        
         properties_.Trace.ReleasedNamedLock(traceId, (std::int64_t)static_cast<void*>(operation.get()), name);
@@ -429,7 +428,7 @@ namespace Naming
 
     void NamingStore::ReleaseDeleteServiceNamedLock(
         NamingUri const & name,
-        wstring const & traceId,
+        std::wstring const & traceId,
         AsyncOperationSPtr const & operation)
     {
         this->ReleaseNamedLock(
@@ -450,12 +449,12 @@ namespace Naming
         NamingUri const & namingUri,
         TransactionSPtr const & txSPtr,
         NamePropertyOperationType::Enum operationType,
-        wstring const & storeType,
-        wstring const & storeKey,
-        size_t operationIndex,
+        std::wstring const & storeType,
+        std::wstring const & storeKey,
+        std::size_t operationIndex,
         /* [out] */ NamePropertyResult & result)
     {
-        vector<byte> buffer;
+        std::vector<byte> buffer;
         std::int64_t sequenceNumber;
         FILETIME lastModifiedUtc;
         auto error = iReplicatedStore_.ReadExact(txSPtr, storeType, storeKey, buffer, sequenceNumber, lastModifiedUtc);
@@ -498,7 +497,7 @@ namespace Naming
         NamingUri const & namingUri,
         EnumerationSPtr const & enumSPtr,
         NamePropertyOperationType::Enum operationType,
-        size_t operationIndex,
+        std::size_t operationIndex,
         /* [out] */ NamePropertyResult & result)
     {
         NamePropertyStoreData nameProperty;
@@ -537,7 +536,7 @@ namespace Naming
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & root)
     {
-        return AsyncOperation::CreateAndStart<CommitAsyncOperation>(move(txSPtr), timeout, callback, root);
+        return AsyncOperation::CreateAndStart<CommitAsyncOperation>(std::move(txSPtr), timeout, callback, root);
     }
 
     ErrorCode NamingStore::EndCommit(AsyncOperationSPtr const & operation)
@@ -562,17 +561,17 @@ namespace Naming
     // Template functions
     // ******************
 
-    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, HierarchyNameData const &, wstring const &, wstring const &, std::int64_t);
-    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, NameData const &, wstring const &, wstring const &, std::int64_t);
-    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, NamePropertyStoreData const &, wstring const &, wstring const &, std::int64_t);
-    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, PartitionedServiceDescriptor const &, wstring const &, wstring const &, std::int64_t);
-    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, ServiceUpdateDescription const &, wstring const &, wstring const &, std::int64_t);
+    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, HierarchyNameData const &, std::wstring const &, std::wstring const &, std::int64_t);
+    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, NameData const &, std::wstring const &, std::wstring const &, std::int64_t);
+    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, NamePropertyStoreData const &, std::wstring const &, std::wstring const &, std::int64_t);
+    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, PartitionedServiceDescriptor const &, std::wstring const &, std::wstring const &, std::int64_t);
+    template ErrorCode NamingStore::TryWriteData(TransactionSPtr const &, ServiceUpdateDescription const &, std::wstring const &, std::wstring const &, std::int64_t);
 
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, HierarchyNameData const &, wstring const &, wstring const &, /* [in][out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NameData const &, wstring const &, wstring const &, /* [in][out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NamePropertyStoreData const &, wstring const &, wstring const &, /* [in][out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, PartitionedServiceDescriptor const &, wstring const &, wstring const &, /* [in][out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, ServiceUpdateDescription const &, wstring const &, wstring const &, /* [in][out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, HierarchyNameData const &, std::wstring const &, std::wstring const &, /* [in][out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NameData const &, std::wstring const &, std::wstring const &, /* [in][out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, NamePropertyStoreData const &, std::wstring const &, std::wstring const &, /* [in][out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, PartitionedServiceDescriptor const &, std::wstring const &, std::wstring const &, /* [in][out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryWriteDataAndGetCurrentSequenceNumber(TransactionSPtr const &, ServiceUpdateDescription const &, std::wstring const &, std::wstring const &, /* [in][out] */ std::int64_t &);
 
     template <class T>
     ErrorCode NamingStore::TryWriteData(
@@ -652,11 +651,11 @@ namespace Naming
         return error;
     }        
 
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ HierarchyNameData &, /* [out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ NameData &, /* [out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ NamePropertyStoreData &, /* [out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ PartitionedServiceDescriptor &, /* [out] */ std::int64_t &);
-    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, wstring const &, wstring const &, /* [out] */ ServiceUpdateDescription &, /* [out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, std::wstring const &, std::wstring const &, /* [out] */ HierarchyNameData &, /* [out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, std::wstring const &, std::wstring const &, /* [out] */ NameData &, /* [out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, std::wstring const &, std::wstring const &, /* [out] */ NamePropertyStoreData &, /* [out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, std::wstring const &, std::wstring const &, /* [out] */ PartitionedServiceDescriptor &, /* [out] */ std::int64_t &);
+    template ErrorCode NamingStore::TryReadData(TransactionSPtr const &, std::wstring const &, std::wstring const &, /* [out] */ ServiceUpdateDescription &, /* [out] */ std::int64_t &);
 
     template <class T>
     ErrorCode NamingStore::TryReadData(
@@ -697,7 +696,7 @@ namespace Naming
     template <class T>
     ErrorCode NamingStore::TryInsertRootName(TransactionSPtr const & txSPtr, T nameData, std::wstring const & dataType)
     {
-        vector<byte> unusedBuffer;
+        std::vector<byte> unusedBuffer;
         std::int64_t nameSequenceNumber = -1;
         auto error = iReplicatedStore_.ReadExact(
             txSPtr, 

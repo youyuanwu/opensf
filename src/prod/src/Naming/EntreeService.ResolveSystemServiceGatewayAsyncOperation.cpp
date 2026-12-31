@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -29,7 +28,7 @@ namespace Naming
         TimeSpan timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
-      : RequestAsyncOperationBase(properties, move(receivedMessage), timeout, callback, parent)
+      : RequestAsyncOperationBase(properties, std::move(receivedMessage), timeout, callback, parent)
     {
     }
 
@@ -47,7 +46,7 @@ namespace Naming
                 // The FM will convert from public names (fabric:/System/*) to internal
                 // names when processing other requests.
                 //
-                targetServiceName_ = move(serviceName);
+                targetServiceName_ = std::move(serviceName);
 
                 this->Resolve(thisSPtr);
             }
@@ -92,7 +91,7 @@ namespace Naming
 
         auto const & thisSPtr = operation->Parent;
 
-        vector<ServiceTableEntry> entries;
+        std::vector<ServiceTableEntry> entries;
         PartitionInfo info;
         GenerationNumber generation;
         auto error = this->Properties.SystemServiceResolver->EndResolve(
@@ -110,7 +109,7 @@ namespace Naming
                 generation,
                 -1,
                 nullptr));
-            this->SetReplyAndComplete(thisSPtr, move(reply), error);
+            this->SetReplyAndComplete(thisSPtr, std::move(reply), error);
         }
         else if (NamingErrorCategories::IsRetryableAtGateway(error))
         {

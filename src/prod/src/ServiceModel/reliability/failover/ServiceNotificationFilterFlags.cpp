@@ -12,8 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.servicemodel.failover;
 
-using namespace std;
-
 namespace Reliability
 {
     BEGIN_DEFINE_FLAG_CLASS( ServiceNotificationFilterFlags, NamePrefix, PrimaryOnly )

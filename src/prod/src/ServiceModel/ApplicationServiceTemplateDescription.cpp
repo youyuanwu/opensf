@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -87,30 +86,30 @@ bool ApplicationServiceTemplateDescription::operator == (ApplicationServiceTempl
     equals = (this->IsDefaultMoveCostSpecified == other.IsDefaultMoveCostSpecified);
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
     {
-        auto it = find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
+        auto it = std::find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
         equals = it != other.LoadMetrics.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->ServiceCorrelations.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServiceCorrelations.size(); ++ix)
     {
-        auto it = find(other.ServiceCorrelations.begin(), other.ServiceCorrelations.end(), this->ServiceCorrelations[ix]);
+        auto it = std::find(other.ServiceCorrelations.begin(), other.ServiceCorrelations.end(), this->ServiceCorrelations[ix]);
         equals = it != other.ServiceCorrelations.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->ServiceGroupMembers.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServiceGroupMembers.size(); ++ix)
     {
-        auto it = find(other.ServiceGroupMembers.begin(), other.ServiceGroupMembers.end(), this->ServiceGroupMembers[ix]);
+        auto it = std::find(other.ServiceGroupMembers.begin(), other.ServiceGroupMembers.end(), this->ServiceGroupMembers[ix]);
         equals = it != other.ServiceGroupMembers.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->ServicePlacementPolicies.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServicePlacementPolicies.size(); ++ix)
     {
-        auto it = find(other.ServicePlacementPolicies.begin(), other.ServicePlacementPolicies.end(), this->ServicePlacementPolicies[ix]);
+        auto it = std::find(other.ServicePlacementPolicies.begin(), other.ServicePlacementPolicies.end(), this->ServicePlacementPolicies[ix]);
         equals = it != other.ServicePlacementPolicies.end();
         if (!equals) { return equals; }
     }
@@ -120,7 +119,7 @@ bool ApplicationServiceTemplateDescription::operator == (ApplicationServiceTempl
         equals = (ScalingPolicies.size() == other.ScalingPolicies.size());
         if (equals)
         {
-            for (size_t index = 0; index < ScalingPolicies.size(); ++index)
+            for (std::size_t index = 0; index < ScalingPolicies.size(); ++index)
             {
                 auto error = ScalingPolicies[index].Equals(other.ScalingPolicies[index], true);
                 if (!error.IsSuccess())
@@ -270,7 +269,7 @@ void ApplicationServiceTemplateDescription::ReadFromXml(XmlReaderUPtr const & xm
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_DefaultMoveCost))
     {
         IsDefaultMoveCostSpecified = true;
-        wstring defaultMoveCostStr = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultMoveCost);
+        std::wstring defaultMoveCostStr = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultMoveCost);
         if (StringUtility::AreEqualCaseInsensitive(defaultMoveCostStr, L"Zero"))
         {
             DefaultMoveCost = FABRIC_MOVE_COST_ZERO;
@@ -465,7 +464,7 @@ void ApplicationServiceTemplateDescription::PlacementPoliciesToPlacementConstrai
     /* [in] */ const std::vector<ServicePlacementPolicyDescription> & policies,
     /* [out] */ std::wstring & placementConstraints)
 {
-    std::map<FABRIC_PLACEMENT_POLICY_TYPE, vector<ServicePlacementPolicyDescription>> typePolicies;
+    std::map<FABRIC_PLACEMENT_POLICY_TYPE, std::vector<ServicePlacementPolicyDescription>> typePolicies;
     for (auto it = policies.begin(); it != policies.end(); it++)
     {
         typePolicies[it->Type].push_back(*it);
@@ -706,7 +705,7 @@ ErrorCode ApplicationServiceTemplateDescription::WriteLoadMetrics(XmlWriterUPtr 
     {
         return er;
     }
-    for (vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != this->LoadMetrics.end(); ++it){
+    for (std::vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != this->LoadMetrics.end(); ++it){
         er = (*it).WriteToXml(xmlWriter);
         if (!er.IsSuccess())
         {
@@ -824,7 +823,7 @@ void ApplicationServiceTemplateDescription::clear()
     this->ScalingPolicies.clear();
 }
 
-wstring ApplicationServiceTemplateDescription::DefaultMoveCostToString()
+std::wstring ApplicationServiceTemplateDescription::DefaultMoveCostToString()
 {
 
     switch (this->DefaultMoveCost)

@@ -1,6 +1,6 @@
-#include <ostream>
 #include "Common/ScopedHeap.h"
 
+import std;
 import boost.ut;
 import opensf.common.error;
 import opensf.common.json;

@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.failover.events;
 import opensf.failover.replicas;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -28,12 +27,12 @@ FailoverUnitInfo::FailoverUnitInfo(
     Reliability::ServiceDescription const& serviceDescription,
     Reliability::FailoverUnitDescription const& failoverUnitDescription,
     Epoch const& icEpoch,
-    vector<ReplicaInfo> && replicas)
+    std::vector<ReplicaInfo> && replicas)
     : serviceDescription_(serviceDescription),
       failoverUnitDescription_(failoverUnitDescription),
       icEpoch_(icEpoch),
       isReportFromPrimary_(false),
-      replicas_(move(replicas)),
+      replicas_(std::move(replicas)),
       isLocalReplicaDeleted_(false)
 {
 }
@@ -44,23 +43,23 @@ FailoverUnitInfo::FailoverUnitInfo(
     Epoch const& icEpoch,
     bool isReportFromPrimary,
     bool isLocalReplicaDeleted,
-    vector<ReplicaInfo> && replicas)
+    std::vector<ReplicaInfo> && replicas)
     : serviceDescription_(serviceDescription),
       failoverUnitDescription_(failoverUnitDescription),
       icEpoch_(icEpoch),
       isReportFromPrimary_(isReportFromPrimary),
-      replicas_(move(replicas)),
+      replicas_(std::move(replicas)),
       isLocalReplicaDeleted_(isLocalReplicaDeleted)
 {
 }
 
 FailoverUnitInfo::FailoverUnitInfo(FailoverUnitInfo && other)
-    : serviceDescription_(move(other.serviceDescription_)),
-      failoverUnitDescription_(move(other.failoverUnitDescription_)),
+    : serviceDescription_(std::move(other.serviceDescription_)),
+      failoverUnitDescription_(std::move(other.failoverUnitDescription_)),
       icEpoch_(other.icEpoch_),
       isReportFromPrimary_(other.isReportFromPrimary_),
-      replicas_(move(other.replicas_)),
-      isLocalReplicaDeleted_(move(other.isLocalReplicaDeleted_))
+      replicas_(std::move(other.replicas_)),
+      isLocalReplicaDeleted_(std::move(other.isLocalReplicaDeleted_))
 {
 }
 
@@ -68,12 +67,12 @@ FailoverUnitInfo & FailoverUnitInfo::operator = (FailoverUnitInfo && other)
 {
     if (this != &other)
     {
-        serviceDescription_ = move(other.serviceDescription_);
-        failoverUnitDescription_ = move(other.failoverUnitDescription_);
-        icEpoch_ = move(other.icEpoch_);
-        isReportFromPrimary_ = move(other.isReportFromPrimary_);
-        replicas_ = move(other.replicas_);
-        isLocalReplicaDeleted_ = move(other.isLocalReplicaDeleted_);
+        serviceDescription_ = std::move(other.serviceDescription_);
+        failoverUnitDescription_ = std::move(other.failoverUnitDescription_);
+        icEpoch_ = std::move(other.icEpoch_);
+        isReportFromPrimary_ = std::move(other.isReportFromPrimary_);
+        replicas_ = std::move(other.replicas_);
+        isLocalReplicaDeleted_ = std::move(other.isLocalReplicaDeleted_);
     }
 
     return *this;

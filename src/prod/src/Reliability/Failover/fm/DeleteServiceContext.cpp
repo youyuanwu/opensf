@@ -14,12 +14,11 @@ import opensf.failover.fm.manager;
 import opensf.failover.fm.services;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-DeleteServiceContext::DeleteServiceContext(wstring const & serviceName, std::uint64_t serviceInstance)
+DeleteServiceContext::DeleteServiceContext(std::wstring const & serviceName, std::uint64_t serviceInstance)
     : serviceName_(serviceName),
       serviceInstance_(serviceInstance),
       failoverUnitCount_(0),
@@ -30,7 +29,7 @@ DeleteServiceContext::DeleteServiceContext(wstring const & serviceName, std::uin
 
 BackgroundThreadContextUPtr DeleteServiceContext::CreateNewContext() const
 {
-    return make_unique<DeleteServiceContext>(serviceName_, serviceInstance_);
+    return std::make_unique<DeleteServiceContext>(serviceName_, serviceInstance_);
 }
 
 void DeleteServiceContext::Merge(BackgroundThreadContext const & context)

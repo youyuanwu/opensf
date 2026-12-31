@@ -330,8 +330,14 @@ module. `Common/ComImports.h` adds the broader component and runtime contracts
 for Transport and Hosting. Do not mix these imports with the Common COM
 implementation headers or SDK compatibility headers.
 
-Use `import std;` in implementations, not in headers shared with unscanned
-sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
+Qualify standard library names with `std::` in native code and tests. Do not
+use `using namespace std;`, even inside a function. A narrow using declaration
+such as `using std::swap;` is appropriate when relying on argument-dependent lookup.
+
+Use `import std;` directly in implementations that use standard library names,
+even if another import or header makes them visible. In a named module, put
+it after the module declaration. Keep direct includes in shared headers and
+the global module fragment. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
 uses `<iosfwd>` to declare a string return type, while
 [FileState.cpp](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.cpp)
 imports `std` for the definition. Keep headers that supply macros such as
@@ -400,7 +406,9 @@ every native object, including unscanned sources and each compilation of
 shared sources. No target registration is needed for these checks.
 Only the corresponding SDK module provider may read each generated Fabric
 IDL header directly. C IID definitions continue to build as C.
-For scanned objects it also compares Clang's import requirements with
+It rejects `using namespace std;` in native sources and their project headers,
+and checks for a direct `import std;` when implementation or module code uses
+`std::` names. For scanned objects it also compares Clang's import requirements with
 CMake's module maps. Leave standalone registrations and other
 header-only consumers unscanned when they do not import modules.
 

@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetProvisionedFabricConfigVersionListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetProvisionedFabricConfigVersionListResult::ComGetProvisionedFabricConfigVersionListResult(
-        vector<ProvisionedFabricConfigVersionQueryResultItem> && configVersionList)
+        std::vector<ProvisionedFabricConfigVersionQueryResultItem> && configVersionList)
         : configVersionList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_ITEM,
             FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_LIST>(
                 heap_, 
-                move(configVersionList), 
+                std::move(configVersionList),
                 *configVersionList_);
     }
 

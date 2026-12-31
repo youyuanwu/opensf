@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Management::InfrastructureService;
@@ -19,13 +18,13 @@ InfrastructureServiceAgentFactory::~InfrastructureServiceAgentFactory() { }
 
 IInfrastructureServiceAgentFactoryPtr InfrastructureServiceAgentFactory::Create()
 {
-    shared_ptr<InfrastructureServiceAgentFactory> factorySPtr(new InfrastructureServiceAgentFactory());
+    std::shared_ptr<InfrastructureServiceAgentFactory> factorySPtr(new InfrastructureServiceAgentFactory());
     return RootedObjectPointer<IInfrastructureServiceAgentFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
 ErrorCode InfrastructureServiceAgentFactory::CreateInfrastructureServiceAgent(/* [out] */ IInfrastructureServiceAgentPtr & result)
 {
-    shared_ptr<InfrastructureServiceAgent> agentSPtr;
+    std::shared_ptr<InfrastructureServiceAgent> agentSPtr;
     ErrorCode error = InfrastructureServiceAgent::Create(agentSPtr);
 
     if (error.IsSuccess())

@@ -15,6 +15,7 @@
 #include "Common/Utility.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,7 +23,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
 namespace Common
 {
@@ -38,8 +38,8 @@ namespace Common
         {
         }
 
-        __declspec(property(get = get_ProcessedItems)) vector<int> const& ProcessedItems;
-        vector<int> const& get_ProcessedItems() { return processedItems_; }
+        __declspec(property(get = get_ProcessedItems)) std::vector<int> const& ProcessedItems;
+        std::vector<int> const& get_ProcessedItems() { return processedItems_; }
 
         void AddProcessedItem(int item)
         {
@@ -54,13 +54,13 @@ namespace Common
         class TestJobItemWithOnQueueFullMethod;
         class TestJobItemWithCloseWait;
 
-        atomic_long processedJobs_;
-        atomic_long timedoutJobs_;
-        atomic_long queueFullJobs_;
+        std::atomic_long processedJobs_;
+        std::atomic_long timedoutJobs_;
+        std::atomic_long queueFullJobs_;
 
     private:
         RWLOCK(JobQueueTest, lock_);
-        vector<int> processedItems_;
+        std::vector<int> processedItems_;
     };
 
     class JobRoot::TestJobItem : public CommonTimedJobItem<JobRoot>
@@ -83,7 +83,7 @@ namespace Common
             ++owner_.timedoutJobs_;
         }
 
-        virtual void OnQueueFull(JobRoot &, size_t) override
+        virtual void OnQueueFull(JobRoot &, std::size_t) override
         {
             ++owner_.queueFullJobs_;
         }
@@ -99,7 +99,7 @@ namespace Common
             JobRoot &owner, 
             int itemNumber, 
             ManualResetEvent &processingStartedEvent, 
-            shared_ptr<ManualResetEvent> blockJobProcessingEvent = nullptr)
+            std::shared_ptr<ManualResetEvent> blockJobProcessingEvent = nullptr)
             : CommonTimedJobItem(TimeSpan::MaxValue)
             , owner_(owner)
             , itemNumber_(itemNumber)
@@ -124,7 +124,7 @@ namespace Common
             ++owner_.timedoutJobs_;
         }
 
-        virtual void OnQueueFull(JobRoot &, size_t)
+        virtual void OnQueueFull(JobRoot &, std::size_t)
         {
             ++owner_.queueFullJobs_;
         }
@@ -132,7 +132,7 @@ namespace Common
         JobRoot &owner_;
         int itemNumber_;
         ManualResetEvent &processingStartedEvent_;
-        shared_ptr<ManualResetEvent> blockJobProcessingEventPtr_;
+        std::shared_ptr<ManualResetEvent> blockJobProcessingEventPtr_;
     };
 
     class JobRoot::TestJobItemWithoutOnQueueFullMethod
@@ -198,7 +198,7 @@ namespace Common
             }
         }
 
-        virtual void OnQueueFull(JobRoot &, size_t)
+        virtual void OnQueueFull(JobRoot &, std::size_t)
         {
             ++owner_->queueFullJobs_;
         }
@@ -214,7 +214,7 @@ namespace Common
     public:
     
         TestJobItemWithCloseWait(
-            std::weak_ptr<JobRoot> owner = weak_ptr<JobRoot>(),
+            std::weak_ptr<JobRoot> owner = std::weak_ptr<JobRoot>(),
             std::shared_ptr<ManualResetEvent> jobItemCloseStarted = nullptr,
             std::shared_ptr<ManualResetEvent> rootClosedEvent = nullptr)
             : owner_(owner)
@@ -261,7 +261,7 @@ namespace Common
     public:
         AsyncJobItem(
             /* [in] */ IAsyncJobQueue & jobQueue,
-            /* [in] */ atomic_long & activeJobCounter,
+            /* [in] */ std::atomic_long & activeJobCounter,
             int delayMillis)
             : jobQueue_(jobQueue)
             , activeJobCounter_(activeJobCounter)
@@ -298,13 +298,13 @@ namespace Common
 
     private:
         IAsyncJobQueue & jobQueue_;
-        atomic_long & activeJobCounter_;
+        std::atomic_long & activeJobCounter_;
         int delayMillis_;
         ManualResetEvent event_;
     };
 
     class AsyncJobQueue 
-        : public JobQueue<shared_ptr<AsyncJobItem>, ComponentRoot>
+        : public JobQueue<std::shared_ptr<AsyncJobItem>, ComponentRoot>
         , public IAsyncJobQueue
     {
     public:
@@ -349,10 +349,10 @@ namespace Common
         bool isTestComplete = false;
         ManualResetEvent verifyEvent(false);
 
-        auto root = make_shared<ComponentRoot>();
-        auto jobQueue = make_shared<AsyncJobQueue>(*root, throttleLimit);
-        atomic_long activeJobCounter(0);
-        vector<shared_ptr<AsyncJobItem>> jobItems;
+        auto root = std::make_shared<ComponentRoot>();
+        auto jobQueue = std::make_shared<AsyncJobQueue>(*root, throttleLimit);
+        std::atomic_long activeJobCounter(0);
+        std::vector<std::shared_ptr<AsyncJobItem>> jobItems;
 
         Threadpool::Post([&]()
         {
@@ -375,7 +375,7 @@ namespace Common
 
             for (auto ix=0; ix<throttleLimit * 10; ++ix)
             {
-                jobItems.push_back(make_shared<AsyncJobItem>(*jobQueue, activeJobCounter, jobItemDelayMillis));
+                jobItems.push_back(std::make_shared<AsyncJobItem>(*jobQueue, activeJobCounter, jobItemDelayMillis));
             }
 
             expect(activeJobCounter.load() == 0) << fatal;
@@ -383,7 +383,7 @@ namespace Common
             for (auto const & jobItem : jobItems)
             {
                 auto job = jobItem;
-                jobQueue->Enqueue(move(job));
+                jobQueue->Enqueue(std::move(job));
             }
 
             for (auto const & jobItem : jobItems)
@@ -405,10 +405,10 @@ namespace Common
 
     void Cases::JobItemsTimeoutTest()
     {
-        shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
-        unique_ptr<CommonTimedJobQueue<JobRoot>> jobQueue;
+        std::shared_ptr<JobRoot> jobRoot = std::make_shared<JobRoot>();
+        std::unique_ptr<CommonTimedJobQueue<JobRoot>> jobQueue;
 
-        jobQueue = make_unique<CommonTimedJobQueue<JobRoot>>(
+        jobQueue = std::make_unique<CommonTimedJobQueue<JobRoot>>(
             L"JobQueueTest",
             *jobRoot,
             false,
@@ -416,7 +416,7 @@ namespace Common
 
         for (int i = 0; i < 1000; ++i)
         {
-            jobQueue->Enqueue(make_unique<JobRoot::TestJobItem>(*jobRoot, i));
+            jobQueue->Enqueue(std::make_unique<JobRoot::TestJobItem>(*jobRoot, i));
         }
 
         std::this_thread::sleep_for(std::chrono::seconds(30));
@@ -427,10 +427,10 @@ namespace Common
 
     void Cases::QueueFullMethodCallTest()
     {
-        shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
-        unique_ptr<JobQueue<JobRoot::TestJobItemWithOnQueueFullMethod, JobRoot>> jobQueueNonEncapsulated;
+        std::shared_ptr<JobRoot> jobRoot = std::make_shared<JobRoot>();
+        std::unique_ptr<JobQueue<JobRoot::TestJobItemWithOnQueueFullMethod, JobRoot>> jobQueueNonEncapsulated;
 
-        jobQueueNonEncapsulated = make_unique<JobQueue<JobRoot::TestJobItemWithOnQueueFullMethod, JobRoot>>(
+        jobQueueNonEncapsulated = std::make_unique<JobQueue<JobRoot::TestJobItemWithOnQueueFullMethod, JobRoot>>(
             L"QueueFullTestNoEncapsulationNoMethod",
             *jobRoot,
             false,
@@ -440,8 +440,8 @@ namespace Common
             );
 
         int enqueueFailuresWithMethod = 0;
-        std::shared_ptr<ManualResetEvent> jobProcessingStarted = make_shared<ManualResetEvent>();
-        std::shared_ptr<AutoResetEvent> event = make_shared<AutoResetEvent>();
+        std::shared_ptr<ManualResetEvent> jobProcessingStarted = std::make_shared<ManualResetEvent>();
+        std::shared_ptr<AutoResetEvent> event = std::make_shared<AutoResetEvent>();
         
         expect(jobQueueNonEncapsulated->Enqueue(JobRoot::TestJobItemWithOnQueueFullMethod(jobRoot, jobProcessingStarted, event))) << fatal;
         //
@@ -490,11 +490,11 @@ namespace Common
 
     void Cases::QueueFullMethodCallTestNoMethodInJobItem()
     {
-        shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
+        std::shared_ptr<JobRoot> jobRoot = std::make_shared<JobRoot>();
 
-        unique_ptr<JobQueue<JobRoot::TestJobItemWithoutOnQueueFullMethod, JobRoot>> jobQueueNonEncapsulatedNoMethod;
+        std::unique_ptr<JobQueue<JobRoot::TestJobItemWithoutOnQueueFullMethod, JobRoot>> jobQueueNonEncapsulatedNoMethod;
 
-        jobQueueNonEncapsulatedNoMethod = make_unique<JobQueue<JobRoot::TestJobItemWithoutOnQueueFullMethod, JobRoot>>(
+        jobQueueNonEncapsulatedNoMethod = std::make_unique<JobQueue<JobRoot::TestJobItemWithoutOnQueueFullMethod, JobRoot>>(
             L"QueueFullTestNoEncapsulationWithMethod",
             *jobRoot,
             false,
@@ -504,8 +504,8 @@ namespace Common
             );
 
         int enqueueFailuresNoMethod = 0;
-        std::shared_ptr<ManualResetEvent> jobProcessingStarted = make_shared<ManualResetEvent>();
-        std::shared_ptr<AutoResetEvent> event = make_shared<AutoResetEvent>();
+        std::shared_ptr<ManualResetEvent> jobProcessingStarted = std::make_shared<ManualResetEvent>();
+        std::shared_ptr<AutoResetEvent> event = std::make_shared<AutoResetEvent>();
 
         expect(jobQueueNonEncapsulatedNoMethod->Enqueue(JobRoot::TestJobItemWithoutOnQueueFullMethod(jobRoot, jobProcessingStarted, event))) << fatal;
 
@@ -531,10 +531,10 @@ namespace Common
 
     void Cases::QueueFullTest()
     {
-        shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
-        unique_ptr<CommonTimedJobQueue<JobRoot>> jobQueue;
+        std::shared_ptr<JobRoot> jobRoot = std::make_shared<JobRoot>();
+        std::unique_ptr<CommonTimedJobQueue<JobRoot>> jobQueue;
 
-        jobQueue = make_unique<CommonTimedJobQueue<JobRoot>>(
+        jobQueue = std::make_unique<CommonTimedJobQueue<JobRoot>>(
             L"QueueFullTest",
             *jobRoot,
             false,
@@ -544,8 +544,8 @@ namespace Common
 
         int enqueueFailures = 0;
         ManualResetEvent jobProcessingStarted;
-        shared_ptr<ManualResetEvent> event = make_shared<ManualResetEvent>();
-        expect(jobQueue->Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, 0, jobProcessingStarted, event))) << fatal;
+        std::shared_ptr<ManualResetEvent> event = std::make_shared<ManualResetEvent>();
+        expect(jobQueue->Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, 0, jobProcessingStarted, event))) << fatal;
         
         //
         // Wait for the job queue thread pickup the first job and block, so that additional items get queued in the jobqueue
@@ -554,7 +554,7 @@ namespace Common
 
         for (int i = 1; i < 10; ++i)
         {
-            if (!jobQueue->Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, i, jobProcessingStarted)))
+            if (!jobQueue->Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, i, jobProcessingStarted)))
             {
                 ++enqueueFailures;
             }
@@ -569,7 +569,7 @@ namespace Common
 
     void Cases::FifoTest()
     {
-        shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
+        std::shared_ptr<JobRoot> jobRoot = std::make_shared<JobRoot>();
 
         CommonTimedJobQueue<JobRoot> jobQueue(
             L"LifoTest",
@@ -581,10 +581,10 @@ namespace Common
             Common::DequePolicy::Fifo);
 
         ManualResetEvent jobProcessingStarted;
-        shared_ptr<ManualResetEvent> jobProcessingBlocked = make_shared<ManualResetEvent>();
+        std::shared_ptr<ManualResetEvent> jobProcessingBlocked = std::make_shared<ManualResetEvent>();
 
         int numberOfEnqueuedItems = 0;
-        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
+        expect(jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         //
@@ -595,7 +595,7 @@ namespace Common
 
         for (int i = 0; i < 10; i++)
         {
-            if (jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
+            if (jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
             {
                 numberOfEnqueuedItems++;
             }
@@ -614,14 +614,14 @@ namespace Common
         jobProcessingStarted.Reset();
         jobProcessingBlocked->Reset();
 
-        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
+        expect(jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         jobProcessingStarted.WaitOne();
 
         for (int i = 0; i < 3; i++)
         {
-            if (jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
+            if (jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
             {
                 numberOfEnqueuedItems++;
             }
@@ -640,7 +640,7 @@ namespace Common
 
     void Cases::LifoTest()
     {
-        shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
+        std::shared_ptr<JobRoot> jobRoot = std::make_shared<JobRoot>();
 
         CommonTimedJobQueue<JobRoot> jobQueue(
             L"LifoTest",
@@ -652,10 +652,10 @@ namespace Common
             Common::DequePolicy::Lifo);
 
         ManualResetEvent jobProcessingStarted;
-        shared_ptr<ManualResetEvent> jobProcessingBlocked = make_shared<ManualResetEvent>();
+        std::shared_ptr<ManualResetEvent> jobProcessingBlocked = std::make_shared<ManualResetEvent>();
 
         int numberOfEnqueuedItems = 0;
-        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
+        expect(jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         //
@@ -666,7 +666,7 @@ namespace Common
 
         for (int i = 0; i < 10; i++)
         {
-            if (jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
+            if (jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
             {
                 numberOfEnqueuedItems++;
             }
@@ -685,14 +685,14 @@ namespace Common
         jobProcessingStarted.Reset();
         jobProcessingBlocked->Reset();
 
-        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
+        expect(jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         jobProcessingStarted.WaitOne();
 
         for (int i = 0; i < 3; i++)
         {
-            if (jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
+            if (jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
             {
                 numberOfEnqueuedItems++;
             }
@@ -711,7 +711,7 @@ namespace Common
 
     void Cases::FifoLifoTest()
     {
-        shared_ptr<JobRoot> jobRoot = make_shared<JobRoot>();
+        std::shared_ptr<JobRoot> jobRoot = std::make_shared<JobRoot>();
 
         CommonTimedJobQueue<JobRoot> jobQueue(
             L"LifoTest",
@@ -723,10 +723,10 @@ namespace Common
             Common::DequePolicy::FifoLifo);
 
         ManualResetEvent jobProcessingStarted;
-        shared_ptr<ManualResetEvent> jobProcessingBlocked = make_shared<ManualResetEvent>();
+        std::shared_ptr<ManualResetEvent> jobProcessingBlocked = std::make_shared<ManualResetEvent>();
 
         int numberOfEnqueuedItems = 0;
-        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
+        expect(jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         //
@@ -737,7 +737,7 @@ namespace Common
         
         for (int i = 0; i < 10; i++)
         {
-            if (jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
+            if (jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
             {
                 numberOfEnqueuedItems++;
             }
@@ -756,14 +756,14 @@ namespace Common
         jobProcessingStarted.Reset();
         jobProcessingBlocked->Reset();
 
-        expect(jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
+        expect(jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted, jobProcessingBlocked))) << fatal;
         numberOfEnqueuedItems++;
 
         jobProcessingStarted.WaitOne();
 
         for (int i = 0; i < 3; i++)
         {
-            if (jobQueue.Enqueue(make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
+            if (jobQueue.Enqueue(std::make_unique<JobRoot::TestJobItemWithWait>(*jobRoot, numberOfEnqueuedItems + 1, jobProcessingStarted)))
             {
                 numberOfEnqueuedItems++;
             }

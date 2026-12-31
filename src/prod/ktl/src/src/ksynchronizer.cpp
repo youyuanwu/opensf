@@ -25,6 +25,9 @@ Revision History:
 --*/
 
 #include <ktl.h>
+
+import std;
+
     
 KSynchronizer::KSynchronizer(
     /* [in] */ bool IsManualReset

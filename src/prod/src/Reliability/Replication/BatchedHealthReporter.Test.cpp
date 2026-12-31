@@ -8,6 +8,7 @@
 #include "Common/TextTraceComponent.h"
 #include "TestHealthClient.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +18,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     using ReplicationTrace = TextTraceComponent<TraceTaskCodes::Replication>;
@@ -26,8 +26,8 @@ namespace ReplicationUnitTest
 
     ErrorCode HealthClient::ReportReplicatorHealth(
         SystemHealthReportCode::Enum reportCode,
-        wstring const & dynamicProperty,
-        wstring const & extraDescription,
+        std::wstring const & dynamicProperty,
+        std::wstring const & extraDescription,
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         TimeSpan const & timeToLive)
     {

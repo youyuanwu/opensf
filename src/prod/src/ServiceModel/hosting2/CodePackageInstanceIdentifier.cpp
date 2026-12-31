@@ -15,13 +15,12 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
-GlobalWString CodePackageInstanceIdentifier::Delimiter = make_global<wstring>(L"#");
-GlobalWString CodePackageInstanceIdentifier::EnvVarName_CodePackageName = make_global<wstring>(L"Fabric_CodePackageName");
+GlobalWString CodePackageInstanceIdentifier::Delimiter = make_global<std::wstring>(L"#");
+GlobalWString CodePackageInstanceIdentifier::EnvVarName_CodePackageName = make_global<std::wstring>(L"Fabric_CodePackageName");
 
 CodePackageInstanceIdentifier::CodePackageInstanceIdentifier()
     : servicePackageInstanceId_()
@@ -31,7 +30,7 @@ CodePackageInstanceIdentifier::CodePackageInstanceIdentifier()
 
 CodePackageInstanceIdentifier::CodePackageInstanceIdentifier(
     ServicePackageInstanceIdentifier const& servicePackageInstanceId,
-    wstring const & codePackageName)
+    std::wstring const & codePackageName)
     : servicePackageInstanceId_(servicePackageInstanceId)
     , codePackageName_(codePackageName)
 {
@@ -44,8 +43,8 @@ CodePackageInstanceIdentifier::CodePackageInstanceIdentifier(CodePackageInstance
 }
 
 CodePackageInstanceIdentifier::CodePackageInstanceIdentifier(CodePackageInstanceIdentifier && other)
-    : servicePackageInstanceId_(move(other.servicePackageInstanceId_))
-    , codePackageName_(move(other.codePackageName_))
+    : servicePackageInstanceId_(std::move(other.servicePackageInstanceId_))
+    , codePackageName_(std::move(other.codePackageName_))
 {
 }
 
@@ -64,8 +63,8 @@ CodePackageInstanceIdentifier const & CodePackageInstanceIdentifier::operator = 
 {
     if (this != &other)
     {
-        this->servicePackageInstanceId_ = move(other.servicePackageInstanceId_);
-        this->codePackageName_ = move(other.codePackageName_);
+        this->servicePackageInstanceId_ = std::move(other.servicePackageInstanceId_);
+        this->codePackageName_ = std::move(other.codePackageName_);
     }
 
     return *this;
@@ -113,13 +112,13 @@ void CodePackageInstanceIdentifier::WriteTo(TextWriter & w, FormatOptions const 
     w.Write("}");
 }
 
-wstring CodePackageInstanceIdentifier::ToString() const
+std::wstring CodePackageInstanceIdentifier::ToString() const
 {
     return  wformatString("{0}{1}{2}", ServicePackageInstanceId.ToString(), Delimiter, CodePackageName);
 }
 
 ErrorCode CodePackageInstanceIdentifier::FromString(
-    wstring const & codePackageInstanceIdStr,
+    std::wstring const & codePackageInstanceIdStr,
     /* [out] */ CodePackageInstanceIdentifier & codePackageInstanceId)
 {
     if (codePackageInstanceIdStr.empty())
@@ -127,7 +126,7 @@ ErrorCode CodePackageInstanceIdentifier::FromString(
         return ErrorCode(ErrorCodeValue::InvalidArgument);
     }
 
-    vector<wstring> tokens;
+    std::vector<std::wstring> tokens;
     StringUtility::Split(codePackageInstanceIdStr, tokens, *Delimiter);
 
     if (tokens.size() != 2)
@@ -184,7 +183,7 @@ void CodePackageInstanceIdentifier::ToEnvironmentMap(EnvironmentMap & envMap) co
 std::string CodePackageInstanceIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "CodePackageInstanceIdentifier {ServicePackageInstanceId = {0}, CodePackageName = {1}}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ServicePackageInstanceIdentifier>(format, name + ".servicePackageInstanceId", index);
     traceEvent.AddEventField<std::wstring>(format, name + ".codePackageName", index);

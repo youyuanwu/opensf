@@ -15,13 +15,12 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceType_XmlWriter = "XmlWriter";
 
 XmlWriter::XmlWriter(ComProxyXmlLiteWriterUPtr & xmlLiteWriter)
-    : liteWriter_(move(xmlLiteWriter))
+    : liteWriter_(std::move(xmlLiteWriter))
 {
 }
 
@@ -29,7 +28,7 @@ XmlWriter::~XmlWriter()
 {
 }
 
-ErrorCode XmlWriter::Create(wstring const & fileName, /* [out] */ XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
+ErrorCode XmlWriter::Create(std::wstring const & fileName, /* [out] */ XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
 {
     ComProxyXmlLiteWriterUPtr liteWriter;
 
@@ -38,7 +37,7 @@ ErrorCode XmlWriter::Create(wstring const & fileName, /* [out] */ XmlWriterUPtr 
     auto error = ComProxyXmlLiteWriter::Create(uncPath, liteWriter, writeByteOrderMark, indent);
     if (!error.IsSuccess()) { return error; }
 
-    writer = move(make_unique<XmlWriter>(liteWriter));
+    writer = std::move(std::make_unique<XmlWriter>(liteWriter));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
@@ -50,7 +49,7 @@ ErrorCode XmlWriter::Create(ComPointer<IUnknown> const& output, /* [out] */ XmlW
     auto error = ComProxyXmlLiteWriter::Create(output, liteWriter, writeByteOrderMark, indent);
     if (!error.IsSuccess()) { return error; }
 
-    writer = move(make_unique<XmlWriter>(liteWriter));
+    writer = std::move(std::make_unique<XmlWriter>(liteWriter));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -65,7 +64,7 @@ ErrorCode XmlWriter::WriteNode(XmlReader & creader, bool writeDefaultAttributes)
     UINT endDepth = -1;
 
     ::XmlNodeType nodeType;
-    wstring elemName, elemContent;
+    std::wstring elemName, elemContent;
 
     do {
         nodeType = reader.GetNodeType();
@@ -139,7 +138,7 @@ ErrorCode XmlWriter::WriteAttribute(std::wstring const & attrName, std::wstring 
 ErrorCode XmlWriter::WriteBooleanAttribute(std::wstring const & attrName, bool & value,
 	std::wstring const & prefix, std::wstring const & nameSpace)
 {
-	wstring attrValue = value ? L"true" : L"false";
+	std::wstring attrValue = value ? L"true" : L"false";
 	return liteWriter_->WriteAttribute(attrName, attrValue, prefix, nameSpace);
 }
 

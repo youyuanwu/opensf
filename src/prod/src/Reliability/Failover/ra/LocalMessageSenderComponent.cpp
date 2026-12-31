@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.ra.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -162,7 +161,7 @@ void LocalMessageSenderComponent::AddMessage(ProxyOutgoingMessageUPtr && message
             id_, pendingMessages_.size());
 
         SendMessage(message->TransportMessage);
-        pendingMessages_.push_back(move(message));
+        pendingMessages_.push_back(std::move(message));
 
         SetTimerCallerHoldsLock();
     }

@@ -13,7 +13,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,8 +25,8 @@ ReplicaLoadInformationQueryResult::ReplicaLoadInformationQueryResult(
     std::int64_t replicaOrInstanceId,
     std::vector<ServiceModel::LoadMetricReport> && loadMetricReports)    
     : partitionId_(partitionId)
-    , replicaOrInstanceId_(move(replicaOrInstanceId))
-    , loadMetricReports_(move(loadMetricReports))
+    , replicaOrInstanceId_(std::move(replicaOrInstanceId))
+    , loadMetricReports_(std::move(loadMetricReports))
 {
 }
 
@@ -40,9 +39,9 @@ ReplicaLoadInformationQueryResult::ReplicaLoadInformationQueryResult(ReplicaLoad
 }
 
 ReplicaLoadInformationQueryResult::ReplicaLoadInformationQueryResult(ReplicaLoadInformationQueryResult && other) :
-    partitionId_(move(other.partitionId_)),
-    replicaOrInstanceId_(move(other.replicaOrInstanceId_)),
-    loadMetricReports_(move(other.loadMetricReports_))
+    partitionId_(std::move(other.partitionId_)),
+    replicaOrInstanceId_(std::move(other.replicaOrInstanceId_)),
+    loadMetricReports_(std::move(other.loadMetricReports_))
 {
 }
 
@@ -62,9 +61,9 @@ ReplicaLoadInformationQueryResult const & ReplicaLoadInformationQueryResult::ope
 {
     if (&other != this)
     {
-        partitionId_ = move(other.partitionId_);
-        replicaOrInstanceId_ = move(other.replicaOrInstanceId_);
-        loadMetricReports_ = move(other.loadMetricReports_);
+        partitionId_ = std::move(other.partitionId_);
+        replicaOrInstanceId_ = std::move(other.replicaOrInstanceId_);
+        loadMetricReports_ = std::move(other.loadMetricReports_);
     }
 
     return *this;
@@ -110,11 +109,11 @@ void ReplicaLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common::F
 
 std::wstring ReplicaLoadInformationQueryResult::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ReplicaLoadInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

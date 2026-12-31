@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.store.config;
 
 using namespace Common;
-using namespace std;
 
 using namespace Store;
 
@@ -29,7 +28,7 @@ OpenLocalStoreJobQueue & OpenLocalStoreJobQueue::GetGlobalQueue()
 {
     static auto queue = []
     {
-        auto root = make_shared<ComponentRoot>();
+        auto root = std::make_shared<ComponentRoot>();
         return Global<OpenLocalStoreJobQueue>(new OpenLocalStoreJobQueue(L"REStore.OpenLocalStoreJobQueue", *root));
     }();
     return *queue;
@@ -40,7 +39,7 @@ OpenLocalStoreJobQueue & OpenLocalStoreJobQueue::GetGlobalQueue()
 //
 
 OpenLocalStoreJobQueue::OpenLocalStoreJobQueue(
-    wstring const & name,
+    std::wstring const & name,
     /* [in] */ ComponentRoot & root)
     : JobQueue(
         name, 
@@ -84,11 +83,11 @@ ErrorCode OpenLocalStoreJobQueue::EndEnqueueOpenLocalStore(
     
 bool OpenLocalStoreJobQueue::TryEnqueue(/* [in] */ ReplicatedStore & store, AsyncOperationSPtr const & operation)
 {
-    auto casted = dynamic_pointer_cast<OpenLocalStoreAsyncOperation>(operation);
+    auto casted = std::dynamic_pointer_cast<OpenLocalStoreAsyncOperation>(operation);
 
     if (casted)
     {
-        this->Enqueue(move(casted));
+        this->Enqueue(std::move(casted));
 
         return true;
     }

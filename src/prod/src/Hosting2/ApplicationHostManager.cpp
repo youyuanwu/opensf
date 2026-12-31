@@ -25,7 +25,6 @@ import opensf.hosting.process;
 import opensf.hosting.proxies;
 import opensf.os.process;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -101,8 +100,8 @@ protected:
                 appHostManager.OnActivatedApplicationHostTerminated(eventArgs); 
             });
         
-        owner_.terminationNotificationHandler_ = make_unique<ResourceHolder<HHandler>>(
-            move(terminationHandler),
+        owner_.terminationNotificationHandler_ = std::make_unique<ResourceHolder<HHandler>>(
+            std::move(terminationHandler),
             [activatorClient](ResourceHolder<HHandler> * thisPtr)
         {
             activatorClient->RemoveProcessTerminationHandler(thisPtr->Value);
@@ -115,8 +114,8 @@ protected:
                 appHostManager.OnContainerHealthCheckStatusChanged(eventArgs); 
             });
         
-        owner_.healthStatusChangeNotificationHandler_ = make_unique<ResourceHolder<HHandler>>(
-            move(healthChangeHandler),
+        owner_.healthStatusChangeNotificationHandler_ = std::make_unique<ResourceHolder<HHandler>>(
+            std::move(healthChangeHandler),
             [activatorClient](ResourceHolder<HHandler> * thisPtr)
             {
                 activatorClient->RemoveContainerHealthCheckStatusChangeHandler(thisPtr->Value);
@@ -182,8 +181,8 @@ protected:
 private:
     void InvalidateLeaseInNonActivatedApplicationHosts(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<ApplicationHostRegistrationSPtr> registeredApplicationHosts = owner_.registrationTable_->Close();
-        vector<ApplicationHostRegistrationSPtr> nonActivatedApplicationHosts;
+        std::vector<ApplicationHostRegistrationSPtr> registeredApplicationHosts = owner_.registrationTable_->Close();
+        std::vector<ApplicationHostRegistrationSPtr> nonActivatedApplicationHosts;
 
         for(auto iter = registeredApplicationHosts.begin(); iter != registeredApplicationHosts.end(); ++iter)
         {
@@ -293,7 +292,7 @@ private:
 
     void CloseActivatedApplicationHosts(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<ApplicationHostProxySPtr> activatedApplicationHosts = owner_.activationTable_->Close();
+        std::vector<ApplicationHostProxySPtr> activatedApplicationHosts = owner_.activationTable_->Close();
         activatedHostClosedCount_.store(activatedApplicationHosts.size());
 
         WriteNoise(
@@ -312,7 +311,7 @@ private:
             {
                 auto hostProxy = activatedApplicationHosts.back();
                 activatedApplicationHosts.pop_back();
-                CloseActivatedApplicationHost(thisSPtr, move(hostProxy), timeoutHelper_.GetRemainingTime());
+                CloseActivatedApplicationHost(thisSPtr, std::move(hostProxy), timeoutHelper_.GetRemainingTime());
             }
         }
     }
@@ -325,10 +324,10 @@ private:
         { 
             ApplicationHostProxySPtr moveHostProxy = hostProxy; 
             hostProxy.reset(); 
-            this->FinishCloseActivatedApplicationHost(move(moveHostProxy), operation, false); 
+            this->FinishCloseActivatedApplicationHost(std::move(moveHostProxy), operation, false);
         },
             thisSPtr);
-        FinishCloseActivatedApplicationHost(move(hostProxy), operation, true);
+        FinishCloseActivatedApplicationHost(std::move(hostProxy), operation, true);
     }
 
     void FinishCloseActivatedApplicationHost(
@@ -341,7 +340,7 @@ private:
             return;
         }
 
-        auto proxy = move(hostProxy);
+        auto proxy = std::move(hostProxy);
         auto error = proxy->EndClose(operation);
         WriteTrace(
             error.ToLogLevel(),
@@ -370,13 +369,13 @@ private:
 
     MessageUPtr CreateInvalidateLeaseRequestMessage()
     {
-        MessageUPtr request = make_unique<Message>();
+        MessageUPtr request = std::make_unique<Message>();
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHost));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::InvalidateLeaseRequest));
 
         WriteNoise(TraceType, owner_.Root.TraceId, "CreateInvalidateLeaseRequestMessage: Message={0}", *request);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -426,7 +425,7 @@ public:
         auto thisPtr = AsyncOperation::End<ActivateCodePackageAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            activationId = move(make_unique<CodePackageActivationId>(thisPtr->activationId_));
+            activationId = std::move(std::make_unique<CodePackageActivationId>(thisPtr->activationId_));
             codePackageRuntimeInformation = thisPtr->codePackageRuntimeInformation_;
         }
         return thisPtr->Error;
@@ -789,8 +788,8 @@ public:
         /* [in] */ ApplicationHostManager & owner,
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
-        wstring const & containerInfoType,
-        wstring const & containerInfoArgs,
+        std::wstring const & containerInfoType,
+        std::wstring const & containerInfoArgs,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -810,7 +809,7 @@ public:
         WriteNoise(TraceType, owner_.Root.TraceId, "ApplicationHostManager::GetContainerInfoAsyncOperation.destructor");
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -890,11 +889,11 @@ private:
     ApplicationHostManager & owner_;
     CodePackageInstanceIdentifier codePackageInstanceId_;
     CodePackageActivationId activationId_;
-    wstring containerInfoType_;
-    wstring containerInfoArgs_;
+    std::wstring containerInfoType_;
+    std::wstring containerInfoArgs_;
     TimeoutHelper timeoutHelper_;
     ApplicationHostProxySPtr hostProxy_;
-    wstring containerInfo_;
+    std::wstring containerInfo_;
 };
 
 // ********************************************************************************************************************
@@ -1029,7 +1028,7 @@ class ApplicationHostManager::TerminateServiceHostAsyncOperation :
 public:
     TerminateServiceHostAsyncOperation(
         /* [in] */ ApplicationHostManager & owner,
-        wstring const & hostId,
+        std::wstring const & hostId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -1127,7 +1126,7 @@ private:
 
 private:
     ApplicationHostManager & owner_;
-    wstring const hostId_;
+    std::wstring const hostId_;
     ApplicationHostProxySPtr hostProxy_;
 };
 
@@ -1150,7 +1149,7 @@ public:
         : AsyncOperation(callback, parent)
         , owner_(owner)
         , request_(request)
-        , receiverContext_(move(receiverContext))
+        , receiverContext_(std::move(receiverContext))
     {
     }
 
@@ -1269,7 +1268,7 @@ private:
     {
         if (receiverContext_ != nullptr)
         {
-            owner_.SendApplicationHostCodePackageOperationReply(error, move(receiverContext_));
+            owner_.SendApplicationHostCodePackageOperationReply(error, std::move(receiverContext_));
         }
 
         this->TryComplete(thisSPtr, error);
@@ -1296,12 +1295,12 @@ RootedObject(root),
     processSid_(),
     updateContextlock_()
 {
-    auto registrationTable = make_unique<ApplicationHostRegistrationTable>(root);
-    auto activationTable = make_unique<ApplicationHostActivationTable>(root, hosting_);
-    auto activator = make_unique<ProcessActivator>(root);
+    auto registrationTable = std::make_unique<ApplicationHostRegistrationTable>(root);
+    auto activationTable = std::make_unique<ApplicationHostActivationTable>(root, hosting_);
+    auto activator = std::make_unique<ProcessActivator>(root);
 
-    registrationTable_ = move(registrationTable);
-    activationTable_ = move(activationTable);
+    registrationTable_ = std::move(registrationTable);
+    activationTable_ = std::move(activationTable);
 }
 
 ApplicationHostManager::~ApplicationHostManager()
@@ -1309,7 +1308,7 @@ ApplicationHostManager::~ApplicationHostManager()
     WriteNoise(TraceType, Root.TraceId, "ApplicationHostManager.destructor");
 }
 
-ErrorCode ApplicationHostManager::IsRegistered(wstring const & hostId, /* [out] */ bool & isRegistered)
+ErrorCode ApplicationHostManager::IsRegistered(std::wstring const & hostId, /* [out] */ bool & isRegistered)
 {
     ApplicationHostRegistrationSPtr registration;
     auto error = registrationTable_->Find(hostId, registration);
@@ -1388,8 +1387,8 @@ ErrorCode ApplicationHostManager::EndDeactivateCodePackage(AsyncOperationSPtr co
 AsyncOperationSPtr ApplicationHostManager::BeginGetContainerInfo(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     CodePackageActivationId const & activationId,
-    wstring const & containerInfoType,
-    wstring const & containerInfoArgs,
+    std::wstring const & containerInfoType,
+    std::wstring const & containerInfoArgs,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -1407,7 +1406,7 @@ AsyncOperationSPtr ApplicationHostManager::BeginGetContainerInfo(
 
 ErrorCode ApplicationHostManager::EndGetContainerInfo(
     AsyncOperationSPtr const & operation, 
-    /* [out] */ wstring & containerInfo)
+    /* [out] */ std::wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1484,7 +1483,7 @@ ErrorCode ApplicationHostManager::TerminateCodePackageExternally(CodePackageActi
 }
 
 AsyncOperationSPtr ApplicationHostManager::BeginTerminateServiceHost(
-    wstring const & hostId,
+    std::wstring const & hostId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -1509,7 +1508,7 @@ AsyncOperationSPtr ApplicationHostManager::BeginApplicationHostCodePackageOperat
     return AsyncOperation::CreateAndStart<ApplicationHostCodePackageAsyncOperation>(
         *this,
         request,
-        move(IpcReceiverContextUPtr()),
+        std::move(IpcReceiverContextUPtr()),
         callback,
         parent);
 }
@@ -1577,7 +1576,7 @@ void ApplicationHostManager::OnAbort()
         "Aborting ApplicationHostManager");
     UnregisterIpcRequestHandler();
 
-    vector<ApplicationHostProxySPtr> activatedApplicationHosts = activationTable_->Close();
+    std::vector<ApplicationHostProxySPtr> activatedApplicationHosts = activationTable_->Close();
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -1610,7 +1609,7 @@ void ApplicationHostManager::ProcessIpcMessage(
     /* [in] */ Message & message,
     /* [in] */ IpcReceiverContextUPtr & context)
 {
-    wstring const & action = message.Action;
+    std::wstring const & action = message.Action;
     if (action == Hosting2::Protocol::Actions::StartRegisterApplicationHostRequest)
     {
         this->ProcessStartRegisterApplicationHostRequest(message, context);
@@ -1633,7 +1632,7 @@ void ApplicationHostManager::ProcessIpcMessage(
     }
     else if(action == ClientServerTransport::HealthManagerTcpMessage::ReportHealthAction)
     {
-        ReportHealthReportMessageHandler(message, move(context));
+        ReportHealthReportMessageHandler(message, std::move(context));
     }
     else if (action == Management::ResourceMonitor::ResourceMonitorServiceRegistration::ResourceMonitorServiceRegistrationAction)
     {
@@ -1641,7 +1640,7 @@ void ApplicationHostManager::ProcessIpcMessage(
     }
     else if (action == Hosting2::Protocol::Actions::ApplicationHostCodePackageOperationRequest)
     {
-        this->ProcessApplicationHostCodePackageOperationRequest(message, move(context));
+        this->ProcessApplicationHostCodePackageOperationRequest(message, std::move(context));
     }
     else
     {
@@ -1656,8 +1655,8 @@ void ApplicationHostManager::ProcessIpcMessage(
 void ApplicationHostManager::ReportHealthReportMessageHandler(Message & message, IpcReceiverContextUPtr && context)
 {
     // Just send the report to HM
-    MessageUPtr messagePtr = make_unique<Message>(message);
-    hosting_.SendToHealthManager(move(messagePtr), move(context));
+    MessageUPtr messagePtr = std::make_unique<Message>(message);
+    hosting_.SendToHealthManager(std::move(messagePtr), std::move(context));
 }
 
 void ApplicationHostManager::ProcessApplicationHostCodePackageOperationRequest(
@@ -1675,14 +1674,14 @@ void ApplicationHostManager::ProcessApplicationHostCodePackageOperationRequest(
             message,
             error);
 
-        this->SendApplicationHostCodePackageOperationReply(error, move(context));
+        this->SendApplicationHostCodePackageOperationReply(error, std::move(context));
         return;
     }
 
     auto operation = AsyncOperation::CreateAndStart<ApplicationHostCodePackageAsyncOperation>(
         *this,
         requestBody,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
         {
             this->EndApplicationHostCodePackageOperation(operation);
@@ -1695,8 +1694,8 @@ void ApplicationHostManager::SendApplicationHostCodePackageOperationReply(
     /* [in] */ IpcReceiverContextUPtr && context)
 {
     ApplicationHostCodePackageOperationReply replyBody(error);
-    auto reply = make_unique<Message>(replyBody);
-    context->Reply(move(reply));
+    auto reply = std::make_unique<Message>(replyBody);
+    context->Reply(std::move(reply));
 
     WriteNoise(
         TraceType,
@@ -1717,8 +1716,8 @@ void ApplicationHostManager::ProcessGetFabricProcessSidRequest(
         "Processing GetFabricProcessSidRequest");
 
     GetFabricProcessSidReply replyBody(processSid_, processId_);
-    MessageUPtr reply = make_unique<Message>(replyBody);
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>(replyBody);
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -1758,7 +1757,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
         requestBody.ProcessId,
         requestBody.Timeout);
 
-    wstring hostId(requestBody.Id);
+    std::wstring hostId(requestBody.Id);
 
     // step 1: If the host is a container host then create a ContainerLogProcessMarkupFile so that DCA can monitor the container log directory.
     if (requestBody.IsContainerHost)
@@ -1785,7 +1784,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
         else
         {
             // step 3: create entry in the registration table
-            registration = make_shared<ApplicationHostRegistration>(requestBody.Id, requestBody.Type);
+            registration = std::make_shared<ApplicationHostRegistration>(requestBody.Id, requestBody.Type);
             error = registrationTable_->Add(registration);
             WriteTrace(
                 error.ToLogLevel(),
@@ -1822,7 +1821,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
         [root, this, hostId, timeout] (TimerSPtr const & timer) 
     { this->OnApplicationHostRegistrationTimedout(hostId, timeout, timer); });
     finishRegistrationTimer->Change(timeout);
-    error = registration->OnStartRegistration(move(finishRegistrationTimer));
+    error = registration->OnStartRegistration(std::move(finishRegistrationTimer));
     WriteTrace(
         error.ToLogLevel(),
         TraceType,
@@ -1855,13 +1854,13 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
         }
 
         auto hostMonitor = ProcessWait::CreateAndStart(
-            move(*appHostProcessHandle),
+            std::move(*appHostProcessHandle),
             requestBody.ProcessId,
             [root, this, hostId](pid_t, ErrorCode const & waitResult, std::uint32_t)
         {
             this->OnRegisteredApplicationHostTerminated(ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), hostId, waitResult);
         });
-        error = registration->OnMonitoringInitialized(move(hostMonitor));
+        error = registration->OnMonitoringInitialized(std::move(hostMonitor));
         WriteTrace(
             error.ToLogLevel(),
             TraceType,
@@ -1885,7 +1884,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
     ErrorCode const errorArg,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    unique_ptr<StartRegisterApplicationHostReply> replyBody;
+    std::unique_ptr<StartRegisterApplicationHostReply> replyBody;
 
     ErrorCode error(errorArg.ReadValue());
 
@@ -1915,7 +1914,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
             WriteWarning(TraceType, "SendStartRegisterApplicationHostReply: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);
         }
 
-        if (numeric_limits<std::int32_t>::max() == leaseTTL_InMilliseconds)
+        if (std::numeric_limits<std::int32_t>::max() == leaseTTL_InMilliseconds)
         {
             initialLeaseTTL = hosting_.LeaseAgentObj.LeaseDuration();
             WriteInfo(TraceType, Root.TraceId, "SendStartRegisterApplicationHostReply: initialLeaseTTL: {0}, GetLeasingApplicationExpirationTimeFromIPC returned MAXLONG TTL, LeaseDuration is used", initialLeaseTTL);
@@ -1928,7 +1927,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
 
 #endif
 
-        replyBody = make_unique<StartRegisterApplicationHostReply>(
+        replyBody = std::make_unique<StartRegisterApplicationHostReply>(
             hosting_.NodeId,
             hosting_.NodeInstanceId,
             hosting_.NodeName,
@@ -1949,7 +1948,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
     }
     else
     {
-        replyBody = make_unique<StartRegisterApplicationHostReply>(
+        replyBody = std::make_unique<StartRegisterApplicationHostReply>(
             hosting_.NodeId,
             hosting_.NodeInstanceId,
             hosting_.NodeName,
@@ -1969,8 +1968,8 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
             hosting_.SystemServicesSharedLogSettings);
     }
 
-    MessageUPtr reply = make_unique<Message>(*replyBody);
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -1980,7 +1979,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
 }
 
 void ApplicationHostManager::OnApplicationHostRegistrationTimedout(
-    wstring const & hostId, 
+    std::wstring const & hostId,
     TimeSpan timeout, 
     TimerSPtr const & timer)
 {
@@ -2075,8 +2074,8 @@ void ApplicationHostManager::SendFinishRegisterApplicationHostReply(
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     FinishRegisterApplicationHostReply replyBody(error);
-    MessageUPtr reply = make_unique<Message>(replyBody);
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>(replyBody);
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -2141,8 +2140,8 @@ void ApplicationHostManager::SendUnregisterApplicationHostReply(
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     UnregisterApplicationHostReply replyBody(error);
-    MessageUPtr reply = make_unique<Message>(replyBody);
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>(replyBody);
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -2218,8 +2217,8 @@ void ApplicationHostManager::SendCodePackageTerminationNotificationReply(
     CodePackageTerminationNotificationRequest const & requestBody,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    MessageUPtr reply = make_unique<Message>();
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>();
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -2256,18 +2255,18 @@ void Hosting2::ApplicationHostManager::ProcessRegisterResourceMonitorService(Tra
 void Hosting2::ApplicationHostManager::SendRegisterResourceMonitorServiceReply(Transport::IpcReceiverContextUPtr & context)
 {
     //return back the address where the RM can talk to FabricHost
-    wstring activatorAddress;
+    std::wstring activatorAddress;
     ReadActivatorAddress(Constants::FabricActivatorAddressEnvVariable, activatorAddress);
 
     Management::ResourceMonitor::ResourceMonitorServiceRegistrationResponse response(activatorAddress);
-    MessageUPtr reply = make_unique<Message>(response);
+    MessageUPtr reply = std::make_unique<Message>(response);
     WriteInfo(
         TraceType,
         Root.TraceId,
         "Sent Registration reply to RM service {0}",
         response.FabricHostAddress);
 
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 
 }
 
@@ -2302,7 +2301,7 @@ void ApplicationHostManager::OnApplicationHostRegistered(ApplicationHostRegistra
     hostProxy->OnApplicationHostRegistered();
 }
 
-void ApplicationHostManager::OnApplicationHostUnregistered(ActivityDescription const & activityDescription, wstring const & hostId)
+void ApplicationHostManager::OnApplicationHostUnregistered(ActivityDescription const & activityDescription, std::wstring const & hostId)
 {
     WriteNoise(
         TraceType,
@@ -2317,7 +2316,7 @@ void ApplicationHostManager::OnApplicationHostUnregistered(ActivityDescription c
 
 void ApplicationHostManager::OnRegisteredApplicationHostTerminated(
     ActivityDescription const & activityDescritption,
-    wstring const & hostId,
+    std::wstring const & hostId,
     ErrorCode const & waitResult)
 {
     waitResult; // todo, check waitResult
@@ -2358,7 +2357,7 @@ void ApplicationHostManager::OnActivatedApplicationHostTerminated(
 
 void ApplicationHostManager::OnApplicationHostTerminated(
     ActivityDescription const & activityDescription,
-    wstring const & hostId,
+    std::wstring const & hostId,
     std::uint32_t exitCode)
 {
     auto state = this->State.Value;

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
@@ -18,20 +17,20 @@ using namespace FileStoreService;
 
 StringLiteral const AzureImageStoreLiteral("AzureImageStore");
 
-GlobalWString AzureImageStore::SchemaTag = make_global<wstring>(L"xstore:");
-GlobalWString ImageStoreClient = make_global<wstring>(L"ImageStoreClient.exe");
-GlobalWString DownloadCommand = make_global<wstring>(L"Download");
-GlobalWString UploadCommand = make_global<wstring>(L"Upload");
-GlobalWString DeleteCommand = make_global<wstring>(L"Delete");
-GlobalWString ExistsCommand = make_global<wstring>(L"Exists");
+GlobalWString AzureImageStore::SchemaTag = make_global<std::wstring>(L"xstore:");
+GlobalWString ImageStoreClient = make_global<std::wstring>(L"ImageStoreClient.exe");
+GlobalWString DownloadCommand = make_global<std::wstring>(L"Download");
+GlobalWString UploadCommand = make_global<std::wstring>(L"Upload");
+GlobalWString DeleteCommand = make_global<std::wstring>(L"Delete");
+GlobalWString ExistsCommand = make_global<std::wstring>(L"Exists");
 
-GlobalWString CopyIfDifferent = make_global<wstring>(L"CopyIfDifferent");
-GlobalWString AtomicCopy = make_global<wstring>(L"AtomicCopy");
+GlobalWString CopyIfDifferent = make_global<std::wstring>(L"CopyIfDifferent");
+GlobalWString AtomicCopy = make_global<std::wstring>(L"AtomicCopy");
 
 AzureImageStore::AzureImageStore(    
-    wstring const & cacheUri, 
-    wstring const & localRoot,
-    wstring const & workingDirectory,
+    std::wstring const & cacheUri,
+    std::wstring const & localRoot,
+    std::wstring const & workingDirectory,
     int minTransferBPS)
     : IImageStore(localRoot, cacheUri)
     , workingDirectory_(workingDirectory)
@@ -47,19 +46,19 @@ AzureImageStore::AzureImageStore(
 }
 
 ErrorCode AzureImageStore::OnDownloadFromStore(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
-    vector<CopyFlag::Enum> const & flags,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
+    std::vector<CopyFlag::Enum> const & flags,
 	Common::TimeSpan const timeout)
 {
     TimeoutHelper timeoutHelper(timeout);
-    vector<wstring> localFileNames;    
-    for(size_t i = 0; i < localObjects.size(); i++)
+    std::vector<std::wstring> localFileNames;
+    for(std::size_t i = 0; i < localObjects.size(); i++)
     {           
         localFileNames.push_back(GetLocalFileNameForDownload(localObjects[i]));        
     }
 
-    wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
+    std::wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
 
     auto commandLine = PrepareCommandLine(remoteObjects, localFileNames, flags, *DownloadCommand, tempInputFileName);
     auto error = RunStoreExe(commandLine, timeoutHelper.GetRemainingTime());
@@ -73,19 +72,19 @@ ErrorCode AzureImageStore::OnDownloadFromStore(
 }
 
 ErrorCode AzureImageStore::OnUploadToStore(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
-    vector<CopyFlag::Enum> const & flags,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
+    std::vector<CopyFlag::Enum> const & flags,
 	Common::TimeSpan const timeout)
 {
     TimeoutHelper timeoutHelper(timeout);
-    vector<wstring> localFileNames;    
-    for(size_t i = 0; i < localObjects.size(); i++)
+    std::vector<std::wstring> localFileNames;
+    for(std::size_t i = 0; i < localObjects.size(); i++)
     {           
         localFileNames.push_back(GetLocalFileNameForUpload(localObjects[i]));        
     }
 
-    wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
+    std::wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
 
     auto commandLine = PrepareCommandLine(remoteObjects, localFileNames, flags, *UploadCommand, tempInputFileName);
     auto error = RunStoreExe(commandLine, timeoutHelper.GetRemainingTime());
@@ -99,12 +98,12 @@ ErrorCode AzureImageStore::OnUploadToStore(
 }
 
 ErrorCode AzureImageStore::OnRemoveObjectFromStore(
-    vector<wstring> const & remoteObjects,
+    std::vector<std::wstring> const & remoteObjects,
     Common::TimeSpan const timeout)
 {
     TimeoutHelper timeoutHelper(timeout);
-    vector<CopyFlag::Enum> flags;
-    wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
+    std::vector<CopyFlag::Enum> flags;
+    std::wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
 
     auto commandLine = PrepareCommandLine(remoteObjects, remoteObjects, flags, *DeleteCommand, tempInputFileName);
     auto error = RunStoreExe(commandLine, timeoutHelper.GetRemainingTime());
@@ -118,13 +117,13 @@ ErrorCode AzureImageStore::OnRemoveObjectFromStore(
 }
 
 ErrorCode AzureImageStore::OnDoesContentExistInStore(
-    vector<wstring> const & remoteObjects,
+    std::vector<std::wstring> const & remoteObjects,
     Common::TimeSpan const timeout,
-    /* [out] */ map<wstring, bool> & objectExistsMap)
+    /* [out] */ std::map<std::wstring, bool> & objectExistsMap)
 {    
     TimeoutHelper timeoutHelper(timeout);
-    vector<wstring> dummyLocalObjects;
-    vector<CopyFlag::Enum> dummyFlags;
+    std::vector<std::wstring> dummyLocalObjects;
+    std::vector<CopyFlag::Enum> dummyFlags;
 
     for(auto iter = remoteObjects.begin(); iter!= remoteObjects.end(); ++iter)
     {
@@ -132,8 +131,8 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
         dummyFlags.push_back(CopyFlag::Enum::Echo);
     }
 
-    wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
-    wstring tempOutputFileName = File::GetTempFileNameW(workingDirectory_);
+    std::wstring tempInputFileName = File::GetTempFileNameW(workingDirectory_);
+    std::wstring tempOutputFileName = File::GetTempFileNameW(workingDirectory_);
 
     auto commandLine = PrepareCommandLine(remoteObjects, dummyLocalObjects, dummyFlags, *ExistsCommand, tempInputFileName, tempOutputFileName);
 
@@ -152,9 +151,9 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
             return error;
         }
         
-        wstring text;
+        std::wstring text;
         int fileSize = static_cast<int>(outputFile.size());
-        vector<::byte> buffer(fileSize);
+        std::vector<::byte> buffer(fileSize);
 
         if (outputFile.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize) > 0)
         {
@@ -163,7 +162,7 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
             buffer.push_back(0);
 
             // skip byte-order mark
-            text = wstring(reinterpret_cast<wchar_t *>(&buffer[2]));            
+            text = std::wstring(reinterpret_cast<wchar_t *>(&buffer[2]));
         }
 
         if (timeoutHelper.GetRemainingTime() <= Common::TimeSpan::Zero)
@@ -171,12 +170,12 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
             return ErrorCodeValue::Timeout;
         }
 
-        vector<wstring> lines;
-        StringUtility::Split<wstring>(text, lines, L"\r\n");
+        std::vector<std::wstring> lines;
+        StringUtility::Split<std::wstring>(text, lines, L"\r\n");
         for(auto iter = lines.begin(); iter != lines.end(); ++iter)
         {
-            vector<wstring> keyValue;
-            StringUtility::Split<wstring>(*iter, keyValue, L":");
+            std::vector<std::wstring> keyValue;
+            StringUtility::Split<std::wstring>(*iter, keyValue, L":");
             if(keyValue.size() == 2)
             {                
                 objectExistsMap[keyValue[0]] = StringUtility::AreEqualCaseInsensitive(keyValue[1], L"true") ? true : false;
@@ -198,7 +197,7 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
 }
 
 ErrorCode AzureImageStore::RunStoreExe(
-    wstring const & cmdLine,
+    std::wstring const & cmdLine,
     Common::TimeSpan timeout)
 {
 //LINUXTODO
@@ -206,7 +205,7 @@ ErrorCode AzureImageStore::RunStoreExe(
     Assert::CodingError("Not implemented");
 #else
 
-    vector<wchar_t> envBlock;
+    std::vector<wchar_t> envBlock;
     HandleUPtr jobHandle;
     HandleUPtr processHandle;	
     HandleUPtr threadHandle;
@@ -332,13 +331,13 @@ ErrorCode AzureImageStore::RunStoreExe(
 #endif
 }
 
-wstring AzureImageStore::PrepareCommandLine(
-    vector<wstring> const & storeTags, 
-    vector<wstring> const & cacheTags, 
-    vector<CopyFlag::Enum> const & flags,
-    wstring const & command,
-    wstring const & inputFile,
-    wstring const & outputFile)
+std::wstring AzureImageStore::PrepareCommandLine(
+    std::vector<std::wstring> const & storeTags,
+    std::vector<std::wstring> const & cacheTags,
+    std::vector<CopyFlag::Enum> const & flags,
+    std::wstring const & command,
+    std::wstring const & inputFile,
+    std::wstring const & outputFile)
 {
     if (command == *DeleteCommand)
     {
@@ -384,8 +383,8 @@ wstring AzureImageStore::PrepareCommandLine(
         return L"";
     }
 
-    string fileContent = "";
-    for (size_t i = 0; i < storeTags.size(); i++)
+    std::string fileContent = "";
+    for (std::size_t i = 0; i < storeTags.size(); i++)
     {
 
         fileContent = formatString(

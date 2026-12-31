@@ -11,7 +11,6 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ImageStore;

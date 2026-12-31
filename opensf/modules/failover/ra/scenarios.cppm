@@ -4,6 +4,7 @@ module;
 #include "Reliability/Failover/ra/Test.Utility.ScenarioTypes.h"
 
 export module opensf.failover.ra.scenarios;
+import std;
 
 namespace Test = Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 namespace RA = Reliability::ReconfigurationAgentComponent;

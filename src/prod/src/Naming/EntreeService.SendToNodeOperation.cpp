@@ -17,7 +17,6 @@ namespace Naming
     using namespace Transport;
     using namespace Federation;
     using namespace ServiceModel;
-    using namespace std;
 
     StringLiteral const TraceComponent("ProcessRequest.SendToNodeOperation");
 

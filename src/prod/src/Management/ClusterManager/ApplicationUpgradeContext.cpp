@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/macro.h"
 #include "ResourceMacros.h"
@@ -18,7 +17,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Store;
@@ -175,7 +173,7 @@ ApplicationUpgradeContext::ApplicationUpgradeContext(
     Store::ReplicaActivityId const &activityId,
     ApplicationUpgradeDescription const & upgradeDescription,
     ServiceModelVersion const & rollbackApplicationTypeVersion,
-    wstring const & targetApplicationManifestId,
+    std::wstring const & targetApplicationManifestId,
     std::uint64_t upgradeInstance,
     ApplicationDefinitionKind::Enum applicationDefinitionKind)
     : RolloutContext(ApplicationUpgradeContextType, activityId)
@@ -238,7 +236,7 @@ StringLiteral const & ApplicationUpgradeContext::GetTraceComponent() const
 
 std::wstring ApplicationUpgradeContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}",
         upgradeDescription_.ApplicationName);
@@ -294,7 +292,7 @@ void ApplicationUpgradeContext::AddBlockedServiceType(ServiceModelTypeName const
 
 bool ApplicationUpgradeContext::ContainsBlockedServiceType(ServiceModelTypeName const & serviceTypeName)
 {
-    return (find(blockedServiceTypes_.begin(), blockedServiceTypes_.end(), serviceTypeName.Value) != blockedServiceTypes_.end());
+    return (std::find(blockedServiceTypes_.begin(), blockedServiceTypes_.end(), serviceTypeName.Value) != blockedServiceTypes_.end());
 }
 
 void ApplicationUpgradeContext::ClearBlockedServiceTypes()
@@ -307,7 +305,7 @@ void ApplicationUpgradeContext::AddTargetServicePackage(
     ServiceModelPackageName const & packageName, 
     ServiceModelVersion const & packageVersion)
 {
-    targetServicePackages_.insert(make_pair(
+    targetServicePackages_.insert(std::make_pair(
         typeName, 
         TargetServicePackage(packageName, packageVersion)));
 }
@@ -354,12 +352,12 @@ void ApplicationUpgradeContext::UpdatePendingUpgradeDomains(std::vector<std::wst
 
 std::vector<std::wstring> ApplicationUpgradeContext::TakeCompletedUpgradeDomains()
 {
-    return move(completedUpgradeDomains_);
+    return std::move(completedUpgradeDomains_);
 }
 
 void ApplicationUpgradeContext::UpdateUpgradeProgress(Reliability::UpgradeDomainProgress && currentUpgradeDomainProgress)
 {
-    currentUpgradeDomainProgress_ = move(currentUpgradeDomainProgress);
+    currentUpgradeDomainProgress_ = std::move(currentUpgradeDomainProgress);
 }
 
 ErrorCode ApplicationUpgradeContext::CompleteRollforward(StoreTransaction const & storeTx)
@@ -385,8 +383,8 @@ ErrorCode ApplicationUpgradeContext::CompleteUpgrade(StoreTransaction const & st
     // upgrades since there is no equivalent "cluster not found"
     // error from the FM.
     //
-    this->UpdatePendingUpgradeDomains(vector<wstring>());
-    this->UpdateInProgressUpgradeDomain(wstring());
+    this->UpdatePendingUpgradeDomains(std::vector<std::wstring>());
+    this->UpdateInProgressUpgradeDomain(std::wstring());
 
     this->UpdateUpgradeProgress(Reliability::UpgradeDomainProgress());
 
@@ -506,7 +504,7 @@ bool ApplicationUpgradeContext::TryInterrupt()
 
 bool ApplicationUpgradeContext::TryModifyUpgrade(
     ApplicationUpgradeUpdateDescription const & update,
-    /* [out] */ wstring & validationErrorMessage)
+    /* [out] */ std::wstring & validationErrorMessage)
 {
     // Converting from public to internal API already performs these
     // checks, but serializing from JSON does not.
@@ -629,7 +627,7 @@ void ApplicationUpgradeContext::RevertToManualUpgrade()
 
 void ApplicationUpgradeContext::UpdateHealthEvaluationReasons(std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)
 {
-    unhealthyEvaluations_ = move(unhealthyEvaluations);
+    unhealthyEvaluations_ = std::move(unhealthyEvaluations);
 }
 
 void ApplicationUpgradeContext::ClearHealthEvaluationReasons()

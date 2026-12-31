@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;
@@ -37,8 +36,8 @@ AsyncOperationSPtr CreateHandler(
     return AsyncOperation::CreateAndStart<TAsyncOperation>(
         replica.SecretManagerAgent,
         replica.ResourceManager,
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         timeout,
         callback,
         parent);
@@ -61,8 +60,8 @@ AsyncOperationSPtr CreateResourceManagerHandler(
     AsyncOperationSPtr const & parent)
 {
     return replica.ResourceManager.Handle(
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         timeout,
         callback,
         parent);
@@ -87,7 +86,7 @@ CentralSecretServiceReplica::RequestProcessor::RequestProcessor(
 CentralSecretServiceReplica::CentralSecretServiceReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID const & replicaId,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     /* [in] */ ServiceRoutingAgentProxy & routingAgentProxy,
     Api::IClientFactoryPtr const & clientFactory,
     Federation::NodeInstance const & nodeInstance)
@@ -122,11 +121,11 @@ CentralSecretServiceReplica::~CentralSecretServiceReplica()
 }
 
 void CentralSecretServiceReplica::AddHandler(
-    wstring const & action,
+    std::wstring const & action,
     StartRequestProcessHandler const & startHandler,
     CompleteRequestProcessHandler const & completeHandler)
 {
-    this->requestHandlers_.insert(make_pair(action, CentralSecretServiceReplica::RequestProcessor(startHandler, completeHandler)));
+    this->requestHandlers_.insert(std::make_pair(action, CentralSecretServiceReplica::RequestProcessor(startHandler, completeHandler)));
 }
 
 
@@ -146,7 +145,7 @@ ErrorCode CentralSecretServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceP
         DateTime::Now().Ticks);
 
     this->secretManager_ =
-        make_unique<SecretManager>(
+        std::make_unique<SecretManager>(
             this->ReplicatedStore,
             this->PartitionedReplicaId);
 
@@ -155,7 +154,7 @@ ErrorCode CentralSecretServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceP
             this->PartitionedReplicaId,
             this->ReplicatedStore,
             *ResourceTypes::Secret,
-            std::bind(&CentralSecretServiceReplica::QuerySecretResourceMetadata, this, placeholders::_1, placeholders::_2, placeholders::_3),
+            std::bind(&CentralSecretServiceReplica::QuerySecretResourceMetadata, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3),
             CentralSecretServiceConfig::GetConfig().MaxOperationRetryDelay);
 
     this->InitializeRequestHandlers();
@@ -170,7 +169,7 @@ ErrorCode CentralSecretServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceP
     return ErrorCode::Success();
 }
 
-ErrorCode CentralSecretServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
+ErrorCode CentralSecretServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation)
 {
     WriteInfo(
         TraceComponent,
@@ -234,7 +233,7 @@ void CentralSecretServiceReplica::RegisterMessageHandler()
         serviceLocation_,
         [this, selfRoot](MessageUPtr & message, IpcReceiverContextUPtr & receiverContext)
     {
-        this->ProcessMessage(move(message), move(receiverContext));
+        this->ProcessMessage(std::move(message), std::move(receiverContext));
     });
 }
 
@@ -258,11 +257,11 @@ void CentralSecretServiceReplica::InitializeRequestHandlers()
     AddHandler(CentralSecretServiceMessage::GetSecretVersionsAction, CreateHandler<GetSecretVersionsAsyncOperation>, CompleteHandler);
 
     /* ResourceManager Actions */
-    vector<wstring> resourceManagerActions;
+    std::vector<std::wstring> resourceManagerActions;
 
     this->ResourceManager.GetSupportedActions(resourceManagerActions);
 
-    for (wstring const & action : resourceManagerActions)
+    for (std::wstring const & action : resourceManagerActions)
     {
         AddHandler(action, CreateResourceManagerHandler, CompleteResourceManagerHandler);
     }
@@ -299,8 +298,8 @@ void CentralSecretServiceReplica::ProcessMessage(
 
         auto operation = requestProcessor.StartHandler(
             *this,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             [this, activityId, messageId, requestProcessor](AsyncOperationSPtr const & asyncOperation)
         {
@@ -336,7 +335,7 @@ void CentralSecretServiceReplica::OnProcessMessageComplete(
 
     if (error.IsSuccess())
     {
-        routingAgentProxy_.SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxy_.SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {
@@ -345,14 +344,14 @@ void CentralSecretServiceReplica::OnProcessMessageComplete(
 }
 
 ErrorCode CentralSecretServiceReplica::QuerySecretResourceMetadata(
-    /* [in] */ wstring const & resourceName,
+    /* [in] */ std::wstring const & resourceName,
     /* [in] */ Common::ActivityId const & activityId,
     /* [out] */ ResourceMetadata & metadata)
 {
     (void)activityId;
 
-    vector<SecretReference> secretRefs;
-    vector<Secret> secrets;
+    std::vector<SecretReference> secretRefs;
+    std::vector<Secret> secrets;
 
     secretRefs.push_back(SecretReference(resourceName)); 
     ErrorCode error;

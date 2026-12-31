@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 

@@ -10,7 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -25,7 +24,7 @@ StartRegisterApplicationHostRequest::StartRegisterApplicationHostRequest()
 }
 
 StartRegisterApplicationHostRequest::StartRegisterApplicationHostRequest(
-    wstring const & applicationHostId,
+    std::wstring const & applicationHostId,
     ApplicationHostType::Enum applicationHostType,
     std::uint32_t applicationHostProcessId,
     bool isContainerHost,

@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -32,7 +31,7 @@ namespace Reliability
     }
 }
 
-wstring PLBSchedulerActionType::ToString(PLBSchedulerActionType::Enum schedulerActionType)
+std::wstring PLBSchedulerActionType::ToString(PLBSchedulerActionType::Enum schedulerActionType)
 {
     switch (schedulerActionType)
     {

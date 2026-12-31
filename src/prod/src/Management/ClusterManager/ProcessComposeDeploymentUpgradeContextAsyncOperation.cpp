@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
@@ -114,12 +113,12 @@ private:
     {
         if (this->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-        vector<ServiceModelServiceManifestDescription> serviceManifest;
-        wstring applicationManifestId;
-        wstring applicationManifest;
+        std::vector<ServiceModelServiceManifestDescription> serviceManifest;
+        std::wstring applicationManifestId;
+        std::wstring applicationManifest;
         ApplicationHealthPolicy applicationHealthPolicy;
-        wstring mergedComposeFile;
-        map<wstring, wstring> defaultParamList;
+        std::wstring mergedComposeFile;
+        std::map<std::wstring, std::wstring> defaultParamList;
 
         ErrorCode error = this->ImageBuilder.EndBuildComposeApplicationTypeForUpgrade(
             operation,
@@ -132,19 +131,19 @@ private:
 
         if (error.IsSuccess())
         {
-            appManifest_ = make_shared<StoreDataApplicationManifest>(
+            appManifest_ = std::make_shared<StoreDataApplicationManifest>(
                 this->AppTypeContext.TypeName,
                 this->AppTypeContext.TypeVersion,
-                move(applicationManifest),
-                move(applicationHealthPolicy),
-                move(defaultParamList));
+                std::move(applicationManifest),
+                std::move(applicationHealthPolicy),
+                std::move(defaultParamList));
 
-            svcManifest_ = make_shared<StoreDataServiceManifest>(
+            svcManifest_ = std::make_shared<StoreDataServiceManifest>(
                 this->AppTypeContext.TypeName,
                 this->AppTypeContext.TypeVersion,
-                move(serviceManifest));
+                std::move(serviceManifest));
 
-            mergedComposeFile_ = move(mergedComposeFile);
+            mergedComposeFile_ = std::move(mergedComposeFile);
         }
         else
         {
@@ -227,7 +226,7 @@ private:
         if (error.IsSuccess())
         {
             auto innerOperation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 owner_.ComposeUpgradeContext,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);
@@ -259,7 +258,7 @@ private:
 
     ErrorCode SetupApplicationContextForUpgrade(StoreTransaction const &storeTx)
     {
-        auto appContext = make_unique<ApplicationContext>(owner_.ComposeUpgradeContext.ApplicationName);
+        auto appContext = std::make_unique<ApplicationContext>(owner_.ComposeUpgradeContext.ApplicationName);
         auto error = owner_.Replica.GetCompletedApplicationContext(storeTx, *appContext);
         if (!error.IsSuccess())
         {
@@ -284,7 +283,7 @@ private:
         bool readExisting = false;
         auto upgradeInstance = ApplicationUpgradeContext::GetNextUpgradeInstance(appContext->PackageInstance);
 
-        owner_.applicationUpgradeContext_ = make_unique<ApplicationUpgradeContext>(
+        owner_.applicationUpgradeContext_ = std::make_unique<ApplicationUpgradeContext>(
             owner_.ComposeUpgradeContext.ReplicaActivityId,
             owner_.ComposeUpgradeContext.UpgradeDescription,
             owner_.ComposeUpgradeContext.CurrentTypeVersion,
@@ -309,7 +308,7 @@ private:
                     owner_.applicationUpgradeContext_->Status);
             }
             auto seqNumber = owner_.applicationUpgradeContext_->SequenceNumber;
-            owner_.applicationUpgradeContext_ = make_unique<ApplicationUpgradeContext>(
+            owner_.applicationUpgradeContext_ = std::make_unique<ApplicationUpgradeContext>(
                 owner_.ComposeUpgradeContext.ReplicaActivityId,
                 owner_.ComposeUpgradeContext.UpgradeDescription,
                 owner_.ComposeUpgradeContext.CurrentTypeVersion,
@@ -324,7 +323,7 @@ private:
             // Ensure verified domains are cleared since we may be recovering from a failed
             // upgrade that never completed or rolled back.
             //
-            auto verifiedDomainsStoreData = make_unique<StoreDataVerifiedUpgradeDomains>(appContext->ApplicationId);
+            auto verifiedDomainsStoreData = std::make_unique<StoreDataVerifiedUpgradeDomains>(appContext->ApplicationId);
 
             error = owner_.Replica.ClearVerifiedUpgradeDomains(storeTx, *verifiedDomainsStoreData);
             if (!error.IsSuccess()) { return error; }
@@ -334,7 +333,7 @@ private:
     }
 
     ProcessComposeDeploymentUpgradeAsyncOperation & owner_;
-    wstring mergedComposeFile_;
+    std::wstring mergedComposeFile_;
     StoreDataComposeDeploymentInstance composeDeploymentInstanceData_;
 };
 
@@ -382,7 +381,7 @@ protected:
 
     virtual Common::ErrorCode OnFinishUpgrade(StoreTransaction const &storeTx) override
     {
-        auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(owner_.ComposeUpgradeContext.DeploymentName);
+        auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(owner_.ComposeUpgradeContext.DeploymentName);
         auto error = this->Replica.GetComposeDeploymentContext(storeTx, *composeDeploymentContext);
         if (!error.IsSuccess())
         {
@@ -406,7 +405,7 @@ protected:
 
     virtual Common::ErrorCode OnFinishRollback(StoreTransaction const &storeTx) override
     {
-        auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(owner_.ComposeUpgradeContext.DeploymentName);
+        auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(owner_.ComposeUpgradeContext.DeploymentName);
         auto error = this->Replica.GetComposeDeploymentContext(storeTx, *composeDeploymentContext);
         if (!error.IsSuccess())
         {
@@ -478,12 +477,12 @@ protected:
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             owner_.ComposeUpgradeContext,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -576,7 +575,7 @@ void ProcessComposeDeploymentUpgradeAsyncOperation::OnProvisionComposeDeployment
             error,
             error.Message);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -598,7 +597,7 @@ void ProcessComposeDeploymentUpgradeAsyncOperation::StartUpgradeApplication(Asyn
     auto error = this->RefreshApplicationUpgradeContext();
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -636,7 +635,7 @@ void ProcessComposeDeploymentUpgradeAsyncOperation::OnUpgradeApplicationComplete
             error,
             error.Message);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -709,7 +708,7 @@ void ProcessComposeDeploymentUpgradeAsyncOperation::OnInnerUnprovisionComplete(
             this->ComposeUpgradeContext.DeploymentName);
     }
 
-    this->TryComplete(thisSPtr, move(error));
+    this->TryComplete(thisSPtr, std::move(error));
 }
 
 void ProcessComposeDeploymentUpgradeAsyncOperation::FinishUpgrade(AsyncOperationSPtr const &thisSPtr, StoreTransaction &storeTx)
@@ -717,12 +716,12 @@ void ProcessComposeDeploymentUpgradeAsyncOperation::FinishUpgrade(AsyncOperation
     auto error = this->UpdateContextStatusAfterUnprovision(storeTx);
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         ComposeUpgradeContext,
         [this](AsyncOperationSPtr const & op) { this->OnFinishUpgradeComplete(op, false); },
         thisSPtr);
@@ -756,7 +755,7 @@ ErrorCode ProcessComposeDeploymentUpgradeAsyncOperation::GetStoreDataComposeDepl
 ErrorCode ProcessComposeDeploymentUpgradeAsyncOperation::GetApplicationTypeContextForUnprovisioning(
     StoreTransaction const &storeTx)
 {
-    applicationContextToUnprovision_ = make_unique<ApplicationTypeContext>(
+    applicationContextToUnprovision_ = std::make_unique<ApplicationTypeContext>(
         this->ComposeUpgradeContext.TypeName,
         this->ComposeUpgradeContext.VersionToUnprovision);
 
@@ -797,7 +796,7 @@ ErrorCode ProcessComposeDeploymentUpgradeAsyncOperation::RefreshApplicationUpgra
 {
     if (!applicationUpgradeContext_)
     {
-        applicationUpgradeContext_ = make_unique<ApplicationUpgradeContext>(this->ComposeUpgradeContext.ApplicationName);
+        applicationUpgradeContext_ = std::make_unique<ApplicationUpgradeContext>(this->ComposeUpgradeContext.ApplicationName);
     }
 
     auto storeTx = this->CreateTransaction();
@@ -835,7 +834,7 @@ ErrorCode ProcessComposeDeploymentUpgradeAsyncOperation::UpdateContextStatusAfte
         return error;
     }
 
-    auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(this->ComposeUpgradeContext.DeploymentName);
+    auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(this->ComposeUpgradeContext.DeploymentName);
     error = this->Replica.GetComposeDeploymentContext(storeTx, *composeDeploymentContext);
     if (!error.IsSuccess())
     {

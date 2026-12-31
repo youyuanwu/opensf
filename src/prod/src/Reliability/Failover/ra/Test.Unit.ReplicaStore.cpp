@@ -6,6 +6,7 @@
 #include "Test.Utility.ReaderTypes.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -14,7 +15,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -22,14 +22,14 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestReplicaStore
 {
 protected:
-    void AddReplicas(wstring const & s)
+    void AddReplicas(std::wstring const & s)
     {
-        vector<Replica> v;
+        std::vector<Replica> v;
         Reader r(s, ReadContext()); 
         bool check = r.ReadVector(L'[', L']', v);
         Verify::IsTrueLogOnError(check, L"Failed to read vector");
 
-        holder_ = ReplicaStoreHolder(move(v));
+        holder_ = ReplicaStoreHolder(std::move(v));
     }
 
     void AddReplica(int replicaId)
@@ -49,9 +49,9 @@ protected:
         holder_.ReplicaStoreObj.RemoveReplica(replicaId);
     }
 
-    void Remove(initializer_list<std::int64_t> replicas)
+    void Remove(std::initializer_list<std::int64_t> replicas)
     {
-        vector<std::int64_t> v(replicas.begin(), replicas.end());
+        std::vector<std::int64_t> v(replicas.begin(), replicas.end());
 
         holder_.ReplicaStoreObj.Remove(v);
     }
@@ -84,11 +84,11 @@ protected:
     }
 
     template<typename T>
-    void Verify(initializer_list<int> expectedE, T && t)
+    void Verify(std::initializer_list<int> expectedE, T && t)
     {
-        vector<int> expected(expectedE.begin(), expectedE.end());
+        std::vector<int> expected(expectedE.begin(), expectedE.end());
 
-        vector<int> actual;
+        std::vector<int> actual;
         for (auto const & it : t)
         {
             actual.push_back(static_cast<int>(it.ReplicaId));
@@ -97,17 +97,17 @@ protected:
         Verify::VectorStrict(expected, actual);
     }
 
-    void VerifyConfigurationReplicas(initializer_list<int> expectedE)
+    void VerifyConfigurationReplicas(std::initializer_list<int> expectedE)
     {
         Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationReplicas());
     }
 
-    void VerifyConfigurationRemoteReplicas(initializer_list<int> expectedE)
+    void VerifyConfigurationRemoteReplicas(std::initializer_list<int> expectedE)
     {
         Verify(expectedE, holder_.ReplicaStoreObj.ConfigurationRemoteReplicas());
     }
 
-    void VerifyIdleReplicas(initializer_list<int> idleE)
+    void VerifyIdleReplicas(std::initializer_list<int> idleE)
     {
         Verify(idleE, holder_.ReplicaStoreObj.IdleReplicas());
     }

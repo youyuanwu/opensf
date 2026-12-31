@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -44,7 +43,7 @@ void PlacementAndLoadBalancingTestHelper::DeleteServiceType(std::wstring const& 
 
 void PlacementAndLoadBalancingTestHelper::UpdateClusterUpgrade(bool isUpgradeInProgress, std::set<std::wstring> && completedUDs)
 {
-    plb_.UpdateClusterUpgrade(isUpgradeInProgress, move(completedUDs));
+    plb_.UpdateClusterUpgrade(isUpgradeInProgress, std::move(completedUDs));
 }
 
 Common::ErrorCode PlacementAndLoadBalancingTestHelper::UpdateService(ServiceDescription && serviceDescription, bool forceUpdate)
@@ -173,8 +172,8 @@ void PlacementAndLoadBalancingTestHelper::RefreshServicePackageForRG(
     bool & hasServicePackage,
     bool & hasApp)
 {
-    map<wstring, ServiceModel::ServicePackageIdentifier> serviceTypes;
-    vector<ServiceDescription> serviceDescrptions;
+    std::map<std::wstring, ServiceModel::ServicePackageIdentifier> serviceTypes;
+    std::vector<ServiceDescription> serviceDescrptions;
 
     PLBConfig const& config = PLBConfig::GetConfig();
     if (!config.DefragmentationMetrics.empty() ||
@@ -208,7 +207,7 @@ void PlacementAndLoadBalancingTestHelper::RefreshServicePackageForRG(
             if (serviceTypes.find(serviceDesc.ServiceTypeName) == serviceTypes.end())
             {
                 ServiceModel::ServicePackageIdentifier sp;
-                serviceTypes.insert(make_pair(serviceDesc.ServiceTypeName, sp));
+                serviceTypes.insert(std::make_pair(serviceDesc.ServiceTypeName, sp));
             }
 
             serviceDescrptions.push_back(serviceDesc);
@@ -218,45 +217,45 @@ void PlacementAndLoadBalancingTestHelper::RefreshServicePackageForRG(
     if (!hasServicePackage && !hasApp)
     {
         // All services don't have service package and application defined
-        wstring generalTestRGApp = L"generalRGtest";
-        wstring appTypeName = wformatString("{0}_AppType", generalTestRGApp);
-        wstring appName = wformatString("{0}_Application", generalTestRGApp);
+        std::wstring generalTestRGApp = L"generalRGtest";
+        std::wstring appTypeName = wformatString("{0}_AppType", generalTestRGApp);
+        std::wstring appName = wformatString("{0}_Application", generalTestRGApp);
 
-        vector<ServicePackageDescription> packages;
+        std::vector<ServicePackageDescription> packages;
 
         for (auto it = serviceTypes.begin(); it != serviceTypes.end(); ++it)
         {
-            wstring servicePackageName = wformatString("{0}_ServicePackage", it->first);
+            std::wstring servicePackageName = wformatString("{0}_ServicePackage", it->first);
             ServiceModel::ServicePackageIdentifier & sp = it->second;
             ServiceModel::ApplicationIdentifier appId(appTypeName, 0);
             sp = ServiceModel::ServicePackageIdentifier(ServiceModel::ApplicationIdentifier(appId), servicePackageName);
 
-            map<std::wstring, double> requiredResources;
-            requiredResources.insert(make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, 1));
-            requiredResources.insert(make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, 1048));
+            std::map<std::wstring, double> requiredResources;
+            requiredResources.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, 1));
+            requiredResources.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, 1048));
 
             packages.push_back(ServicePackageDescription(
                 ServiceModel::ServicePackageIdentifier(sp),
-                move(requiredResources),
+                std::move(requiredResources),
                 std::vector<std::wstring>()));
 
-            map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap1;
+            std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap1;
 
             for (auto const& spi : packages)
             {
                 ServiceModel::ServicePackageIdentifier spId(appId, spi.Name);
-                packageMap1.insert(make_pair(spId, spi));
+                packageMap1.insert(std::make_pair(spId, spi));
             }
 
             plb_.UpdateApplication(ApplicationDescription(
-                wstring(appName),
-                map<std::wstring, ApplicationCapacitiesDescription>(),
+                std::wstring(appName),
+                std::map<std::wstring, ApplicationCapacitiesDescription>(),
                 0,
                 0,
-                move(packageMap1),
-                map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription>(),
+                std::move(packageMap1),
+                std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription>(),
                 false, // IsUpgrading
-                std::set<wstring>(),
+                std::set<std::wstring>(),
                 appId));
                 
         }
@@ -270,13 +269,13 @@ void PlacementAndLoadBalancingTestHelper::RefreshServicePackageForRG(
                 // Add a random service to avoid the service domain being deleted
                 plb_.UpdateService(ServiceDescription(
                     L"rgPlainService",
-                    wstring(description.ServiceTypeName),           // Service type
-                    wstring(appName),                   // Application name
+                    std::wstring(description.ServiceTypeName),           // Service type
+                    std::wstring(appName),                   // Application name
                     true,                               // Stateful?
                     L"",                       // Placement constraints
                     L"",                       // Parent
                     true,                               // Aligned affinity
-                    vector<ServiceMetric>(description.Metrics),           // Default metrics
+                    std::vector<ServiceMetric>(description.Metrics),           // Default metrics
                     description.DefaultMoveCost,               // Move cost
                     false                              // On every node
                 ));
@@ -285,14 +284,14 @@ void PlacementAndLoadBalancingTestHelper::RefreshServicePackageForRG(
             ServiceModel::ServicePackageIdentifier & spId = serviceTypes.find(description.ServiceTypeName)->second;
 
             plb_.UpdateService(ServiceDescription(
-                wstring(description.Name),
-                wstring(description.ServiceTypeName),           // Service type
-                wstring(appName),                   // Application name
+                std::wstring(description.Name),
+                std::wstring(description.ServiceTypeName),           // Service type
+                std::wstring(appName),                   // Application name
                 description.IsStateful,                               // Stateful?
-                wstring(description.PlacementConstraints),                       // Placement constraints
-                wstring(description.AffinitizedService),                       // Parent
+                std::wstring(description.PlacementConstraints),                       // Placement constraints
+                std::wstring(description.AffinitizedService),                       // Parent
                 description.AlignedAffinity,                               // Aligned affinity
-                vector<ServiceMetric>(description.Metrics),           // Default metrics
+                std::vector<ServiceMetric>(description.Metrics),           // Default metrics
                 description.DefaultMoveCost,               // Move cost
                 description.OnEveryNode,                              // On every node
                 description.PartitionCount,                                  // Partition count
@@ -301,7 +300,7 @@ void PlacementAndLoadBalancingTestHelper::RefreshServicePackageForRG(
                 ServiceModel::ServicePackageIdentifier(spId),
                 ServiceModel::ServicePackageActivationMode::SharedProcess,
                 0,
-                vector<ServiceScalingPolicyDescription>(description.ScalingPolicies)
+                std::vector<ServiceScalingPolicyDescription>(description.ScalingPolicies)
             ));  // Service package
         }
 
@@ -329,18 +328,18 @@ void PlacementAndLoadBalancingTestHelper::Refresh(Common::StopwatchTime now)
     if (!hasServicePackage && !hasApp)
     {
         PLBConfig::KeyIntegerValueMap activityThresholds = PLBConfig::GetConfig().MetricActivityThresholds;
-        activityThresholds.insert(make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, INT_MAX));
-        activityThresholds.insert(make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, INT_MAX));
+        activityThresholds.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, INT_MAX));
+        activityThresholds.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, INT_MAX));
         PLBConfigScopeChange(MetricActivityThresholds, PLBConfig::KeyIntegerValueMap, activityThresholds);
 
         PLBConfig::KeyDoubleValueMap balancingThresholds = PLBConfig::GetConfig().MetricBalancingThresholds;
-        balancingThresholds.insert(make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, 0));
-        balancingThresholds.insert(make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, 0));
+        balancingThresholds.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, 0));
+        balancingThresholds.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, 0));
         PLBConfigScopeChange(MetricBalancingThresholds, PLBConfig::KeyDoubleValueMap, balancingThresholds);
 
         PLBConfig::KeyDoubleValueMap metricWeight = PLBConfig::GetConfig().GlobalMetricWeights;
-        metricWeight.insert(make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, 0));
-        metricWeight.insert(make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, 0));
+        metricWeight.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, 0));
+        metricWeight.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, 0));
         PLBConfigScopeChange(GlobalMetricWeights, PLBConfig::KeyDoubleValueMap, metricWeight);
 
         plb_.Refresh(newNow);
@@ -382,7 +381,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckLoadReport(std::wstring const& se
 bool PlacementAndLoadBalancingTestHelper::CheckLoadValue(
     std::wstring const& serviceName,
     Common::Guid fuId,
-    wstring const& metricName,
+    std::wstring const& metricName,
     ReplicaRole::Enum role,
     unsigned int loadValue,
     Federation::NodeId const& nodeId,
@@ -466,7 +465,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckMoveCostValue(std::wstring const&
     return false;
 }
 
-void PlacementAndLoadBalancingTestHelper::GetReservedLoad(wstring const& metricName, std::int64_t & reservedCapacity, std::int64_t & reservedLoadUsed) const
+void PlacementAndLoadBalancingTestHelper::GetReservedLoad(std::wstring const& metricName, std::int64_t & reservedCapacity, std::int64_t & reservedLoadUsed) const
 {
     auto sdIterator = plb_.metricToDomainTable_.find(metricName);
 
@@ -556,7 +555,7 @@ void PlacementAndLoadBalancingTestHelper::Test_GetServicePackageReplicaCountForG
     }
 }
 
-void PlacementAndLoadBalancingTestHelper::GetReservedLoadNode(wstring const& metricName, std::int64_t & reservedLoadUsed, Federation::NodeId nodeId) const
+void PlacementAndLoadBalancingTestHelper::GetReservedLoadNode(std::wstring const& metricName, std::int64_t & reservedLoadUsed, Federation::NodeId nodeId) const
 {
     auto sdIterator = plb_.metricToDomainTable_.find(metricName);
 
@@ -574,7 +573,7 @@ void PlacementAndLoadBalancingTestHelper::GetReservedLoadNode(wstring const& met
 void PlacementAndLoadBalancingTestHelper::GetApplicationSumLoadAndCapacityHelper(
     ServiceDomain const& serviceDomain,
     std::uint64_t appId,
-    wstring const& metricName,
+    std::wstring const& metricName,
     std::int64_t & appSumLoad,
     std::int64_t& size) const
 {
@@ -595,8 +594,8 @@ void PlacementAndLoadBalancingTestHelper::GetApplicationSumLoadAndCapacityHelper
 // applicationToDomainTable_ will add to domain only appGroup applications (which has scaleout or reservation/capacity/ instance capacity for some metic)
 // for nonAppGroup applications applicationToDomainTable_ will be empty
 void PlacementAndLoadBalancingTestHelper::GetApplicationSumLoadAndCapacity(
-    wstring const& appName, 
-    wstring const& metricName, 
+    std::wstring const& appName,
+    std::wstring const& metricName,
     std::int64_t & appSumLoad,
     std::int64_t& size) const
 {
@@ -829,7 +828,7 @@ void PlacementAndLoadBalancingTestHelper::InduceRepartitioningFailure(std::wstri
     auto serviceId = plb_.GetServiceId(serviceName);
     ASSERT_IF(serviceId == 0, "Service not found in PlacementAndLoadBalancingTestHelper::InduceRepartitioningFailure");
     AcquireExclusiveLock grab(plb_.autoScalingFailedOperationsVectorsLock_);
-    plb_.pendingAutoScalingFailedRepartitions_.push_back(make_pair(serviceId, error));
+    plb_.pendingAutoScalingFailedRepartitions_.push_back(std::make_pair(serviceId, error));
 }
 
 std::int64_t PlacementAndLoadBalancingTestHelper::GetInBuildCountPerNode(int node, std::wstring metricName)

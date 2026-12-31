@@ -9,7 +9,6 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
@@ -40,7 +39,7 @@ public:
     }
 
 private:
-    map<unsigned int, SerializableActivationFactory*> factories_;
+    std::map<unsigned int, SerializableActivationFactory*> factories_;
     RwLock lock_;
 };
 

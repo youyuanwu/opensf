@@ -21,7 +21,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -67,7 +66,7 @@ ServicePlacementPolicyDescription & ServicePlacementPolicyDescription::operator 
 {
     if (this != &other)
     {
-        domainName_ = move(other.domainName_);
+        domainName_ = std::move(other.domainName_);
         type_ = other.type_;
     }
 

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TextWriter.h"
 #include "Common/FabricSerialization.h"
 #include "Hosting2/CleanupContainerCertificateExportRequest.h"
@@ -11,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -22,8 +20,8 @@ CleanupContainerCertificateExportRequest::CleanupContainerCertificateExportReque
 }
 
 CleanupContainerCertificateExportRequest::CleanupContainerCertificateExportRequest(
-    map<std::wstring, std::wstring> certificatePaths,
-    map<std::wstring, std::wstring> certificatePasswordPaths)
+    std::map<std::wstring, std::wstring> certificatePaths,
+    std::map<std::wstring, std::wstring> certificatePasswordPaths)
     : certificatePaths_(certificatePaths),
     certificatePasswordPaths_(certificatePasswordPaths)
 {

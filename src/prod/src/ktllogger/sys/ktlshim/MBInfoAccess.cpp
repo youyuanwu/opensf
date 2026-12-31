@@ -9,6 +9,8 @@
 
 #include "KtlLogShimKernel.h"
 
+import std;
+
 MBInfoAccess::MBInfoAccess(
 ) :
    _ExclAccessEvent(false,         // set as AutoReset (not manual reset)

@@ -27,7 +27,6 @@ import std;
 import opensf.common.tracing;
 import opensf.os.process;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -127,7 +126,7 @@ private:
             timeout);
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation) { OnRegistrationCompleted(operation, false); },
             thisSPtr);
@@ -196,13 +195,13 @@ private:
     {
         RegisterFabricActivatorClientRequest registerRequest(owner_.processId_, owner_.nodeId_, owner_.nodeInstanceId_);
 
-        MessageUPtr request = make_unique<Message>(registerRequest);
+        MessageUPtr request = std::make_unique<Message>(registerRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::RegisterFabricActivatorClient));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "RegisterFabricActivatorClient: Message={0}, Body={1}", *request, registerRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -254,7 +253,7 @@ private:
     {
         MessageUPtr request = owner_.CreateUnregisterClientRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnUnregisterCompleted(operation, false); },
             thisSPtr);
@@ -322,10 +321,10 @@ class FabricActivatorClient::ActivateProcessAsyncOperation : public AsyncOperati
 public:
     ActivateProcessAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & applicationId,
-        wstring const & appServiceId,
+        std::wstring const & applicationId,
+        std::wstring const & appServiceId,
         ProcessDescriptionUPtr const & processDescription,
-        wstring const & secUser,
+        std::wstring const & secUser,
         bool isContainerHost,
         ContainerDescriptionUPtr && containerDescription,
         TimeSpan const timeout,
@@ -338,7 +337,7 @@ public:
         processDescription_(processDescription),
         secUser_(secUser),
         isContainerHost_(isContainerHost),
-        containerDescription_(move(containerDescription)),
+        containerDescription_(std::move(containerDescription)),
         timeoutHelper_(timeout),
         processId_()
     {
@@ -367,7 +366,7 @@ protected:
 
         MessageUPtr request = CreateActivateProcessRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnActivateProcessCompleted(operation, false); },
             thisSPtr);
@@ -424,7 +423,7 @@ private:
             {
                 auto msg = replyBody.ErrorMessage;
                 err = ErrorCode(err.ReadValue(),
-                    move(msg));
+                    std::move(msg));
             }
             else
             {
@@ -448,13 +447,13 @@ private:
             isContainerHost_,
             *containerDescription_);
 
-        MessageUPtr request = make_unique<Message>(activateRequest);
+        MessageUPtr request = std::make_unique<Message>(activateRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ActivateProcessRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateActivateProcessRequest: Message={0}, Body={1}", *request, activateRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
@@ -463,9 +462,9 @@ private:
     FabricActivatorClient & owner_;
     ProcessDescriptionUPtr const & processDescription_;
     ContainerDescriptionUPtr containerDescription_;
-    wstring const secUser_;
-    wstring const applicationId_;
-    wstring const appServiceId_;
+    std::wstring const secUser_;
+    std::wstring const applicationId_;
+    std::wstring const appServiceId_;
     std::uint32_t processId_;
     bool isContainerHost_;
 };
@@ -475,11 +474,11 @@ class FabricActivatorClient::ConfigureContainerGroupAsyncOperation : public Asyn
 public:
     ConfigureContainerGroupAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & servicePackageId,
-        wstring const & partitionId,
-        wstring const & servicePackageActivationId,
+        std::wstring const & servicePackageId,
+        std::wstring const & partitionId,
+        std::wstring const & servicePackageActivationId,
         ServiceModel::NetworkType::Enum networkType,
-        wstring const & openNetworkAssignedIp,
+        std::wstring const & openNetworkAssignedIp,
         std::map<std::wstring, std::wstring> const & overlayNetworkResources,
         std::vector<std::wstring> const & dnsServers,
         AppInfo appInfo,
@@ -513,12 +512,12 @@ public:
     {
     }
 
-    static ErrorCode ConfigureContainerGroupAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerName)
+    static ErrorCode ConfigureContainerGroupAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerName)
     {
         auto thisPtr = AsyncOperation::End<ConfigureContainerGroupAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            containerName = move(thisPtr->containerName_);
+            containerName = std::move(thisPtr->containerName_);
         }
         return thisPtr->Error;
     }
@@ -548,7 +547,7 @@ protected:
 
             MessageUPtr request = CreateConfigureContainerGroupRequest();
             auto operation = owner_.Client.BeginRequest(
-                move(request),
+                std::move(request),
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { OnConfigureGroupCompleted(operation, false); },
                 thisSPtr);
@@ -620,7 +619,7 @@ private:
             {
                 auto msg = replyBody.ErrorMessage;
                 err = ErrorCode(err.ReadValue(),
-                    move(msg));
+                    std::move(msg));
             }
 
             TryComplete(operation->Parent, err);
@@ -662,26 +661,26 @@ private:
             spRg_);
 #endif
 
-        MessageUPtr request = make_unique<Message>(setupRequest);
+        MessageUPtr request = std::make_unique<Message>(setupRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::SetupContainerGroup));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateActivateProcessRequest: Message={0}, Body={1}", *request, setupRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring servicePackageId_;
-    wstring appId_;
-    wstring appfolder_;
-    wstring appName_;
-    wstring partitionId_;
-    wstring servicePackageActivationId_;
+    std::wstring servicePackageId_;
+    std::wstring appId_;
+    std::wstring appfolder_;
+    std::wstring appName_;
+    std::wstring partitionId_;
+    std::wstring servicePackageActivationId_;
     ServiceModel::NetworkType::Enum networkType_;
-    wstring openNetworkAssignedIp_;
+    std::wstring openNetworkAssignedIp_;
     std::map<std::wstring, std::wstring> overlayNetworkResources_;
     std::vector<std::wstring> dnsServers_;
     ServicePackageResourceGovernanceDescription const & spRg_;
@@ -689,7 +688,7 @@ private:
     ContainerPodDescription podDescription_;
 #endif
     bool cleanup_;
-    wstring containerName_;
+    std::wstring containerName_;
 };
 
 class FabricActivatorClient::DeactivateProcessAsyncOperation : public AsyncOperation
@@ -697,7 +696,7 @@ class FabricActivatorClient::DeactivateProcessAsyncOperation : public AsyncOpera
 public:
     DeactivateProcessAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & appServiceId,
+        std::wstring const & appServiceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -726,7 +725,7 @@ protected:
 
         MessageUPtr request = CreateRequestMessage();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnDeactivateProcessCompleted(operation, false); },
             thisSPtr);
@@ -779,20 +778,20 @@ private:
             appServiceId_,
             timeoutHelper_.GetRemainingTime().Ticks);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DeactivateProcessRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateDeactivateProcessRequest: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring const appServiceId_;
+    std::wstring const appServiceId_;
 };
 
 class FabricActivatorClient::ActivateHostedServiceAsyncOperation : public AsyncOperation
@@ -830,7 +829,7 @@ protected:
 
         MessageUPtr request = CreateActivateHostedServiceRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnActivateHostedServiceCompleted(operation, false); },
             thisSPtr);
@@ -885,13 +884,13 @@ private:
     {
         ActivateHostedServiceRequest request(params_);
 
-        MessageUPtr message = make_unique<Message>(request);
+        MessageUPtr message = std::make_unique<Message>(request);
         message->Headers.Add(Transport::ActorHeader(Actor::HostedServiceActivator));
         message->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ActivateHostedServiceRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateActivateHostedServiceRequest: Message={0}, Body={1}", *message, request);
 
-        return move(message);
+        return std::move(message);
     }
 
 
@@ -907,7 +906,7 @@ public:
 
     DeactivateHostedServiceAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -936,7 +935,7 @@ protected:
 
         MessageUPtr request = CreateDeactivateHostedServiceRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnDeactivateHostedServiceCompleted(operation, false); },
             thisSPtr);
@@ -991,19 +990,19 @@ private:
     {
         DeactivateHostedServiceRequest request(serviceName_);
 
-        MessageUPtr message = make_unique<Message>(request);
+        MessageUPtr message = std::make_unique<Message>(request);
         message->Headers.Add(Transport::ActorHeader(Actor::HostedServiceActivator));
         message->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DeactivateHostedServiceRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateDeactivateHostedServiceRequest: Message={0}, Body={1}", *message, request);
 
-        return move(message);
+        return std::move(message);
     }
 
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
 
-    wstring serviceName_;
+    std::wstring serviceName_;
 };
 
 class FabricActivatorClient::TerminateProcessAsyncOperation : public AsyncOperation
@@ -1011,7 +1010,7 @@ class FabricActivatorClient::TerminateProcessAsyncOperation : public AsyncOperat
 public:
     TerminateProcessAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & appServiceId,
+        std::wstring const & appServiceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -1045,7 +1044,7 @@ private:
 
         MessageUPtr request = CreateRequestMessage();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             requestTimeout_,
             [this](AsyncOperationSPtr const & operation) { OnDeactivateProcessCompleted(operation, false); },
             thisSPtr);
@@ -1105,13 +1104,13 @@ private:
             appServiceId_,
             timeoutHelper_.GetRemainingTime().Ticks);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::TerminateProcessRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateDeactivateProcessRequest: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 
@@ -1119,7 +1118,7 @@ private:
     FabricActivatorClient & owner_;
     TimeoutHelper timeoutHelper_;
     TimeSpan requestTimeout_;
-    wstring const appServiceId_;
+    std::wstring const appServiceId_;
 };
 
 class FabricActivatorClient::ConfigureSecurityPrincipalsAsyncOperation : public AsyncOperation
@@ -1127,7 +1126,7 @@ class FabricActivatorClient::ConfigureSecurityPrincipalsAsyncOperation : public 
 public:
     ConfigureSecurityPrincipalsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & applicationId,
+        std::wstring const & applicationId,
         std::uint32_t applicationPackageCounter,
         PrincipalsDescription const & principalsDescription,
         int const allowedUserCreationFailureCount,
@@ -1155,7 +1154,7 @@ public:
         auto thisPtr = AsyncOperation::End<ConfigureSecurityPrincipalsAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            principalsContext = move(thisPtr->principalsContext_);
+            principalsContext = std::move(thisPtr->principalsContext_);
         }
         return thisPtr->Error;
     }
@@ -1171,7 +1170,7 @@ protected:
 
         MessageUPtr request = CreateConfigureSecurityPrincipalsRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnConfigureSecurityPrincipalsCompleted(operation, false); },
             thisSPtr);
@@ -1217,7 +1216,7 @@ private:
         }
         if (replyBody.Error.IsSuccess())
         {
-            this->principalsContext_ = make_unique<PrincipalsProviderContext>();
+            this->principalsContext_ = std::make_unique<PrincipalsProviderContext>();
             this->principalsContext_->AddSecurityPrincipals(replyBody.PrincipalInformation);
         }
         TryComplete(operation->Parent, replyBody.Error);
@@ -1234,13 +1233,13 @@ private:
             configureForNode_,
             updateExisting_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ConfigureSecurityPrincipalRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateConfigureSecurityPrincipalsRequest: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
@@ -1248,7 +1247,7 @@ private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     PrincipalsDescription const & principalsDescription_;
-    wstring const applicationId_;
+    std::wstring const applicationId_;
     std::uint32_t applicationPackageCounter_;
     PrincipalsProviderContextUPtr principalsContext_;
     int const allowedUserCreationFailureCount_;
@@ -1261,7 +1260,7 @@ class FabricActivatorClient::CleanupSecurityPrincipalsAsyncOperation : public As
 public:
     CleanupSecurityPrincipalsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & applicationId,
+        std::wstring const & applicationId,
         bool const cleanupForNode,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1292,7 +1291,7 @@ protected:
 
         MessageUPtr request = CreateCleanupSecurityPrincipalsRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnCleanupSecurityPrincipalsCompleted(operation, false); },
             thisSPtr);
@@ -1341,27 +1340,27 @@ private:
 
     MessageUPtr CreateCleanupSecurityPrincipalsRequest()
     {
-        vector<wstring> appIds;
+        std::vector<std::wstring> appIds;
         appIds.push_back(applicationId_);
         CleanupSecurityPrincipalRequest cleanupRequest(
             owner_.nodeId_,
             appIds,
             cleanupForNode_);
 
-        MessageUPtr request = make_unique<Message>(cleanupRequest);
+        MessageUPtr request = std::make_unique<Message>(cleanupRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::CleanupSecurityPrincipalRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateCleanupSecurityPrincipalsRequest: Message={0}, Body={1}", *request, cleanupRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring applicationId_;
+    std::wstring applicationId_;
     bool const cleanupForNode_;
 };
 
@@ -1370,7 +1369,7 @@ class FabricActivatorClient::CleanupApplicationLocalGroupsAsyncOperation : publi
 public:
     CleanupApplicationLocalGroupsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        vector<wstring> const & applicationIds,
+        std::vector<std::wstring> const & applicationIds,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1382,10 +1381,10 @@ public:
     {
     }
 
-    static ErrorCode CleanupApplicationLocalGroupsAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ vector<wstring> & deletedAppIds)
+    static ErrorCode CleanupApplicationLocalGroupsAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::vector<std::wstring> & deletedAppIds)
     {
         auto thisPtr = AsyncOperation::End<CleanupApplicationLocalGroupsAsyncOperation>(operation);
-        deletedAppIds = move(thisPtr->deletedAppIds_);
+        deletedAppIds = std::move(thisPtr->deletedAppIds_);
         return thisPtr->Error;
     }
 
@@ -1401,7 +1400,7 @@ protected:
 
         MessageUPtr request = CreateCleanupSecurityPrincipalsRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnCleanupSecurityPrincipalsCompleted(operation, false); },
             thisSPtr);
@@ -1445,7 +1444,7 @@ private:
             TryComplete(operation->Parent, error);
             return;
         }
-        deletedAppIds_ = move(replyBody.DeletedAppIds);
+        deletedAppIds_ = std::move(replyBody.DeletedAppIds);
         TryComplete(operation->Parent, replyBody.Error);
     }
 
@@ -1456,21 +1455,21 @@ private:
             applicationIds_,
             false);
 
-        MessageUPtr request = make_unique<Message>(cleanupRequest);
+        MessageUPtr request = std::make_unique<Message>(cleanupRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::CleanupApplicationLocalGroup));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateApplicationLocalGroupsRequest: Message={0}, Body={1}", *request, cleanupRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    vector<wstring> applicationIds_;
-    vector<wstring> deletedAppIds_;
+    std::vector<std::wstring> applicationIds_;
+    std::vector<std::wstring> deletedAppIds_;
 };
 
 #if defined(PLATFORM_UNIX)
@@ -1479,7 +1478,7 @@ class FabricActivatorClient::DeleteApplicationFoldersAsyncOperation : public Asy
 public:
     DeleteApplicationFoldersAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        vector<wstring> const & appFolders,
+        std::vector<std::wstring> const & appFolders,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1491,10 +1490,10 @@ public:
     {
     }
 
-    static ErrorCode DeleteApplicationFoldersAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ vector<wstring> & deletedAppFolders)
+    static ErrorCode DeleteApplicationFoldersAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::vector<std::wstring> & deletedAppFolders)
     {
         auto thisPtr = AsyncOperation::End<DeleteApplicationFoldersAsyncOperation>(operation);
-        deletedAppFolders = move(thisPtr->deletedAppFolders_);
+        deletedAppFolders = std::move(thisPtr->deletedAppFolders_);
         return thisPtr->Error;
     }
 
@@ -1510,7 +1509,7 @@ protected:
 
         MessageUPtr request = CreateDeleteFoldersRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnDeleteFoldersCompleted(operation, false); },
             thisSPtr);
@@ -1554,7 +1553,7 @@ private:
             TryComplete(operation->Parent, error);
             return;
         }
-        deletedAppFolders_ = move(replyBody.DeletedAppFolders);
+        deletedAppFolders_ = std::move(replyBody.DeletedAppFolders);
         TryComplete(operation->Parent, replyBody.Error);
     }
 
@@ -1564,21 +1563,21 @@ private:
             owner_.nodeId_,
             appFolders_);
 
-        MessageUPtr request = make_unique<Message>(deleteRequest);
+        MessageUPtr request = std::make_unique<Message>(deleteRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DeleteApplicationFolder));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "DeleteApplicationFolderRequest: Message={0}, Body={1}", *request, deleteRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    vector<wstring> appFolders_;
-    vector<wstring> deletedAppFolders_;
+    std::vector<std::wstring> appFolders_;
+    std::vector<std::wstring> deletedAppFolders_;
 };
 
 #endif
@@ -1589,8 +1588,8 @@ public:
     ConfigureCrashDumpsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
         bool enable,
-        wstring const & servicePackageId,
-        vector<wstring> const & exeNames,
+        std::wstring const & servicePackageId,
+        std::vector<std::wstring> const & exeNames,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1621,7 +1620,7 @@ protected:
 
         MessageUPtr request = CreateConfigureCrashDumpRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnConfigureCrashDumpCompleted(operation, false); },
             thisSPtr);
@@ -1676,21 +1675,21 @@ private:
             servicePackageId_,
             exeNames_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ConfigureCrashDumpRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "ConfigureCrashDumpRequest: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     bool enable_;
-    wstring const & servicePackageId_;
-    vector<wstring> const & exeNames_;
+    std::wstring const & servicePackageId_;
+    std::vector<std::wstring> const & exeNames_;
 };
 
 class FabricActivatorClient::ConfigureEndpointSecurityAsyncOperation : public AsyncOperation
@@ -1698,12 +1697,12 @@ class FabricActivatorClient::ConfigureEndpointSecurityAsyncOperation : public As
 public:
     ConfigureEndpointSecurityAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & principalSid,
+        std::wstring const & principalSid,
         unsigned int port,
         bool isHttps,
         bool cleanupAcls,
-        wstring const & prefix,
-        wstring const & servicePackageId,
+        std::wstring const & prefix,
+        std::wstring const & servicePackageId,
         bool isSharedPort,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1737,7 +1736,7 @@ protected:
 
         MessageUPtr request = CreateConfigureEndpointSecurityRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnConfigureEndpointSecurityCompleted(operation, false); },
             thisSPtr);
@@ -1787,7 +1786,7 @@ private:
         {
             auto msg = replyBody.ErrorMessage;
             err = ErrorCode(err.ReadValue(),
-                move(msg));
+                std::move(msg));
         }
         TryComplete(operation->Parent, err);
     }
@@ -1803,7 +1802,7 @@ private:
             owner_.nodeId_,
             isSharedPort_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         if (cleanupAcls_)
         {
@@ -1816,19 +1815,19 @@ private:
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "ConfigureEndpointSecurityRequest: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring const principalSid_;
+    std::wstring const principalSid_;
     unsigned int port_;
     bool isHttps_;
     bool cleanupAcls_;
-    wstring prefix_;
-    wstring servicePackageId_;
+    std::wstring prefix_;
+    std::wstring servicePackageId_;
     bool isSharedPort_;
 };
 
@@ -1837,8 +1836,8 @@ class FabricActivatorClient::ConfigureEndpointCertificateAndFirewallPolicyAsyncO
 public:
     ConfigureEndpointCertificateAndFirewallPolicyAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & servicePackageId,
-        vector<EndpointCertificateBinding> endpointBindings,
+        std::wstring const & servicePackageId,
+        std::vector<EndpointCertificateBinding> endpointBindings,
         bool cleanup,
         bool cleanupFirewallPolicy,
         std::vector<Common::Win32Long> const & firewallPorts,
@@ -1877,7 +1876,7 @@ protected:
 
         MessageUPtr request = CreateConfigureEndpointBindingAndFirewallPolicyRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnConfigureEndpointBindingAndFirewallPolicyCompleted(operation, false); },
             thisSPtr);
@@ -1937,7 +1936,7 @@ private:
         {
             auto msg = replyBody.ErrorMessage;
             err = ErrorCode(err.ReadValue(),
-                move(msg));
+                std::move(msg));
         }
         TryComplete(operation->Parent, err);
     }
@@ -1953,13 +1952,13 @@ private:
             firewallPorts_,
             owner_.nodeInstanceId_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ConfigureEndpointCertificatesAndFirewallPolicy));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "ConfigureEndpointCertificatesAndFirewallPolicy: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
     void RescheduleRequest(AsyncOperationSPtr const & thisSPtr)
@@ -2010,11 +2009,11 @@ private:
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring servicePackageId_;
-    vector<EndpointCertificateBinding> bindings_;
+    std::wstring servicePackageId_;
+    std::vector<EndpointCertificateBinding> bindings_;
     bool cleanup_;
     bool cleanupFirewallPolicy_;
-    vector<Common::Win32Long> firewallPorts_;
+    std::vector<Common::Win32Long> firewallPorts_;
     bool retryOnFailure_;
     TimerSPtr timer_;
     int retryCount_;
@@ -2044,8 +2043,8 @@ public:
     static ErrorCode ConfigureContainerCertificateExportAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::map<std::wstring, std::wstring> & certificatePaths, /* [out] */ std::map<std::wstring, std::wstring> & certificatePasswordPaths)
     {
         auto thisPtr = AsyncOperation::End<ConfigureContainerCertificateExportAsyncOperation>(operation);
-        certificatePaths = move(thisPtr->certificatePaths_);
-        certificatePasswordPaths = move(thisPtr->certificatePasswordPaths_);
+        certificatePaths = std::move(thisPtr->certificatePaths_);
+        certificatePasswordPaths = std::move(thisPtr->certificatePasswordPaths_);
         return thisPtr->Error;
     }
 
@@ -2061,7 +2060,7 @@ protected:
         MessageUPtr request = CreateConfigureContainerCertificateExportRequest();
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation)
         {
@@ -2109,8 +2108,8 @@ private:
             return;
         }
 
-        certificatePaths_ = move(replyBody.CertificatePaths);
-        certificatePasswordPaths_ = move(replyBody.CertificatePasswordPaths);
+        certificatePaths_ = std::move(replyBody.CertificatePaths);
+        certificatePasswordPaths_ = std::move(replyBody.CertificatePasswordPaths);
         TryComplete(operation->Parent, replyBody.Error);
     }
 
@@ -2120,13 +2119,13 @@ private:
             certificateRef_,
             workDirectoryPath_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ConfigureContainerCertificateExport));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "ConfigureContainerCertificateExport: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -2174,7 +2173,7 @@ protected:
         MessageUPtr request = CreateCleanupContainerCertificateExportRequest();
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation)
         {
@@ -2231,13 +2230,13 @@ private:
             certificatePaths_,
             certificatePasswordPaths_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::CleanupContainerCertificateExport));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CleanupContainerCertificateExport: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -2252,7 +2251,7 @@ class FabricActivatorClient::CreateSymbolicLinkAsyncOperation : public AsyncOper
 public:
     CreateSymbolicLinkAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
+        std::vector<ArrayPair<std::wstring, std::wstring>> const & symbolicLinks,
         std::uint32_t flags,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -2282,7 +2281,7 @@ protected:
 
         MessageUPtr request = PrepareCreateSymbolicLinkRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnCreateSymbolicLinkCompleted(operation, false); },
             thisSPtr);
@@ -2335,21 +2334,21 @@ private:
             symbolicLinks_,
             flags_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::CreateSymbolicLinkRequest));
 
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "CreateSymbolicLinkRequest: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    vector<ArrayPair<wstring, wstring>> symbolicLinks_;
+    std::vector<ArrayPair<std::wstring, std::wstring>> symbolicLinks_;
     std::uint32_t flags_;
 };
 
@@ -2358,7 +2357,7 @@ class FabricActivatorClient::ConfigureSharedFolderACLsAsyncOperation : public As
 public:
     ConfigureSharedFolderACLsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        vector<wstring> const & sharedPaths,
+        std::vector<std::wstring> const & sharedPaths,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2386,7 +2385,7 @@ protected:
 
         MessageUPtr request = PrepareRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnRequestCompleted(operation, false); },
             thisSPtr);
@@ -2439,21 +2438,21 @@ private:
             sharedPaths_,
             timeoutHelper_.GetRemainingTime().Ticks);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ConfigureSharedFolderACL));
 
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "ConfigureSharedFolderRequest: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    vector<wstring> sharedPaths_;
+    std::vector<std::wstring> sharedPaths_;
 };
 
 class FabricActivatorClient::ConfigureSBMShareAsyncOperation : public AsyncOperation
@@ -2461,10 +2460,10 @@ class FabricActivatorClient::ConfigureSBMShareAsyncOperation : public AsyncOpera
 public:
     ConfigureSBMShareAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        vector<std::wstring> const & sidPrincipals,
+        std::vector<std::wstring> const & sidPrincipals,
         std::uint32_t accessMask,
-        wstring const & localFullPath,
-        wstring const & shareName,
+        std::wstring const & localFullPath,
+        std::wstring const & shareName,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2495,7 +2494,7 @@ protected:
 
         MessageUPtr request = PrepareRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnRequestCompleted(operation, false); },
             thisSPtr);
@@ -2551,13 +2550,13 @@ private:
             shareName_,
             timeoutHelper_.GetRemainingTime().Ticks);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ConfigureSMBShare));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "ConfigureSMBShare: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
@@ -2565,10 +2564,10 @@ private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
 
-    vector<std::wstring> sidPrincipals_;
+    std::vector<std::wstring> sidPrincipals_;
     std::uint32_t accessMask_;
-    wstring localFullPath_;
-    wstring shareName_;
+    std::wstring localFullPath_;
+    std::wstring shareName_;
 };
 
 class FabricActivatorClient::AssignIpAddressesAsyncOperation : public AsyncOperation
@@ -2576,8 +2575,8 @@ class FabricActivatorClient::AssignIpAddressesAsyncOperation : public AsyncOpera
 public:
     AssignIpAddressesAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & servicePackageId,
-        vector<wstring> const & codePackageNames,
+        std::wstring const & servicePackageId,
+        std::vector<std::wstring> const & codePackageNames,
         bool cleanup,
         TimeSpan const & timeSpan,
         AsyncCallback const & callback,
@@ -2593,12 +2592,12 @@ public:
 
     static ErrorCode AssignIpAddressesAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<wstring> & ipAssignments)
+        /* [out] */ std::vector<std::wstring> & ipAssignments)
     {
         auto thisPtr = AsyncOperation::End<AssignIpAddressesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            ipAssignments = move(thisPtr->assignedIps_);
+            ipAssignments = std::move(thisPtr->assignedIps_);
         }
         return thisPtr->Error;
     }
@@ -2614,7 +2613,7 @@ protected:
 
         MessageUPtr request = CreateAssignIpAddressRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnIpAssignmentRequestCompleted(operation, false); },
             thisSPtr);
@@ -2670,23 +2669,23 @@ private:
             codePackageNames_,
             cleanup_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::AssignIpAddresses));
 
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "AssignIpAddressesRequest: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring servicePackageId_;
-    vector<wstring> codePackageNames_;
-    vector<wstring> assignedIps_;
+    std::wstring servicePackageId_;
+    std::vector<std::wstring> codePackageNames_;
+    std::vector<std::wstring> assignedIps_;
     bool cleanup_;
 };
 
@@ -2695,10 +2694,10 @@ class FabricActivatorClient::ManageOverlayNetworkResourcesAsyncOperation : publi
 public:
     ManageOverlayNetworkResourcesAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & nodeName,
-        wstring const & nodeIpAddress,
-        wstring const & servicePackageId,
-        map<wstring, vector<wstring>> const & codePackageNetworkNames,
+        std::wstring const & nodeName,
+        std::wstring const & nodeIpAddress,
+        std::wstring const & servicePackageId,
+        std::map<std::wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
         ManageOverlayNetworkAction::Enum const action,
         TimeSpan const & timeSpan,
         AsyncCallback const & callback,
@@ -2716,12 +2715,12 @@ public:
 
     static ErrorCode ManageOverlayNetworkResourcesAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ std::map<wstring, std::map<std::wstring, std::wstring>> & assignedOverlayNetworkResources)
+        /* [out] */ std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedOverlayNetworkResources)
     {
         auto thisPtr = AsyncOperation::End<ManageOverlayNetworkResourcesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            assignedOverlayNetworkResources = move(thisPtr->assignedOverlayNetworkResources_);
+            assignedOverlayNetworkResources = std::move(thisPtr->assignedOverlayNetworkResources_);
         }
         return thisPtr->Error;
     }
@@ -2730,7 +2729,7 @@ protected:
 
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring actionStr(ManageOverlayNetworkAction::ToString(action_));
+        std::wstring actionStr(ManageOverlayNetworkAction::ToString(action_));
         StringUtility::ToLower(actionStr);
 
         WriteNoise(
@@ -2742,7 +2741,7 @@ protected:
 
         MessageUPtr request = CreateManageOverlayNetworkResourceRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnOverlayNetworkResourceManagementRequestCompleted(operation, false); },
             thisSPtr);
@@ -2790,14 +2789,14 @@ private:
         // re-hydrate original data structure
         for (auto const & nr : replyBody.AssignedNetworkResources)
         {
-            wstring codePackageName;
-            wstring networkName;
+            std::wstring codePackageName;
+            std::wstring networkName;
             StringUtility::SplitOnce(nr.first, codePackageName, networkName, L",");
 
             auto cpIter = assignedOverlayNetworkResources_.find(codePackageName);
             if (cpIter == assignedOverlayNetworkResources_.end())
             {
-                assignedOverlayNetworkResources_.insert(make_pair(codePackageName, std::map<std::wstring, std::wstring>()));
+                assignedOverlayNetworkResources_.insert(std::make_pair(codePackageName, std::map<std::wstring, std::wstring>()));
                 cpIter = assignedOverlayNetworkResources_.find(codePackageName);
             }
 
@@ -2825,24 +2824,24 @@ private:
             codePackageNetworkNames_,
             action_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ManageOverlayNetworkResources));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "Manage overlay network resources request: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
 
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring nodeName_;
-    wstring nodeIpAddress_;
-    wstring servicePackageId_;
-    map<wstring, vector<wstring>> codePackageNetworkNames_;
-    std::map<wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources_;
+    std::wstring nodeName_;
+    std::wstring nodeIpAddress_;
+    std::wstring servicePackageId_;
+    std::map<std::wstring, std::vector<std::wstring>> codePackageNetworkNames_;
+    std::map<std::wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources_;
     ManageOverlayNetworkAction::Enum action_;
 };
 
@@ -2851,9 +2850,9 @@ class FabricActivatorClient::UpdateOverlayNetworkRoutesAsyncOperation : public A
 public:
     UpdateOverlayNetworkRoutesAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        wstring const & networkName,
-        wstring const & nodeIpAddress,
-        wstring const & instanceID,
+        std::wstring const & networkName,
+        std::wstring const & nodeIpAddress,
+        std::wstring const & instanceID,
         std::int64_t const & sequenceNumber,
         bool const & isDelta,
         std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr> const & networkMappingTable,
@@ -2890,7 +2889,7 @@ protected:
 
         MessageUPtr request = CreateUpdateOverlayNetworkRoutesRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnUpdateOverlayNetworkRoutesRequestCompleted(operation, false); },
             thisSPtr);
@@ -2950,22 +2949,22 @@ private:
             this->isDelta_,
             this->networkMappingTable_);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::UpdateOverlayNetworkRoutes));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "Update overlay network routes request: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
 
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring networkName_;
-    wstring nodeIpAddress_;
-    wstring instanceID_;
+    std::wstring networkName_;
+    std::wstring nodeIpAddress_;
+    std::wstring instanceID_;
     std::int64_t sequenceNumber_;
     bool isDelta_;
     std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr> networkMappingTable_;
@@ -3004,8 +3003,8 @@ public:
         auto thisPtr = AsyncOperation::End<GetNetworkDeployedPackagesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            networkReservedCodePackages = move(thisPtr->networkReservedCodePackages_);
-            codePackageInstanceIdentifierContainerInfoMap = move(thisPtr->codePackageInstanceIdentifierContainerInfoMap_);
+            networkReservedCodePackages = std::move(thisPtr->networkReservedCodePackages_);
+            codePackageInstanceIdentifierContainerInfoMap = std::move(thisPtr->codePackageInstanceIdentifierContainerInfoMap_);
         }
         return thisPtr->Error;
     }
@@ -3022,7 +3021,7 @@ protected:
 
         MessageUPtr request = CreateGetNetworkDeployedPackagesRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnGetNetworkDeployedPackagesRequestCompleted(operation, false); },
             thisSPtr);
@@ -3080,14 +3079,14 @@ private:
     {
         for (auto const & nr : replyBody.NetworkDeployedPackages)
         {
-            wstring networkName;
-            wstring servicePackageId;
+            std::wstring networkName;
+            std::wstring servicePackageId;
             StringUtility::SplitOnce(nr.first, networkName, servicePackageId, L",");
 
             auto networkIter = networkReservedCodePackages_.find(networkName);
             if (networkIter == networkReservedCodePackages_.end())
             {
-                networkReservedCodePackages_.insert(make_pair(networkName, std::map<std::wstring, std::vector<std::wstring>>()));
+                networkReservedCodePackages_.insert(std::make_pair(networkName, std::map<std::wstring, std::vector<std::wstring>>()));
                 networkIter = networkReservedCodePackages_.find(networkName);
             }
 
@@ -3107,14 +3106,14 @@ private:
     {
         for (auto const & cp : replyBody.CodePackageInstanceIdentifierContainerInfoMap)
         {
-            wstring codePackageInstanceIdentifier;
-            wstring containerId;
+            std::wstring codePackageInstanceIdentifier;
+            std::wstring containerId;
             StringUtility::SplitOnce(cp.first, codePackageInstanceIdentifier, containerId, L",");
 
             auto cpIter = codePackageInstanceIdentifierContainerInfoMap_.find(codePackageInstanceIdentifier);
             if (cpIter == codePackageInstanceIdentifierContainerInfoMap_.end())
             {
-                codePackageInstanceIdentifierContainerInfoMap_.insert(make_pair(codePackageInstanceIdentifier, std::map<std::wstring, std::wstring>()));
+                codePackageInstanceIdentifierContainerInfoMap_.insert(std::make_pair(codePackageInstanceIdentifier, std::map<std::wstring, std::wstring>()));
                 cpIter = codePackageInstanceIdentifierContainerInfoMap_.find(codePackageInstanceIdentifier);
             }
 
@@ -3139,23 +3138,23 @@ private:
             this->nodeId_,
             this->codePackageInstanceAppHostMap_);
 
-        MessageUPtr request = make_unique<Message>(packagesRequest);
+        MessageUPtr request = std::make_unique<Message>(packagesRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::GetNetworkDeployedCodePackages));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "Get network deployed packages request: Message={0}, Body={1}", *request, packagesRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
 
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    vector<wstring> servicePackageIds_;
-    wstring codePackageName_;
-    wstring networkName_;
-    wstring nodeId_;
+    std::vector<std::wstring> servicePackageIds_;
+    std::wstring codePackageName_;
+    std::wstring networkName_;
+    std::wstring nodeId_;
     std::map<std::wstring, std::wstring> codePackageInstanceAppHostMap_;
     std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> networkReservedCodePackages_;
     std::map<std::wstring, std::map<std::wstring, std::wstring>> codePackageInstanceIdentifierContainerInfoMap_;
@@ -3184,7 +3183,7 @@ public:
         auto thisPtr = AsyncOperation::End<GetDeployedNetworksAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            networkNames = move(thisPtr->networkNames_);
+            networkNames = std::move(thisPtr->networkNames_);
         }
         return thisPtr->Error;
     }
@@ -3201,7 +3200,7 @@ protected:
 
         MessageUPtr request = CreateGetDeployedNetworksRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnGetDeployedNetworksRequestCompleted(operation, false); },
             thisSPtr);
@@ -3257,13 +3256,13 @@ private:
     {
         GetDeployedNetworksRequest networksRequest(networkType_);
 
-        MessageUPtr request = make_unique<Message>(networksRequest);
+        MessageUPtr request = std::make_unique<Message>(networksRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::GetDeployedNetworks));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "Get deployed networks request: Message={0}, Body={1}", *request, networksRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -3280,9 +3279,9 @@ public:
     FabricUpgradeAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
         bool const useFabricInstallerService,
-        wstring const & programToRun,
-        wstring const & arguments,
-        wstring const & downloadedFabricPackageLocation,
+        std::wstring const & programToRun,
+        std::wstring const & arguments,
+        std::wstring const & downloadedFabricPackageLocation,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -3312,7 +3311,7 @@ protected:
 
         MessageUPtr request = CreateFabricUpgradeRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnFabricUpgradeCompleted(operation, false); },
             thisSPtr);
@@ -3367,13 +3366,13 @@ private:
             arguments_,
             downloadedFabricPackageLocation_);
 
-        MessageUPtr request = make_unique<Message>(fabricUpgradeRequest);
+        MessageUPtr request = std::make_unique<Message>(fabricUpgradeRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::FabricUpgradeRequest));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "FabricUpgradeRequest: Message={0}, Body={1}", *request, fabricUpgradeRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
@@ -3381,9 +3380,9 @@ private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     bool const useFabricInstallerService_;
-    wstring const programToRun_;
-    wstring const arguments_;
-    wstring const downloadedFabricPackageLocation_;
+    std::wstring const programToRun_;
+    std::wstring const arguments_;
+    std::wstring const downloadedFabricPackageLocation_;
 };
 
 class FabricActivatorClient::ConfigureResourceACLsAsyncOperation : public AsyncOperation
@@ -3391,12 +3390,12 @@ class FabricActivatorClient::ConfigureResourceACLsAsyncOperation : public AsyncO
 public:
     ConfigureResourceACLsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
-        vector<wstring> const & sids,
+        std::vector<std::wstring> const & sids,
         std::uint32_t accessMask,
-        vector<CertificateAccessDescription> const & certificateAccessDescriptions,
-        vector<wstring> const & applicationFolders,
+        std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
+        std::vector<std::wstring> const & applicationFolders,
         std::uint32_t applicationCounter,
-        wstring const & nodeId,
+        std::wstring const & nodeId,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3430,7 +3429,7 @@ protected:
         MessageUPtr request = CreateConfigureResourceACLsRequest();
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnConfigureResourceACLsCompleted(operation, false); },
             thisSPtr);
@@ -3479,7 +3478,7 @@ private:
         {
             auto msg = replyBody.ErrorMessage;
             err = ErrorCode(err.ReadValue(),
-                move(msg));
+                std::move(msg));
         }
         TryComplete(operation->Parent, err);
     }
@@ -3495,25 +3494,25 @@ private:
             nodeId_,
             timeoutHelper_.GetRemainingTime().Ticks);
 
-        auto request = make_unique<Message>(configureRequest);
+        auto request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::SetupResourceACLs));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "ConfigureResourceACLsRequest: Message={0}, Body={1}", *request, configureRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    vector<wstring>  sids_;
-    vector<CertificateAccessDescription> const & certificateAccessDescription_;
-    vector<wstring> const & applicationFolders_;
+    std::vector<std::wstring>  sids_;
+    std::vector<CertificateAccessDescription> const & certificateAccessDescription_;
+    std::vector<std::wstring> const & applicationFolders_;
     std::uint32_t accessMask_;
     std::uint32_t applicationCounter_;
-    wstring nodeId_;
+    std::wstring nodeId_;
 };
 
 class FabricActivatorClient::DownloadContainerImagesAsyncOperation : public AsyncOperation
@@ -3552,7 +3551,7 @@ protected:
         MessageUPtr request = CreateDownloadContainerImageRequest();
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnContainerImageDownloadCompleted(operation, false); },
             thisSPtr);
@@ -3609,7 +3608,7 @@ private:
             {
                 auto msg = replyBody.ErrorMessage;
                 err = ErrorCode(err.ReadValue(),
-                    move(msg));
+                    std::move(msg));
             }
             CleanupTimer();
             TryComplete(operation->Parent, err);
@@ -3663,18 +3662,18 @@ private:
             images_,
             timeoutHelper_.GetRemainingTime().Ticks);
 
-        auto request = make_unique<Message>(downloadRequest);
+        auto request = std::make_unique<Message>(downloadRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DownloadContainerImages));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "DownloadContainerImagesRequest: Message={0}, Body={1}", *request, downloadRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
-    vector<ContainerImageDescription> images_;
+    std::vector<ContainerImageDescription> images_;
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     bool retryOnFailure_;
@@ -3687,7 +3686,7 @@ class FabricActivatorClient::DeleteContainerImagesAsyncOperation : public AsyncO
 {
 public:
     DeleteContainerImagesAsyncOperation(
-        std::vector<wstring> const & containerImages,
+        std::vector<std::wstring> const & containerImages,
         /* [in] */ FabricActivatorClient & owner,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -3717,7 +3716,7 @@ protected:
         MessageUPtr request = CreateDeleteContainerImageRequest();
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnContainerImageDeleteCompleted(operation, false); },
             thisSPtr);
@@ -3780,18 +3779,18 @@ private:
             images_,
             timeoutHelper_.GetRemainingTime().Ticks);
 
-        auto request = make_unique<Message>(downloadRequest);
+        auto request = std::make_unique<Message>(downloadRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DeleteContainerImages));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "DownloadContainerImagesRequest: Message={0}, Body={1}", *request, downloadRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
-    vector<wstring> images_;
+    std::vector<std::wstring> images_;
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
 };
@@ -3818,7 +3817,7 @@ public:
     {
     }
 
-    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
+    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -3837,7 +3836,7 @@ protected:
         MessageUPtr request = CreateGetContainerInfoRequest();
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnGetContainerInfoCompleted(operation, false); },
             thisSPtr);
@@ -3900,24 +3899,24 @@ private:
     {
         GetContainerInfoRequest getContainerInfoRequest(owner_.nodeId_, appServiceId_, isServicePackageActivationModeExclusive_, containerInfoType_, containerInfoArgs_);
 
-        auto request = make_unique<Message>(getContainerInfoRequest);
+        auto request = std::make_unique<Message>(getContainerInfoRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::GetContainerInfo));
 
         WriteNoise(TraceType_ActivatorClient, owner_.Root.TraceId, "GetContainerInfoRequest: Message={0}, Body={1}", *request, getContainerInfoRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 
 private:
-    wstring appServiceId_;
+    std::wstring appServiceId_;
     bool isServicePackageActivationModeExclusive_;
-    wstring containerInfoType_;
-    wstring containerInfoArgs_;
+    std::wstring containerInfoType_;
+    std::wstring containerInfoArgs_;
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
-    wstring containerInfo_;
+    std::wstring containerInfo_;
 };
 
 // GetImages AsyncOperation class implementation
@@ -3936,7 +3935,7 @@ public:
     {
     }
 
-    static ErrorCode GetImagesAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::vector<wstring>& images)
+    static ErrorCode GetImagesAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::vector<std::wstring>& images)
     {
         auto thisPtr = AsyncOperation::End<GetImagesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -3954,7 +3953,7 @@ protected:
 
         // Send request for images
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnGetImagesCompleted(operation, false); },
             thisSPtr);
@@ -4013,14 +4012,14 @@ private:
 
     MessageUPtr CreateGetImagesRequest()
     {
-        auto request = make_unique<Message>();
+        auto request = std::make_unique<Message>();
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::GetImages));
-        return move(request);
+        return std::move(request);
     }
 
 private:
-    std::vector<wstring> images_;
+    std::vector<std::wstring> images_;
     FabricActivatorClient & owner_;
     TimeoutHelper timeoutHelper_;
 };
@@ -4055,7 +4054,7 @@ protected:
 
         ConfigureNodeForDnsServiceRequest configureRequest(isDnsServiceEnabled_, setAsPreferredDns);
 
-        MessageUPtr request = make_unique<Message>(configureRequest);
+        MessageUPtr request = std::make_unique<Message>(configureRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ConfigureNodeForDnsService));
 
@@ -4064,7 +4063,7 @@ protected:
             *request, configureRequest);
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { this->OnConfigureNodeForDnsServiceCompleted(operation, false); },
             thisSPtr);
@@ -4098,8 +4097,8 @@ private:
 FabricActivatorClient::FabricActivatorClient(
     ComponentRoot const & root,
     /* [in] */ HostingSubsystem & hosting,
-    wstring const & nodeId,
-    wstring const & fabricBinFolder,
+    std::wstring const & nodeId,
+    std::wstring const & fabricBinFolder,
     std::uint64_t nodeInstanceId)
     : RootedObject(root)
     , hosting_(hosting)
@@ -4113,7 +4112,7 @@ FabricActivatorClient::FabricActivatorClient(
     , containerRootDiedEvent_()
     , nodeInstanceId_(nodeInstanceId)
 {
-    wstring activatorAddress;
+    std::wstring activatorAddress;
 
     if (Environment::GetEnvironmentVariableW(Constants::FabricActivatorAddressEnvVariable, activatorAddress, NOTHROW()))
     {
@@ -4124,12 +4123,12 @@ FabricActivatorClient::FabricActivatorClient(
 
         clientId_ = Guid::NewGuid().ToString();
 
-        auto ipcClient = make_unique<IpcClient>(this->Root,
+        auto ipcClient = std::make_unique<IpcClient>(this->Root,
             clientId_,
             activatorAddress,
             false /* disallow use of unreliable transport */,
             L"FabricActivatorClient");
-        ipcClient_ = move(ipcClient);
+        ipcClient_ = std::move(ipcClient);
     }
     else
     {
@@ -4188,21 +4187,21 @@ MessageUPtr FabricActivatorClient::CreateUnregisterClientRequest()
 {
     RegisterFabricActivatorClientRequest registerRequest(processId_, nodeId_, nodeInstanceId_);
 
-    MessageUPtr request = make_unique<Message>(registerRequest);
+    MessageUPtr request = std::make_unique<Message>(registerRequest);
     request->Headers.Add(Transport::ActorHeader(Actor::FabricActivator));
     request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::UnregisterFabricActivatorClient));
 
     WriteNoise(TraceType_ActivatorClient, Root.TraceId, "RegisterFabricActivatorClient: Message={0}, Body={1}", *request, registerRequest);
 
-    return move(request);
+    return std::move(request);
 }
 void FabricActivatorClient::UnregisterFabricActivatorClient()
 {
-    AsyncOperationWaiterSPtr cleanupWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr cleanupWaiter = std::make_shared<AsyncOperationWaiter>();
     TimeSpan timeout = HostingConfig::GetConfig().RequestTimeout;
     MessageUPtr request = CreateUnregisterClientRequest();
     auto operation = Client.BeginRequest(
-        move(request),
+        std::move(request),
         HostingConfig::GetConfig().RequestTimeout,
         [this, cleanupWaiter](AsyncOperationSPtr const & operation)
     {
@@ -4332,10 +4331,10 @@ void FabricActivatorClient::ProcessIpcMessage(/* [in] */ Message & message, /* [
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginActivateProcess(
-    wstring const & applicationId,
-    wstring const & appServiceId,
+    std::wstring const & applicationId,
+    std::wstring const & appServiceId,
     ProcessDescriptionUPtr const & processDescription,
-    wstring const & runasUserId,
+    std::wstring const & runasUserId,
     bool isContainerHost,
     ContainerDescriptionUPtr && containerDescription,
     TimeSpan timeout,
@@ -4350,7 +4349,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginActivateProcess(
         processDescription,
         runasUserId,
         isContainerHost,
-        move(containerDescription),
+        std::move(containerDescription),
         timeout,
         callback,
         parent);
@@ -4362,7 +4361,7 @@ ErrorCode FabricActivatorClient::EndActivateProcess(Common::AsyncOperationSPtr c
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginDeactivateProcess(
-    wstring const & appServiceId,
+    std::wstring const & appServiceId,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4399,7 +4398,7 @@ ErrorCode FabricActivatorClient::EndActivateHostedService(AsyncOperationSPtr con
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginDeactivateHostedService(
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4442,8 +4441,8 @@ void FabricActivatorClient::ProcessApplicationServiceTerminatedRequest(
         }
     }
     //Just return message to ack reception
-    MessageUPtr response = make_unique<Message>(notification);
-    context->Reply(move(response));
+    MessageUPtr response = std::make_unique<Message>(notification);
+    context->Reply(std::move(response));
 }
 
 void FabricActivatorClient::ProcessContainerHealthCheckStatusChangeRequest(
@@ -4468,8 +4467,8 @@ void FabricActivatorClient::ProcessContainerHealthCheckStatusChangeRequest(
     containerHealthStatusChangeEvent_.Fire(ContainerHealthCheckStatusChangedEventArgs(notification.TakeHealthStatusInfoList()));
 
     //Just return message to ack reception
-    MessageUPtr response = make_unique<Message>(notification); // TODO: We should return empty message.
-    context->Reply(move(response));
+    MessageUPtr response = std::make_unique<Message>(notification); // TODO: We should return empty message.
+    context->Reply(std::move(response));
 }
 
 void FabricActivatorClient::ProcessDockerProcessTerminatedRequest(
@@ -4502,8 +4501,8 @@ void FabricActivatorClient::ProcessDockerProcessTerminatedRequest(
         HostingConfig::GetConfig().DockerHealthReportTTL);
 
     //Just return message to ack reception
-    MessageUPtr response = make_unique<Message>();
-    context->Reply(move(response));
+    MessageUPtr response = std::make_unique<Message>();
+    context->Reply(std::move(response));
 }
 
 void FabricActivatorClient::ProcessGetOverlayNetworkDefinitionRequest(
@@ -4536,8 +4535,8 @@ void FabricActivatorClient::ProcessGetOverlayNetworkDefinitionRequest(
             networkAllocationResponse.ErrorCode = error;
         }
 
-        MessageUPtr response = make_unique<Message>(networkAllocationResponse);
-        ctx->Reply(move(response));
+        MessageUPtr response = std::make_unique<Message>(networkAllocationResponse);
+        ctx->Reply(std::move(response));
     });
 }
 
@@ -4571,8 +4570,8 @@ void FabricActivatorClient::ProcessDeleteOverlayNetworkDefinitionRequest(
             networkRemoveResponse.ErrorCode = error;
         }
 
-        MessageUPtr response = make_unique<Message>(networkRemoveResponse);
-        ctx->Reply(move(response));
+        MessageUPtr response = std::make_unique<Message>(networkRemoveResponse);
+        ctx->Reply(std::move(response));
     });
 }
 
@@ -4606,13 +4605,13 @@ void FabricActivatorClient::ProcessPublishNetworkTablesRequest(
             publishNetworkTablesResponse.ErrorCode = error;
         }
 
-        MessageUPtr response = make_unique<Message>(publishNetworkTablesResponse);
-        ctx->Reply(move(response));
+        MessageUPtr response = std::make_unique<Message>(publishNetworkTablesResponse);
+        ctx->Reply(std::move(response));
     });
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipals(
-    wstring const & applicationId,
+    std::wstring const & applicationId,
     std::uint32_t applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     TimeSpan timeout,
@@ -4641,7 +4640,7 @@ ErrorCode FabricActivatorClient::EndConfigureSecurityPrincipals(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipalsForNode(
-    wstring const & applicationId,
+    std::wstring const & applicationId,
     std::uint32_t applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     int allowedUserCreationFailureCount,
@@ -4674,7 +4673,7 @@ ErrorCode FabricActivatorClient::EndConfigureSecurityPrincipalsForNode(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginCleanupSecurityPrincipals(
-    wstring const & applicationId,
+    std::wstring const & applicationId,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4697,7 +4696,7 @@ ErrorCode FabricActivatorClient::EndCleanupSecurityPrincipals(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginCleanupApplicationSecurityGroup(
-    vector<wstring> const & applicationIds,
+    std::vector<std::wstring> const & applicationIds,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4713,14 +4712,14 @@ AsyncOperationSPtr FabricActivatorClient::BeginCleanupApplicationSecurityGroup(
 
 ErrorCode FabricActivatorClient::EndCleanupApplicationSecurityGroup(
     Common::AsyncOperationSPtr const & operation,
-    /* [out] */ vector<wstring> & deletedAppIds)
+    /* [out] */ std::vector<std::wstring> & deletedAppIds)
 {
     return CleanupApplicationLocalGroupsAsyncOperation::End(operation, deletedAppIds);
 }
 
 #if defined(PLATFORM_UNIX)
 AsyncOperationSPtr FabricActivatorClient::BeginDeleteApplicationFolder(
-    vector<wstring> const & appFolders,
+    std::vector<std::wstring> const & appFolders,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4736,7 +4735,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginDeleteApplicationFolder(
 
 ErrorCode FabricActivatorClient::EndDeleteApplicationFolder(
     Common::AsyncOperationSPtr const & operation,
-    /* [out] */ vector<wstring> & deletedAppFolders)
+    /* [out] */ std::vector<std::wstring> & deletedAppFolders)
 {
     return DeleteApplicationFoldersAsyncOperation::End(operation, deletedAppFolders);
 }
@@ -4769,7 +4768,7 @@ ErrorCode FabricActivatorClient::EndConfigureSMBShare(Common::AsyncOperationSPtr
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginCreateSymbolicLink(
-    vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
+    std::vector<ArrayPair<std::wstring, std::wstring>> const & symbolicLinks,
     std::uint32_t flags,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -4792,7 +4791,7 @@ ErrorCode FabricActivatorClient::EndCreateSymbolicLink(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSharedFolderPermissions(
-    vector<wstring> const & sharedFolders,
+    std::vector<std::wstring> const & sharedFolders,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4814,8 +4813,8 @@ ErrorCode FabricActivatorClient::EndConfigureSharedFolderPermissions(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureCrashDumps(
     bool enable,
-    wstring const & servicePackageId,
-    vector<wstring> const & exeNames,
+    std::wstring const & servicePackageId,
+    std::vector<std::wstring> const & exeNames,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4838,9 +4837,9 @@ ErrorCode FabricActivatorClient::EndConfigureCrashDumps(
 
 AsyncOperationSPtr FabricActivatorClient::BeginFabricUpgrade(
     bool const useFabricInstallerService,
-    wstring const & programToRun,
-    wstring const & arguments,
-    wstring const & downloadedFabricPackageLocation,
+    std::wstring const & programToRun,
+    std::wstring const & arguments,
+    std::wstring const & downloadedFabricPackageLocation,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4861,12 +4860,12 @@ ErrorCode FabricActivatorClient::EndFabricUpgrade(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureEndpointSecurity(
-    wstring const & principalSid,
+    std::wstring const & principalSid,
     unsigned int port,
     bool isHttps,
     bool cleanupAcls,
-    wstring const & prefix,
-    wstring const & servicePackageId,
+    std::wstring const & prefix,
+    std::wstring const & servicePackageId,
     bool isSharedPort,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4892,7 +4891,7 @@ ErrorCode FabricActivatorClient::EndConfigureEndpointSecurity(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureEndpointCertificateAndFirewallPolicy(
-    wstring const & servicePackageId,
+    std::wstring const & servicePackageId,
     std::vector<EndpointCertificateBinding> const & endpointCertBindings,
     bool cleanupEndpointCert,
     bool cleanupFirewallPolicy,
@@ -4916,13 +4915,13 @@ AsyncOperationSPtr FabricActivatorClient::BeginConfigureEndpointCertificateAndFi
 }
 
 ErrorCode FabricActivatorClient::ConfigureEndpointBindingAndFirewallPolicy(
-    wstring const & servicePackageId,
-    vector<EndpointCertificateBinding> const & certBindings,
+    std::wstring const & servicePackageId,
+    std::vector<EndpointCertificateBinding> const & certBindings,
     bool cleanupEndpointCert,
     bool cleanupFirewallPolicy,
     std::vector<Common::Win32Long> const & firewallPorts)
 {
-    AsyncOperationWaiterSPtr operationWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr operationWaiter = std::make_shared<AsyncOperationWaiter>();
 
     TimeSpan timeout = HostingConfig::GetConfig().RequestTimeout;
 
@@ -4957,12 +4956,12 @@ ErrorCode FabricActivatorClient::EndConfigureEndpointCertificateAndFirewallPolic
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureResourceACLs(
-    vector<wstring> const & sids,
+    std::vector<std::wstring> const & sids,
     std::uint32_t accessMask,
-    vector<CertificateAccessDescription> const & certificateAccessDescriptions,
-    vector<wstring> const & applicationFolders,
+    std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
+    std::vector<std::wstring> const & applicationFolders,
     std::uint32_t applicationCounter,
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -5028,14 +5027,14 @@ AsyncOperationSPtr FabricActivatorClient::BeginSetupContainerGroup(
         parent);
 }
 
-ErrorCode FabricActivatorClient::EndSetupContainerGroup(AsyncOperationSPtr const & operation, wstring & containerName)
+ErrorCode FabricActivatorClient::EndSetupContainerGroup(AsyncOperationSPtr const & operation, std::wstring & containerName)
 {
     return ConfigureContainerGroupAsyncOperation::End(operation, containerName);
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginAssignIpAddresses(
-    wstring const & servicePackageInstanceId,
-    vector<wstring> const & codePackages,
+    std::wstring const & servicePackageInstanceId,
+    std::vector<std::wstring> const & codePackages,
     bool cleanup,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -5053,16 +5052,16 @@ AsyncOperationSPtr FabricActivatorClient::BeginAssignIpAddresses(
 
 ErrorCode FabricActivatorClient::EndAssignIpAddresses(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<wstring> & assignedIps)
+    /* [out] */ std::vector<std::wstring> & assignedIps)
 {
     return AssignIpAddressesAsyncOperation::End(operation, assignedIps);
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginManageOverlayNetworkResources(
-    wstring const & nodeName,
-    wstring const & nodeIpAddress,
-    wstring const & servicePackageInstanceId,
-    map<wstring, vector<wstring>> const & codePackageNetworkNames,
+    std::wstring const & nodeName,
+    std::wstring const & nodeIpAddress,
+    std::wstring const & servicePackageInstanceId,
+    std::map<std::wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
     ManageOverlayNetworkAction::Enum const action,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -5082,7 +5081,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginManageOverlayNetworkResources(
 
 ErrorCode FabricActivatorClient::EndManageOverlayNetworkResources(
     AsyncOperationSPtr const & operation,
-    /* [out] */ std::map<wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources)
+    /* [out] */ std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources)
 {
     return ManageOverlayNetworkResourcesAsyncOperation::End(operation, assignedNetworkResources);
 }
@@ -5112,14 +5111,14 @@ Common::ErrorCode FabricActivatorClient::EndUpdateRoutes(Common::AsyncOperationS
 }
 
 ErrorCode FabricActivatorClient::ConfigureEndpointSecurity(
-    wstring const & principalSid,
+    std::wstring const & principalSid,
     unsigned int port,
     bool isHttps,
     bool cleanupAcls,
-    wstring const & servicePackageId,
+    std::wstring const & servicePackageId,
     bool isSharedPort)
 {
-    AsyncOperationWaiterSPtr operationWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr operationWaiter = std::make_shared<AsyncOperationWaiter>();
 
     TimeSpan timeout = HostingConfig::GetConfig().RequestTimeout;
 
@@ -5129,7 +5128,7 @@ ErrorCode FabricActivatorClient::ConfigureEndpointSecurity(
         port,
         isHttps,
         cleanupAcls,
-        wstring(),
+        std::wstring(),
         servicePackageId,
         isSharedPort,
         [operationWaiter](AsyncOperationSPtr const & operation)
@@ -5162,21 +5161,21 @@ ErrorCode FabricActivatorClient::ConfigureEndpointSecurity(
     return error;
 }
 
-Common::ErrorCode FabricActivatorClient::CleanupAssignedIPs(wstring const & servicePackageId)
+Common::ErrorCode FabricActivatorClient::CleanupAssignedIPs(std::wstring const & servicePackageId)
 {
-    AsyncOperationWaiterSPtr operationWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr operationWaiter = std::make_shared<AsyncOperationWaiter>();
 
     TimeSpan timeout = HostingConfig::GetConfig().ActivationTimeout;
 
     auto operation = AsyncOperation::CreateAndStart<AssignIpAddressesAsyncOperation>(
         *this,
         servicePackageId,
-        vector<wstring>(),
+        std::vector<std::wstring>(),
         true,
         timeout,
         [operationWaiter](AsyncOperationSPtr const & operation)
     {
-        vector<wstring> ips;
+        std::vector<std::wstring> ips;
         auto error = AssignIpAddressesAsyncOperation::End(operation, ips);
         operationWaiter->SetError(error);
         operationWaiter->Set();
@@ -5212,7 +5211,7 @@ Common::ErrorCode FabricActivatorClient::CleanupAssignedOverlayNetworkResources(
     std::wstring const & nodeIpAddress,
     std::wstring const & servicePackageId)
 {
-    AsyncOperationWaiterSPtr operationWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr operationWaiter = std::make_shared<AsyncOperationWaiter>();
 
     TimeSpan timeout = HostingConfig::GetConfig().ActivationTimeout;
 
@@ -5226,7 +5225,7 @@ Common::ErrorCode FabricActivatorClient::CleanupAssignedOverlayNetworkResources(
         timeout,
         [operationWaiter](AsyncOperationSPtr const & operation)
     {
-        std::map<wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources;
+        std::map<std::wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources;
         auto error = ManageOverlayNetworkResourcesAsyncOperation::End(operation, assignedOverlayNetworkResources);
         operationWaiter->SetError(error);
         operationWaiter->Set();
@@ -5304,9 +5303,9 @@ ErrorCode FabricActivatorClient::EndCleanupContainerCertificateExport(
     return CleanupContainerCertificateExportAsyncOperation::End(operation);
 }
 
-void FabricActivatorClient::AbortApplicationEnvironment(wstring const & applicationId)
+void FabricActivatorClient::AbortApplicationEnvironment(std::wstring const & applicationId)
 {
-    AsyncOperationWaiterSPtr cleanupWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr cleanupWaiter = std::make_shared<AsyncOperationWaiter>();
 
     TimeSpan timeout = HostingConfig::GetConfig().RequestTimeout;
 
@@ -5360,9 +5359,9 @@ Common::ErrorCode FabricActivatorClient::EndTerminateProcess(
     return TerminateProcessAsyncOperation::End(operation);
 }
 
-void FabricActivatorClient::AbortProcess(wstring const & appServiceId)
+void FabricActivatorClient::AbortProcess(std::wstring const & appServiceId)
 {
-    AsyncOperationWaiterSPtr cleanupWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr cleanupWaiter = std::make_shared<AsyncOperationWaiter>();
 
     auto operation = AsyncOperation::CreateAndStart<TerminateProcessAsyncOperation>(
         *this,
@@ -5395,7 +5394,7 @@ void FabricActivatorClient::AbortProcess(wstring const & appServiceId)
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginDownloadContainerImages(
-    vector<ContainerImageDescription> const & containerImages,
+    std::vector<ContainerImageDescription> const & containerImages,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -5416,7 +5415,7 @@ ErrorCode FabricActivatorClient::EndDownloadContainerImages(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginDeleteContainerImages(
-    vector<wstring> const & containerImages,
+    std::vector<std::wstring> const & containerImages,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -5437,10 +5436,10 @@ ErrorCode FabricActivatorClient::EndDeleteContainerImages(
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginGetContainerInfo(
-    wstring const & appServiceId,
+    std::wstring const & appServiceId,
     bool isServicePackageActivationModeExclusive,
-    wstring const & containerInfoType,
-    wstring const & containerInfoArgs,
+    std::wstring const & containerInfoType,
+    std::wstring const & containerInfoArgs,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -5459,7 +5458,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginGetContainerInfo(
 
 ErrorCode FabricActivatorClient::EndGetContainerInfo(
     Common::AsyncOperationSPtr const & operation,
-    /* [out] */ wstring & containerInfo)
+    /* [out] */ std::wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -5479,7 +5478,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginGetImages(
 
 ErrorCode FabricActivatorClient::EndGetImages(
     Common::AsyncOperationSPtr const & operation,
-    /* [out] */ std::vector<wstring> & images)
+    /* [out] */ std::vector<std::wstring> & images)
 {
     return GetImagesAsyncOperation::End(operation, images);
 }

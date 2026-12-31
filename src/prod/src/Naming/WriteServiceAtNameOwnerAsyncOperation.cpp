@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Store;
@@ -138,7 +137,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto operation = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);

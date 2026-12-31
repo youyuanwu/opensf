@@ -15,9 +15,9 @@
 #include "InternalKtlLogger.h"
 
 #include "ktrace.h"
-#include <chrono>
 #include <cstdlib>
 
+import std;
 
 //** CreateLog Implementation
 ktl::StatusCode

@@ -9,8 +9,9 @@
 
 --*/
 
-#include <algorithm>
 #include "ktl.h"
+
+import std;
 
 void KSPtrBrokerBase::Store(KSharedBase* object, std::int32_t blockSize, bool transfer)
 {

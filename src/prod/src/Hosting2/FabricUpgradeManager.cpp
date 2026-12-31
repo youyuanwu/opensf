@@ -19,7 +19,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management;
@@ -249,10 +248,10 @@ protected:
 private:
     FabricUpgradeManager & owner_;
     FabricUpgradeSpecification const fabricUpgradeSpec_;
-    wstring const healthPropertyId_;
+    std::wstring const healthPropertyId_;
     bool shouldRestartReplica_;
 
-    wstring operationGuid_;
+    std::wstring operationGuid_;
 };
 
 class FabricUpgradeManager::FabricUpgradeAsyncOperation
@@ -336,8 +335,8 @@ protected:
 
         HHandler handle = this->owner_.hosting_.FabricNodeConfigObj.NodeVersionEntry.AddHandler(
             [this, thisSPtr] (EventArgs const&) { this->NodeVersionSettingsUpdateHandler(thisSPtr); }) ;
-        configNotificationHandler_ = make_unique<ResourceHolder<HHandler>>(
-            move(handle),
+        configNotificationHandler_ = std::make_unique<ResourceHolder<HHandler>>(
+            std::move(handle),
             [this](ResourceHolder<HHandler> * thisPtr)
         {
             this->owner_.hosting_.FabricNodeConfigObj.NodeVersionEntry.RemoveHandler(thisPtr->Value);
@@ -442,11 +441,11 @@ protected:
 private:
     FabricUpgradeManager & owner_;
     FabricUpgradeSpecification const fabricUpgradeSpec_;
-    wstring const healthPropertyId_;
+    std::wstring const healthPropertyId_;
     bool const shouldRestart_;
 
-    unique_ptr<ResourceHolder<HHandler>> configNotificationHandler_;
-    wstring operationGuid_;
+    std::unique_ptr<ResourceHolder<HHandler>> configNotificationHandler_;
+    std::wstring operationGuid_;
 };
 
 FabricUpgradeManager::FabricUpgradeManager(
@@ -459,7 +458,7 @@ FabricUpgradeManager::FabricUpgradeManager(
     pendingOperations_(),
     lock_()
 {
-    pendingOperations_ = make_unique<PendingOperationMap>();
+    pendingOperations_ = std::make_unique<PendingOperationMap>();
 }
 
 FabricUpgradeManager::~FabricUpgradeManager()
@@ -477,11 +476,11 @@ ErrorCode FabricUpgradeManager::Open()
                 Trace_FabricUpgradeManager,
                 Root.TraceId,
                 "Test FabricUpgradeImpl found.");
-            fabricUpgradeImpl_ = move(testFabricUpgradeImpl_);
+            fabricUpgradeImpl_ = std::move(testFabricUpgradeImpl_);
         }
         else
         {
-            fabricUpgradeImpl_ = make_shared<FabricUpgradeImpl>(this->Root, this->hosting_);
+            fabricUpgradeImpl_ = std::make_shared<FabricUpgradeImpl>(this->Root, this->hosting_);
         }
 
         error = this->TransitionToIdle();
@@ -504,7 +503,7 @@ ErrorCode FabricUpgradeManager::Close()
 
 void FabricUpgradeManager::OnAbort()
 {
-    vector<AsyncOperationSPtr> pendingAsyncOperations = this->pendingOperations_->Close();
+    std::vector<AsyncOperationSPtr> pendingAsyncOperations = this->pendingOperations_->Close();
     for(auto iter = pendingAsyncOperations.cbegin(); iter != pendingAsyncOperations.cend(); ++iter)
     {
         (*iter)->Cancel();

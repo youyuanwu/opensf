@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -26,12 +25,12 @@ ConfigureEndpointBindingAndFirewallPolicyRequest::ConfigureEndpointBindingAndFir
 }
 
 ConfigureEndpointBindingAndFirewallPolicyRequest::ConfigureEndpointBindingAndFirewallPolicyRequest(
-    wstring const & nodeId,
-    wstring const & servicePackageId,
-    vector<EndpointCertificateBinding> const & certBindings,
+    std::wstring const & nodeId,
+    std::wstring const & servicePackageId,
+    std::vector<EndpointCertificateBinding> const & certBindings,
     bool cleanup,
     bool cleanupFirewallPolicy,
-    vector<Win32Long> const & firewallPorts,
+    std::vector<Win32Long> const & firewallPorts,
     std::uint64_t nodeInstanceId)
     : nodeId_(nodeId),
     servicePackageId_(servicePackageId),

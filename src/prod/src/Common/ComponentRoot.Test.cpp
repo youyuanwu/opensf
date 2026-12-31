@@ -8,6 +8,7 @@
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     Common::StringLiteral const TraceType("ComponentRootTest");
 
@@ -29,8 +29,8 @@ namespace Common
     public:
         ~MockComponentRoot() { }
 
-        void SetTraceId(wstring const & value, size_t capacity) { ComponentRoot::SetTraceId(value, capacity); }
-        bool TryPutReservedTraceId(wstring const & value) { return ComponentRoot::TryPutReservedTraceId(value); }
+        void SetTraceId(std::wstring const & value, std::size_t capacity) { ComponentRoot::SetTraceId(value, capacity); }
+        bool TryPutReservedTraceId(std::wstring const & value) { return ComponentRoot::TryPutReservedTraceId(value); }
     };
 
     namespace ComponentRootTestSuite
@@ -44,16 +44,16 @@ namespace Common
     {
         Trace.WriteInfo(TraceType, "*** TraceIdTest");
 
-        auto root = make_shared<MockComponentRoot>();
+        auto root = std::make_shared<MockComponentRoot>();
 
         // Reserve capacity: this will result in memory allocation
         
-        wstring traceId1(L"TraceId1");
-        size_t capacity = 32;
+        std::wstring traceId1(L"TraceId1");
+        std::size_t capacity = 32;
         root->SetTraceId(traceId1, capacity);
 
-        size_t oldSize = root->TraceId.size();
-        size_t oldCapacity = root->TraceId.capacity();
+        std::size_t oldSize = root->TraceId.size();
+        std::size_t oldCapacity = root->TraceId.capacity();
         void const * oldAddress = static_cast<void const *>(root->TraceId.c_str());
 
         expect(traceId1 == root->TraceId) << Common::formatString("{0}, {1}", traceId1, root->TraceId) << fatal;
@@ -62,12 +62,12 @@ namespace Common
 
         // Put longer string: should overwrite old string in-place
 
-        wstring traceId2(L"LongerTraceId");
+        std::wstring traceId2(L"LongerTraceId");
         bool success = root->TryPutReservedTraceId(traceId2);
         expect(success) << fatal;
 
-        size_t newSize = root->TraceId.size();
-        size_t newCapacity = root->TraceId.capacity();
+        std::size_t newSize = root->TraceId.size();
+        std::size_t newCapacity = root->TraceId.capacity();
         void const * newAddress = static_cast<void const *>(root->TraceId.c_str());
 
         expect(traceId2 == root->TraceId) << Common::formatString("{0}, {1}", traceId2, root->TraceId) << fatal;
@@ -77,7 +77,7 @@ namespace Common
 
         // Put shorter string: should overwrite old string in-place
 
-        wstring traceId3(L"sTraceId");
+        std::wstring traceId3(L"sTraceId");
         success = root->TryPutReservedTraceId(traceId3);
         expect(success) << fatal;
 
@@ -92,8 +92,8 @@ namespace Common
 
         // Put string that is greater than capacity: should fail and leave traceId unchanged
 
-        wstring traceId4;
-        for (size_t ix = 0; ix <= oldCapacity; ++ix)
+        std::wstring traceId4;
+        for (std::size_t ix = 0; ix <= oldCapacity; ++ix)
         {
             traceId4.push_back(L'X');
         }
@@ -112,8 +112,8 @@ namespace Common
 
         // Put string that is equal to capacity: should succeed
 
-        wstring traceId5;
-        for (size_t ix = 0; ix < oldCapacity; ++ix)
+        std::wstring traceId5;
+        for (std::size_t ix = 0; ix < oldCapacity; ++ix)
         {
             traceId5.push_back(L'Y');
         }

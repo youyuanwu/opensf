@@ -6,6 +6,7 @@
 #include "Common/Config.h"
 #include "Common/HResultImports.h"
 
+import std;
 import boost.ut;
 import opensf.common.com;
 import opensf.fabriccommon.internal;
@@ -26,7 +27,6 @@ using boost::ut::fatal;
 
 namespace ImageModelTests
 {
-	using namespace std;
 	using namespace Common;
 	using namespace Management;
 	using namespace ImageModel;
@@ -63,7 +63,7 @@ namespace ImageModelTests
 
         ComPointer<IFabricStringResult> path;
         expect(S_OK == layout->GetServiceManifestFile(L"Calculator", path.InitializationAddress())) << fatal;
-        expect(wstring(path->get_String()) == L"packages" PATHSEP L"Calculator" PATHSEP L"ServiceManifest.xml") << fatal;
+        expect(std::wstring(path->get_String()) == L"packages" PATHSEP L"Calculator" PATHSEP L"ServiceManifest.xml") << fatal;
     }
 
     void Cases::RelativeBuildLayoutTest()
@@ -256,7 +256,7 @@ namespace ImageModelTests
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"),
             L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
-        wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
+        std::wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
         expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetSettingsFile(configFolder),
             L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;
@@ -315,7 +315,7 @@ namespace ImageModelTests
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"),
             DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
-        wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
+        std::wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
         expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetSettingsFile(configFolder),
             DLABEL PATHSEP L"Resources" PATHSEP L"WAFab" PATHSEP L"Store" PATHSEP L"WinFabTestTeamAppType" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;
@@ -375,7 +375,7 @@ namespace ImageModelTests
             sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton"),
             L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
-        wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
+        std::wstring configFolder = sl.GetConfigPackageFolder(L"WinFabTestTeamAppType", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton");
         expect(StringUtility::AreEqualCaseInsensitive(
             sl.GetSettingsFile(configFolder),
             L"\\server\\imagestore\\Store\\WinFabTestTeamAppType\\WinFabTestTeamService.UserServiceHost.Config.Cotton\\Settings.xml")) << fatal;
@@ -452,7 +452,7 @@ namespace ImageModelTests
             rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false),
             L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
-        wstring configFolder = rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false);
+        std::wstring configFolder = rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false);
         expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetSettingsFile(configFolder),
             L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;
@@ -551,7 +551,7 @@ namespace ImageModelTests
             rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false),
             DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton")) << fatal;
 
-        wstring configFolder = rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false);
+        std::wstring configFolder = rl.GetConfigPackageFolder(L"B80DF87E-D725-45EA-A73B-6CB60E654121", L"WinFabTestTeamService", L"UserServiceHost.Config", L"Cotton", false);
         expect(StringUtility::AreEqualCaseInsensitive(
             rl.GetSettingsFile(configFolder),
             DLABEL PATHSEP L"temp" PATHSEP L"RunLayout" PATHSEP L"[NodeName]" PATHSEP L"B80DF87E-D725-45EA-A73B-6CB60E654121" PATHSEP L"WinFabTestTeamService.UserServiceHost.Config.Cotton" PATHSEP L"Settings.xml")) << fatal;

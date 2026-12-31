@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;
@@ -92,7 +91,7 @@ void RepairPreparationAsyncOperation::UpdateHealthCheckStartInfo(/* [in] */ Asyn
         if (error.IsSuccess())
         {
             auto operation = storeTx.BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 context_,
                 TimeSpan::MaxValue, 
                 [this](AsyncOperationSPtr const & operation) { this->OnUpdateHealthCheckStartInfoComplete(operation, false); },
@@ -212,7 +211,7 @@ void RepairPreparationAsyncOperation::UpdateHealthCheckResultInStore(/* [in] */ 
     if (error.IsSuccess())
     {
         auto operation = storeTx.BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             TimeSpan::MaxValue,
             [this](AsyncOperationSPtr const & operation) { this->OnHealthCheckEndComplete(operation, false); },
@@ -275,7 +274,7 @@ void RepairPreparationAsyncOperation::SendDeactivationRequest(AsyncOperationSPtr
         return;
     }
 
-    map<NodeId, NodeDeactivationIntent::Enum> request;
+    std::map<NodeId, NodeDeactivationIntent::Enum> request;
 
     auto error = this->CreateDeactivateNodesRequest(request);
 
@@ -286,7 +285,7 @@ void RepairPreparationAsyncOperation::SendDeactivationRequest(AsyncOperationSPtr
         // status.
         //
         auto operation = owner_.ClusterManagementClient->BeginDeactivateNodesBatch(
-            move(request),
+            std::move(request),
             context_.ConstructDeactivationBatchId(),
             RepairManagerConfig::GetConfig().MaxCommunicationTimeout,
             [this] (AsyncOperationSPtr const & operation) { this->OnDeactivationRequestComplete(operation, false); },
@@ -398,7 +397,7 @@ void RepairPreparationAsyncOperation::ApproveTask(AsyncOperationSPtr const & thi
             context_.TaskId);
 
         auto operation = storeTx.BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             TimeSpan::MaxValue,
             [this](AsyncOperationSPtr const & operation) { this->OnApprovalComplete(operation, false); },
@@ -439,11 +438,11 @@ void RepairPreparationAsyncOperation::OnApprovalComplete(
 }
 
 ErrorCode RepairPreparationAsyncOperation::CreateDeactivateNodesRequest(
-    /* [out] */ map<NodeId, NodeDeactivationIntent::Enum> & request) const
+    /* [out] */ std::map<NodeId, NodeDeactivationIntent::Enum> & request) const
 {
-    map<NodeId, NodeDeactivationIntent::Enum> nodesMap;
+    std::map<NodeId, NodeDeactivationIntent::Enum> nodesMap;
 
-    auto nodeImpactDescription = dynamic_pointer_cast<NodeRepairImpactDescription const>(context_.Task.Impact);
+    auto nodeImpactDescription = std::dynamic_pointer_cast<NodeRepairImpactDescription const>(context_.Task.Impact);
 
     for (auto const & nodeImpact : nodeImpactDescription->NodeImpactList)
     {
@@ -456,7 +455,7 @@ ErrorCode RepairPreparationAsyncOperation::CreateDeactivateNodesRequest(
         }
 
         NodeId nodeId;
-        wstring nodeName = nodeImpact.NodeName;
+        std::wstring nodeName = nodeImpact.NodeName;
 
         error = this->GetNodeId(nodeName, nodeId);
         if (!error.IsSuccess())
@@ -464,10 +463,10 @@ ErrorCode RepairPreparationAsyncOperation::CreateDeactivateNodesRequest(
             return error;
         }
 
-        nodesMap.insert(pair<NodeId, NodeDeactivationIntent::Enum>(nodeId, fmIntent));
+        nodesMap.insert(std::pair<NodeId, NodeDeactivationIntent::Enum>(nodeId, fmIntent));
     }
 
-    request = move(nodesMap);
+    request = std::move(nodesMap);
 
     return ErrorCode::Success();
 }
@@ -502,7 +501,7 @@ ErrorCode RepairPreparationAsyncOperation::GetDeactivationIntent(
     return ErrorCode::Success();
 }
 
-ErrorCode RepairPreparationAsyncOperation::GetNodeId(wstring & nodeName, /* [out] */ NodeId & nodeId) const
+ErrorCode RepairPreparationAsyncOperation::GetNodeId(std::wstring & nodeName, /* [out] */ NodeId & nodeId) const
 {
     if (NodeId::TryParse(nodeName, nodeId))
     {

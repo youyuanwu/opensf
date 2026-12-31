@@ -9,7 +9,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Management::NetworkInventoryManager;
-using namespace std;
 
 // Actors for all messages sent to the Network Inventory Manager
 Transport::Actor::Enum const NIMMessage::NIMActor(Transport::Actor::NetworkInventoryService);

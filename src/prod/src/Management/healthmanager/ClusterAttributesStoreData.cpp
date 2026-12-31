@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringUtility.h"
@@ -14,7 +13,6 @@ import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;
@@ -130,7 +128,7 @@ ServiceModel::ClusterHealthPolicySPtr const & ClusterAttributesStoreData::get_He
         ClusterHealthPolicy policy;
         auto error = ClusterHealthPolicy::FromString(healthPolicyString_, policy);
         ASSERT_IFNOT(error.IsSuccess(), "{0}: invalid health policy", *this);
-        healthPolicy_ = make_shared<ClusterHealthPolicy>(move(policy));
+        healthPolicy_ = std::make_shared<ClusterHealthPolicy>(std::move(policy));
     }
 
     return healthPolicy_;
@@ -143,7 +141,7 @@ ServiceModel::ClusterUpgradeHealthPolicySPtr const & ClusterAttributesStoreData:
         ClusterUpgradeHealthPolicy policy;
         auto error = ClusterUpgradeHealthPolicy::FromString(upgradeHealthPolicyString_, policy);
         ASSERT_IFNOT(error.IsSuccess(), "{0}: invalid upgradeHealth policy", *this);
-        upgradeHealthPolicy_ = make_shared<ClusterUpgradeHealthPolicy>(move(policy));
+        upgradeHealthPolicy_ = std::make_shared<ClusterUpgradeHealthPolicy>(std::move(policy));
     }
 
     return upgradeHealthPolicy_;
@@ -156,7 +154,7 @@ ServiceModel::ApplicationHealthPolicyMapSPtr const & ClusterAttributesStoreData:
         ApplicationHealthPolicyMap policies;
         auto error = ApplicationHealthPolicyMap::FromString(applicationHealthPoliciesString_, policies);
         ASSERT_IFNOT(error.IsSuccess(), "{0}: invalid application health policy map", *this);
-        applicationHealthPolicies_ = make_shared<ApplicationHealthPolicyMap>(move(policies));
+        applicationHealthPolicies_ = std::make_shared<ApplicationHealthPolicyMap>(std::move(policies));
     }
 
     return applicationHealthPolicies_;
@@ -206,7 +204,7 @@ void ClusterAttributesStoreData::SetAttributes(
             if (error.IsSuccess())
             {
                 this->HealthPolicyString = it->second;
-                healthPolicy_ = make_shared<ClusterHealthPolicy>(move(policy));
+                healthPolicy_ = std::make_shared<ClusterHealthPolicy>(std::move(policy));
             }
             else
             {
@@ -223,7 +221,7 @@ void ClusterAttributesStoreData::SetAttributes(
             if (error.IsSuccess())
             {
                 this->UpgradeHealthPolicyString = it->second;
-                upgradeHealthPolicy_ = make_shared<ClusterUpgradeHealthPolicy>(move(policy));
+                upgradeHealthPolicy_ = std::make_shared<ClusterUpgradeHealthPolicy>(std::move(policy));
             }
             else
             {
@@ -240,7 +238,7 @@ void ClusterAttributesStoreData::SetAttributes(
             if (error.IsSuccess())
             {
                 this->ApplicationHealthPoliciesString = it->second;
-                applicationHealthPolicies_ = make_shared<ApplicationHealthPolicyMap>(move(policies));
+                applicationHealthPolicies_ = std::make_shared<ApplicationHealthPolicyMap>(std::move(policies));
             }
             else
             {

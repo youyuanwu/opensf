@@ -6,6 +6,7 @@
 #include "Common/TimeSpan.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.failover.ra.diagnostics;
 import opensf.failover.ra.testing;
@@ -14,7 +15,6 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 

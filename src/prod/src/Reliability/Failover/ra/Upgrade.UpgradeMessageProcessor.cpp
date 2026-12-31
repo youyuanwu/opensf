@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -141,7 +140,7 @@ bool UpgradeMessageProcessor::ProcessUpgradeMessage(std::wstring const & applica
     return incomingUpgradeAction == Action::Start || incomingUpgradeAction == Action::Queue || incomingUpgradeAction == Action::StartRollback;
 }
 
-void UpgradeMessageProcessor::ProcessCancelUpgradeMessage(wstring const & applicationId, ICancelUpgradeContextSPtr const & cancelUpgradeContext)
+void UpgradeMessageProcessor::ProcessCancelUpgradeMessage(std::wstring const & applicationId, ICancelUpgradeContextSPtr const & cancelUpgradeContext)
 {
     UpgradeStateMachineSPtr existingUpgrade;
     Action::Enum existingUpgradeAction;
@@ -216,7 +215,7 @@ void UpgradeMessageProcessor::PerformAction(Action::Enum action, UpgradeStateMac
             ASSERT_IF(previousUpgrade == nullptr, "can't start rollback without previous upgrade");
 
             auto snapshot = previousUpgrade->CreateRollbackSnapshot();
-            upgrade->Start(move(snapshot));
+            upgrade->Start(std::move(snapshot));
             break;
         }
 
@@ -528,7 +527,7 @@ void UpgradeMessageProcessor::TraceUpgradeAction(
     ICancelUpgradeContextSPtr const & existingcancelContext,
     ICancelUpgradeContextSPtr const & incomingCancelContext)
 {
-    wstring incomingUpgradeTrace, existingUpgradeTrace;
+    std::wstring incomingUpgradeTrace, existingUpgradeTrace;
 
     if (incomingUpgrade != nullptr)
     {

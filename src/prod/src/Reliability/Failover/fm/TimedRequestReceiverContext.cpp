@@ -22,15 +22,14 @@ using namespace Common;
 using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 using namespace Transport;
 
 TimedRequestReceiverContext::TimedRequestReceiverContext(
     FailoverManager & fm,
     RequestReceiverContextUPtr && context,
-    wstring const& action)
+    std::wstring const& action)
     : fm_(fm)
-    , context_(move(context))
+    , context_(std::move(context))
     , action_(action)
     , stopwatch_()
 {
@@ -48,7 +47,7 @@ void TimedRequestReceiverContext::Reply(MessageUPtr && reply)
 {
     TraceIfSlow();
 
-    context_->Reply(move(reply));
+    context_->Reply(std::move(reply));
 }
 
 void TimedRequestReceiverContext::TraceIfSlow() const

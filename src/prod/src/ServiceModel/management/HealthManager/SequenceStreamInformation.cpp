@@ -12,7 +12,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace Management::HealthManager;
 
@@ -95,13 +94,13 @@ SequenceStreamInformation & SequenceStreamInformation::operator = (SequenceStrea
 }
 
 SequenceStreamInformation::SequenceStreamInformation(SequenceStreamInformation && other)
-    : kind_(move(other.kind_))
-    , sourceId_(move(other.sourceId_))
-    , instance_(move(other.instance_))
-    , fromLsn_(move(other.fromLsn_))
-    , upToLsn_(move(other.upToLsn_))
-    , reportCount_(move(other.reportCount_))
-    , invalidateLsn_(move(other.invalidateLsn_))
+    : kind_(std::move(other.kind_))
+    , sourceId_(std::move(other.sourceId_))
+    , instance_(std::move(other.instance_))
+    , fromLsn_(std::move(other.fromLsn_))
+    , upToLsn_(std::move(other.upToLsn_))
+    , reportCount_(std::move(other.reportCount_))
+    , invalidateLsn_(std::move(other.invalidateLsn_))
 {
 }
 
@@ -109,13 +108,13 @@ SequenceStreamInformation & SequenceStreamInformation::operator = (SequenceStrea
 {
     if (this != &other)
     {
-        kind_ = move(other.kind_);
-        sourceId_ = move(other.sourceId_);
-        instance_ = move(other.instance_);
-        fromLsn_ = move(other.fromLsn_);
-        upToLsn_ = move(other.upToLsn_);
-        reportCount_ = move(other.reportCount_);
-        invalidateLsn_ = move(other.invalidateLsn_);
+        kind_ = std::move(other.kind_);
+        sourceId_ = std::move(other.sourceId_);
+        instance_ = std::move(other.instance_);
+        fromLsn_ = std::move(other.fromLsn_);
+        upToLsn_ = std::move(other.upToLsn_);
+        reportCount_ = std::move(other.reportCount_);
+        invalidateLsn_ = std::move(other.invalidateLsn_);
     }
 
     return *this;

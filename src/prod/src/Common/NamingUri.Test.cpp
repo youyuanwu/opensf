@@ -23,16 +23,15 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral const TestSource("NamingUriTest");
 
     class NamingUriTest
     {
     protected:
-        void UriTestHelper(wstring const & filename, bool expectedSuccess);
-        static void CheckIsNotValidNamingUri(wstring const & path);
-        static void EscapeUnescapeTest(wstring const &originalUri);
+        void UriTestHelper(std::wstring const & filename, bool expectedSuccess);
+        static void CheckIsNotValidNamingUri(std::wstring const & path);
+        static void EscapeUnescapeTest(std::wstring const &originalUri);
     };
 
     namespace NamingUriTestSuite
@@ -300,9 +299,9 @@ namespace Common
 
     void Cases::EscapeTest()
     {
-        wstring input;
-        wstring result1;
-        wstring result2;
+        std::wstring input;
+        std::wstring result1;
+        std::wstring result2;
 
         input = L"host`~!@$^&*()-_=+[{]}\\|;:'\",<.> /path`~!@$^&*()-_=+[{]}\\|;:'\",<.> ";
         NamingUri::EscapeString(input, result1);
@@ -409,10 +408,10 @@ namespace Common
 
     void Cases::UrlEscapeTest()
     {
-        wstring input;
-        wstring expectedEncoded;
-        wstring encodingResult;
-        wstring decodingResult;
+        std::wstring input;
+        std::wstring expectedEncoded;
+        std::wstring encodingResult;
+        std::wstring decodingResult;
 
         input = L"$---+---,---:---;---=---@";
         expectedEncoded = L"%24---%2B---%2C---%3A---%3B---%3D---%40";
@@ -505,16 +504,16 @@ namespace Common
     };
     }
 
-    void NamingUriTest::UriTestHelper(wstring const & filename, bool expectedSuccess)
+    void NamingUriTest::UriTestHelper(std::wstring const & filename, bool expectedSuccess)
     {
-        wstring srcDirectory = Directory::GetCurrentDirectory();
-	    wstring bins;
+        std::wstring srcDirectory = Directory::GetCurrentDirectory();
+	    std::wstring bins;
         if (Environment::GetEnvironmentVariableW(L"_NTTREE", bins, Common::NOTHROW()))
         {
             srcDirectory = Path::Combine(bins, L"FabricUnitTests");
         }
 	    // RunCITs will end up setting current directory to FabricUnitTests\log
-	    else if (StringUtility::EndsWith<wstring>(srcDirectory, L"log"))
+	    else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
         {
             srcDirectory = Path::Combine(srcDirectory, L"..\\");
         }
@@ -525,7 +524,7 @@ namespace Common
 
         auto fileSize = file.size();
 
-        std::string buffer(static_cast<size_t>(fileSize), '\0');
+        std::string buffer(static_cast<std::size_t>(fileSize), '\0');
 
         Win32ULong bytesRead;
 
@@ -538,18 +537,18 @@ namespace Common
 
         expect(error.IsSuccess()) << fatal;
 
-        vector<wstring> namesToParse;
+        std::vector<std::wstring> namesToParse;
 
-        StringUtility::Split<wstring>(StringUtility::Utf8ToUtf16(buffer), namesToParse, L"\n\r");
+        StringUtility::Split<std::wstring>(StringUtility::Utf8ToUtf16(buffer), namesToParse, L"\n\r");
 
-        vector<wstring> failedNames;
+        std::vector<std::wstring> failedNames;
 
         for (auto iter = namesToParse.begin(); iter != namesToParse.end(); ++iter)
         {
-            wstring const & toParse = *iter;
+            std::wstring const & toParse = *iter;
 
             // skip comments
-            if (StringUtility::StartsWith<wstring>(toParse, L"#"))
+            if (StringUtility::StartsWith<std::wstring>(toParse, L"#"))
             {
                 continue;
             }
@@ -573,20 +572,20 @@ namespace Common
         expect(failedNames.empty()) << fatal;
     }
 
-    void NamingUriTest::CheckIsNotValidNamingUri(wstring const & path)
+    void NamingUriTest::CheckIsNotValidNamingUri(std::wstring const & path)
     {
         Trace.WriteNoise(TestSource, "CheckIsNotValidNamingUri {0}", path);
         expect(!(NamingUri::IsNamingUri(Uri(L"fabric:", L"", path)))) << fatal;
 
-        wstring name = wformatString("fabric:/{0}", path);
+        std::wstring name = wformatString("fabric:/{0}", path);
         Trace.WriteNoise(TestSource, "CheckIsNotValidNamingUri {0}", name);
         NamingUri uri;
         expect(!(NamingUri::TryParse(name, uri))) << fatal;
     }
 
-    void NamingUriTest::EscapeUnescapeTest(wstring const &originalUri)
+    void NamingUriTest::EscapeUnescapeTest(std::wstring const &originalUri)
     {
-        wstring escapedUri;
+        std::wstring escapedUri;
 
         Trace.WriteInfo(TestSource, "EscapeUnescapeTest for {0}", originalUri);
 
@@ -596,7 +595,7 @@ namespace Common
         // URI must have been escaped, so confirm that it is not the same as the original uri.
         expect(!(StringUtility::AreEqualCaseInsensitive(originalUri, escapedUri))) << fatal;
 
-        wstring unescapedUri;
+        std::wstring unescapedUri;
         errorCode = NamingUri::UnescapeString(escapedUri, unescapedUri);
         expect(errorCode.IsSuccess()) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(originalUri, unescapedUri)) << fatal;

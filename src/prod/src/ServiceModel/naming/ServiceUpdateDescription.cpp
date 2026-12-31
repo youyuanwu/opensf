@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/FormatHandler.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
@@ -19,7 +18,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -61,7 +59,7 @@ ServiceUpdateDescription::ServiceUpdateDescription(
     {
         serviceKind_ = FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATELESS;
     }
-    repartitionDescription_ = make_shared<Naming::NamedRepartitionDescription>(move(namesToAdd), move(namesToRemove));
+    repartitionDescription_ = std::make_shared<Naming::NamedRepartitionDescription>(std::move(namesToAdd), std::move(namesToRemove));
 }
 
 ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPTION const & updateDescription)
@@ -113,7 +111,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::Correlations;
             for (std::uint32_t i = 0; i < statelessEx1->CorrelationCount; i++)
             {
-                wstring correlationServiceName;
+                std::wstring correlationServiceName;
                 auto hr = StringUtility::LpcwstrToWstring(statelessEx1->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
                 if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
@@ -128,11 +126,11 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::Metrics;
             for (std::uint32_t i = 0; i < statelessEx1->MetricCount; i++)
             {
-                wstring metricsName;
+                std::wstring metricsName;
                 auto hr = StringUtility::LpcwstrToWstring(statelessEx1->Metrics[i].Name, true /*acceptNull*/, metricsName);
                 if (hr < 0) { return ErrorCode::FromHResult(hr); }
                 metrics_.push_back(Reliability::ServiceLoadMetricDescription(
-                    move(metricsName),
+                    std::move(metricsName),
                     statelessEx1->Metrics[i].Weight,
                     statelessEx1->Metrics[i].PrimaryDefaultLoad,
                     statelessEx1->Metrics[i].SecondaryDefaultLoad));
@@ -149,7 +147,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
                 ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(policyDesc, domainName);
-                placementPolicies_.push_back(ServiceModel::ServicePlacementPolicyDescription(move(domainName), policyDesc.Type));
+                placementPolicies_.push_back(ServiceModel::ServicePlacementPolicyDescription(std::move(domainName), policyDesc.Type));
             }
         }
 
@@ -190,7 +188,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
                     {
                         return scalingError;
                     }
-                    scalingPolicies_.push_back(move(scalingDescription));
+                    scalingPolicies_.push_back(std::move(scalingDescription));
                 }
             }
         }
@@ -280,7 +278,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::Correlations;
             for (std::uint32_t i = 0; i < statefulEx3->CorrelationCount; i++)
             {
-                wstring correlationServiceName;
+                std::wstring correlationServiceName;
                 auto hr = StringUtility::LpcwstrToWstring(statefulEx3->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
                 if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
@@ -295,11 +293,11 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::Metrics;
             for (std::uint32_t i = 0; i < statefulEx3->MetricCount; i++)
             {
-                wstring metricsName;
+                std::wstring metricsName;
                 auto hr = StringUtility::LpcwstrToWstring(statefulEx3->Metrics[i].Name, true /*acceptNull*/, metricsName);
                 if (hr < 0) { return ErrorCode::FromHResult(hr); }
                 metrics_.push_back(Reliability::ServiceLoadMetricDescription(
-                    move(metricsName),
+                    std::move(metricsName),
                     statefulEx3->Metrics[i].Weight,
                     statefulEx3->Metrics[i].PrimaryDefaultLoad,
                     statefulEx3->Metrics[i].SecondaryDefaultLoad));
@@ -316,7 +314,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
                 ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(policyDesc, domainName);
-                placementPolicies_.push_back(ServiceModel::ServicePlacementPolicyDescription(move(domainName), policyDesc.Type));
+                placementPolicies_.push_back(ServiceModel::ServicePlacementPolicyDescription(std::move(domainName), policyDesc.Type));
             }
 
         }
@@ -358,7 +356,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
                     {
                         return scalingError;
                     }
-                    scalingPolicies_.push_back(move(scalingDescription));
+                    scalingPolicies_.push_back(std::move(scalingDescription));
                 }
             }
         }
@@ -393,15 +391,15 @@ ErrorCode ServiceUpdateDescription::FromRepartitionDescription(
 
     auto * casted = reinterpret_cast<FABRIC_NAMED_REPARTITION_DESCRIPTION*>(publicDescription);
 
-    vector<wstring> toAdd;
+    std::vector<std::wstring> toAdd;
     auto hr = StringUtility::FromLPCWSTRArray(casted->NamesToAddCount, casted->NamesToAdd, toAdd);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-    vector<wstring> toRemove;
+    std::vector<std::wstring> toRemove;
     hr = StringUtility::FromLPCWSTRArray(casted->NamesToRemoveCount, casted->NamesToRemove, toRemove);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-    repartitionDescription_ = make_shared<NamedRepartitionDescription>(move(toAdd), move(toRemove));
+    repartitionDescription_ = std::make_shared<NamedRepartitionDescription>(std::move(toAdd), std::move(toRemove));
 
     return ErrorCodeValue::Success;
 }
@@ -568,7 +566,7 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 
     if (InitializationData)
     {
-        serviceDescription.put_InitializationData(vector<byte>(*InitializationData));
+        serviceDescription.put_InitializationData(std::vector<byte>(*InitializationData));
         isUpdated = true;
     }
 
@@ -589,11 +587,11 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
     /* [in] */ Naming::PartitionedServiceDescriptor & targetPsd,
     /* [in] */ Naming::PartitionedServiceDescriptor & activePsd,
-    /* [out] */ shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
-    /* [out] */ shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult)
+    /* [out] */ std::shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
+    /* [out] */ std::shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult)
 {
-    auto updateDescription = make_shared<ServiceUpdateDescription>();
-    auto rollbackUpdateDescription = make_shared<ServiceUpdateDescription>();
+    auto updateDescription = std::make_shared<ServiceUpdateDescription>();
+    auto rollbackUpdateDescription = std::make_shared<ServiceUpdateDescription>();
 
     auto const & target = targetPsd.Service;
     auto const & active = activePsd.Service;
@@ -694,11 +692,11 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
         targetPsd.SortNamesForUpgradeDiff();
         activePsd.SortNamesForUpgradeDiff();
 
-        size_t tx = 0;
-        size_t ax = 0;
+        std::size_t tx = 0;
+        std::size_t ax = 0;
 
-        vector<wstring> addedNames;
-        vector<wstring> removedNames;
+        std::vector<std::wstring> addedNames;
+        std::vector<std::wstring> removedNames;
 
         while (tx<targetPsd.Names.size() && ax<activePsd.Names.size())
         {
@@ -737,8 +735,8 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
                 wformatString(GET_NS_RC( Update_Unsupported_AddRemove ), activePsd.Service.get_Name()));
         }
 
-        updateDescription->Repartition = make_shared<NamedRepartitionDescription>(addedNames, removedNames);
-        rollbackUpdateDescription->Repartition = make_shared<NamedRepartitionDescription>(removedNames, addedNames);
+        updateDescription->Repartition = std::make_shared<NamedRepartitionDescription>(addedNames, removedNames);
+        rollbackUpdateDescription->Repartition = std::make_shared<NamedRepartitionDescription>(removedNames, addedNames);
     }
 
     bool shouldUpdateInitData = (active.get_InitializationData().size() !=  target.get_InitializationData().size());
@@ -757,8 +755,8 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
 
     if (shouldUpdateInitData)
     {
-        updateDescription->InitializationData = make_shared<vector<byte>>(target.get_InitializationData());
-        rollbackUpdateDescription->InitializationData = make_shared<vector<byte>>(active.get_InitializationData());
+        updateDescription->InitializationData = std::make_shared<std::vector<byte>>(target.get_InitializationData());
+        rollbackUpdateDescription->InitializationData = std::make_shared<std::vector<byte>>(active.get_InitializationData());
     }
 
     if (active.get_ScalingPolicies() != target.get_ScalingPolicies())
@@ -771,8 +769,8 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
 
     if (updateDescription->UpdateFlags != 0 || updateDescription->Repartition.get() != nullptr)
     {
-        updateDescriptionResult = move(updateDescription);
-        rollbackUpdateDescriptionResult = move(rollbackUpdateDescription);
+        updateDescriptionResult = std::move(updateDescription);
+        rollbackUpdateDescriptionResult = std::move(rollbackUpdateDescription);
     }
 
     return ErrorCodeValue::Success;
@@ -836,5 +834,5 @@ ErrorCode ServiceUpdateDescription::TraceAndGetInvalidArgumentError(std::wstring
 {
     Trace.WriteWarning(TraceComponent, "{0}", msg);
 
-    return ErrorCode(ErrorCodeValue::InvalidArgument, move(msg));
+    return ErrorCode(ErrorCodeValue::InvalidArgument, std::move(msg));
 }

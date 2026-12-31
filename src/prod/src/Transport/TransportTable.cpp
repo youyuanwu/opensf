@@ -14,7 +14,6 @@ module opensf.transport.memory;
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 
 namespace Transport
@@ -27,7 +26,7 @@ namespace Transport
     {
     }
 
-    void TransportTable::Add(wstring const & name, weak_ptr<IDatagramTransport> const & item)
+    void TransportTable::Add(std::wstring const & name, std::weak_ptr<IDatagramTransport> const & item)
     {
         AcquireExclusiveLock lock(this->transportTableLock_);
 
@@ -38,7 +37,7 @@ namespace Transport
         this->transportTable_[name] = item;
     }
 
-    bool TransportTable::Contains(wstring const & name)
+    bool TransportTable::Contains(std::wstring const & name)
     {
         AcquireExclusiveLock lock(this->transportTableLock_);
 
@@ -47,7 +46,7 @@ namespace Transport
         return iter != this->transportTable_.end();
     }
 
-    bool TransportTable::Remove(wstring const & name)
+    bool TransportTable::Remove(std::wstring const & name)
     {
         AcquireExclusiveLock lock(this->transportTableLock_);
 
@@ -62,7 +61,7 @@ namespace Transport
         return false;
     }
 
-    bool TransportTable::TryGet(wstring const & name, weak_ptr<IDatagramTransport> & item)
+    bool TransportTable::TryGet(std::wstring const & name, std::weak_ptr<IDatagramTransport> & item)
     {
         AcquireExclusiveLock lock(this->transportTableLock_);
 

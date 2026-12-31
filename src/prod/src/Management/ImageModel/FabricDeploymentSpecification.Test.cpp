@@ -5,6 +5,7 @@
 
 #include "Common/Config.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.imagemodel;
@@ -20,7 +21,6 @@ using boost::ut::fatal;
 
 namespace ImageModelTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Management;
     using namespace ImageModel;
@@ -74,10 +74,10 @@ namespace ImageModelTests
         expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetVersionedFabricPackageFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"Fabric.Package.1.0.xml")) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 #if defined(PLATFORM_UNIX)  
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 
@@ -115,10 +115,10 @@ namespace ImageModelTests
         expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 
 #if defined(PLATFORM_UNIX)  
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 
@@ -156,10 +156,10 @@ namespace ImageModelTests
         expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 
 #if defined(PLATFORM_UNIX)  
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"DataRoot" PATHSEP L"Log" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 
@@ -198,10 +198,10 @@ namespace ImageModelTests
         expect(StringUtility::AreEqualCaseInsensitive(depSpec.GetWorkFolder(L"Node1"), L"DataRoot" PATHSEP L"Node1" PATHSEP L"Fabric" PATHSEP L"work")) << fatal;
 
 #if defined(PLATFORM_UNIX)  
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"startservicefabricupdater_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetUpgradeScriptFile(L"Node1"), L"DataRoot" PATHSEP L"doupgrade.Node1.sh")) << fatal;
 #else
-        expect(StringUtility::StartsWithCaseInsensitive<wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
+        expect(StringUtility::StartsWithCaseInsensitive<std::wstring>(depSpec.GetInstallerLogFile(L"Node1", L"1.0"), L"LogRoot" PATHSEP L"Traces" PATHSEP L"MsiInstaller_Node1_1.0_")) << fatal;
 #endif 
     }
 

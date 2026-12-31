@@ -5,12 +5,11 @@
 
 #include "Common/TraceFilterDescription.h"
 
-#include <string>
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 
-using namespace std;
+import std;
 
 namespace Common
 {
@@ -26,7 +25,7 @@ namespace Common
     {
     }
 
-    bool TraceFilterDescription::Matches(TraceTaskCodes::Enum taskId, string const & eventName) const
+    bool TraceFilterDescription::Matches(TraceTaskCodes::Enum taskId, std::string const & eventName) const
     {
         return ((taskId_ == taskId) && (eventName_ == eventName));
     }

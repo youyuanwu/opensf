@@ -9,11 +9,10 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-wstring const ReservationLoad::FormatHeader = L"{ReservationLoad:Load}";
+std::wstring const ReservationLoad::FormatHeader = L"{ReservationLoad:Load}";
 
 
 ReservationLoad::ReservationLoad()
@@ -23,8 +22,8 @@ ReservationLoad::ReservationLoad()
 }
 
 ReservationLoad::ReservationLoad(ReservationLoad && other)
-    : nodeReservedLoad_(move(other.nodeReservedLoad_)),
-    totalReservedLoadUsed_(move(other.totalReservedLoadUsed_))
+    : nodeReservedLoad_(std::move(other.nodeReservedLoad_)),
+    totalReservedLoadUsed_(std::move(other.totalReservedLoadUsed_))
 {
 }
 
@@ -39,7 +38,7 @@ void ReservationLoad::AddNodeReservedLoadForAllApps(Federation::NodeId nodeId, s
     }
     else
     {
-        nodeReservedLoad_.insert(make_pair(nodeId, loadChange));
+        nodeReservedLoad_.insert(std::make_pair(nodeId, loadChange));
     }
     ASSERT_IF(checkLoad < 0, "Existing reserved load {0} is less than the updated load {1} when updating reserved load", it->second, loadChange);
 }
@@ -78,7 +77,7 @@ void ReservationLoad::MergeReservedLoad(ReservationLoad& other)
         }
         else
         {
-            nodeReservedLoad_.insert(make_pair(move(itNodeOther->first), move(itNodeOther->second)));
+            nodeReservedLoad_.insert(std::make_pair(std::move(itNodeOther->first), std::move(itNodeOther->second)));
         }
     }
 

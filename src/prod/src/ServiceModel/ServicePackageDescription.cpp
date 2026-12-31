@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "ServiceModel/NetworkTypeNames.h"
 
@@ -14,7 +13,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -59,22 +57,22 @@ ServicePackageDescription::ServicePackageDescription(ServicePackageDescription c
 }
 
 ServicePackageDescription::ServicePackageDescription(ServicePackageDescription && other)
-    : PackageName(move(other.PackageName)),
-    ManifestName(move(other.ManifestName)),
-    ManifestVersion(move(other.ManifestVersion)),
-    RolloutVersionValue(move(other.RolloutVersionValue)),
-    DigestedServiceTypes(move(other.DigestedServiceTypes)),
-    DigestedCodePackages(move(other.DigestedCodePackages)),
-    DigestedConfigPackages(move(other.DigestedConfigPackages)),
-    DigestedDataPackages(move(other.DigestedDataPackages)),
-    DigestedResources(move(other.DigestedResources)),
-    Diagnostics(move(other.Diagnostics)),
-    ManifestChecksum(move(other.ManifestChecksum)),
-    ContentChecksum(move(other.ContentChecksum)),
-    ResourceGovernanceDescription(move(other.ResourceGovernanceDescription)),
-    SFRuntimeAccessDescription(move(other.SFRuntimeAccessDescription)),
-    ContainerPolicyDescription(move(other.ContainerPolicyDescription)),
-    NetworkPolicies(move(other.NetworkPolicies))
+    : PackageName(std::move(other.PackageName)),
+    ManifestName(std::move(other.ManifestName)),
+    ManifestVersion(std::move(other.ManifestVersion)),
+    RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    DigestedServiceTypes(std::move(other.DigestedServiceTypes)),
+    DigestedCodePackages(std::move(other.DigestedCodePackages)),
+    DigestedConfigPackages(std::move(other.DigestedConfigPackages)),
+    DigestedDataPackages(std::move(other.DigestedDataPackages)),
+    DigestedResources(std::move(other.DigestedResources)),
+    Diagnostics(std::move(other.Diagnostics)),
+    ManifestChecksum(std::move(other.ManifestChecksum)),
+    ContentChecksum(std::move(other.ContentChecksum)),
+    ResourceGovernanceDescription(std::move(other.ResourceGovernanceDescription)),
+    SFRuntimeAccessDescription(std::move(other.SFRuntimeAccessDescription)),
+    ContainerPolicyDescription(std::move(other.ContainerPolicyDescription)),
+    NetworkPolicies(std::move(other.NetworkPolicies))
 {
 }
 
@@ -107,22 +105,22 @@ ServicePackageDescription const & ServicePackageDescription::operator = (Service
 {
     if (this != &other)
     {
-        this->PackageName = move(other.PackageName);
-        this->ManifestName = move(other.ManifestName);
-        this->ManifestVersion = move(other.ManifestVersion);
-        this->RolloutVersionValue = move(other.RolloutVersionValue);
-        this->DigestedServiceTypes = move(other.DigestedServiceTypes);
-        this->DigestedCodePackages = move(other.DigestedCodePackages);
-        this->DigestedConfigPackages = move(other.DigestedConfigPackages);
-        this->DigestedDataPackages = move(other.DigestedDataPackages);
-        this->DigestedResources = move(other.DigestedResources);
-        this->Diagnostics = move(other.Diagnostics);
-        this->ManifestChecksum = move(other.ManifestChecksum);
-        this->ContentChecksum = move(other.ContentChecksum);
-        this->ResourceGovernanceDescription = move(other.ResourceGovernanceDescription);
-        this->SFRuntimeAccessDescription = move(other.SFRuntimeAccessDescription);
-        this->ContainerPolicyDescription = move(other.ContainerPolicyDescription);
-        this->NetworkPolicies = move(other.NetworkPolicies);
+        this->PackageName = std::move(other.PackageName);
+        this->ManifestName = std::move(other.ManifestName);
+        this->ManifestVersion = std::move(other.ManifestVersion);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
+        this->DigestedServiceTypes = std::move(other.DigestedServiceTypes);
+        this->DigestedCodePackages = std::move(other.DigestedCodePackages);
+        this->DigestedConfigPackages = std::move(other.DigestedConfigPackages);
+        this->DigestedDataPackages = std::move(other.DigestedDataPackages);
+        this->DigestedResources = std::move(other.DigestedResources);
+        this->Diagnostics = std::move(other.Diagnostics);
+        this->ManifestChecksum = std::move(other.ManifestChecksum);
+        this->ContentChecksum = std::move(other.ContentChecksum);
+        this->ResourceGovernanceDescription = std::move(other.ResourceGovernanceDescription);
+        this->SFRuntimeAccessDescription = std::move(other.SFRuntimeAccessDescription);
+        this->ContainerPolicyDescription = std::move(other.ContainerPolicyDescription);
+        this->NetworkPolicies = std::move(other.NetworkPolicies);
     }
 
     return *this;
@@ -191,7 +189,7 @@ void ServicePackageDescription::WriteTo(TextWriter & w, FormatOptions const &) c
     w.Write("}");
 }
 
-ErrorCode ServicePackageDescription::FromXml(wstring const & fileName)
+ErrorCode ServicePackageDescription::FromXml(std::wstring const & fileName)
 {
     return Parser::ParseServicePackage(fileName, *this);
 }
@@ -208,7 +206,7 @@ void ServicePackageDescription::ReadFromXml(
     this->ManifestName = this->PackageName;
     this->ManifestVersion = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ManifestVersion);
 
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);
@@ -310,7 +308,7 @@ void ServicePackageDescription::ParseDigestedCodePackages(
         {
             DigestedCodePackageDescription digestedCodePackage;
             digestedCodePackage.ReadFromXml(xmlReader);
-            this->DigestedCodePackages.push_back(move(digestedCodePackage));
+            this->DigestedCodePackages.push_back(std::move(digestedCodePackage));
         }
         else
         {
@@ -332,7 +330,7 @@ void ServicePackageDescription::ParseDigestedConfigPackages(
         {
             DigestedConfigPackageDescription digestedConfigPackage;
             digestedConfigPackage.ReadFromXml(xmlReader);
-            this->DigestedConfigPackages.push_back(move(digestedConfigPackage));
+            this->DigestedConfigPackages.push_back(std::move(digestedConfigPackage));
         }
         else
         {
@@ -354,7 +352,7 @@ void ServicePackageDescription::ParseDigestedDataPackages(
         {
             DigestedDataPackageDescription digestedDataPackage;
             digestedDataPackage.ReadFromXml(xmlReader);
-            this->DigestedDataPackages.push_back(move(digestedDataPackage));
+            this->DigestedDataPackages.push_back(std::move(digestedDataPackage));
         }
         else
         {
@@ -443,7 +441,7 @@ ErrorCode ServicePackageDescription::WriteToXml(XmlWriterUPtr const & xmlWriter)
         return er;
     }
     xmlWriter->Flush();
-    for (size_t i = 0; i < DigestedCodePackages.size(); ++i)
+    for (std::size_t i = 0; i < DigestedCodePackages.size(); ++i)
     {
         er = DigestedCodePackages[i].WriteToXml(xmlWriter);
         if (!er.IsSuccess())
@@ -452,7 +450,7 @@ ErrorCode ServicePackageDescription::WriteToXml(XmlWriterUPtr const & xmlWriter)
         }
     }
     xmlWriter->Flush();
-    for (size_t j = 0; j < DigestedConfigPackages.size(); ++j)
+    for (std::size_t j = 0; j < DigestedConfigPackages.size(); ++j)
     {
         er = DigestedConfigPackages[j].WriteToXml(xmlWriter);
         if (!er.IsSuccess())
@@ -461,7 +459,7 @@ ErrorCode ServicePackageDescription::WriteToXml(XmlWriterUPtr const & xmlWriter)
         }
     }
     xmlWriter->Flush();
-    for (size_t k = 0; k < DigestedDataPackages.size(); k++)
+    for (std::size_t k = 0; k < DigestedDataPackages.size(); k++)
     {
         er = DigestedDataPackages[k].WriteToXml(xmlWriter);
         if (!er.IsSuccess())
@@ -499,7 +497,7 @@ ErrorCode ServicePackageDescription::WriteToXml(XmlWriterUPtr const & xmlWriter)
     return xmlWriter->Flush();
 }
 
-std::map<std::wstring, std::wstring> ServicePackageDescription::GetEndpointNetworkMap(wstring const & networkTypeStr) const
+std::map<std::wstring, std::wstring> ServicePackageDescription::GetEndpointNetworkMap(std::wstring const & networkTypeStr) const
 {
     std::map<std::wstring, std::wstring> endpointNetworkMap;
 
@@ -513,7 +511,7 @@ std::map<std::wstring, std::wstring> ServicePackageDescription::GetEndpointNetwo
                 auto iter = endpointNetworkMap.find(endpoint.EndpointRef);
                 if (iter == endpointNetworkMap.end())
                 {
-                    endpointNetworkMap.insert(make_pair(endpoint.EndpointRef, cnp.NetworkRef));
+                    endpointNetworkMap.insert(std::make_pair(endpoint.EndpointRef, cnp.NetworkRef));
                 }
             }
         }
@@ -522,7 +520,7 @@ std::map<std::wstring, std::wstring> ServicePackageDescription::GetEndpointNetwo
     return endpointNetworkMap;
 }
 
-std::vector<std::wstring> ServicePackageDescription::GetNetworks(wstring const & networkTypeStr) const
+std::vector<std::wstring> ServicePackageDescription::GetNetworks(std::wstring const & networkTypeStr) const
 {
     std::vector<std::wstring> networks;
 

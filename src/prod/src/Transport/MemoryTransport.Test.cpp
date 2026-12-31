@@ -7,6 +7,7 @@
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/Message.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -15,7 +16,6 @@ using boost::ut::fatal;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace TransportUnitTest
 {
@@ -27,7 +27,7 @@ namespace TransportUnitTest
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"sender");
+        std::shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"sender");
         expect(sender) << fatal;
         expect(sender->Start().IsSuccess()) << fatal;
 
@@ -39,7 +39,7 @@ namespace TransportUnitTest
             replyReceived.Set();
         });
 
-        shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"receiver");
+        std::shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"receiver");
         expect(receiver) << fatal;
         expect(receiver->Start().IsSuccess()) << fatal;
 
@@ -50,7 +50,7 @@ namespace TransportUnitTest
 
             messageReceived.Set();
 
-            receiver->SendOneWay(sender, make_unique<Message>());
+            receiver->SendOneWay(sender, std::make_unique<Message>());
         });
 
         bool receivedReplyOne = replyReceived.WaitOne(TimeSpan::FromSeconds(1));
@@ -59,7 +59,7 @@ namespace TransportUnitTest
         ISendTarget::SPtr target = sender->ResolveTarget(L"receiver");
         expect(target) << fatal;
 
-        sender->SendOneWay(target, make_unique<Message>());
+        sender->SendOneWay(target, std::make_unique<Message>());
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(5));
         expect(receivedMessageOne) << fatal;
@@ -77,17 +77,17 @@ namespace TransportUnitTest
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"invalidTargetTestSender");
+        std::shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"invalidTargetTestSender");
         expect(sender->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(L"second banana");
         expect(target) << fatal;
-        shared_ptr<IDatagramTransport> secondBanana = DatagramTransportFactory::CreateMem(L"second banana");
+        std::shared_ptr<IDatagramTransport> secondBanana = DatagramTransportFactory::CreateMem(L"second banana");
         expect(secondBanana->Start().IsSuccess()) << fatal;
 
-        sender->SendOneWay(target, make_unique<Message>());
+        sender->SendOneWay(target, std::make_unique<Message>());
 
-        shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"invalidTargetTestSender");
+        std::shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"invalidTargetTestSender");
         expect(receiver) << fatal;
         expect(!(receiver->Start().IsSuccess())) << fatal;
 
@@ -101,8 +101,8 @@ namespace TransportUnitTest
         const int TotalMessageCount = 100;
         Common::atomic_long messageCount(0);
 
-        shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"manyMessagesTestSender");
-        shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"manyMessagesTestReceiver");
+        std::shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"manyMessagesTestSender");
+        std::shared_ptr<IDatagramTransport> receiver = DatagramTransportFactory::CreateMem(L"manyMessagesTestReceiver");
 
         expect(sender->Start().IsSuccess()) << fatal;
         expect(receiver->Start().IsSuccess()) << fatal;
@@ -125,10 +125,10 @@ namespace TransportUnitTest
 
         for (int i = 0; i < TotalMessageCount; ++i)
         {
-            auto msg = make_unique<Message>();
+            auto msg = std::make_unique<Message>();
             msg->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "sending {0}", msg->TraceId());
-            sender->SendOneWay(target, move(msg));
+            sender->SendOneWay(target, std::move(msg));
         }
 
         bool receivedMessages = messagesReceived.WaitOne(TimeSpan::FromSeconds(15));
@@ -145,7 +145,7 @@ namespace TransportUnitTest
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"loopback");
+        std::shared_ptr<IDatagramTransport> sender = DatagramTransportFactory::CreateMem(L"loopback");
         expect(sender) << fatal;
         expect(sender->Start().IsSuccess()) << fatal;
 
@@ -160,7 +160,7 @@ namespace TransportUnitTest
         ISendTarget::SPtr target = sender->ResolveTarget(L"loopback");
         expect(target) << fatal;
 
-        sender->SendOneWay(target, make_unique<Message>());
+        sender->SendOneWay(target, std::make_unique<Message>());
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(5));
         expect(receivedMessageOne) << fatal;

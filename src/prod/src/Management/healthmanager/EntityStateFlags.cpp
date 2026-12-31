@@ -12,15 +12,14 @@ import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;
 
-GlobalWString CleanUpState = make_global<wstring>(L"cleanedUp,deleted");
-GlobalWString DeletedState = make_global<wstring>(L"deleted");
-GlobalWString UpdatedState = make_global<wstring>(L"updated");
-GlobalWString InvalidatedState = make_global<wstring>(L"invalidated");
+GlobalWString CleanUpState = make_global<std::wstring>(L"cleanedUp,deleted");
+GlobalWString DeletedState = make_global<std::wstring>(L"deleted");
+GlobalWString UpdatedState = make_global<std::wstring>(L"updated");
+GlobalWString InvalidatedState = make_global<std::wstring>(L"invalidated");
 
 EntityStateFlags::EntityStateFlags(bool markForDeletion)
     : value_(0)

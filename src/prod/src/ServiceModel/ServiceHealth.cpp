@@ -17,7 +17,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -40,9 +39,9 @@ ServiceHealth::ServiceHealth(
     std::vector<HealthEvaluation> && unhealthyEvaluations,
     std::vector<PartitionAggregatedHealthState> && partitionsAggregatedHealthStates,
     HealthStatisticsUPtr && healthStatistics)
-    : EntityHealthBase(move(events), aggregatedHealthState, move(unhealthyEvaluations), move(healthStatistics))
+    : EntityHealthBase(std::move(events), aggregatedHealthState, std::move(unhealthyEvaluations), std::move(healthStatistics))
     , serviceName_(serviceName)
-    , partitionsAggregatedHealthStates_(move(partitionsAggregatedHealthStates))
+    , partitionsAggregatedHealthStates_(std::move(partitionsAggregatedHealthStates))
 {
 }
 
@@ -163,7 +162,7 @@ Common::ErrorCode ServiceHealth::FromPublicApi(
             // HealthStatistics
             if (ex2->HealthStatistics != nullptr)
             {
-                healthStats_ = make_unique<HealthStatistics>();
+                healthStats_ = std::make_unique<HealthStatistics>();
                 error = healthStats_->FromPublicApi(ex2->HealthStatistics);
                 if (!error.IsSuccess()) { return error; }
             }

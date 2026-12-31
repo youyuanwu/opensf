@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -49,14 +48,14 @@ DeployedNetworkCodePackageQueryResult::DeployedNetworkCodePackageQueryResult(
 }
 
 DeployedNetworkCodePackageQueryResult::DeployedNetworkCodePackageQueryResult(DeployedNetworkCodePackageQueryResult && other)
-    : applicationName_(move(other.applicationName_))
-    , networkName_(move(other.networkName_))
-    , codePackageName_(move(other.codePackageName_))
-    , codePackageVersion_(move(other.codePackageVersion_))
-    , serviceManifestName_(move(other.serviceManifestName_))
-    , servicePackageActivationId_(move(other.servicePackageActivationId_))
-    , containerAddress_(move(other.containerAddress_))
-    , containerId_(move(other.containerId_))
+    : applicationName_(std::move(other.applicationName_))
+    , networkName_(std::move(other.networkName_))
+    , codePackageName_(std::move(other.codePackageName_))
+    , codePackageVersion_(std::move(other.codePackageVersion_))
+    , serviceManifestName_(std::move(other.serviceManifestName_))
+    , servicePackageActivationId_(std::move(other.servicePackageActivationId_))
+    , containerAddress_(std::move(other.containerAddress_))
+    , containerId_(std::move(other.containerId_))
 {
 }
 
@@ -64,14 +63,14 @@ DeployedNetworkCodePackageQueryResult const & DeployedNetworkCodePackageQueryRes
 {
     if (this != &other)
     {
-        applicationName_ = move(other.applicationName_);
-        networkName_ = move(other.networkName_);
-        codePackageName_ = move(other.codePackageName_);
-        codePackageVersion_ = move(other.codePackageVersion_);
-        serviceManifestName_ = move(other.serviceManifestName_);
-        servicePackageActivationId_ = move(other.servicePackageActivationId_);
-        containerAddress_ = move(other.containerAddress_);
-        containerId_ = move(other.containerId_);
+        applicationName_ = std::move(other.applicationName_);
+        networkName_ = std::move(other.networkName_);
+        codePackageName_ = std::move(other.codePackageName_);
+        codePackageVersion_ = std::move(other.codePackageVersion_);
+        serviceManifestName_ = std::move(other.serviceManifestName_);
+        servicePackageActivationId_ = std::move(other.servicePackageActivationId_);
+        containerAddress_ = std::move(other.containerAddress_);
+        containerId_ = std::move(other.containerId_);
     }
 
     return *this;

@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -19,7 +18,7 @@ ProvisionedFabricConfigVersionQueryResultItem::ProvisionedFabricConfigVersionQue
 {
 }
 
-ProvisionedFabricConfigVersionQueryResultItem::ProvisionedFabricConfigVersionQueryResultItem(wstring const & configVersion)
+ProvisionedFabricConfigVersionQueryResultItem::ProvisionedFabricConfigVersionQueryResultItem(std::wstring const & configVersion)
     : configVersion_(configVersion)
 {
 }
@@ -36,7 +35,7 @@ void ProvisionedFabricConfigVersionQueryResultItem::WriteTo(TextWriter& w, Forma
     w.Write(ToString());
 }
 
-wstring ProvisionedFabricConfigVersionQueryResultItem::ToString() const
+std::wstring ProvisionedFabricConfigVersionQueryResultItem::ToString() const
 {
     return wformatString("ConfigVersion = '{0}'", configVersion_); 
 }

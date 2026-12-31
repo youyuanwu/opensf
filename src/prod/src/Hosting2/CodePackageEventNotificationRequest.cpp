@@ -8,7 +8,6 @@ import opensf.common.formatting;
 import opensf.hosting.activation;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 

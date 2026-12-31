@@ -13,13 +13,12 @@ import opensf.servicemodel.query;
 
 #include "KeyValueStoreQueryResultWrapper.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Store;
 
 KeyValueStoreQueryResultWrapper::KeyValueStoreQueryResultWrapper(
-    shared_ptr<KeyValueStoreQueryResult> && queryResult)
+    std::shared_ptr<KeyValueStoreQueryResult> && queryResult)
     : queryResult_(queryResult)
 {
 }

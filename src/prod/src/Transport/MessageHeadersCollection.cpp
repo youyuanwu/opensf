@@ -6,12 +6,10 @@
 import std;
 import opensf.transport.messages;
 
-using namespace std;
-
 namespace Transport
 {
-    MessageHeadersCollection::MessageHeadersCollection(size_t size)
-            : headers_(make_unique<vector<unique_ptr<MessageHeaders>>>(size))
+    MessageHeadersCollection::MessageHeadersCollection(std::size_t size)
+            : headers_(std::make_unique<std::vector<std::unique_ptr<MessageHeaders>>>(size))
     {
     }
 
@@ -24,16 +22,16 @@ namespace Transport
     {
     }
 
-    size_t MessageHeadersCollection::size()
+    std::size_t MessageHeadersCollection::size()
     {
         return headers_->size();
     }
         
-    MessageHeaders& MessageHeadersCollection::operator[](size_t index)
+    MessageHeaders& MessageHeadersCollection::operator[](std::size_t index)
     {
         if ((*headers_)[index].get() == 0)
         {
-            (*headers_)[index] = make_unique<MessageHeaders>();
+            (*headers_)[index] = std::make_unique<MessageHeaders>();
         }
 
         return *(*headers_)[index].get();

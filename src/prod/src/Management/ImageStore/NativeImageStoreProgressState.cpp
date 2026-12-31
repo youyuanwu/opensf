@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Management::ImageStore;
@@ -19,7 +18,7 @@ StringLiteral const TraceComponent("NativeImageStoreProgressState");
 
 NativeImageStoreProgressState::NativeImageStoreProgressState(
     INativeImageStoreProgressEventHandlerPtr const & eventHandler,
-    wstring const & operationName,
+    std::wstring const & operationName,
     ServiceModel::ProgressUnitType::Enum const itemType)
     : IFileStoreServiceClientProgressEventHandler()
     , ComponentRoot()
@@ -39,11 +38,11 @@ NativeImageStoreProgressState::NativeImageStoreProgressState(
 
 NativeImageStoreProgressState::NativeImageStoreProgressState(
     INativeImageStoreProgressEventHandlerPtr && eventHandler,
-    wstring const & operationName,
+    std::wstring const & operationName,
     ServiceModel::ProgressUnitType::Enum const itemType)
     : IFileStoreServiceClientProgressEventHandler()
     , ComponentRoot()
-    , eventHandler_(move(eventHandler))
+    , eventHandler_(std::move(eventHandler))
     , itemType_(itemType)
     , completedItems_(0)
     , totalItems_(0)
@@ -57,7 +56,7 @@ NativeImageStoreProgressState::NativeImageStoreProgressState(
     this->OnCtor(operationName);
 }
 
-void NativeImageStoreProgressState::OnCtor(wstring const & operationName)
+void NativeImageStoreProgressState::OnCtor(std::wstring const & operationName)
 {
     traceId_ = wformatString("{0}:{1}", TraceThis, operationName);
     WriteInfo(TraceComponent, "{0}: ctor handler={1}", this->TraceId, (eventHandler_.get() != nullptr));
@@ -93,43 +92,43 @@ ServiceModel::ProgressUnitSPtr NativeImageStoreProgressState::GetProgressUnit(Pr
         }
 
         ProgressUnitSPtr progress = std::make_shared<ProgressUnit>(unitType);
-        units_.insert(make_pair(type, progress));
+        units_.insert(std::make_pair(type, progress));
         return progress;
     }
 }
 
-void NativeImageStoreProgressState::IncrementReplicatedFiles(size_t value)
+void NativeImageStoreProgressState::IncrementReplicatedFiles(std::size_t value)
 {
     this->GetProgressUnit(ProgressType::ApplicationPackageReplicateProgress)->IncrementCompletedItems(value);
     this->StartUploadTimerIfNeeded();
 }
 
-void NativeImageStoreProgressState::IncrementTotalFiles(size_t value)
+void NativeImageStoreProgressState::IncrementTotalFiles(std::size_t value)
 {
     this->GetProgressUnit(ProgressType::ApplicationPackageReplicateProgress)->IncrementTotalItems(value);
     this->StartUploadTimerIfNeeded();
 }
 
-void NativeImageStoreProgressState::IncrementTransferCompletedItems(size_t value)
+void NativeImageStoreProgressState::IncrementTransferCompletedItems(std::size_t value)
 {
     this->GetProgressUnit(ProgressType::ApplicationPackageTransferProgress)->IncrementCompletedItems(value);
     this->StartUploadTimerIfNeeded();
 }
 
-void NativeImageStoreProgressState::IncrementTotalTransferItems(size_t value)
+void NativeImageStoreProgressState::IncrementTotalTransferItems(std::size_t value)
 {
     this->GetProgressUnit(ProgressType::ApplicationPackageTransferProgress)->IncrementTotalItems(value);
     this->StartUploadTimerIfNeeded();
 }
 
-void NativeImageStoreProgressState::IncrementCompletedItems(size_t value)
+void NativeImageStoreProgressState::IncrementCompletedItems(std::size_t value)
 {
     completedItems_ += value;
 
     this->StartTimerIfNeeded();
 }
 
-void NativeImageStoreProgressState::IncrementTotalItems(size_t value)
+void NativeImageStoreProgressState::IncrementTotalItems(std::size_t value)
 {
     totalItems_ += value;
 
@@ -337,7 +336,7 @@ void NativeImageStoreProgressState::ProgressUploadTimerCallback()
                 it->second->TotalItems,
                 it->second->ItemType);
 
-            wstring type = it->first == ProgressType::ApplicationPackageReplicateProgress ? L"ApplicationPackageReplicateProgress" : L"ApplicationPackageTransferProgress";
+            std::wstring type = it->first == ProgressType::ApplicationPackageReplicateProgress ? L"ApplicationPackageReplicateProgress" : L"ApplicationPackageTransferProgress";
             if (error.IsSuccess())
             {
                 WriteInfo(

@@ -9,7 +9,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -18,7 +17,7 @@ DeleteNetworkDescription::DeleteNetworkDescription()
 {
 }
 
-DeleteNetworkDescription::DeleteNetworkDescription(wstring const & networkName)
+DeleteNetworkDescription::DeleteNetworkDescription(std::wstring const & networkName)
     : networkName_(networkName)
 {
 }

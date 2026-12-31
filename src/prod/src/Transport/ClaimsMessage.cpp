@@ -9,13 +9,12 @@ import opensf.transport.messages;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 ClaimsMessage::ClaimsMessage()
 {
 }
 
-ClaimsMessage::ClaimsMessage(wstring const & claims) : claims_(claims)
+ClaimsMessage::ClaimsMessage(std::wstring const & claims) : claims_(claims)
 {
 }
 
@@ -24,12 +23,12 @@ void ClaimsMessage::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write("{0}", claims_);
 }
 
-wstring const & ClaimsMessage::Claims() const
+std::wstring const & ClaimsMessage::Claims() const
 {
     return claims_;
 }
 
-MessageUPtr ClaimsMessage::CreateClaimsMessage(wstring const& claims)
+MessageUPtr ClaimsMessage::CreateClaimsMessage(std::wstring const& claims)
 {
-    return make_unique<Message>(ClaimsMessage(claims));
+    return std::make_unique<Message>(ClaimsMessage(claims));
 }

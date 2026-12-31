@@ -17,7 +17,6 @@ import opensf.federation.receivers;
 using namespace Federation;
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 StringLiteral const MulticastTimerTag("Multicast");
 
@@ -77,14 +76,14 @@ MulticastHeader MulticastManager::AddMulticastHeaders(Message & message) const
 
 AsyncOperationSPtr MulticastManager::BeginMulticast(
     MessageUPtr && message,
-    vector<NodeInstance> const & targets,
+    std::vector<NodeInstance> const & targets,
     TimeSpan retryTimeout,
     TimeSpan timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
 {
     bool includeLocal = false;
-    vector<NodeInstance> nodes;
+    std::vector<NodeInstance> nodes;
 
     for (auto it = targets.begin(); it != targets.end(); ++it)
     {
@@ -98,7 +97,7 @@ AsyncOperationSPtr MulticastManager::BeginMulticast(
         }
     }
 
-    sort(nodes.begin(), nodes.end());
+    std::sort(nodes.begin(), nodes.end());
 
     auto header = this->AddMulticastHeaders(*message);
     WriteInfo(
@@ -106,9 +105,9 @@ AsyncOperationSPtr MulticastManager::BeginMulticast(
         "Multicast started for {0} on {1}",
         header, siteNode_.Id);
 
-    MulticastOperationSPtr operation = make_shared<MulticastOperation>(callback, parent);
+    MulticastOperationSPtr operation = std::make_shared<MulticastOperation>(callback, parent);
     operation->Start(operation);
-    if (!MulticastWithAck(message, header, move(nodes), includeLocal, retryTimeout, timeout, nullptr, operation))
+    if (!MulticastWithAck(message, header, std::move(nodes), includeLocal, retryTimeout, timeout, nullptr, operation))
     {
         operation->TryComplete(operation, ErrorCodeValue::ObjectClosed);
     }
@@ -118,7 +117,7 @@ AsyncOperationSPtr MulticastManager::BeginMulticast(
 
 ErrorCode MulticastManager::EndMulticast(
     AsyncOperationSPtr const & operation, 
-    /* [out] */ vector<NodeInstance> & failedTargets,
+    /* [out] */ std::vector<NodeInstance> & failedTargets,
     /* [out] */ std::vector<NodeInstance> & pendingTargets)
 {
     auto multicastOperation = AsyncOperation::End<MulticastOperation>(operation);
@@ -127,9 +126,9 @@ ErrorCode MulticastManager::EndMulticast(
     return multicastOperation->Error;
 }
 
-vector<MulticastForwardContext::SubTree> MulticastManager::BuildSubtrees(vector<NodeInstance> const & targets)
+std::vector<MulticastForwardContext::SubTree> MulticastManager::BuildSubtrees(std::vector<NodeInstance> const & targets)
 {
-    vector<MulticastForwardContext::SubTree> result;
+    std::vector<MulticastForwardContext::SubTree> result;
 
     FederationConfig const & config = FederationConfig::GetConfig();
     int total = static_cast<int>(targets.size());
@@ -138,7 +137,7 @@ vector<MulticastForwardContext::SubTree> MulticastManager::BuildSubtrees(vector<
         return result;
     }
 
-    int subTreeCount = min(config.BroadcastPropagationFactor, total);
+    int subTreeCount = std::min(config.BroadcastPropagationFactor, total);
     int nodePerTree = total / subTreeCount;
     int biggerTreeCount = total - nodePerTree * subTreeCount;
 
@@ -167,7 +166,7 @@ vector<MulticastForwardContext::SubTree> MulticastManager::BuildSubtrees(vector<
             j++;
         }
 
-        result.push_back(move(subTree));
+        result.push_back(std::move(subTree));
     }
 
     return result;
@@ -176,7 +175,7 @@ vector<MulticastForwardContext::SubTree> MulticastManager::BuildSubtrees(vector<
 void MulticastManager::ForwardMessage(
     MessageUPtr && message,
     MessageId const & multicastId,
-    vector<MulticastForwardContext::SubTree> const & subTrees,
+    std::vector<MulticastForwardContext::SubTree> const & subTrees,
     TimeSpan retryTimeout,
     TimeSpan timeout)
 {
@@ -186,10 +185,10 @@ void MulticastManager::ForwardMessage(
         timeout = timeout - retryTimeout;
     }
 
-    for (size_t i = 0; i < subTrees.size(); i++)
+    for (std::size_t i = 0; i < subTrees.size(); i++)
     {
         NodeInstance target = subTrees[i].Root;
-        MessageUPtr forwardMessage = (i == subTrees.size() - 1 ? move(message) : message->Clone());
+        MessageUPtr forwardMessage = (i == subTrees.size() - 1 ? std::move(message) : message->Clone());
         forwardMessage->Headers.Add(MulticastTargetsHeader(subTrees[i].Targets));
 
         StopwatchTime expireTime = Stopwatch::Now() + timeout;
@@ -213,11 +212,11 @@ void MulticastManager::ForwardMessage(
                     }
                 }
 
-                vector<NodeInstance> failed;
-                vector<NodeInstance> unknown;
+                std::vector<NodeInstance> failed;
+                std::vector<NodeInstance> unknown;
                 body.MoveResults(failed, unknown);
 
-                this->ProcessMulticastAck(multicastId, target, move(failed), move(unknown), error, retryTimeout, expireTime - Stopwatch::Now());
+                this->ProcessMulticastAck(multicastId, target, std::move(failed), std::move(unknown), error, retryTimeout, expireTime - Stopwatch::Now());
             },
             AsyncOperationSPtr());
     }
@@ -226,7 +225,7 @@ void MulticastManager::ForwardMessage(
 bool MulticastManager::MulticastWithAck(
     MessageUPtr & message,
     MulticastHeader const & header,
-    vector<NodeInstance> && targets,
+    std::vector<NodeInstance> && targets,
     bool includeLocal,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -235,8 +234,8 @@ bool MulticastManager::MulticastWithAck(
 {
     MessageId multicastId = header.MulticastId;
 
-    vector<MulticastForwardContext::SubTree> subTrees;
-    vector<NodeInstance> downTargets = siteNode_.getRoutingTable().RemoveDownNodes(targets);
+    std::vector<MulticastForwardContext::SubTree> subTrees;
+    std::vector<NodeInstance> downTargets = siteNode_.getRoutingTable().RemoveDownNodes(targets);
 
     bool dispatch = includeLocal;
     MessageUPtr reply;
@@ -251,18 +250,18 @@ bool MulticastManager::MulticastWithAck(
         if (it == multicastContexts_.end())
         {
             subTrees = BuildSubtrees(targets);
-            vector<MulticastForwardContext::SubTree> pending(subTrees);
+            std::vector<MulticastForwardContext::SubTree> pending(subTrees);
             if (includeLocal)
             {
                 MulticastForwardContext::SubTree localTree;
                 localTree.Root = siteNode_.Instance;
-                pending.push_back(move(localTree));
+                pending.push_back(std::move(localTree));
             }
 
             MessageUPtr clone = (subTrees.size() > 0 ? message->Clone() : nullptr);
             bool added = multicastContexts_.TryAdd(
                 multicastId,
-                MulticastForwardContext(siteNode_.Id, move(clone), multicastId, move(pending), operation, move(requestContext)));
+                MulticastForwardContext(siteNode_.Id, std::move(clone), multicastId, std::move(pending), operation, std::move(requestContext)));
             ASSERT_IF(!added, "Add multicast context failed");
 
             it = multicastContexts_.find(multicastId);
@@ -278,7 +277,7 @@ bool MulticastManager::MulticastWithAck(
             else
             {
                 subTrees = BuildSubtrees(targets);
-                it->second.AddSubTrees(message, subTrees, move(requestContext));
+                it->second.AddSubTrees(message, subTrees, std::move(requestContext));
             }
         }
 
@@ -302,7 +301,7 @@ bool MulticastManager::MulticastWithAck(
 
     if (reply)
     {
-        requestContext->Reply(move(reply));
+        requestContext->Reply(std::move(reply));
     }
 
     if (dispatch)
@@ -316,8 +315,8 @@ bool MulticastManager::MulticastWithAck(
 void MulticastManager::ProcessMulticastAck(
     MessageId const & multicastId,
     NodeInstance const & target,
-    vector<NodeInstance> && failedTargets,
-    vector<NodeInstance> && unknownTargets,
+    std::vector<NodeInstance> && failedTargets,
+    std::vector<NodeInstance> && unknownTargets,
     ErrorCode error,
     TimeSpan retryTimeout,
     TimeSpan timeout)
@@ -329,7 +328,7 @@ void MulticastManager::ProcessMulticastAck(
     }
 
     MessageUPtr message;
-    vector<MulticastForwardContext::SubTree> subTrees;
+    std::vector<MulticastForwardContext::SubTree> subTrees;
     {
         AcquireWriteLock grab(lock_);
         auto it = multicastContexts_.find(multicastId);
@@ -386,13 +385,13 @@ void MulticastManager::ProcessMulticastAck(
 
     if (message)
     {
-        ForwardMessage(move(message), multicastId, subTrees, retryTimeout, timeout);
+        ForwardMessage(std::move(message), multicastId, subTrees, retryTimeout, timeout);
     }
 }
 
 void MulticastManager::ProcessMulticastLocalAck(MessageId const & contextId, ErrorCode error)
 {
-    ProcessMulticastAck(contextId, siteNode_.Instance, vector<NodeInstance>(), vector<NodeInstance>(), error,TimeSpan::Zero, TimeSpan::Zero);
+    ProcessMulticastAck(contextId, siteNode_.Instance, std::vector<NodeInstance>(), std::vector<NodeInstance>(), error,TimeSpan::Zero, TimeSpan::Zero);
 }
 
 void MulticastManager::OnRoutedMulticastMessage(
@@ -414,14 +413,14 @@ void MulticastManager::OnRoutedMulticastMessage(
     message->Headers.TryRemoveHeader<MessageIdHeader>();
     this->siteNode_.GetPointToPointManager().RemovePToPHeaders(*message);
 
-    vector<NodeInstance> targets;
+    std::vector<NodeInstance> targets;
     MulticastTargetsHeader targetsHeader;
     if (message->Headers.TryGetAndRemoveHeader(targetsHeader))
     {
         targets = targetsHeader.MoveTargets();
     }
 
-    MulticastWithAck(message, header, move(targets), true, routingHeader.RetryTimeout, routingHeader.Expiration, move(requestReceiverContext), nullptr);
+    MulticastWithAck(message, header, std::move(targets), true, routingHeader.RetryTimeout, routingHeader.Expiration, std::move(requestReceiverContext), nullptr);
 }
 
 bool MulticastManager::DispatchMulticastMessage(

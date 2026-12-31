@@ -97,7 +97,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Management::UpgradeOrchestrationService;
@@ -192,7 +191,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result);
+            *reply = std::move(casted->result);
         }
 
         return casted->get_Error();
@@ -227,7 +226,7 @@ class ComProxyUpgradeOrchestrationService::GetClusterConfigurationOperation : pu
 public:
     GetClusterConfigurationOperation(
         /* [in] */ IFabricUpgradeOrchestrationService & comImpl,
-        wstring const & apiVersion,
+        std::wstring const & apiVersion,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -246,7 +245,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result);
+            *reply = std::move(casted->result);
         }
 
         return casted->get_Error();
@@ -272,7 +271,7 @@ protected:
     IFabricUpgradeOrchestrationService & comImpl_;
     IFabricStringResult * result;
     TimeSpan const timeout_;
-    wstring const apiVersion_;
+    std::wstring const apiVersion_;
 };
 
 //GetUpgradesPendingApprovalOperation
@@ -428,7 +427,7 @@ ErrorCode ComProxyUpgradeOrchestrationService::EndGetClusterConfigurationUpgrade
 
 //GetClusterConfiguration
 AsyncOperationSPtr ComProxyUpgradeOrchestrationService::BeginGetClusterConfiguration(
-    wstring const & apiVersion,
+    std::wstring const & apiVersion,
     TimeSpan const timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)

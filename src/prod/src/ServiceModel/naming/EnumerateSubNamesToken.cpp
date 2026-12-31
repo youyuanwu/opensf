@@ -16,7 +16,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     const std::wstring EnumerateSubNamesToken::Delimiter = L"$";

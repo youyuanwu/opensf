@@ -14,7 +14,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -35,9 +34,9 @@ StopNodeDescriptionInternal::StopNodeDescriptionInternal(StopNodeDescriptionInte
 }
 #endif
 StopNodeDescriptionInternal::StopNodeDescriptionInternal(StopNodeDescriptionInternal && other)
-: nodeName_(move(other.nodeName_))
-, instanceId_(move(other.instanceId_))
-, stopDurationInSeconds_(move(other.stopDurationInSeconds_))
+: nodeName_(std::move(other.nodeName_))
+, instanceId_(std::move(other.instanceId_))
+, stopDurationInSeconds_(std::move(other.stopDurationInSeconds_))
 {
 }
 

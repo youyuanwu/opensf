@@ -15,7 +15,6 @@ import opensf.hosting.config;
 import opensf.hosting.events;
 import opensf.hosting.process;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -181,8 +180,8 @@ protected:
     ProcessWait::WaitCallback GetProcessTerminationHandler()
     {
         auto root = owner_.ActivationManager.Root.CreateComponentRoot();
-        wstring serviceName = owner_.ServiceName;
-        wstring serviceId = owner_.hostedServiceHolder_.RootedObject.ServiceId;
+        std::wstring serviceName = owner_.ServiceName;
+        std::wstring serviceId = owner_.hostedServiceHolder_.RootedObject.ServiceId;
 
         HostedServiceActivationManager & controller  = owner_.ActivationManager;
         return ProcessWait::WaitCallback(
@@ -384,7 +383,7 @@ private:
 
 HostedServiceInstance::HostedServiceInstance(
     HostedServiceHolder const & serviceHolder,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     TimeSpan runInterval,
     HostedService::RunStats & stats,
     RwLock & statsLock,
@@ -650,7 +649,7 @@ Common::ErrorCode HostedServiceInstance::ConfigurePortSecurity(bool cleanup)
         this->securityUser_->SidObj &&
         this->HostedServiceObj.needPortAcls_)
     {
-        wstring sidString;
+        std::wstring sidString;
         error = securityUser_->SidObj->ToString(sidString);
         if(error.IsSuccess())
         {

@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FaultAnalysisService;
 using namespace Query;
@@ -20,8 +19,8 @@ StringLiteral const TraceComponent("ProcessQueryAsyncOperation");
 
 void ProcessQueryAsyncOperation::OnStart(AsyncOperationSPtr const& thisSPtr)
 {
-    wstring actionStateFilterString;
-    wstring actionTypeFilterString;
+    std::wstring actionStateFilterString;
+    std::wstring actionTypeFilterString;
     DWORD actionStateFilter = 0;
     DWORD actionTypeFilter = 0;
 
@@ -102,7 +101,7 @@ void ProcessQueryAsyncOperation::OnRequestCompleted(
 
     if (error.IsSuccess())
     {
-        reply_ = move(reply);
+        reply_ = std::move(reply);
     }
     else
     {
@@ -121,7 +120,7 @@ ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asy
     {
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
     }
 

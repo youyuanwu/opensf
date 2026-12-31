@@ -18,7 +18,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -43,22 +42,22 @@ ApplicationUpgradeStatusDescription::ApplicationUpgradeStatusDescription()
 }
 
 ApplicationUpgradeStatusDescription::ApplicationUpgradeStatusDescription(ApplicationUpgradeStatusDescription && other) 
-    : applicationName_(move(other.applicationName_))
-    , applicationTypeName_(move(other.applicationTypeName_))
-    , targetApplicationTypeVersion_(move(other.targetApplicationTypeVersion_))
-    , upgradeState_(move(other.upgradeState_))
-    , inProgressUpgradeDomain_(move(other.inProgressUpgradeDomain_))
-    , nextUpgradeDomain_(move(other.nextUpgradeDomain_))
-    , completedUpgradeDomains_(move(other.completedUpgradeDomains_))
-    , pendingUpgradeDomains_(move(other.pendingUpgradeDomains_))
-    , upgradeInstance_(move(other.upgradeInstance_))
-    , rollingUpgradeMode_(move(other.rollingUpgradeMode_))
-    , upgradeDescription_(move(other.upgradeDescription_))
-    , upgradeDuration_(move(other.upgradeDuration_))
-    , currentUpgradeDomainDuration_(move(other.currentUpgradeDomainDuration_))
-    , unhealthyEvaluations_(move(other.unhealthyEvaluations_))
-    , currentUpgradeDomainProgress_(move(other.currentUpgradeDomainProgress_))
-    , commonUpgradeContextData_(move(other.commonUpgradeContextData_))
+    : applicationName_(std::move(other.applicationName_))
+    , applicationTypeName_(std::move(other.applicationTypeName_))
+    , targetApplicationTypeVersion_(std::move(other.targetApplicationTypeVersion_))
+    , upgradeState_(std::move(other.upgradeState_))
+    , inProgressUpgradeDomain_(std::move(other.inProgressUpgradeDomain_))
+    , nextUpgradeDomain_(std::move(other.nextUpgradeDomain_))
+    , completedUpgradeDomains_(std::move(other.completedUpgradeDomains_))
+    , pendingUpgradeDomains_(std::move(other.pendingUpgradeDomains_))
+    , upgradeInstance_(std::move(other.upgradeInstance_))
+    , rollingUpgradeMode_(std::move(other.rollingUpgradeMode_))
+    , upgradeDescription_(std::move(other.upgradeDescription_))
+    , upgradeDuration_(std::move(other.upgradeDuration_))
+    , currentUpgradeDomainDuration_(std::move(other.currentUpgradeDomainDuration_))
+    , unhealthyEvaluations_(std::move(other.unhealthyEvaluations_))
+    , currentUpgradeDomainProgress_(std::move(other.currentUpgradeDomainProgress_))
+    , commonUpgradeContextData_(std::move(other.commonUpgradeContextData_))
 { 
 }
 
@@ -66,22 +65,22 @@ ApplicationUpgradeStatusDescription & ApplicationUpgradeStatusDescription::opera
 {
     if (this != &other)
     {
-        applicationName_ = move(other.applicationName_);
-        applicationTypeName_ = move(other.applicationTypeName_);
-        targetApplicationTypeVersion_ = move(other.targetApplicationTypeVersion_);
-        upgradeState_ = move(other.upgradeState_);
-        inProgressUpgradeDomain_ = move(other.inProgressUpgradeDomain_);
-        nextUpgradeDomain_ = move(other.nextUpgradeDomain_);
-        completedUpgradeDomains_ = move(other.completedUpgradeDomains_);
-        pendingUpgradeDomains_ = move(other.pendingUpgradeDomains_);
-        upgradeInstance_ = move(other.upgradeInstance_);
-        rollingUpgradeMode_ = move(other.rollingUpgradeMode_);
-        upgradeDescription_ = move(other.upgradeDescription_);
-        upgradeDuration_ = move(other.upgradeDuration_);
-        currentUpgradeDomainDuration_ = move(other.currentUpgradeDomainDuration_);
-        unhealthyEvaluations_ = move(other.unhealthyEvaluations_);
-        currentUpgradeDomainProgress_ = move(other.currentUpgradeDomainProgress_);
-        commonUpgradeContextData_ = move(other.commonUpgradeContextData_);
+        applicationName_ = std::move(other.applicationName_);
+        applicationTypeName_ = std::move(other.applicationTypeName_);
+        targetApplicationTypeVersion_ = std::move(other.targetApplicationTypeVersion_);
+        upgradeState_ = std::move(other.upgradeState_);
+        inProgressUpgradeDomain_ = std::move(other.inProgressUpgradeDomain_);
+        nextUpgradeDomain_ = std::move(other.nextUpgradeDomain_);
+        completedUpgradeDomains_ = std::move(other.completedUpgradeDomains_);
+        pendingUpgradeDomains_ = std::move(other.pendingUpgradeDomains_);
+        upgradeInstance_ = std::move(other.upgradeInstance_);
+        rollingUpgradeMode_ = std::move(other.rollingUpgradeMode_);
+        upgradeDescription_ = std::move(other.upgradeDescription_);
+        upgradeDuration_ = std::move(other.upgradeDuration_);
+        currentUpgradeDomainDuration_ = std::move(other.currentUpgradeDomainDuration_);
+        unhealthyEvaluations_ = std::move(other.unhealthyEvaluations_);
+        currentUpgradeDomainProgress_ = std::move(other.currentUpgradeDomainProgress_);
+        commonUpgradeContextData_ = std::move(other.commonUpgradeContextData_);
     }
 
     return *this;
@@ -89,18 +88,18 @@ ApplicationUpgradeStatusDescription & ApplicationUpgradeStatusDescription::opera
 
 ApplicationUpgradeStatusDescription::ApplicationUpgradeStatusDescription(
     NamingUri const & applicationName,
-    wstring const & applicationTypeName,
-    wstring const & targetApplicationTypeVersion,
+    std::wstring const & applicationTypeName,
+    std::wstring const & targetApplicationTypeVersion,
     ApplicationUpgradeState::Enum upgradeState,
-    wstring && inProgressUpgradeDomain,
-    vector<wstring> && completedUpgradeDomains,
-    vector<wstring> && pendingUpgradeDomains,
+    std::wstring && inProgressUpgradeDomain,
+    std::vector<std::wstring> && completedUpgradeDomains,
+    std::vector<std::wstring> && pendingUpgradeDomains,
     std::uint64_t upgradeInstance,
     ServiceModel::RollingUpgradeMode::Enum rollingUpgradeMode,
-    shared_ptr<ApplicationUpgradeDescription> && upgradeDescription,
+    std::shared_ptr<ApplicationUpgradeDescription> && upgradeDescription,
     TimeSpan const upgradeDuration,
     TimeSpan const currentUpgradeDomainDuration,
-    vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations,
+    std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations,
     Reliability::UpgradeDomainProgress && currentUpgradeDomainProgress,
     Management::ClusterManager::CommonUpgradeContextData && commonUpgradeContextData)
     : applicationName_(applicationName)
@@ -109,16 +108,16 @@ ApplicationUpgradeStatusDescription::ApplicationUpgradeStatusDescription(
     , upgradeState_(upgradeState)
     , inProgressUpgradeDomain_(inProgressUpgradeDomain)
     , nextUpgradeDomain_(pendingUpgradeDomains.empty() ? L"" : pendingUpgradeDomains.front())
-    , completedUpgradeDomains_(move(completedUpgradeDomains))
-    , pendingUpgradeDomains_(move(pendingUpgradeDomains))
+    , completedUpgradeDomains_(std::move(completedUpgradeDomains))
+    , pendingUpgradeDomains_(std::move(pendingUpgradeDomains))
     , upgradeInstance_(upgradeInstance)
     , rollingUpgradeMode_(rollingUpgradeMode)
-    , upgradeDescription_(move(upgradeDescription))
+    , upgradeDescription_(std::move(upgradeDescription))
     , upgradeDuration_(upgradeDuration)
     , currentUpgradeDomainDuration_(currentUpgradeDomainDuration)
-    , unhealthyEvaluations_(move(unhealthyEvaluations))
-    , currentUpgradeDomainProgress_(move(currentUpgradeDomainProgress))
-    , commonUpgradeContextData_(move(commonUpgradeContextData))
+    , unhealthyEvaluations_(std::move(unhealthyEvaluations))
+    , currentUpgradeDomainProgress_(std::move(currentUpgradeDomainProgress))
+    , commonUpgradeContextData_(std::move(commonUpgradeContextData))
 { 
 }
 
@@ -127,12 +126,12 @@ NamingUri const& ApplicationUpgradeStatusDescription::GetApplicationName() const
     return applicationName_;
 }
 
-wstring const& ApplicationUpgradeStatusDescription::GetApplicationTypeName() const
+std::wstring const& ApplicationUpgradeStatusDescription::GetApplicationTypeName() const
 {
     return applicationTypeName_;
 }
 
-wstring const& ApplicationUpgradeStatusDescription::GetTargetApplicationTypeVersion() const
+std::wstring const& ApplicationUpgradeStatusDescription::GetTargetApplicationTypeVersion() const
 {
     return targetApplicationTypeVersion_;
 }
@@ -143,9 +142,9 @@ ApplicationUpgradeState::Enum ApplicationUpgradeStatusDescription::GetUpgradeSta
 }
 
 void ApplicationUpgradeStatusDescription::GetUpgradeDomains(
-    /* [out] */ wstring &inProgressDomain,
-    /* [out] */ vector<wstring> &pendingDomains,
-    /* [out] */ vector<wstring> &completedDomains) const
+    /* [out] */ std::wstring &inProgressDomain,
+    /* [out] */ std::vector<std::wstring> &pendingDomains,
+    /* [out] */ std::vector<std::wstring> &completedDomains) const
 {
     inProgressDomain = inProgressUpgradeDomain_;
     pendingDomains = pendingUpgradeDomains_;
@@ -153,10 +152,10 @@ void ApplicationUpgradeStatusDescription::GetUpgradeDomains(
 }
 
 void ApplicationUpgradeStatusDescription::GetChangedUpgradeDomains(
-    wstring const & prevInProgress,
-    vector<wstring> const & prevCompleted,
-    /* [out] */ wstring &changedInProgressDomain,
-    /* [out] */ vector<wstring> &changedCompletedDomains) const
+    std::wstring const & prevInProgress,
+    std::vector<std::wstring> const & prevCompleted,
+    /* [out] */ std::wstring &changedInProgressDomain,
+    /* [out] */ std::vector<std::wstring> &changedCompletedDomains) const
 {
     UpgradeHelper::GetChangedUpgradeDomains(
         inProgressUpgradeDomain_,
@@ -172,7 +171,7 @@ RollingUpgradeMode::Enum ApplicationUpgradeStatusDescription::GetRollingUpgradeM
     return rollingUpgradeMode_;
 }
 
-wstring const& ApplicationUpgradeStatusDescription::GetNextUpgradeDomain() const
+std::wstring const& ApplicationUpgradeStatusDescription::GetNextUpgradeDomain() const
 {
     return nextUpgradeDomain_;
 }
@@ -182,7 +181,7 @@ std::uint64_t ApplicationUpgradeStatusDescription::GetUpgradeInstance() const
     return upgradeInstance_;
 }
 
-shared_ptr<ApplicationUpgradeDescription> const & ApplicationUpgradeStatusDescription::GetUpgradeDescription() const
+std::shared_ptr<ApplicationUpgradeDescription> const & ApplicationUpgradeStatusDescription::GetUpgradeDescription() const
 {
     return upgradeDescription_;
 }
@@ -197,7 +196,7 @@ TimeSpan const ApplicationUpgradeStatusDescription::GetCurrentUpgradeDomainDurat
     return currentUpgradeDomainDuration_;
 }
 
-vector<HealthEvaluation> const & ApplicationUpgradeStatusDescription::GetHealthEvaluations() const
+std::vector<HealthEvaluation> const & ApplicationUpgradeStatusDescription::GetHealthEvaluations() const
 {
     return unhealthyEvaluations_;
 }
@@ -227,7 +226,7 @@ Reliability::UpgradeDomainProgress const& ApplicationUpgradeStatusDescription::G
     return commonUpgradeContextData_.UpgradeProgressAtFailure;
 }
 
-wstring const & ApplicationUpgradeStatusDescription::GetUpgradeStatusDetails() const
+std::wstring const & ApplicationUpgradeStatusDescription::GetUpgradeStatusDetails() const
 {
     return commonUpgradeContextData_.UpgradeStatusDetails;
 }
@@ -292,10 +291,10 @@ void ApplicationUpgradeStatusDescription::ToPublicUpgradeDomains(
 ErrorCode ApplicationUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
     /* [in] */ ScopedHeap & heap,
     NamingUri const & prevAppName,
-    wstring const & prevAppTypeName,
-    wstring const & prevTargetAppTypeVersion,
-    wstring const & prevInProgress,
-    vector<wstring> const & prevCompleted,
+    std::wstring const & prevAppTypeName,
+    std::wstring const & prevTargetAppTypeVersion,
+    std::wstring const & prevInProgress,
+    std::vector<std::wstring> const & prevCompleted,
     /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     if (prevAppName != this->GetApplicationName())
@@ -319,8 +318,8 @@ ErrorCode ApplicationUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
             wformatString("{0} ({1}, {2})", GET_CM_RC( Mismatched_Application_Version ), this->GetTargetApplicationTypeVersion(), prevTargetAppTypeVersion));
     }
 
-    wstring changedInProgressDomain;
-    vector<wstring> changedCompletedDomains;
+    std::wstring changedInProgressDomain;
+    std::vector<std::wstring> changedCompletedDomains;
 
     this->GetChangedUpgradeDomains(
         prevInProgress,

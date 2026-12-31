@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -20,7 +20,6 @@ using boost::ut::fatal;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -28,29 +27,29 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_DeleteReplica
 {
 protected:
-    void DeleteTest(wstring const & shortName, wstring const & initial, wstring const & finalState, function<void()> action, function<void()> verification);
+    void DeleteTest(std::wstring const & shortName, std::wstring const & initial, std::wstring const & finalState, std::function<void()> action, std::function<void()> verification);
 
-    void CreateAndValidate(wstring const & shortName, wstring const & initial, function<void()> action, function<void()> verification);
-    void CreateAndValidateReplicaCloseMessage(wstring const & shortName, wstring const & initial, function<void()> action);
-    void CreateAndValidateReplicaCloseMode(wstring const & shortName, wstring const & initial, function<void()> action);
+    void CreateAndValidate(std::wstring const & shortName, std::wstring const & initial, std::function<void()> action, std::function<void()> verification);
+    void CreateAndValidateReplicaCloseMessage(std::wstring const & shortName, std::wstring const & initial, std::function<void()> action);
+    void CreateAndValidateReplicaCloseMode(std::wstring const & shortName, std::wstring const & initial, std::function<void()> action);
 
-    void DeleteOfClosedReplicaWithIncomingHigherReplicaId(wstring const & shortName, function<void()> action, function<void()> verification);
-    void DeleteOfClosedReplicaDoesNotSetDeletedOnStaleReplicaInstance(wstring const & shortName, function<void()> action, function<void()> verification);
-    void DeleteOfClosedReplicaSetsDeletedOnCorrectReplicaInstance(wstring const & shortName, function<void()> action, function<void()> verification);
+    void DeleteOfClosedReplicaWithIncomingHigherReplicaId(std::wstring const & shortName, std::function<void()> action, std::function<void()> verification);
+    void DeleteOfClosedReplicaDoesNotSetDeletedOnStaleReplicaInstance(std::wstring const & shortName, std::function<void()> action, std::function<void()> verification);
+    void DeleteOfClosedReplicaSetsDeletedOnCorrectReplicaInstance(std::wstring const & shortName, std::function<void()> action, std::function<void()> verification);
     
-    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(wstring const & inital, function<void()> action);
-    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(function<void()> action);
-    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(wstring const & inital, function<void()> action);
-    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(function<void()> action);
+    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(std::wstring const & inital, std::function<void()> action);
+    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(std::function<void()> action);
+    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(std::wstring const & inital, std::function<void()> action);
+    void ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(std::function<void()> action);
 
-    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(wstring const & initial, function<void()> action);
-    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(function<void()> action);
-    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(wstring const & initial, function<void()> action);
-    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(function<void()> action);
+    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(std::wstring const & initial, std::function<void()> action);
+    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(std::function<void()> action);
+    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(std::wstring const & initial, std::function<void()> action);
+    void ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(std::function<void()> action);
 
     void DeleteReplicaDownReplyTest(
-        wstring const & shortName,
-        wstring const & message,
+        std::wstring const & shortName,
+        std::wstring const & message,
         bool expected);
 
     TestStateMachine_DeleteReplica() { expect(TestSetup()) << fatal; }
@@ -78,7 +77,7 @@ bool TestStateMachine_DeleteReplica::TestCleanup()
     return true;
 }
 
-void TestStateMachine_DeleteReplica::DeleteTest(wstring const & shortName, wstring const & initial, wstring const & finalState, function<void()> action, function<void()> verification)
+void TestStateMachine_DeleteReplica::DeleteTest(std::wstring const & shortName, std::wstring const & initial, std::wstring const & finalState, std::function<void()> action, std::function<void()> verification)
 {
     GetScenarioTest().AddFT(shortName, initial);
     action();
@@ -86,36 +85,36 @@ void TestStateMachine_DeleteReplica::DeleteTest(wstring const & shortName, wstri
     verification();
 }
 
-void TestStateMachine_DeleteReplica::DeleteOfClosedReplicaDoesNotSetDeletedOnStaleReplicaInstance(wstring const & shortName, function<void()> action, function<void()> verification)
+void TestStateMachine_DeleteReplica::DeleteOfClosedReplicaDoesNotSetDeletedOnStaleReplicaInstance(std::wstring const & shortName, std::function<void()> action, std::function<void()> verification)
 {
     DeleteTest(shortName, L"C None 000/000/411 1:2 -", L"C None 000/000/411 1:2 LP", action, verification);
 }
 
-void TestStateMachine_DeleteReplica::DeleteOfClosedReplicaSetsDeletedOnCorrectReplicaInstance(wstring const & shortName, function<void()> action, function<void()> verification)
+void TestStateMachine_DeleteReplica::DeleteOfClosedReplicaSetsDeletedOnCorrectReplicaInstance(std::wstring const & shortName, std::function<void()> action, std::function<void()> verification)
 {
     DeleteTest(shortName, L"C None 000/000/411 1:1 -", L"C None 000/000/411 1:1 LP", action, verification);
 }
 
-void TestStateMachine_DeleteReplica::DeleteOfClosedReplicaWithIncomingHigherReplicaId(wstring const & shortName, function<void()> action, function<void()> verification)
+void TestStateMachine_DeleteReplica::DeleteOfClosedReplicaWithIncomingHigherReplicaId(std::wstring const & shortName, std::function<void()> action, std::function<void()> verification)
 {
     DeleteTest(shortName, L"C None 000/000/411 1:1 -", L"C None 000/000/411 2:2 LP", action, verification);
 }
 
-void TestStateMachine_DeleteReplica::CreateAndValidate(wstring const & shortName, wstring const & initial, function<void()> action, function<void()> verification)
+void TestStateMachine_DeleteReplica::CreateAndValidate(std::wstring const & shortName, std::wstring const & initial, std::function<void()> action, std::function<void()> verification)
 {
     GetScenarioTest().AddFT(shortName, initial);
     action();
     verification();
 }
 
-void TestStateMachine_DeleteReplica::CreateAndValidateReplicaCloseMessage(wstring const & shortName, wstring const & initial, function<void()> action)
+void TestStateMachine_DeleteReplica::CreateAndValidateReplicaCloseMessage(std::wstring const & shortName, std::wstring const & initial, std::function<void()> action)
 {
     GetScenarioTest().AddFT(shortName, initial);
     action();
     GetScenarioTest().ValidateRAPMessage<MessageType::ReplicaClose>(shortName);
 }
 
-void TestStateMachine_DeleteReplica::CreateAndValidateReplicaCloseMode(wstring const & shortName, wstring const & initial, function<void()> action)
+void TestStateMachine_DeleteReplica::CreateAndValidateReplicaCloseMode(std::wstring const & shortName, std::wstring const & initial, std::function<void()> action)
 {
     GetScenarioTest().AddFT(shortName, initial);
     action();
@@ -123,7 +122,7 @@ void TestStateMachine_DeleteReplica::CreateAndValidateReplicaCloseMode(wstring c
     Verify::AreEqual(ft.CloseMode, ReplicaCloseMode::Obliterate, L"ReplicaCloseMode");
 }
 
-void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(wstring const & initial, function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(std::wstring const & initial, std::function<void()> action)
 {
     CreateAndValidateReplicaCloseMessage(
         L"SV1",
@@ -131,14 +130,14 @@ void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateRepli
         action);
 }
 
-void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(std::function<void()> action)
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMessage(
         L"O None 000/000/411 1:2 CM [N/N/P RD U N F 1:2]",
         action);
 }
 
-void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(wstring const & initial, function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(std::wstring const & initial, std::function<void()> action)
 {
     CreateAndValidateReplicaCloseMode(
         L"SV1",
@@ -146,14 +145,14 @@ void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateRepli
         action);
 }
 
-void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(std::function<void()> action)
 {
     ProcessDeleteReplicaMessageAndValidateReplicaCloseMode(
         L"O None 000/000/411 1:2 CM [N/N/P RD U N F 1:2]",
         action);
 }
 
-void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(wstring const & initial, function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(std::wstring const & initial, std::function<void()> action)
 {
     CreateAndValidateReplicaCloseMessage(
         L"SL1",
@@ -161,14 +160,14 @@ void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateRepl
         action);
 }
 
-void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(std::function<void()> action)
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMessage(
         L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]",
         action);
 }
 
-void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(wstring const & initial, function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(std::wstring const & initial, std::function<void()> action)
 {
     CreateAndValidateReplicaCloseMode(
         L"SL1",
@@ -176,7 +175,7 @@ void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateRepl
         action);
 }
 
-void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(function<void()> action)
+void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(std::function<void()> action)
 {
     ProcessRemoveInstanceMessageAndValidateReplicaCloseMode(
         L"O None 000/000/411 1:1 CM [N/N/N RD U N F 1:1]",
@@ -184,8 +183,8 @@ void TestStateMachine_DeleteReplica::ProcessRemoveInstanceMessageAndValidateRepl
 }
 
 void TestStateMachine_DeleteReplica::DeleteReplicaDownReplyTest(
-    wstring const & shortName,
-    wstring const & message,
+    std::wstring const & shortName,
+    std::wstring const & message,
     bool expected)
 {
     auto & test = holder_->Recreate();

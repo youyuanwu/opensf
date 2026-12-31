@@ -10,7 +10,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.principals;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -51,7 +50,7 @@ ErrorCode ApplicationEnvironmentContext::SetDefaultRunAsUser(std::wstring const 
     return error;
 }
 
-ErrorCode ApplicationEnvironmentContext::TryGetUserId(wstring const & name, /* [out] */ wstring & userId) const
+ErrorCode ApplicationEnvironmentContext::TryGetUserId(std::wstring const & name, /* [out] */ std::wstring & userId) const
 {
     if (principalsContext_)
     {

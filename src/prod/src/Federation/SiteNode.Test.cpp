@@ -10,6 +10,7 @@
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,17 +19,16 @@ using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
     using namespace Transport;
 
-    const wstring TestSource = L"SiteNode.Test";
+    const std::wstring TestSource = L"SiteNode.Test";
 
     class SiteNodeTests
     {
     public:
-        void MisconfigurationTestHelper(wstring host, wstring port)
+        void MisconfigurationTestHelper(std::wstring host, std::wstring port)
         {
             FederationConfig::Test_Reset();
 
@@ -65,8 +65,8 @@ namespace FederationUnitTests
 
         ManualResetEvent stopper(false);
 
-        wstring host = SiteNodeHelper::GetLoopbackAddress();
-        wstring port = SiteNodeHelper::GetFederationPort();
+        std::wstring host = SiteNodeHelper::GetLoopbackAddress();
+        std::wstring port = SiteNodeHelper::GetFederationPort();
 
         VoteConfig seedNodes;
         seedNodes.push_back(VoteEntryConfig(NodeId::MinNodeId, Federation::Constants::SeedNodeVoteType, host + L":" + port));
@@ -110,8 +110,8 @@ namespace FederationUnitTests
 
         ManualResetEvent stopper(false);
 
-        wstring host = SiteNodeHelper::GetLoopbackAddress();
-        wstring port = SiteNodeHelper::GetFederationPort();
+        std::wstring host = SiteNodeHelper::GetLoopbackAddress();
+        std::wstring port = SiteNodeHelper::GetFederationPort();
 
         VoteConfig seedNodes;
         seedNodes.push_back(VoteEntryConfig(NodeId::MinNodeId, Federation::Constants::SeedNodeVoteType, host + L":" + port));

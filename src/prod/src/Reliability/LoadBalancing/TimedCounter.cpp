@@ -3,18 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <deque>
 #include "Common/AssertWF.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.counters;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-TimedCounter::TimedCounter(TimeSpan interval, size_t windowCount)
+TimedCounter::TimedCounter(TimeSpan interval, std::size_t windowCount)
     : windowCount_(windowCount), 
     startTime_(StopwatchTime::Zero), 
     lastOperationTime_(StopwatchTime::Zero),
@@ -41,7 +39,7 @@ TimedCounter::TimedCounter(TimedCounter && other)
       startTime_(other.startTime_),
       lastOperationTime_(other.lastOperationTime_),
       intervalPerWindow_(other.intervalPerWindow_),
-      counts_(move(other.counts_)),
+      counts_(std::move(other.counts_)),
       totalCount_(other.totalCount_)
 {
 }
@@ -54,7 +52,7 @@ void TimedCounter::Reset()
     totalCount_ = 0;
 }
 
-void TimedCounter::Record(size_t count, StopwatchTime now)
+void TimedCounter::Record(std::size_t count, StopwatchTime now)
 {
     AdjustWindows(now);
 
@@ -67,7 +65,7 @@ void TimedCounter::Refresh(StopwatchTime now)
     AdjustWindows(now);
 }
 
-size_t TimedCounter::GetCount() const
+std::size_t TimedCounter::GetCount() const
 {
     return totalCount_;
 }
@@ -91,7 +89,7 @@ void TimedCounter::Merge(TimedCounter & other, StopwatchTime now)
         counts_.size(), 
         other.counts_.size());
 
-    for (size_t i = 0; i < counts_.size(); i++)
+    for (std::size_t i = 0; i < counts_.size(); i++)
     {
         counts_[i] += other.counts_[i];
     }
@@ -101,19 +99,19 @@ void TimedCounter::Merge(TimedCounter & other, StopwatchTime now)
 
 void TimedCounter::AdjustWindows(StopwatchTime now)
 {
-    now = max(now, lastOperationTime_);
+    now = std::max(now, lastOperationTime_);
     lastOperationTime_ = now;
 
     StopwatchTime roundedNow = StopwatchTime((now.Ticks / intervalPerWindow_.Ticks) * intervalPerWindow_.Ticks);
     StopwatchTime newStartTime = StopwatchTime(roundedNow.Ticks - intervalPerWindow_.Ticks * (windowCount_ - 1));
 
-    newStartTime = max(newStartTime, StopwatchTime::Zero);
+    newStartTime = std::max(newStartTime, StopwatchTime::Zero);
 
     ASSERT_IFNOT(startTime_ <= newStartTime, "The new start time for the tracked interval should be as large as the old one; new: {0}; old: {1}", newStartTime, startTime_);
 
     while (!counts_.empty() && startTime_ < newStartTime)
     {
-        size_t value = counts_.front();
+        std::size_t value = counts_.front();
         ASSERT_IFNOT(value <= totalCount_, "Value to be deleted {0} should be <= total {1}", value, totalCount_);
         totalCount_ -= value;
         counts_.pop_front();

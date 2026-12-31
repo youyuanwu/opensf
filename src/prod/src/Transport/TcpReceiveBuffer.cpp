@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType("TcpRecvBuf");
 
@@ -25,7 +24,7 @@ TcpReceiveBuffer::TcpReceiveBuffer(TcpConnection* connectionPtr) : ReceiveBuffer
 Common::SfStatus TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
 {
     message = nullptr;
-    size_t totalBufferUsed = receiveQueue_.end() - receiveQueue_.begin();
+    std::size_t totalBufferUsed = receiveQueue_.end() - receiveQueue_.begin();
     auto securityContext = connectionPtr_->securityContext_.get();
 
     TcpConnection::WriteNoise(
@@ -60,14 +59,14 @@ Common::SfStatus TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwat
         // a frameheader's worth of stuff is in the buffer
         auto iter = msgBuffers_->begin();
         ::byte * dest = static_cast<::byte*>(static_cast<void*>(&currentFrame_));
-        size_t toCopy = sizeof(TcpFrameHeader);
+        std::size_t toCopy = sizeof(TcpFrameHeader);
         while (toCopy > 0)
         {
-            size_t copyFromCurrentFragment = (iter.fragment_size() <= toCopy) ? iter.fragment_size() : toCopy;
+            std::size_t copyFromCurrentFragment = (iter.fragment_size() <= toCopy) ? iter.fragment_size() : toCopy;
             auto destLimit = static_cast<::byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
 
             Invariant(destLimit >= 0);
-            Common::CopyBuffer(dest, static_cast<size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
+            Common::CopyBuffer(dest, static_cast<std::size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
 
             dest += copyFromCurrentFragment;
             iter += copyFromCurrentFragment;
@@ -147,7 +146,7 @@ Common::SfStatus TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwat
         }
     }
 
-    if (totalBufferUsed < static_cast<size_t>(currentFrame_.FrameLength()))
+    if (totalBufferUsed < static_cast<std::size_t>(currentFrame_.FrameLength()))
     {
         currentFrameMissing_ = currentFrame_.FrameLength() - static_cast<std::uint32_t>(totalBufferUsed);
         // don't have a message yet
@@ -163,14 +162,14 @@ Common::SfStatus TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwat
     // have a message; construct a message around the buffers
     auto loc = msgBuffers_->begin();
     auto headers = loc + sizeof(TcpFrameHeader);
-    auto body = headers + static_cast<size_t>(currentFrame_.HeaderLength());
-    auto end = loc + static_cast<size_t>(currentFrame_.FrameLength());
+    auto body = headers + static_cast<std::size_t>(currentFrame_.HeaderLength());
+    auto end = loc + static_cast<std::size_t>(currentFrame_.FrameLength());
 
     ByteBiqueRange headerRange(headers, body, false);
     ByteBiqueRange bodyRange(body, end, false);
 
-    size_t bodyLength = currentFrame_.FrameLength() - currentFrame_.HeaderLength();
-    size_t bodyBufferToReserve = (bodyLength + connectionPtr_->receiveChunkSize_ - 1) / connectionPtr_->receiveChunkSize_ + 1;
+    std::size_t bodyLength = currentFrame_.FrameLength() - currentFrame_.HeaderLength();
+    std::size_t bodyBufferToReserve = (bodyLength + connectionPtr_->receiveChunkSize_ - 1) / connectionPtr_->receiveChunkSize_ + 1;
 
     // construct the message with refs to the headers and body
     message = std::make_unique<Message>(std::move(headerRange), std::move(bodyRange), recvTime, bodyBufferToReserve);
@@ -239,7 +238,7 @@ void TcpReceiveBuffer::ConsumeCurrentMessage()
 {
     ASSERT_IF(!haveFrameHeader_, "deleting message in unexpected state");
 
-    auto end = msgBuffers_->begin() + static_cast<size_t>(currentFrame_.FrameLength());
+    auto end = msgBuffers_->begin() + static_cast<std::size_t>(currentFrame_.FrameLength());
     msgBuffers_->truncate_before(end);
 
     haveFrameHeader_ = false;

@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -36,11 +35,11 @@ DeployedServicePackageHealthQueryDescription::DeployedServicePackageHealthQueryD
     std::wstring && servicePackageActivationId,
     std::wstring && nodeName,
     std::unique_ptr<ApplicationHealthPolicy> && healthPolicy)
-    : applicationName_(move(applicationName))
-    , nodeName_(move(nodeName))
-    , serviceManifestName_(move(serviceManifestName))
-    , servicePackageActivationId_(move(servicePackageActivationId))
-    , healthPolicy_(move(healthPolicy))
+    : applicationName_(std::move(applicationName))
+    , nodeName_(std::move(nodeName))
+    , serviceManifestName_(std::move(serviceManifestName))
+    , servicePackageActivationId_(std::move(servicePackageActivationId))
+    , healthPolicy_(std::move(healthPolicy))
     , eventsFilter_()
 {
 }
@@ -94,7 +93,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
             return error;
         }
 
-        healthPolicy_ = make_unique<ApplicationHealthPolicy>(move(appPolicy));
+        healthPolicy_ = std::make_unique<ApplicationHealthPolicy>(std::move(appPolicy));
     }
 
     // EventsFilter
@@ -108,7 +107,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     // ServicePackageActivationId

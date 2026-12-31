@@ -18,13 +18,12 @@
 #include "Common/Timer.h"
 #include "Common/TimeSpan.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 Common::StringLiteral const TraceType("StateMachineTest");
 
@@ -513,8 +512,8 @@ namespace Common
     void Cases::DelayedAbortTest()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
 
         stateMachine->BeginOpen(
             TimeSpan::FromSeconds(5), 
@@ -543,7 +542,7 @@ namespace Common
     void Cases::AbortWaitTest()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
 
         stateMachine->BeginOpen(
             TimeSpan::FromSeconds(5), 
@@ -567,7 +566,7 @@ namespace Common
     void Cases::TransitionWaitTest()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
 
         stateMachine->BeginOpen(
             TimeSpan::FromSeconds(5), 
@@ -582,7 +581,7 @@ namespace Common
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
         expect(stateMachine->GetState() == MyStateMachine::Opening) << fatal;
         
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
             MyStateMachine::Opened,
             [stateMachine, waiter](AsyncOperationSPtr const & operation)
@@ -605,7 +604,7 @@ namespace Common
     void Cases::TransitionWaitCompletedTest()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
 
         stateMachine->BeginOpen(
             TimeSpan::Zero, 
@@ -620,7 +619,7 @@ namespace Common
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
         expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
         
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
             MyStateMachine::Opened,
             [stateMachine, waiter](AsyncOperationSPtr const & operation)
@@ -643,7 +642,7 @@ namespace Common
     void Cases::TransitionWaitCancelledTest()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
 
         stateMachine->BeginOpen(
             TimeSpan::Zero, 
@@ -658,7 +657,7 @@ namespace Common
         Trace.WriteNoise(TraceType, "stateMachine->GetState() = {0}", stateMachine->GetState());
         expect(stateMachine->GetState() == MyStateMachine::Opened) << fatal;
         
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
             MyStateMachine::Closed,
             [stateMachine, waiter](AsyncOperationSPtr const & operation)
@@ -683,8 +682,8 @@ namespace Common
     void Cases::VerifyRefCounting()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();        
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
 
         auto error = stateMachine->TransitionToOpening();
         expect(error.IsSuccess()) << fatal;
@@ -717,8 +716,8 @@ namespace Common
     void Cases::ParallelModify()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
 
         stateMachine->BeginOpen(
             TimeSpan::Zero,
@@ -762,7 +761,7 @@ namespace Common
         expect(state == MyStateMachine::Modifying) << fatal;
         expect(refCount == operationCount) << fatal;
 
-        auto modifyWaiter = make_shared<AsyncOperationWaiter>();
+        auto modifyWaiter = std::make_shared<AsyncOperationWaiter>();
         stateMachine->BeginWaitForTransition(
             MyStateMachine::Opened,
             [stateMachine, modifyWaiter](AsyncOperationSPtr const & operation)
@@ -790,8 +789,8 @@ namespace Common
     void Cases::ParallelModifyAbortWait()
     {
         // create state machine
-        auto stateMachine = make_shared<MyStateMachine>();
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto stateMachine = std::make_shared<MyStateMachine>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
 
         stateMachine->BeginOpen(
             TimeSpan::Zero,

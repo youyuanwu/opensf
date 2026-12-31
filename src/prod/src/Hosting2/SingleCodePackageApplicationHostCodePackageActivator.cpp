@@ -18,7 +18,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -57,7 +56,7 @@ namespace Hosting2
 
 ApplicationHostCodePackageActivatorSPtr Hosting2::CreateCodePackageActivator(SingleCodePackageApplicationHost & host)
 {
-    return make_shared<SingleCodePackageApplicationHostCodePackageActivator>(host, host);
+    return std::make_shared<SingleCodePackageApplicationHostCodePackageActivator>(host, host);
 }
 
 SingleCodePackageApplicationHostCodePackageActivator::SingleCodePackageApplicationHostCodePackageActivator(
@@ -74,12 +73,12 @@ AsyncOperationSPtr SingleCodePackageApplicationHostCodePackageActivator::BeginSe
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto request = make_unique<Message>(requestBody);
+    auto request = std::make_unique<Message>(requestBody);
     request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHostManager));
     request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ApplicationHostCodePackageOperationRequest));
 
     return appHost_.Client.BeginRequest(
-        move(request),
+        std::move(request),
         timeout,
         callback,
         parent);

@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -43,19 +42,19 @@ PartitionHealthStateFilter::~PartitionHealthStateFilter()
 {
 }
 
-wstring PartitionHealthStateFilter::ToJsonString() const
+std::wstring PartitionHealthStateFilter::ToJsonString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<PartitionHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-         return wstring();
+         return std::wstring();
     }
 
     return objectString;
 }
 
-ErrorCode PartitionHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ PartitionHealthStateFilter & filter)
+ErrorCode PartitionHealthStateFilter::FromJsonString(std::wstring const & str, /* [in][out] */ PartitionHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

@@ -19,7 +19,6 @@ import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 NodeUpgradeProgress::NodeUpgradeProgress()
 {
@@ -27,7 +26,7 @@ NodeUpgradeProgress::NodeUpgradeProgress()
 
 NodeUpgradeProgress::NodeUpgradeProgress(
     Federation::NodeId nodeId,
-    wstring const& nodeName,
+    std::wstring const& nodeName,
     NodeUpgradePhase::Enum upgradePhase)
     : nodeId_(nodeId),
     nodeName_(nodeName),
@@ -38,7 +37,7 @@ NodeUpgradeProgress::NodeUpgradeProgress(
 
 NodeUpgradeProgress::NodeUpgradeProgress(
     Federation::NodeId nodeId,
-    wstring const& nodeName,
+    std::wstring const& nodeName,
     NodeUpgradePhase::Enum upgradePhase,
     UpgradeSafetyCheckKind::Enum kind)
     : nodeId_(nodeId),
@@ -46,13 +45,13 @@ NodeUpgradeProgress::NodeUpgradeProgress(
       upgradePhase_(upgradePhase),
       pendingSafetyChecks_()
 {
-    UpgradeSafetyCheckSPtr safetyCheck = make_shared<SeedNodeUpgradeSafetyCheck>(kind);
-    pendingSafetyChecks_.push_back(move(UpgradeSafetyCheckWrapper(move(safetyCheck))));
+    UpgradeSafetyCheckSPtr safetyCheck = std::make_shared<SeedNodeUpgradeSafetyCheck>(kind);
+    pendingSafetyChecks_.push_back(std::move(UpgradeSafetyCheckWrapper(std::move(safetyCheck))));
 }
 
 NodeUpgradeProgress::NodeUpgradeProgress(
     Federation::NodeId nodeId,
-    wstring const& nodeName,
+    std::wstring const& nodeName,
     NodeUpgradePhase::Enum upgradePhase,
     UpgradeSafetyCheckKind::Enum kind,
     Guid partitionId)
@@ -61,13 +60,13 @@ NodeUpgradeProgress::NodeUpgradeProgress(
       upgradePhase_(upgradePhase),
       pendingSafetyChecks_()
 {
-    UpgradeSafetyCheckSPtr safetyCheck = make_shared<PartitionUpgradeSafetyCheck>(kind, partitionId);
-    pendingSafetyChecks_.push_back(move(UpgradeSafetyCheckWrapper(move(safetyCheck))));
+    UpgradeSafetyCheckSPtr safetyCheck = std::make_shared<PartitionUpgradeSafetyCheck>(kind, partitionId);
+    pendingSafetyChecks_.push_back(std::move(UpgradeSafetyCheckWrapper(std::move(safetyCheck))));
 }
 
 NodeUpgradeProgress::NodeUpgradeProgress(NodeUpgradeProgress && other)
     : nodeId_(other.nodeId_),
-      nodeName_(move(other.nodeName_)),
+      nodeName_(std::move(other.nodeName_)),
       upgradePhase_(other.upgradePhase_),
       pendingSafetyChecks_(other.pendingSafetyChecks_)
 {
@@ -239,16 +238,16 @@ UpgradeDomainProgress::UpgradeDomainProgress()
 }
 
 UpgradeDomainProgress::UpgradeDomainProgress(
-    wstring const& upgradeDomainName,
-    vector<NodeUpgradeProgress> const& nodeUpgradeProgressList)
+    std::wstring const& upgradeDomainName,
+    std::vector<NodeUpgradeProgress> const& nodeUpgradeProgressList)
     : upgradeDomainName_(upgradeDomainName),
       nodeUpgradeProgressList_(nodeUpgradeProgressList)
 {
 }
 
 UpgradeDomainProgress::UpgradeDomainProgress(UpgradeDomainProgress && other)
-    : upgradeDomainName_(move(other.upgradeDomainName_)),
-      nodeUpgradeProgressList_(move(other.nodeUpgradeProgressList_))
+    : upgradeDomainName_(std::move(other.upgradeDomainName_)),
+      nodeUpgradeProgressList_(std::move(other.nodeUpgradeProgressList_))
 {
 }
 
@@ -256,8 +255,8 @@ UpgradeDomainProgress & UpgradeDomainProgress::operator=(UpgradeDomainProgress &
 {
     if (this != &other)
     {
-        upgradeDomainName_ = move(other.upgradeDomainName_);
-        nodeUpgradeProgressList_ = move(other.nodeUpgradeProgressList_);
+        upgradeDomainName_ = std::move(other.upgradeDomainName_);
+        nodeUpgradeProgressList_ = std::move(other.nodeUpgradeProgressList_);
     }
 
     return *this;
@@ -295,7 +294,7 @@ void UpgradeDomainProgress::WriteTo(TextWriter & w, FormatOptions const&) const
 {
     w.WriteLine("CurrentUpgradeDomain={0}", upgradeDomainName_);
 
-    for (size_t i = 0; i < nodeUpgradeProgressList_.size(); i++)
+    for (std::size_t i = 0; i < nodeUpgradeProgressList_.size(); i++)
     {
         w.WriteLine(nodeUpgradeProgressList_[i]);
     }

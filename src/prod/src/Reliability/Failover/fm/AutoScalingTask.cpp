@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
-#include <vector>
-
 import std;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Reliability::FailoverManagerComponent;
 
 
@@ -18,7 +14,7 @@ AutoScalingTask::AutoScalingTask(int targetReplicaSetSize)
 {
 }
 
-void AutoScalingTask::CheckFailoverUnit(LockedFailoverUnitPtr & failoverUnit, vector<StateMachineActionUPtr> & actions)
+void AutoScalingTask::CheckFailoverUnit(LockedFailoverUnitPtr & failoverUnit, std::vector<StateMachineActionUPtr> & actions)
 {
     if (failoverUnit->IsToBeDeleted)
     {
@@ -29,5 +25,5 @@ void AutoScalingTask::CheckFailoverUnit(LockedFailoverUnitPtr & failoverUnit, ve
 
     failoverUnit->TargetReplicaSetSize = targetReplicaSetSize_;
 
-    actions.push_back(make_unique<TraceAutoScaleAction>(targetReplicaSetSize_));
+    actions.push_back(std::make_unique<TraceAutoScaleAction>(targetReplicaSetSize_));
 }

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -18,14 +17,14 @@ Snapshot::Snapshot()
 }
 
 Snapshot::Snapshot(Snapshot && other)
-    :serviceDomainSnapshot_(move(other.serviceDomainSnapshot_))
+    :serviceDomainSnapshot_(std::move(other.serviceDomainSnapshot_))
     ,createdTimeUtc_(other.createdTimeUtc_)
-    ,rgDomainId_(move(other.rgDomainId_))
+    ,rgDomainId_(std::move(other.rgDomainId_))
 {
 }
 
-Snapshot::Snapshot(map<wstring, ServiceDomain::DomainData> && serviceDomainSnapshot)
-    :serviceDomainSnapshot_(move(serviceDomainSnapshot))
+Snapshot::Snapshot(std::map<std::wstring, ServiceDomain::DomainData> && serviceDomainSnapshot)
+    :serviceDomainSnapshot_(std::move(serviceDomainSnapshot))
     ,createdTimeUtc_(StopwatchTime::ToDateTime(Stopwatch::Now()))
     ,rgDomainId_()
 {

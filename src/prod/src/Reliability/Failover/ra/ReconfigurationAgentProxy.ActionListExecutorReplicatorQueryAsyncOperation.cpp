@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Reliability;
@@ -34,14 +33,14 @@ Common::ErrorCode ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAs
 
     if (thisPtr->Error.IsSuccess())
     {
-        replicatorResult = move(thisPtr->replicatorQueryResult_);
+        replicatorResult = std::move(thisPtr->replicatorQueryResult_);
     }
 
     // Always return the FUP result
     // Validate input arg
     ASSERT_IF(!fupQueryResult.IsInvalid, "Expected an invalid result to be passed in and for this method to populate out param");
     ASSERT_IF(thisPtr->fupQueryResult_.IsInvalid, "Query result being held by this async op cannot be invalid");
-    fupQueryResult = move(thisPtr->fupQueryResult_);
+    fupQueryResult = std::move(thisPtr->fupQueryResult_);
 
     return thisPtr->Error;
 }

@@ -18,7 +18,6 @@ namespace Store { using ::byte; }
 #include "MigrationInitData.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Store;
 
@@ -48,9 +47,9 @@ MigrationInitData::MigrationInitData()
 { 
 }
 
-ErrorCode MigrationInitData::FromBytes(vector<byte> const & buffer)
+ErrorCode MigrationInitData::FromBytes(std::vector<byte> const & buffer)
 {
-    return FabricSerializer::Deserialize(*this, const_cast<vector<byte>&>(buffer));
+    return FabricSerializer::Deserialize(*this, const_cast<std::vector<byte>&>(buffer));
 }
 
 ErrorCode MigrationInitData::ToBytes(/* [out] */ std::vector<byte> & buffer)
@@ -60,7 +59,7 @@ ErrorCode MigrationInitData::ToBytes(/* [out] */ std::vector<byte> & buffer)
 
 void MigrationInitData::Initialize(MigrationSettings const & settings)
 {
-    settings_ = make_unique<MigrationSettings>(settings);
+    settings_ = std::make_unique<MigrationSettings>(settings);
 }
 
 void MigrationInitData::Initialize(int targetReplicaSetSize, int minReplicaSetSize) 
@@ -71,9 +70,9 @@ void MigrationInitData::Initialize(int targetReplicaSetSize, int minReplicaSetSi
 
 void MigrationInitData::SetPhase(Common::Guid partitionId, MigrationPhase::Enum phase)
 {
-    auto initData = make_shared<PartitionInitData>();
+    auto initData = std::make_shared<PartitionInitData>();
     initData->TargetPhase = phase;
-    partitionPhaseMap_[partitionId] = move(initData);
+    partitionPhaseMap_[partitionId] = std::move(initData);
 }
 
 MigrationPhase::Enum MigrationInitData::GetPhase(Common::Guid partitionId)

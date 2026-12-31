@@ -11,13 +11,12 @@ import opensf.servicemodel.upgrades;
 
 #include "ServiceModel/SingleInstanceApplicationUpgradeDescription.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 SingleInstanceApplicationUpgradeDescription::SingleInstanceApplicationUpgradeDescription(
-    wstring && deploymentName,
-    wstring && applicationName,
+    std::wstring && deploymentName,
+    std::wstring && applicationName,
     UpgradeType::Enum upgradeType,
     RollingUpgradeMode::Enum upgradeMode,
     bool const forceRestart,
@@ -27,14 +26,14 @@ SingleInstanceApplicationUpgradeDescription::SingleInstanceApplicationUpgradeDes
     TimeSpan const & replicaSetCheckTimeout,
     ModelV2::ApplicationDescription const & targetApplicationDescription)
     : SingleInstanceDeploymentUpgradeDescription(
-        move(deploymentName),
-        move(applicationName),
+        std::move(deploymentName),
+        std::move(applicationName),
         upgradeType,
         upgradeMode,
         forceRestart,
-        move(monitoringPolicy),
+        std::move(monitoringPolicy),
         isHealthPolicyValid,
-        move(applicationHealthPolicy),
+        std::move(applicationHealthPolicy),
         replicaSetCheckTimeout)
     , TargetApplicationDescription(targetApplicationDescription)
 {

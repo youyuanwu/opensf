@@ -17,7 +17,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -31,7 +30,7 @@ ErrorCode FailoverManagerTestHelper::DeleteAllStoreData()
 }
 
 FailoverManagerTestHelper::FailoverManagerTestHelper(IFailoverManagerSPtr const & fm)
-: fm_(dynamic_pointer_cast<FailoverManager>(fm))
+: fm_(std::dynamic_pointer_cast<FailoverManager>(fm))
 {
 }
 
@@ -64,7 +63,7 @@ LoadBalancingComponent::IPlacementAndLoadBalancing & FailoverManagerTestHelper::
 Reliability::LoadBalancingComponent::PlacementAndLoadBalancingTestHelperUPtr FailoverManagerTestHelper::get_PLBTestHelper() const
 {
     InstrumentedPLB & iplb = dynamic_cast<InstrumentedPLB &>(fm_->PLB);
-    return make_unique<Reliability::LoadBalancingComponent::PlacementAndLoadBalancingTestHelper>(iplb.PLB);
+    return std::make_unique<Reliability::LoadBalancingComponent::PlacementAndLoadBalancingTestHelper>(iplb.PLB);
 }
 
 NodeId FailoverManagerTestHelper::get_FederationNodeId() const
@@ -77,9 +76,9 @@ Client::HealthReportingComponentSPtr const& FailoverManagerTestHelper::get_Healt
     return fm_->HealthClient;
 }
 
-vector<FailoverUnitSnapshot> FailoverManagerTestHelper::SnapshotGfum()
+std::vector<FailoverUnitSnapshot> FailoverManagerTestHelper::SnapshotGfum()
 {
-    vector<FailoverUnitSnapshot> rv;
+    std::vector<FailoverUnitSnapshot> rv;
 
     auto visitor = fm_->FailoverUnitCacheObj.CreateVisitor();
     while (auto ft = visitor->MoveNext())
@@ -90,51 +89,51 @@ vector<FailoverUnitSnapshot> FailoverManagerTestHelper::SnapshotGfum()
     return rv;
 }
 
-vector<NodeSnapshot> FailoverManagerTestHelper::SnapshotNodeCache()
+std::vector<NodeSnapshot> FailoverManagerTestHelper::SnapshotNodeCache()
 {
-    vector<NodeInfoSPtr> nodes;
+    std::vector<NodeInfoSPtr> nodes;
     fm_->NodeCacheObj.GetNodes(nodes);
     return ConstructSnapshotObjectList<NodeInfoSPtr, NodeSnapshot>(nodes);
 }
 
-vector<NodeSnapshot> FailoverManagerTestHelper::SnapshotNodeCache(size_t & upCountOut)
+std::vector<NodeSnapshot> FailoverManagerTestHelper::SnapshotNodeCache(std::size_t & upCountOut)
 {
     auto rv = SnapshotNodeCache();
     upCountOut = fm_->NodeCacheObj.UpCount;
     return rv;
 }
 
-vector<ServiceSnapshot> FailoverManagerTestHelper::SnapshotServiceCache()
+std::vector<ServiceSnapshot> FailoverManagerTestHelper::SnapshotServiceCache()
 {
-    vector<ServiceInfoSPtr> services;
+    std::vector<ServiceInfoSPtr> services;
     fm_->ServiceCacheObj.GetServices(services);
     return ConstructSnapshotObjectList<ServiceInfoSPtr, ServiceSnapshot>(services);
 }
 
-vector<LoadSnapshot> FailoverManagerTestHelper::SnapshotLoadCache()
+std::vector<LoadSnapshot> FailoverManagerTestHelper::SnapshotLoadCache()
 {
-    vector<LoadInfoSPtr> loads;
+    std::vector<LoadInfoSPtr> loads;
     fm_->LoadCacheObj.GetAllLoads(loads);
     return ConstructSnapshotObjectList<LoadInfoSPtr, LoadSnapshot>(loads);
 }
 
-vector<InBuildFailoverUnitSnapshot> FailoverManagerTestHelper::SnapshotInBuildFailoverUnits()
+std::vector<InBuildFailoverUnitSnapshot> FailoverManagerTestHelper::SnapshotInBuildFailoverUnits()
 {
-    vector<InBuildFailoverUnitUPtr> inbuildFTs;
+    std::vector<InBuildFailoverUnitUPtr> inbuildFTs;
     fm_->InBuildFailoverUnitCacheObj.GetInBuildFailoverUnits(inbuildFTs);
     return ConstructSnapshotObjectList<InBuildFailoverUnitUPtr, InBuildFailoverUnitSnapshot>(inbuildFTs);
 }
 
-vector<ServiceTypeSnapshot> FailoverManagerTestHelper::SnapshotServiceTypes()
+std::vector<ServiceTypeSnapshot> FailoverManagerTestHelper::SnapshotServiceTypes()
 {
-    vector<ServiceTypeSPtr> serviceTypes;
+    std::vector<ServiceTypeSPtr> serviceTypes;
     fm_->ServiceCacheObj.GetServiceTypes(serviceTypes);
     return ConstructSnapshotObjectList<ServiceTypeSPtr, ServiceTypeSnapshot>(serviceTypes);
 }
 
-vector<ApplicationSnapshot> FailoverManagerTestHelper::SnapshotApplications()
+std::vector<ApplicationSnapshot> FailoverManagerTestHelper::SnapshotApplications()
 {
-    vector<ApplicationInfoSPtr> applications;
+    std::vector<ApplicationInfoSPtr> applications;
     fm_->ServiceCacheObj.GetApplications(applications);
     return ConstructSnapshotObjectList<ApplicationInfoSPtr, ApplicationSnapshot>(applications);
 }
@@ -142,7 +141,7 @@ vector<ApplicationSnapshot> FailoverManagerTestHelper::SnapshotApplications()
 FailoverUnitSnapshotUPtr FailoverManagerTestHelper::FindFTByPartitionId(FailoverUnitId const & ftId)
 {
     auto gfum = SnapshotGfum();
-    auto ft = find_if(gfum.begin(), gfum.end(), [ftId] (FailoverUnitSnapshot const & inner)
+    auto ft = std::find_if(gfum.begin(), gfum.end(), [ftId] (FailoverUnitSnapshot const & inner)
     {
         return inner.Id == ftId;
     });
@@ -152,7 +151,7 @@ FailoverUnitSnapshotUPtr FailoverManagerTestHelper::FindFTByPartitionId(Failover
         return FailoverUnitSnapshotUPtr();
     }
 
-    return make_unique<FailoverUnitSnapshot>(*ft);
+    return std::make_unique<FailoverUnitSnapshot>(*ft);
 }
 
 FailoverUnitSnapshotUPtr FailoverManagerTestHelper::FindFTByPartitionId(Guid const & ftId)
@@ -160,10 +159,10 @@ FailoverUnitSnapshotUPtr FailoverManagerTestHelper::FindFTByPartitionId(Guid con
     return FindFTByPartitionId(FailoverUnitId(ftId));
 }
 
-vector<FailoverUnitSnapshot> FailoverManagerTestHelper::FindFTByServiceName(wstring const & serviceName)
+std::vector<FailoverUnitSnapshot> FailoverManagerTestHelper::FindFTByServiceName(std::wstring const & serviceName)
 {
     auto gfum = SnapshotGfum();
-    vector<FailoverUnitSnapshot> rv;
+    std::vector<FailoverUnitSnapshot> rv;
 
     for(auto it = gfum.begin(); it != gfum.end(); ++it)
     {
@@ -176,7 +175,7 @@ vector<FailoverUnitSnapshot> FailoverManagerTestHelper::FindFTByServiceName(wstr
     return rv;
 }
 
-ServiceSnapshotUPtr FailoverManagerTestHelper::FindServiceByServiceName(wstring const & serviceName)
+ServiceSnapshotUPtr FailoverManagerTestHelper::FindServiceByServiceName(std::wstring const & serviceName)
 {
     auto service = fm_->ServiceCacheObj.GetService(serviceName);
 
@@ -185,7 +184,7 @@ ServiceSnapshotUPtr FailoverManagerTestHelper::FindServiceByServiceName(wstring 
         return ServiceSnapshotUPtr();
     }
 
-    return make_unique<ServiceSnapshot>(service);
+    return std::make_unique<ServiceSnapshot>(service);
 }
 
 ApplicationSnapshotUPtr FailoverManagerTestHelper::FindApplicationById(ServiceModel::ApplicationIdentifier const& appId)
@@ -196,7 +195,7 @@ ApplicationSnapshotUPtr FailoverManagerTestHelper::FindApplicationById(ServiceMo
         return ApplicationSnapshotUPtr();
     }
 
-    return make_unique<ApplicationSnapshot>(appInfo);
+    return std::make_unique<ApplicationSnapshot>(appInfo);
 }
 
 NodeSnapshotUPtr FailoverManagerTestHelper::FindNodeByNodeId(NodeId const & nodeId)
@@ -208,10 +207,10 @@ NodeSnapshotUPtr FailoverManagerTestHelper::FindNodeByNodeId(NodeId const & node
         return NodeSnapshotUPtr();
     }
 
-    return make_unique<NodeSnapshot>(node);
+    return std::make_unique<NodeSnapshot>(node);
 }
 
-bool FailoverManagerTestHelper::InBuildFailoverUnitExistsForService(wstring const & serviceName) const
+bool FailoverManagerTestHelper::InBuildFailoverUnitExistsForService(std::wstring const & serviceName) const
 {
     return fm_->InBuildFailoverUnitCacheObj.InBuildFailoverUnitExistsForService(serviceName);
 }
@@ -251,7 +250,7 @@ Reliability::FailoverUnitDescription const & FailoverUnitSnapshot::get_FailoverU
     return ft_->FailoverUnitDescription;
 }
 
-wstring const & FailoverUnitSnapshot::get_ServiceName() const
+std::wstring const & FailoverUnitSnapshot::get_ServiceName() const
 {
     return ft_->ServiceName;
 }
@@ -284,7 +283,7 @@ ReplicaSnapshotUPtr FailoverUnitSnapshot::get_ReconfigurationPrimary() const
         return ReplicaSnapshotUPtr();
     }
 
-    return make_unique<ReplicaSnapshot>(*replica);
+    return std::make_unique<ReplicaSnapshot>(*replica);
 }
 
 Epoch const & FailoverUnitSnapshot::get_CurrentConfigurationEpoch() const
@@ -317,7 +316,7 @@ bool FailoverUnitSnapshot::get_IsCreatingPrimary() const
     return ft_->IsCreatingPrimary;
 }
 
-size_t FailoverUnitSnapshot::get_ReplicaCount() const
+std::size_t FailoverUnitSnapshot::get_ReplicaCount() const
 {
     return ft_->ReplicaCount;
 }
@@ -337,9 +336,9 @@ FABRIC_SEQUENCE_NUMBER FailoverUnitSnapshot::get_HealthSequence() const
     return ft_->HealthSequence;
 }
 
-vector<ReplicaSnapshot> FailoverUnitSnapshot::GetReplicas() const
+std::vector<ReplicaSnapshot> FailoverUnitSnapshot::GetReplicas() const
 {
-    vector<ReplicaSnapshot> rv;
+    std::vector<ReplicaSnapshot> rv;
 
     for(auto it = ft_->BeginIterator; it != ft_->EndIterator; ++it)
     {
@@ -349,9 +348,9 @@ vector<ReplicaSnapshot> FailoverUnitSnapshot::GetReplicas() const
     return rv;
 }
 
-vector<ReplicaSnapshot> FailoverUnitSnapshot::GetCurrentConfigurationReplicas() const
+std::vector<ReplicaSnapshot> FailoverUnitSnapshot::GetCurrentConfigurationReplicas() const
 {
-    vector<ReplicaSnapshot> rv;
+    std::vector<ReplicaSnapshot> rv;
 
     for(auto it = ft_->CurrentConfiguration.Replicas.begin(); it != ft_->CurrentConfiguration.Replicas.end(); ++it)
     {
@@ -370,7 +369,7 @@ ReplicaSnapshotUPtr FailoverUnitSnapshot::GetReplica(Federation::NodeId const & 
         return ReplicaSnapshotUPtr();
     }
 
-    return make_unique<ReplicaSnapshot>(*replica);
+    return std::make_unique<ReplicaSnapshot>(*replica);
 }
 
 ServiceSnapshot FailoverUnitSnapshot::GetServiceInfo() const
@@ -385,7 +384,7 @@ bool FailoverUnitSnapshot::IsQuorumLost() const
 
 FailoverUnitSnapshotUPtr FailoverUnitSnapshot::CloneToUPtr() const
 {
-    return make_unique<FailoverUnitSnapshot>(*ft_);
+    return std::make_unique<FailoverUnitSnapshot>(*ft_);
 }
 
 void FailoverUnitSnapshot::WriteTo(TextWriter& writer, FormatOptions const & options) const
@@ -394,7 +393,7 @@ void FailoverUnitSnapshot::WriteTo(TextWriter& writer, FormatOptions const & opt
 }
 
 InBuildFailoverUnitSnapshot::InBuildFailoverUnitSnapshot(InBuildFailoverUnitUPtr const & ft)
-: ft_(make_shared<InBuildFailoverUnit>(*ft))
+: ft_(std::make_shared<InBuildFailoverUnit>(*ft))
 {
 }
 
@@ -404,7 +403,7 @@ void InBuildFailoverUnitSnapshot::WriteTo(TextWriter& writer, FormatOptions cons
 }
 
 ReplicaSnapshot::ReplicaSnapshot(Replica const & replica)
-: replica_(make_shared<Replica>(replica))
+: replica_(std::make_shared<Replica>(replica))
 {
 }
 
@@ -558,27 +557,27 @@ FabricVersionInstance const & NodeSnapshot::get_VersionInstance() const
     return node_->VersionInstance;
 }
 
-wstring const & NodeSnapshot::get_ActualUpgradeDomainId() const
+std::wstring const & NodeSnapshot::get_ActualUpgradeDomainId() const
 {
     return node_->ActualUpgradeDomainId;
 }
 
-wstring const & NodeSnapshot::get_NodeName() const
+std::wstring const & NodeSnapshot::get_NodeName() const
 {
     return node_->NodeName;
 }
 
-wstring const & NodeSnapshot::get_NodeType() const
+std::wstring const & NodeSnapshot::get_NodeType() const
 {
     return node_->NodeType;
 }
 
-wstring const & NodeSnapshot::get_IpAddressOrFQDN() const
+std::wstring const & NodeSnapshot::get_IpAddressOrFQDN() const
 {
     return node_->IpAddressOrFQDN;
 }
 
-wstring NodeSnapshot::get_FaultDomainId() const
+std::wstring NodeSnapshot::get_FaultDomainId() const
 {
     return node_->FaultDomainId;
 }
@@ -598,7 +597,7 @@ FABRIC_SEQUENCE_NUMBER NodeSnapshot::get_HealthSequence() const
     return node_->HealthSequence;
 }
 
-vector<Uri> const & NodeSnapshot::get_FaultDomainIds() const
+std::vector<Uri> const & NodeSnapshot::get_FaultDomainIds() const
 {
     return node_->FaultDomainIds;
 }
@@ -619,7 +618,7 @@ ServiceDescription const & ServiceSnapshot::get_ServiceDescription() const
     return service_->ServiceDescription;
 }
 
-wstring const & ServiceSnapshot::get_Name() const
+std::wstring const & ServiceSnapshot::get_Name() const
 {
     return service_->Name;
 }
@@ -659,7 +658,7 @@ ServiceTypeSnapshot ServiceSnapshot::GetServiceType() const
     return ServiceTypeSnapshot(service_->ServiceType);
 }
 
-ServiceModel::ServicePackageVersionInstance ServiceSnapshot::GetTargetVersion(wstring const & upgradeDomain) const
+ServiceModel::ServicePackageVersionInstance ServiceSnapshot::GetTargetVersion(std::wstring const & upgradeDomain) const
 {
     return service_->GetTargetVersion(upgradeDomain);
 }

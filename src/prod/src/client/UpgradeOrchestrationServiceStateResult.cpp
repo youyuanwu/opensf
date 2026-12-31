@@ -11,13 +11,12 @@ import opensf.servicemodel.management;
 #include "api/definitions/IUpgradeOrchestrationServiceStateResult.h"
 #include "UpgradeOrchestrationServiceStateResult.h"
 
-using namespace std;
 using namespace Management::UpgradeOrchestrationService;
 using namespace Client;
 
 UpgradeOrchestrationServiceStateResult::UpgradeOrchestrationServiceStateResult(
-    shared_ptr<UpgradeOrchestrationServiceState> && state)
-    : state_(move(state))
+    std::shared_ptr<UpgradeOrchestrationServiceState> && state)
+    : state_(std::move(state))
 {
 }
 

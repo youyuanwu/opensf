@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Query;
@@ -29,7 +28,7 @@ HealthEntity::HealthEntity(
     : entityIdString_(attributes->Key)
     , entityState_(entityState)
     , healthManagerReplica_(healthManagerReplica)
-    , attributes_(move(attributes))
+    , attributes_(std::move(attributes))
     , pendingAttributes_()
     , events_()
     , pendingEvents_()
@@ -112,7 +111,7 @@ bool HealthEntity::IsCleanedUp(
         auto cleanedUpAttributes = attributes_->CreateNewAttributesFromCurrent();
         cleanedUpAttributes->MarkAsCleanedUp();
         attributes_->MarkAsStale();
-        attributes_ = move(cleanedUpAttributes);
+        attributes_ = std::move(cleanedUpAttributes);
     }
 
     return isCleanedUp;
@@ -251,7 +250,7 @@ bool HealthEntity::ShouldAutoCleanupEvents() const
             return false;
         }
 
-        if (events_.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction))
+        if (events_.size() > static_cast<std::size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction))
         {
             // There are more than allowed number of reports per entity.
             // Try to automatically cleanup the events that do not impact health.
@@ -292,7 +291,7 @@ bool HealthEntity::HasExpiredEventChanges()
 }
 
 bool HealthEntity::ShouldInvalidate(
-    wstring const & sourceId,
+    std::wstring const & sourceId,
     FABRIC_SEQUENCE_NUMBER invalidateLsn,
     Common::ActivityId const & activityId) const
 {
@@ -510,7 +509,7 @@ Common::ErrorCode HealthEntity::GetEventsHealthState(
         }
         else
         {
-            vector<HealthEvent> nonPersistedEvents;
+            std::vector<HealthEvent> nonPersistedEvents;
             eventsHealthState = GetEventsHealthStateCallerHoldsLock(
                 activityId,
                 considerWarningAsError,
@@ -602,7 +601,7 @@ Common::ErrorCode HealthEntity::ProcessQuery(
             {
                 // Compute the aggregated health based on the entity events only
                 // This will also update the expired state of the event at the moment the health evaluation was done
-                vector<HealthEvent> nonPersistedEvents;
+                std::vector<HealthEvent> nonPersistedEvents;
                 entityEventsState = GetEventsHealthStateCallerHoldsLock(
                     context.ActivityId,
                     context.HealthPolicyConsiderWarningAsError,
@@ -650,7 +649,7 @@ Common::ErrorCode HealthEntity::ProcessQuery(
                         FABRIC_HEALTH_STATE eventState = context.HealthPolicyConsiderWarningAsError ? FABRIC_HEALTH_STATE_ERROR : entry.State;
                         if (!eventsFilter || eventsFilter->IsRespected(eventState))
                         {
-                            queryEvents.push_back(move(entry));
+                            queryEvents.push_back(std::move(entry));
                         }
                     }
                 }
@@ -667,7 +666,7 @@ Common::ErrorCode HealthEntity::ProcessQuery(
 
     case RequestContextKind::QueryEntityDetail:
     case RequestContextKind::QueryEntityHealthStateChunk:
-        return this->SetDetailQueryResult(context, entityEventsState, move(queryEvents), move(unhealthyEvaluations));
+        return this->SetDetailQueryResult(context, entityEventsState, std::move(queryEvents), std::move(unhealthyEvaluations));
 
     case RequestContextKind::QueryEntityHealthState:
         return this->SetEntityHealthState(context, entityEventsState);
@@ -682,7 +681,7 @@ Common::ErrorCode HealthEntity::ProcessQuery(
 //
 void HealthEntity::StartProcessReport(
     IHealthJobItemSPtr const & jobItem,
-    /* [in] */ vector<ReportRequestContext> & contexts,
+    /* [in] */ std::vector<ReportRequestContext> & contexts,
     bool isDeleteRequest)
 {
     // Contexts preprocessing:
@@ -690,8 +689,8 @@ void HealthEntity::StartProcessReport(
     // - Check if any context is stale compared to the other queued contexts
     // Set error so these reports are not checked under the lock
     ASSERT_IF(contexts.empty(), "{0}: at least one report should be processed", *jobItem);
-    vector<size_t> acceptedIndexes;
-    for (size_t i = 0; i < contexts.size(); ++i)
+    std::vector<std::size_t> acceptedIndexes;
+    for (std::size_t i = 0; i < contexts.size(); ++i)
     {
         if (isDeleteRequest)
         {
@@ -706,7 +705,7 @@ void HealthEntity::StartProcessReport(
         }
 
         bool isNew = true;
-        for (size_t j = 0; j < acceptedIndexes.size(); ++j)
+        for (std::size_t j = 0; j < acceptedIndexes.size(); ++j)
         {
             // Same source and property?
             auto const & previous = contexts[acceptedIndexes[j]];
@@ -875,7 +874,7 @@ bool HealthEntity::TryCreatePendingReportInformationCallerHoldsLock(
                 context,
                 error,
                 error.Message);
-            context.SetError(move(error));
+            context.SetError(std::move(error));
             return false;
         }
     }
@@ -957,7 +956,7 @@ bool HealthEntity::TryCreatePendingReportInformationCallerHoldsLock(
     {
         auto pendingEvent = GetStoreData(context);
         pendingEvent->IsInStore = (itEvent != events_.end());
-        pendingEvents_.push_back(move(pendingEvent));
+        pendingEvents_.push_back(std::move(pendingEvent));
     }
 
     ASSERT_IF(
@@ -991,7 +990,7 @@ void HealthEntity::PrepareLoadFromStore(
         newAttributes->ExpectSystemReports = attributes_->ExpectSystemReports;
 
         attributes_->MarkAsStale();
-        attributes_ = move(newAttributes);
+        attributes_ = std::move(newAttributes);
     } // endlock
 }
 
@@ -1082,7 +1081,7 @@ void HealthEntity::CheckInMemoryAgainstStoreData(
     auto attributesLoadError = healthManagerReplica_.StoreWrapper.ReadExact(activityId, *storeAttributes);
 
     // Load the events from store outside the lock
-    vector<HealthEventStoreDataUPtr> storeEvents;
+    std::vector<HealthEventStoreDataUPtr> storeEvents;
     auto eventsLoadError = this->LoadEventsFromStore(activityId, storeEvents);
 
     // Check events and attributes from store with in-memory data
@@ -1203,7 +1202,7 @@ void HealthEntity::CheckInMemoryAgainstStoreData(
 bool HealthEntity::VerifyInMemoryAgainstStoreEventsCallerHoldsLock(
     Common::ActivityId const & activityId,
     Common::ErrorCode const & eventsLoadError,
-    vector<HealthEventStoreDataUPtr> const & storeEvents)
+    std::vector<HealthEventStoreDataUPtr> const & storeEvents)
 {
     if (attributes_->ExpectSystemReports && attributes_->HasSystemReport)
     {
@@ -1238,10 +1237,10 @@ bool HealthEntity::VerifyInMemoryAgainstStoreEventsCallerHoldsLock(
     }
 
     // Map that tracks in store events per key
-    unordered_map<wstring, HealthEventStoreData*> storeEventKeys;
+    std::unordered_map<std::wstring, HealthEventStoreData*> storeEventKeys;
     for (auto const & storeEvent : storeEvents)
     {
-        storeEventKeys.insert(make_pair(storeEvent->Key, storeEvent.get()));
+        storeEventKeys.insert(std::make_pair(storeEvent->Key, storeEvent.get()));
     }
 
     bool hasSystemReport = false;
@@ -1365,7 +1364,7 @@ Common::ErrorCode HealthEntity::AddStoreLeakedEvents(
         for (auto && event : storeEvents)
         {
             event->UpdateOnLoadFromStore(healthInfoKind);
-            events_.push_back(move(event));
+            events_.push_back(std::move(event));
         }
 
         hasLeakedEvents_ = true;
@@ -1408,7 +1407,7 @@ Common::ErrorCode HealthEntity::LoadStoreData(
             UpdateSystemDataCallerHoldsLock(*event, hasSystemReport, systemErrorCount);
 
             event->UpdateOnLoadFromStore(healthInfoKind);
-            events_.push_back(move(event));
+            events_.push_back(std::move(event));
         }
 
         if (attributes_->ExpectSystemReports)
@@ -1440,7 +1439,7 @@ Common::ErrorCode HealthEntity::LoadStoreData(
                 *newAttributes);
 
             attributes_->MarkAsStale();
-            attributes_ = move(newAttributes);
+            attributes_ = std::move(newAttributes);
         }
 
         entityState_.TransitionReady();
@@ -1460,12 +1459,12 @@ void HealthEntity::UpdateInMemoryDataCallerHoldsLock(Store::ReplicaActivityId co
     bool updateAttributesInMemoryOnly = false;
 
     // Cache system error reports to avoid some string comparison
-    vector<bool> systemReports(pendingEvents_.size(), false);
+    std::vector<bool> systemReports(pendingEvents_.size(), false);
     bool hasSystemReport = 0;
     int systemErrorCountDiff = 0;
     if (attributes_->ExpectSystemReports)
     {
-        for (size_t i = 0; i < pendingEvents_.size(); ++i)
+        for (std::size_t i = 0; i < pendingEvents_.size(); ++i)
         {
             if (pendingEvents_[i]->IsSystemReport)
             {
@@ -1501,7 +1500,7 @@ void HealthEntity::UpdateInMemoryDataCallerHoldsLock(Store::ReplicaActivityId co
             pendingAttributes_->ResetSystemInfo();
             for (auto && pendingEvent : pendingEvents_)
             {
-                events_.push_back(move(pendingEvent));
+                events_.push_back(std::move(pendingEvent));
             }
         }
 
@@ -1534,7 +1533,7 @@ void HealthEntity::UpdateInMemoryDataCallerHoldsLock(Store::ReplicaActivityId co
                             --systemErrorCountDiff;
                         }
 
-                        oldEvent->Update(move(*pendingEvent));
+                        oldEvent->Update(std::move(*pendingEvent));
                         break;
                     }
                 }
@@ -1542,7 +1541,7 @@ void HealthEntity::UpdateInMemoryDataCallerHoldsLock(Store::ReplicaActivityId co
             else
             {
                 // Add the event as new entry
-                events_.push_back(move(pendingEvent));
+                events_.push_back(std::move(pendingEvent));
             }
 
             ++pendingEventIndex;
@@ -1572,7 +1571,7 @@ void HealthEntity::UpdateInMemoryDataCallerHoldsLock(Store::ReplicaActivityId co
 
         // Mark the old attributes as stale and replace the shared pointer with the new one
         attributes_->MarkAsStale();
-        attributes_ = move(pendingAttributes_);
+        attributes_ = std::move(pendingAttributes_);
 
         HMEvents::Trace->ProcessReportUpdateAttributes(
             entityIdString_,
@@ -1789,7 +1788,7 @@ void HealthEntity::ReplaceInMemoryAttributes(AttributesStoreDataSPtr && attribut
     }
 
     attributes_->MarkAsStale();
-    swap(attributes_, attributes);
+    std::swap(attributes_, attributes);
     healthManagerReplica_.WriteInfo(
         TraceComponent,
         "{0}: {1}: Replaced in memory attributes",
@@ -1975,7 +1974,7 @@ void HealthEntity::OnPersistCurrentDataCompleted(
             else if (ReplicatedStoreWrapper::ShowsInconsistencyBetweenMemoryAndStore(error))
             {
                 // Write info about the entity state and the operation that caused the error
-                wstring traceDetails;
+                std::wstring traceDetails;
                 StringWriter writer(traceDetails);
                 writer.Write("Commit report failed: {0} {1}: entity state = {2}", error, error.Message, entityState_.State);
                 if (pendingAttributes_)
@@ -2116,7 +2115,7 @@ void HealthEntity::OnPersistDeleteEntityCompleted(
             // remove all events and replace the attributes
 
             attributes_->MarkAsStale();
-            attributes_ = move(pendingAttributes_);
+            attributes_ = std::move(pendingAttributes_);
 
             attributes_->ResetSystemInfo();
 
@@ -2165,7 +2164,7 @@ Common::ErrorCode HealthEntity::AddDeleteEventsToTx(
     }
 
     int deletedEvents = 0;
-    wstring traceDetails;
+    std::wstring traceDetails;
     StringWriter writer(traceDetails);
     int maxEventsToDelete = ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction;
     ErrorCode error(ErrorCodeValue::Success);
@@ -2208,7 +2207,7 @@ Common::ErrorCode HealthEntity::AddDeleteEventsToTx(
 
 void HealthEntity::UpdateDeletedEventsCallerHoldsLock()
 {
-    size_t maxEventsToDelete = static_cast<size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction);
+    std::size_t maxEventsToDelete = static_cast<std::size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction);
     if (events_.size() <= maxEventsToDelete)
     {
         events_.clear();
@@ -2219,7 +2218,7 @@ void HealthEntity::UpdateDeletedEventsCallerHoldsLock()
         // Only some events are deleted, remove them from memory. The rest should be kept to be cleaned up later.
         auto itBegin = events_.begin();
         auto itEnd = itBegin;
-        advance(itEnd, maxEventsToDelete);
+        std::advance(itEnd, maxEventsToDelete);
         events_.erase(itBegin, itEnd);
         healthManagerReplica_.WriteInfo(
             TraceComponent,
@@ -2347,7 +2346,7 @@ void HealthEntity::OnPersistCleanupEntityCompleted(
             cleanedUpAttributes->MarkAsCleanedUp();
 
             attributes_->MarkAsStale();
-            attributes_ = move(cleanedUpAttributes);
+            attributes_ = std::move(cleanedUpAttributes);
 
             // Remove the entity events from memory.
             UpdateDeletedEventsCallerHoldsLock();
@@ -2375,10 +2374,10 @@ Common::ErrorCode HealthEntity::PreparePersistAutoCleanupEventsTx(
         return error;
     }
 
-    vector<std::list<HealthEventStoreDataUPtr>::const_iterator> eventsToBeDeletedIts;
-    size_t maxAllowed = static_cast<size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction);
-    size_t initialSize;
-    wstring traceDetails;
+    std::vector<std::list<HealthEventStoreDataUPtr>::const_iterator> eventsToBeDeletedIts;
+    std::size_t maxAllowed = static_cast<std::size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction);
+    std::size_t initialSize;
+    std::wstring traceDetails;
     StringWriter writer(traceDetails);
 
     // 2 cleanup job items should not be executed in parallel.
@@ -2390,7 +2389,7 @@ Common::ErrorCode HealthEntity::PreparePersistAutoCleanupEventsTx(
         initialSize = events_.size();
         if (initialSize > maxAllowed)
         {
-            size_t count = 0;
+            std::size_t count = 0;
             int traceCount = 0;
             for (auto it = events_.cbegin(); it != events_.cend(); ++it)
             {
@@ -2545,10 +2544,10 @@ Common::ErrorCode HealthEntity::PreparePersistExpiredEventChangesTx(
     }
 
     // Create new events to be persisted to disk
-    vector<HealthEventStoreDataUPtr> eventsToBeUpdatedToStore;
+    std::vector<HealthEventStoreDataUPtr> eventsToBeUpdatedToStore;
 
     // Indexes for events that need to be changed. Set under lock
-    vector<std::list<HealthEventStoreDataUPtr>::const_iterator> eventsToBeDeletedIts;
+    std::vector<std::list<HealthEventStoreDataUPtr>::const_iterator> eventsToBeDeletedIts;
 
     // 2 cleanup job items should not be executed in parallel.
     // If the second one comes here, it's because the first one is executing the commit async.
@@ -2572,7 +2571,7 @@ Common::ErrorCode HealthEntity::PreparePersistExpiredEventChangesTx(
         }
     } // endlock
 
-    size_t maxAllowed = static_cast<size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction);
+    std::size_t maxAllowed = static_cast<std::size_t>(ManagementConfig::GetConfig().MaxEntityHealthReportsAllowedPerTransaction);
 
     { // lock
         // Take write lock because UpdateExpired can change the cached expired state
@@ -2620,7 +2619,7 @@ Common::ErrorCode HealthEntity::PreparePersistExpiredEventChangesTx(
                 // If persist to store succeeds, the event will be updated, otherwise, the current event is not changed.
                 HealthEventStoreDataUPtr newEvent;
                 entry->GetDiffEvent(replicaActivityId, newEvent);
-                eventsToBeUpdatedToStore.push_back(move(newEvent));
+                eventsToBeUpdatedToStore.push_back(std::move(newEvent));
                 entry->IsPendingUpdateToStore = true;
             }
         }
@@ -2771,7 +2770,7 @@ void HealthEntity::OnPersistExpiredEventChangesCompleted(
                 newAttributes->UpdateSystemErrorCount(systemErrorCount);
 
                 attributes_->MarkAsStale();
-                attributes_ = move(newAttributes);
+                attributes_ = std::move(newAttributes);
             }
         }
         else
@@ -3023,7 +3022,7 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
         if (setUnhealthyEvaluations)
         {
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<EventHealthEvaluation>(aggregatedState, (*firstError)->GenerateEvent(), considerWarningAsError)));
+                HealthEvaluation(std::make_shared<EventHealthEvaluation>(aggregatedState, (*firstError)->GenerateEvent(), considerWarningAsError)));
         }
     }
     else if (expiredEventsCount > 0)
@@ -3032,7 +3031,7 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
         if (setUnhealthyEvaluations)
         {
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<EventHealthEvaluation>(aggregatedState, (*firstExpired)->GenerateEvent(), considerWarningAsError)));
+                HealthEvaluation(std::make_shared<EventHealthEvaluation>(aggregatedState, (*firstExpired)->GenerateEvent(), considerWarningAsError)));
         }
     }
     else if (warningCount > 0)
@@ -3041,7 +3040,7 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
         if (setUnhealthyEvaluations)
         {
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<EventHealthEvaluation>(aggregatedState, (*firstWarning)->GenerateEvent(), considerWarningAsError)));
+                HealthEvaluation(std::make_shared<EventHealthEvaluation>(aggregatedState, (*firstWarning)->GenerateEvent(), considerWarningAsError)));
         }
     }
 
@@ -3052,7 +3051,7 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
         // but Infrastructure service reports on the Azure view. Since FM may never report on this node,
         // do not let it impact cluster upgrades.
         FABRIC_HEALTH_STATE authorityReportState = (attributes_->HasInvalidInstance && !considerWarningAsError) ? FABRIC_HEALTH_STATE_WARNING : FABRIC_HEALTH_STATE_ERROR;
-        wstring reportDescription;
+        std::wstring reportDescription;
         if (setUnhealthyEvaluations)
         {
             reportDescription = GetMissingAuthorityReportHealthDescription();
@@ -3062,7 +3061,7 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
             activityId,
             *ServiceModel::Constants::AuthorityReportProperty,
             authorityReportState,
-            move(reportDescription),
+            std::move(reportDescription),
             setUnhealthyEvaluations,
             considerWarningAsError,
             aggregatedState,
@@ -3077,7 +3076,7 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
     {
         // Too many health reports
         FABRIC_HEALTH_STATE tooManyEventsHealthState = considerWarningAsError ? FABRIC_HEALTH_STATE_ERROR : FABRIC_HEALTH_STATE_WARNING;
-        wstring reportDescription;
+        std::wstring reportDescription;
         if (setUnhealthyEvaluations)
         {
             reportDescription = GetTooManyReportsHealthDescription(totalEvents, maxSuggested);
@@ -3087,7 +3086,7 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
             activityId,
             *ServiceModel::Constants::HealthReportCountProperty,
             tooManyEventsHealthState,
-            move(reportDescription),
+            std::move(reportDescription),
             setUnhealthyEvaluations,
             considerWarningAsError,
             aggregatedState,
@@ -3138,14 +3137,14 @@ void HealthEntity::AddGeneratedEventsCallerHoldsLock(
         auto report = GenerateNonPersistedEvent(
             activityId,
             reportProperty,
-            move(reportDescription),
+            std::move(reportDescription),
             reportState);
-        nonPersistedEvents.push_back(move(report));
+        nonPersistedEvents.push_back(std::move(report));
         if (evaluationsNotSet)
         {
             unhealthyEvaluations.clear();
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<EventHealthEvaluation>(aggregatedState, nonPersistedEvents.back(), considerWarningAsError)));
+                HealthEvaluation(std::make_shared<EventHealthEvaluation>(aggregatedState, nonPersistedEvents.back(), considerWarningAsError)));
         }
     }
 }
@@ -3208,7 +3207,7 @@ ServiceModel::HealthEvent HealthEntity::GenerateNonPersistedEvent(
         property,
         TimeSpan::MaxValue, // TTL
         state,
-        move(description),
+        std::move(description),
         0, // report sequence number
         now, // source timestamp
         now, // last modified timestamp
@@ -3320,8 +3319,8 @@ bool HealthEntity::Test_HasHierarchySystemReport() const
 
 bool HealthEntity::Test_GetData(
     /* [out] */ HealthEntityState::Enum & entityState,
-    /* [in][out] */ shared_ptr<AttributesStoreData> & attributes,
-    /* [in][out] */ vector<HealthEvent> & events) const
+    /* [in][out] */ std::shared_ptr<AttributesStoreData> & attributes,
+    /* [in][out] */ std::vector<HealthEvent> & events) const
 {
     AcquireReadLock lock(lock_);
     entityState = entityState_.State;
@@ -3352,7 +3351,7 @@ bool HealthEntity::Test_CorruptEntity(
     std::vector<std::pair<std::wstring, std::wstring>> const & deleteEventKeys,
     std::vector<std::tuple<std::wstring, std::wstring, FABRIC_HEALTH_STATE>> const & scrambleEventKeys,
     /* [in][out] */ HealthEntityState::Enum & entityState,
-    /* [in][out] */ size_t & eventCount)
+    /* [in][out] */ std::size_t & eventCount)
 {
     AcquireWriteLock lock(lock_);
     if (entityState_.IsClosed)
@@ -3444,9 +3443,9 @@ bool HealthEntity::Test_CorruptEntity(
     {
         for (auto const & key : scrambleEventKeys)
         {
-            auto const & keySource = get<0>(key);
-            auto const & keyProperty = get<1>(key);
-            FABRIC_HEALTH_STATE keyState = get<2>(key);
+            auto const & keySource = std::get<0>(key);
+            auto const & keyProperty = std::get<1>(key);
+            FABRIC_HEALTH_STATE keyState = std::get<2>(key);
 
             bool found = false;
             for (auto it = events_.begin(); it != events_.end(); ++it)

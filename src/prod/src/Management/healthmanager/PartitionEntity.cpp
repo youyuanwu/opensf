@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Query;
@@ -24,7 +23,7 @@ PartitionEntity::PartitionEntity(
     /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
-        move(attributes), 
+        std::move(attributes),
         healthManagerReplica, 
         false /*considerSystemErrorUnhealthy*/,
         true /*expectSystemReports*/, 
@@ -150,15 +149,15 @@ Common::ErrorCode PartitionEntity::EvaluateHealth(
         return error;
     }
 
-    wstring serviceTypeName;
+    std::wstring serviceTypeName;
     error = this->GetServiceTypeName(activityId, serviceTypeName);
     if (!error.IsSuccess())
     {
         return error;
     }
 
-    auto replicasFilter = make_unique<ReplicaHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
-    vector<ReplicaAggregatedHealthState> replicas;
+    auto replicasFilter = std::make_unique<ReplicaHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
+    std::vector<ReplicaAggregatedHealthState> replicas;
     return EvaluateReplicas(
         activityId,
         serviceTypeName,
@@ -184,7 +183,7 @@ Common::ErrorCode PartitionEntity::EvaluateFilteredHealth(
         return error;
     }
 
-    wstring serviceTypeName;
+    std::wstring serviceTypeName;
     error = this->GetServiceTypeName(activityId, serviceTypeName);
     if (!error.IsSuccess())
     {
@@ -232,7 +231,7 @@ Common::ErrorCode PartitionEntity::UpdateContextHealthPoliciesCallerHoldsLock(
                 wformatString("{0} {1}", Resources::GetResources().ParentServiceNotFound, this->EntityIdString));
         }
 
-        shared_ptr<ApplicationHealthPolicy> hierarchyAppHealthPolicy;
+        std::shared_ptr<ApplicationHealthPolicy> hierarchyAppHealthPolicy;
         auto error = ServicesCache::GetCastedEntityPtr(service)->GetCachedApplicationHealthPolicy(context.ActivityId, hierarchyAppHealthPolicy);
         if (!error.IsSuccess())
         {
@@ -241,7 +240,7 @@ Common::ErrorCode PartitionEntity::UpdateContextHealthPoliciesCallerHoldsLock(
 
         // Save the application health policy taken from application attributes into the context,
         // to be used for processing
-        context.ApplicationPolicy = move(hierarchyAppHealthPolicy);
+        context.ApplicationPolicy = std::move(hierarchyAppHealthPolicy);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -273,14 +272,14 @@ Common::ErrorCode PartitionEntity::GetReplicasAggregatedHealthStates(
 
     std::set<ReplicaEntitySPtr> unsortedReplicas = GetReplicas();
     // Sort by replica id
-    map<FABRIC_REPLICA_ID, ReplicaEntitySPtr> replicas;
+    std::map<FABRIC_REPLICA_ID, ReplicaEntitySPtr> replicas;
     for (auto it = unsortedReplicas.begin(); it != unsortedReplicas.end(); ++it)
     {
         if (!checkContinuationToken || (*it)->EntityId.ReplicaId > lastReplicaId)
         {
             if ((*it)->Match(context.Filters))
             {
-                replicas.insert(make_pair((*it)->EntityId.ReplicaId, move(*it)));
+                replicas.insert(std::make_pair((*it)->EntityId.ReplicaId, std::move(*it)));
             }
         }
     }
@@ -292,7 +291,7 @@ Common::ErrorCode PartitionEntity::GetReplicasAggregatedHealthStates(
         auto & replica = it->second;
 
         FABRIC_HEALTH_STATE replicaHealthState; 
-        vector<HealthEvaluation> unhealthyEvaluations;
+        std::vector<HealthEvaluation> unhealthyEvaluations;
         auto error = replica->EvaluateHealth(context.ActivityId, *context.ApplicationPolicy, /*out*/replicaHealthState, unhealthyEvaluations);
         if (error.IsSuccess())
         {
@@ -322,7 +321,7 @@ Common::ErrorCode PartitionEntity::GetReplicasAggregatedHealthStates(
         }
     }
 
-    context.AddQueryListResults<ReplicaAggregatedHealthState>(move(pager));
+    context.AddQueryListResults<ReplicaAggregatedHealthState>(std::move(pager));
 
     return ErrorCode::Success();
 }
@@ -446,11 +445,11 @@ Common::ErrorCode PartitionEntity::EvaluateReplicas(
                 replicaHealthCount.AddResult(healthState);
                 if (!childUnhealthyEvaluations.empty())
                 {
-                    childUnhealthyEvaluationsList.push_back(HealthEvaluation(make_shared<ReplicaHealthEvaluation>(
+                    childUnhealthyEvaluationsList.push_back(HealthEvaluation(std::make_shared<ReplicaHealthEvaluation>(
                         replica->EntityId.PartitionId,
                         replica->EntityId.ReplicaId,
                         healthState,
-                        move(childUnhealthyEvaluations))));
+                        std::move(childUnhealthyEvaluations))));
                 }
             }
         }
@@ -468,7 +467,7 @@ Common::ErrorCode PartitionEntity::EvaluateReplicas(
         {
             unhealthyEvaluations.clear();
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<ReplicasHealthEvaluation>(
+                HealthEvaluation(std::make_shared<ReplicasHealthEvaluation>(
                 aggregatedHealthState,
                 HealthCount::FilterUnhealthy(childUnhealthyEvaluationsList, aggregatedHealthState),
                 replicaHealthCount.TotalCount,
@@ -521,7 +520,7 @@ Common::ErrorCode PartitionEntity::SetDetailQueryResult(
     ASSERT_IFNOT(context.ApplicationPolicy, "{0}: application health policy not set", context);
     ASSERT_IF(context.ContextKind != RequestContextKind::QueryEntityDetail, "{0}: context kind not supported", context);
 
-    wstring serviceTypeName;
+    std::wstring serviceTypeName;
     auto error = GetServiceTypeName(context.ActivityId, serviceTypeName);
     if (!error.IsSuccess())
     {
@@ -547,10 +546,10 @@ Common::ErrorCode PartitionEntity::SetDetailQueryResult(
     if (!healthStatsFilter || !healthStatsFilter->ExcludeHealthStatistics)
     {
         // Include healthStats
-        healthStats = make_unique<HealthStatistics>();
+        healthStats = std::make_unique<HealthStatistics>();
     }
 
-    vector<ReplicaAggregatedHealthState> childrenHealthStates;
+    std::vector<ReplicaAggregatedHealthState> childrenHealthStates;
     error = EvaluateReplicas(
         context.ActivityId,
         serviceTypeName,
@@ -565,13 +564,13 @@ Common::ErrorCode PartitionEntity::SetDetailQueryResult(
         return error;
     }
 
-    auto health = make_unique<PartitionHealth>(
+    auto health = std::make_unique<PartitionHealth>(
         this->EntityId,
-        move(queryEvents),
+        std::move(queryEvents),
         aggregatedHealthState,
-        move(unhealthyEvaluations),
-        move(childrenHealthStates),
-        move(healthStats));
+        std::move(unhealthyEvaluations),
+        std::move(childrenHealthStates),
+        std::move(healthStats));
     error = health->UpdateUnhealthyEvalautionsPerMaxAllowedSize(QueryRequestContext::GetMaxAllowedSize());
     if (!error.IsSuccess())
     {
@@ -637,7 +636,7 @@ Common::ErrorCode PartitionEntity::SetEntityHealthState(
                 this->PartitionedReplicaId.TraceId,
                 context.ActivityId,
                 context.ContinuationToken);
-            context.AddQueryListResults<PartitionAggregatedHealthState>(move(pager));
+            context.AddQueryListResults<PartitionAggregatedHealthState>(std::move(pager));
             return ErrorCode::Success();
         }
     }
@@ -645,19 +644,19 @@ Common::ErrorCode PartitionEntity::SetEntityHealthState(
     if (!this->Match(context.Filters))
     {
         // Can't include the result, since it doesn't match other filters
-        context.AddQueryListResults<PartitionAggregatedHealthState>(move(pager));
+        context.AddQueryListResults<PartitionAggregatedHealthState>(std::move(pager));
         return ErrorCode::Success();
     }
     
-    wstring serviceTypeName;
+    std::wstring serviceTypeName;
     auto error = GetServiceTypeName(context.ActivityId, serviceTypeName);
     if (!error.IsSuccess()) { return error; }
     
     auto aggregatedHealthState = entityEventsState;
 
-    auto replicasFilter = make_unique<ReplicaHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
-    vector<ReplicaAggregatedHealthState> replicas;
-    vector<HealthEvaluation> unhealthyEvaluations;
+    auto replicasFilter = std::make_unique<ReplicaHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
+    std::vector<ReplicaAggregatedHealthState> replicas;
+    std::vector<HealthEvaluation> unhealthyEvaluations;
     // Evaluate replicas and do not include the health stats
     error = EvaluateReplicas(
         context.ActivityId,
@@ -674,7 +673,7 @@ Common::ErrorCode PartitionEntity::SetEntityHealthState(
     error = pager.TryAdd(PartitionAggregatedHealthState(this->EntityId, aggregatedHealthState));
     if (!error.IsSuccess()) { return error; }
 
-    context.AddQueryListResults<PartitionAggregatedHealthState>(move(pager));
+    context.AddQueryListResults<PartitionAggregatedHealthState>(std::move(pager));
     return ErrorCode::Success();
 }
 

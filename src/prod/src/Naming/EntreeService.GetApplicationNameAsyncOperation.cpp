@@ -18,7 +18,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -96,10 +95,10 @@ namespace Naming
             return;
         }
 
-        unique_ptr<ServiceModel::ApplicationNameQueryResult> queryResultUPtr(new ServiceModel::ApplicationNameQueryResult(move(applicationName)));
-        auto queryResult = ServiceModel::QueryResult(move(queryResultUPtr));
+        std::unique_ptr<ServiceModel::ApplicationNameQueryResult> queryResultUPtr(new ServiceModel::ApplicationNameQueryResult(std::move(applicationName)));
+        auto queryResult = ServiceModel::QueryResult(std::move(queryResultUPtr));
 
-        reply_ = std::make_unique<Transport::Message>(move(queryResult));
+        reply_ = std::make_unique<Transport::Message>(std::move(queryResult));
         this->TryComplete(thisSPtr, ErrorCode::Success());
     }
 

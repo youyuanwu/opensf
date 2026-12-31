@@ -10,7 +10,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.healthmanager.entities;
 
-using namespace std;
 using namespace Common;
 using namespace Management::HealthManager;
 
@@ -18,39 +17,39 @@ using namespace Management::HealthManager;
 // General
 // -------------------------------
 
-GlobalWString Constants::TokenDelimeter = make_global<wstring>(L"+");
+GlobalWString Constants::TokenDelimeter = make_global<std::wstring>(L"+");
 FABRIC_INSTANCE_ID Constants::UnusedInstanceValue = opensf::invalid_instance_id - 1;
 
 // -------------------------------
 // Store Data Keys
 // -------------------------------
 
-GlobalWString Constants::StoreType_ReplicaHealthEvent = make_global<wstring>(L"ReplicaHealthEvent");
-GlobalWString Constants::StoreType_NodeHealthEvent = make_global<wstring>(L"NodeHealthEvent");
-GlobalWString Constants::StoreType_PartitionHealthEvent = make_global<wstring>(L"PartitionHealthEvent");
-GlobalWString Constants::StoreType_ServiceHealthEvent = make_global<wstring>(L"ServiceHealthEvent");
-GlobalWString Constants::StoreType_ApplicationHealthEvent = make_global<wstring>(L"ApplicationHealthEvent");
-GlobalWString Constants::StoreType_DeployedApplicationHealthEvent = make_global<wstring>(L"DeployedApplicationHealthEvent");
-GlobalWString Constants::StoreType_DeployedServicePackageHealthEvent = make_global<wstring>(L"DeployedServicePackageHealthEvent");
-GlobalWString Constants::StoreType_ClusterHealthEvent = make_global<wstring>(L"ClusterHealthEvent");
+GlobalWString Constants::StoreType_ReplicaHealthEvent = make_global<std::wstring>(L"ReplicaHealthEvent");
+GlobalWString Constants::StoreType_NodeHealthEvent = make_global<std::wstring>(L"NodeHealthEvent");
+GlobalWString Constants::StoreType_PartitionHealthEvent = make_global<std::wstring>(L"PartitionHealthEvent");
+GlobalWString Constants::StoreType_ServiceHealthEvent = make_global<std::wstring>(L"ServiceHealthEvent");
+GlobalWString Constants::StoreType_ApplicationHealthEvent = make_global<std::wstring>(L"ApplicationHealthEvent");
+GlobalWString Constants::StoreType_DeployedApplicationHealthEvent = make_global<std::wstring>(L"DeployedApplicationHealthEvent");
+GlobalWString Constants::StoreType_DeployedServicePackageHealthEvent = make_global<std::wstring>(L"DeployedServicePackageHealthEvent");
+GlobalWString Constants::StoreType_ClusterHealthEvent = make_global<std::wstring>(L"ClusterHealthEvent");
 
-GlobalWString Constants::StoreType_ReplicaHealthAttributes = make_global<wstring>(L"ReplicaHealthAttributes");
-GlobalWString Constants::StoreType_NodeHealthAttributes = make_global<wstring>(L"NodeHealthAttributes");
-GlobalWString Constants::StoreType_PartitionHealthAttributes = make_global<wstring>(L"PartitionHealthAttributes");
-GlobalWString Constants::StoreType_ServiceHealthAttributes = make_global<wstring>(L"ServiceHealthAttributes");
-GlobalWString Constants::StoreType_ApplicationHealthAttributes = make_global<wstring>(L"ApplicationHealthAttributes");
-GlobalWString Constants::StoreType_DeployedApplicationHealthAttributes = make_global<wstring>(L"DeployedApplicationHealthAttributes");
-GlobalWString Constants::StoreType_DeployedServicePackageHealthAttributes = make_global<wstring>(L"DeployedServicePackageHealthAttributes");
-GlobalWString Constants::StoreType_ClusterHealthAttributes = make_global<wstring>(L"ClusterHealthAttributes");
+GlobalWString Constants::StoreType_ReplicaHealthAttributes = make_global<std::wstring>(L"ReplicaHealthAttributes");
+GlobalWString Constants::StoreType_NodeHealthAttributes = make_global<std::wstring>(L"NodeHealthAttributes");
+GlobalWString Constants::StoreType_PartitionHealthAttributes = make_global<std::wstring>(L"PartitionHealthAttributes");
+GlobalWString Constants::StoreType_ServiceHealthAttributes = make_global<std::wstring>(L"ServiceHealthAttributes");
+GlobalWString Constants::StoreType_ApplicationHealthAttributes = make_global<std::wstring>(L"ApplicationHealthAttributes");
+GlobalWString Constants::StoreType_DeployedApplicationHealthAttributes = make_global<std::wstring>(L"DeployedApplicationHealthAttributes");
+GlobalWString Constants::StoreType_DeployedServicePackageHealthAttributes = make_global<std::wstring>(L"DeployedServicePackageHealthAttributes");
+GlobalWString Constants::StoreType_ClusterHealthAttributes = make_global<std::wstring>(L"ClusterHealthAttributes");
 
-GlobalWString Constants::StoreType_ReplicaSequenceStream = make_global<wstring>(L"ReplicaSequenceStream");
-GlobalWString Constants::StoreType_NodeSequenceStream = make_global<wstring>(L"NodeSequenceStream");
-GlobalWString Constants::StoreType_PartitionSequenceStream = make_global<wstring>(L"PartitionSequenceStream");
-GlobalWString Constants::StoreType_ServiceSequenceStream = make_global<wstring>(L"ServiceSequenceStream");
-GlobalWString Constants::StoreType_ApplicationSequenceStream = make_global<wstring>(L"ApplicationSequenceStream");
-GlobalWString Constants::StoreType_DeployedApplicationSequenceStream = make_global<wstring>(L"DeployedApplicationSequenceStream");
-GlobalWString Constants::StoreType_DeployedServicePackageSequenceStream = make_global<wstring>(L"DeployedServicePackageSequenceStream");
-GlobalWString Constants::StoreType_ClusterSequenceStream = make_global<wstring>(L"ClusterSequenceStream");
+GlobalWString Constants::StoreType_ReplicaSequenceStream = make_global<std::wstring>(L"ReplicaSequenceStream");
+GlobalWString Constants::StoreType_NodeSequenceStream = make_global<std::wstring>(L"NodeSequenceStream");
+GlobalWString Constants::StoreType_PartitionSequenceStream = make_global<std::wstring>(L"PartitionSequenceStream");
+GlobalWString Constants::StoreType_ServiceSequenceStream = make_global<std::wstring>(L"ServiceSequenceStream");
+GlobalWString Constants::StoreType_ApplicationSequenceStream = make_global<std::wstring>(L"ApplicationSequenceStream");
+GlobalWString Constants::StoreType_DeployedApplicationSequenceStream = make_global<std::wstring>(L"DeployedApplicationSequenceStream");
+GlobalWString Constants::StoreType_DeployedServicePackageSequenceStream = make_global<std::wstring>(L"DeployedServicePackageSequenceStream");
+GlobalWString Constants::StoreType_ClusterSequenceStream = make_global<std::wstring>(L"ClusterSequenceStream");
 
 // -------------------------------
 // Sequence stream identifiers
@@ -71,12 +70,12 @@ GlobalWString Constants::StoreType_ClusterTypeString = make_global<std::wstring>
 // Job Queue identifiers
 // -------------------------------
 
-Common::GlobalWString Constants::ProcessReportJobItemId = make_global<wstring>(L"ProcessReportJI");
-Common::GlobalWString Constants::CleanupEntityJobItemId = make_global<wstring>(L"CleanupEntityJI");
-Common::GlobalWString Constants::CleanupEntityExpiredTransientEventsJobItemId = make_global<wstring>(L"CleanupEntityExpiredTransientEventsJobItemId");
-Common::GlobalWString Constants::DeleteEntityJobItemId = make_global<wstring>(L"DeleteEntityJI");
-Common::GlobalWString Constants::ProcessSequenceStreamJobItemId = make_global<wstring>(L"SequenceStreamJI");
-Common::GlobalWString Constants::CheckInMemoryEntityDataJobItemId = make_global<wstring>(L"CheckInMemoryEntityData");
+Common::GlobalWString Constants::ProcessReportJobItemId = make_global<std::wstring>(L"ProcessReportJI");
+Common::GlobalWString Constants::CleanupEntityJobItemId = make_global<std::wstring>(L"CleanupEntityJI");
+Common::GlobalWString Constants::CleanupEntityExpiredTransientEventsJobItemId = make_global<std::wstring>(L"CleanupEntityExpiredTransientEventsJobItemId");
+Common::GlobalWString Constants::DeleteEntityJobItemId = make_global<std::wstring>(L"DeleteEntityJI");
+Common::GlobalWString Constants::ProcessSequenceStreamJobItemId = make_global<std::wstring>(L"SequenceStreamJI");
+Common::GlobalWString Constants::CheckInMemoryEntityDataJobItemId = make_global<std::wstring>(L"CheckInMemoryEntityData");
 
 // -------------------------------
 // Test parameters

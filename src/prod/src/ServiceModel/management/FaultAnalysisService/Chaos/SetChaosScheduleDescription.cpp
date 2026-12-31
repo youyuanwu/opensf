@@ -3,7 +3,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -15,7 +14,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -27,7 +25,7 @@ SetChaosScheduleDescription::SetChaosScheduleDescription()
 }
 
 SetChaosScheduleDescription::SetChaosScheduleDescription(SetChaosScheduleDescription && other)
-: chaosScheduleDescriptionUPtr_(move(other.chaosScheduleDescriptionUPtr_))
+: chaosScheduleDescriptionUPtr_(std::move(other.chaosScheduleDescriptionUPtr_))
 {
 }
 
@@ -35,14 +33,14 @@ SetChaosScheduleDescription & SetChaosScheduleDescription::operator =(SetChaosSc
 {
     if (this != &other)
     {
-        chaosScheduleDescriptionUPtr_ = move(other.chaosScheduleDescriptionUPtr_);
+        chaosScheduleDescriptionUPtr_ = std::move(other.chaosScheduleDescriptionUPtr_);
     }
 
     return *this;
 }
 
 SetChaosScheduleDescription::SetChaosScheduleDescription(std::unique_ptr<ChaosScheduleDescription> && chaosScheduleDescription)
-: chaosScheduleDescriptionUPtr_(move(chaosScheduleDescription))
+: chaosScheduleDescriptionUPtr_(std::move(chaosScheduleDescription))
 {
 }
 
@@ -58,7 +56,7 @@ Common::ErrorCode SetChaosScheduleDescription::FromPublicApi(
         return error;
     }
 
-    chaosScheduleDescriptionUPtr_ = make_unique<ChaosScheduleDescription>(move(chaosScheduleDescription));
+    chaosScheduleDescriptionUPtr_ = std::make_unique<ChaosScheduleDescription>(std::move(chaosScheduleDescription));
 
     return ErrorCodeValue::Success;
 }

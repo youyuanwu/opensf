@@ -6,17 +6,19 @@
 #pragma once
 
 #if defined(PLATFORM_UNIX)
-using namespace std;
+#include <map>
+#include <string>
+
 class StringResourceRepo
 {
 private:
-    map<int, wstring> resourceMap_;
+    std::map<int, std::wstring> resourceMap_;
 public:
     static StringResourceRepo *Get_Singleton();
 
-    void AddResource(int id, wstring const& str);
+    void AddResource(int id, std::wstring const& str);
 
-    wstring GetResource(int id);
+    std::wstring GetResource(int id);
 
     StringResourceRepo();
 };

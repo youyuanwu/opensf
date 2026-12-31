@@ -18,7 +18,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -56,7 +55,7 @@ bool RebuildContext::IsActive() const
 
 void RebuildContext::Start()
 {
-    generationNumber_ = make_unique<GenerationNumber>(DateTime::Now().Ticks, fm_.Federation.Id);
+    generationNumber_ = std::make_unique<GenerationNumber>(DateTime::Now().Ticks, fm_.Federation.Id);
     ErrorCode error = fm_.SetGeneration(*generationNumber_);
     if (error.IsSuccess())
     {
@@ -98,7 +97,7 @@ void RebuildContext::StartProposal()
     MessageUPtr message = RSMessage::GetGenerationProposal().CreateMessage();
     message->Headers.Add(GenerationHeader(Generation, fm_.IsMaster));
 
-    proposeContext_ = fm_.Federation.BroadcastRequest(move(message), FailoverConfig::GetConfig().MinRebuildRetryInterval);
+    proposeContext_ = fm_.Federation.BroadcastRequest(std::move(message), FailoverConfig::GetConfig().MinRebuildRetryInterval);
 
     // A NULL proposeContext_ means that the FederationSubsystem is shutting down.
     // If so, we can ignore further processing, as the FM will also go down.
@@ -225,7 +224,7 @@ void RebuildContext::ProcessProposalReplyCallerHoldingLock(AsyncOperationSPtr co
                             "Generation {0} rejected from {1} with {2}",
                             Generation, from, body.CurrentGeneration);
 
-                        generationNumber_ = make_unique<GenerationNumber>(body.CurrentGeneration, fm_.Federation.Id);
+                        generationNumber_ = std::make_unique<GenerationNumber>(body.CurrentGeneration, fm_.Federation.Id);
                         ErrorCode error = fm_.SetGeneration(*generationNumber_);
                         if (error.IsSuccess())
                         {
@@ -329,7 +328,7 @@ void RebuildContext::StartUpdate()
 void RebuildContext::OnTimer()
 {
     GenerationNumber generation;
-    vector<NodeInstance> targets;
+    std::vector<NodeInstance> targets;
 
     {
         AcquireExclusiveLock grab(lock_);
@@ -388,7 +387,7 @@ void RebuildContext::ProcessGenerationUpdateReject(Transport::Message & message,
             "Generation {0} rejected during update from {1} with {2}",
             Generation, from, generation);
 
-        generationNumber_ = make_unique<GenerationNumber>(generation, fm_.Federation.Id);
+        generationNumber_ = std::make_unique<GenerationNumber>(generation, fm_.Federation.Id);
         ErrorCode error = fm_.SetGeneration(*generationNumber_);
         if (error.IsSuccess())
         {
@@ -461,13 +460,13 @@ MessageUPtr RebuildContext::ProcessLFUMUpload(LFUMMessageBody const& body, Feder
                         node.ClusterConnectionPort,
                         node.HttpGatewayPort);
 
-                    NodeInfoSPtr nodeInfo = make_shared<NodeInfo>(
+                    NodeInfoSPtr nodeInfo = std::make_shared<NodeInfo>(
                         from,
-                        move(nodeDescription),
+                        std::move(nodeDescription),
                         true);
 
                     FabricVersionInstance versionInstance;
-                    result = fm_.NodeCacheObj.NodeUp(move(nodeInfo), false /* IsVersionGatekeepingNeeded */, versionInstance);
+                    result = fm_.NodeCacheObj.NodeUp(std::move(nodeInfo), false /* IsVersionGatekeepingNeeded */, versionInstance);
                 }
             }
 
@@ -503,7 +502,7 @@ void RebuildContext::CheckRecovery()
 {
     if (!recoverCompleted_)
     {
-        if (fm_.NodeCacheObj.UpCount >= static_cast<size_t>(FailoverConfig::GetConfig().ExpectedClusterSize))
+        if (fm_.NodeCacheObj.UpCount >= static_cast<std::size_t>(FailoverConfig::GetConfig().ExpectedClusterSize))
         {
             if (fm_.IsMaster && !fm_.InBuildFailoverUnitCacheObj.AnyReplicaFound)
             {

@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -69,7 +68,7 @@ namespace
     {
         context.FailIf(old.Replicas.size() != current.Replicas.size(), "Replica :: Size");
 
-        for (size_t i = 0; i < old.Replicas.size(); ++i)
+        for (std::size_t i = 0; i < old.Replicas.size(); ++i)
         {
             ValidateReplica(old.Replicas[i], current.Replicas[i], formatString("Replica {0}::", i), context);
         }
@@ -110,7 +109,7 @@ void FailoverUnitPreCommitValidator::OnPreCommit(Infrastructure::EntityEntryBase
 
     {
         auto readLock = entry->As<EntityEntry<FailoverUnit>>().CreateReadLock();
-        old = make_shared<FailoverUnit>(*readLock.Current);
+        old = std::make_shared<FailoverUnit>(*readLock.Current);
     }
 
     ValidationContext context;
@@ -119,7 +118,7 @@ void FailoverUnitPreCommitValidator::OnPreCommit(Infrastructure::EntityEntryBase
     {
         ValidateFT(*old, *description.Data, context);
     }
-    catch (exception const &)
+    catch (std::exception const &)
     {
         Assert::TestAssert("InMemoryCommit touched persisted state. Tag = {0}\r\n[New]{1}\r\n\r\n[Old]{2}", context.Tag, *old, *description.Data);
     }

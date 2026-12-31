@@ -16,14 +16,13 @@ import opensf.common.serialization;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 StringLiteral const TraceType_ServicePackageIdentifier("ServicePackageIdentifier");
 
-GlobalWString ServicePackageIdentifier::Delimiter = make_global<wstring>(L":");
-GlobalWString ServicePackageIdentifier::EnvVarName_ServicePackageName = make_global<wstring>(L"Fabric_ServicePackageName");
+GlobalWString ServicePackageIdentifier::Delimiter = make_global<std::wstring>(L":");
+GlobalWString ServicePackageIdentifier::EnvVarName_ServicePackageName = make_global<std::wstring>(L"Fabric_ServicePackageName");
 
 INITIALIZE_SIZE_ESTIMATION(ServicePackageIdentifier)
 
@@ -34,8 +33,8 @@ ServicePackageIdentifier::ServicePackageIdentifier()
 }
 
 ServicePackageIdentifier::ServicePackageIdentifier(
-    wstring const & applicationIdString,
-    wstring const & servicePackageName)
+    std::wstring const & applicationIdString,
+    std::wstring const & servicePackageName)
     : applicationIdentifier_(),
     servicePackageName_(servicePackageName)
 {
@@ -52,7 +51,7 @@ ServicePackageIdentifier::ServicePackageIdentifier(
 
 ServicePackageIdentifier::ServicePackageIdentifier(
     ApplicationIdentifier const & applicationIdentifier, 
-    wstring const & servicePackageName)
+    std::wstring const & servicePackageName)
     : applicationIdentifier_(applicationIdentifier),
     servicePackageName_(servicePackageName)
 {
@@ -67,8 +66,8 @@ ServicePackageIdentifier::ServicePackageIdentifier(ServicePackageIdentifier cons
 }
 
 ServicePackageIdentifier::ServicePackageIdentifier(ServicePackageIdentifier && other)
-    : applicationIdentifier_(move(other.applicationIdentifier_)),
-    servicePackageName_(move(other.servicePackageName_))
+    : applicationIdentifier_(std::move(other.applicationIdentifier_)),
+    servicePackageName_(std::move(other.servicePackageName_))
 {
 }
 
@@ -92,8 +91,8 @@ ServicePackageIdentifier const & ServicePackageIdentifier::operator = (ServicePa
 {
     if (this != &other)
     {
-        this->applicationIdentifier_ = move(other.applicationIdentifier_);
-        this->servicePackageName_ = move(other.servicePackageName_);
+        this->applicationIdentifier_ = std::move(other.applicationIdentifier_);
+        this->servicePackageName_ = std::move(other.servicePackageName_);
     }
 
     return *this;
@@ -138,13 +137,13 @@ void ServicePackageIdentifier::WriteTo(TextWriter & w, FormatOptions const &) co
     w.Write(ToString());
 }
 
-wstring ServicePackageIdentifier::ToString() const
+std::wstring ServicePackageIdentifier::ToString() const
 {
     return ServicePackageIdentifier::GetServicePackageIdentifierString(applicationIdentifier_, servicePackageName_);
 }
 
 ErrorCode ServicePackageIdentifier::FromString(
-    wstring const & servicePackageIdString,
+    std::wstring const & servicePackageIdString,
     /* [out] */ ServicePackageIdentifier & servicePackageId)
 {
     if (servicePackageIdString.empty())
@@ -156,7 +155,7 @@ ErrorCode ServicePackageIdentifier::FromString(
     else
     {
         auto pos = servicePackageIdString.find_last_of(*ServicePackageIdentifier::Delimiter);
-        if (pos == wstring::npos)
+        if (pos == std::wstring::npos)
         {
             // ApplicationId is empty
             servicePackageId = ServicePackageIdentifier(ApplicationIdentifier(), servicePackageIdString);
@@ -165,8 +164,8 @@ ErrorCode ServicePackageIdentifier::FromString(
         else
         {
             // both ApplicationId and ServicePackageName is non-empty
-            wstring applicationIdString = servicePackageIdString.substr(0, pos);
-            wstring servicePackageName = servicePackageIdString.substr(pos+1);
+            std::wstring applicationIdString = servicePackageIdString.substr(0, pos);
+            std::wstring servicePackageName = servicePackageIdString.substr(pos+1);
         
             ApplicationIdentifier applicationId;
             auto error = ApplicationIdentifier::FromString(applicationIdString, applicationId);
@@ -202,7 +201,7 @@ ErrorCode ServicePackageIdentifier::FromEnvironmentMap(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-wstring ServicePackageIdentifier::GetServicePackageIdentifierString(wstring const & applicationId, wstring const & servicePackageName)
+std::wstring ServicePackageIdentifier::GetServicePackageIdentifierString(std::wstring const & applicationId, std::wstring const & servicePackageName)
 {
     if (applicationId.empty() && servicePackageName.empty())
     {
@@ -225,7 +224,7 @@ wstring ServicePackageIdentifier::GetServicePackageIdentifierString(wstring cons
     }
 }
 
-wstring ServicePackageIdentifier::GetServicePackageIdentifierString(ApplicationIdentifier const & applicationId, wstring const & servicePackageName)
+std::wstring ServicePackageIdentifier::GetServicePackageIdentifierString(ApplicationIdentifier const & applicationId, std::wstring const & servicePackageName)
 {
     return GetServicePackageIdentifierString(applicationId.ToString(), servicePackageName);
 }
@@ -233,7 +232,7 @@ wstring ServicePackageIdentifier::GetServicePackageIdentifierString(ApplicationI
 std::string ServicePackageIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "{0}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<std::wstring>(format, name + ".id", index);
 

@@ -12,7 +12,6 @@ import opensf.common.formatting;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
 
     NodeIdRange const NodeIdRange::Empty(false);
@@ -216,13 +215,13 @@ namespace Federation
         }
     }
 
-    void NodeIdRange::Subtract(vector<NodeIdRange> const & excludes, vector<NodeIdRange> & result) const
+    void NodeIdRange::Subtract(std::vector<NodeIdRange> const & excludes, std::vector<NodeIdRange> & result) const
     {
         result.push_back(*this);
 
         for (NodeIdRange const & exclude : excludes)
         {
-            for (size_t i = result.size(); i > 0; i--)
+            for (std::size_t i = result.size(); i > 0; i--)
             {
                 NodeIdRange first, second;
                 result[i - 1].Subtract(exclude, first, second);

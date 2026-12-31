@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.hosting.activators;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -26,7 +25,7 @@ StringLiteral const TraceType("InProcessApplicationHost");
 //
 InProcessApplicationHost::InProcessApplicationHost(
     GuestServiceTypeHost & guestServiceTypeHost,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & runtimeServiceAddress,
     ApplicationHostContext const & hostContext,
     CodePackageContext const & codePackageContext)
     : ApplicationHost(
@@ -53,13 +52,13 @@ InProcessApplicationHost::~InProcessApplicationHost()
 
 ErrorCode InProcessApplicationHost::Create(
     GuestServiceTypeHost & guestServiceTypeHost,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & runtimeServiceAddress,
     ApplicationHostContext const & hostContext,
     CodePackageContext const & codePackageContext,
     /* [out] */ InProcessApplicationHostSPtr & applicationHost)
 {
 
-    applicationHost = make_shared<InProcessApplicationHost>(
+    applicationHost = std::make_shared<InProcessApplicationHost>(
         guestServiceTypeHost,
         runtimeServiceAddress,
         hostContext,
@@ -104,13 +103,13 @@ ErrorCode InProcessApplicationHost::OnCreateAndAddFabricRuntime(
     {
         AcquireReadLock grab(codeContextLock_);
 
-        wstring runtimeId = Guid::NewGuid().ToString();
+        std::wstring runtimeId = Guid::NewGuid().ToString();
         FabricRuntimeContext fabricRuntimeContext(runtimeId, this->HostContext, codePackageContext_);
         
-        fabricRuntime = make_shared<FabricRuntimeImpl>(
+        fabricRuntime = std::make_shared<FabricRuntimeImpl>(
             *this, /* ComponentRoot & */
             *this, /* ApplicationHost & */
-            move(fabricRuntimeContext),
+            std::move(fabricRuntimeContext),
             ComPointer<IFabricProcessExitHandler>());
 
         error = this->AddFabricRuntime(fabricRuntime);

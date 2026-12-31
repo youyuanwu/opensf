@@ -10,6 +10,7 @@
 #include "CacheTypes.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -20,7 +21,6 @@ namespace FailoverManagerUnitTest
 {
     using namespace Common;
     using namespace Client;
-    using namespace std;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
     using namespace Federation;
@@ -35,13 +35,13 @@ namespace FailoverManagerUnitTest
         ~TestFailoverUnitCache() { expect(MethodCleanup()) << fatal; }
         bool MethodCleanup();
 
-        void CreateFailoverUnitsFromService(ServiceInfoSPtr const& serviceInfo, vector<FailoverUnitUPtr> & failoverUnits);
+        void CreateFailoverUnitsFromService(ServiceInfoSPtr const& serviceInfo, std::vector<FailoverUnitUPtr> & failoverUnits);
 
         ComponentRootSPtr root_;
         FailoverManagerSPtr fm_;
 
-        vector<FailoverUnitUPtr> failoverUnits_;
-        vector<ServiceInfoSPtr> services_;
+        std::vector<FailoverUnitUPtr> failoverUnits_;
+        std::vector<ServiceInfoSPtr> services_;
     };
 
     namespace TestFailoverUnitCacheSuite
@@ -67,7 +67,7 @@ namespace FailoverManagerUnitTest
 
         FailoverUnitCache::VisitorSPtr visitor = cache.CreateVisitor(true);
 
-        set<FailoverUnitId> fuSet;
+        std::set<FailoverUnitId> fuSet;
         while (auto failoverUnit = visitor->MoveNext())
         {
             fuSet.insert(failoverUnit->Id);
@@ -86,7 +86,7 @@ namespace FailoverManagerUnitTest
     };
     }
 
-    void TestFailoverUnitCache::CreateFailoverUnitsFromService(ServiceInfoSPtr const& serviceInfo, vector<FailoverUnitUPtr> & failoverUnits)
+    void TestFailoverUnitCache::CreateFailoverUnitsFromService(ServiceInfoSPtr const& serviceInfo, std::vector<FailoverUnitUPtr> & failoverUnits)
     {
         for (int i=0; i < 10; i++)
         {
@@ -114,30 +114,30 @@ namespace FailoverManagerUnitTest
         config_plb.PLBRefreshInterval = (TimeSpan::MaxValue); //set so that PLB won't spawn threads to balance empty data structures in functional tests
         config_plb.ProcessPendingUpdatesInterval = (TimeSpan::MaxValue);//set so that PLB won't spawn threads to balance empty data structures in functional tests
 
-        root_ = make_shared<ComponentRoot>();
+        root_ = std::make_shared<ComponentRoot>();
         fm_ = TestHelper::CreateFauxFM(*root_);
 
-        wstring placementConstraints = L"";
+        std::wstring placementConstraints = L"";
         int scaleoutCount = 0;
 
         ServiceModel::ApplicationIdentifier appId;
         ServiceModel::ApplicationIdentifier::FromString(L"TestApp_App0", appId);
-        ApplicationInfoSPtr applicationInfo = make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
-        ApplicationEntrySPtr applicationEntry = make_shared<CacheEntry<ApplicationInfo>>(move(applicationInfo));
+        ApplicationInfoSPtr applicationInfo = std::make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
+        ApplicationEntrySPtr applicationEntry = std::make_shared<CacheEntry<ApplicationInfo>>(std::move(applicationInfo));
         for (int i = 1; i <= 3; ++i)
         {
-            wstring serviceName = L"App" + StringUtility::ToWString<int>(i);
-            wstring serviceTypeName = L"Type" + StringUtility::ToWString<int>(i);
+            std::wstring serviceName = L"App" + StringUtility::ToWString<int>(i);
+            std::wstring serviceTypeName = L"Type" + StringUtility::ToWString<int>(i);
             ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), serviceTypeName);
 
-            auto serviceType = make_shared<ServiceType>(typeId, applicationEntry);
-            auto serviceInfo = make_unique<ServiceInfo>(
-                ServiceDescription(serviceName, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>()),
+            auto serviceType = std::make_shared<ServiceType>(typeId, applicationEntry);
+            auto serviceInfo = std::make_unique<ServiceInfo>(
+                ServiceDescription(serviceName, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<::byte>()),
                 serviceType,
                 FABRIC_INVALID_SEQUENCE_NUMBER,
                 false);
 
-            services_.push_back(move(serviceInfo));
+            services_.push_back(std::move(serviceInfo));
         }
 
         for (ServiceInfoSPtr const& service : services_)

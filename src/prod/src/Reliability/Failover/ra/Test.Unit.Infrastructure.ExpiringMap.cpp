@@ -6,6 +6,7 @@
 #include "Common/Stopwatch.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.failover.ra.infrastructure;
 
@@ -16,7 +17,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace Common;
-using namespace std;
 
 
 class TestExpiringMap
@@ -34,19 +34,19 @@ protected:
     void VerifyValue(int key, int value) const;
     void VerifyNotInMap(int key) const;
 
-    unique_ptr<ExpiringMap<int, int>> map_;
+    std::unique_ptr<ExpiringMap<int, int>> map_;
 };
 
 bool TestExpiringMap::TestSetup()
 {
-    map_ = make_unique<ExpiringMap<int, int>>();
+    map_ = std::make_unique<ExpiringMap<int, int>>();
 
     return true;
 }
 
 void TestExpiringMap::Insert(int key, int value, std::int64_t timeTicks) const
 {
-    auto it = map_->insert(make_pair(key, value), StopwatchTime(timeTicks));
+    auto it = map_->insert(std::make_pair(key, value), StopwatchTime(timeTicks));
 }
 
 void TestExpiringMap::Assign(int key, int value, std::int64_t timeTicks) const

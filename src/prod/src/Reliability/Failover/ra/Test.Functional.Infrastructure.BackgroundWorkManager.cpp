@@ -7,6 +7,7 @@
 #include <cstdint>
 #include "Test.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,14 +18,13 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace Common;
-using namespace std;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
 namespace
 {
-    wstring const ActivityId1(L"id1");
-    wstring const ActivityId2(L"id2");
-    wstring const ActivityId3(L"id3");
+    std::wstring const ActivityId1(L"id1");
+    std::wstring const ActivityId2(L"id2");
+    std::wstring const ActivityId3(L"id3");
 }
 
 class ThreadpoolStubEx : public ThreadpoolStub
@@ -40,7 +40,7 @@ public:
         enqueueTimeStamps_.push_back(Stopwatch::Now());
     }
         
-    static void WorkFunction(wstring const& activityId, ReconfigurationAgent& ra, BackgroundWorkManager& bgm)
+    static void WorkFunction(std::wstring const& activityId, ReconfigurationAgent& ra, BackgroundWorkManager& bgm)
     {
         ThreadpoolStubEx & tp = dynamic_cast<ThreadpoolStubEx&>(ra.Threadpool);
         std::this_thread::sleep_for(std::chrono::milliseconds(millisecondsToTakeToProcess_));
@@ -85,9 +85,9 @@ public:
 public:
     static int millisecondsToTakeToProcess_;
 
-    vector<StopwatchTime> workFunctionExecutionTimestamps_;
-    vector<StopwatchTime> enqueueTimeStamps_;
-    vector<wstring> activityIds_;        
+    std::vector<StopwatchTime> workFunctionExecutionTimestamps_;
+    std::vector<StopwatchTime> enqueueTimeStamps_;
+    std::vector<std::wstring> activityIds_;
 };
 
 int ThreadpoolStubEx::millisecondsToTakeToProcess_;
@@ -101,7 +101,7 @@ protected:
     bool TestCleanup();
 
     UnitTestContextUPtr utContext_;
-    unique_ptr<BackgroundWorkManager> bgm_;
+    std::unique_ptr<BackgroundWorkManager> bgm_;
     ThreadpoolStubEx* tp_;
         
     void SetMinIntervalBetweenExecutionToInstantaneous()
@@ -128,7 +128,7 @@ protected:
     {
         auto delta = static_cast<std::int64_t>(elapsed.TotalPositiveMilliseconds()) - static_cast<std::int64_t>(expected.TotalPositiveMilliseconds());
 
-        wstring text = wformatString("Elapsed {0}. Expected {1}. Delta {2}", elapsed, expected, delta);
+        std::wstring text = wformatString("Elapsed {0}. Expected {1}. Delta {2}", elapsed, expected, delta);
         TestLog::WriteInfo(Common::wformatString("{0}", text));
 
         // If isLessThan is true we expect the delta to be < 0 i.e. the elapsed time should have been less than expected
@@ -148,7 +148,7 @@ protected:
                 delta = delta * -1;
             }
 
-            wstring text2 = wformatString("abs(delta) {0}. Comparing to {1}. isLessThan {2}", delta, compareTo, isLessThan); 
+            std::wstring text2 = wformatString("abs(delta) {0}. Comparing to {1}. isLessThan {2}", delta, compareTo, isLessThan);
             TestLog::WriteInfo(Common::wformatString("{0}", text2));
             expect(delta < compareTo) << fatal;
         }
@@ -169,13 +169,13 @@ bool TestBackgroundWorkManager::TestSetup()
 	utContext_ = UnitTestContext::Create(UnitTestContext::Option::StubJobQueueManager);
 
     tp_ = new ThreadpoolStubEx(utContext_->RA);
-    unique_ptr<IThreadpool> tpPtr(tp_);
+    std::unique_ptr<IThreadpool> tpPtr(tp_);
 
     utContext_->UpdateThreadpool(std::move(tpPtr));
 
     GetConfigEntry().Test_SetValue(TimeSpan::Zero);
 
-    bgm_ = make_unique<BackgroundWorkManager>(L"name", ThreadpoolStubEx::WorkFunction, GetConfigEntry(), utContext_->RA);
+    bgm_ = std::make_unique<BackgroundWorkManager>(L"name", ThreadpoolStubEx::WorkFunction, GetConfigEntry(), utContext_->RA);
 
 	return true;
 }

@@ -1,11 +1,10 @@
 #include "KxmIo.h"
 #include <cstring>
 #include <fcntl.h>
-#include <memory>
 #include <mntent.h>
 #include <sys/stat.h>
-#include <utility>
 
+import std;
 import opensf.os.error;
 
 std::expected<std::size_t, std::error_code> ktl::kxm::Transfer(

@@ -10,7 +10,6 @@ import opensf.common.json;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ ContainerNetworkPolicyEndpointBindingDescription::ContainerNetworkPolicyEndpoint
 }
 
 ContainerNetworkPolicyEndpointBindingDescription::ContainerNetworkPolicyEndpointBindingDescription(ContainerNetworkPolicyEndpointBindingDescription && other)
-    : EndpointRef(move(other.EndpointRef))
+    : EndpointRef(std::move(other.EndpointRef))
 {
 }
 
@@ -43,7 +42,7 @@ ContainerNetworkPolicyEndpointBindingDescription const & ContainerNetworkPolicyE
 {
     if (this != &other)
     {
-        this->EndpointRef = move(other.EndpointRef);
+        this->EndpointRef = std::move(other.EndpointRef);
     }
 
     return *this;
@@ -66,7 +65,7 @@ void ContainerNetworkPolicyEndpointBindingDescription::WriteTo(TextWriter & w, F
     w.Write("}");
 }
 
-ErrorCode ContainerNetworkPolicyEndpointBindingDescription::FromString(wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, /* [out] */ ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription)
+ErrorCode ContainerNetworkPolicyEndpointBindingDescription::FromString(std::wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, /* [out] */ ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription)
 {
     return opensf::deserialize_json(containerNetworkPolicyEndpointBindingDescription, containerNetworkPolicyEndpointBindingDescriptionStr);
 }

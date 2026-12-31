@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 

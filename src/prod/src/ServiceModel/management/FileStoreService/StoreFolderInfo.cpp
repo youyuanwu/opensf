@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -46,7 +45,7 @@ StoreFolderInfo const & StoreFolderInfo::operator = (StoreFolderInfo && other)
 {
     if (this != &other)
     {
-        this->storeRelativePath_ = move(other.storeRelativePath_);
+        this->storeRelativePath_ = std::move(other.storeRelativePath_);
         this->fileCount_ = other.fileCount_;
     }
 
@@ -82,7 +81,7 @@ void StoreFolderInfo::ToPublicApi(
     publicImageStoreFolderInfo.FileCount = heap.AddString(StringUtility::ToWString(fileCount_));
 }
 
-wstring StoreFolderInfo::ToString() const
+std::wstring StoreFolderInfo::ToString() const
 {
     return wformatString("StoreFolderInfo={{0}, {1}}", this->storeRelativePath_, StringUtility::ToWString(fileCount_));
 }

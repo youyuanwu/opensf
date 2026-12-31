@@ -16,7 +16,6 @@ import opensf.failover.ra.contracts;
 import opensf.failover.ra.events;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -25,7 +24,7 @@ void FailoverUnitProxy::OpenInstanceAsyncOperation::OnStart(AsyncOperationSPtr c
 {
     FABRIC_REPLICA_ID replicaId;
     Reliability::ServiceDescription serviceDesc;
-    wstring runtimeId;
+    std::wstring runtimeId;
 
     {
         AcquireExclusiveLock grab(owner_.lock_);
@@ -56,7 +55,7 @@ void FailoverUnitProxy::OpenInstanceAsyncOperation::OnStart(AsyncOperationSPtr c
 
         if (!owner_.serviceOperationManager_)
         {
-            owner_.serviceOperationManager_ = make_unique<ServiceOperationManager>(false/*isStateful*/, owner_);
+            owner_.serviceOperationManager_ = std::make_unique<ServiceOperationManager>(false/*isStateful*/, owner_);
         }
 
         if (!TryStartUserApi(grab, thisSPtr))
@@ -101,7 +100,7 @@ void FailoverUnitProxy::OpenInstanceAsyncOperation::OnGetFactoryAndCreateInstanc
         return;
     }
 
-    statelessService_ = make_unique<ComProxyStatelessService>(comStatelessService);
+    statelessService_ = std::make_unique<ComProxyStatelessService>(comStatelessService);
     {
         AcquireExclusiveLock grab(owner_.lock_);
         statelessServicePartition_ = owner_.statelessServicePartition_;

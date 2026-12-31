@@ -22,7 +22,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Reliability;
 using namespace ServiceModel;
 using namespace Naming;
@@ -175,14 +174,14 @@ HealthReport HealthMonitoredOperation::GenerateHealthReport(
 
     auto report = HealthReport::CreateSystemHealthReport(
         IsCompleted() ? SystemHealthReportCode::Naming_OperationSlowCompleted : SystemHealthReportCode::Naming_OperationSlow,
-        move(entityInfo),
+        std::move(entityInfo),
         dynamicProperty,
         extraDescription,
         reportSequenceNumber,
         ttl,
         AttributeList());
     StoreServiceHealthMonitor::WriteInfo(TraceComponent, "{0}: Created {1}", activityId_, report);
-    return move(report);
+    return std::move(report);
 }
 
 void HealthMonitoredOperation::ResetCompletedInfo(Common::ActivityId const & activityId)
@@ -346,7 +345,7 @@ void StoreServiceHealthMonitor::AddMonitoredOperation(
         return;
     }
     
-    auto operation = make_shared<HealthMonitoredOperation>(
+    auto operation = std::make_shared<HealthMonitoredOperation>(
         activityId,
         operationName,
         operationMetadata,
@@ -355,10 +354,10 @@ void StoreServiceHealthMonitor::AddMonitoredOperation(
     HealthMonitoredOperationKey mapKey(operationName, operation->OperationMetadata);
 
 #ifdef DBG
-    auto insertResult = operations_.insert(make_pair(mapKey, move(operation))); 
+    auto insertResult = operations_.insert(std::make_pair(mapKey, std::move(operation)));
     ASSERT_IFNOT(insertResult.second, "{0}: {1}+{2}: the operation is already in the monitored list", activityId, operationName, operationMetadata);
 #else
-    operations_.insert(make_pair(mapKey, move(operation)));
+    operations_.insert(std::make_pair(mapKey, std::move(operation)));
 #endif
 
     // If this is the first item added, start the timer
@@ -421,7 +420,7 @@ void StoreServiceHealthMonitor::CompleteMonitoredOperation(
         else
         {
             // Remove the operation from the map under the lock
-            deletedOp = move(itOp->second);
+            deletedOp = std::move(itOp->second);
             operations_.erase(itOp);
 
             // If there are no more operations, stop the timer
@@ -454,7 +453,7 @@ void StoreServiceHealthMonitor::CompleteMonitoredOperation(
             reportSequenceNumber);
         
         // Once created, the health client is not changed, so it's OK to access outside lock
-        auto reportError = healthClient_->AddHealthReport(move(healthReport));
+        auto reportError = healthClient_->AddHealthReport(std::move(healthReport));
         if (!reportError.IsSuccess())
         {
             WriteInfo(
@@ -469,8 +468,8 @@ void StoreServiceHealthMonitor::CompleteMonitoredOperation(
 void StoreServiceHealthMonitor::OnTimerCallback()
 {
     // Look for all operations that took longer than expected and report health on them
-    using MonitoredOperationWithSequence = pair<std::int64_t, HealthMonitoredOperationSPtr>;
-    vector<MonitoredOperationWithSequence> slowOperations;
+    using MonitoredOperationWithSequence = std::pair<std::int64_t, HealthMonitoredOperationSPtr>;
+    std::vector<MonitoredOperationWithSequence> slowOperations;
 
     StopwatchTime now = Stopwatch::Now();
 
@@ -478,7 +477,7 @@ void StoreServiceHealthMonitor::OnTimerCallback()
     int maxCount = NamingConfig::GetConfig().MaxNamingServiceHealthReports;
     if (maxCount == 0)
     {
-        maxCount = numeric_limits<int>::max();
+        maxCount = std::numeric_limits<int>::max();
     }
     
     { // lock
@@ -500,14 +499,14 @@ void StoreServiceHealthMonitor::OnTimerCallback()
             if (count < maxCount && op.second->MarkSendHealthReport(now))
             {
                 // Generate a sequence number under the lock to prevent races when adding to health client
-                slowOperations.push_back(make_pair(SequenceNumber::GetNext(), op.second));
+                slowOperations.push_back(std::make_pair(SequenceNumber::GetNext(), op.second));
                 ++count;
             }
 
-            tempOperations.insert(move(op));
+            tempOperations.insert(std::move(op));
         }
 
-        operations_ = move(tempOperations);
+        operations_ = std::move(tempOperations);
 
         // If there are no more operations, stop the timer
         if (operations_.empty())
@@ -523,18 +522,18 @@ void StoreServiceHealthMonitor::OnTimerCallback()
 
     if (!slowOperations.empty())
     {
-        vector<HealthReport> reports;
+        std::vector<HealthReport> reports;
         for (auto & op : slowOperations)
         {
             auto healthReport = op.second->GenerateHealthReport(
                 CreateNamingPrimaryEntityInfo(),
                 NamingConfig::GetConfig().NamingServiceSlowOperationHealthReportTimeToLive,
                 op.first/*reportSequenceNumber*/);
-            reports.push_back(move(healthReport));
+            reports.push_back(std::move(healthReport));
         }
 
         // Once created, the health client is not changed, so it's ok to access outside lock
-        auto error = healthClient_->AddHealthReports(move(reports));
+        auto error = healthClient_->AddHealthReports(std::move(reports));
         if (!error.IsSuccess())
         {
             WriteInfo(

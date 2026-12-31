@@ -5,6 +5,7 @@
 
 #include "TestFM.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -13,7 +14,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
     using namespace Reliability::LoadBalancingComponent;
@@ -32,7 +32,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         void PartitionsScalingTestHelper(std::wstring const& metricName, unsigned int mergeSplit = 0);
 
-        shared_ptr<TestFM> fm_;
+        std::shared_ptr<TestFM> fm_;
     };
 
     namespace TestPLBAutoscalingSuite
@@ -92,16 +92,16 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 90));
 
@@ -112,11 +112,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // PLB should set new target replica count for this partition.
         expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1, S/2"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1, S/2"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
         now = now + PLBConfig::GetConfig().MinPlacementInterval + TimeSpan::FromSeconds(10);
         fm_->RefreshPLB(now);
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
 
         expect(1u == actionList.size()) << fatal;
         expect(1 == CountIf(actionList, ActionMatch(L"0 add instance 3|4", value))) << fatal;
@@ -145,17 +145,17 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
         plb.UpdateFailoverUnit(
-            FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+            FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 90));
 
@@ -168,18 +168,18 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Partition Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType1"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType1"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType1",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
             CreateMetrics(L"Metric1/1.0/0/0"),
             3));
 
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L""), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L""), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         plb.ProcessPendingUpdatesPeriodicTask();
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(10);
@@ -192,11 +192,11 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(INT_MAX == fm_->GetPartitionCountChangeForService(L"TestService1")) << fatal;
 
         plb.UpdateFailoverUnit(
-            FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1, S/2"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
+            FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1, S/2"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
         now = now + PLBConfig::GetConfig().MinPlacementInterval + TimeSpan::FromSeconds(10);
         fm_->RefreshPLB(now);
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
 
         expect(1u == actionList.size()) << fatal;
         expect(1 == CountIf(actionList, ActionMatch(L"0 add instance 3|4", value))) << fatal;
@@ -225,22 +225,22 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBAutoscalingTestSource", "AutoScalingEdgeCaseScaling");
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
-        map<wstring, wstring> nodeProp0;
+        std::map<std::wstring, std::wstring> nodeProp0;
         nodeProp0[L"Type"] = L"TypeA";
-        map<wstring, wstring> nodeProp1;
+        std::map<std::wstring, std::wstring> nodeProp1;
         nodeProp1[L"Type"] = L"TypeB";
-        map<wstring, wstring> nodeProp2;
+        std::map<std::wstring, std::wstring> nodeProp2;
         nodeProp2[L"Type"] = L"TypeB";
-        map<wstring, wstring> nodeProp3;
+        std::map<std::wstring, std::wstring> nodeProp3;
         nodeProp3[L"Type"] = L"TypeA";
-        map<wstring, wstring> nodeProp4;
+        std::map<std::wstring, std::wstring> nodeProp4;
         nodeProp4[L"Type"] = L"TypeA";
 
-        plb.UpdateNode(CreateNodeDescription(0, std::wstring(), std::wstring(), move(nodeProp0), std::wstring(), true));
-        plb.UpdateNode(CreateNodeDescription(1, std::wstring(), std::wstring(), move(nodeProp1), std::wstring(), true));
-        plb.UpdateNode(CreateNodeDescription(2, std::wstring(), std::wstring(), move(nodeProp2), std::wstring(), true));
-        plb.UpdateNode(CreateNodeDescription(3, std::wstring(), std::wstring(), move(nodeProp3), std::wstring(), true));
-        plb.UpdateNode(CreateNodeDescription(4, std::wstring(), std::wstring(), move(nodeProp4), std::wstring(), true));
+        plb.UpdateNode(CreateNodeDescription(0, std::wstring(), std::wstring(), std::move(nodeProp0), std::wstring(), true));
+        plb.UpdateNode(CreateNodeDescription(1, std::wstring(), std::wstring(), std::move(nodeProp1), std::wstring(), true));
+        plb.UpdateNode(CreateNodeDescription(2, std::wstring(), std::wstring(), std::move(nodeProp2), std::wstring(), true));
+        plb.UpdateNode(CreateNodeDescription(3, std::wstring(), std::wstring(), std::move(nodeProp3), std::wstring(), true));
+        plb.UpdateNode(CreateNodeDescription(4, std::wstring(), std::wstring(), std::move(nodeProp4), std::wstring(), true));
         
 
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -331,59 +331,59 @@ namespace PlacementAndLoadBalancingUnitTest
             -1,         // Maximum Instance Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
 
-        plb.UpdateService( ServiceDescription(L"TestService1", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true,	CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false,	1, 7, true, 
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy1)));
+        plb.UpdateService( ServiceDescription(L"TestService1", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true,	CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false,	1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy1)));
 
-        plb.UpdateService(ServiceDescription(L"TestService2", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy2)));
+        plb.UpdateService(ServiceDescription(L"TestService2", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy2)));
 
-        plb.UpdateService(ServiceDescription(L"TestService3", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy3)));
+        plb.UpdateService(ServiceDescription(L"TestService3", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy3)));
 
-        plb.UpdateService(ServiceDescription(L"TestService4", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy4)));
+        plb.UpdateService(ServiceDescription(L"TestService4", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy4)));
 
-        plb.UpdateService(ServiceDescription(L"TestService5", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy5)));
+        plb.UpdateService(ServiceDescription(L"TestService5", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy5)));
 
-        plb.UpdateService(ServiceDescription(L"TestService6", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy6)));
+        plb.UpdateService(ServiceDescription(L"TestService6", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy6)));
 
-        plb.UpdateService(ServiceDescription(L"TestService7", L"TestType", wstring(L""), false, L"",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy7)));
+        plb.UpdateService(ServiceDescription(L"TestService7", L"TestType", std::wstring(L""), false, L"",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy7)));
 
-        plb.UpdateService(ServiceDescription(L"TestService8", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy8)));
+        plb.UpdateService(ServiceDescription(L"TestService8", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy8)));
 
-        plb.UpdateService(ServiceDescription(L"TestService9", L"TestType", wstring(L""), false, L"",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy9)));
+        plb.UpdateService(ServiceDescription(L"TestService9", L"TestType", std::wstring(L""), false, L"",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy9)));
 
-        plb.UpdateService(ServiceDescription(L"TestService10", L"TestType", wstring(L""), false, L"Type==TypeA",
-            wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
-            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, move(scalingPolicy10)));
+        plb.UpdateService(ServiceDescription(L"TestService10", L"TestType", std::wstring(L""), false, L"Type==TypeA",
+            std::wstring(L""), true, CreateMetrics(L"Metric1/1.0/10/10"), FABRIC_MOVE_COST_LOW, false, 1, 7, true,
+            ServiceModel::ServicePackageIdentifier(), ServiceModel::ServicePackageActivationMode::ExclusiveProcess, 0, std::move(scalingPolicy10)));
 
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService3"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService4"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService5"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"TestService6"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(6), wstring(L"TestService7"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(7), wstring(L"TestService8"), 0, CreateReplicas(L"S/0, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(8), wstring(L"TestService9"), 0, CreateReplicas(L"S/0, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(9), wstring(L"TestService10"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService3"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(L"TestService4"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(L"TestService5"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(L"TestService6"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(6), std::wstring(L"TestService7"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(7), std::wstring(L"TestService8"), 0, CreateReplicas(L"S/0, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(8), std::wstring(L"TestService9"), 0, CreateReplicas(L"S/0, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(9), std::wstring(L"TestService10"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3, S/4"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 5));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", L"Metric1", 150));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService3", L"Metric1", 1));
@@ -434,17 +434,17 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 90));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestService", L"Metric1", 5));
@@ -488,24 +488,24 @@ namespace PlacementAndLoadBalancingUnitTest
             5,          // Maximum Instance Count
             2);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy1),
+            std::move(scalingPolicy1),
             CreateMetrics(L"Metric1/1.0/0/0")));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService2",
             L"TestType",
             false,
             3,
-            move(scalingPolicy2),
+            std::move(scalingPolicy2),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 1000));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestService2", L"Metric1", 1000));
@@ -517,7 +517,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
         expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(1))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1,S/2,S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 1, CreateReplicas(L"S/0, S/1,S/2,S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
 
         now = now + TimeSpan::FromSeconds(2);
         fm_->RefreshPLB(now);
@@ -547,16 +547,16 @@ namespace PlacementAndLoadBalancingUnitTest
             -1,         // Maximum Instance Count
             10);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 90));
 
@@ -568,11 +568,11 @@ namespace PlacementAndLoadBalancingUnitTest
         // Since there are only 5 nodes, targetReplicaCount should become 5 (scaling to every node due to -1).
         expect(5 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 2, CreateReplicas(L"S/0, S/1, S/2"), 2, Reliability::FailoverUnitFlags::Flags::None, false, false, 13));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 2, CreateReplicas(L"S/0, S/1, S/2"), 2, Reliability::FailoverUnitFlags::Flags::None, false, false, 13));
         now = now + PLBConfig::GetConfig().MinPlacementInterval + TimeSpan::FromSeconds(10);
         fm_->RefreshPLB(now);
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
 
         expect(2u == actionList.size()) << fatal;
         expect(2 == CountIf(actionList, ActionMatch(L"0 add instance *", value))) << fatal;
@@ -601,13 +601,13 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1) ;        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
             CreateMetrics(L"Metric1/1.0/0/0"),
             1));
 
@@ -625,7 +625,7 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
             CreateMetrics(L""),
             1));
 
@@ -640,7 +640,7 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(),
             CreateMetrics(L""),
             1));
 
@@ -652,7 +652,7 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
             CreateMetrics(L"Metric1/1.0/0/0"),
             2));
         fm_->RefreshPLB(now);
@@ -683,23 +683,23 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             2);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 90));
 
 
         plb.UpdateService(CreateServiceDescription(
-            wstring(L"TestService2"),
-            wstring(L"TestType"),
+            std::wstring(L"TestService2"),
+            std::wstring(L"TestType"),
             false,
             CreateMetrics(L"Metric2/1.0/3/3")));
 
@@ -711,8 +711,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         //now domains are merged
         plb.UpdateService(CreateServiceDescription(
-            wstring(L"TestService2"),
-            wstring(L"TestType"),
+            std::wstring(L"TestService2"),
+            std::wstring(L"TestType"),
             false,
             CreateMetrics(L"Metric1/1.0/3/3")));
 
@@ -723,8 +723,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         //now we split again
         plb.UpdateService(CreateServiceDescription(
-            wstring(L"TestService2"),
-            wstring(L"TestType"),
+            std::wstring(L"TestService2"),
+            std::wstring(L"TestType"),
             false,
             CreateMetrics(L"Metric2/1.0/3/3")));
 
@@ -757,23 +757,23 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             2);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 90));
 
         //domains have merged
         plb.UpdateService(CreateServiceDescription(
-            wstring(L"TestService2"),
-            wstring(L"TestType"),
+            std::wstring(L"TestService2"),
+            std::wstring(L"TestType"),
             false,
             CreateMetrics(L"Metric1/1.0/3/3")));
 
@@ -790,7 +790,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Test cases:
         //    - Do not decrease instance count if it will go below minimum.
         //    - Do not increase instance count if it will go above maximum.
-        wstring testName = L"AutoScalingLimitsEnforcedTest";
+        std::wstring testName = L"AutoScalingLimitsEnforcedTest";
         Trace.WriteInfo("PLBAutoscalingTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -810,13 +810,13 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType1"), set<NodeId>()));
-        plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(L"TestService1", L"TestType1", false, 3, move(scalingPolicy), CreateMetrics(L"Metric1/1.0/0/0")));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType1"), std::set<NodeId>()));
+        plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(L"TestService1", L"TestType1", false, 3, std::move(scalingPolicy), CreateMetrics(L"Metric1/1.0/0/0")));
 
         // FT 0: 4 instances, target is 4, avg load > 40
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2, S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
         // FT 1: 2 instances, target is 2, avg load < 20
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 2));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 2));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", L"Metric1", 300));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestService2", L"Metric1", 0));
@@ -837,7 +837,7 @@ namespace PlacementAndLoadBalancingUnitTest
         //  - Load over average, but auto-scale interval has not passed.
         //  - Return load below average, expect auto-scale to do nothing.
         //  - Go over average, and increase.
-        wstring testName = L"AutoScalingIntervalsTest";
+        std::wstring testName = L"AutoScalingIntervalsTest";
         Trace.WriteInfo("PLBAutoscalingTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -857,11 +857,11 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType1"), set<NodeId>()));
-        plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(L"TestService1", L"TestType1", false, 3, move(scalingPolicy), CreateMetrics(L"Metric1/1.0/0/0")));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType1"), std::set<NodeId>()));
+        plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(L"TestService1", L"TestType1", false, 3, std::move(scalingPolicy), CreateMetrics(L"Metric1/1.0/0/0")));
 
         // FT 0: 3 instances, target is 3, avg load > 40
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", L"Metric1", 300));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -873,7 +873,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         // Return the load below average, timeout passes now.
-        map<Federation::NodeId, unsigned int> instanceLoads;
+        std::map<Federation::NodeId, unsigned int> instanceLoads;
         instanceLoads[CreateNodeId(0)] = 30;
         instanceLoads[CreateNodeId(1)] = 29;
         instanceLoads[CreateNodeId(2)] = 31;
@@ -906,7 +906,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Test cases:
         //  - Create service with AS, change load to trigger, then update service to remove AS.
         //  - Create service without AS, change load to trigger, then update service to add AS.
-        wstring testName = L"AutoScalingServiceUpdateTest";
+        std::wstring testName = L"AutoScalingServiceUpdateTest";
         Trace.WriteInfo("PLBAutoscalingTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -926,14 +926,14 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType1"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType1"), std::set<NodeId>()));
         // Test service 1 has auto-scale.
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType1",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
         // Test service 1 does not have auto-scale.
@@ -942,12 +942,12 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType1",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
         // FT 0: 3 instances, target is 3, avg load > 40
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", L"Metric1", 300));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestService1", L"Metric1", 300));
@@ -960,7 +960,7 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType1",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
         // Test service 1 does not have auto-scale.
@@ -969,7 +969,7 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType1",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(10);
@@ -985,7 +985,7 @@ namespace PlacementAndLoadBalancingUnitTest
         //  - Default load is above maximum, so we scale up immediately.
         //  - Default load changes to be below minimum, so we scale down.
         //  - Go over average, and increase.
-        wstring testName = L"AutoScalingDefaultLoadTest";
+        std::wstring testName = L"AutoScalingDefaultLoadTest";
         Trace.WriteInfo("PLBAutoscalingTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -1005,17 +1005,17 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType1"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType1"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType1",
             false,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/100/100")));
 
         // FT 0: 3 instances, target is 3
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(400);
@@ -1029,11 +1029,11 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType1",
             false,
             4,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/5/5")));
 
         // FT 0: 4 instances, target is 4
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 1, CreateReplicas(L"S/0, S/1, S/2, S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 1, CreateReplicas(L"S/0, S/1, S/2, S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
 
         now = now + TimeSpan::FromSeconds(400);
         fm_->RefreshPLB(now);
@@ -1048,7 +1048,7 @@ namespace PlacementAndLoadBalancingUnitTest
         //  - Partition's target replica count is 4, which is equal to MaxInstanceCount.
         //  - Partition has only 3 up replicas.
         //  - Sanity check: partition should not be scaled (we care only about target, not up replica count).
-        wstring testName = L"AutoScalingTriggeringMechanismTest";
+        std::wstring testName = L"AutoScalingTriggeringMechanismTest";
         Trace.WriteInfo("PLBAutoscalingTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -1068,16 +1068,16 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService",
             L"TestType",
             false,
             3,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"Metric1", 90));
 
@@ -1095,7 +1095,7 @@ namespace PlacementAndLoadBalancingUnitTest
         //  - Partition will be in FD and UD violation if we are respecting +-1 logic.
         //  - Quorum-based switches are off, but auto-scaling should force PLB to use quorum-based logic.
         //  - No violation should be reported.
-        wstring testName = L"AutoScalingDefaultLoadTest";
+        std::wstring testName = L"AutoScalingDefaultLoadTest";
         Trace.WriteInfo("PLBAutoscalingTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -1124,20 +1124,20 @@ namespace PlacementAndLoadBalancingUnitTest
             8,          // Maximum Instance Count
             1);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType1"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType1"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType1",
             false,
             6,
-            move(scalingPolicy),
+            std::move(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0")));
 
         // FT 0: 6 instances, target is 6, all instances on nodes 0-5 (2 per FD and UD for domains 0, 1, 2).
         // Domain 3 is empty, but this is not a problem because auto-scale should force quorum logic.
         plb.UpdateFailoverUnit(FailoverUnitDescription(
             CreateGuid(0),
-            wstring(L"TestService1"),
+            std::wstring(L"TestService1"),
             0,
             CreateReplicas(L"S/0, S/1, S/2, S/3, S/4, S/5"),
             0,
@@ -1162,7 +1162,7 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring metricName = *ServiceModel::Constants::SystemMetricNameMemoryInMB;
+        std::wstring metricName = *ServiceModel::Constants::SystemMetricNameMemoryInMB;
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
@@ -1175,18 +1175,18 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Instance Count
             1);        // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
 
-        vector<ServiceMetric> metricList;
-        wstring metricNameBackup = metricName;
+        std::vector<ServiceMetric> metricList;
+        std::wstring metricNameBackup = metricName;
 
-        metricList.push_back(ServiceMetric(move(metricNameBackup), 1.0, 0, 0));
+        metricList.push_back(ServiceMetric(std::move(metricNameBackup), 1.0, 0, 0));
 
-        plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(L"TestService", L"TestType", false, 3, move(scalingPolicy), move(metricList)));
+        plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(L"TestService", L"TestType", false, 3, std::move(scalingPolicy), std::move(metricList)));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/1, S/2, S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"S/1, S/2, S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
-        map<Federation::NodeId, unsigned int> loads;
+        std::map<Federation::NodeId, unsigned int> loads;
         loads.insert({ CreateNodeId(1), 30 });
         loads.insert({ CreateNodeId(2), 30 });
         loads.insert({ CreateNodeId(3), 30 });
@@ -1197,11 +1197,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         expect(4 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"S/1, S/2, S/3"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 1, CreateReplicas(L"S/1, S/2, S/3"), 1, Reliability::FailoverUnitFlags::Flags::None, false, false, 4));
 
         fm_->RefreshPLB(Stopwatch::Now() + TimeSpan::FromSeconds(3));
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
 
         expect(1u == actionList.size()) << fatal;
         expect(1 == CountIf(actionList, ActionMatch(L"0 add instance 0|4", value))) << fatal;
@@ -1230,13 +1230,13 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Partition Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0"),
             3));
 
@@ -1245,13 +1245,13 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0"),
             3));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService1"), 0, CreateReplicas(L"P/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average primary load is 120 / 3 = 40 --> Increase partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", L"Metric1", 90, 0));
@@ -1259,9 +1259,9 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService1", L"Metric1", 15, 0));
 
         // Second service
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService2"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService2"), 0, CreateReplicas(L"P/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"TestService2"), 0, CreateReplicas(L"P/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(L"TestService2"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(L"TestService2"), 0, CreateReplicas(L"P/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(L"TestService2"), 0, CreateReplicas(L"P/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average primary load is 21 / 3 = 7 --> Decrease partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(3, L"TestService2", L"Metric1", 19, 0));
@@ -1299,18 +1299,18 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Partition Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0"),
             3));
 
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L""), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L""), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         plb.ProcessPendingUpdatesPeriodicTask();
         auto now = Stopwatch::Now() + TimeSpan::FromSeconds(10);
@@ -1362,10 +1362,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        vector<ServiceMetric> defaultMetrics;
-        wstring metricNameBackup = metricName;
+        std::vector<ServiceMetric> defaultMetrics;
+        std::wstring metricNameBackup = metricName;
 
-        defaultMetrics.push_back(ServiceMetric(move(metricNameBackup), 1.0, 0, 0));
+        defaultMetrics.push_back(ServiceMetric(std::move(metricNameBackup), 1.0, 0, 0));
 
         auto scalingPolicy1 = CreateAutoScalingPolicyForService(
             metricName, // metricName
@@ -1377,18 +1377,18 @@ namespace PlacementAndLoadBalancingUnitTest
             100,        // Scale Increment
             true);      // UseOnlyPrimaryLoad
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
-            vector<ServiceMetric>(defaultMetrics),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<ServiceMetric>(defaultMetrics),
             3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average primary load is 120 / 3 = 40 --> Increase partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", metricName, 90, 150));
@@ -1410,12 +1410,12 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             false,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
-            vector<ServiceMetric>(defaultMetrics),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
+            std::vector<ServiceMetric>(defaultMetrics),
             3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average load is 12 / 3 = 40 --> Decrease partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(3, L"TestService2", metricName, 90));
@@ -1451,10 +1451,10 @@ namespace PlacementAndLoadBalancingUnitTest
         auto now = Stopwatch::Now();
         fm_->RefreshPLB(now);
 
-        vector<ServiceMetric> defaultMetrics;
-        wstring metricNameBackup = metricName;
+        std::vector<ServiceMetric> defaultMetrics;
+        std::wstring metricNameBackup = metricName;
 
-        defaultMetrics.push_back(ServiceMetric(move(metricNameBackup), 1.0, 0, 0));
+        defaultMetrics.push_back(ServiceMetric(std::move(metricNameBackup), 1.0, 0, 0));
 
         auto scalingPolicy1 = CreateAutoScalingPolicyForService(
             metricName, // metricName
@@ -1476,14 +1476,14 @@ namespace PlacementAndLoadBalancingUnitTest
             100,        // Scale Increment
             false);     // UseOnlyPrimaryLoad
         
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
-            vector<ServiceMetric>(defaultMetrics),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<ServiceMetric>(defaultMetrics),
             3));
 
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
@@ -1491,13 +1491,13 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             true,
             3,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
-            vector<ServiceMetric>(defaultMetrics),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
+            std::vector<ServiceMetric>(defaultMetrics),
             3));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/1, S/2, S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService1"), 0, CreateReplicas(L"P/2, S/0, S/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/1, S/2, S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/2, S/0, S/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Use load of only primary replicas
         // Average primary load is 18 < 20 there should be no repartitioning
@@ -1506,9 +1506,9 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService1", L"Metric1", 18, 24));
 
         // Second service
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService2"), 0, CreateReplicas(L"P/1, S/2, S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"TestService2"), 0, CreateReplicas(L"P/2, S/0, S/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(L"TestService2"), 0, CreateReplicas(L"P/1, S/2, S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(L"TestService2"), 0, CreateReplicas(L"P/2, S/0, S/1"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Use average load of all replicas
         // Average load is (18+24*2)/3=22 > 20, new partition should be added
@@ -1553,10 +1553,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        vector<ServiceMetric> defaultMetrics;
-        wstring metricNameBackup = metricName;
+        std::vector<ServiceMetric> defaultMetrics;
+        std::wstring metricNameBackup = metricName;
 
-        defaultMetrics.push_back(ServiceMetric(move(metricNameBackup), 1.0, 0, 0));
+        defaultMetrics.push_back(ServiceMetric(std::move(metricNameBackup), 1.0, 0, 0));
 
         auto scalingPolicy = CreateAutoScalingPolicyForService(
             metricName, // metricName
@@ -1567,18 +1567,18 @@ namespace PlacementAndLoadBalancingUnitTest
             5,          // Maximum Partition Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             1,
-            move(scalingPolicy),
-            vector<ServiceMetric>(defaultMetrics),
+            std::move(scalingPolicy),
+            std::vector<ServiceMetric>(defaultMetrics),
             3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average primary load is 120 / 3 = 40 --> Increase partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", metricName, 90, 0));
@@ -1606,10 +1606,10 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             true,
             1,
-            move(scalingPolicy),
-            vector<ServiceMetric>(defaultMetrics),
+            std::move(scalingPolicy),
+            std::vector<ServiceMetric>(defaultMetrics),
             4));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average load is above the threshold, but interval did not pass
         now = now + TimeSpan::FromSeconds(50);
@@ -1653,10 +1653,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        vector<ServiceMetric> defaultMetrics;
-        wstring metricNameBackup = metricName;
+        std::vector<ServiceMetric> defaultMetrics;
+        std::wstring metricNameBackup = metricName;
 
-        defaultMetrics.push_back(ServiceMetric(move(metricNameBackup), 1.0, 0, 0));
+        defaultMetrics.push_back(ServiceMetric(std::move(metricNameBackup), 1.0, 0, 0));
 
         auto scalingPolicy1 = CreateAutoScalingPolicyForService(
             metricName, // metricName
@@ -1667,18 +1667,18 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Partition Count
             1);       // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
-            vector<ServiceMetric>(defaultMetrics),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<ServiceMetric>(defaultMetrics),
             3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average primary load is 120 / 3 = 40 --> Increase partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", metricName, 90, 0));
@@ -1727,18 +1727,18 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Partition Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L""),
             3));
 
         // Create a failoverUnit without primary replica
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L""),0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L""),0));
         plb.Refresh(Stopwatch::Now());
 
         // Update load for CPU metric although there is no primary
@@ -1768,18 +1768,18 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Partition Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             false,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy),
             CreateMetrics(L"Metric1/1.0/0/0"),
             3));
 
         // Create a failoverUnit without instances
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L""), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L""), 0));
         plb.Refresh(Stopwatch::Now());
 
         // Update load for Memory metric although there are no instances
@@ -1841,22 +1841,22 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        wstring metricName2 = metricName;
+        std::wstring metricName2 = metricName;
 
         if (mergeSplit > 0)
         {
             metricName2 = L"SecondMetric";
         }
 
-        vector<ServiceMetric> defaultMetrics1;
-        defaultMetrics1.push_back(ServiceMetric(wstring(metricName), 1.0, 0, 0));
+        std::vector<ServiceMetric> defaultMetrics1;
+        defaultMetrics1.push_back(ServiceMetric(std::wstring(metricName), 1.0, 0, 0));
 
-        vector<ServiceMetric> defaultMetrics2;
-        defaultMetrics2.push_back(ServiceMetric(wstring(metricName2), 1.0, 0, 0));
+        std::vector<ServiceMetric> defaultMetrics2;
+        defaultMetrics2.push_back(ServiceMetric(std::wstring(metricName2), 1.0, 0, 0));
 
-        vector<ServiceMetric> defaultMetrics3;
-        defaultMetrics3.push_back(ServiceMetric(wstring(metricName), 1.0, 0, 0));
-        defaultMetrics3.push_back(ServiceMetric(wstring(metricName2), 1.0, 0, 0));
+        std::vector<ServiceMetric> defaultMetrics3;
+        defaultMetrics3.push_back(ServiceMetric(std::wstring(metricName), 1.0, 0, 0));
+        defaultMetrics3.push_back(ServiceMetric(std::wstring(metricName2), 1.0, 0, 0));
 
         auto scalingPolicy1 = CreateAutoScalingPolicyForService(
             metricName, // metricName
@@ -1867,18 +1867,18 @@ namespace PlacementAndLoadBalancingUnitTest
             4,          // Maximum Partition Count
             1);         // Scale Increment
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescriptionWithAutoscalingPolicy(
             L"TestService1",
             L"TestType",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
-            vector<ServiceMetric>(defaultMetrics1),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<ServiceMetric>(defaultMetrics1),
             3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average primary load is 120 / 3 = 40 --> Increase partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", metricName, 90 * loadMultiplier, 0));
@@ -1900,12 +1900,12 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             false,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
-            vector<ServiceMetric>(defaultMetrics2),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
+            std::vector<ServiceMetric>(defaultMetrics2),
             3));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(L"TestService2"), 0, CreateReplicas(L"S/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         // Average load is 12 / 3 = 40 --> Decrease partition count
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(3, L"TestService2", metricName2, 90 * loadMultiplier));
@@ -1923,8 +1923,8 @@ namespace PlacementAndLoadBalancingUnitTest
                 L"TestType",
                 false,
                 1,
-                vector<Reliability::ServiceScalingPolicyDescription>(),
-                vector<ServiceMetric>(defaultMetrics3),
+                std::vector<Reliability::ServiceScalingPolicyDescription>(),
+                std::vector<ServiceMetric>(defaultMetrics3),
                 3));
             expect(1 == plb.GetServiceDomains().size()) << fatal;
         }
@@ -1961,12 +1961,12 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             true,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
-            vector<ServiceMetric>(defaultMetrics1),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy1),
+            std::vector<ServiceMetric>(defaultMetrics1),
             4));
 
         // Average primary load is 120 / 4 = 30 --> Decrease partition count
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(10), wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(10), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 1));
 
         scalingPolicy2 = CreateAutoScalingPolicyForService(
             metricName2, // metricName
@@ -1981,8 +1981,8 @@ namespace PlacementAndLoadBalancingUnitTest
             L"TestType",
             false,
             1,
-            vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
-            vector<ServiceMetric>(defaultMetrics2),
+            std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicy2),
+            std::vector<ServiceMetric>(defaultMetrics2),
             2));
 
         // Average load is 105 / 2 = 52.5 --> Increase partition count.
@@ -1999,8 +1999,8 @@ namespace PlacementAndLoadBalancingUnitTest
                 L"TestType",
                 false,
                 1,
-                vector<Reliability::ServiceScalingPolicyDescription>(),
-                vector<ServiceMetric>(defaultMetrics3),
+                std::vector<Reliability::ServiceScalingPolicyDescription>(),
+                std::vector<ServiceMetric>(defaultMetrics3),
                 3));
             expect(1 == plb.GetServiceDomains().size()) << fatal;
             // Split the domain now
@@ -2022,7 +2022,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("TestPLBAutoscalingTestSource", "Random seed: {0}", PLBConfig::GetConfig().InitialRandomSeed);
 
-        fm_ = make_shared<TestFM>();
+        fm_ = std::make_shared<TestFM>();
 
         return true;
     }

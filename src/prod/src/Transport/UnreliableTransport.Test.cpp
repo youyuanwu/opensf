@@ -9,17 +9,13 @@
 #include "Transport/UnreliableTransportConfig.h"
 #include "TestCommon.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using std::shared_ptr;
-using std::weak_ptr;
-
-using namespace std;
-using namespace std::placeholders;
 using namespace Transport;
 using namespace Common;
 
@@ -31,7 +27,7 @@ namespace TransportUnitTest
     public:
         __declspec(property(get=get_MessageCount)) unsigned int MessageCount;
 
-        explicit MessageReceiver(shared_ptr<IDatagramTransport> const & receiver) : receiver_(receiver), messageCount_(0)
+        explicit MessageReceiver(std::shared_ptr<IDatagramTransport> const & receiver) : receiver_(receiver), messageCount_(0)
         {
             ASSERT_IF(!this->receiver_, "invalid pointer");
         }
@@ -42,7 +38,8 @@ namespace TransportUnitTest
 
             if (errorCode.IsSuccess())
             {
-                this->receiver_->SetMessageHandler(std::bind(&MessageReceiver::OnMessage, this, _1, _2));
+                this->receiver_->SetMessageHandler(std::bind(
+                    &MessageReceiver::OnMessage, this, std::placeholders::_1, std::placeholders::_2));
             }
 
             return errorCode;
@@ -56,7 +53,7 @@ namespace TransportUnitTest
         unsigned int get_MessageCount() const { return this->messageCount_.load(); }
 
     private:
-        shared_ptr<IDatagramTransport> receiver_;
+        std::shared_ptr<IDatagramTransport> receiver_;
         Common::atomic_long messageCount_;
     };
 
@@ -69,13 +66,13 @@ namespace TransportUnitTest
     {
     protected:
         StringCollection InitializeTransportParams(
-            wstring source = L"", 
-            wstring destination = L"", 
-            wstring action = L"", 
-            wstring priority = L"", 
-            wstring probability = L"", 
-            wstring delay = L"", 
-            wstring delaySpan = L"")
+            std::wstring source = L"",
+            std::wstring destination = L"",
+            std::wstring action = L"",
+            std::wstring priority = L"",
+            std::wstring probability = L"",
+            std::wstring delay = L"",
+            std::wstring delaySpan = L"")
         {
             StringCollection params;
             if (source == L"")
@@ -130,12 +127,12 @@ namespace TransportUnitTest
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring one(L"one");
-        wstring two(L"two");
-        wstring three(L"three");
+        std::wstring one(L"one");
+        std::wstring two(L"two");
+        std::wstring three(L"three");
 
         const int TotalMessageCount = 50;
-        shared_ptr<TestRoot> root = make_shared<TestRoot>();
+        std::shared_ptr<TestRoot> root = std::make_shared<TestRoot>();
         root->sender = DatagramTransportFactory::CreateUnreliable(*root, DatagramTransportFactory::CreateMem(L"sender"));
         expect(root->sender->Start().IsSuccess()) << fatal;
         
@@ -156,9 +153,9 @@ namespace TransportUnitTest
 
         for (int i = 0; i < TotalMessageCount; ++i)
         {
-            root->sender->SendOneWay(targetOne, make_unique<Message>());
-            root->sender->SendOneWay(targetTwo, make_unique<Message>());
-            root->sender->SendOneWay(targetThree, make_unique<Message>());
+            root->sender->SendOneWay(targetOne, std::make_unique<Message>());
+            root->sender->SendOneWay(targetTwo, std::make_unique<Message>());
+            root->sender->SendOneWay(targetThree, std::make_unique<Message>());
         }
 
         std::this_thread::sleep_for(std::chrono::seconds(1));

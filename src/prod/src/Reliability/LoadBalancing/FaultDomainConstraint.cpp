@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -68,9 +67,9 @@ bool FaultDomainSubspace::PromoteSecondary(
         ASSERT_IF(index.Length == 0, "Domain index should not be empty");
 
         bool sameDomain = true;
-        for (size_t i = 0; i < index.Length; ++i)
+        for (std::size_t i = 0; i < index.Length; ++i)
         {
-            size_t segment = index.GetSegment(i);
+            std::size_t segment = index.GetSegment(i);
 
             if (segment != primaryDomain.GetSegment(i))
             {
@@ -127,7 +126,7 @@ void FaultDomainSubspace::GetTargetNodes(
         return;
     }
 
-    map<TreeNodeIndex, NodeSet> const& treeIndexMapWithNodeSet = isFaultDomain_ ?
+    std::map<TreeNodeIndex, NodeSet> const& treeIndexMapWithNodeSet = isFaultDomain_ ?
         tempSolution.OriginalPlacement->BalanceCheckerObj->FaultDomainNodeSet : tempSolution.OriginalPlacement->BalanceCheckerObj->UpgradeDomainNodeSet;
 
     bool useDomainFilter = (candidateNodes.Count > treeIndexMapWithNodeSet.size()) ? true : false;
@@ -150,7 +149,7 @@ void FaultDomainSubspace::GetTargetNodes(
                 treeIndexMapWithNodeSet,
                 replicaTreeTemp->Root,
                 nodeTreeBase->Root,
-                move(treeIndex),
+                std::move(treeIndex),
                 candidateNodes,
                 nonPacking);
         }
@@ -159,7 +158,7 @@ void FaultDomainSubspace::GetTargetNodes(
             FilterCandidateNodes(
                 replicaTreeTemp->Root,
                 nodeTreeBase->Root,
-                move(treeIndex),
+                std::move(treeIndex),
                 candidateNodes,
                 nonPacking);
         }
@@ -173,7 +172,7 @@ void FaultDomainSubspace::GetTargetNodes(
                 replicaTreeBase,
                 replicaTreeTemp,
                 nodeTreeBase,
-                move(treeIndex),
+                std::move(treeIndex),
                 candidateNodes,
                 partition);
         }
@@ -183,7 +182,7 @@ void FaultDomainSubspace::GetTargetNodes(
                 replicaTreeBase,
                 replicaTreeTemp,
                 nodeTreeBase,
-                move(treeIndex),
+                std::move(treeIndex),
                 candidateNodes,
                 partition);
         }
@@ -191,7 +190,7 @@ void FaultDomainSubspace::GetTargetNodes(
 }
 
 void FaultDomainSubspace::FilterCandidateDomains(
-    map<TreeNodeIndex, NodeSet> const& treeIndexMapWithNodeSet,
+    std::map<TreeNodeIndex, NodeSet> const& treeIndexMapWithNodeSet,
     PartitionDomainTree::Node const& replicaTree,
     BalanceChecker::DomainTree::Node const& nodeTree,
     TreeNodeIndex && currentDomain,
@@ -202,7 +201,7 @@ void FaultDomainSubspace::FilterCandidateDomains(
     bool isUnplacedReplica = (currentDomain.Length == 0);
 
     TreeNodeIndex const* sourceDomainIndex = nullptr;
-    size_t sourceDomainParentLevel = 0;
+    std::size_t sourceDomainParentLevel = 0;
     bool focusSourceDomain = false;
 
     NodeSet validNodes(candidateNodes.OriginalPlacement, false);
@@ -234,9 +233,9 @@ void FaultDomainSubspace::FilterCandidateDomains(
     {
         candidateNodes.Filter([&](NodeEntry const *node) -> bool
         {
-            for (size_t i = 0; i < sourceDomainParentLevel && i < sourceDomainIndex->Length; ++i)
+            for (std::size_t i = 0; i < sourceDomainParentLevel && i < sourceDomainIndex->Length; ++i)
             {
-                size_t candidateNodeSegment = isFaultDomain_ ?
+                std::size_t candidateNodeSegment = isFaultDomain_ ?
                     node->FaultDomainIndex.GetSegment(i) : node->UpgradeDomainIndex.GetSegment(i);
 
                 if (sourceDomainIndex->GetSegment(i) != candidateNodeSegment)
@@ -262,7 +261,7 @@ void FaultDomainSubspace::FilterCandidateNodes(
     bool isUnplacedReplica = (currentDomain.Length == 0);
 
     TreeNodeIndex const* sourceDomainIndex = nullptr;
-    size_t sourceDomainParentLevel = 0;
+    std::size_t sourceDomainParentLevel = 0;
     bool focusSourceDomain = false;
 
     candidateNodes.Filter([&](NodeEntry const *node) -> bool
@@ -287,9 +286,9 @@ void FaultDomainSubspace::FilterCandidateNodes(
     {
         candidateNodes.Filter([&](NodeEntry const *node) -> bool
         {
-            for (size_t i = 0; i < sourceDomainParentLevel && i < sourceDomainIndex->Length; ++i)
+            for (std::size_t i = 0; i < sourceDomainParentLevel && i < sourceDomainIndex->Length; ++i)
             {
-                size_t candidateNodeSegment = isFaultDomain_ ?
+                std::size_t candidateNodeSegment = isFaultDomain_ ?
                     node->FaultDomainIndex.GetSegment(i) : node->UpgradeDomainIndex.GetSegment(i);
 
                 if (sourceDomainIndex->GetSegment(i) != candidateNodeSegment)
@@ -312,14 +311,14 @@ bool FaultDomainSubspace::IsValidDomain(
     bool nonPacking,
     bool & focusSourceDomain,
     TreeNodeIndex const ** sourceDomainIndex,
-    size_t & sourceDomainParentLevel
+    std::size_t & sourceDomainParentLevel
     ) const
 {
     bool isValidDomain = true;
     if (nonPacking)
     {
         // Keep max 1 replica per domain
-        size_t segment = candidateNodeIndex.GetSegment(0);
+        std::size_t segment = candidateNodeIndex.GetSegment(0);
         ASSERT_IFNOT(segment < replicaTree.Children.size(), "Index error");
 
         if (nodeTree.Children[segment].Data.NodeCount == 0)
@@ -339,10 +338,10 @@ bool FaultDomainSubspace::IsValidDomain(
 
         bool sameDomain = isUnplacedReplica ? false : true;
         bool sameParentDomain = sameDomain;
-        for (size_t i = 0; i < candidateNodeIndex.Length; ++i)
+        for (std::size_t i = 0; i < candidateNodeIndex.Length; ++i)
         {
-            size_t targetSegment = candidateNodeIndex.GetSegment(i);
-            size_t sourceSegment = isUnplacedReplica ? 0 : currentDomain.GetSegment(i);
+            std::size_t targetSegment = candidateNodeIndex.GetSegment(i);
+            std::size_t sourceSegment = isUnplacedReplica ? 0 : currentDomain.GetSegment(i);
 
             sameParentDomain = sameDomain;
             if (sameDomain && targetSegment != sourceSegment)
@@ -353,8 +352,8 @@ bool FaultDomainSubspace::IsValidDomain(
             ASSERT_IFNOT(currentReplicaTree->Children.size() == currentNodeTree->Children.size() &&
                 targetSegment < currentReplicaTree->Children.size(), "Index error");
 
-            size_t targetChildDomainExistingReplicas = currentReplicaTree->Children[targetSegment].Data.ReplicaCount;
-            size_t targetChildDomainExistingNodes = currentNodeTree->Children[targetSegment].Data.NodeCount;
+            std::size_t targetChildDomainExistingReplicas = currentReplicaTree->Children[targetSegment].Data.ReplicaCount;
+            std::size_t targetChildDomainExistingNodes = currentNodeTree->Children[targetSegment].Data.NodeCount;
 
             // If target domain doesn't have nodes ==> don't allow the move or replica add
             if (targetChildDomainExistingNodes == 0)
@@ -369,7 +368,7 @@ bool FaultDomainSubspace::IsValidDomain(
                 break;
             }
 
-            size_t currentDomainCount = count_if(
+            std::size_t currentDomainCount = std::count_if(
                 currentNodeTree->Children.begin(),
                 currentNodeTree->Children.end(),
                 [](BalanceChecker::DomainTree::Node const& n)
@@ -386,9 +385,9 @@ bool FaultDomainSubspace::IsValidDomain(
                 continue;
             }
 
-            size_t currentReplicaCount = currentReplicaTree->Data.ReplicaCount;
+            std::size_t currentReplicaCount = currentReplicaTree->Data.ReplicaCount;
 
-            for (size_t j = 0; j < currentReplicaTree->Children.size(); ++j)
+            for (std::size_t j = 0; j < currentReplicaTree->Children.size(); ++j)
             {
                 if (currentNodeTree->Children[j].Data.NodeCount == 0)
                 {
@@ -401,12 +400,12 @@ bool FaultDomainSubspace::IsValidDomain(
             ASSERT_IFNOT(currentDomainCount > 0,
                 "Invalid currentDomainCount at the beginning");
 
-            size_t baseCeil = static_cast<size_t>(ceil((double)currentReplicaCount / currentDomainCount));
-            size_t baseFloor = static_cast<size_t>(floor((double)currentReplicaCount / currentDomainCount));
+            std::size_t baseCeil = static_cast<std::size_t>(ceil((double)currentReplicaCount / currentDomainCount));
+            std::size_t baseFloor = static_cast<std::size_t>(floor((double)currentReplicaCount / currentDomainCount));
 
             // Find underloaded child domain - if domain has valid nodes and if number of replicas is smaller than floor
             bool existDomainWithLessThanFloorReplicas = false;
-            size_t childDomainIndex = 0;
+            std::size_t childDomainIndex = 0;
             currentReplicaTree->ForEachChild([&](PartitionDomainTree::Node const& n)
             {
                 if (currentNodeTree->Children[childDomainIndex].Data.NodeCount > 0 &&
@@ -480,11 +479,11 @@ bool FaultDomainSubspace::IsValidQuorumDomain(
     bool isUnplacedReplica = (currentDomain.Length == 0);
     ASSERT_IF(candidateNodeIndex.Length == 0, "Domain candidateNodeIndex should not be empty");
 
-    size_t level = 0;
-    size_t targetSegment = 0;
-    size_t childDomainsCount = 0;
-    size_t targetDomainReplicasTemp = 0;
-    size_t targetDomainReplicasBase = 0;
+    std::size_t level = 0;
+    std::size_t targetSegment = 0;
+    std::size_t childDomainsCount = 0;
+    std::size_t targetDomainReplicasTemp = 0;
+    std::size_t targetDomainReplicasBase = 0;
 
     if (!FaultDomainConstraint::GetFirstChildSubDomain(
         replicaTreeBase,
@@ -501,7 +500,7 @@ bool FaultDomainSubspace::IsValidQuorumDomain(
         return true;
     }
 
-    size_t replicaLimit = partition->MaxReplicasPerDomain;
+    std::size_t replicaLimit = partition->MaxReplicasPerDomain;
 
     // In case we don't have enough domains to place all needed replicas, we should allow one more replica per domain
     // Examples:
@@ -521,7 +520,7 @@ bool FaultDomainSubspace::IsValidQuorumDomain(
     {
         if (relaxed_)
         {
-            replicaLimit = max(targetDomainReplicasBase, replicaLimit);
+            replicaLimit = std::max(targetDomainReplicasBase, replicaLimit);
         }
 
         if (currentDomain.GetSegment(level) != targetSegment)
@@ -565,7 +564,7 @@ void FaultDomainSubspace::FilterQuorumCandidateNodes(
 }
 
 void FaultDomainSubspace::FilterQuorumCandidateDomains(
-    map<TreeNodeIndex, NodeSet> const& treeIndexMapWithNodeSet,
+    std::map<TreeNodeIndex, NodeSet> const& treeIndexMapWithNodeSet,
     PartitionDomainTree const* replicaTreeBase,
     PartitionDomainTree const* replicaTreeTemp,
     BalanceChecker::DomainTree const* nodeTree,
@@ -655,15 +654,15 @@ void FaultDomainSubspace::FilterCandidateNodesForDrop(
         bool isValidDomain = true;
         PartitionDomainTree::Node const* currentReplicaTree = &replicaTree;
         BalanceChecker::DomainTree::Node const* currentNodeTree = &nodeTree;
-        size_t parentReplicaCount = currentReplicaTree->Data.ReplicaCount;
-        size_t parentDomainCount = count_if(currentNodeTree->Children.begin(), currentNodeTree->Children.end(), [](BalanceChecker::DomainTree::Node const& n)
+        std::size_t parentReplicaCount = currentReplicaTree->Data.ReplicaCount;
+        std::size_t parentDomainCount = std::count_if(currentNodeTree->Children.begin(), currentNodeTree->Children.end(), [](BalanceChecker::DomainTree::Node const& n)
         {
             return n.Data.NodeCount > 0;
         });
 
-        for (size_t i = 0; i < index.Length; ++i)
+        for (std::size_t i = 0; i < index.Length; ++i)
         {
-            size_t segment = index.GetSegment(i);
+            std::size_t segment = index.GetSegment(i);
 
             ASSERT_IFNOT(currentReplicaTree->Children.size() == currentNodeTree->Children.size() && segment < currentReplicaTree->Children.size(), "Index error");
             currentReplicaTree = &(currentReplicaTree->Children[segment]);
@@ -683,7 +682,7 @@ void FaultDomainSubspace::FilterCandidateNodesForDrop(
 
             ASSERT_IFNOT(parentReplicaCount > 0 && parentDomainCount > 0, "Invalid parentReplicaCount or parentDomainCount");
 
-            size_t base = parentReplicaCount / parentDomainCount;
+            std::size_t base = parentReplicaCount / parentDomainCount;
             bool allEqual = (0 == parentReplicaCount % parentDomainCount);
 
             if (!allEqual && currentReplicaTree->Data.ReplicaCount <= base)
@@ -694,7 +693,7 @@ void FaultDomainSubspace::FilterCandidateNodesForDrop(
             }
 
             parentReplicaCount = currentReplicaTree->Data.ReplicaCount;
-            parentDomainCount = count_if(currentNodeTree->Children.begin(), currentNodeTree->Children.end(), [](BalanceChecker::DomainTree::Node const& n)
+            parentDomainCount = std::count_if(currentNodeTree->Children.begin(), currentNodeTree->Children.end(), [](BalanceChecker::DomainTree::Node const& n)
             {
                 return n.Data.NodeCount > 0;
             });
@@ -718,7 +717,7 @@ IViolationUPtr FaultDomainConstraint::GetViolations(
 {
     (void)useNodeBufferCapacity;
     (void)random;
-    set<PartitionEntry const*> invalidPartitions;
+    std::set<PartitionEntry const*> invalidPartitions;
     tempSolution.ForEachPartition(changedOnly, [&](PartitionEntry const* partition) -> bool
     {
         GetViolations(tempSolution, partition, IsFaultDomain, relaxed, invalidPartitions);
@@ -726,7 +725,7 @@ IViolationUPtr FaultDomainConstraint::GetViolations(
         return true;
     });
 
-    return make_unique<PartitionSetViolation>(move(invalidPartitions));
+    return std::make_unique<PartitionSetViolation>(std::move(invalidPartitions));
 }
 
 bool FaultDomainConstraint::GetViolations(
@@ -734,7 +733,7 @@ bool FaultDomainConstraint::GetViolations(
     PartitionEntry const* partition,
     bool isFaultDomain,
     bool relaxed,
-    set<PartitionEntry const*> & invalidPartitions)
+    std::set<PartitionEntry const*> & invalidPartitions)
 {
     ServiceEntry const* service = partition->Service;
 
@@ -776,7 +775,7 @@ bool FaultDomainConstraint::GetViolations(
             partition,
             nodeTreeBase,
             relaxed,
-            [&](vector<PlacementReplica const*> const& replicas, size_t extraReplicaCount) -> bool
+            [&](std::vector<PlacementReplica const*> const& replicas, std::size_t extraReplicaCount) -> bool
         {
             (void)replicas;
             (void)extraReplicaCount;
@@ -831,16 +830,16 @@ ConstraintCheckResult FaultDomainConstraint::CheckSolutionAndGenerateSubspace(
 
             if (IsFaultDomain && (fD != nullptr))
             {
-                fD->AddBasicDiagnosticsInfo(move(info));
+                fD->AddBasicDiagnosticsInfo(std::move(info));
             }
             else if (uD != nullptr)
             {
-                uD->AddBasicDiagnosticsInfo(move(info));
+                uD->AddBasicDiagnosticsInfo(std::move(info));
             }
         }
     }
 
-    return ConstraintCheckResult(make_unique<FaultDomainSubspace>(IsFaultDomain, relaxed), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<FaultDomainSubspace>(IsFaultDomain, relaxed), std::move(invalidReplicas));
 }
 
 void FaultDomainConstraint::GetInvalidReplicas(
@@ -849,7 +848,7 @@ void FaultDomainConstraint::GetInvalidReplicas(
     bool isFaultDomain,
     bool relaxed,
     Random & random,
-    shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr,
+    std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr,
     PlacementReplicaSet & invalidReplicas)
 {
     // if the service is for place on every node, skip the partition
@@ -908,7 +907,7 @@ bool FaultDomainConstraint::HasDomainViolation(
         return false;
     }
 
-    size_t replicaCount = replicaTree.Data.ReplicaCount;
+    std::size_t replicaCount = replicaTree.Data.ReplicaCount;
 
     if (replicaCount <= 1)
     {
@@ -918,7 +917,7 @@ bool FaultDomainConstraint::HasDomainViolation(
     bool violation = false;
     if (nonPacking)
     {
-        for (size_t i = 0; i < replicaTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < replicaTree.Children.size(); ++i)
         {
             if (nodeTree.Children[i].Data.NodeCount > 0 &&
                 replicaTree.Children[i].Data.ReplicaCount > 1)
@@ -930,7 +929,7 @@ bool FaultDomainConstraint::HasDomainViolation(
     }
     else
     {
-        size_t domainCount = count_if(nodeTree.Children.begin(), nodeTree.Children.end(), [](BalanceChecker::DomainTree::Node const& n)
+        std::size_t domainCount = std::count_if(nodeTree.Children.begin(), nodeTree.Children.end(), [](BalanceChecker::DomainTree::Node const& n)
         {
             return (n.Data.NodeCount > 0);
         });
@@ -940,7 +939,7 @@ bool FaultDomainConstraint::HasDomainViolation(
             return false;
         }
 
-        for (size_t i = 0; i < replicaTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < replicaTree.Children.size(); ++i)
         {
             if (nodeTree.Children[i].Data.NodeCount == 0)
             {
@@ -950,11 +949,11 @@ bool FaultDomainConstraint::HasDomainViolation(
             }
         }
 
-        size_t base = replicaCount / domainCount;
+        std::size_t base = replicaCount / domainCount;
 
-        for (size_t i = 0; i < replicaTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < replicaTree.Children.size(); ++i)
         {
-            size_t currentReplicaCount = replicaTree.Children[i].Data.ReplicaCount;
+            std::size_t currentReplicaCount = replicaTree.Children[i].Data.ReplicaCount;
 
             if (nodeTree.Children[i].Data.NodeCount == 0)
             {
@@ -986,13 +985,13 @@ bool FaultDomainConstraint::HasQuorumDomainViolation(
     PartitionEntry const* partition,
     BalanceChecker::DomainTree const* nodeTree,
     bool relaxed,
-    function<bool(vector<PlacementReplica const*> const&, size_t)> processor)
+    std::function<bool(std::vector<PlacementReplica const*> const&, std::size_t)> processor)
 {
     PartitionDomainTree::Node const* currentReplicaTreeBase = &(replicaTreeBase->Root);
     PartitionDomainTree::Node const* currentReplicaTreeTemp = &(replicaTreeTemp->Root);
     BalanceChecker::DomainTree::Node const* currentNodeTree = &(nodeTree->Root);
 
-    size_t childDomainsCount = 0;
+    std::size_t childDomainsCount = 0;
 
     do
     {
@@ -1001,9 +1000,9 @@ bool FaultDomainConstraint::HasQuorumDomainViolation(
             return false;
         }
 
-        size_t lastChildWithNodes = 0;
+        std::size_t lastChildWithNodes = 0;
         childDomainsCount = 0;
-        for (size_t childId = 0; childId < currentNodeTree->Children.size(); childId++)
+        for (std::size_t childId = 0; childId < currentNodeTree->Children.size(); childId++)
         {
             if (currentNodeTree->Children[childId].Data.NodeCount != 0)
             {
@@ -1037,7 +1036,7 @@ bool FaultDomainConstraint::HasQuorumDomainViolation(
         TESTASSERT_IF(childBaseIt == currentReplicaTreeBase->Children.end(),
             "Temp and base partition domain trees have different children sub-domains");
 
-        size_t replicaLimit = partition->MaxReplicasPerDomain;
+        std::size_t replicaLimit = partition->MaxReplicasPerDomain;
 
         // In case we don't have enough domains to place all needed replicas, we should allow one more replica per domain
         // Examples:
@@ -1050,7 +1049,7 @@ bool FaultDomainConstraint::HasQuorumDomainViolation(
 
         if (relaxed)
         {
-            replicaLimit = max(childBaseIt->Data.ReplicaCount, replicaLimit);
+            replicaLimit = std::max(childBaseIt->Data.ReplicaCount, replicaLimit);
         }
 
         if (childTempIt->Data.ReplicaCount > replicaLimit)
@@ -1085,21 +1084,21 @@ void FaultDomainConstraint::GetInvalidReplicas(
     PartitionDomainTree::Node const& replicaTree,
     BalanceChecker::DomainTree::Node const& nodeTree,
     PlacementReplicaSet & invalidReplicas,
-    size_t countToRemove, Random & random,
+    std::size_t countToRemove, Random & random,
     bool nonPacking,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr)
 {
     // This method return the replicas that should be removed from the subtree in order to correct fault/upgrade domain violation
     // The countToRemove is the number of replicas to be removed because of upper level domain
     // Do not take into consideration replicas that are on invalid nodes unless their domain is invalid
-    size_t replicaCount = replicaTree.Data.ReplicaCount;
+    std::size_t replicaCount = replicaTree.Data.ReplicaCount;
     ASSERT_IFNOT(replicaCount >= countToRemove && replicaCount > 0, "Replica count should be >= to be removed replica and should be > 0");
     ASSERT_IFNOT(replicaTree.Children.size() == nodeTree.Children.size(), "Tree nodes should have same structure");
 
     if (replicaTree.Children.empty())
     {
         // it's the leaf node, get the replicas
-        vector<PlacementReplica const*> const& replicas = replicaTree.Data.Replicas;
+        std::vector<PlacementReplica const*> const& replicas = replicaTree.Data.Replicas;
         ASSERT_IFNOT(replicaCount == replicas.size(), "Replica size doesn't match");
         GetReplicas(replicas, invalidReplicas, countToRemove, random);
         return;
@@ -1108,9 +1107,9 @@ void FaultDomainConstraint::GetInvalidReplicas(
     if (replicaCount == countToRemove)
     {
         // if all replicas should be removed
-        for (size_t i = 0; i < nodeTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < nodeTree.Children.size(); ++i)
         {
-            size_t count = replicaTree.Children[i].Data.ReplicaCount;
+            std::size_t count = replicaTree.Children[i].Data.ReplicaCount;
             if (count > 0)
             {
                 GetInvalidReplicas(replicaTree.Children[i], nodeTree.Children[i], invalidReplicas, count, random, false);
@@ -1123,10 +1122,10 @@ void FaultDomainConstraint::GetInvalidReplicas(
     {
         // it's non packing and it's the first level of domain
         ASSERT_IFNOT(countToRemove == 0, "countToRemove should be 0");
-        for (size_t i = 0; i < nodeTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < nodeTree.Children.size(); ++i)
         {
             // remove those replicas in those invalid domains
-            size_t count = replicaTree.Children[i].Data.ReplicaCount;
+            std::size_t count = replicaTree.Children[i].Data.ReplicaCount;
 
             // fault domain violation should only trigger when node count > 0
             if (nodeTree.Children[i].Data.NodeCount > 0)
@@ -1140,11 +1139,11 @@ void FaultDomainConstraint::GetInvalidReplicas(
     }
 
     int validDomainIndex = -1; // the index of the last valid domain
-    size_t domainCount = 0;
-    size_t invalidDomainReplicaCount = 0;
+    std::size_t domainCount = 0;
+    std::size_t invalidDomainReplicaCount = 0;
     PlacementReplicaSet zeroNodeReplicas;
 
-    for (size_t i = 0; i < nodeTree.Children.size(); ++i)
+    for (std::size_t i = 0; i < nodeTree.Children.size(); ++i)
     {
         if (nodeTree.Children[i].Data.NodeCount > 0)
         {
@@ -1153,7 +1152,7 @@ void FaultDomainConstraint::GetInvalidReplicas(
         }
         else
         {
-            size_t count = replicaTree.Children[i].Data.ReplicaCount;
+            std::size_t count = replicaTree.Children[i].Data.ReplicaCount;
             if (count > 0)
             {
                 invalidDomainReplicaCount += count;
@@ -1189,14 +1188,14 @@ void FaultDomainConstraint::GetInvalidReplicas(
     }
     else if (countToRemove == 0 && replicaCount <= domainCount)
     {
-        for (size_t i = 0; i < replicaTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < replicaTree.Children.size(); ++i)
         {
             if (nodeTree.Children[i].Data.NodeCount == 0)
             {
                 continue;
             }
 
-            size_t count = replicaTree.Children[i].Data.ReplicaCount;
+            std::size_t count = replicaTree.Children[i].Data.ReplicaCount;
             if (count > 1)
             {
                 GetInvalidReplicas(replicaTree.Children[i], nodeTree.Children[i], invalidReplicas, count - 1, random, false);
@@ -1205,18 +1204,18 @@ void FaultDomainConstraint::GetInvalidReplicas(
     }
     else
     {
-        size_t overflowCount = 0, underflowCount = 0, highCount = 0;
+        std::size_t overflowCount = 0, underflowCount = 0, highCount = 0;
 
-        size_t base = (replicaCount - countToRemove) / domainCount;
+        std::size_t base = (replicaCount - countToRemove) / domainCount;
 
-        for (size_t i = 0; i < replicaTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < replicaTree.Children.size(); ++i)
         {
             if (nodeTree.Children[i].Data.NodeCount == 0)
             {
                 continue;
             }
 
-            size_t count = replicaTree.Children[i].Data.ReplicaCount;
+            std::size_t count = replicaTree.Children[i].Data.ReplicaCount;
 
             if (count < base)
             {
@@ -1232,27 +1231,27 @@ void FaultDomainConstraint::GetInvalidReplicas(
             }
         }
 
-        size_t invalidCount = max(overflowCount, underflowCount + countToRemove);
+        std::size_t invalidCount = std::max(overflowCount, underflowCount + countToRemove);
 
         // first remove overflow count
         // then remove invalidCount - overflow count, randomly selected from highCount
-        size_t numberToSelect = invalidCount - overflowCount;
+        std::size_t numberToSelect = invalidCount - overflowCount;
         ASSERT_IFNOT(numberToSelect <= highCount, "numberToSelect should <= highCount");
-        for (size_t i = 0; i < replicaTree.Children.size(); ++i)
+        for (std::size_t i = 0; i < replicaTree.Children.size(); ++i)
         {
             if (nodeTree.Children[i].Data.NodeCount == 0)
             {
                 continue;
             }
 
-            size_t count = replicaTree.Children[i].Data.ReplicaCount;
+            std::size_t count = replicaTree.Children[i].Data.ReplicaCount;
 
             if (count == 0)
             {
                 continue;
             }
 
-            size_t diff = 0;
+            std::size_t diff = 0;
             if (count > base)
             {
                 diff = count - base - 1;
@@ -1287,7 +1286,7 @@ void FaultDomainConstraint::GetQuorumInvalidReplicas(
         partition,
         nodeTree,
         relaxed,
-        [&](vector<PlacementReplica const*> const& replicas, size_t extraReplicaCount) -> bool
+        [&](std::vector<PlacementReplica const*> const& replicas, std::size_t extraReplicaCount) -> bool
     {
         GetReplicas(replicas, invalidReplicas, extraReplicaCount, random);
 
@@ -1300,11 +1299,11 @@ bool FaultDomainConstraint::GetFirstChildSubDomain(
     PartitionDomainTree const* replicaTreeTemp,
     BalanceChecker::DomainTree const* nodeTree,
     TreeNodeIndex const& candidateNodeIndex,
-    size_t & level,
-    size_t & targetSegment,
-    size_t & childDomainsCount,
-    size_t & replicaCountTemp,
-    size_t & replicaCountBase)
+    std::size_t & level,
+    std::size_t & targetSegment,
+    std::size_t & childDomainsCount,
+    std::size_t & replicaCountTemp,
+    std::size_t & replicaCountBase)
 {
     if (nullptr == replicaTreeTemp || nullptr == replicaTreeBase)
     {
@@ -1333,7 +1332,7 @@ bool FaultDomainConstraint::GetFirstChildSubDomain(
         }
 
         childDomainsCount = 0;
-        for (size_t childId = 0; childId < currentNodeTree->Children.size(); childId++)
+        for (std::size_t childId = 0; childId < currentNodeTree->Children.size(); childId++)
         {
             if (currentNodeTree->Children[childId].Data.NodeCount != 0)
             {
@@ -1500,7 +1499,7 @@ bool FaultDomainConstraint::GetReplicaTrees(
 
     if (validateReplicaCount)
     {
-        size_t replicaCount = replicaTree->Root.Data.ReplicaCount;
+        std::size_t replicaCount = replicaTree->Root.Data.ReplicaCount;
 
         if (replicaCount == 0)
         {
@@ -1534,28 +1533,28 @@ bool FaultDomainConstraint::GetNodeTrees(
 }
 
 void FaultDomainConstraint::GetReplicas(
-    vector<PlacementReplica const*> const& replicas,
+    std::vector<PlacementReplica const*> const& replicas,
     PlacementReplicaSet & invalidReplicas,
-    size_t countToRemove,
+    std::size_t countToRemove,
     Random & random)
 {
     TESTASSERT_IF(replicas.size() < countToRemove, "Not enough replicas to remove.");
 
-    size_t replicaCount = replicas.size();
+    std::size_t replicaCount = replicas.size();
     if (countToRemove == 0)
     {
         return;
     }
     else if (countToRemove == 1)
     {
-        size_t indexToRemove = static_cast<size_t>(random.Next(static_cast<int>(replicaCount)));
+        std::size_t indexToRemove = static_cast<std::size_t>(random.Next(static_cast<int>(replicaCount)));
         invalidReplicas.insert(replicas[indexToRemove]);
     }
     else if (countToRemove == replicaCount - 1)
     {
-        size_t indexToKeep = static_cast<size_t>(random.Next(static_cast<int>(replicaCount)));
+        std::size_t indexToKeep = static_cast<std::size_t>(random.Next(static_cast<int>(replicaCount)));
 
-        for (size_t i = 0; i < replicaCount; ++i)
+        for (std::size_t i = 0; i < replicaCount; ++i)
         {
             if (i != indexToKeep)
             {
@@ -1565,7 +1564,7 @@ void FaultDomainConstraint::GetReplicas(
     }
     else if (countToRemove == replicaCount)
     {
-        for (size_t i = 0; i < replicaCount; ++i)
+        for (std::size_t i = 0; i < replicaCount; ++i)
         {
             invalidReplicas.insert(replicas[i]);
         }

@@ -5,7 +5,11 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
+#include <iterator>
+#include <map>
+#include <vector>
 
 namespace Query { class QueryMessageHandler; }
 namespace ServiceModel
@@ -152,11 +156,11 @@ namespace Hosting2
         template<class T>
         std::vector<T> GetValues(std::map<std::wstring, T> const & deployedMap)
         {
-            vector<T> values;
-            transform(
+            std::vector<T> values;
+            std::transform(
                 deployedMap.begin(),
                 deployedMap.end(),
-                back_inserter(values),
+                std::back_inserter(values),
                 [](typename std::map<std::wstring, T>::value_type const & val) { return val.second; });
 
             return values;

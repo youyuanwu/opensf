@@ -12,13 +12,13 @@
 
 #include "Common/CryptoTest.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 
 namespace Common
@@ -26,7 +26,7 @@ namespace Common
     class AccountHelperTest
     {
     public:
-        static void TraceAccountNames(map<wstring, wstring> const & accountNames);
+        static void TraceAccountNames(std::map<std::wstring, std::wstring> const & accountNames);
 
     protected:
         SecurityTestSetup securityTestSetup_;
@@ -44,7 +44,7 @@ namespace Common
 
     void Cases::GeneratePwd()
     {
-        const wstring accountName = L"redmond\testAccount";
+        const std::wstring accountName = L"redmond\testAccount";
         const SecureString testSecret(L"test secret");
         SecureString password;
         auto error = AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
@@ -71,7 +71,7 @@ namespace Common
     {
         InstallTestCertInScope testCert;
         
-        const wstring accountName = L"redmond\testAccount";
+        const std::wstring accountName = L"redmond\testAccount";
         const SecureString testSecret(L"test secret");
         SecureString password;
         auto error = AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
@@ -103,11 +103,11 @@ namespace Common
     void Cases::GetAccountNamesFromX509CommonName()
     {
         // Install a certificate with a specified common name
-        wstring commonName = wformatString("GetCnAccountNamesTest{0}", Guid::NewGuid());
-        wstring subjectName = L"CN=" + commonName;
+        std::wstring commonName = wformatString("GetCnAccountNamesTest{0}", Guid::NewGuid());
+        std::wstring subjectName = L"CN=" + commonName;
         InstallTestCertInScope testCert(subjectName);
 
-        wstring actualCommonName;
+        std::wstring actualCommonName;
         auto error = CryptoUtility::GetCertificateCommonName(
             testCert.CertContext(),
             actualCommonName);
@@ -115,7 +115,7 @@ namespace Common
         expect(testCert.SubjectName() == subjectName) << fatal;
         expect(commonName == actualCommonName) << fatal;
 
-        map<wstring, wstring> accountNames;
+        std::map<std::wstring, std::wstring> accountNames;
         error = AccountHelper::GetAccountNamesWithCertificateCommonName(
             commonName,
             testCert.StoreLocation(),
@@ -130,11 +130,11 @@ namespace Common
         expect(accountNames.size() == 2u) << fatal;
 
         Thumbprint::SPtr thumbprint = testCert.Thumbprint();
-        wstring expectedThumbprint = wformatString(thumbprint);
+        std::wstring expectedThumbprint = wformatString(thumbprint);
 
         for (auto const & accountName : accountNames)
         {
-            wstring actualThumbprint = accountName.second;
+            std::wstring actualThumbprint = accountName.second;
             Trace.WriteInfo(TraceType, "GetAccountNamesFromX509CommonName: Verify expectedThumbprint {0} equals actual {1}", expectedThumbprint, actualThumbprint);
             expect(expectedThumbprint == actualThumbprint) << fatal;
         }
@@ -143,7 +143,7 @@ namespace Common
         // Install one more certificate with the same common name
         //
         InstallTestCertInScope testCert2(subjectName);
-        map<wstring, wstring> accountNames2;
+        std::map<std::wstring, std::wstring> accountNames2;
         error = AccountHelper::GetAccountNamesWithCertificateCommonName(
             commonName,
             testCert2.StoreLocation(),
@@ -157,12 +157,12 @@ namespace Common
         // V1 accounts are not generated, so expect 2 accounts using the new formats for the 2 certificates.
         expect(accountNames2.size() == 2) << fatal;
 
-        wstring expectedThumbprint2 = wformatString(testCert2.Thumbprint());
+        std::wstring expectedThumbprint2 = wformatString(testCert2.Thumbprint());
         {
-            auto it = find_if(accountNames2.begin(), accountNames2.end(),
+            auto it = std::find_if(accountNames2.begin(), accountNames2.end(),
                 [expectedThumbprint](auto const & entry) { return expectedThumbprint == entry.second; });
             expect(it != accountNames2.end()) << fatal;
-            auto it2 = find_if(accountNames2.begin(), accountNames2.end(),
+            auto it2 = std::find_if(accountNames2.begin(), accountNames2.end(),
                 [expectedThumbprint2](auto const & entry) { return expectedThumbprint2 == entry.second; });
             expect(it2 != accountNames2.end()) << fatal;
         }
@@ -171,7 +171,7 @@ namespace Common
         // Install a new certificate with expiration date higher than max supported of 2049. The expiration date is truncated.
         //
         InstallTestCertInScope testCert3(subjectName, nullptr, TimeSpan::FromHours(24 * 365 * 100) /*100 years*/);
-        map<wstring, wstring> accountNames3;
+        std::map<std::wstring, std::wstring> accountNames3;
         error = AccountHelper::GetAccountNamesWithCertificateCommonName(
             commonName,
             testCert3.StoreLocation(),
@@ -185,15 +185,15 @@ namespace Common
         // V1 accounts are not generated, so expect 3 accounts using the new formats for the 3 certificates.
         expect(accountNames3.size() == 3) << fatal;
 
-        wstring expectedThumbprint3 = wformatString(testCert3.Thumbprint());
+        std::wstring expectedThumbprint3 = wformatString(testCert3.Thumbprint());
         {
-            auto it = find_if(accountNames3.begin(), accountNames3.end(),
+            auto it = std::find_if(accountNames3.begin(), accountNames3.end(),
                 [expectedThumbprint](auto const & entry) { return expectedThumbprint == entry.second; });
             expect(it != accountNames3.end()) << fatal;
-            auto it2 = find_if(accountNames3.begin(), accountNames3.end(),
+            auto it2 = std::find_if(accountNames3.begin(), accountNames3.end(),
                 [expectedThumbprint2](auto const & entry) { return expectedThumbprint2 == entry.second; });
             expect(it2 != accountNames3.end()) << fatal;
-            auto it3 = find_if(accountNames3.begin(), accountNames3.end(),
+            auto it3 = std::find_if(accountNames3.begin(), accountNames3.end(),
                 [expectedThumbprint3](auto const & entry) { return expectedThumbprint3 == entry.second; });
             expect(it3 != accountNames3.end()) << fatal;
         }
@@ -215,9 +215,9 @@ namespace Common
 
 
 void AccountHelperTest::TraceAccountNames(
-    map<wstring, wstring> const & accountNames)
+    std::map<std::wstring, std::wstring> const & accountNames)
 {
-    wstring traceInfo;
+    std::wstring traceInfo;
     StringWriter writer(traceInfo);
     for (auto const & entry : accountNames)
     {

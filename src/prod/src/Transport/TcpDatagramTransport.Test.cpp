@@ -23,7 +23,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
 namespace Transport
 {
@@ -32,7 +31,7 @@ namespace Transport
     protected:
         void SimpleTcpTest(std::wstring const & senderAddress, std::wstring const & receiverAddress);
         void DrainTest(int messageSize, bool successExpected, Common::TimeSpan drainTimeout);
-        void ClientTcpTest(wstring const & serverAddress);
+        void ClientTcpTest(std::wstring const & serverAddress);
         void IdleTimeoutTest(bool idleTimeoutExpected, bool keepExternalSendTargetReference);
         void SendQueueExpirationTest(SecurityProvider::Enum provider);
 
@@ -44,12 +43,12 @@ namespace Transport
         static void TargetInstanceTestSendRequest(
             IDatagramTransportSPtr const & srcNode,
             ISendTarget::SPtr const & target,
-            wstring const & action);
+            std::wstring const & action);
 
         static void TargetInstanceTestCheckConnecitonCount(
             ISendTarget::SPtr const & target,
-            wstring const & connectionType,
-            size_t expected);
+            std::wstring const & connectionType,
+            std::size_t expected);
     };
 
     Common::StringLiteral const TraceType("TcpSuite");
@@ -130,8 +129,8 @@ namespace Transport
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
-        wstring testAction = TTestUtil::GetGuidAction();
-        auto messageReceived = make_shared<AutoResetEvent>(false);
+        std::wstring testAction = TTestUtil::GetGuidAction();
+        auto messageReceived = std::make_shared<AutoResetEvent>(false);
         TTestUtil::SetMessageHandler(
             server,
             testAction,
@@ -143,8 +142,8 @@ namespace Transport
 
         expect(server->Start().IsSuccess()) << fatal;
 
-        vector<IDatagramTransportSPtr> clients;
-        vector<ISendTarget::SPtr> targets;
+        std::vector<IDatagramTransportSPtr> clients;
+        std::vector<ISendTarget::SPtr> targets;
         while (targets.size() < AcceptThrottle::GetThrottle()->Test_GetThrottle() * 3)
         {
             auto client = TcpDatagramTransport::CreateClient();
@@ -153,14 +152,14 @@ namespace Transport
             ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
             expect(target) << fatal;
 
-            auto oneway(make_unique<Message>());
+            auto oneway(std::make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
             oneway->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "client sending {0}", oneway->MessageId);
             client->SendOneWay(target, std::move(oneway));
 
-            clients.push_back(move(client));
-            targets.push_back(move(target));
+            clients.push_back(std::move(client));
+            targets.push_back(std::move(target));
 
             if (targets.size() < (AcceptThrottle::GetThrottle()->Test_GetThrottle() -1))
             {
@@ -220,10 +219,10 @@ namespace Transport
         AcceptThrottle::GetThrottle()->Test_SetThrottle(21);
         auto restore = Common::OnScopeExit([] { AcceptThrottle::GetThrottle()->Test_SetThrottle(); });
 
-        vector<IDatagramTransportSPtr> servers;
+        std::vector<IDatagramTransportSPtr> servers;
         Common::atomic_bool connectionFaultOnFirstListener(false);
         AutoResetEvent connectionFaulted;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         Common::atomic_long counter(0);
         AutoResetEvent receivedAllTracked;
         Common::atomic_long outgoingMsgTracked(0);
@@ -252,8 +251,8 @@ namespace Transport
             servers.push_back(server);
         }
 
-        vector<IDatagramTransportSPtr> clients;
-        vector<ISendTarget::SPtr> targets;
+        std::vector<IDatagramTransportSPtr> clients;
+        std::vector<ISendTarget::SPtr> targets;
 
         auto client = TcpDatagramTransport::CreateClient();
         expect(client->Start().IsSuccess()) << fatal;
@@ -262,14 +261,14 @@ namespace Transport
             ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
             expect(target) << fatal;
 
-            auto oneway(make_unique<Message>());
+            auto oneway(std::make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
             oneway->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "client sending {0}", oneway->MessageId);
             client->SendOneWay(target, std::move(oneway));
             ++outgoingMsgTracked;
 
-            targets.push_back(move(target));
+            targets.push_back(std::move(target));
         }
 
         // There should be no throttle so far
@@ -285,15 +284,15 @@ namespace Transport
             ISendTarget::SPtr target = client1->ResolveTarget(servers.front()->ListenAddress());
             expect(target) << fatal;
 
-            auto oneway(make_unique<Message>());
+            auto oneway(std::make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
             oneway->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "client sending {0}", oneway->MessageId);
             client1->SendOneWay(target, std::move(oneway));
             ++outgoingMsgTracked;
 
-            targets.push_back(move(target));
-            clients.push_back(move(client1));
+            targets.push_back(std::move(target));
+            clients.push_back(std::move(client1));
         }
 
         // There should be no throttle so far
@@ -312,14 +311,14 @@ namespace Transport
             ISendTarget::SPtr target = client1->ResolveTarget(servers.front()->ListenAddress());
             expect(target) << fatal;
 
-            auto oneway(make_unique<Message>());
+            auto oneway(std::make_unique<Message>());
             oneway->Headers.Add(ActionHeader(testAction));
             oneway->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "client1 sending {0}", oneway->MessageId);
             client1->SendOneWay(target, std::move(oneway));
 
-            targets.push_back(move(target));
-            clients.push_back(move(client1));
+            targets.push_back(std::move(target));
+            clients.push_back(std::move(client1));
         }
 
         Trace.WriteInfo(TraceType, "waiting for throttle to abort connections on the first listener");
@@ -393,9 +392,9 @@ namespace Transport
             TransportConfig::GetConfig().TcpListenBacklog = saved3;
         });
 
-        vector<IDatagramTransportSPtr> servers;
+        std::vector<IDatagramTransportSPtr> servers;
         AutoResetEvent connectionFaulted;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         for (int i = 0; i < 5; ++i)
         {
             auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
@@ -411,8 +410,8 @@ namespace Transport
         ManualResetEvent shouldStart;
         Common::atomic_long completed(0);
         RwLock lock;
-        vector<IDatagramTransportSPtr> clients;
-        vector<ISendTarget::SPtr> targets;
+        std::vector<IDatagramTransportSPtr> clients;
+        std::vector<ISendTarget::SPtr> targets;
 
         int processorCount = Environment::GetNumberOfProcessors();
         int clientThreadCount = (processorCount > 2) ? processorCount : 3;
@@ -442,23 +441,23 @@ namespace Transport
                         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
                         expect(target) << fatal;
 
-                        auto oneway(make_unique<Message>());
+                        auto oneway(std::make_unique<Message>());
                         oneway->Headers.Add(ActionHeader(testAction));
                         oneway->Headers.Add(MessageIdHeader());
                         client->SendOneWay(target, std::move(oneway));
 
                         {
                             AcquireWriteLock grab(lock);
-                            targets.push_back(move(target));
+                            targets.push_back(std::move(target));
                         }
                     }
 
                     {
                         AcquireWriteLock grab(lock);
-                        clients.push_back(move(client));
+                        clients.push_back(std::move(client));
                     }
 
-                    this_thread::yield();
+                    std::this_thread::yield();
                 }
 
                 ++completed;
@@ -544,9 +543,9 @@ namespace Transport
             TransportConfig::GetConfig().TcpFastLoopbackEnabled = saved2;
         });
 
-        vector<IDatagramTransportSPtr> servers;
+        std::vector<IDatagramTransportSPtr> servers;
         AutoResetEvent connectionFaulted;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         for (int i = 0; i < 5; ++i)
         {
             auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
@@ -562,8 +561,8 @@ namespace Transport
         ManualResetEvent shouldStart;
         Common::atomic_long completed(0);
         RwLock lock;
-        vector<IDatagramTransportSPtr> clients;
-        vector<ISendTarget::SPtr> targets;
+        std::vector<IDatagramTransportSPtr> clients;
+        std::vector<ISendTarget::SPtr> targets;
 
         int processorCount = Environment::GetNumberOfProcessors();
         int clientThreadCount = (processorCount > 2) ? processorCount : 3;
@@ -586,18 +585,18 @@ namespace Transport
                     ISendTarget::SPtr target = client->ResolveTarget(servers[r.Next(0, static_cast<int>(servers.size()))]->ListenAddress());
                     expect(target) << fatal;
 
-                    auto oneway(make_unique<Message>());
+                    auto oneway(std::make_unique<Message>());
                     oneway->Headers.Add(ActionHeader(testAction));
                     oneway->Headers.Add(MessageIdHeader());
                     client->SendOneWay(target, std::move(oneway));
 
                     {
                         AcquireWriteLock grab(lock);
-                        targets.push_back(move(target));
-                        clients.push_back(move(client));
+                        targets.push_back(std::move(target));
+                        clients.push_back(std::move(client));
                     }
 
-                    this_thread::yield();
+                    std::this_thread::yield();
                 }
 
                 ++completed;
@@ -691,7 +690,7 @@ namespace Transport
             node2->SetInstance(20000);
 
             ISendTarget::SPtr inboundSendTarget;
-            wstring testAction = TTestUtil::GetGuidAction();
+            std::wstring testAction = TTestUtil::GetGuidAction();
             TTestUtil::SetMessageHandler(
                 node2,
                 testAction,
@@ -706,14 +705,14 @@ namespace Transport
                     inboundSendTarget = target;
 
                     // reply
-                    auto reply = make_unique<Message>();
+                    auto reply = std::make_unique<Message>();
                     reply->Headers.Add(ActionHeader(testAction));
                     reply->Headers.Add(RelatesToHeader(message->MessageId));
                     Trace.WriteInfo(
                         TraceType,
                         "node2 sending reply {0} to {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
-                    node2->SendOneWay(target, move(reply));
+                    node2->SendOneWay(target, std::move(reply));
                 });
 
             expect(node2->Start().IsSuccess()) << fatal;
@@ -769,7 +768,7 @@ namespace Transport
             node2->SetInstance(20000);
 
             ISendTarget::SPtr inboundSendTarget;
-            wstring testAction = TTestUtil::GetGuidAction();
+            std::wstring testAction = TTestUtil::GetGuidAction();
             TTestUtil::SetMessageHandler(
                 node2,
                 testAction,
@@ -784,14 +783,14 @@ namespace Transport
                     inboundSendTarget = target;
 
                     // reply
-                    auto reply = make_unique<Message>();
+                    auto reply = std::make_unique<Message>();
                     reply->Headers.Add(ActionHeader(testAction));
                     reply->Headers.Add(RelatesToHeader(message->MessageId));
                     Trace.WriteInfo(
                         TraceType,
                         "node2 sending reply {0} to {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
-                    node2->SendOneWay(target, move(reply));
+                    node2->SendOneWay(target, std::move(reply));
                 });
 
             expect(node2->Start().IsSuccess()) << fatal;
@@ -847,7 +846,7 @@ namespace Transport
             node2->SetInstance(20000);
 
             ISendTarget::SPtr inboundSendTarget;
-            wstring testAction = TTestUtil::GetGuidAction();
+            std::wstring testAction = TTestUtil::GetGuidAction();
             TTestUtil::SetMessageHandler(
                 node2,
                 testAction,
@@ -862,14 +861,14 @@ namespace Transport
                     inboundSendTarget = target;
 
                     // reply
-                    auto reply = make_unique<Message>();
+                    auto reply = std::make_unique<Message>();
                     reply->Headers.Add(ActionHeader(testAction));
                     reply->Headers.Add(RelatesToHeader(message->MessageId));
                     Trace.WriteInfo(
                         TraceType,
                         "node2 sending reply {0} to {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
-                    node2->SendOneWay(target, move(reply));
+                    node2->SendOneWay(target, std::move(reply));
                 });
 
             expect(node2->Start().IsSuccess()) << fatal;
@@ -930,7 +929,7 @@ namespace Transport
             node2->SetInstance(20000);
 
             ISendTarget::SPtr inboundSendTarget;
-            wstring testAction = TTestUtil::GetGuidAction();
+            std::wstring testAction = TTestUtil::GetGuidAction();
             TTestUtil::SetMessageHandler(
                 node2,
                 testAction,
@@ -945,14 +944,14 @@ namespace Transport
                     inboundSendTarget = target;
 
                     // reply
-                    auto reply = make_unique<Message>();
+                    auto reply = std::make_unique<Message>();
                     reply->Headers.Add(ActionHeader(testAction));
                     reply->Headers.Add(RelatesToHeader(message->MessageId));
                     Trace.WriteInfo(
                         TraceType,
                         "node2 sending reply {0} to {1} at {2}",
                         reply->TraceId(), TextTracePtrAs(target.get(), ISendTarget), target->Address());
-                    node2->SendOneWay(target, move(reply));
+                    node2->SendOneWay(target, std::move(reply));
                 });
 
             AutoResetEvent replyReceived(false);
@@ -1038,14 +1037,14 @@ namespace Transport
 
         TransportConfig & config = TransportConfig::GetConfig();
 
-        wstring resolveOptionSaved = config.ResolveOption;
+        std::wstring resolveOptionSaved = config.ResolveOption;
         config.ResolveOption = L"unspecified";
         Trace.WriteInfo(TraceType, "test with resolve type {0}", config.ResolveOption);
 
         {
             auto transport = TcpDatagramTransport::Create(L"127.0.0.1:0", L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(listenEndpoints.size() == 1) << fatal;
             expect(listenEndpoints[0].IsLoopback()) << fatal;
@@ -1054,7 +1053,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(L"[::1]:0", L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(listenEndpoints.size() == 1) << fatal;
             expect(listenEndpoints[0].IsLoopback()) << fatal;
@@ -1063,7 +1062,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(L"localhost:0", L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
@@ -1076,13 +1075,13 @@ namespace Transport
             }
         }
 
-        wstring hostname;
+        std::wstring hostname;
         expect(TcpTransportUtility::GetLocalFqdn(hostname).IsSuccess()) << fatal;
-        wstring hostnameAddress = hostname + L":0";
+        std::wstring hostnameAddress = hostname + L":0";
         {
             auto transport = TcpDatagramTransport::Create(hostnameAddress, L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
@@ -1104,7 +1103,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(L"127.0.0.1:0", L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(listenEndpoints.size() == 1) << fatal;
             expect(listenEndpoints[0].IsIPv4()) << fatal;
@@ -1114,7 +1113,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(L"localhost:0", L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
@@ -1131,7 +1130,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(hostnameAddress, L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
@@ -1148,7 +1147,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(L"[::1]:0", L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(listenEndpoints.size() == 1) << fatal;
             expect(listenEndpoints[0].IsIPv6()) << fatal;
@@ -1159,7 +1158,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(L"localhost:0", L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
@@ -1177,7 +1176,7 @@ namespace Transport
         {
             auto transport = TcpDatagramTransport::Create(hostnameAddress, L"");
             expect(transport->Start().IsSuccess()) << fatal;
-            vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
+            std::vector<Endpoint> listenEndpoints = transport->Test_ListenEndpoints();
 
             expect(!(listenEndpoints.empty())) << fatal;
             for (auto iter = listenEndpoints.cbegin(); iter != listenEndpoints.cend(); ++ iter)
@@ -1285,7 +1284,7 @@ namespace Transport
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         AutoResetEvent messageReceived;
         TTestUtil::SetMessageHandler(
             server,
@@ -1301,7 +1300,7 @@ namespace Transport
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
         expect(target) << fatal;
 
-        auto oneway(make_unique<Message>());
+        auto oneway(std::make_unique<Message>());
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(TraceType, "client sending {0}", oneway->MessageId);
@@ -1343,7 +1342,7 @@ namespace Transport
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         AutoResetEvent messageReceived;
         TTestUtil::SetMessageHandler(
             server,
@@ -1362,7 +1361,7 @@ namespace Transport
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
         expect(target) << fatal;
 
-        auto oneway(make_unique<Message>());
+        auto oneway(std::make_unique<Message>());
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(TraceType, "client sending {0}", oneway->MessageId);
@@ -1434,7 +1433,7 @@ namespace Transport
     void Cases::SimpleTcpTestWithLocalFqdn()
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-        wstring thisHost;
+        std::wstring thisHost;
         expect(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess()) << fatal;
         thisHost += L":0";
         SimpleTcpTest(thisHost, thisHost);
@@ -1445,7 +1444,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         TransportConfig & config = TransportConfig::GetConfig();
-        wstring savedResolveOption = config.ResolveOption;
+        std::wstring savedResolveOption = config.ResolveOption;
         config.ResolveOption = L"ipv4";
         auto restore = Common::OnScopeExit([&] { config.ResolveOption = savedResolveOption; });
 
@@ -1460,7 +1459,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         TransportConfig & config = TransportConfig::GetConfig();
-        wstring savedResolveOption = config.ResolveOption;
+        std::wstring savedResolveOption = config.ResolveOption;
         config.ResolveOption = L"ipv6";
         KFinally([&] { config.ResolveOption = savedResolveOption; });
 
@@ -1563,7 +1562,7 @@ namespace Transport
         {
             Trace.WriteInfo(TraceType, "[receiver] got a message");
 
-            receiver->SendOneWay(target, make_unique<Message>());
+            receiver->SendOneWay(target, std::make_unique<Message>());
 
             std::this_thread::sleep_for(std::chrono::seconds(1));
 
@@ -1578,7 +1577,7 @@ namespace Transport
         auto target = sender->ResolveTarget(receiver->ListenAddress());
 
         TcpTestMessage body(L"Message message message message oh yeah");
-        auto oneway(make_unique<Message>(body));
+        auto oneway(std::make_unique<Message>(body));
         sender->SendOneWay(target, std::move(oneway));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
@@ -1613,7 +1612,7 @@ namespace Transport
         });
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             receiver,
             testAction,
@@ -1623,10 +1622,10 @@ namespace Transport
 
                 expect(sender->ListenAddress() == st->Address()) << fatal;
 
-                vector<const_buffer> buffers;
+                std::vector<const_buffer> buffers;
                 message->GetBody(buffers);
 
-                size_t bufferSizeTotal = buffers[0].size();
+                std::size_t bufferSizeTotal = buffers[0].size();
                 for (int i = 1; i < buffers.size(); ++ i)
                 {
                     bufferSizeTotal += buffers[i].size();
@@ -1634,7 +1633,7 @@ namespace Transport
 
                 expect(message->SerializedBodySize() == bufferSizeTotal) << fatal;
 
-                size_t offset = 0;
+                std::size_t offset = 0;
                 auto stringBuffer = reinterpret_cast<::byte const *>(myString.c_str());
                 for (int i = 0; i < buffers.size(); ++ i)
                 {
@@ -1645,7 +1644,7 @@ namespace Transport
                 messageReceived.Set();
 
                 // ping back
-                receiver->SendOneWay(st, make_unique<Message>());
+                receiver->SendOneWay(st, std::make_unique<Message>());
             });
 
         expect(sender->Start().IsSuccess()) << fatal;
@@ -1663,7 +1662,7 @@ namespace Transport
         const_buffer myBuffer(myString.c_str(), myString.size() * 2 + 2);
         buffers.push_back(myBuffer);
 
-        auto oneway = make_unique<Message>(buffers,
+        auto oneway = std::make_unique<Message>(buffers,
             [&myString, &messageSent](std::vector<const_buffer> const & buffers, void * state)
             {
                 expect(state == &myString) << fatal;
@@ -1724,14 +1723,14 @@ namespace Transport
         auto rrw = RequestReplyWrapper::Create(sender);
         auto requestReply = rrw->InitRequestReply();
 
-        auto request = make_unique<Message>();
+        auto request = std::make_unique<Message>();
         request->Headers.Add(MessageIdHeader());
 
         ManualResetEvent requestCompleted(false);
         ErrorCode error;
         TimeSpan timeout = TimeSpan::FromSeconds(20);
         requestReply->BeginRequest(
-            move(request),
+            std::move(request),
             noneListening,
             timeout,
             [requestReply, &requestCompleted, &error](AsyncOperationSPtr const & operation)
@@ -1763,7 +1762,7 @@ namespace Transport
         const std::uint32_t sendQueueLimit = 1024;
         sender->SetPerTargetSendQueueLimit(sendQueueLimit);
         std::uint32_t messageBodySize = sendQueueLimit * 2;
-        auto request = (make_unique<Message>(TestMessageBody(messageBodySize)));
+        auto request = (std::make_unique<Message>(TestMessageBody(messageBodySize)));
         request->Headers.Add(MessageIdHeader());
         expect(receiver->Start().IsSuccess()) << fatal;
         auto address = sender->ResolveTarget(receiver->ListenAddress());
@@ -1776,7 +1775,7 @@ namespace Transport
         ErrorCode error;
         TimeSpan timeout = TimeSpan::FromSeconds(20);
         requestReply->BeginRequest(
-            move(request),
+            std::move(request),
             address,
             timeout,
             [requestReply, &requestCompleted, &error](AsyncOperationSPtr const & operation)
@@ -1809,7 +1808,7 @@ namespace Transport
         auto sender = TcpDatagramTransport::CreateClient();
         expect(sender->Start().IsSuccess()) << fatal;
 
-        auto request = (make_unique<Message>(TestMessageBody()));
+        auto request = (std::make_unique<Message>(TestMessageBody()));
         request->Headers.Add(MessageIdHeader());
         auto address = sender->ResolveTarget(TTestUtil::GetListenAddress(), L"");
 
@@ -1823,7 +1822,7 @@ namespace Transport
         ErrorCode error;
         TimeSpan timeout = TimeSpan::FromSeconds(1);
         requestReply->BeginRequest(
-            move(request),
+            std::move(request),
             address,
             timeout,
             [requestReply, &requestCompleted, &error](AsyncOperationSPtr const & operation)
@@ -1855,7 +1854,7 @@ namespace Transport
         });
         auto sender = TcpDatagramTransport::CreateClient();
         expect(sender->Start().IsSuccess()) << fatal;
-        auto request = (make_unique<Message>());
+        auto request = (std::make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
         expect(receiver->Start().IsSuccess()) << fatal;
         auto address = sender->ResolveTarget(receiver->ListenAddress());
@@ -1868,7 +1867,7 @@ namespace Transport
         ErrorCode error;
         TimeSpan timeout = TimeSpan::FromSeconds(20);
         requestReply->BeginRequest(
-            move(request),
+            std::move(request),
             address,
             timeout,
             [requestReply, &requestCompleted, &error](AsyncOperationSPtr const & operation)
@@ -1894,7 +1893,7 @@ namespace Transport
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         auto faultyReceiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             faultyReceiver,
             testAction,
@@ -1913,21 +1912,21 @@ namespace Transport
             [goodReceiver, testAction](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
             {
                 Trace.WriteInfo(TraceType, "good receiver received reqeust {0} from {1}, will reply after delay", msg->TraceId(), st->Address());
-                auto reply = make_unique<Message>();
+                auto reply = std::make_unique<Message>();
                 reply->Headers.Add(RelatesToHeader(msg->MessageId));
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                goodReceiver->SendOneWay(st, move(reply));
+                goodReceiver->SendOneWay(st, std::move(reply));
             });
 
         expect(goodReceiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
-        auto senderRootSPtr = make_shared<ComponentRoot>();
+        auto senderRootSPtr = std::make_shared<ComponentRoot>();
 
         auto rrw = RequestReplyWrapper::Create(sender);
         auto requestReply = rrw->InitRequestReply();
 
-        auto senderDemuxer = make_shared<Demuxer>(*senderRootSPtr, sender);
+        auto senderDemuxer = std::make_shared<Demuxer>(*senderRootSPtr, sender);
         senderDemuxer->SetReplyHandler(*requestReply);
 
         expect(senderDemuxer->Open().IsSuccess()) << fatal;
@@ -1941,12 +1940,12 @@ namespace Transport
         TimeSpan testWait = TimeSpan::FromSeconds(10);
         TimeSpan timeout = testWait + TimeSpan::FromSeconds(5);
 
-        auto request = make_unique<Message>();
+        auto request = std::make_unique<Message>();
         request->Headers.Add(MessageIdHeader());
         request->Headers.Add(ActionHeader(testAction));
 
         requestReply->BeginRequest(
-            move(request),
+            std::move(request),
             goodTarget,
             timeout,
             [requestReply, &requestSucceeded, &requestResult](AsyncOperationSPtr const & operation)
@@ -1960,14 +1959,14 @@ namespace Transport
         auto faultyTarget = sender->ResolveTarget(faultyReceiver->ListenAddress());
         expect(faultyTarget != nullptr) << fatal;
 
-        auto requestWillFail = make_unique<Message>();
+        auto requestWillFail = std::make_unique<Message>();
         requestWillFail->Headers.Add(MessageIdHeader());
         requestWillFail->Headers.Add(ActionHeader(testAction));
 
         ManualResetEvent requestFailed(false);
         ErrorCode error;
         requestReply->BeginRequest(
-            move(requestWillFail),
+            std::move(requestWillFail),
             faultyTarget,
             timeout,
             [requestReply, &requestFailed, &error](AsyncOperationSPtr const & operation)
@@ -2003,24 +2002,24 @@ namespace Transport
         std::int32_t notificationCount = 100;
 
         auto sender = TcpDatagramTransport::CreateClient();
-        auto senderRootSPtr = make_shared<ComponentRoot>();
+        auto senderRootSPtr = std::make_shared<ComponentRoot>();
 
         auto rrw = DuplexRequestReplyWrapper::Create(sender);
         auto senderRequestReply = rrw->InitRequestReply();
 
-        auto senderDemuxer = make_shared<Demuxer>(*senderRootSPtr, sender);
+        auto senderDemuxer = std::make_shared<Demuxer>(*senderRootSPtr, sender);
         senderDemuxer->SetReplyHandler(*senderRequestReply);
 
         expect(senderDemuxer->Open().IsSuccess()) << fatal;
         expect(sender->Start().IsSuccess()) << fatal;
 
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
-        auto receiverRootSPtr = make_shared<ComponentRoot>();
+        auto receiverRootSPtr = std::make_shared<ComponentRoot>();
 
         auto rrw2 = DuplexRequestReplyWrapper::Create(receiver);
         auto receiverRequestReply = rrw2->InitRequestReply();
 
-        auto receiverDemuxer = make_shared<Demuxer>(*receiverRootSPtr, receiver);
+        auto receiverDemuxer = std::make_shared<Demuxer>(*receiverRootSPtr, receiver);
         receiverDemuxer->SetReplyHandler(*receiverRequestReply);
 
         ManualResetEvent notificationReplyEvent(false);
@@ -2033,18 +2032,18 @@ namespace Transport
                 Trace.WriteInfo(TraceType, "[receiver] got a message {0}", *msg);
 
                 // Normal reply
-                receiverContext->Reply(make_unique<Message>());
+                receiverContext->Reply(std::make_unique<Message>());
 
                 // Notifications (uncorrelated replies)
                 auto replyTarget = receiverContext->ReplyTarget;
                 for (auto ix=0; ix<notificationCount; ++ix)
                 {
-                    auto notification = make_unique<Message>();
+                    auto notification = std::make_unique<Message>();
 
                     ManualResetEvent receiverEvent(false);
 
                     auto operation = receiverRequestReply->BeginNotification(
-                        move(notification),
+                        std::move(notification),
                         replyTarget,
                         TimeSpan::FromSeconds(10),
                         [&](AsyncOperationSPtr const &) { receiverEvent.Set(); },
@@ -2078,7 +2077,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "[sender] got a notification {0}", msg);
 
             // Notification reply
-            receiverContext->Reply(make_unique<Message>());
+            receiverContext->Reply(std::make_unique<Message>());
 
             if (--pendingNotifications == 0)
             {
@@ -2093,11 +2092,11 @@ namespace Transport
         ManualResetEvent requestReplyEvent(false);
 
         // Send initial request, which will trigger notifications
-        auto msg = make_unique<Message>();
+        auto msg = std::make_unique<Message>();
         msg->Headers.Add(ActorHeader(Actor::NamingGateway));
 
         auto operation = senderRequestReply->BeginRequest(
-            move(msg),
+            std::move(msg),
             sendTarget,
             TimeSpan::FromSeconds(10),
             [&](AsyncOperationSPtr const &) { requestReplyEvent.Set(); },
@@ -2156,7 +2155,7 @@ namespace Transport
         expect(target) << fatal;
 
         TcpTestMessage body(L"Message message message message oh yeah");
-        auto oneway(make_unique<Message>(body));
+        auto oneway(std::make_unique<Message>(body));
         sender->SendOneWay(target, std::move(oneway));
 
         expect(waitHandle.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
@@ -2225,7 +2224,7 @@ namespace Transport
         for (std::int32_t i = 0; i < TotalMessageCount; ++i)
         {
             TcpTestMessage body(L"Message message message message oh yeah");
-            auto oneway(make_unique<Message>(body));
+            auto oneway(std::make_unique<Message>(body));
             sender->SendOneWay(target, std::move(oneway));
         }
 
@@ -2268,7 +2267,7 @@ namespace Transport
                 for (int i = 0; i < TotalMessageCount; ++i)
                 {
                     TcpTestMessage body(L"Message message message message oh yeah");
-                    auto oneway(make_unique<Message>(body));
+                    auto oneway(std::make_unique<Message>(body));
                     sender->SendOneWay(target, std::move(oneway));
                     std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
@@ -2338,7 +2337,7 @@ namespace Transport
                     for (int j = 0; j < TotalClientCount; ++j)
                     {
                         TcpTestMessage body(L"Message message message message oh yeah");
-                        auto oneway(make_unique<Message>(body));
+                        auto oneway(std::make_unique<Message>(body));
                         clients[j]->SendOneWay(targets[j], std::move(oneway));
                     }
 
@@ -2396,7 +2395,7 @@ namespace Transport
                 bool allConnectionsClosed = TTestUtil::WaitUntil(
                     [&]
                     {
-                        size_t connectionCount = replyTarget->ConnectionCount();
+                        std::size_t connectionCount = replyTarget->ConnectionCount();
                         Trace.WriteInfo(TraceType, "[receiver] replyTarget connection count: {0}", connectionCount);
                         return connectionCount == 0; 
                     },
@@ -2409,7 +2408,7 @@ namespace Transport
 
                 Trace.WriteInfo(TraceType, "[receiver] sending reply");
                 TcpTestMessage body(L"Message message message message oh yeah");
-                auto replyMessage(make_unique<Message>(body));
+                auto replyMessage(std::make_unique<Message>(body));
                 receiver->SendOneWay(replyTarget, std::move(replyMessage));
                 messageReceived.Set();
             });
@@ -2423,7 +2422,7 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "[sender] sending request 1");
         TcpTestMessage body(L"Message message message message oh yeah");
-        auto testMessage(make_unique<Message>(body));
+        auto testMessage(std::make_unique<Message>(body));
         sender->SendOneWay(target, std::move(testMessage));
 
         bool receivedMessages = messageReceived.WaitOne(TimeSpan::FromSeconds(60));
@@ -2437,7 +2436,7 @@ namespace Transport
         // Wait for connection clean up to complete before sending reply
         for(;;)
         {
-            size_t connectionCount = target->ConnectionCount();
+            std::size_t connectionCount = target->ConnectionCount();
             Trace.WriteInfo(TraceType, "[sender] target connection count: {0}", connectionCount);
             if (connectionCount == 0)
             {
@@ -2458,7 +2457,7 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "[sender] sending request 2");
         TcpTestMessage body2(L"Message message message message oh yeah");
-        auto testMessage2 = make_unique<Message>(body2);
+        auto testMessage2 = std::make_unique<Message>(body2);
         sender->SendOneWay(target, std::move(testMessage2));
 
         receivedMessages = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
@@ -2496,20 +2495,20 @@ namespace Transport
         auto sendTarget = sender->ResolveTarget(receiver->ListenAddress());
         expect(sendTarget != nullptr) << fatal;
 
-        auto message = make_unique<Message>();
+        auto message = std::make_unique<Message>();
         message->Headers.Add(MessageIdHeader());
 
-        error = sender->SendOneWay(sendTarget, move(message));
+        error = sender->SendOneWay(sendTarget, std::move(message));
         expect(error.IsSuccess()) << fatal;
 
         expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         sendTarget->Reset();
 
-        message = make_unique<Message>();
+        message = std::make_unique<Message>();
         message->Headers.Add(MessageIdHeader());
 
-        error = sender->SendOneWay(sendTarget, move(message));
+        error = sender->SendOneWay(sendTarget, std::move(message));
         expect(error.IsSuccess()) << fatal;
 
         expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
@@ -2543,20 +2542,20 @@ namespace Transport
         auto sendTarget = sender->ResolveTarget(receiver->ListenAddress());
         expect(sendTarget != nullptr) << fatal;
 
-        auto message = make_unique<Message>();
+        auto message = std::make_unique<Message>();
         message->Headers.Add(MessageIdHeader());
 
-        error = sender->SendOneWay(sendTarget, move(message));
+        error = sender->SendOneWay(sendTarget, std::move(message));
         expect(error.IsSuccess()) << fatal;
 
         expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         ((TcpSendTarget&)(*sendTarget)).Close();
 
-        message = make_unique<Message>();
+        message = std::make_unique<Message>();
         message->Headers.Add(MessageIdHeader());
 
-        error = sender->SendOneWay(sendTarget, move(message));
+        error = sender->SendOneWay(sendTarget, std::move(message));
         expect(!(error.IsSuccess())) << fatal;
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
@@ -2578,7 +2577,7 @@ namespace Transport
 
         auto node1 = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         node1->SetMessageHandler([=](MessageUPtr &, ISendTarget::SPtr const &) {});
-        auto connectionFaulted1 = make_shared<ManualResetEvent>(false);
+        auto connectionFaulted1 = std::make_shared<ManualResetEvent>(false);
         node1->RegisterDisconnectEvent([=](const IDatagramTransport::DisconnectEventArgs& e)
         {
             Trace.WriteInfo(TraceType, "node1: disconnected: target={0}, fault={1}", e.Target->TraceId(), e.Fault);
@@ -2593,8 +2592,8 @@ namespace Transport
         expect(node1->Start().IsSuccess()) << fatal;
 
         auto node2 = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
-        auto node2Received = make_shared<ManualResetEvent>(false);
-        auto completeTest = make_shared<ManualResetEvent>(false);
+        auto node2Received = std::make_shared<ManualResetEvent>(false);
+        auto completeTest = std::make_shared<ManualResetEvent>(false);
         node2->SetMessageHandler([=](MessageUPtr & message, ISendTarget::SPtr const &)
         {
             Trace.WriteInfo(TraceType, "node2 received {0}, blocking receive thread, node1 send will time out", message->TraceId());
@@ -2603,7 +2602,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "node2 receive thread unblocked");
         });
 
-        auto connectionFaulted2 = make_shared<ManualResetEvent>(false);
+        auto connectionFaulted2 = std::make_shared<ManualResetEvent>(false);
         node2->RegisterDisconnectEvent([=](const IDatagramTransport::DisconnectEventArgs& e)
         {
             Trace.WriteInfo(TraceType, "node2: disconnected: target={0}, fault={1}", e.Target->TraceId(), e.Fault);
@@ -2619,10 +2618,10 @@ namespace Transport
         expect(target2) << fatal;
 
         TestMessageBody body(64 * 1024);
-        auto firstMsg = make_unique<Message>(body);
+        auto firstMsg = std::make_unique<Message>(body);
         firstMsg->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(TraceType, "node1 sending first message {0} to node2", firstMsg->TraceId());
-        node1->SendOneWay(target2, move(firstMsg));
+        node1->SendOneWay(target2, std::move(firstMsg));
 
         //Ensure a connection is set up before node2 starts sending to avoid duplicate connections
         expect(node2Received->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
@@ -2643,18 +2642,18 @@ namespace Transport
 
             if (target2->MessagesPendingForSend() == 0) //Check to avoid send queue full
             {
-                auto testMsg = make_unique<Message>(body);
+                auto testMsg = std::make_unique<Message>(body);
                 testMsg->Headers.Add(MessageIdHeader());
                 Trace.WriteInfo(TraceType, "node1 sending {0} to node2", testMsg->TraceId());
-                node1->SendOneWay(target2, move(testMsg));
+                node1->SendOneWay(target2, std::move(testMsg));
             }
 
             if (target1->MessagesPendingForSend() == 0) //Check to avoid send queue full
             {
-                auto testMsg = make_unique<Message>(body);
+                auto testMsg = std::make_unique<Message>(body);
                 testMsg->Headers.Add(MessageIdHeader());
                 Trace.WriteInfo(TraceType, "node2 sending {0} to node1", testMsg->TraceId());
-                node2->SendOneWay(target1, move(testMsg));
+                node2->SendOneWay(target1, std::move(testMsg));
             }
 
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -2695,7 +2694,7 @@ namespace Transport
         expect(target) << fatal;
 
         std::uint32_t messageBodySize = sendQueueLimit * 2;
-        auto testMsg(make_unique<Message>(TestMessageBody(messageBodySize)));
+        auto testMsg(std::make_unique<Message>(TestMessageBody(messageBodySize)));
         testMsg->Headers.Add(MessageIdHeader());
         std::uint32_t newSendQueueSizeLimit = testMsg->SerializedSize() * 2;
         expect(sender->SendOneWay(target, std::move(testMsg)).IsError(ErrorCodeValue::TransportSendQueueFull)) << fatal;
@@ -2704,7 +2703,7 @@ namespace Transport
 
         sender->SetPerTargetSendQueueLimit(newSendQueueSizeLimit);
 
-        auto testMsg2(make_unique<Message>(TestMessageBody(messageBodySize)));
+        auto testMsg2(std::make_unique<Message>(TestMessageBody(messageBodySize)));
         testMsg2->Headers.Add(MessageIdHeader());
         auto err = sender->SendOneWay(target, std::move(testMsg2));
         expect(err.IsSuccess()) << fatal;
@@ -2741,22 +2740,22 @@ namespace Transport
 
         auto sender = TcpDatagramTransport::Create(L"127.0.0.1:0");
         sender->DisableListenInstanceMessage();
-        sender->SetBufferFactory(make_unique<LTBufferFactory>());
+        sender->SetBufferFactory(std::make_unique<LTBufferFactory>());
         auto receiver = TcpDatagramTransport::Create(L"127.0.0.1:0");
         receiver->DisableListenInstanceMessage();
-        receiver->SetBufferFactory(make_unique<LTBufferFactory>());
+        receiver->SetBufferFactory(std::make_unique<LTBufferFactory>());
 
-        const std::uint64_t replyId = numeric_limits<std::uint64_t>::max() / 11;
+        const std::uint64_t replyId = std::numeric_limits<std::uint64_t>::max() / 11;
         AutoResetEvent replyReceived;
         sender->SetMessageHandler(
             [&replyReceived](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
             {
                 Trace.WriteInfo(TraceType, "[sender] got reply from {0}", st->Address());
 
-                vector<const_buffer> buffers;
+                std::vector<const_buffer> buffers;
                 Invariant(msg->GetBody(buffers));
 
-                size_t totalBytes = 0;
+                std::size_t totalBytes = 0;
                 for(auto const & buffer : buffers)
                 {
                     totalBytes += buffer.size();
@@ -2779,17 +2778,17 @@ namespace Transport
                 replyReceived.Set();
             });
 
-        const std::uint64_t requestId = numeric_limits<std::uint64_t>::max() / 7;
+        const std::uint64_t requestId = std::numeric_limits<std::uint64_t>::max() / 7;
         AutoResetEvent messageReceived;
         receiver->SetMessageHandler(
             [&receiver, &messageReceived, &sender](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
             {
                 Trace.WriteInfo(TraceType, "[receiver] got request from {0}", st->Address());
 
-                vector<const_buffer> buffers;
+                std::vector<const_buffer> buffers;
                 Invariant(msg->GetBody(buffers));
 
-                size_t totalBytes = 0;
+                std::size_t totalBytes = 0;
                 for(auto const & buffer : buffers)
                 {
                     totalBytes += buffer.size();
@@ -2813,8 +2812,8 @@ namespace Transport
 
                 auto replyBody = new TestLeaseMessage(replyId);
                 TestLeaseMessage testReply(replyId);
-                vector<const_buffer> replyBufferList(1, const_buffer(replyBody, sizeof(TestLeaseMessage)));
-                auto reply = make_unique<Message>(
+                std::vector<const_buffer> replyBufferList(1, const_buffer(replyBody, sizeof(TestLeaseMessage)));
+                auto reply = std::make_unique<Message>(
                     replyBufferList,
                     [] (std::vector<Common::const_buffer> const &, void* bodyBuffer) { delete bodyBuffer; },
                     replyBody);
@@ -2832,8 +2831,8 @@ namespace Transport
         expect(target) << fatal;
 
         TestLeaseMessage testLeaseMessage(requestId);
-        vector<const_buffer> bufferList(1, const_buffer(&testLeaseMessage, sizeof(testLeaseMessage)));
-        auto oneway = make_unique<Message>(
+        std::vector<const_buffer> bufferList(1, const_buffer(&testLeaseMessage, sizeof(testLeaseMessage)));
+        auto oneway = std::make_unique<Message>(
             bufferList,
             [] (std::vector<Common::const_buffer> const &, void*) {},
             nullptr);
@@ -2863,8 +2862,8 @@ namespace Transport
         auto sender = TcpDatagramTransport::CreateClient();
         auto receiver = TcpDatagramTransport::Create(L"127.0.0.1:0");
 
-        size_t toSend = 3;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::size_t toSend = 3;
+        std::wstring testAction = TTestUtil::GetGuidAction();
         AutoResetEvent messageReceived;
         atomic_uint64 receiveCount(0);
         TTestUtil::SetMessageHandler(
@@ -2885,14 +2884,14 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        for(size_t bodySize = 1024*1024; ; bodySize += bodySize)
+        for(std::size_t bodySize = 1024*1024; ; bodySize += bodySize)
         {
             TestMessageBody body(bodySize);
-            auto msg = make_unique<Message>(body);
+            auto msg = std::make_unique<Message>(body);
             msg->Headers.Add(ActionHeader(testAction));
             msg->Headers.Add(MessageIdHeader());
 
-            size_t chunkCount = 0;
+            std::size_t chunkCount = 0;
             for (BiqueChunkIterator chunk = msg->BeginHeaderChunks(); chunk != msg->EndHeaderChunks(); ++chunk)
             {
                 ++chunkCount;
@@ -2912,7 +2911,7 @@ namespace Transport
 
             for (; toSend > 0; --toSend)
             {
-                auto msg = make_unique<Message>(body);
+                auto msg = std::make_unique<Message>(body);
                 msg->Headers.Add(ActionHeader(testAction));
                 msg->Headers.Add(MessageIdHeader());
                 Trace.WriteInfo(TraceType, "[sender] sending {0}", msg->MessageId);
@@ -2945,14 +2944,14 @@ namespace Transport
 
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             receiver,
             testAction,
             [](MessageUPtr & message, ISendTarget::SPtr const & st) -> void
             {
                 Trace.WriteInfo(TraceType, "receiver: got a message {0} {1}", message->MessageId, st->Address());
-                auto target = static_pointer_cast<TcpSendTarget>(st);
+                auto target = std::static_pointer_cast<TcpSendTarget>(st);
                 target->Test_SuspendReceive();
                 Threadpool::Post([target] { target->Test_ResumeReceive(); }, TimeSpan::FromSeconds(30));
             });
@@ -2974,14 +2973,14 @@ namespace Transport
         expect(target) << fatal;
 
         ULONG messageBodySize = 4096;
-        shared_ptr<ManualResetEvent> messageExpired = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<ManualResetEvent> messageExpired = std::make_shared<ManualResetEvent>(false);
 
         Stopwatch stopwatch;
         stopwatch.Start();
 
         while (!messageExpired->WaitOne(TimeSpan::Zero) && (stopwatch.Elapsed < TimeSpan::FromSeconds(6)))
         {
-            auto testMsg(make_unique<Message>(TestMessageBody(messageBodySize)));
+            auto testMsg(std::make_unique<Message>(TestMessageBody(messageBodySize)));
             testMsg->Headers.Add(MessageIdHeader());
             testMsg->Headers.Add(ActionHeader(testAction));
             testMsg->SetSendStatusCallback([messageExpired](ErrorCode const & failure, MessageUPtr&&)
@@ -2994,7 +2993,7 @@ namespace Transport
             });
 
             sender->SendOneWay(target, std::move(testMsg), TimeSpan::Zero);
-            this_thread::yield();
+            std::this_thread::yield();
         }
 
         expect(messageExpired->WaitOne(TimeSpan::Zero)) << fatal;
@@ -3149,7 +3148,7 @@ namespace Transport
             expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
         }
 
-        wstring testAction = L"BlockMe";
+        std::wstring testAction = L"BlockMe";
         AutoResetEvent blocker(false);
         TTestUtil::SetMessageHandler(
             receiver,
@@ -3168,7 +3167,7 @@ namespace Transport
         expect(target) << fatal;
 
         TcpTestMessage body(L"test message for receive thread deadlock detection");
-        auto oneway(make_unique<Message>(body));
+        auto oneway(std::make_unique<Message>(body));
         oneway->Headers.Add(MessageIdHeader());
         oneway->Headers.Add(ActorHeader(Actor::GenericTestActor));
         oneway->Headers.Add(ActionHeader(testAction));
@@ -3224,7 +3223,7 @@ namespace Transport
         expect(receiver->Start().IsSuccess()) << fatal;
 
         auto target = sender->ResolveTarget(receiver->ListenAddress());
-        auto msg(make_unique<Message>());
+        auto msg(std::make_unique<Message>());
         sender->SendOneWay(target, std::move(msg));
 
         if (!keepExternalSendTargetReference)
@@ -3250,7 +3249,7 @@ namespace Transport
         auto receiver = TcpDatagramTransport::Create(receiverAddress);
 
         AutoResetEvent replyReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             sender,
             testAction,
@@ -3273,12 +3272,12 @@ namespace Transport
             messageReceived.Set();
 
             // ping back
-            MessageUPtr reply = make_unique<Message>();
+            MessageUPtr reply = std::make_unique<Message>();
             reply->Headers.Add(ActionHeader(testAction));
             reply->Headers.Add(MessageIdHeader());
             reply->Idempotent = true;
             Trace.WriteInfo(TraceType, "[receiver] sending {0}", reply->MessageId);
-            receiver->SendOneWay(st, move(reply));
+            receiver->SendOneWay(st, std::move(reply));
         });
 
         expect(receiver->Start().IsSuccess()) << fatal;
@@ -3291,7 +3290,7 @@ namespace Transport
         expect(!(receivedReplyOne)) << fatal;
 
         TcpTestMessage body(L"Message message message message oh yeah");
-        auto request(make_unique<Message>(body));
+        auto request(std::make_unique<Message>(body));
         request->Headers.Add(ActionHeader(testAction));
         request->Headers.Add(MessageIdHeader());
         Random r;
@@ -3318,8 +3317,8 @@ namespace Transport
         target->TargetDown(); // break connection for receiver
         target = nullptr; // release our reference
 
-        size_t targetCountInSender = 0;
-        size_t targetCountInReceiver = 0;
+        std::size_t targetCountInSender = 0;
+        std::size_t targetCountInReceiver = 0;
         for (int i = 0; i < 600; ++i)
         {
             targetCountInSender = sender->SendTargetCount();
@@ -3366,15 +3365,15 @@ namespace Transport
         AutoResetEvent receivedEnoughMessages;
 
         const std::int32_t sendTotal = 400;
-        shared_ptr<Common::atomic_long> receiveCount = make_shared<Common::atomic_long>(0);
+        std::shared_ptr<Common::atomic_long> receiveCount = std::make_shared<Common::atomic_long>(0);
 
-        auto bodyByteBlock = make_shared<vector<::byte>>(messageSize);
+        auto bodyByteBlock = std::make_shared<std::vector<::byte>>(messageSize);
         for (int i = 0; i < messageSize; ++i)
         {
             (*bodyByteBlock)[i] = (i & 0xff); // set up pattern for receiving side to verify
         }
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             receiver,
             testAction,
@@ -3388,7 +3387,7 @@ namespace Transport
                     msg->TraceId(), msg->SerializedHeaderSize(), msg->SerializedBodySize(), receivedSoFar);
 
                 //verify message body
-                vector<const_buffer> buffers;
+                std::vector<const_buffer> buffers;
                 expect(msg->GetBody(buffers)) << fatal;
                 int byteCount = 0;
                 for(auto const & buffer : buffers)
@@ -3427,7 +3426,7 @@ namespace Transport
         const_buffer myBuffer(bodyByteBlock->data(), messageSize);
         buffers.push_back(myBuffer);
 
-        shared_ptr<Common::atomic_long> callbackCounter = make_shared<Common::atomic_long>(0);
+        std::shared_ptr<Common::atomic_long> callbackCounter = std::make_shared<Common::atomic_long>(0);
 
         Transport::Message::DeleteCallback callback = [callbackCounter, sender](std::vector<Common::const_buffer> const &, void *)
         {
@@ -3441,7 +3440,7 @@ namespace Transport
 
         for (int i = 0; i < sendTotal; ++i)
         {
-            auto oneway(make_unique<Message>(buffers, callback, bodyByteBlock->data()));
+            auto oneway(std::make_unique<Message>(buffers, callback, bodyByteBlock->data()));
             oneway->Headers.Add(MessageIdHeader());
             oneway->Headers.Add(ActionHeader(testAction));
             Trace.WriteInfo(TraceType, "sending {0}: header = {1}, body = {2}", oneway->TraceId(), oneway->SerializedHeaderSize(), oneway->SerializedBodySize());
@@ -3473,7 +3472,7 @@ namespace Transport
         receiver->Stop();
     }
 
-    void TcpTransportTests::ClientTcpTest(wstring const & serverAddress)
+    void TcpTransportTests::ClientTcpTest(std::wstring const & serverAddress)
     {
         auto sender = TcpDatagramTransport::CreateClient();
         auto receiver = TcpDatagramTransport::Create(serverAddress);
@@ -3494,7 +3493,7 @@ namespace Transport
             messageReceived.Set();
 
             // ping back
-            receiver->SendOneWay(st, make_unique<Message>());
+            receiver->SendOneWay(st, std::make_unique<Message>());
         });
 
         expect(receiver->Start().IsSuccess()) << fatal;
@@ -3506,7 +3505,7 @@ namespace Transport
         expect(!(receivedReplyOne)) << fatal;
             
         TcpTestMessage body(L"Message message message message oh yeah");
-        sender->SendOneWay(target, make_unique<Message>(body));
+        sender->SendOneWay(target, std::make_unique<Message>(body));
 
         bool receivedMessageOne = messageReceived.WaitOne(TimeSpan::FromSeconds(30));
         expect(receivedMessageOne) << fatal;
@@ -3536,7 +3535,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "[receiver] got message {0}", msg->TraceId());
             receiverGotMessage.Set();
 
-            auto reply(make_unique<Message>());
+            auto reply(std::make_unique<Message>());
             reply->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "[receiver] sending reply {0}", reply->TraceId());
             receiver->SendOneWay(st, std::move(msg));
@@ -3568,7 +3567,7 @@ namespace Transport
         auto target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        auto msg(make_unique<Message>());
+        auto msg(std::make_unique<Message>());
         msg->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(TraceType, "[sender] sending message {0}", msg->TraceId());
         sender->SendOneWay(target, std::move(msg));
@@ -3645,7 +3644,7 @@ namespace Transport
         auto target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        auto msg(make_unique<Message>());
+        auto msg(std::make_unique<Message>());
         msg->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(TraceType, "[sender] sending message {0}", msg->TraceId());
         sender->SendOneWay(target, std::move(msg));
@@ -3682,7 +3681,7 @@ namespace Transport
         Common::atomic_bool firstReceiveCallback(true);
         std::uint32_t lastReceivedMessageIndex;
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             receiver,
             testAction,
@@ -3696,7 +3695,7 @@ namespace Transport
             if (firstReceiveCallback.exchange(false))
             {
                 Trace.WriteInfo(TraceType, "[receiver] suspend receiving for {0} to trigger message backup on sender", receiveBlockingTime);
-                auto target = static_pointer_cast<TcpSendTarget>(st);
+                auto target = std::static_pointer_cast<TcpSendTarget>(st);
                 target->Test_SuspendReceive();
                 Threadpool::Post([target] { target->Test_ResumeReceive(); }, receiveBlockingTime);
             }
@@ -3719,20 +3718,20 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", TransportSecurity().LocalWindowsIdentity());
         expect(target) << fatal;
 
-        auto firstMsg = make_unique<Message>();
+        auto firstMsg = std::make_unique<Message>();
         firstMsg->Headers.Add(ActionHeader(testAction));
         firstMsg->Headers.Add(MessageIdHeader());
         sender->SendOneWay(target, std::move(firstMsg));
         expect(messageReceived.WaitOne(outgoingMessageExpiration + TimeSpan::FromSeconds(30))) << fatal;
 
-        shared_ptr<ManualResetEvent> messageExpired = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<ManualResetEvent> messageExpired = std::make_shared<ManualResetEvent>(false);
         Stopwatch stopwatch;
         stopwatch.Start();
 
         while (!messageExpired->WaitOne(TimeSpan::Zero) && (stopwatch.Elapsed <= receiveBlockingTime))
         {
             TestMessageBody body(8192);
-            auto testMsg(make_unique<Message>(body));
+            auto testMsg(std::make_unique<Message>(body));
             testMsg->Headers.Add(ActionHeader(testAction));
             testMsg->Headers.Add(MessageIdHeader());
             testMsg->SetSendStatusCallback([messageExpired](ErrorCode const & failure, MessageUPtr&&)
@@ -3755,7 +3754,7 @@ namespace Transport
         // verify message can reach destination after message expiration happens, without having connection fault
         for (int i = 0; i < 2000; ++ i)
         {
-            auto newMsg = make_unique<Message>();
+            auto newMsg = std::make_unique<Message>();
             newMsg->Headers.Add(ActionHeader(testAction));
             newMsg->Headers.Add(MessageIdHeader());
             std::uint32_t sendingIndex = newMsg->MessageId.Index;
@@ -3777,9 +3776,9 @@ namespace Transport
     void TcpTransportTests::TargetInstanceTestSendRequest(
         IDatagramTransportSPtr const & srcNode,
         ISendTarget::SPtr const & target,
-        wstring const & action)
+        std::wstring const & action)
     {
-        auto request = make_unique<Message>();
+        auto request = std::make_unique<Message>();
         request->Headers.Add(ActionHeader(action));
         request->Headers.Add(MessageIdHeader());
         Trace.WriteInfo(
@@ -3787,15 +3786,15 @@ namespace Transport
             "node1 sending request {0} to {1} at {2}",
             request->TraceId(), TextTracePtr(target.get()), target->Address());
 
-        srcNode->SendOneWay(target, move(request));
+        srcNode->SendOneWay(target, std::move(request));
     }
 
     void TcpTransportTests::TargetInstanceTestCheckConnecitonCount(
         ISendTarget::SPtr const & target,
-        wstring const & connectionType,
-        size_t expected)
+        std::wstring const & connectionType,
+        std::size_t expected)
     {
-        size_t connectionCount = target->ConnectionCount();
+        std::size_t connectionCount = target->ConnectionCount();
         Trace.WriteInfo(
             TraceType,
             "{0} connection count = {1}, expected = {2}",

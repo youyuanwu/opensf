@@ -13,48 +13,47 @@ import std;
 import opensf.common.strings;
 
 using namespace Common;
-using namespace std;
 
-vector<OperatorSPtr>* Expression::CreateOperators()
+std::vector<OperatorSPtr>* Expression::CreateOperators()
 {
-    vector<OperatorSPtr>* operators = new vector<OperatorSPtr>();
+    std::vector<OperatorSPtr>* operators = new std::vector<OperatorSPtr>();
     operators->reserve(16);
-    operators->push_back(make_shared<LiteralOperator>(1, L"("));
-    operators->push_back(make_shared<LiteralOperator>(1, L")"));
-    operators->push_back(make_shared<BooleanOperator>(2, L"||"));
-    operators->push_back(make_shared<BooleanOperator>(3, L"&&"));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"=="));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"!="));
-    operators->push_back(make_shared<ComparisonOperator>(4, L">="));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"<="));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"<"));
-    operators->push_back(make_shared<ComparisonOperator>(4, L">"));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"^P"));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"!^P"));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"^"));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"!^"));
-    operators->push_back(make_shared<ComparisonOperator>(4, L"~"));
-    operators->push_back(make_shared<BooleanOperator>(6, L"!"));
+    operators->push_back(std::make_shared<LiteralOperator>(1, L"("));
+    operators->push_back(std::make_shared<LiteralOperator>(1, L")"));
+    operators->push_back(std::make_shared<BooleanOperator>(2, L"||"));
+    operators->push_back(std::make_shared<BooleanOperator>(3, L"&&"));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"=="));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"!="));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L">="));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"<="));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"<"));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L">"));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"^P"));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"!^P"));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"^"));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"!^"));
+    operators->push_back(std::make_shared<ComparisonOperator>(4, L"~"));
+    operators->push_back(std::make_shared<BooleanOperator>(6, L"!"));
     return operators;
 }
 
-vector<OperatorSPtr>* Expression::operators_ = Expression::CreateOperators();
-OperatorSPtr* Expression::Sentinal = new OperatorSPtr(make_shared<LiteralOperator>(0, L"Dummy"));
+std::vector<OperatorSPtr>* Expression::operators_ = Expression::CreateOperators();
+OperatorSPtr* Expression::Sentinal = new OperatorSPtr(std::make_shared<LiteralOperator>(0, L"Dummy"));
 
-ExpressionSPtr Expression::ReadToken(wstring const& expression, size_t & start)
+ExpressionSPtr Expression::ReadToken(std::wstring const& expression, std::size_t & start)
 {
     if (start > expression.size())
     {
         return nullptr;
     }
 
-    size_t i;
+    std::size_t i;
     for (i = start; i < expression.size(); i++)
     {
         wchar_t c = expression[i];
         if (!((c >= L'A' && c <= L'Z') || (c >= L'a' && c <= 'z') || (c >= L'0' && c <= L'9')))
         {
-            size_t j = i;
+            std::size_t j = i;
             if (ReadOperator(expression, j) != nullptr)
             {
                 break;
@@ -62,7 +61,7 @@ ExpressionSPtr Expression::ReadToken(wstring const& expression, size_t & start)
         }
     }
 
-    wstring token = expression.substr(start, i - start);
+    std::wstring token = expression.substr(start, i - start);
     StringUtility::TrimSpaces(token);
     start = i;
     
@@ -71,10 +70,10 @@ ExpressionSPtr Expression::ReadToken(wstring const& expression, size_t & start)
         return nullptr;
     }
 
-    return make_shared<Expression>(make_shared<LiteralOperator>(5, token));
+    return std::make_shared<Expression>(std::make_shared<LiteralOperator>(5, token));
 }
 
-OperatorSPtr Expression::ReadOperator(wstring const& expression, size_t & start)
+OperatorSPtr Expression::ReadOperator(std::wstring const& expression, std::size_t & start)
 {
 	  for (OperatorSPtr const & op : *operators_)
     {
@@ -86,7 +85,7 @@ OperatorSPtr Expression::ReadOperator(wstring const& expression, size_t & start)
     return nullptr;
 }
 
-bool Expression::Process(stack<ExpressionSPtr> & tokens, stack<OperatorSPtr> & operators)
+bool Expression::Process(std::stack<ExpressionSPtr> & tokens, std::stack<OperatorSPtr> & operators)
 {
     if (tokens.size() < 2)
     {
@@ -96,7 +95,7 @@ bool Expression::Process(stack<ExpressionSPtr> & tokens, stack<OperatorSPtr> & o
     OperatorSPtr op = operators.top();
     operators.pop();
 
-    ExpressionSPtr result = make_shared<Expression>(op);
+    ExpressionSPtr result = std::make_shared<Expression>(op);
     result->rightChild_ = tokens.top();
 
     if (result->rightChild_ == nullptr)
@@ -147,11 +146,11 @@ bool Expression::Process(stack<ExpressionSPtr> & tokens, stack<OperatorSPtr> & o
     return true;
 }
 
-ExpressionSPtr Expression::Build(wstring const& expression)
+ExpressionSPtr Expression::Build(std::wstring const& expression)
 {
     if (expression.size() == 0)
     {
-        return make_shared<Expression>(make_shared<LiteralOperator>(0, L"true"));
+        return std::make_shared<Expression>(std::make_shared<LiteralOperator>(0, L"true"));
     }
 
     std::stack<ExpressionSPtr> tokens;
@@ -159,7 +158,7 @@ ExpressionSPtr Expression::Build(wstring const& expression)
 
     operators.push(*Sentinal);
 
-    size_t start = 0;
+    std::size_t start = 0;
     bool isToken = true;
     bool forPrimary = false;
 
@@ -248,12 +247,12 @@ ExpressionSPtr Expression::Build(wstring const& expression)
     return tokens.top();
 }
 
-OperationResult Expression::Evaluate(map<wstring, wstring> params, bool forPrimary)
+OperationResult Expression::Evaluate(std::map<std::wstring, std::wstring> params, bool forPrimary)
 {
     return op_->Evaluate(params, leftChild_, rightChild_, forPrimary);
 }
 
-bool Expression::Evaluate(map<wstring, wstring> params, wstring & error, bool forPrimary)
+bool Expression::Evaluate(std::map<std::wstring, std::wstring> params, std::wstring & error, bool forPrimary)
 {
     OperationResult result  = Evaluate(params, forPrimary);
     if (result.IsError())

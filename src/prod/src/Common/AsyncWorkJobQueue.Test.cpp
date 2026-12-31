@@ -19,6 +19,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -26,7 +27,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
 namespace Common
 {
@@ -241,7 +241,7 @@ namespace Common
             {
                 if (enable)
                 {
-                    event_ = make_unique<ManualResetEvent>();
+                    event_ = std::make_unique<ManualResetEvent>();
                 }
             }
 
@@ -265,8 +265,8 @@ namespace Common
             }
 
         private:
-            wstring name_;
-            unique_ptr<ManualResetEvent> event_;
+            std::wstring name_;
+            std::unique_ptr<ManualResetEvent> event_;
         };
 
         std::weak_ptr<AsyncWorkJobRoot> owner_;
@@ -287,18 +287,18 @@ namespace Common
         int expectedMaxQueueSize,
         int expectedMaxProcessingCount,
         int expectedActiveThreads,
-        size_t expectedItemCount,
-        size_t expectedAsyncReadyItemCount,
-        size_t expectedPendingProcessItemCount,
+        std::size_t expectedItemCount,
+        std::size_t expectedAsyncReadyItemCount,
+        std::size_t expectedPendingProcessItemCount,
         int retryCount = 10)
     {
         int maxThreads;
         int maxQueueSize;
         int maxProcessingCount;
         int activeThreads;
-        size_t itemCount;
-        size_t asyncReadyItemCount;
-        size_t pendingProcessItemCount;
+        std::size_t itemCount;
+        std::size_t asyncReadyItemCount;
+        std::size_t pendingProcessItemCount;
 
         while (retryCount > 0)
         {
@@ -318,7 +318,7 @@ namespace Common
                 (itemCount == expectedItemCount) &&
                 (asyncReadyItemCount == expectedAsyncReadyItemCount) &&
                 (pendingProcessItemCount == expectedPendingProcessItemCount);
-            wstring msg;
+            std::wstring msg;
             StringWriter writer(msg);
             writer.Write(
                 "configuration: maxThreads={0}/{1},maxQueueSize={2}/{3},maxPending={4}/{5} ",
@@ -382,7 +382,7 @@ namespace Common
     void Cases::TestAsyncWorkJobItemStateTransitions()
     {
         // Tests state transitions for the simplest async work job item
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
 
         //
         // Completed sync
@@ -422,14 +422,14 @@ namespace Common
         int maxQueueSize = 4;
         int maxProcessingCount = maxQueueSize;
 
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
 
         auto jobRootCopy = jobRoot;
         AsyncWorkJobQueue<TestAsyncWorkJobItemSPtr> jobQueue(
             L"TestAsyncWorkJobQueueStatistics",
             L"",
-            move(jobRootCopy),
-            make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
+            std::move(jobRootCopy),
+            std::make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
             false);
 
         // Queue is empty
@@ -439,11 +439,11 @@ namespace Common
         // Enqueue item that completes sync
         //
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             syncJobItem->CheckState(AsyncWorkJobItemState::NotStarted);
             auto syncJobItemCopy = syncJobItem;
 
-            expect(jobQueue.Enqueue(move(syncJobItemCopy)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(syncJobItemCopy)).IsSuccess()) << fatal;
 
             // job item is placed in items_, a job is created to pick it up and then it's moved to pending items
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize, maxProcessingCount, 1, 0, 0, 1);
@@ -470,11 +470,11 @@ namespace Common
         // Enqueue item that completes async
         //
         {
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, false);
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, false);
             asyncJobItem->CheckState(AsyncWorkJobItemState::NotStarted);
 
             auto asyncJobItemCopy = asyncJobItem;
-            expect(jobQueue.Enqueue(move(asyncJobItemCopy)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(asyncJobItemCopy)).IsSuccess()) << fatal;
 
             // job item is placed in items and a thread is created to pick it up, at which point is moved to pending items
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, 1, 0, 0, 1);
@@ -513,28 +513,28 @@ namespace Common
         int maxQueueSize = 5;
         int maxProcessingCount = maxQueueSize;
 
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
 
         auto jobRootCopy = jobRoot;
         AsyncWorkJobQueue<TestAsyncWorkJobItemSPtr> jobQueue(
             L"TestAsyncWorkJobQueueWithSyncWorkAndQueueFull",
             L"",
-            move(jobRootCopy),
-            make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
+            std::move(jobRootCopy),
+            std::make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
             false);
 
         // Queue is empty
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, 0, 0, 0, 0);
 
-        vector<TestAsyncWorkJobItemSPtr> jobs;
+        std::vector<TestAsyncWorkJobItemSPtr> jobs;
 
         // Because the items that are executed are counted until they complete, the max number of items that
         // can be queued is maxQueueSize.
         for (int i = 0; i < maxQueueSize; ++i)
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(syncJobItem)).IsSuccess()) << fatal;
         }
 
         // maxThreads are executed, the rest up to maxQueueSize are queued in items_
@@ -545,8 +545,8 @@ namespace Common
         long rejectCount = 3;
         for (int i = 0; i < rejectCount; ++i)
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
-            auto error = jobQueue.Enqueue(move(syncJobItem));
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto error = jobQueue.Enqueue(std::move(syncJobItem));
             expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
 
@@ -561,16 +561,16 @@ namespace Common
 
         // One work is accepted
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(syncJobItem)).IsSuccess()) << fatal;
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, maxQueueSize - maxThreads, 0, maxThreads);
         }
 
         // Next work is rejected
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
-            auto error = jobQueue.Enqueue(move(syncJobItem));
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto error = jobQueue.Enqueue(std::move(syncJobItem));
             expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
             CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, maxQueueSize - maxThreads, 0, maxThreads);
         }
@@ -601,13 +601,13 @@ namespace Common
         // Since the queue is empty, the deque policy is again Fifo
         // Queue more items but do not hit queue full and check the items are picked up using Fifo.
         // Thread1 picks [first] and Thread2 [first+1].
-        size_t first = jobs.size();
+        std::size_t first = jobs.size();
         int count = maxQueueSize - 1;
         for (int i= 0; i < count; ++i)
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(syncJobItem)).IsSuccess()) << fatal;
         }
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, count - maxThreads, 0, maxThreads);
 
@@ -617,9 +617,9 @@ namespace Common
 
         // Insert one more item, [first+4]
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
             jobs.push_back(syncJobItem);
-            expect(jobQueue.Enqueue(move(syncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(syncJobItem)).IsSuccess()) << fatal;
         }
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, count - maxThreads, 0, maxThreads);
 
@@ -639,8 +639,8 @@ namespace Common
 
         // Insert after close fails, but enqueuedfailed is not called
         {
-            auto syncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
-            auto error = jobQueue.Enqueue(move(syncJobItem));
+            auto syncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto error = jobQueue.Enqueue(std::move(syncJobItem));
             expect(error.IsError(ErrorCodeValue::ObjectClosed)) << fatal;
         }
 
@@ -656,27 +656,27 @@ namespace Common
         int maxQueueSize = 5;
         int maxProcessingCount = maxQueueSize;
 
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
 
         auto jobRootCopy = jobRoot;
         AsyncWorkJobQueue<TestAsyncWorkJobItemSPtr> jobQueue(
             L"TestAsyncWorkJobQueueWithAsyncWorkAndQueueFull",
             L"",
-            move(jobRootCopy),
-            make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
+            std::move(jobRootCopy),
+            std::make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
             false,
             DequePolicy::Fifo);
 
         // Queue is empty
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, 0, 0, 0, 0);
 
-        vector<TestAsyncWorkJobItemSPtr> jobs;
+        std::vector<TestAsyncWorkJobItemSPtr> jobs;
 
         for (int i = 0; i < maxQueueSize; ++i)
         {
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, false);
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, false);
             jobs.push_back(asyncJobItem);
-            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // maxThreads are executed, the rest up to maxQueueSize are queued in items_
@@ -686,8 +686,8 @@ namespace Common
 
         // Since items are blocked, no progress is made and the queue can't accept anymore items
         {
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
-            auto error = jobQueue.Enqueue(move(asyncJobItem));
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto error = jobQueue.Enqueue(std::move(asyncJobItem));
             expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
 
@@ -702,8 +702,8 @@ namespace Common
 
         // items + pending = max size, reject items
         {
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
-            auto error = jobQueue.Enqueue(move(asyncJobItem));
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto error = jobQueue.Enqueue(std::move(asyncJobItem));
             expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
         expect(2 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
@@ -718,8 +718,8 @@ namespace Common
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, 1, 1, maxThreads + 1);
         // items + pending + async = max size, reject items
         {
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
-            auto error = jobQueue.Enqueue(move(asyncJobItem));
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto error = jobQueue.Enqueue(std::move(asyncJobItem));
             expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
         expect(3 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
@@ -734,16 +734,16 @@ namespace Common
 
         // 4 items stuck waiting, one more is accepted, [5]
         {
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, false);
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, false);
             jobs.push_back(asyncJobItem);
-            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize,  maxProcessingCount, maxThreads, 1, 0, maxThreads + 2);
         // queue full again, reject
         {
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(jobRoot, true);
-            auto error = jobQueue.Enqueue(move(asyncJobItem));
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(jobRoot, true);
+            auto error = jobQueue.Enqueue(std::move(asyncJobItem));
             expect(error.IsError(ErrorCodeValue::JobQueueFull)) << fatal;
         }
         expect(4 == jobRoot->GetEnqueuedFailedJobs()) << fatal;
@@ -802,7 +802,7 @@ namespace Common
 
     void Cases::TestAsyncWorkJobQueueThrottlePendingMaxCount()
     {
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
 
         int maxQueueSize = 10;
         int maxThreads = 2;
@@ -812,16 +812,16 @@ namespace Common
         AsyncWorkJobQueue<TestAsyncWorkJobItemSPtr> jobQueue(
             L"TestAsyncWorkJobQueueThrottlePendingMaxCount",
             L"",
-            move(jobRootCopy),
-            make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
+            std::move(jobRootCopy),
+            std::make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
             false);
 
         // Fill the queue.
-        vector<TestAsyncWorkJobItemSPtr> jobs;
+        std::vector<TestAsyncWorkJobItemSPtr> jobs;
         for (int i = 0; i < maxQueueSize; ++i)
         {
             // Do not block start and end, just block the callback
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(
                 jobRoot,
                 false,
                 false /*useWaitProcessStartSignal*/,
@@ -829,7 +829,7 @@ namespace Common
                 false /*useWaitProcessEndSignal*/,
                 false /*useWaitProcessCompleteStartSignal*/);
             jobs.push_back(asyncJobItem);
-            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // Since start is not blocked, Thread1 and Thread2 pick up items to execute
@@ -869,7 +869,7 @@ namespace Common
 
     void Cases::TestAsyncWorkJobQueueTimedOutJobs()
     {
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
 
         int maxQueueSize = 10;
         int maxThreads = 2;
@@ -879,17 +879,17 @@ namespace Common
         AsyncWorkJobQueue<TestAsyncWorkJobItemSPtr> jobQueue(
             L"TestAsyncWorkJobQueueTimedOutJobs",
             L"",
-            move(jobRootCopy),
-            make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
+            std::move(jobRootCopy),
+            std::make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
             false);
 
         // Fill the queue.
-        vector<TestAsyncWorkJobItemSPtr> jobs;
+        std::vector<TestAsyncWorkJobItemSPtr> jobs;
         for (int i = 0; i < maxQueueSize; ++i)
         {
             // Block start only for first items, that are picked up by threads
             bool blockStart = (i < maxThreads);
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(
                 jobRoot,
                 false,
                 blockStart /*useWaitProcessStartSignal*/,
@@ -898,7 +898,7 @@ namespace Common
                 false /*useWaitProcessCompleteStartSignal*/,
                 TimeSpan::FromSeconds(1));
             jobs.push_back(asyncJobItem);
-            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // Since start is blocked, Thread1 and Thread2 pick up first 2 items and wait until start is invoked
@@ -924,7 +924,7 @@ namespace Common
 
     void Cases::TestAsyncWorkJobQueueParallelStartAndReadyToComplete()
     {
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
 
         int maxQueueSize = 10;
         int maxThreads = 5;
@@ -933,13 +933,13 @@ namespace Common
         AsyncWorkJobQueue<TestAsyncWorkJobItemSPtr> jobQueue(
             L"TestAsyncWorkJobQueueParallelStartAndReadyToComplete",
             L"",
-            move(jobRootCopy),
-            make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
+            std::move(jobRootCopy),
+            std::make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
             false);
 
         // Add one async work, where complete start is blocked,
         // to test that async ready to complete is executed in parallel with Process
-        auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(
+        auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(
             jobRoot,
             false,
             false /*useWaitProcessStartSignal*/,
@@ -947,7 +947,7 @@ namespace Common
             false /*useWaitProcessEndSignal*/,
             true /*useWaitProcessCompleteStartSignal*/);
         auto jobCopy = asyncJobItem;
-        expect(jobQueue.Enqueue(move(jobCopy)).IsSuccess()) << fatal;
+        expect(jobQueue.Enqueue(std::move(jobCopy)).IsSuccess()) << fatal;
 
         // Thread 1 starts the job item, callback is started and then async ready to complete waits for start to be done
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize, maxProcessingCount, 1, 0, 0, 1);
@@ -961,8 +961,8 @@ namespace Common
 
     void Cases::TestAsyncWorkJobQueueClose()
     {
-        auto jobRoot = make_shared<AsyncWorkJobRoot>();
-        weak_ptr<AsyncWorkJobRoot> jobRootWeak(jobRoot);
+        auto jobRoot = std::make_shared<AsyncWorkJobRoot>();
+        std::weak_ptr<AsyncWorkJobRoot> jobRootWeak(jobRoot);
 
         int maxQueueSize = 10;
         int maxThreads = 5;
@@ -971,17 +971,17 @@ namespace Common
         AsyncWorkJobQueue<TestAsyncWorkJobItemSPtr> jobQueue(
             L"TestAsyncWorkJobItemCloseRootAfterClosed",
             L"",
-            move(jobRootCopy),
-            make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
+            std::move(jobRootCopy),
+            std::make_unique<DefaultJobQueueConfigSettingsHolder>(maxThreads, maxQueueSize, maxProcessingCount),
             false);
 
         // Add a couple of async work
         int workCount = maxThreads;
-        vector<TestAsyncWorkJobItemSPtr> jobs;
+        std::vector<TestAsyncWorkJobItemSPtr> jobs;
         for (int i = 0; i < workCount; ++i)
         {
             // Do not block start and end, just block the callback
-            auto asyncJobItem = make_shared<TestAsyncWorkJobItem>(
+            auto asyncJobItem = std::make_shared<TestAsyncWorkJobItem>(
                 jobRoot,
                 false,
                 false /*useWaitProcessStartSignal*/,
@@ -989,16 +989,16 @@ namespace Common
                 false /*useWaitProcessEndSignal*/,
                 false /*useWaitProcessCompleteStartSignal*/);
             jobs.push_back(asyncJobItem);
-            expect(jobQueue.Enqueue(move(asyncJobItem)).IsSuccess()) << fatal;
+            expect(jobQueue.Enqueue(std::move(asyncJobItem)).IsSuccess()) << fatal;
         }
 
         // Create more job items, but do not add them yet to the queue
-        vector<TestAsyncWorkJobItemSPtr> rejectedJobs;
+        std::vector<TestAsyncWorkJobItemSPtr> rejectedJobs;
         int rejectWorkCount = 3;
         for (int i = 0; i < rejectWorkCount; ++i)
         {
             // Do not block start and end, just block the callback
-            rejectedJobs.push_back(make_shared<TestAsyncWorkJobItem>(jobRoot, false, false, false, false));
+            rejectedJobs.push_back(std::make_shared<TestAsyncWorkJobItem>(jobRoot, false, false, false, false));
         }
 
         // Reset the job root, it must be kept alive by the job queue.
@@ -1009,7 +1009,7 @@ namespace Common
 
         for (int i = 0; i < rejectWorkCount; ++i)
         {
-            auto error = jobQueue.Enqueue(move(rejectedJobs[i]));
+            auto error = jobQueue.Enqueue(std::move(rejectedJobs[i]));
             expect(error.IsError(ErrorCodeValue::ObjectClosed)) << fatal;
             rejectedJobs[i].reset();
         }

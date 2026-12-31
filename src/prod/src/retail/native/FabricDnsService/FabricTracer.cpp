@@ -6,6 +6,7 @@
 #include "DnsHostTypes.h"
 #include "FabricTracer.h"
 
+import std;
 import opensf.common.tracing;
 
 using namespace DNS;

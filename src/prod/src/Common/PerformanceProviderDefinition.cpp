@@ -5,12 +5,13 @@
 
 #include "Common/PerformanceProviderDefinition.h"
 
-#include <utility>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
 #include "Common/PerformanceCounterSetDefinition.h"
 #include "Common/RwLock.h"
+
+import std;
 
 using namespace Common;
 

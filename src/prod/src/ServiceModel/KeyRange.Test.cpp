@@ -5,6 +5,7 @@
 
 #include "ServiceModel/reliability/failover/KeyRange.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

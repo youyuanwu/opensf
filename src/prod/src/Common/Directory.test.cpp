@@ -18,13 +18,12 @@
 #include <sys/stat.h>
 #endif
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 Common::StringLiteral const TraceType("DirectoryTest");
 
@@ -42,33 +41,33 @@ namespace Common
         bool MethodCleanup();
 
         void CreateTestDirectory(
-            wstring const & rootDirName,
-            wstring const & fileNamePrefix,
-            wstring const & subDirPrefix,
+            std::wstring const & rootDirName,
+            std::wstring const & fileNamePrefix,
+            std::wstring const & subDirPrefix,
             int fileCount,
             int subDirCount,
             int dirDepth,
-            wstring const & fileExt = L"");
+            std::wstring const & fileExt = L"");
 
         void VerifyTestDirectoryExists(
-            wstring const & rootDirName,
-            wstring const & fileNamePrefix,
-            wstring const & subDirPrefix,
+            std::wstring const & rootDirName,
+            std::wstring const & fileNamePrefix,
+            std::wstring const & subDirPrefix,
             int fileCount,
             int subDirCount,
             int dirDepth,
-            wstring const & fileExt = L"");
+            std::wstring const & fileExt = L"");
 
         void VerifyTestDirectoryNotExists(
-            wstring const & rootDirName);
+            std::wstring const & rootDirName);
 
         void VerifyFileExists(
-            wstring const & fileName);
+            std::wstring const & fileName);
 
         void VerifyFileNotExists(
-            wstring const & fileName);
+            std::wstring const & fileName);
 
-        static wstring GetTestRootDir();
+        static std::wstring GetTestRootDir();
     };
 
     StringLiteral const DirectoryTest::TestSource("DirectoryTest");
@@ -97,10 +96,10 @@ namespace Common
         int subDirCount = 5;
         int subDirDepth = 3;
 
-        wstring src = Path::Combine(GetTestRootDir(), L"Directory.src");
-        wstring zip = Path::Combine(GetTestRootDir(), L"Directory.zip");
-        wstring zip2 = Path::Combine(GetTestRootDir(), L"Directory2.zip");
-        wstring dest = Path::Combine(GetTestRootDir(), L"Directory.dest");
+        std::wstring src = Path::Combine(GetTestRootDir(), L"Directory.src");
+        std::wstring zip = Path::Combine(GetTestRootDir(), L"Directory.zip");
+        std::wstring zip2 = Path::Combine(GetTestRootDir(), L"Directory2.zip");
+        std::wstring dest = Path::Combine(GetTestRootDir(), L"Directory.dest");
 
         CreateTestDirectory(
             src,
@@ -137,8 +136,8 @@ namespace Common
         error = destFile.TryOpen(zip2, FileMode::CreateNew, FileAccess::Write, FileShare::None, FileAttributes::Normal);
         expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip2, error).c_str()) << fatal;
 
-        size_t bufferSize = 64 * 1024;
-        vector<::byte> buffer;
+        std::size_t bufferSize = 64 * 1024;
+        std::vector<::byte> buffer;
         buffer.resize(bufferSize);
 
         Win32ULong bytesRead = 0;
@@ -259,23 +258,23 @@ namespace Common
             subDirCount,
             subDirDepth);
 
-        vector<wstring> subDirectories = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "MySubDir"), true, true);
+        std::vector<std::wstring> subDirectories = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "MySubDir"), true, true);
         auto subDirectoryCount = subDirectories.size();
         expect(subDirectoryCount == subDirCount) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", subDirectoryCount, subDirCount).c_str()) << fatal;
 
-        vector<wstring> subDirectoryWithSinglePattern = Directory::GetSubDirectories(testDir, wformatString("*{0}", "MySubDir"), true, true);
+        std::vector<std::wstring> subDirectoryWithSinglePattern = Directory::GetSubDirectories(testDir, wformatString("*{0}", "MySubDir"), true, true);
         auto subDirectoryWithPatternCount = subDirectoryWithSinglePattern.size();
         expect(subDirectoryWithPatternCount == 0) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", subDirectoryWithPatternCount, 0).c_str()) << fatal;
 
-        vector<wstring> singleSubDirectory = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "MySubDir1"), true, true);
+        std::vector<std::wstring> singleSubDirectory = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "MySubDir1"), true, true);
         auto singleSubDirectoryCount = singleSubDirectory.size();
         expect(singleSubDirectoryCount == 1) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", singleSubDirectoryCount, 1).c_str()) << fatal;
 
-        vector<wstring> missingDirectory = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "Foo"), true, true);
+        std::vector<std::wstring> missingDirectory = Directory::GetSubDirectories(testDir, wformatString("*{0}*", "Foo"), true, true);
         auto missingDirectoryCount = missingDirectory.size();
         expect(missingDirectoryCount == 0) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", missingDirectoryCount, 0).c_str()) << fatal;
 
-        vector<wstring> singleSubDirectoryWithSinglePattern = Directory::GetSubDirectories(testDir, wformatString("*{0}", "MySubDir1"), true, true);
+        std::vector<std::wstring> singleSubDirectoryWithSinglePattern = Directory::GetSubDirectories(testDir, wformatString("*{0}", "MySubDir1"), true, true);
         auto singleSubDirectoryWithPatternCount = singleSubDirectoryWithSinglePattern.size();
         expect(singleSubDirectoryWithPatternCount == 1) << Common::formatString("{0}", wformatString("Number of subdirectories doesnot match. ExpecteCount:{0}, SubDirectoryCount:{1}", singleSubDirectoryWithPatternCount, 1).c_str()) << fatal;
     }
@@ -318,17 +317,17 @@ namespace Common
             L".txt");
 
         // There is only 1 txt file in top directory. Serach all subdirectories should return only 1 file.
-        vector<wstring> topDirectoriesTxtFiles = Directory::GetFiles(testDir, L"*.txt", true, false);
+        std::vector<std::wstring> topDirectoriesTxtFiles = Directory::GetFiles(testDir, L"*.txt", true, false);
         Trace.WriteInfo("GetFilesTest", " txtFiles ExpectedCount:{0}, SubDirectoryCount:{1}", 1, topDirectoriesTxtFiles.size());
         expect(1 == topDirectoriesTxtFiles.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", 1, topDirectoriesTxtFiles.size()).c_str()) << fatal;
 
         // Get the file with the absolute name in top directory
-        vector<wstring> topDirectoriesXmlFile = Directory::GetFiles(testDir, L"MyFile0.xml", true, true);
+        std::vector<std::wstring> topDirectoriesXmlFile = Directory::GetFiles(testDir, L"MyFile0.xml", true, true);
         Trace.WriteInfo("GetFilesTest", " txtFiles ExpectedCount:{0}, SubDirectoryCount:{1}", 1, topDirectoriesXmlFile.size());
         expect(1 == topDirectoriesXmlFile.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", 1, topDirectoriesXmlFile.size()).c_str()) << fatal;
 
         // All the subdirectories have xml files. Serach to top directory should result in only top directory files.
-        vector<wstring> subDirectoriesFiles = Directory::GetFiles(testDir, L"*.xml", true, true);
+        std::vector<std::wstring> subDirectoriesFiles = Directory::GetFiles(testDir, L"*.xml", true, true);
         Trace.WriteInfo("GetFilesTest", "xmlFiles ExpectedCount:{0}, SubDirectoryCount:{1}", fileCount, subDirectoriesFiles.size());
         expect(fileCount == subDirectoriesFiles.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", fileCount, subDirectoriesFiles.size()).c_str()) << fatal;
     }
@@ -360,7 +359,7 @@ namespace Common
             subDirCount,
             subDirDepth);
 
-        string pathA = FileNormalizePath(Path::ConvertToNtPath(testDir).c_str());
+        std::string pathA = FileNormalizePath(Path::ConvertToNtPath(testDir).c_str());
         struct stat stat_data;
         expect(stat(pathA.c_str(), &stat_data) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
         // Directory::Create requests 0777; the process umask determines the actual mode.
@@ -403,13 +402,13 @@ namespace Common
     }
 
     void DirectoryTest::CreateTestDirectory(
-        wstring const & rootDirName,
-        wstring const & fileNamePrefix,
-        wstring const & subDirPrefix,
+        std::wstring const & rootDirName,
+        std::wstring const & fileNamePrefix,
+        std::wstring const & subDirPrefix,
         int fileCount,
         int subDirCount,
         int dirDepth,
-        wstring const & fileExt)
+        std::wstring const & fileExt)
     {
         if (!Directory::Exists(rootDirName))
         {
@@ -449,13 +448,13 @@ namespace Common
     }
     
     void DirectoryTest::VerifyTestDirectoryExists(
-        wstring const & rootDirName,
-        wstring const & fileNamePrefix,
-        wstring const & subDirPrefix,
+        std::wstring const & rootDirName,
+        std::wstring const & fileNamePrefix,
+        std::wstring const & subDirPrefix,
         int fileCount,
         int subDirCount,
         int dirDepth,
-        wstring const & fileExt)
+        std::wstring const & fileExt)
     {
         bool exists = Directory::Exists(rootDirName);
 
@@ -488,7 +487,7 @@ namespace Common
     }
 
     void DirectoryTest::VerifyTestDirectoryNotExists(
-        wstring const & rootDirName)
+        std::wstring const & rootDirName)
     {
         bool exists = Directory::Exists(rootDirName);
 
@@ -496,7 +495,7 @@ namespace Common
     }
 
     void DirectoryTest::VerifyFileExists(
-        wstring const & fileName)
+        std::wstring const & fileName)
     {
         bool exists = File::Exists(fileName);
 
@@ -504,14 +503,14 @@ namespace Common
     }
 
     void DirectoryTest::VerifyFileNotExists(
-        wstring const & fileName)
+        std::wstring const & fileName)
     {
         bool exists = File::Exists(fileName);
 
         expect(!exists) << Common::formatString("File {0} exists={1}", fileName, exists) << fatal;
     }
 
-    wstring DirectoryTest::GetTestRootDir()
+    std::wstring DirectoryTest::GetTestRootDir()
     {
         return wformatString("{0}", TestRootDir);
     }

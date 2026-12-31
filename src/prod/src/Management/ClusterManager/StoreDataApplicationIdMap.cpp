@@ -8,7 +8,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -30,14 +29,14 @@ StoreDataApplicationIdMap::StoreDataApplicationIdMap(
 {
 }
 
-wstring const & StoreDataApplicationIdMap::get_Type() const
+std::wstring const & StoreDataApplicationIdMap::get_Type() const
 {
     return Constants::StoreType_ApplicationIdMap;
 }
 
-wstring StoreDataApplicationIdMap::ConstructKey() const
+std::wstring StoreDataApplicationIdMap::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}", appId_);
     return temp;

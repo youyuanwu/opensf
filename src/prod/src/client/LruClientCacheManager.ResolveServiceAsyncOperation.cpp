@@ -13,7 +13,6 @@ using namespace Common;
 using namespace Client;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 using namespace ClientServerTransport;
 
@@ -28,7 +27,7 @@ LruClientCacheManager::ResolveServiceAsyncOperation::ResolveServiceAsyncOperatio
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-  : CacheAsyncOperationBase(owner, name, move(activityHeader), timeout, callback, parent)
+  : CacheAsyncOperationBase(owner, name, std::move(activityHeader), timeout, callback, parent)
   , request_(request)
   , previousRspMetadata_(previousRspMetadata)
   , currentRsp_()
@@ -46,7 +45,7 @@ ErrorCode LruClientCacheManager::ResolveServiceAsyncOperation::End(
 
     if (casted->Error.IsSuccess())
     {
-        result = move(casted->currentRsp_);
+        result = std::move(casted->currentRsp_);
     }
 
     return casted->Error;
@@ -72,7 +71,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::InitializeRequestVersi
 
 Naming::ResolvedServicePartitionSPtr && LruClientCacheManager::ResolveServiceAsyncOperation::TakeRspResult()
 {
-    return move(currentRsp_);
+    return std::move(currentRsp_);
 }
 
 // From this point on, use cacheEntry->Name instead of this->FullName or this->GetNameWithoutMembers().
@@ -184,7 +183,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::OnRspCacheMiss(
             cacheEntry->Name,
             request_));
 
-    this->SendRequest(cacheEntry, move(request), thisSPtr);
+    this->SendRequest(cacheEntry, std::move(request), thisSPtr);
 }
 
 void LruClientCacheManager::ResolveServiceAsyncOperation::SendRequest(
@@ -217,7 +216,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::OnRequestComplete(
     ClientServerReplyMessageUPtr reply;
     auto error = FabricClientImpl::RequestReplyAsyncOperation::End(operation, reply);
 
-    this->ProcessReply(error, move(reply), cacheEntry, thisSPtr);
+    this->ProcessReply(error, std::move(reply), cacheEntry, thisSPtr);
 }
 
 // Overridden in LruClientCacheManager.PrefixResolveServiceAsyncOperation
@@ -233,7 +232,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::ProcessReply(
         ResolvedServicePartition body;
         if (reply->GetBody(body))
         {
-            error = this->ProcessRspReply(move(body), cacheEntry, thisSPtr);
+            error = this->ProcessRspReply(std::move(body), cacheEntry, thisSPtr);
         }
         else
         {
@@ -259,7 +258,7 @@ ErrorCode LruClientCacheManager::ResolveServiceAsyncOperation::ProcessRspReply(
     LruClientCacheEntrySPtr const & cacheEntry,
     AsyncOperationSPtr const & thisSPtr)
 {
-    auto rsp = make_shared<ResolvedServicePartition>(move(body));
+    auto rsp = std::make_shared<ResolvedServicePartition>(std::move(body));
     
     auto error = cacheEntry->TryPutOrGetRsp(
         this->GetCacheEntryName(cacheEntry),

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ClientServerTransport;
@@ -30,7 +29,7 @@ public:
         AsyncOperationSPtr const &parent)
         : TimedAsyncOperation(timeout, callback, parent)
         , owner_(owner)
-        , request_(move(request))
+        , request_(std::move(request))
         , passThroughTarget_(false)
     {
         //
@@ -51,7 +50,7 @@ public:
         {
             request_->Headers.Replace(TimeoutHeader(RemainingTime));
             operation = owner_.ipcToProxy_.BeginSendToProxy(
-                move(request_),
+                std::move(request_),
                 RemainingTime,
                 [this](AsyncOperationSPtr const &operation)
                 {
@@ -95,7 +94,7 @@ public:
         auto casted = AsyncOperation::End<NotificationRequestAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
@@ -112,9 +111,9 @@ private:
 
 EntreeServiceTransport::EntreeServiceTransport(
     ComponentRoot const &root,
-    wstring const &listenAddress,
+    std::wstring const &listenAddress,
     Federation::NodeInstance const &instance,
-    wstring const &nodeName,
+    std::wstring const &nodeName,
     GatewayEventSource const &eventSource,
     bool useUnreliable)
     : NodeTraceComponent(instance)
@@ -175,7 +174,7 @@ AsyncOperationSPtr EntreeServiceTransport::Test_BeginRequestReply(
     AsyncOperationSPtr const &parent)
 {
     return ipcToProxy_.GetInnerRequestReply()->BeginRequest(
-        move(request),
+        std::move(request),
         target,
         timeout,
         callback,
@@ -200,7 +199,7 @@ AsyncOperationSPtr EntreeServiceTransport::BeginNotification(
     //
     return AsyncOperation::CreateAndStart<NotificationRequestAsyncOperation>(
         *this,
-        move(request),
+        std::move(request),
         timeout,
         callback,
         parent);

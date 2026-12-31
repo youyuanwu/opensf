@@ -37,9 +37,6 @@ import opensf.common.tracing;
 #include <dirent.h>
 #include <sys/stat.h>
 
-using std::string;
-using std::wstring;
-
 int rmdir_p(const char* dirname)
 {
     DIR* dp;
@@ -96,19 +93,19 @@ DWORD GetCurrentDirectoryW(DWORD nBufferLength, LPWSTR lpBuffer)
     {
         return DirGetLastErrorFromErrno();
     }
-    size_t len = strlen(cwd);
+    std::size_t len = strlen(cwd);
     if (nBufferLength <= len)
     {
         return len + 1;
     }
-    wstring cwdW = Common::StringUtility::Utf8ToUtf16(cwd);
+    std::wstring cwdW = Common::StringUtility::Utf8ToUtf16(cwd);
     memcpy(lpBuffer, cwdW.c_str(), (cwdW.length() + 1) * sizeof(wchar_t));
     return len;
 }
 
 BOOL SetCurrentDirectoryW(LPCWSTR lpPathName)
 {
-    string pathA = FileNormalizePath(lpPathName);
+    std::string pathA = FileNormalizePath(lpPathName);
     if (pathA.empty())
     {
         opensf::os::set_last_error(opensf::win32::PathNotFound);
@@ -135,7 +132,7 @@ BOOL SetCurrentDirectoryW(LPCWSTR lpPathName)
 
 BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttributes)
 {
-    string pathA = FileNormalizePath(lpPathName);
+    std::string pathA = FileNormalizePath(lpPathName);
     if (pathA.empty())
     {
         opensf::os::set_last_error(opensf::win32::PathNotFound);
@@ -151,7 +148,7 @@ BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttrib
             opensf::os::set_last_error(DirGetLastErrorFromErrno());
             return false;
         }
-        pathA = string(cwd) + "/" + pathA;
+        pathA = std::string(cwd) + "/" + pathA;
     }
 
     int mode = S_IRWXU | S_IRWXG | S_IRWXO;
@@ -165,7 +162,7 @@ BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttrib
 
 BOOL RemoveDirectoryW(LPCWSTR lpPathName)
 {
-    string pathA = FileNormalizePath(lpPathName);
+    std::string pathA = FileNormalizePath(lpPathName);
     if (pathA.empty())
     {
         opensf::os::set_last_error(opensf::win32::PathNotFound);
@@ -187,7 +184,6 @@ BOOL RemoveDirectoryW(LPCWSTR lpPathName)
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral const TraceSource("Directory");
 
@@ -367,7 +363,7 @@ namespace Common
             {
                 std::wstring pattern(path);
                 pattern.append(Path::GetPathSeparatorWstr() + L"*");
-                auto find = File::Search(move(pattern));
+                auto find = File::Search(std::move(pattern));
 
                 std::wstring fullPath;
 
@@ -482,7 +478,7 @@ namespace Common
     {
         std::wstring path;
         auto winSize = ::GetCurrentDirectoryW(0, NULL);
-        auto stlSize = static_cast<size_t>(winSize);
+        auto stlSize = static_cast<std::size_t>(winSize);
         path.resize(stlSize);
 
         if (!::GetCurrentDirectoryW(winSize, const_cast<wchar_t *>(path.data())))
@@ -521,7 +517,7 @@ namespace Common
 
         std::wstring pattern(src);
         pattern.append(Path::GetPathSeparatorWstr() + L"*");
-        auto find = File::Search(move(pattern));
+        auto find = File::Search(std::move(pattern));
         while ((err = find->MoveNext()).IsSuccess())
         {
             auto currentName = &(find->GetCurrent().cFileName[0]);
@@ -803,7 +799,7 @@ namespace Common
 
         std::wstring pattern(src);
         pattern.append(Path::GetPathSeparatorWstr() + L"*");
-        auto find = File::Search(move(pattern));
+        auto find = File::Search(std::move(pattern));
         while ((err = find->MoveNext()).IsSuccess())
         {
             auto currentName = &(find->GetCurrent().cFileName[0]);
@@ -851,28 +847,28 @@ namespace Common
         }
     }
 
-    vector<wstring> Directory::Find(wstring const & path, wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
+    std::vector<std::wstring> Directory::Find(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
-        vector<wstring> fileList;
-        map<std::wstring, WIN32_FIND_DATA> fileListMap = FindWithFileProperties(path, filePattern, expectedFileCount, findRecursively);
-        typedef map<std::wstring, WIN32_FIND_DATA>::value_type pair_type;
+        std::vector<std::wstring> fileList;
+        std::map<std::wstring, WIN32_FIND_DATA> fileListMap = FindWithFileProperties(path, filePattern, expectedFileCount, findRecursively);
+        typedef std::map<std::wstring, WIN32_FIND_DATA>::value_type pair_type;
 
-        transform(
+        std::transform(
             fileListMap.begin(), 
             fileListMap.end(), 
-            back_inserter(fileList),
-            bind (&pair_type::first, placeholders::_1));
+            std::back_inserter(fileList),
+            std::bind (&pair_type::first, std::placeholders::_1));
 
         return fileList;
     }
 
-    map<std::wstring, WIN32_FIND_DATA> Directory::FindWithFileProperties(wstring const & path, wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
+    std::map<std::wstring, WIN32_FIND_DATA> Directory::FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
-        map<std::wstring, WIN32_FIND_DATA> fileList;
+        std::map<std::wstring, WIN32_FIND_DATA> fileList;
 
 #if defined(PLATFORM_UNIX)
-        queue<string> directoriesToSearch;
-        string pathA, filePatternA;
+        std::queue<std::string> directoriesToSearch;
+        std::string pathA, filePatternA;
         StringUtility::Utf16ToUtf8(path, pathA);
         StringUtility::Utf16ToUtf8(filePattern, filePatternA);
 
@@ -887,7 +883,7 @@ namespace Common
 
         while (!directoriesToSearch.empty())
         {
-            string currentDirectory = directoriesToSearch.front();
+            std::string currentDirectory = directoriesToSearch.front();
             directoriesToSearch.pop();
 
             DIR *dp = opendir(currentDirectory.c_str());
@@ -898,9 +894,9 @@ namespace Common
             {
                 if (readdir_r(dp, &entry, &dptr) || !dptr) break;
 
-                string currentName(dptr->d_name);
-                string currentPath = currentDirectory + "/" + currentName;
-                wstring currentDirectoryW, currentNameW, currentPathW;
+                std::string currentName(dptr->d_name);
+                std::string currentPath = currentDirectory + "/" + currentName;
+                std::wstring currentDirectoryW, currentNameW, currentPathW;
                 StringUtility::Utf8ToUtf16(currentDirectory, currentDirectoryW);
                 StringUtility::Utf8ToUtf16(currentName, currentNameW);
                 StringUtility::Utf8ToUtf16(currentPath, currentPathW);
@@ -920,7 +916,7 @@ namespace Common
                         findData.nFileSizeLow     = (DWORD) stat_data.st_size;
                         findData.nFileSizeHigh    = (DWORD)(stat_data.st_size >> 32);
 
-                        fileList.insert(make_pair(currentPathW, findData));
+                        fileList.insert(std::make_pair(currentPathW, findData));
                     }
 
                     if(fileList.size() == expectedFileCount)
@@ -937,16 +933,16 @@ namespace Common
             closedir(dp);
         }
 #else
-        queue<wstring> directoriesToSearch;
+        std::queue<std::wstring> directoriesToSearch;
         directoriesToSearch.push(path);
 
         while(!directoriesToSearch.empty())
         {
-            wstring currentDirectory = directoriesToSearch.front();
+            std::wstring currentDirectory = directoriesToSearch.front();
             directoriesToSearch.pop();
 
-            wstring fileSearchPattern = Path::Combine(currentDirectory, filePattern);
-            auto findFiles = File::Search(move(fileSearchPattern));
+            std::wstring fileSearchPattern = Path::Combine(currentDirectory, filePattern);
+            auto findFiles = File::Search(std::move(fileSearchPattern));
 
             ErrorCode err;
             while ((err = findFiles->MoveNext()).IsSuccess())
@@ -957,7 +953,7 @@ namespace Common
                 if (!(findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory))
                 {
                     fileList.insert(
-                        make_pair(Path::Combine(currentDirectory, currentName), fileProperties));
+                        std::make_pair(Path::Combine(currentDirectory, currentName), fileProperties));
 
                     if(fileList.size() == expectedFileCount)
                     {
@@ -968,8 +964,8 @@ namespace Common
 
             if(findRecursively)
             {
-                wstring directorySearchPattern = Path::Combine(currentDirectory, L"*");
-                auto findDirectories = File::Search(move(directorySearchPattern));
+                std::wstring directorySearchPattern = Path::Combine(currentDirectory, L"*");
+                auto findDirectories = File::Search(std::move(directorySearchPattern));
 
                 ErrorCode err2;
                 while ((err2 = findDirectories->MoveNext()).IsSuccess())
@@ -995,17 +991,17 @@ namespace Common
         return fileList;
     }
 
-    vector<wstring> Directory::GetFiles(wstring const & path)
+    std::vector<std::wstring> Directory::GetFiles(std::wstring const & path)
     {
         return GetFiles(path, L"*", false, true);
     }
 
-    vector<string> Directory::GetFiles(string const & path, string const & pattern, bool fullPath, bool topDirectoryOnly)
+    std::vector<std::string> Directory::GetFiles(std::string const & path, std::string const & pattern, bool fullPath, bool topDirectoryOnly)
     {
         auto pathw = StringUtility::Utf8ToUtf16(path);
         auto patternw = StringUtility::Utf8ToUtf16(pattern);
 
-        vector<wstring> resultw;
+        std::vector<std::wstring> resultw;
         if (topDirectoryOnly)
         {
             resultw = GetFilesInternal(pathw, patternw, fullPath);
@@ -1015,48 +1011,48 @@ namespace Common
             GetFilesHelper(pathw, patternw, fullPath, resultw);
         }
 
-        vector<string> result;
+        std::vector<std::string> result;
         result.reserve(resultw.size());
         for(auto const & ws : resultw)
         {
-            string s;
+            std::string s;
             StringUtility::Utf16ToUtf8(ws, s);
-            result.emplace_back(move(s));
+            result.emplace_back(std::move(s));
         }
 
         return result;
     }
 
-    vector<wstring> Directory::GetFiles(wstring const & path, wstring const & pattern, bool fullPath, bool topDirectoryOnly)
+    std::vector<std::wstring> Directory::GetFiles(std::wstring const & path, std::wstring const & pattern, bool fullPath, bool topDirectoryOnly)
     {
         if (topDirectoryOnly)
         {
            return GetFilesInternal(path, pattern, fullPath);
         }
 
-        vector<wstring> result;
+        std::vector<std::wstring> result;
         GetFilesHelper(path, pattern, fullPath, result);
         return result;
     }
 
-    void Directory::GetFilesHelper(wstring const & path, wstring const & pattern, bool fullPath, vector<wstring> & result)
+    void Directory::GetFilesHelper(std::wstring const & path, std::wstring const & pattern, bool fullPath, std::vector<std::wstring> & result)
     {
-        vector<wstring> files = GetFilesInternal(path, pattern, fullPath);
+        std::vector<std::wstring> files = GetFilesInternal(path, pattern, fullPath);
         result.insert(result.begin(), files.begin(), files.end());
 
-        vector<wstring> subdirectories = GetSubDirectoriesInternal(path, L"*", true);
+        std::vector<std::wstring> subdirectories = GetSubDirectoriesInternal(path, L"*", true);
         for (auto it = subdirectories.begin(); it != subdirectories.end(); it++)
         {
             GetFilesHelper(*it, pattern, fullPath, result);
         }
     }
 
-    vector<wstring> Directory::GetFilesInternal(wstring const & path, wstring const & pattern, bool fullPath)
+    std::vector<std::wstring> Directory::GetFilesInternal(std::wstring const & path, std::wstring const & pattern, bool fullPath)
     {
-        vector<wstring> fileList;
+        std::vector<std::wstring> fileList;
 
-        wstring fileSearchPattern = Path::Combine(path, pattern);
-        auto findFiles = File::Search(move(fileSearchPattern));
+        std::wstring fileSearchPattern = Path::Combine(path, pattern);
+        auto findFiles = File::Search(std::move(fileSearchPattern));
 
         ErrorCode err;
         while ((err = findFiles->MoveNext()).IsSuccess())
@@ -1080,28 +1076,28 @@ namespace Common
         return fileList;
     }
 
-    vector<wstring> Directory::GetSubDirectories(wstring const & path)
+    std::vector<std::wstring> Directory::GetSubDirectories(std::wstring const & path)
     {
         return GetSubDirectories(path, L"*", false, true);
     }
 
-    vector<wstring> Directory::GetSubDirectories(wstring const & path, wstring const & pattern, bool fullPath, bool topDirectoryOnly)
+    std::vector<std::wstring> Directory::GetSubDirectories(std::wstring const & path, std::wstring const & pattern, bool fullPath, bool topDirectoryOnly)
     {
         if (topDirectoryOnly)
         {
             return GetSubDirectoriesInternal(path, pattern, fullPath);
         }
 
-        vector<wstring> result;
+        std::vector<std::wstring> result;
         GetSubDirectoriesHelper(path, pattern, fullPath, result);
         return result;
     }
 
-    void Directory::GetSubDirectoriesHelper(wstring const & path, wstring const & pattern, bool fullPath, vector<wstring> & result)
+    void Directory::GetSubDirectoriesHelper(std::wstring const & path, std::wstring const & pattern, bool fullPath, std::vector<std::wstring> & result)
     {
-        vector<wstring> subdirectories = GetSubDirectoriesInternal(path, pattern, false);
+        std::vector<std::wstring> subdirectories = GetSubDirectoriesInternal(path, pattern, false);
         for (auto it = subdirectories.begin(); it != subdirectories.end(); it++) {
-            wstring nextPath = Path::Combine(path, *it);
+            std::wstring nextPath = Path::Combine(path, *it);
             if (fullPath)
             {
                 result.push_back(nextPath);
@@ -1114,12 +1110,12 @@ namespace Common
         }
     }
 
-    vector<wstring> Directory::GetSubDirectoriesInternal(wstring const & path, wstring const & pattern, bool fullPath)
+    std::vector<std::wstring> Directory::GetSubDirectoriesInternal(std::wstring const & path, std::wstring const & pattern, bool fullPath)
     {
-        vector<wstring> subDirectoryList;
+        std::vector<std::wstring> subDirectoryList;
 
-        wstring fileSearchPattern = Path::Combine(path, pattern);
-        auto findFiles = File::Search(move(fileSearchPattern));
+        std::wstring fileSearchPattern = Path::Combine(path, pattern);
+        auto findFiles = File::Search(std::move(fileSearchPattern));
 
         ErrorCode err;
         while ((err = findFiles->MoveNext()).IsSuccess())
@@ -1182,7 +1178,7 @@ namespace Common
         return ErrorCodeValue::Success;
     }
 
-    bool Directory::IsSymbolicLink(wstring const & path)
+    bool Directory::IsSymbolicLink(std::wstring const & path)
     {
         if(Directory::Exists(path))
         {
@@ -1195,14 +1191,14 @@ namespace Common
         return false;
     }
 
-    std::int64_t Directory::GetSize(wstring const & path)
+    std::int64_t Directory::GetSize(std::wstring const & path)
     {
         if (!Directory::Exists(path))
         {
             return -1;
         }
 
-        vector<wstring> files = GetFiles(path, L"*", true, false);
+        std::vector<std::wstring> files = GetFiles(path, L"*", true, false);
 
         ErrorCode error(ErrorCodeValue::Success);
         std::int64_t accumulator = 0;
@@ -1249,8 +1245,8 @@ extern "C" DllImport int TryZipDirectory(
 #endif
 
     ErrorCode Directory::CreateArchive(
-        wstring const & src, 
-        wstring const & dest)
+        std::wstring const & src,
+        std::wstring const & dest)
     {
         wchar_t errMessageBuffer[ERROR_MESSAGE_BUFFER_SIZE];
 
@@ -1268,11 +1264,11 @@ extern "C" DllImport int TryZipDirectory(
             msg.append(L"\n");
             msg.append(GET_COMMON_RC( Win_Long_Paths ));
             msg.append(L"\n");
-            msg.append(wstring(move(&errMessageBuffer[0])));
+            msg.append(std::wstring(std::move(&errMessageBuffer[0])));
 
             Trace.WriteWarning(TraceSource, "{0}", msg);
 
-            return ErrorCode(ErrorCodeValue::OperationFailed, move(msg));
+            return ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
         }
         else
         {
@@ -1298,8 +1294,8 @@ extern "C" DllImport int TryUnzipDirectory(
 #endif
 
     ErrorCode Directory::ExtractArchive(
-        wstring const & src, 
-        wstring const & dest) 
+        std::wstring const & src,
+        std::wstring const & dest)
     {
         wchar_t errMessageBuffer[ERROR_MESSAGE_BUFFER_SIZE];
 
@@ -1317,11 +1313,11 @@ extern "C" DllImport int TryUnzipDirectory(
             msg.append(L"\n");
             msg.append(GET_COMMON_RC( Win_Long_Paths ));
             msg.append(L"\n");
-            msg.append(wstring(move(&errMessageBuffer[0])));
+            msg.append(std::wstring(std::move(&errMessageBuffer[0])));
 
             Trace.WriteWarning(TraceSource, "{0}", msg);
 
-            return ErrorCode(ErrorCodeValue::OperationFailed, move(msg));
+            return ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
         }
         else
         {

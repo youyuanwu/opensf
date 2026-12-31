@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
-#include <unordered_set>
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
@@ -18,7 +16,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -49,7 +46,7 @@ ErrorCode ClusterHealthChunkQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALT
             return error;
         }
 
-        healthPolicy_ = make_unique<ClusterHealthPolicy>(move(policy));
+        healthPolicy_ = std::make_unique<ClusterHealthPolicy>(std::move(policy));
     }
 
     // ApplicationHealthPolicyMap
@@ -90,14 +87,14 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateNodeFilters(NodeHe
 {
     if (!filters.empty())
     {
-        unordered_set<wstring> keys;
+        std::unordered_set<std::wstring> keys;
         for (auto const & filter : filters)
         {
             auto insertResult = keys.insert(filter.NodeNameFilter);
             if (!insertResult.second)
             {
                 // There is already a filter for the node name
-                wstring msg;
+                std::wstring msg;
                 StringWriter writer(msg);
                 writer.Write("{0}", HMResource::GetResources().DuplicateNodeFilters);
                 if (filter.NodeNameFilter.empty())
@@ -109,7 +106,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateNodeFilters(NodeHe
                     writer.Write(" NodeNameFilter: {0}.", filter.NodeNameFilter);
                 }
 
-                ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode error(ErrorCodeValue::InvalidArgument, std::move(msg));
                 Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
@@ -123,7 +120,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateApplicationFilters
 {
     if (!filters.empty())
     {
-        unordered_set<wstring> keys;
+        std::unordered_set<std::wstring> keys;
         for (auto const & filter : filters)
         {
             bool added;
@@ -139,7 +136,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateApplicationFilters
             if (!added)
             {
                 // There is already a filter for the application
-                wstring msg;
+                std::wstring msg;
                 StringWriter writer(msg);
                 writer.Write("{0}", HMResource::GetResources().DuplicateApplicationFilters);
 
@@ -156,7 +153,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateApplicationFilters
                     writer.Write(" global.");
                 }
 
-                ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode error(ErrorCodeValue::InvalidArgument, std::move(msg));
                 Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
@@ -186,14 +183,14 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateServiceFilters(
 {
     if (!filters.empty())
     {
-        unordered_set<wstring> keys;
+        std::unordered_set<std::wstring> keys;
         for (auto const & filter : filters)
         {
             auto insertResult = keys.insert(filter.ServiceNameFilter);
             if (!insertResult.second)
             {
                 // There is already a filter for the service
-                wstring msg;
+                std::wstring msg;
                 StringWriter writer(msg);
                 writer.Write("{0}", HMResource::GetResources().DuplicateServiceFilters);
 
@@ -215,7 +212,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateServiceFilters(
                     writer.Write(" ServiceNameFilter: {0}.", filter.ServiceNameFilter);
                 }
 
-                ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode error(ErrorCodeValue::InvalidArgument, std::move(msg));
                 Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
@@ -239,14 +236,14 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidatePartitionFilters(
 {
     if (!filters.empty())
     {
-        set<Guid> keys;
+        std::set<Guid> keys;
         for (auto const & filter : filters)
         {
             auto insertResult = keys.insert(filter.PartitionIdFilter);
             if (!insertResult.second)
             {
                 // There is already a filter for the partition
-                wstring msg;
+                std::wstring msg;
                 StringWriter writer(msg);
                 writer.Write("{0}", HMResource::GetResources().DuplicatePartitionFilters);
 
@@ -277,7 +274,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidatePartitionFilters(
                     writer.Write(" PartitionIdFilter: {0}.", filter.PartitionIdFilter);
                 }
 
-                ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode error(ErrorCodeValue::InvalidArgument, std::move(msg));
                 Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
@@ -302,14 +299,14 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateReplicaFilters(
 {
     if (!filters.empty())
     {
-        unordered_set<FABRIC_REPLICA_ID> keys;
+        std::unordered_set<FABRIC_REPLICA_ID> keys;
         for (auto const & filter : filters)
         {
             auto insertResult = keys.insert(filter.ReplicaOrInstanceIdFilter);
             if (!insertResult.second)
             {
                 // There is already a filter for the replica
-                wstring msg;
+                std::wstring msg;
                 StringWriter writer(msg);
                 writer.Write("{0}", HMResource::GetResources().DuplicateReplicaFilters);
 
@@ -349,7 +346,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateReplicaFilters(
                     writer.Write(" ReplicaOrInstanceIdFilter: {0}.", filter.ReplicaOrInstanceIdFilter);
                 }
 
-                ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode error(ErrorCodeValue::InvalidArgument, std::move(msg));
                 Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
@@ -366,14 +363,14 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateDeployedApplicatio
 {
     if (!filters.empty())
     {
-        unordered_set<std::wstring> keys;
+        std::unordered_set<std::wstring> keys;
         for (auto const & filter : filters)
         {
             auto insertResult = keys.insert(filter.NodeNameFilter);
             if (!insertResult.second)
             {
                 // There is already a filter for the deployed application
-                wstring msg;
+                std::wstring msg;
                 StringWriter writer(msg);
                 writer.Write("{0}", HMResource::GetResources().DuplicateDeployedApplicationFilters);
 
@@ -395,7 +392,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateDeployedApplicatio
                     writer.Write(" NodeNameFilter: {0}.", filter.NodeNameFilter);
                 }
 
-                ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode error(ErrorCodeValue::InvalidArgument, std::move(msg));
 
                 Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
@@ -420,14 +417,14 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateDeployedServicePac
 {
     if (!filters.empty())
     {
-        unordered_set<wstring> keys;
+        std::unordered_set<std::wstring> keys;
         for (auto const & filter : filters)
         {
             auto insertResult = keys.insert(filter.ServiceManifestNameFilter);
             if (!insertResult.second)
             {
                 // There is already a filter for the deployed service package
-                wstring msg;
+                std::wstring msg;
                 StringWriter writer(msg);
                 writer.Write("{0}", HMResource::GetResources().DuplicateDeployedServicePackageFilters);
 
@@ -458,7 +455,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateDeployedServicePac
                     writer.Write(" ServiceManifestNameFilter: {0}.", filter.ServiceManifestNameFilter);
                 }
 
-                ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode error(ErrorCodeValue::InvalidArgument, std::move(msg));
                 Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
@@ -491,7 +488,7 @@ void ClusterHealthChunkQueryDescription::MoveToQueryArguments(/* [in][out] */ Qu
 
     if (!nodeFilters_.empty())
     {
-        NodeHealthStateFilterListWrapper wrapper(move(nodeFilters_));
+        NodeHealthStateFilterListWrapper wrapper(std::move(nodeFilters_));
         argMap.Insert(
             Query::QueryResourceProperties::Health::NodeFilters,
             wrapper.ToJsonString());
@@ -499,7 +496,7 @@ void ClusterHealthChunkQueryDescription::MoveToQueryArguments(/* [in][out] */ Qu
 
     if (!applicationFilters_.empty())
     {
-        ApplicationHealthStateFilterListWrapper wrapper(move(applicationFilters_));
+        ApplicationHealthStateFilterListWrapper wrapper(std::move(applicationFilters_));
         argMap.Insert(
             Query::QueryResourceProperties::Health::ApplicationFilters,
             wrapper.ToJsonString());
@@ -513,20 +510,20 @@ void ClusterHealthChunkQueryDescription::MoveToQueryArguments(/* [in][out] */ Qu
     }
 }
 
-wstring ClusterHealthChunkQueryDescription::ToJsonString() const
+std::wstring ClusterHealthChunkQueryDescription::ToJsonString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ClusterHealthChunkQueryDescription&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
 ErrorCode ClusterHealthChunkQueryDescription::FromJsonString(
-    wstring const & str, 
+    std::wstring const & str,
     /* [in][out] */ ClusterHealthChunkQueryDescription & queryDescription)
 {
     return opensf::deserialize_json(queryDescription, str);

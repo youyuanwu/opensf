@@ -12,7 +12,6 @@ import opensf.common.tracing;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;

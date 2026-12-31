@@ -13,7 +13,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.api.store;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -46,7 +45,7 @@ HRESULT ComStatefulServiceFactory::CreateReplica(
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    wstring parsedServiceType;
+    std::wstring parsedServiceType;
     auto hr = StringUtility::LpcwstrToWstring(serviceType, false, parsedServiceType);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 

@@ -14,7 +14,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -30,8 +29,8 @@ InBuildFailoverUnit::InBuildFailoverUnit(InBuildFailoverUnit const& other)
       failoverUnitId_(other.failoverUnitId_),
       consistencyUnitDescription_(other.consistencyUnitDescription_),
       serviceDescription_(other.serviceDescription_),
-      cc_(other.cc_ ? make_unique<ReportedConfiguration>(*other.cc_) : nullptr),
-      pc_(other.pc_ ? make_unique<ReportedConfiguration>(*other.pc_) : nullptr),
+      cc_(other.cc_ ? std::make_unique<ReportedConfiguration>(*other.cc_) : nullptr),
+      pc_(other.pc_ ? std::make_unique<ReportedConfiguration>(*other.pc_) : nullptr),
       reportingNodes_(other.reportingNodes_),
       replicas_(other.replicas_),
       maxEpoch_(other.maxEpoch_),
@@ -76,17 +75,17 @@ InBuildFailoverUnit::InBuildFailoverUnit(
 {
 }
 
-wstring const& InBuildFailoverUnit::GetStoreType()
+std::wstring const& InBuildFailoverUnit::GetStoreType()
 {
     return FailoverManagerStore::InBuildFailoverUnitType;
 }
 
-wstring const& InBuildFailoverUnit::GetStoreKey() const
+std::wstring const& InBuildFailoverUnit::GetStoreKey() const
 {
     return IdString;
 }
 
-wstring const& InBuildFailoverUnit::get_IdString() const
+std::wstring const& InBuildFailoverUnit::get_IdString() const
 {
     if (idString_.empty())
     {
@@ -189,30 +188,30 @@ bool InBuildFailoverUnit::Add(FailoverUnitInfo const& report, NodeInstance const
     {
         if (report.PCEpoch == Epoch::InvalidEpoch())
         {
-            unique_ptr<ReportedConfiguration> cc = make_unique<ReportedConfiguration>(report, from, Type::CC);
+            std::unique_ptr<ReportedConfiguration> cc = std::make_unique<ReportedConfiguration>(report, from, Type::CC);
             ConsiderCC(cc, true);
         }
         else
         {
             if (fromReadyPrimary)
             {
-                unique_ptr<ReportedConfiguration> cc = make_unique<ReportedConfiguration>(report, from, Type::CC);
+                std::unique_ptr<ReportedConfiguration> cc = std::make_unique<ReportedConfiguration>(report, from, Type::CC);
                 ConsiderCC(cc, false);
 
-                unique_ptr<ReportedConfiguration> pc = make_unique<ReportedConfiguration>(report, from, Type::PC);
+                std::unique_ptr<ReportedConfiguration> pc = std::make_unique<ReportedConfiguration>(report, from, Type::PC);
                 ConsiderPC(pc);
             }
             else if (report.ICEpoch != Epoch::InvalidEpoch())
             {
-                unique_ptr<ReportedConfiguration> ic = make_unique<ReportedConfiguration>(report, from, Type::IC);
+                std::unique_ptr<ReportedConfiguration> ic = std::make_unique<ReportedConfiguration>(report, from, Type::IC);
                 ConsiderCC(ic, false);
 
-                unique_ptr<ReportedConfiguration> pc = make_unique<ReportedConfiguration>(report, from, Type::PC);
+                std::unique_ptr<ReportedConfiguration> pc = std::make_unique<ReportedConfiguration>(report, from, Type::PC);
                 ConsiderPC(pc);
             }
             else
             {
-                unique_ptr<ReportedConfiguration> pc = make_unique<ReportedConfiguration>(report, from, Type::PC);
+                std::unique_ptr<ReportedConfiguration> pc = std::make_unique<ReportedConfiguration>(report, from, Type::PC);
                 ConsiderCC(pc, true);
             }
         }
@@ -225,7 +224,7 @@ bool InBuildFailoverUnit::IsDuplicate(FailoverUnitInfo const& report, NodeInstan
 {
     bool result = false;
 
-    if (find(reportingNodes_.begin(), reportingNodes_.end(), from.Id) != reportingNodes_.end())
+    if (std::find(reportingNodes_.begin(), reportingNodes_.end(), from.Id) != reportingNodes_.end())
     {
         for (auto it = replicas_.begin(); it != replicas_.end(); ++it)
         {
@@ -346,7 +345,7 @@ bool InBuildFailoverUnit::IsIdle(ReplicaRole::Enum pcRole, ReplicaRole::Enum ccO
             (pcRole == ReplicaRole::Idle && ccOrICRole == ReplicaRole::None));
 }
 
-ReplicaRole::Enum InBuildFailoverUnit::GetRole(unique_ptr<ReportedConfiguration> const& configuration, ReplicaDescription const& replica)
+ReplicaRole::Enum InBuildFailoverUnit::GetRole(std::unique_ptr<ReportedConfiguration> const& configuration, ReplicaDescription const& replica)
 {
     if (configuration && !configuration->IsEmpty())
     {
@@ -482,15 +481,15 @@ void InBuildFailoverUnit::CheckReplica(ReplicaInfo const & replicaInfo, Failover
         inBuildReplica.Version = report.LocalReplica.PackageVersionInstance;
     }
 
-    replicas_.push_back(move(inBuildReplica));
+    replicas_.push_back(std::move(inBuildReplica));
 }
 
-void InBuildFailoverUnit::ConsiderCC(unique_ptr<ReportedConfiguration> & cc, bool isCCActivated)
+void InBuildFailoverUnit::ConsiderCC(std::unique_ptr<ReportedConfiguration> & cc, bool isCCActivated)
 {
     if (cc_ == nullptr)
     {
         // If this is the first report for CC, use it first.
-        cc_ = move(cc);
+        cc_ = std::move(cc);
         isCCActivated_ = isCCActivated;
     }
     else if (cc_->Epoch == cc->Epoch)
@@ -501,7 +500,7 @@ void InBuildFailoverUnit::ConsiderCC(unique_ptr<ReportedConfiguration> & cc, boo
         // replicas are dropped.
         if (!cc->Contains(*cc_))
         {
-            swap(cc_, cc);
+            std::swap(cc_, cc);
 
             ASSERT_IFNOT(
                 cc->Contains(*cc_),
@@ -517,8 +516,8 @@ void InBuildFailoverUnit::ConsiderCC(unique_ptr<ReportedConfiguration> & cc, boo
         // as uncertain.
         if (cc_->Epoch < cc->Epoch)
         {
-            swap(cc_, cc);
-            swap(isCCActivated_, isCCActivated);
+            std::swap(cc_, cc);
+            std::swap(isCCActivated_, isCCActivated);
         }
 
         if (isCCActivated)
@@ -528,7 +527,7 @@ void InBuildFailoverUnit::ConsiderCC(unique_ptr<ReportedConfiguration> & cc, boo
     }
 }
 
-void InBuildFailoverUnit::ConsiderPC(unique_ptr<ReportedConfiguration> & pc)
+void InBuildFailoverUnit::ConsiderPC(std::unique_ptr<ReportedConfiguration> & pc)
 {
     if (pc == nullptr)
     {
@@ -538,7 +537,7 @@ void InBuildFailoverUnit::ConsiderPC(unique_ptr<ReportedConfiguration> & pc)
     if (pc_ == nullptr)
     {
         // If this is the first PC reported, use it.
-        pc_ = move(pc);
+        pc_ = std::move(pc);
     }
     else if (pc_->Epoch == pc->Epoch)
     {
@@ -550,7 +549,7 @@ void InBuildFailoverUnit::ConsiderPC(unique_ptr<ReportedConfiguration> & pc)
     else if (pc->Epoch > pc_->Epoch && pc_->Epoch != pcEpochByReadyPrimary_)
     {
         // Keep the highest version configuration as PC.
-        pc_ = move(pc);
+        pc_ = std::move(pc);
     }
 }
 
@@ -565,7 +564,7 @@ void InBuildFailoverUnit::GenerateReplica(FailoverUnit & failoverUnit, InBuildRe
     ReplicaRole::Enum pcRole = GetRole(pc_, replica);
 
     // If a replica is not reported by itself, it must be Down.
-    auto it = find(reportingNodes_.begin(), reportingNodes_.end(), replica.FederationNodeId);
+    auto it = std::find(reportingNodes_.begin(), reportingNodes_.end(), replica.FederationNodeId);
     if (it == reportingNodes_.end())
     {
         replica.IsUp = false;
@@ -630,7 +629,7 @@ void InBuildFailoverUnit::GenerateReplica(FailoverUnit & failoverUnit, InBuildRe
         DateTime::Now());
 }
 
-size_t CalculateWriteQuorum(size_t total)
+std::size_t CalculateWriteQuorum(std::size_t total)
 {
     return (total / 2) + 1;
 }
@@ -648,11 +647,11 @@ FailoverUnitUPtr InBuildFailoverUnit::Generate(NodeCache const& nodeCache, bool 
         pc_ = nullptr;
     }
 
-    ServiceInfoSPtr serviceInfo = make_shared<ServiceInfo>(serviceDescription_, nullptr, FABRIC_INVALID_SEQUENCE_NUMBER, false);
+    ServiceInfoSPtr serviceInfo = std::make_shared<ServiceInfo>(serviceDescription_, nullptr, FABRIC_INVALID_SEQUENCE_NUMBER, false);
     serviceInfo->IsStale = true;
 
     // Construct an empty FailoverUnit.
-    FailoverUnitUPtr failoverUnit = make_unique<FailoverUnit>(
+    FailoverUnitUPtr failoverUnit = std::make_unique<FailoverUnit>(
         failoverUnitId_,
         consistencyUnitDescription_,
         serviceDescription_.IsStateful,
@@ -722,8 +721,8 @@ FailoverUnitUPtr InBuildFailoverUnit::Generate(NodeCache const& nodeCache, bool 
     // we do not have a quorum of up replicas corresponding to the CC.
     if (HasPersistedState && !isPrimaryAvailable_ && !isSecondaryAvailable_ && !ignoreQuorum)
     {
-        size_t reportedCount = GetReportedCount(failoverUnit->CurrentConfigurationEpoch, failoverUnit->CurrentConfiguration);
-        size_t totalCount = failoverUnit->CurrentConfiguration.ReplicaCount;
+        std::size_t reportedCount = GetReportedCount(failoverUnit->CurrentConfigurationEpoch, failoverUnit->CurrentConfiguration);
+        std::size_t totalCount = failoverUnit->CurrentConfiguration.ReplicaCount;
 
         if (reportedCount < CalculateWriteQuorum(totalCount))
         {
@@ -737,8 +736,8 @@ FailoverUnitUPtr InBuildFailoverUnit::Generate(NodeCache const& nodeCache, bool 
     // we do not have a quorum of up replicas corresponding to the PC.
     if (HasPersistedState && !isCCActivated_ && !isPrimaryAvailable_ && !isSecondaryAvailable_ && !ignoreQuorum && failoverUnit->IsInReconfiguration)
     {
-        size_t reportedCount = GetReportedCount(failoverUnit->PreviousConfigurationEpoch, failoverUnit->PreviousConfiguration);
-        size_t totalCount = failoverUnit->PreviousConfiguration.ReplicaCount;
+        std::size_t reportedCount = GetReportedCount(failoverUnit->PreviousConfigurationEpoch, failoverUnit->PreviousConfiguration);
+        std::size_t totalCount = failoverUnit->PreviousConfiguration.ReplicaCount;
 
         if (reportedCount < CalculateWriteQuorum(totalCount))
         {
@@ -770,7 +769,7 @@ FailoverUnitUPtr InBuildFailoverUnit::Generate(NodeCache const& nodeCache, bool 
         ReconfigurationTask reconfigruationTask(nullptr);
         reconfigruationTask.ReconfigPrimary(lockedFailoverUnit, *failoverUnit);
 
-        Epoch highEpoch(max(maxEpoch_.DataLossVersion, failoverUnit->CurrentConfigurationEpoch.DataLossVersion), maxEpoch_.ConfigurationVersion + PrimaryEpochIncrement * (Epoch::PrimaryEpochMask + 1) + 1);
+        Epoch highEpoch(std::max(maxEpoch_.DataLossVersion, failoverUnit->CurrentConfigurationEpoch.DataLossVersion), maxEpoch_.ConfigurationVersion + PrimaryEpochIncrement * (Epoch::PrimaryEpochMask + 1) + 1);
         failoverUnit->CurrentConfigurationEpoch = highEpoch;
     }
 
@@ -787,7 +786,7 @@ FailoverUnitUPtr InBuildFailoverUnit::Generate(NodeCache const& nodeCache, bool 
     return failoverUnit;
 }
 
-bool InBuildFailoverUnit::GenerateDeleteReplicaActions(NodeCache const& nodeCache, vector<StateMachineActionUPtr> & actions) const
+bool InBuildFailoverUnit::GenerateDeleteReplicaActions(NodeCache const& nodeCache, std::vector<StateMachineActionUPtr> & actions) const
 {
     bool canDelete = true;
 
@@ -808,13 +807,13 @@ bool InBuildFailoverUnit::GenerateDeleteReplicaActions(NodeCache const& nodeCach
 
                 if (HasPersistedState)
                 {
-                    actions.push_back(make_unique<DeleteReplicaAction>(
+                    actions.push_back(std::make_unique<DeleteReplicaAction>(
                         it->Description.FederationNodeInstance, 
                         DeleteReplicaMessageBody(desc, it->Description, serviceDescription_)));
                 }
                 else
                 {
-                    actions.push_back(make_unique<RemoveInstanceAction>(
+                    actions.push_back(std::make_unique<RemoveInstanceAction>(
                         it->Description.FederationNodeInstance, 
                         DeleteReplicaMessageBody(desc, it->Description, serviceDescription_)));
                 }
@@ -844,9 +843,9 @@ bool InBuildFailoverUnit::IsConfigurationReported(Epoch const & epoch,  Federati
     return false;
 }
 
-size_t InBuildFailoverUnit::GetReportedCount(Epoch const & epoch, FailoverUnitConfiguration const& configuration) const
+std::size_t InBuildFailoverUnit::GetReportedCount(Epoch const & epoch, FailoverUnitConfiguration const& configuration) const
 {
-    size_t count = 0;
+    std::size_t count = 0;
 
     for (auto const& replica : configuration.Replicas)
     {
@@ -929,7 +928,7 @@ InBuildReplica::InBuildReplica()
 }
 
 InBuildReplica::InBuildReplica(InBuildReplica && other)
-    : replicaDescription_(move(other.replicaDescription_)),
+    : replicaDescription_(std::move(other.replicaDescription_)),
       serviceUpdateVersion_(other.serviceUpdateVersion_),
       isReportedByPrimary_(other.isReportedByPrimary_),
       isReportedBySecondary_(other.isReportedBySecondary_),
@@ -955,7 +954,7 @@ InBuildReplica & InBuildReplica::operator=(InBuildReplica && other)
 {
     if (this != &other)
     {
-        replicaDescription_ = move(other.replicaDescription_);
+        replicaDescription_ = std::move(other.replicaDescription_);
         serviceUpdateVersion_ = other.serviceUpdateVersion_;
         isReportedByPrimary_ = other.isReportedByPrimary_;
         isReportedBySecondary_ = other.isReportedBySecondary_;
@@ -1050,7 +1049,7 @@ bool InBuildFailoverUnit::ReportedConfiguration::IsPrimary(Federation::NodeId no
 
 bool InBuildFailoverUnit::ReportedConfiguration::IsSecondary(Federation::NodeId nodeId) const
 {
-    auto it = find(secondaries_.begin(), secondaries_.end(), nodeId);
+    auto it = std::find(secondaries_.begin(), secondaries_.end(), nodeId);
     return (it != secondaries_.end());
 }
 

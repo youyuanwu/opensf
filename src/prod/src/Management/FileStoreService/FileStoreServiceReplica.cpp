@@ -14,7 +14,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Naming;
@@ -32,7 +31,7 @@ StringLiteral const TraceComponent("FileStoreServiceReplica");
 FileStoreServiceReplica::FileStoreServiceReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     /* [in] */ ServiceRoutingAgentProxy & routingAgentProxy,
     Api::IClientFactoryPtr const & clientFactory,
     NodeInfo const & nodeInfo,
@@ -134,7 +133,7 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
     // A copy of this data is used to regiter the service location
     // to naming whenever this replica ChangeRoles to primary
     FileStorePartitionInfo info(serviceLocation_.Location);
-    vector<unsigned char> serializedData;
+    std::vector<unsigned char> serializedData;
     error = FabricSerializer::Serialize(&info, serializedData);
     if(!error.IsSuccess())
     {
@@ -147,7 +146,7 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
         return error;
     }
 
-    serializedInfo_ = move(serializedData);
+    serializedInfo_ = std::move(serializedData);
 
     error = ImpersonatedSMBCopyContext::Create(smbCopyContext_);
     if(!error.IsSuccess())
@@ -160,12 +159,12 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
         return error;
     }
 
-    ReplicationManagerSPtr replicationManager = make_shared<ReplicationManager>(
+    ReplicationManagerSPtr replicationManager = std::make_shared<ReplicationManager>(
         ImageStoreServiceReplicaHolder(*this, this->CreateComponentRoot()));
     
     {
         AcquireWriteLock lock(lock_);
-        replicationManager_ = move(replicationManager);
+        replicationManager_ = std::move(replicationManager);
     }
 
 #if !defined(PLATFORM_UNIX)
@@ -195,7 +194,7 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
+ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation)
 {
     WriteInfo(
         TraceComponent,
@@ -249,7 +248,7 @@ ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /
             AcquireWriteLock lock(lock_);
             ASSERT_IF(requestManager_, "RequestManager should not exist");
 #if !defined(PLATFORM_UNIX)
-            requestManager_ = make_shared<RequestManager>(
+            requestManager_ = std::make_shared<RequestManager>(
                 ImageStoreServiceReplicaHolder(*this, this->CreateComponentRoot()),
                 this->stagingShareRoot_,
                 this->storeShareRoot_,
@@ -257,11 +256,11 @@ ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /
                 epochConfigurationNumber,
                 routingAgentProxy_);
 #else
-            wstring stagingShareRoot = wformatString("{0}:{1}", ipAddressOrFQDN, this->stagingRoot_);
-            wstring storeShareRoot =  wformatString("{0}:{1}", ipAddressOrFQDN, this->storeRoot_);
+            std::wstring stagingShareRoot = wformatString("{0}:{1}", ipAddressOrFQDN, this->stagingRoot_);
+            std::wstring storeShareRoot =  wformatString("{0}:{1}", ipAddressOrFQDN, this->storeRoot_);
             std::replace(stagingShareRoot.begin(), stagingShareRoot.end(), '\\', '/');
             std::replace(storeShareRoot.begin(), storeShareRoot.end(), '\\', '/');
-            requestManager_ = make_shared<RequestManager>(
+            requestManager_ = std::make_shared<RequestManager>(
                     ImageStoreServiceReplicaHolder(*this, this->CreateComponentRoot()),
                     stagingShareRoot,
                     storeShareRoot,
@@ -291,7 +290,7 @@ ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /
         RequestManagerSPtr requestManager;
         {
             AcquireWriteLock lock(lock_);
-            if(requestManager_) { requestManager = move(requestManager_); }
+            if(requestManager_) { requestManager = std::move(requestManager_); }
         }
 
         if(requestManager)
@@ -313,7 +312,7 @@ ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /
 #if !defined(PLATFORM_UNIX)
         serviceLocation = this->storeShareRoot_;
 #else
-        wstring storeShareRoot =  wformatString("{0}:{1}", ipAddressOrFQDN, this->storeRoot_);
+        std::wstring storeShareRoot =  wformatString("{0}:{1}", ipAddressOrFQDN, this->storeRoot_);
         std::replace(storeShareRoot.begin(), storeShareRoot.end(), '\\', '/');
         serviceLocation = storeShareRoot;
 #endif
@@ -339,7 +338,7 @@ ErrorCode FileStoreServiceReplica::OnClose()
     ReplicationManagerSPtr replicationManager;
     {
         AcquireWriteLock lock(this->lock_);
-       replicationManager = move(replicationManager_);
+       replicationManager = std::move(replicationManager_);
     }
 
     auto callback = this->OnCloseReplicaCallback;
@@ -495,7 +494,7 @@ void FileStoreServiceReplica::RegisterMessageHandler()
         serviceLocation_,
         [this, selfRoot](MessageUPtr & message, IpcReceiverContextUPtr & receiverContext)
         {
-            this->RequestMessageHandler(move(message), move(receiverContext));
+            this->RequestMessageHandler(std::move(message), std::move(receiverContext));
         });        
 }
 
@@ -520,8 +519,8 @@ void FileStoreServiceReplica::RequestMessageHandler(
     if(requestManager)
     {
         requestManager->ProcessRequest(
-            move(request),
-            move(receiverContext));
+            std::move(request),
+            std::move(receiverContext));
     }
     else
     {
@@ -590,7 +589,7 @@ ErrorCode FileStoreServiceReplica::RegisterServiceLocation(std::int64_t const se
     ManualResetEvent operationDone;
     
     // make a copy of the serialized data
-    vector<unsigned char> serializedData = serializedInfo_;
+    std::vector<unsigned char> serializedData = serializedInfo_;
 
     NamingUri serviceName(this->serviceName_);
     NamePropertyOperationBatch propertyOperationBatch(serviceName);
@@ -603,10 +602,10 @@ ErrorCode FileStoreServiceReplica::RegisterServiceLocation(std::int64_t const se
         propertyOperationBatch.AddCheckExistenceOperation(this->PartitionId.ToString(), false);
     }
 
-    propertyOperationBatch.AddPutPropertyOperation(this->PartitionId.ToString(), move(serializedData), FABRIC_PROPERTY_TYPE_BINARY);
+    propertyOperationBatch.AddPutPropertyOperation(this->PartitionId.ToString(), std::move(serializedData), FABRIC_PROPERTY_TYPE_BINARY);
 
     propertyManagmentClient_->BeginSubmitPropertyBatch(
-        move(propertyOperationBatch),
+        std::move(propertyOperationBatch),
         FileStoreServiceConfig::GetConfig().NamingOperationTimeout,
         [this, &error, &operationDone] (AsyncOperationSPtr const & operation)
     {
@@ -739,7 +738,7 @@ void FileStoreServiceReplica::LogFreeSpaceForDisks()
 
     do
     {
-        size_t index = wcslen(volumeName) - 1;
+        std::size_t index = wcslen(volumeName) - 1;
         if (volumeName[0] != L'\\' || volumeName[1] != L'\\' || volumeName[2] != L'?' ||
             volumeName[3] != L'\\' || volumeName[index] != L'\\')
         {

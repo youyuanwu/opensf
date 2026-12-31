@@ -16,7 +16,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.accounts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -24,27 +23,27 @@ using namespace ServiceModel;
 StringLiteral const TraceSecurityUser("SecurityUser");
 
 SecurityUserSPtr SecurityUser::CreateSecurityUser(
-    wstring const & applicationId,
+    std::wstring const & applicationId,
     SecurityUserDescription const & userDescription)
 {
     SecurityUserSPtr securityUser;
     if(userDescription.AccountType == SecurityPrincipalAccountType::LocalUser)
     {
-        securityUser = make_shared<LocalUser>(applicationId, userDescription);
+        securityUser = std::make_shared<LocalUser>(applicationId, userDescription);
     }
     else if(userDescription.AccountType == SecurityPrincipalAccountType::DomainUser)
     {
-        securityUser = make_shared<DomainUser>(applicationId, userDescription);
+        securityUser = std::make_shared<DomainUser>(applicationId, userDescription);
     }
     else if(userDescription.AccountType == SecurityPrincipalAccountType::ManagedServiceAccount)
     {
-        securityUser = make_shared<ServiceAccount>(applicationId, userDescription);
+        securityUser = std::make_shared<ServiceAccount>(applicationId, userDescription);
     }
     else if(userDescription.AccountType == SecurityPrincipalAccountType::LocalService ||
         userDescription.AccountType == SecurityPrincipalAccountType::NetworkService ||
         userDescription.AccountType == SecurityPrincipalAccountType::LocalSystem)
     {
-        securityUser = make_shared<BuiltinServiceAccount>(applicationId, userDescription);
+        securityUser = std::make_shared<BuiltinServiceAccount>(applicationId, userDescription);
     }
     else
     {
@@ -54,22 +53,22 @@ SecurityUserSPtr SecurityUser::CreateSecurityUser(
 }
 
 SecurityUserSPtr SecurityUser::CreateSecurityUser(
-    wstring const & applicationId,
-    wstring const & name,
-    wstring const & accountName,
-    wstring const & password,
+    std::wstring const & applicationId,
+    std::wstring const & name,
+    std::wstring const & accountName,
+    std::wstring const & password,
     bool isPasswordEncrypted,
     bool loadProfile,
     bool performInteractiveLogon,
     NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
     SecurityPrincipalAccountType::Enum accountType,
-    vector<wstring> parentApplicationGroups,
-    vector<wstring> parentSystemGroups)
+    std::vector<std::wstring> parentApplicationGroups,
+    std::vector<std::wstring> parentSystemGroups)
 {
     SecurityUserSPtr securityUser;
     if(accountType == SecurityPrincipalAccountType::LocalUser)
     {
-        securityUser = make_shared<LocalUser>(
+        securityUser = std::make_shared<LocalUser>(
             applicationId, 
             name, 
             accountName, 
@@ -83,16 +82,16 @@ SecurityUserSPtr SecurityUser::CreateSecurityUser(
     }
     else if(accountType == SecurityPrincipalAccountType::DomainUser)
     {
-        securityUser = make_shared<DomainUser>(applicationId, name, accountName, password, isPasswordEncrypted, loadProfile, performInteractiveLogon, accountType, parentApplicationGroups, parentSystemGroups);
+        securityUser = std::make_shared<DomainUser>(applicationId, name, accountName, password, isPasswordEncrypted, loadProfile, performInteractiveLogon, accountType, parentApplicationGroups, parentSystemGroups);
     }
     else if(accountType == SecurityPrincipalAccountType::ManagedServiceAccount)
     {
-        securityUser = make_shared<ServiceAccount>(applicationId, name, accountName, password, isPasswordEncrypted, loadProfile, accountType, parentApplicationGroups, parentSystemGroups);
+        securityUser = std::make_shared<ServiceAccount>(applicationId, name, accountName, password, isPasswordEncrypted, loadProfile, accountType, parentApplicationGroups, parentSystemGroups);
     }
     else if(accountType == SecurityPrincipalAccountType::LocalService ||
         accountType == SecurityPrincipalAccountType::NetworkService)
     {
-        securityUser = make_shared<BuiltinServiceAccount>(applicationId, name, accountName, password, isPasswordEncrypted, loadProfile, accountType, parentApplicationGroups, parentSystemGroups);
+        securityUser = std::make_shared<BuiltinServiceAccount>(applicationId, name, accountName, password, isPasswordEncrypted, loadProfile, accountType, parentApplicationGroups, parentSystemGroups);
     }
     else
     {
@@ -102,7 +101,7 @@ SecurityUserSPtr SecurityUser::CreateSecurityUser(
 }
 
 SecurityUser::SecurityUser(
-    wstring const & applicationId,
+    std::wstring const & applicationId,
     SecurityUserDescription const & userDescription)
     : applicationId_(applicationId),
     name_(userDescription.Name),
@@ -122,14 +121,14 @@ SecurityUser::SecurityUser(
 }
 
 SecurityUser::SecurityUser(
-    wstring const & applicationId,
-    wstring const & name,
-    wstring const & accountName,
-    wstring const & password,
+    std::wstring const & applicationId,
+    std::wstring const & name,
+    std::wstring const & accountName,
+    std::wstring const & password,
     bool isPasswordEncrypted,
     SecurityPrincipalAccountType::Enum accountType,
-    vector<wstring> parentApplicationGroups,
-    vector<wstring> parentSystemGroups,
+    std::vector<std::wstring> parentApplicationGroups,
+    std::vector<std::wstring> parentSystemGroups,
     bool loadProfile,
     bool performInteractiveLogon)
     : applicationId_(applicationId),
@@ -148,15 +147,15 @@ SecurityUser::SecurityUser(
 }
 
 SecurityUser::SecurityUser(
-    wstring const & applicationId,
-    wstring const & name,
-    wstring const & accountName,
-    wstring const & password,
+    std::wstring const & applicationId,
+    std::wstring const & name,
+    std::wstring const & accountName,
+    std::wstring const & password,
     bool isPasswordEncrypted,
     NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
     SecurityPrincipalAccountType::Enum accountType,
-    vector<wstring> parentApplicationGroups,
-    vector<wstring> parentSystemGroups,
+    std::vector<std::wstring> parentApplicationGroups,
+    std::vector<std::wstring> parentSystemGroups,
     bool loadProfile,
     bool performInteractiveLogon)
     : applicationId_(applicationId),
@@ -248,12 +247,12 @@ ErrorCode SecurityUser::ConfigureAccount()
     return SetupGroupMembershipForNewUser();
 }
 
-ErrorCode SecurityUser::LoadAccount(wstring const& accountName)
+ErrorCode SecurityUser::LoadAccount(std::wstring const& accountName)
 {
     AcquireExclusiveLock grab(userLock_);
 #if !defined(PLATFORM_UNIX)
     // Check that the account exists and has desired membership
-    vector<wstring> memberOf;
+    std::vector<std::wstring> memberOf;
     auto error = SecurityPrincipalHelper::GetMembership(accountName, memberOf);
     if (!error.IsSuccess())
     {
@@ -262,8 +261,8 @@ ErrorCode SecurityUser::LoadAccount(wstring const& accountName)
 
     for (auto it = parentApplicationGroups_.begin(); it != parentApplicationGroups_.end(); ++it)
     {
-        wstring const& groupName = *it;
-        auto itAppGroup = find_if(memberOf.begin(), memberOf.end(), FindCaseInsensitive<wstring>(groupName));
+        std::wstring const& groupName = *it;
+        auto itAppGroup = std::find_if(memberOf.begin(), memberOf.end(), FindCaseInsensitive<std::wstring>(groupName));
         if (itAppGroup == memberOf.end())
         {
             WriteWarning(
@@ -282,7 +281,7 @@ ErrorCode SecurityUser::LoadAccount(wstring const& accountName)
     {
         if(AccountHelper::GroupAllowsMemberAddition(*it))
         {
-            auto itAppGroup = find_if(memberOf.begin(), memberOf.end(), FindCaseInsensitive<wstring>(*it));
+            auto itAppGroup = std::find_if(memberOf.begin(), memberOf.end(), FindCaseInsensitive<std::wstring>(*it));
             if (itAppGroup == memberOf.end())
             {
                 WriteWarning(
@@ -334,8 +333,8 @@ bool SecurityUser::IsPasswordUpdated(SecurityUserSPtr const & other)
     {
         if(other)
         {
-            wstring originalPswd = password_;
-            wstring currentPswd = other->get_Password();
+            std::wstring originalPswd = password_;
+            std::wstring currentPswd = other->get_Password();
 
             if(this->isPasswordEncrypted_)
             {

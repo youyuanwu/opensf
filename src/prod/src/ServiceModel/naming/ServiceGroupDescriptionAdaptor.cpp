@@ -11,7 +11,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace ServiceModel;
 using namespace Common;
 
@@ -45,7 +44,7 @@ Common::SfResult ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper
 
     // Process each member description
     cServiceGroupDescription.ServiceGroupMemberData.resize(serviceGroupMemberDescriptions_.size());
-    for (size_t i = 0; i < serviceGroupMemberDescriptions_.size(); i++)
+    for (std::size_t i = 0; i < serviceGroupMemberDescriptions_.size(); i++)
     {
         auto hr = MemberDescriptionToPartitionedServiceDescWrapper(cServiceGroupDescription.ServiceGroupMemberData[i], i);
         if (hr < 0)
@@ -63,7 +62,7 @@ Common::SfResult ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper
     return ErrorCodeValue::Success;
 }
 
-Common::SfResult ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(/* [in] */ CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index)
+Common::SfResult ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(/* [in] */ CServiceGroupMemberDescription &cServiceGroupMemberDescription, std::size_t index)
 {
     cServiceGroupMemberDescription.Identifier = Common::Guid::NewGuid().AsGUID();
 
@@ -119,7 +118,7 @@ Common::SfResult ServiceGroupDescriptionAdaptor::FromPartitionedServiceDescWrapp
         serviceGroupMemberDescriptions_[i].setServiceName(cServiceGroupDescription.ServiceGroupMemberData[i].ServiceName);
         serviceGroupMemberDescriptions_[i].setServiceTypeName(cServiceGroupDescription.ServiceGroupMemberData[i].ServiceType);
 
-        vector<Reliability::ServiceLoadMetricDescription> serviceLoadMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceLoadMetricDescriptions;
             
         for (int j = 0; j < cServiceGroupDescription.ServiceGroupMemberData[i].Metrics.size(); j++)
         {

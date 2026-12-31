@@ -13,7 +13,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.naming;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,10 +31,10 @@ ServiceFromTemplateDescription::ServiceFromTemplateDescription()
 ServiceFromTemplateDescription::ServiceFromTemplateDescription(
     NamingUri const & applicationName,
     NamingUri const & serviceName,
-	wstring const & serviceDnsName,
-    wstring const & serviceTypeName,
+	std::wstring const & serviceDnsName,
+    std::wstring const & serviceTypeName,
     ServicePackageActivationMode::Enum servicePackageActivationMode,
-    vector<byte> const & initializationData)
+    std::vector<byte> const & initializationData)
     : applicationName_(applicationName)
     , serviceName_(serviceName)
 	, serviceDnsName_(serviceDnsName)
@@ -158,7 +157,7 @@ ErrorCode ServiceFromTemplateDescription::FromPublicApiInternal(
         return error;
     }
 
-    initializationData_ = vector<byte>(initializationData, initializationData + initializationDataSize);
+    initializationData_ = std::vector<byte>(initializationData, initializationData + initializationDataSize);
 
     return error;
 }

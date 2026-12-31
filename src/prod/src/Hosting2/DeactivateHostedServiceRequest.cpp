@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -17,7 +16,7 @@ DeactivateHostedServiceRequest::DeactivateHostedServiceRequest()
 {
 }
 
-DeactivateHostedServiceRequest::DeactivateHostedServiceRequest(wstring const & serviceName, bool graceful)
+DeactivateHostedServiceRequest::DeactivateHostedServiceRequest(std::wstring const & serviceName, bool graceful)
     : serviceName_(serviceName),
     graceful_(graceful)
 {

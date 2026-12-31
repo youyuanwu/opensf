@@ -6,6 +6,8 @@
 #include <cassert>
 #include <Serialization.h>
 
+import std;
+
 using namespace Serialization;
 
 

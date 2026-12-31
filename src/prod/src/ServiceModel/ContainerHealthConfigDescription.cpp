@@ -12,7 +12,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 

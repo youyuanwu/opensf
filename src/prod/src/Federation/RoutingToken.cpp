@@ -9,6 +9,7 @@
 #include "Transport/MessageHeader.h"
 #include "Federation/FederationRoutingTokenHeader.h"
 
+import std;
 import opensf.common.formatting;
 
 namespace Federation

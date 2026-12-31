@@ -15,7 +15,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -23,7 +22,7 @@ StringLiteral const TraceType("RuntimeSharingHelper");
 
 IRuntimeSharingHelperUPtr Hosting2::RuntimeSharingHelperFactory(RuntimeSharingHelperConstructorParameters & parameters)
 {
-    return make_unique<RuntimeSharingHelper>(parameters);
+    return std::make_unique<RuntimeSharingHelper>(parameters);
 }
 
 

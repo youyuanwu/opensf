@@ -15,7 +15,6 @@ using boost::ut::fatal;
 
     namespace ServiceModelTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
 

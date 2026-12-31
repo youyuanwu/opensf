@@ -12,15 +12,14 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 StringLiteral const TraceComponent("NetworkDescription");
 
-NetworkDescription::NetworkDescription(wstring const & networkAddressPrefix)
+NetworkDescription::NetworkDescription(std::wstring const & networkAddressPrefix)
     : networkType_(FABRIC_NETWORK_TYPE_LOCAL)
-    , networkAddressPrefix_(move(networkAddressPrefix))
+    , networkAddressPrefix_(std::move(networkAddressPrefix))
 {
 }
 

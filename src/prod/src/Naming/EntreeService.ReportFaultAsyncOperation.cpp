@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -25,7 +24,7 @@ namespace Naming
         Common::TimeSpan timeout,
         Common::AsyncCallback const & callback, 
         Common::AsyncOperationSPtr const & parent)
-      : RequestAsyncOperationBase(properties, move(receivedMessage), timeout, callback, parent)
+      : RequestAsyncOperationBase(properties, std::move(receivedMessage), timeout, callback, parent)
     {
     }
 
@@ -55,6 +54,6 @@ namespace Naming
         }
 
         auto message = RSMessage::GetReportFaultRequest().CreateMessage(ActivityHeader, body);
-        RouteToNode(move(message), nodeId, 0, false, thisSPtr);
+        RouteToNode(std::move(message), nodeId, 0, false, thisSPtr);
     }
 }

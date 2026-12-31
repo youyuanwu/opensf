@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Client;
 using namespace Common;
 using namespace ServiceModel;
@@ -63,11 +62,11 @@ bool ResolvedServicePartitionCacheEntry::TryGetParsedRsp(
         {
             // Ignore return value. Either way the result is the same.
             //
-            memberRsps_.insert(make_pair(
+            memberRsps_.insert(std::make_pair(
                 fullName.Fragment,
                 parsedRsp));
 
-            rspResult = move(parsedRsp);
+            rspResult = std::move(parsedRsp);
 
             return true;
         }

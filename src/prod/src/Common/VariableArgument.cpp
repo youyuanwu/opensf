@@ -24,7 +24,6 @@
 import std;
 
 using namespace Common;
-using namespace std;
 
 StringLiteral TrueString("true");
 StringLiteral FalseString("false");
@@ -179,14 +178,14 @@ VariableArgument::VariableArgument(wchar_t * value)
     value_.valueWString_.buffer_ = value;
 }
 
-VariableArgument::VariableArgument(string const & value)
+VariableArgument::VariableArgument(std::string const & value)
     : type_(TypeString)
 {
     value_.valueString_.size_ = value.size();
     value_.valueString_.buffer_ = value.c_str();
 }
 
-VariableArgument::VariableArgument(wstring const & value)
+VariableArgument::VariableArgument(std::wstring const & value)
     : type_(TypeWString)
 {
     value_.valueWString_.size_ = value.size();

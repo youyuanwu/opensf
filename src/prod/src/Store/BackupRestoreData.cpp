@@ -10,7 +10,6 @@ import opensf.common.formatting;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 namespace Store
 {
@@ -28,11 +27,11 @@ namespace Store
         }
     }
 
-    GlobalWString BackupRestoreData::FileName = make_global<wstring>(L"restore.dat");
+    GlobalWString BackupRestoreData::FileName = make_global<std::wstring>(L"restore.dat");
 
     void BackupRestoreData::WriteTo(TextWriter& w, FormatOptions const &) const
     {
-		wstring backupFilesStr;
+		std::wstring backupFilesStr;
 		for (auto const & file : this->backupFiles_)
 		{
 			backupFilesStr.append(file + L";");

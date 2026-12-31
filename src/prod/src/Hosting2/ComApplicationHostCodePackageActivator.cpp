@@ -16,7 +16,6 @@ import opensf.fabrictypes;
 import opensf.hosting.com;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -97,7 +96,7 @@ protected:
     {
         auto operation = owner_.activatorImpl_->BeginActivateCodePackage(
             codePackageNames_,
-            move(environment_),
+            std::move(environment_),
             timeout_,
             [this](AsyncOperationSPtr const & operation) 
             { 
@@ -125,7 +124,7 @@ private:
 private:
     ComApplicationHostCodePackageActivator & owner_;
     TimeSpan timeout_;
-    vector<wstring> codePackageNames_;
+    std::vector<std::wstring> codePackageNames_;
     EnvironmentMap environment_;
 };
 
@@ -222,7 +221,7 @@ private:
 private:
     ComApplicationHostCodePackageActivator & owner_;
     TimeSpan timeout_;
-    vector<wstring> codePackageNames_;
+    std::vector<std::wstring> codePackageNames_;
 };
 
 ComApplicationHostCodePackageActivator::ComApplicationHostCodePackageActivator(
@@ -256,7 +255,7 @@ SfResult ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
     auto hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     auto operation = make_com<ActivateCodePackageComAsyncOperationContext>(*this);
     hr = operation->Initialize(
@@ -271,7 +270,7 @@ SfResult ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
     }
 
     return ComUtility::OnPublicApiReturn(
-        ComAsyncOperationContext::StartAndDetach(move(operation), context));
+        ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ComApplicationHostCodePackageActivator::EndActivateCodePackage(
@@ -291,7 +290,7 @@ SfResult ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
     auto hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     auto operation = make_com<DeactivateCodePackageComAsyncOperationContext>(*this);
     hr = operation->Initialize(
@@ -305,7 +304,7 @@ SfResult ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
     }
 
     return ComUtility::OnPublicApiReturn(
-        ComAsyncOperationContext::StartAndDetach(move(operation), context));
+        ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ComApplicationHostCodePackageActivator::EndDeactivateCodePackage(
@@ -323,7 +322,7 @@ SfResult ComApplicationHostCodePackageActivator::AbortCodePackage(
         return HResultValues::InvalidArgument;
     }
 
-    vector<wstring> codePackageNameList;
+    std::vector<std::wstring> codePackageNameList;
     auto error = StringList::FromPublicApi(*codePackageNames, codePackageNameList);
     if (!error.IsSuccess())
     {

@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,9 +27,9 @@ Endpoint(other.Endpoint),
 }
 
 DigestedEndpointDescription::DigestedEndpointDescription(DigestedEndpointDescription && other) :
-Endpoint(move(other.Endpoint)),    
-    SecurityAccessPolicy(move(other.SecurityAccessPolicy)),
-    EndpointBindingPolicy(move(other.EndpointBindingPolicy))
+Endpoint(std::move(other.Endpoint)),
+    SecurityAccessPolicy(std::move(other.SecurityAccessPolicy)),
+    EndpointBindingPolicy(std::move(other.EndpointBindingPolicy))
 {
 }
 
@@ -50,9 +49,9 @@ DigestedEndpointDescription const & DigestedEndpointDescription::operator = (Dig
 {
     if (this != & other)
     {
-        this->Endpoint = move(other.Endpoint);        
-        this->SecurityAccessPolicy = move(other.SecurityAccessPolicy);
-        this->EndpointBindingPolicy = move(other.EndpointBindingPolicy);
+        this->Endpoint = std::move(other.Endpoint);
+        this->SecurityAccessPolicy = std::move(other.SecurityAccessPolicy);
+        this->EndpointBindingPolicy = std::move(other.EndpointBindingPolicy);
     }
 
     return *this;

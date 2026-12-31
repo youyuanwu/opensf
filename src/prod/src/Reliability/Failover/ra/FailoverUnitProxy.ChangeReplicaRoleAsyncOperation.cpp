@@ -19,7 +19,6 @@ import opensf.failover.ra.events;
 import opensf.failover.ra.proxy;
 import opensf.failover.ra.routing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -154,7 +153,7 @@ void FailoverUnitProxy::ChangeReplicaRoleAsyncOperation::FinishChangeRole(AsyncO
 
     if (outMsg)
     {
-        owner_.PublishEndpoint(move(outMsg));
+        owner_.PublishEndpoint(std::move(outMsg));
     }
 
     AsyncOperationSPtr const & thisSPtr = changeRoleAsyncOperation->Parent;

@@ -6,6 +6,7 @@ module;
 #include "Management/healthmanager/HealthCacheTypes.h"
 
 export module opensf.healthmanager.entities;
+import std;
 
 // Parse the delayed cache and store templates while the definitions are visible.
 using namespace Common;

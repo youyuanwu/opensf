@@ -14,7 +14,6 @@ import opensf.failover.fm.operations;
 
 #include "StateUpdateTask.h"
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -26,7 +25,7 @@ StateUpdateTask::StateUpdateTask(FailoverManager const& fm, INodeCache const& no
 
 void StateUpdateTask::CheckFailoverUnit(
     LockedFailoverUnitPtr & lockedFailoverUnit,
-    vector<StateMachineActionUPtr> &)
+    std::vector<StateMachineActionUPtr> &)
 {
     StopwatchTime now = Stopwatch::Now();
     FailoverConfig const& config = FailoverConfig::GetConfig();
@@ -306,7 +305,7 @@ bool StateUpdateTask::IsSwapPrimaryNeeded(ApplicationInfoSPtr const& application
 
                 bool isCodePackageBeingUpgraded = true;
 
-                wstring codePackageName;
+                std::wstring codePackageName;
                 if (applicationInfo->Upgrade->Description.UpgradeType != ServiceModel::UpgradeType::Rolling_ForceRestart &&
                     replica.FailoverUnitObj.ServiceInfoObj->ServiceType->TryGetCodePackageName(codePackageName))
                 {

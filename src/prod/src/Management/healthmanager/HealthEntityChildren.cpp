@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;
@@ -49,9 +48,9 @@ template <class TEntity>
 std::set<std::shared_ptr<TEntity>> HealthEntityChildren<TEntity>::GetChildren()
 {
     AcquireWriteLock lock(lock_);
-    size_t initialCount = entities_.size();
-    std::vector<weak_ptr<TEntity>> upToDateChildren = move(entities_);
-    std::set<shared_ptr<TEntity>> children;
+    std::size_t initialCount = entities_.size();
+    std::vector<std::weak_ptr<TEntity>> upToDateChildren = std::move(entities_);
+    std::set<std::shared_ptr<TEntity>> children;
 
     for (auto it = upToDateChildren.begin(); it != upToDateChildren.end(); ++it)
     {
@@ -93,9 +92,9 @@ template <class TEntity>
 bool HealthEntityChildren<TEntity>::CleanupChildren()
 {
     AcquireWriteLock lock(lock_);
-    size_t initialCount = entities_.size();
+    std::size_t initialCount = entities_.size();
     
-    auto it = remove_if(entities_.begin(), entities_.end(), [](weak_ptr<TEntity> const & child) { return (child.use_count() == 0); });
+    auto it = std::remove_if(entities_.begin(), entities_.end(), [](std::weak_ptr<TEntity> const & child) { return (child.use_count() == 0); });
     entities_.erase(it, entities_.end());
 
     if (entities_.size() != initialCount)

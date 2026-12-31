@@ -8,7 +8,6 @@
 import std;
 import opensf.hosting.addresses;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -32,7 +31,7 @@ ReservationManager::~ReservationManager()
     this->freeIPs_.clear();
 }
 
-void ReservationManager::AddIPs(list<unsigned int> &newIPs, unordered_set<wstring> &conflicts, int &added, int &removed)
+void ReservationManager::AddIPs(std::list<unsigned int> &newIPs, std::unordered_set<std::wstring> &conflicts, int &added, int &removed)
 {
     added = 0;
     removed = 0;
@@ -68,7 +67,7 @@ void ReservationManager::AddIPs(list<unsigned int> &newIPs, unordered_set<wstrin
         // the new IP list.  Record them for deletion, and remove any active
         // reservations.
         //
-        list<unsigned int> toBeRemoved;
+        std::list<unsigned int> toBeRemoved;
         for (auto entry : this->knownIPs_)
         {
             if (!entry.second->Marked)
@@ -106,7 +105,7 @@ void ReservationManager::AddIPs(list<unsigned int> &newIPs, unordered_set<wstrin
     }
 }
 
-bool ReservationManager::Release(const wstring &reservationId)
+bool ReservationManager::Release(const std::wstring &reservationId)
 {
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -126,7 +125,7 @@ bool ReservationManager::Release(const wstring &reservationId)
     return false;
 }
 
-bool ReservationManager::Reserve(const wstring &reservationId, unsigned int &ip)
+bool ReservationManager::Reserve(const std::wstring &reservationId, unsigned int &ip)
 {
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -161,7 +160,7 @@ bool ReservationManager::Reserve(const wstring &reservationId, unsigned int &ip)
     return false;
 }
 
-bool ReservationManager::ReserveSpecific(const wstring &reservationId, unsigned int ip)
+bool ReservationManager::ReserveSpecific(const std::wstring &reservationId, unsigned int ip)
 {
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -201,9 +200,9 @@ bool ReservationManager::ReserveSpecific(const wstring &reservationId, unsigned 
     return false;
 }
 
-wstring ReservationManager::DumpCurrentState()
+std::wstring ReservationManager::DumpCurrentState()
 {
-    wstringstream w;
+    std::wstringstream w;
 
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -213,7 +212,7 @@ wstring ReservationManager::DumpCurrentState()
 
         for (auto & entry : this->knownIPs_)
         {
-            w << endl << L"    Key: " << entry.first 
+            w << std::endl << L"    Key: " << entry.first
               << L", IP: " << IPHelper::Format(entry.second->Address) 
               << L", Marked: " << entry.second->Marked
               << L", ResId: '" << entry.second->ReservationId << L"'";
@@ -247,7 +246,7 @@ int ReservationManager::get_TotalCount()
     }
 }
 
-void ReservationManager::FilterFreeIPs(function<bool(IPEntry *)> retain)
+void ReservationManager::FilterFreeIPs(std::function<bool(IPEntry *)> retain)
 {
     if (this->freeIPs_.size() != 0)
     {

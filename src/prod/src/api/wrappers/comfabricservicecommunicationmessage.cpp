@@ -11,7 +11,6 @@
 
 import std;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Transport;
@@ -34,7 +33,7 @@ HRESULT ComFabricServiceCommunicationMessage::Create(
     {
         return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
     }
-    vector<const_buffer> buffers;
+    std::vector<const_buffer> buffers;
     transportMessage->GetBody(buffers);
     std::size_t size = 0;
     for (auto const & buffer : buffers)
@@ -79,7 +78,7 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
     if (body && body->BufferSize && !body->Buffer) { return E_POINTER; }
     if (headers && headers->BufferSize && !headers->Buffer) { return E_POINTER; }
 
-    vector<Common::const_buffer> buffers;
+    std::vector<Common::const_buffer> buffers;
 
     if (body){
         buffers.push_back(Common::const_buffer(body->Buffer, body->BufferSize));
@@ -93,7 +92,7 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
 
     message = std::make_unique<Message>(
         buffers,
-        [serviceCommunicationMsgCPtr](vector<Common::const_buffer> const &, void *){},
+        [serviceCommunicationMsgCPtr](std::vector<Common::const_buffer> const &, void *){},
         state);
 
     if (headers != nullptr &&  headers->BufferSize > 0){
@@ -103,7 +102,7 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
     return S_OK;
 }
 
-void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ vector<::byte> const & vector)
+void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ std::vector<::byte> const & vector)
 {
     headers_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
     auto initData = heap_.AddArray<std::uint8_t>(vector.size());
@@ -112,7 +111,7 @@ void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ vector<::b
     headers_->BufferSize = static_cast<ULONG>(vector.size());
 }
 
-void ComFabricServiceCommunicationMessage::SetBodyBuffer(vector<Common::const_buffer> const & body, std::size_t size)
+void ComFabricServiceCommunicationMessage::SetBodyBuffer(std::vector<Common::const_buffer> const & body, std::size_t size)
 {
     bodyBytes_.reserve(size);
     for (auto const & buffer : body)

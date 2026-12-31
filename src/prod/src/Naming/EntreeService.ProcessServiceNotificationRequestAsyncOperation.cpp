@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -44,7 +43,7 @@ void EntreeService::ProcessServiceNotificationRequestAsyncOperation::StartReques
 
     if (error.IsSuccess())
     {
-        this->SetReplyAndComplete(thisSPtr, move(reply), ErrorCodeValue::Success);
+        this->SetReplyAndComplete(thisSPtr, std::move(reply), ErrorCodeValue::Success);
     }
 
     this->TryComplete(thisSPtr, error);

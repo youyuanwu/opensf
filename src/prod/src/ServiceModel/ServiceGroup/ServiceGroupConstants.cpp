@@ -9,13 +9,12 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceGroup;
 
 StringLiteral const ServiceGroupConstants::TraceSource("ServiceGroupUtility");
 
-GlobalWString ServiceGroupConstants::MemberServiceNameDelimiter = make_global<wstring>(L"#");
-GlobalWString ServiceGroupConstants::ServiceAddressEscapedDelimiter = make_global<wstring>(L"(%)");
-GlobalWString ServiceGroupConstants::ServiceAddressDoubleDelimiter = make_global<wstring>(L"%%");
-GlobalWString ServiceGroupConstants::ServiceAddressDelimiter = make_global<wstring>(L"%");
+GlobalWString ServiceGroupConstants::MemberServiceNameDelimiter = make_global<std::wstring>(L"#");
+GlobalWString ServiceGroupConstants::ServiceAddressEscapedDelimiter = make_global<std::wstring>(L"(%)");
+GlobalWString ServiceGroupConstants::ServiceAddressDoubleDelimiter = make_global<std::wstring>(L"%%");
+GlobalWString ServiceGroupConstants::ServiceAddressDelimiter = make_global<std::wstring>(L"%");

@@ -4,13 +4,12 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/RunAsPolicyTypeEntryPointType.h"
-#include <string>
 #include "Common/AssertWF.h"
 
+import std;
 import opensf.common.error;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,7 +31,7 @@ void RunAsPolicyTypeEntryPointType::WriteToTextWriter(TextWriter & w, Enum const
     }
 }
 
-ErrorCode RunAsPolicyTypeEntryPointType::FromString(wstring const & value, /* [out] */ Enum & val)
+ErrorCode RunAsPolicyTypeEntryPointType::FromString(std::wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"Setup")
     {

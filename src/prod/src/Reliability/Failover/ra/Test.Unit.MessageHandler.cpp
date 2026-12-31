@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -13,7 +14,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -21,10 +21,10 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 namespace
 {
-    const wstring UnknownAction = L"unknown123";
-    const wstring NormalAction = L"AddPrimary";
-    const wstring ProcessDuringCloseAction = L"ReplicaCloseReply";
-    const wstring DeprecatedAction = L"ChangeConfigurationReply";
+    const std::wstring UnknownAction = L"unknown123";
+    const std::wstring NormalAction = L"AddPrimary";
+    const std::wstring ProcessDuringCloseAction = L"ReplicaCloseReply";
+    const std::wstring DeprecatedAction = L"ChangeConfigurationReply";
 
     namespace ContextType
     {
@@ -116,7 +116,7 @@ namespace
             state_ = e;
         }
 
-        void VerifyStateIs(State::Enum expected, wstring const & tag)
+        void VerifyStateIs(State::Enum expected, std::wstring const & tag)
         {
             Verify::AreEqual(expected, state_, wformatString("Verifying state is {0} at {1}. Current: {2}", expected, tag, state_));
         }
@@ -189,23 +189,23 @@ protected:
         Test.UTContext.FederationWrapper.ValidateRequestReplyContext = false;
     }
 
-    void RunAndVerify(wstring const & action, ContextType::Enum e, State::Enum expected)
+    void RunAndVerify(std::wstring const & action, ContextType::Enum e, State::Enum expected)
     {
         validator_ = TestValidator();
 
-        auto msg = make_unique<Transport::Message>(FailoverUnit());
+        auto msg = std::make_unique<Transport::Message>(FailoverUnit());
         msg->Headers.Add(Transport::ActionHeader(action));
         msg->Headers.Add(ScenarioTest::GetDefaultGenerationHeader());
 
         if (e == ContextType::OneWay)
         {
-            auto context = make_unique<TestOneWayContext>(&validator_);
-            Test.RA.MessageHandlerObj.ProcessTransportRequest(msg, move(context));
+            auto context = std::make_unique<TestOneWayContext>(&validator_);
+            Test.RA.MessageHandlerObj.ProcessTransportRequest(msg, std::move(context));
         }
         else if (e == ContextType::RequestReply)
         {
-            auto context = make_unique<TestRequestReplyContext>(&validator_);
-            Test.RA.MessageHandlerObj.ProcessTransportRequestResponseRequest(msg, move(context));
+            auto context = std::make_unique<TestRequestReplyContext>(&validator_);
+            Test.RA.MessageHandlerObj.ProcessTransportRequestResponseRequest(msg, std::move(context));
         }
 
         // Make the test fail to deserialize the body
@@ -214,14 +214,14 @@ protected:
         {
             Test.DrainJobQueues();
         }
-        catch (system_error const &)
+        catch (std::system_error const &)
         {
         }
 
         validator_.VerifyState(expected);
     }
     
-    void NodeLifeCycleTestHelper(RALifeCycleState::Enum raState, wstring const & action, ContextType::Enum contextType, State::Enum expected)
+    void NodeLifeCycleTestHelper(RALifeCycleState::Enum raState, std::wstring const & action, ContextType::Enum contextType, State::Enum expected)
     {
         Test.StateItemHelpers.LifeCycleStateHelper.SetState(raState);
 

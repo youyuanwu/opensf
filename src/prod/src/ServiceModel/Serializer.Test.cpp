@@ -32,6 +32,7 @@
 #include "ServiceModel/reliability/failover/UpgradeSafetyCheck.h"
 #include "ServiceModel/reliability/failover/UpgradeProgress.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -43,7 +44,6 @@ using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
 
@@ -2103,7 +2103,7 @@ namespace ServiceModelTests
 
         ServiceHealthStateFilter service(FABRIC_HEALTH_STATE_FILTER_ERROR);
         service.ServiceNameFilter = L"fabric:/app/service";
-        chunk.AddServiceHealthStateFilter(move(service));
+        chunk.AddServiceHealthStateFilter(std::move(service));
 
         ApplicationHealthStateFilter restored;
         expect(ApplicationHealthStateFilter::FromJsonString(chunk.ToJsonString(), restored).IsSuccess()) << fatal;
@@ -2123,7 +2123,7 @@ namespace ServiceModelTests
         FABRIC_NODE_HEALTH_STATE_FILTER output{};
         expect(node.ToPublicApi(heap, output).IsSuccess()) << fatal;
         expect(output.HealthStateFilter == input.HealthStateFilter);
-        expect(wstring(output.NodeNameFilter) == L"node-1");
+        expect(std::wstring(output.NodeNameFilter) == L"node-1");
     }
 
     void Cases::ClusterHealthQueryPreservesPublicFilters()
@@ -2162,10 +2162,10 @@ namespace ServiceModelTests
 
     void Cases::HealthChunkPreservesTotalCount()
     {
-        vector<NodeHealthStateChunk> nodes;
+        std::vector<NodeHealthStateChunk> nodes;
         nodes.emplace_back(L"node-1", FABRIC_HEALTH_STATE_WARNING);
-        NodeHealthStateChunkList input(3, move(nodes));
-        vector<::byte> buffer;
+        NodeHealthStateChunkList input(3, std::move(nodes));
+        std::vector<::byte> buffer;
         expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         NodeHealthStateChunkList restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2174,11 +2174,11 @@ namespace ServiceModelTests
         expect(restored.Items.front().NodeName == L"node-1");
         expect(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
 
-        vector<ApplicationHealthStateChunk> apps;
+        std::vector<ApplicationHealthStateChunk> apps;
         apps.emplace_back(L"fabric:/app", L"AppType", FABRIC_HEALTH_STATE_OK,
             ServiceHealthStateChunkList{}, DeployedApplicationHealthStateChunkList{});
-        ClusterHealthChunk cluster(FABRIC_HEALTH_STATE_WARNING, move(restored),
-            ApplicationHealthStateChunkList(1, move(apps)));
+        ClusterHealthChunk cluster(FABRIC_HEALTH_STATE_WARNING, std::move(restored),
+            ApplicationHealthStateChunkList(1, std::move(apps)));
         ScopedHeap heap;
         FABRIC_CLUSTER_HEALTH_CHUNK output{};
         expect(cluster.ToPublicApi(heap, output).IsSuccess()) << fatal;
@@ -2220,7 +2220,7 @@ namespace ServiceModelTests
         using Management::HealthManager::SequenceStreamInformation;
         constexpr FABRIC_INSTANCE_ID instance = 0x100000001LL;
         SequenceStreamInformation update(FABRIC_HEALTH_REPORT_KIND_NODE, L"source", instance);
-        vector<::byte> buffer;
+        std::vector<::byte> buffer;
         expect(FabricSerializer::Serialize(&update, buffer).IsSuccess()) << fatal;
         SequenceStreamInformation restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2245,7 +2245,7 @@ namespace ServiceModelTests
         input.LastSequenceNumber = 0x100000004LL;
         ReplicatorQueueStatus queue;
         expect(queue.FromPublicApi(input).IsSuccess()) << fatal;
-        vector<::byte> bytes;
+        std::vector<::byte> bytes;
         expect(FabricSerializer::Serialize(&queue, bytes).IsSuccess()) << fatal;
         ReplicatorQueueStatus restored;
         expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
@@ -2262,9 +2262,9 @@ namespace ServiceModelTests
 
     void Cases::NodeHealthEvaluationRoundTrip()
     {
-        HealthEvaluation input(make_shared<NodeHealthEvaluation>(
+        HealthEvaluation input(std::make_shared<NodeHealthEvaluation>(
             L"node-1", FABRIC_HEALTH_STATE_ERROR, HealthEvaluationList{}));
-        vector<::byte> buffer;
+        std::vector<::byte> buffer;
         expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         HealthEvaluation restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2274,12 +2274,12 @@ namespace ServiceModelTests
         expect(output.Kind == FABRIC_HEALTH_EVALUATION_KIND_NODE && output.Value != nullptr) << fatal;
         auto node = static_cast<FABRIC_NODE_HEALTH_EVALUATION const *>(output.Value);
         expect(node->NodeName != nullptr) << fatal;
-        expect(wstring(node->NodeName) == L"node-1");
+        expect(std::wstring(node->NodeName) == L"node-1");
         expect(node->AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
 
         HealthEvaluationList children;
-        children.push_back(move(restored));
-        NodesHealthEvaluation nodes(FABRIC_HEALTH_STATE_ERROR, move(children), 500u, 15);
+        children.push_back(std::move(restored));
+        NodesHealthEvaluation nodes(FABRIC_HEALTH_STATE_ERROR, std::move(children), 500u, 15);
         nodes.GenerateDescription();
         FABRIC_HEALTH_EVALUATION group{};
         expect(nodes.ToPublicApi(heap, group).IsSuccess()) << fatal;
@@ -2309,7 +2309,7 @@ namespace ServiceModelTests
 
         InvokeDataLossDescription description;
         expect(description.FromPublicApi(input).IsSuccess()) << fatal;
-        vector<::byte> buffer;
+        std::vector<::byte> buffer;
         expect(FabricSerializer::Serialize(&description, buffer).IsSuccess()) << fatal;
         InvokeDataLossDescription restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2324,8 +2324,8 @@ namespace ServiceModelTests
         expect(output.PartitionSelector->PartitionSelectorType == selector.PartitionSelectorType);
         expect(output.PartitionSelector->ServiceName != nullptr) << fatal;
         expect(output.PartitionSelector->PartitionKey != nullptr) << fatal;
-        expect(wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
-        expect(wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
+        expect(std::wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
+        expect(std::wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
     }
 
     void Cases::NodeStopTransitionPublicRoundTrip()
@@ -2348,7 +2348,7 @@ namespace ServiceModelTests
         auto restored = static_cast<FABRIC_NODE_STOP_DESCRIPTION const *>(output.Value);
         expect(Guid(restored->OperationId) == Guid(stop.OperationId));
         expect(restored->NodeName != nullptr) << fatal;
-        expect(wstring(restored->NodeName) == stop.NodeName);
+        expect(std::wstring(restored->NodeName) == stop.NodeName);
         expect(restored->NodeInstanceId == stop.NodeInstanceId);
         expect(restored->StopDurationInSeconds == stop.StopDurationInSeconds);
     }
@@ -2372,8 +2372,8 @@ namespace ServiceModelTests
         expect(context.ToPublicApi(heap, output).IsSuccess()) << fatal;
         expect(output.Count == 1u && output.Items != nullptr) << fatal;
         expect(output.Items[0].Key != nullptr && output.Items[0].Value != nullptr) << fatal;
-        expect(wstring(output.Items[0].Key) == item.Key);
-        expect(wstring(output.Items[0].Value) == item.Value);
+        expect(std::wstring(output.Items[0].Key) == item.Key);
+        expect(std::wstring(output.Items[0].Value) == item.Value);
     }
 
     void Cases::ResourcePolicyPreservesUnsignedLimits()
@@ -2401,7 +2401,7 @@ namespace ServiceModelTests
         using namespace Management::ResourceMonitor;
         auto now = DateTime::Now();
         ResourceMeasurementResponse input({{L"host", ResourceMeasurement(4096, 12345, now)}});
-        vector<::byte> buffer;
+        std::vector<::byte> buffer;
         expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         ResourceMeasurementResponse restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2421,7 +2421,7 @@ namespace ServiceModelTests
         input.IsHealthy = true;
         Hosting2::ContainerEventDescription event;
         expect(event.FromPublicApi(input).IsSuccess()) << fatal;
-        vector<::byte> buffer;
+        std::vector<::byte> buffer;
         expect(FabricSerializer::Serialize(&event, buffer).IsSuccess()) << fatal;
         Hosting2::ContainerEventDescription restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2440,7 +2440,7 @@ namespace ServiceModelTests
         ChaosEvent event;
         expect(event.FromPublicApi(input).IsSuccess()) << fatal;
 
-        vector<::byte> buffer;
+        std::vector<::byte> buffer;
         expect(FabricSerializer::Serialize(&event, buffer).IsSuccess()) << fatal;
         ChaosEvent restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2451,7 +2451,7 @@ namespace ServiceModelTests
         expect(output.Kind == input.Kind && output.Value != nullptr) << fatal;
         auto result = static_cast<FABRIC_STOPPED_EVENT const *>(output.Value);
         expect(result->Reason != nullptr) << fatal;
-        expect(wstring(result->Reason) == stopped.Reason);
+        expect(std::wstring(result->Reason) == stopped.Reason);
         expect(Common::DateTimeInterop::FromFileTime(result->TimeStampUtc) == Common::DateTimeInterop::FromFileTime(stopped.TimeStampUtc));
     }
 

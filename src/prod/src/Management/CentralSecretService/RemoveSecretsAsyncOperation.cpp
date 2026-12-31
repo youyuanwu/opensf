@@ -12,7 +12,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Store;
 using namespace ServiceModel;
@@ -33,8 +32,8 @@ RemoveSecretsAsyncOperation::RemoveSecretsAsyncOperation(
     : ClientRequestAsyncOperation(
         secretManager,
         resourceManager,
-        move(requestMsg),
-        move(receiverContext),
+        std::move(requestMsg),
+        std::move(receiverContext),
         timeout,
         callback,
         parent)
@@ -85,7 +84,7 @@ void RemoveSecretsAsyncOperation::CompleteGetSecretsOperation(
 {
     if (operationSPtr->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-    vector<Secret> readSecrets;
+    std::vector<Secret> readSecrets;
 
     auto error = this->SecretManager.EndGetSecrets(operationSPtr, readSecrets);
     if (!error.IsSuccess())
@@ -106,13 +105,13 @@ void RemoveSecretsAsyncOperation::CompleteGetSecretsOperation(
         return;
     }
 
-    vector<wstring> resourceNames;
+    std::vector<std::wstring> resourceNames;
 
-    transform(
+    std::transform(
         readSecrets.begin(),
         readSecrets.end(),
-        back_inserter(resourceNames),
-        [](Secret const & secret)->wstring
+        std::back_inserter(resourceNames),
+        [](Secret const & secret)->std::wstring
         {
             return secret.ToResourceName();
         });
@@ -180,7 +179,7 @@ void RemoveSecretsAsyncOperation::CompleteRemoveSecretsOperation(
 {
     if (operationSPtr->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-    vector<SecretReference> removedSecretRefs;
+    std::vector<SecretReference> removedSecretRefs;
 
     auto error = this->SecretManager.EndRemoveSecrets(operationSPtr, removedSecretRefs);
     if (!error.IsSuccess())
@@ -194,7 +193,7 @@ void RemoveSecretsAsyncOperation::CompleteRemoveSecretsOperation(
     }
     else
     {
-        this->SetReply(make_unique<SecretReferencesDescription>(removedSecretRefs));
+        this->SetReply(std::make_unique<SecretReferencesDescription>(removedSecretRefs));
     }
 
     this->Complete(operationSPtr->Parent, error);

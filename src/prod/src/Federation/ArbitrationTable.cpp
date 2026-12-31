@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace LeaseWrapper;
 using namespace Transport;
@@ -441,7 +440,7 @@ void ArbitrationTable::NodeHistory::WriteTo(TextWriter& w, FormatOptions const&)
 
 void ArbitrationTable::DelayedResponse::Add(MessageUPtr && message, PartnerNodeSPtr const & target)
 {
-    message_ = move(message);
+    message_ = std::move(message);
     target_ = target;
 }
 
@@ -449,7 +448,7 @@ void ArbitrationTable::DelayedResponse::Send(SiteNode & site)
 {
     if (message_)
     {
-        site.Send(move(message_), target_);
+        site.Send(std::move(message_), target_);
     }
 }
 
@@ -472,10 +471,10 @@ ArbitrationTable::NodeHistory* ArbitrationTable::GetNodeHistory(LeaseAgentInstan
         return nullptr;
     }
 
-    NodeHistoryUPtr node = make_unique<NodeHistory>(leaseAgentInstance);
+    NodeHistoryUPtr node = std::make_unique<NodeHistory>(leaseAgentInstance);
     NodeHistory* result = node.get();
 
-    nodes_.insert(make_pair(leaseAgentInstance.Id, move(node)));
+    nodes_.insert(std::make_pair(leaseAgentInstance.Id, std::move(node)));
 
     return result;
 }
@@ -844,8 +843,8 @@ TimeSpan ArbitrationTable::Compact(SiteNode & site)
     StopwatchTime now = Stopwatch::Now();
     StopwatchTime delayThreshold = now - result;
 
-    vector<PartnerNodeSPtr> targets;
-    vector<DelayedArbitrationReplyBody> replies;
+    std::vector<PartnerNodeSPtr> targets;
+    std::vector<DelayedArbitrationReplyBody> replies;
     {
         AcquireExclusiveLock grab(lock_);
 
@@ -898,10 +897,10 @@ TimeSpan ArbitrationTable::Compact(SiteNode & site)
         }
     }
 
-    for (size_t i = 0; i < targets.size(); i++)
+    for (std::size_t i = 0; i < targets.size(); i++)
     {
         auto message = FederationMessage::GetDelayedArbitrateReply().CreateMessage(replies[i]);
-        site.Send(move(message), targets[i]);
+        site.Send(std::move(message), targets[i]);
     }
 
     return (delayed_.size() == 0 ? result : delayed_[0]->processTime_ - delayThreshold);
@@ -927,7 +926,7 @@ void ArbitrationTable::CompactInternal(StopwatchTime now)
         }
     }
 
-    historyStartTime_ = max(historyStartTime_, timeBound);
+    historyStartTime_ = std::max(historyStartTime_, timeBound);
 }
 
 void ArbitrationTable::Dump(TextWriter& w, FormatOptions const& option)

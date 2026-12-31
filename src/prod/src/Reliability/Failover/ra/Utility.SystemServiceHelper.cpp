@@ -10,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -25,7 +24,7 @@ SystemServiceHelper::HostType::Enum SystemServiceHelper::GetHostType(FailoverUni
 
 SystemServiceHelper::HostType::Enum SystemServiceHelper::GetHostType(
     FailoverUnitDescription const & ftDesc,
-    wstring const & appName)
+    std::wstring const & appName)
 {
     // AppName is empty for all system services in the RA so first use the ft Id to identify host type
     if (ftDesc.ConsistencyUnitDescription.ConsistencyUnitId.IsRepairManager())

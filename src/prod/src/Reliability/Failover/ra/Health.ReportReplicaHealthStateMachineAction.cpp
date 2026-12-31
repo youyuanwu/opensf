@@ -15,7 +15,6 @@ import opensf.failover.ra.events;
 import opensf.failover.ra.health;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -34,7 +33,7 @@ ReportReplicaHealthStateMachineAction::ReportReplicaHealthStateMachineAction(
     replicaId_(replicaId),
     instanceId_(instanceId),
     ftId_(ftId),
-    reportDescriptor_(move(reportDescriptor))
+    reportDescriptor_(std::move(reportDescriptor))
 {
 }
 

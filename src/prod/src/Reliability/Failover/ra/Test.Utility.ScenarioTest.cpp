@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -18,8 +17,8 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 using namespace Infrastructure;
 
 ScenarioTest::ScenarioTest(UnitTestContextUPtr && utContext)
-: utContext_(move(utContext)),
-  stateItemHelper_(make_unique<StateItemHelper::StateItemHelperCollection>(*utContext_)),
+: utContext_(std::move(utContext)),
+  stateItemHelper_(std::make_unique<StateItemHelper::StateItemHelperCollection>(*utContext_)),
   entityExecutionContextTestUtility_(*this)
 {
     // FT contexts need the RA to be passed in
@@ -45,21 +44,21 @@ ScenarioTestUPtr ScenarioTest::Create(UnitTestContext::Option options)
     utContext->RA.Test_SetNodeUpAckFromFmmProcessed(true);
     utContext->RA.Test_SetNodeUpAckFromFMProcessed(true);
 
-    ScenarioTest* ptr = new ScenarioTest(move(utContext));
+    ScenarioTest* ptr = new ScenarioTest(std::move(utContext));
     return ScenarioTestUPtr(ptr);
 }
 
-void ScenarioTest::ProcessNodeUpAckAndDrain(wstring const & message, bool isFMM)
+void ScenarioTest::ProcessNodeUpAckAndDrain(std::wstring const & message, bool isFMM)
 {
     ProcessNodeUpAck(message, isFMM);
     DrainJobQueues();
 }
 
-void ScenarioTest::ProcessNodeUpAck(wstring const & message, bool isFMM)
+void ScenarioTest::ProcessNodeUpAck(std::wstring const & message, bool isFMM)
 {
     Transport::MessageUPtr msg = ReadMessage<MessageType::NodeUpAck>(message, readContext_);
     LogStep(wformatString("NodeUpAck isFMM {0}", isFMM));
-    utContext_->RA.ProcessNodeUpAck(move(msg), isFMM);
+    utContext_->RA.ProcessNodeUpAck(std::move(msg), isFMM);
 }
 
 bool ScenarioTest::Cleanup()
@@ -68,18 +67,18 @@ bool ScenarioTest::Cleanup()
     return true;
 }
 
-shared_ptr<NodeUpOperationFactory> ScenarioTest::RestartRA()
+std::shared_ptr<NodeUpOperationFactory> ScenarioTest::RestartRA()
 {
     return utContext_->RestartRA();
 }
 
-void ScenarioTest::LogStep(wstring const & step)
+void ScenarioTest::LogStep(std::wstring const & step)
 {
     TestLog::WriteInfo(wformatString("##########################################"));
     TestLog::WriteInfo(wformatString("{0}", step));
 }
 
-void ScenarioTest::AddFTContext(wstring const & ftShortName, StateManagement::SingleFTReadContext const & ftReadContext)
+void ScenarioTest::AddFTContext(std::wstring const & ftShortName, StateManagement::SingleFTReadContext const & ftReadContext)
 {
     auto context = ftReadContext;
     context.RA = &utContext_->RA;
@@ -134,7 +133,7 @@ LocalFailoverUnitMapEntrySPtr ScenarioTest::AddInsertedFT(std::wstring const & f
     SingleFTReadContext const * thisFTContext = readContext_.GetSingleFTContext(ftShortName);
     Verify::IsTrueLogOnError(thisFTContext != nullptr, wformatString("Failed to find ft short name {0}", ftShortName));
 
-    return static_pointer_cast<LocalFailoverUnitMapEntry>(RA.LocalFailoverUnitMapObj.GetOrCreateEntityMapEntry(thisFTContext->FUID, true));
+    return std::static_pointer_cast<LocalFailoverUnitMapEntry>(RA.LocalFailoverUnitMapObj.GetOrCreateEntityMapEntry(thisFTContext->FUID, true));
 }
 
 LocalFailoverUnitMapEntrySPtr ScenarioTest::AddClosedFT(std::wstring const & ftShortName)
@@ -151,7 +150,7 @@ LocalFailoverUnitMapEntrySPtr ScenarioTest::AddClosedFT(std::wstring const & ftS
     return rv;
 }
 
-FailoverUnit & ScenarioTest::GetFT(wstring const & ftShortName)
+FailoverUnit & ScenarioTest::GetFT(std::wstring const & ftShortName)
 {
     SingleFTReadContext const * thisFTContext = readContext_.GetSingleFTContext(ftShortName);
     Verify::IsTrueLogOnError(thisFTContext != nullptr, wformatString("Failed to find ft short name {0}", ftShortName));
@@ -171,7 +170,7 @@ StateManagement::SingleFTReadContext const & ScenarioTest::GetSingleFTContext(st
     return *ftContext;
 }
 
-EntityEntryBaseList ScenarioTest::GetFailoverUnitEntries(initializer_list<wstring> const & shortNames)
+EntityEntryBaseList ScenarioTest::GetFailoverUnitEntries(std::initializer_list<std::wstring> const & shortNames)
 {
     EntityEntryBaseList partitionIds;
 
@@ -183,7 +182,7 @@ EntityEntryBaseList ScenarioTest::GetFailoverUnitEntries(initializer_list<wstrin
     return partitionIds;
 }
 
-void ScenarioTest::DumpFT(wstring const & ftShortName)
+void ScenarioTest::DumpFT(std::wstring const & ftShortName)
 {
     FailoverUnit & ft = GetFT(ftShortName);
 
@@ -191,7 +190,7 @@ void ScenarioTest::DumpFT(wstring const & ftShortName)
     TestLog::WriteInfo(str);
 }
 
-void ScenarioTest::ValidateFT(wstring const & ftShortName, wstring const & expectedFT)
+void ScenarioTest::ValidateFT(std::wstring const & ftShortName, std::wstring const & expectedFT)
 {
       TestLog::WriteInfo(wformatString("{0}", Default::Delimiter));
     SingleFTReadContext const * thisFTContext = readContext_.GetSingleFTContext(ftShortName);
@@ -204,7 +203,7 @@ void ScenarioTest::ValidateFT(wstring const & ftShortName, wstring const & expec
     FailoverUnitContainer::Compare(*expected, *currentFT->As<LocalFailoverUnitMapEntry>().State.Test_Data.Data);
 }
 
-void ScenarioTest::ValidateFTNotPresent(wstring const & ftShortName)
+void ScenarioTest::ValidateFTNotPresent(std::wstring const & ftShortName)
 {
     SingleFTReadContext const * thisFTContext = readContext_.GetSingleFTContext(ftShortName);
     Verify::IsTrueLogOnError(thisFTContext != nullptr, wformatString("Failed to find ft short name {0}", ftShortName));
@@ -213,7 +212,7 @@ void ScenarioTest::ValidateFTNotPresent(wstring const & ftShortName)
     Verify::IsTrueLogOnError(currentFT == nullptr, wformatString("FT {0} was found in LFUM even though it was expected it would not be there", ftShortName));
 }
 
-void ScenarioTest::ValidateFTIsNull(wstring const & ftShortName)
+void ScenarioTest::ValidateFTIsNull(std::wstring const & ftShortName)
 {
     SingleFTReadContext const * thisFTContext = readContext_.GetSingleFTContext(ftShortName);
     Verify::IsTrueLogOnError(thisFTContext != nullptr, wformatString("Failed to find ft short name {0}", ftShortName));
@@ -251,7 +250,7 @@ void ScenarioTest::DrainJobQueues()
     utContext_->ThreadpoolStubObj.DrainAll(utContext_->RA);
 }
 
-LocalFailoverUnitMapEntrySPtr ScenarioTest::GetLFUMEntry(wstring const & ftShortName)
+LocalFailoverUnitMapEntrySPtr ScenarioTest::GetLFUMEntry(std::wstring const & ftShortName)
 {
     // find the context
     auto context = readContext_.GetSingleFTContext(ftShortName);
@@ -260,7 +259,7 @@ LocalFailoverUnitMapEntrySPtr ScenarioTest::GetLFUMEntry(wstring const & ftShort
         Verify::Fail(wformatString("Could not find ftShortName {0} in context", ftShortName));
     }
 
-    return dynamic_pointer_cast<LocalFailoverUnitMapEntry>(utContext_->RA.LocalFailoverUnitMapObj.GetEntry(context->FUID));
+    return std::dynamic_pointer_cast<LocalFailoverUnitMapEntry>(utContext_->RA.LocalFailoverUnitMapObj.GetEntry(context->FUID));
 }
 
 void ScenarioTest::ExecuteUnderLock(std::wstring const & ftShortName, ExecuteUnderLockTargetFunctionPtr func)
@@ -281,12 +280,12 @@ void ScenarioTest::ExecuteUnderLock(std::wstring const & ftShortName, ExecuteUnd
 
 #pragma region Hosting
 
-void ScenarioTest::SetFindServiceTypeRegistrationSuccess(wstring const & ftShortName)
+void ScenarioTest::SetFindServiceTypeRegistrationSuccess(std::wstring const & ftShortName)
 {
     SetFindServiceTypeRegistrationState(ftShortName, FindServiceTypeRegistrationError::CategoryName::Success);
 }
 
-void ScenarioTest::SetFindServiceTypeRegistrationState(wstring const & ftShortName, FindServiceTypeRegistrationError::CategoryName::Enum category)
+void ScenarioTest::SetFindServiceTypeRegistrationState(std::wstring const & ftShortName, FindServiceTypeRegistrationError::CategoryName::Enum category)
 {
     auto context = readContext_.GetSingleFTContext(ftShortName);
     if (context == nullptr)
@@ -297,19 +296,19 @@ void ScenarioTest::SetFindServiceTypeRegistrationState(wstring const & ftShortNa
     UTContext.Hosting.AddFindServiceTypeExpectation(context->STInfo, category);
 }
 
-void ScenarioTest::ProcessRuntimeClosed(wstring const & ftShortName)
+void ScenarioTest::ProcessRuntimeClosed(std::wstring const & ftShortName)
 {
     auto context = GetSingleFTContext(ftShortName);
     RA.ProcessRuntimeClosed(context.STInfo.HostId, context.STInfo.RuntimeId);
 }
 
-void ScenarioTest::ProcessAppHostClosed(wstring const & ftShortName, ActivityDescription const & activityDescription)
+void ScenarioTest::ProcessAppHostClosed(std::wstring const & ftShortName, ActivityDescription const & activityDescription)
 {
     auto context = GetSingleFTContext(ftShortName);
     RA.ProcessAppHostClosed(context.STInfo.HostId, activityDescription);
 }
 
-void ScenarioTest::ProcessServiceTypeRegistered(wstring const & ftShortName)
+void ScenarioTest::ProcessServiceTypeRegistered(std::wstring const & ftShortName)
 {
     auto & context = GetSingleFTContext(ftShortName);
     auto registration = context.STInfo.CreateServiceTypeRegistration(context.FUID.Guid);
@@ -317,7 +316,7 @@ void ScenarioTest::ProcessServiceTypeRegistered(wstring const & ftShortName)
 }
 
 void ScenarioTest::ProcessServiceTypeDisabled(
-    wstring const & ftShortName,
+    std::wstring const & ftShortName,
     std::uint64_t sequenceNumber,
     ServiceModel::ServicePackageActivationMode::Enum activationMode)
 {
@@ -334,7 +333,7 @@ void ScenarioTest::ProcessServiceTypeDisabled(
 }
 
 void ScenarioTest::ProcessServiceTypeEnabled(
-    wstring const & ftShortName,
+    std::wstring const & ftShortName,
     std::uint64_t sequenceNumber,
     ServiceModel::ServicePackageActivationMode::Enum activationMode)
 {
@@ -350,21 +349,21 @@ void ScenarioTest::ProcessServiceTypeEnabled(
     RA.ProcessServiceTypeEnabled(serviceTypeId, sequenceNumber, activationContext);
 }
 
-void ScenarioTest::ProcessRuntimeClosedAndDrain(wstring const & ftShortName)
+void ScenarioTest::ProcessRuntimeClosedAndDrain(std::wstring const & ftShortName)
 {
     LogStep(L"Runtime Down");
     ProcessRuntimeClosed(ftShortName);
     DrainJobQueues();
 }
 
-void ScenarioTest::ProcessAppHostClosedAndDrain(wstring const & ftShortName, ActivityDescription const & activityDescription)
+void ScenarioTest::ProcessAppHostClosedAndDrain(std::wstring const & ftShortName, ActivityDescription const & activityDescription)
 {
     LogStep(L"Apphost Down");
     ProcessAppHostClosed(ftShortName, activityDescription);
     DrainJobQueues();
 }
 
-void ScenarioTest::ProcessServiceTypeRegisteredAndDrain(wstring const & ftShortName)
+void ScenarioTest::ProcessServiceTypeRegisteredAndDrain(std::wstring const & ftShortName)
 {
     LogStep(L"ServiceType Registered");
     ProcessServiceTypeRegistered(ftShortName);
@@ -382,9 +381,9 @@ void ScenarioTest::ValidateTerminateCall(std::wstring const & ftShortName)
     HostingHelper.ValidateTerminateCall(context.STInfo.HostId);
 }
 
-void ScenarioTest::ValidateTerminateCall(std::initializer_list<wstring> const & shortNames)
+void ScenarioTest::ValidateTerminateCall(std::initializer_list<std::wstring> const & shortNames)
 {
-    vector<wstring> hostIds;
+    std::vector<std::wstring> hostIds;
 
     for (auto const & it : shortNames)
     {
@@ -499,7 +498,7 @@ void ScenarioTest::SetLifeCycleState(StateItemHelper::RALifeCycleState::Enum e)
 
 #pragma region Upgrade
 
-UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElement(ReconfigurationAgent & ra, wstring const & id, std::uint64_t instanceId)
+UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElement(ReconfigurationAgent & ra, std::wstring const & id, std::uint64_t instanceId)
 {
     UpgradeMessageProcessor::UpgradeMessageProcessorMap const & upgradeMap = ra.UpgradeMessageProcessorObj.Test_UpgradeMap;
 
@@ -523,7 +522,7 @@ Reliability::ReconfigurationAgentComponent::Upgrade::UpgradeMessageProcessor::Up
     return GetUpgradeElement(RA, *Constants::FabricApplicationId, instanceId);
 }
 
-void ValidateUpgradeIsCompleted(ReconfigurationAgent & ra, wstring const & appId, std::uint64_t instanceId)
+void ValidateUpgradeIsCompleted(ReconfigurationAgent & ra, std::wstring const & appId, std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(ra, appId, instanceId);
     if (ptr == nullptr)
@@ -545,7 +544,7 @@ void ScenarioTest::ValidateApplicationUpgradeIsCompleted(std::uint64_t instanceI
     ValidateUpgradeIsCompleted(RA, Default::GetInstance().ApplicationIdentifier.ToString(), instanceId);
 }
 
-void FireCompletionCheckTimer(ScenarioTest & scenarioTest, UpgradeStateName::Enum stateName, wstring const & appId, std::uint64_t instanceId)
+void FireCompletionCheckTimer(ScenarioTest & scenarioTest, UpgradeStateName::Enum stateName, std::wstring const & appId, std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(scenarioTest.RA, appId, instanceId);
 
@@ -575,7 +574,7 @@ void ScenarioTest::FireApplicationUpgradeReplicaDownCompletionCheckTimer(std::ui
 void ScenarioTest::FireFabricUpgradeCloseCompletionCheckTimer(std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(RA, *Constants::FabricApplicationId, instanceId);
-    auto casted = dynamic_pointer_cast<MultipleReplicaCloseAsyncOperation>(ptr->Current->Test_AsyncOp);
+    auto casted = std::dynamic_pointer_cast<MultipleReplicaCloseAsyncOperation>(ptr->Current->Test_AsyncOp);
     FireCloseCompletionCheckTimerAndDrain(casted->CloseCompletionCheckAsyncOperation);
 }
 
@@ -583,7 +582,7 @@ void ScenarioTest::FireFabricUpgradeCloseCompletionCheckTimer(std::uint64_t inst
 
 #pragma region Reliability
 
-void ScenarioTest::ValidateLfumUploadData(StateItemHelper::GenerationNumberSource::Enum source, size_t index, wstring const & ftShortName, wstring const & ftInfoStr)
+void ScenarioTest::ValidateLfumUploadData(StateItemHelper::GenerationNumberSource::Enum source, std::size_t index, std::wstring const & ftShortName, std::wstring const & ftInfoStr)
 {
     auto context = readContext_.GetSingleFTContext(ftShortName);
     if (context == nullptr)
@@ -644,7 +643,7 @@ void ScenarioTest::FireCloseCompletionCheckTimerAndDrain(AsyncOperationSPtr cons
 {
     ASSERT_IF(op == nullptr, "Op cant be null");
 
-    auto casted = dynamic_pointer_cast<MultipleReplicaCloseCompletionCheckAsyncOperation>(op);
+    auto casted = std::dynamic_pointer_cast<MultipleReplicaCloseCompletionCheckAsyncOperation>(op);
     casted->Test_StartCompletionCheck(casted);
 
     DrainJobQueues();

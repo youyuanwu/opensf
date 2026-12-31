@@ -23,30 +23,28 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace Common
 {
 #ifndef PLATFORM_UNIX
-    GlobalWString TraceSession::FabricTraceFileName = make_global<wstring>(L"fabric_traces");
-    GlobalWString TraceSession::LeaseTraceFileName = make_global<wstring>(L"lease_traces");
-    GlobalWString TraceSession::SFBDMiniportTraceFileName = make_global<wstring>(L"SFBDMiniport_traces");
-    GlobalWString TraceSession::AppInfoTraceFileName = make_global<wstring>(L"appinfo_traces");
-    GlobalWString TraceSession::AppInfoTraceFolderName = make_global<wstring>(L"AppInstanceData\\Etl");
-    GlobalWString TraceSession::QueryTraceFileName = make_global<wstring>(L"query_traces");
-    GlobalWString TraceSession::QueryTraceFolderName = make_global<wstring>(L"QueryTraces");
-    GlobalWString TraceSession::OperationalTraceFileName = make_global<wstring>(L"operational_traces");
-    GlobalWString TraceSession::OperationalTraceFolderName = make_global<wstring>(L"OperationalTraces");
+    GlobalWString TraceSession::FabricTraceFileName = make_global<std::wstring>(L"fabric_traces");
+    GlobalWString TraceSession::LeaseTraceFileName = make_global<std::wstring>(L"lease_traces");
+    GlobalWString TraceSession::SFBDMiniportTraceFileName = make_global<std::wstring>(L"SFBDMiniport_traces");
+    GlobalWString TraceSession::AppInfoTraceFileName = make_global<std::wstring>(L"appinfo_traces");
+    GlobalWString TraceSession::AppInfoTraceFolderName = make_global<std::wstring>(L"AppInstanceData\\Etl");
+    GlobalWString TraceSession::QueryTraceFileName = make_global<std::wstring>(L"query_traces");
+    GlobalWString TraceSession::QueryTraceFolderName = make_global<std::wstring>(L"QueryTraces");
+    GlobalWString TraceSession::OperationalTraceFileName = make_global<std::wstring>(L"operational_traces");
+    GlobalWString TraceSession::OperationalTraceFolderName = make_global<std::wstring>(L"OperationalTraces");
 
-    GlobalWString TraceSession::LeaseTraceSessionName = make_global<wstring>(L"FabricLeaseLayerTraces");
-    GlobalWString TraceSession::SFBDMiniportTraceSessionName = make_global<wstring>(L"FabricSFBDMiniportTraces");
-    GlobalWString TraceSession::FabricTraceSessionName = make_global<wstring>(L"FabricTraces");
-    GlobalWString TraceSession::AppInfoTraceSessionName = make_global<wstring>(L"FabricAppInfoTraces");
-    GlobalWString TraceSession::QueryTraceSessionName = make_global<wstring>(L"FabricQueryTraces");
-    GlobalWString TraceSession::FabricCountersSessionName = make_global<wstring>(L"FabricCounters");
-    GlobalWString TraceSession::OperationalTraceSessionName = make_global<wstring>(L"FabricOperationalTraces");
+    GlobalWString TraceSession::LeaseTraceSessionName = make_global<std::wstring>(L"FabricLeaseLayerTraces");
+    GlobalWString TraceSession::SFBDMiniportTraceSessionName = make_global<std::wstring>(L"FabricSFBDMiniportTraces");
+    GlobalWString TraceSession::FabricTraceSessionName = make_global<std::wstring>(L"FabricTraces");
+    GlobalWString TraceSession::AppInfoTraceSessionName = make_global<std::wstring>(L"FabricAppInfoTraces");
+    GlobalWString TraceSession::QueryTraceSessionName = make_global<std::wstring>(L"FabricQueryTraces");
+    GlobalWString TraceSession::FabricCountersSessionName = make_global<std::wstring>(L"FabricCounters");
+    GlobalWString TraceSession::OperationalTraceSessionName = make_global<std::wstring>(L"FabricOperationalTraces");
 
-    GlobalWString TraceSession::FabricDataRoot = make_global<wstring>(Environment::Expand(L"%ProgramData%\\Microsoft Service Fabric"));
+    GlobalWString TraceSession::FabricDataRoot = make_global<std::wstring>(Environment::Expand(L"%ProgramData%\\Microsoft Service Fabric"));
 
     Common::Global<Common::Guid> TraceSession::LeaseDriverGuid = make_global<Common::Guid>(L"3f68b79e-a1cf-4b10-8cfd-3dfe322f07cb");
     Common::Global<Common::Guid> TraceSession::SFBDMiniportDriverGuid = make_global<Common::Guid>(L"dfd1a88f-801e-45ce-8f66-44001cedd671");
@@ -63,7 +61,7 @@ namespace Common
     Common::Global<Common::Guid> TraceSession::ReliableCollectionGuid = make_global<Common::Guid>(L"ecec9d7a-5003-53fa-270b-5c9f9cc66271");
     Common::Global<Common::Guid> TraceSession::AzureFilesVolumeDriverGuid = make_global<Common::Guid>(L"74CF0846-E6A3-4a3e-A10F-80FD527DA5FD");
 
-    GlobalWString Common::TraceSession::CurrentExeVersion = make_global<wstring>(Environment::GetCurrentModuleFileVersion());
+    GlobalWString Common::TraceSession::CurrentExeVersion = make_global<std::wstring>(Environment::GetCurrentModuleFileVersion());
 #endif
     StringLiteral const TraceType("TraceSession");
 
@@ -77,7 +75,7 @@ namespace Common
         }
 
         // We cannot use make_shared below as the class constructor is private 
-        traceSessionSPtr = shared_ptr<TraceSession>(new TraceSession());
+        traceSessionSPtr = std::shared_ptr<TraceSession>(new TraceSession());
         return traceSessionSPtr;
     }
 
@@ -90,7 +88,7 @@ namespace Common
         }
         else
         {
-            wstring fabricDataRoot;
+            std::wstring fabricDataRoot;
             ErrorCode result = Common::FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
             if (!result.IsSuccess())
             {
@@ -98,7 +96,7 @@ namespace Common
             }
 
             Management::ImageModel::FabricDeploymentSpecification spec(fabricDataRoot);
-            wstring fabricLogRoot;
+            std::wstring fabricLogRoot;
             result = Common::FabricEnvironment::GetFabricLogRoot(fabricLogRoot);
             if (result.IsSuccess())
             {
@@ -300,7 +298,7 @@ namespace Common
             }
         }
 #else
-        string stopTraceSessionCmd = "lttng stop";
+        std::string stopTraceSessionCmd = "lttng stop";
         if (0 != system(stopTraceSessionCmd.c_str()))
         {
             WriteError(TraceType, "Unable to stop trace sessions: ErrorCode={0}", ErrorCode::FromHResult(hr));
@@ -315,12 +313,12 @@ namespace Common
     }
 
 #ifndef PLATFORM_UNIX
-    wstring TraceSession::GetTraceFolder(DataCollectorSetInfo const & info)
+    std::wstring TraceSession::GetTraceFolder(DataCollectorSetInfo const & info)
     {
         if (!info.TraceFolderName.empty())
         {
             // Trace folder explicitly specified
-            wstring logFolder = Path::GetDirectoryName(tracePath_);
+            std::wstring logFolder = Path::GetDirectoryName(tracePath_);
             return Path::Combine(logFolder, info.TraceFolderName);
         }
         else
@@ -331,22 +329,22 @@ namespace Common
     }
 
     // additionalBytes allows us to allocate a structure for querying current session status.
-    unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*> TraceSession::GetSessionProperties(DataCollectorSetInfo const & info, unsigned int additionalBytes)
+    std::unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*> TraceSession::GetSessionProperties(DataCollectorSetInfo const & info, unsigned int additionalBytes)
     {
-        wstring traceFolder = GetTraceFolder(info);
+        std::wstring traceFolder = GetTraceFolder(info);
 
         // Add 6 digit serial number to filename
-        wstring fileName = wformatString(
+        std::wstring fileName = wformatString(
             "{0}_{1}_{2}_{3}.etl",
             info.TraceFileName,
             TraceSession::CurrentExeVersion,
             DateTime::Now().Ticks,
             enableCircularTraceSession_ ? "0" : "%d");
 
-        wstring filePath = Path::Combine(traceFolder, fileName);
+        std::wstring filePath = Path::Combine(traceFolder, fileName);
 
-        size_t propertyBufferSize = sizeof(EVENT_TRACE_PROPERTIES) + sizeof(wchar_t) * (info.SessionName.size() + filePath.size() + 2) + additionalBytes;
-        auto pSessionProperties = unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*>{
+        std::size_t propertyBufferSize = sizeof(EVENT_TRACE_PROPERTIES) + sizeof(wchar_t) * (info.SessionName.size() + filePath.size() + 2) + additionalBytes;
+        auto pSessionProperties = std::unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*>{
             static_cast<EVENT_TRACE_PROPERTIES *>(std::calloc(1, propertyBufferSize)), free };
         if (NULL == pSessionProperties)
         {
@@ -507,7 +505,7 @@ namespace Common
 #ifndef PLATFORM_UNIX
     HRESULT TraceSession::Prepare(DataCollectorSetInfo const & info, __out BOOLEAN *runningLatestStatus)
     {
-        wstring folderName = GetTraceFolder(info);
+        std::wstring folderName = GetTraceFolder(info);
 
         ErrorCode errCode = ErrorCodeValue::Success;
         if (!Directory::Exists(folderName))
@@ -582,8 +580,8 @@ namespace Common
             return ERROR_SUCCESS;
         }
 
-        auto sessionFilePath = wstring((wchar_t*)((BYTE*)pSessionProperties.get() + pSessionProperties->LogFileNameOffset));
-        auto desiredFilePath = wstring((wchar_t*)((BYTE*)pDesiredProperties.get() + pDesiredProperties->LogFileNameOffset));
+        auto sessionFilePath = std::wstring((wchar_t*)((BYTE*)pSessionProperties.get() + pSessionProperties->LogFileNameOffset));
+        auto desiredFilePath = std::wstring((wchar_t*)((BYTE*)pDesiredProperties.get() + pDesiredProperties->LogFileNameOffset));
 
         if (TraceSessionFilePathCompare(sessionFilePath, desiredFilePath) != 0)
         {
@@ -599,7 +597,7 @@ namespace Common
         return ERROR_SUCCESS;
     }
 
-    wstring TraceSession::GetSessionName(wstring const & sessionName)
+    std::wstring TraceSession::GetSessionName(std::wstring const & sessionName)
     {
         if (testKeyword_.empty())
         {
@@ -611,7 +609,7 @@ namespace Common
         }
     }
 
-    int TraceSession::TraceSessionFilePathCompare(wstring const & a, wstring const & b)
+    int TraceSession::TraceSessionFilePathCompare(std::wstring const & a, std::wstring const & b)
     {
         // Format: {folderpath}\{session}_{version}_{nonce}_{index}.etl" 
         // We want to compare up and including to the version field.
@@ -635,7 +633,7 @@ namespace Common
     
     SfResult TraceSession::StartLinuxTraceSessions(int linuxTraceDiskBufferSizeInMB, bool keepExistingSFSession)
     {
-        wstring fabricCodePathW, fabricLogRootW;
+        std::wstring fabricCodePathW, fabricLogRootW;
         auto error = FabricEnvironment::GetFabricCodePath(fabricCodePathW);
         if (!error.IsSuccess())
         {
@@ -650,7 +648,7 @@ namespace Common
             return error.ToHResult();
         }
 
-        wstring versionFile = Path::Combine(fabricCodePathW, L"ClusterVersion");
+        std::wstring versionFile = Path::Combine(fabricCodePathW, L"ClusterVersion");
         File fileReader;
         error = fileReader.TryOpen(versionFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
         if (!error.IsSuccess())
@@ -660,18 +658,18 @@ namespace Common
         }
 
         std::int64_t fileSize = fileReader.size();
-        size_t size = static_cast<size_t>(fileSize);
+        std::size_t size = static_cast<std::size_t>(fileSize);
 
-        string text;
+        std::string text;
         text.resize(size);
         fileReader.Read(&text[0], static_cast<int>(size));
         fileReader.Close();
 
-        wstring fabricVersion;
+        std::wstring fabricVersion;
         StringWriter(fabricVersion).Write(text);
 
-        wstring lttngHandlerPath = Path::Combine(fabricCodePathW, L"lttng_handler.sh");
-        string startTraceSessionCmd = StringUtility::Utf16ToUtf8(wformatString("{0} {1} {2} {3}", lttngHandlerPath, fabricVersion, linuxTraceDiskBufferSizeInMB, keepExistingSFSession ? 1 : 0));
+        std::wstring lttngHandlerPath = Path::Combine(fabricCodePathW, L"lttng_handler.sh");
+        std::string startTraceSessionCmd = StringUtility::Utf16ToUtf8(wformatString("{0} {1} {2} {3}", lttngHandlerPath, fabricVersion, linuxTraceDiskBufferSizeInMB, keepExistingSFSession ? 1 : 0));
         
         if (0 != system(startTraceSessionCmd.c_str()))
         {
@@ -687,7 +685,7 @@ namespace Common
 #endif
 
     SfResult TraceSession::TraceResult(
-        wstring const & method,
+        std::wstring const & method,
         SfResult hr)
     {
         if (HResultValues::Success != hr)

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/ConfigEntry.h"
 #include "Common/FormatHandler.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -21,7 +21,6 @@ using boost::ut::fatal;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -34,16 +33,16 @@ protected:
     ~TestStateMachine_ServiceTypeEnabledDisabled() { expect(TestCleanup()) << fatal; }
     bool TestCleanup(); ;
 
-    void PerformAddPrimary(wstring const & shortName) const;
+    void PerformAddPrimary(std::wstring const & shortName) const;
 
-    void ProcessServiceTypeEnabled(wstring const& shortName, std::uint64_t sequenceNumber) const;
-    void ProcessServiceTypeDisabled(wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ProcessServiceTypeEnabled(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ProcessServiceTypeDisabled(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
 
     void ValidateNoEnabledMessage() const;
     void ValidateNoDisabledMessage() const;
 
-    void ValidateEnabledMessage(wstring const& shortName, std::uint64_t sequenceNumber) const;
-    void ValidateDisabledMessage(wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ValidateEnabledMessage(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ValidateDisabledMessage(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
 
     void ProcessEnabledReply(std::uint64_t sequenceNumber) const;
     void ProcessDisabledReply(std::uint64_t sequenceNumber) const;
@@ -82,18 +81,18 @@ bool TestStateMachine_ServiceTypeEnabledDisabled::TestCleanup()
     return true;
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::PerformAddPrimary(wstring const & shortName) const
+void TestStateMachine_ServiceTypeEnabledDisabled::PerformAddPrimary(std::wstring const & shortName) const
 {
     auto & test = GetScenarioTest();
     test.ProcessFMMessageAndDrain<MessageType::AddPrimary>(shortName, L"311/422 [P/P IB U 1:1]");
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeEnabled(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeEnabled(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessServiceTypeEnabled(shortName, sequenceNumber);
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeDisabled(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeDisabled(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessServiceTypeDisabled(shortName, sequenceNumber);
 }
@@ -108,7 +107,7 @@ void TestStateMachine_ServiceTypeEnabledDisabled::ValidateNoDisabledMessage() co
     GetScenarioTest().ValidateNoFMMessagesOfType<MessageType::ServiceTypeDisabled>();
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ValidateEnabledMessage(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ValidateEnabledMessage(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     auto serviceTypeId = GetScenarioTest().GetSingleFTContext(shortName).STInfo.ServiceTypeId;
 
@@ -120,7 +119,7 @@ void TestStateMachine_ServiceTypeEnabledDisabled::ValidateEnabledMessage(wstring
      GetScenarioTest().ValidateFMMessage<MessageType::ServiceTypeEnabled>(body);
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ValidateDisabledMessage(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ValidateDisabledMessage(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     auto serviceTypeId = GetScenarioTest().GetSingleFTContext(shortName).STInfo.ServiceTypeId;
 

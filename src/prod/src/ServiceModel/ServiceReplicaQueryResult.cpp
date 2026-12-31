@@ -13,7 +13,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -38,8 +37,8 @@ ServiceReplicaQueryResult::ServiceReplicaQueryResult(ServiceReplicaQueryResult &
     , replicaRole_(other.replicaRole_)
     , instanceId_(other.instanceId_)
     , replicaStatus_(other.replicaStatus_)
-    , replicaAddress_(move(other.replicaAddress_))
-    , nodeName_(move(other.nodeName_))
+    , replicaAddress_(std::move(other.replicaAddress_))
+    , nodeName_(std::move(other.nodeName_))
     , healthState_(other.healthState_)
     , lastInBuildDurationInSeconds_(other.lastInBuildDurationInSeconds_)
 {
@@ -48,8 +47,8 @@ ServiceReplicaQueryResult::ServiceReplicaQueryResult(ServiceReplicaQueryResult &
 ServiceReplicaQueryResult::ServiceReplicaQueryResult(
     std::int64_t instanceId,
     FABRIC_QUERY_SERVICE_REPLICA_STATUS status,
-    wstring const & address,
-    wstring const & nodeName,
+    std::wstring const & address,
+    std::wstring const & nodeName,
     std::int64_t lastInBuildDurationInSeconds)
     : serviceResultKind_(FABRIC_SERVICE_KIND_STATELESS)
     , replicaId_()
@@ -67,8 +66,8 @@ ServiceReplicaQueryResult::ServiceReplicaQueryResult(
     std::int64_t replicaId,
     FABRIC_REPLICA_ROLE replicaRole, 
     FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
-    wstring const & address,
-    wstring const & nodeName,
+    std::wstring const & address,
+    std::wstring const & nodeName,
     std::int64_t lastInBuildDurationInSeconds)
     : serviceResultKind_(FABRIC_SERVICE_KIND_STATEFUL)
     , replicaId_(replicaId)
@@ -91,8 +90,8 @@ ServiceReplicaQueryResult const & ServiceReplicaQueryResult::operator = (Service
         replicaId_ = other.replicaId_;
         replicaRole_ = other.replicaRole_;
         replicaStatus_ = other.replicaStatus_;
-        replicaAddress_ = move(other.replicaAddress_);
-        nodeName_ = move(other.nodeName_);
+        replicaAddress_ = std::move(other.replicaAddress_);
+        nodeName_ = std::move(other.nodeName_);
         healthState_ = other.healthState_;
         lastInBuildDurationInSeconds_ = other.lastInBuildDurationInSeconds_;
     }
@@ -103,8 +102,8 @@ ServiceReplicaQueryResult const & ServiceReplicaQueryResult::operator = (Service
 ServiceReplicaQueryResult ServiceReplicaQueryResult::CreateStatelessServiceInstanceQueryResult(
     std::int64_t instanceId,
     FABRIC_QUERY_SERVICE_REPLICA_STATUS status,
-    wstring const & address,
-    wstring const & nodeName,
+    std::wstring const & address,
+    std::wstring const & nodeName,
     std::int64_t lastInBuildDurationInSeconds)
 {
     return ServiceReplicaQueryResult(instanceId, status, address, nodeName, lastInBuildDurationInSeconds);
@@ -114,8 +113,8 @@ ServiceReplicaQueryResult ServiceReplicaQueryResult::CreateStatefulServiceReplic
     std::int64_t replicaId,
     FABRIC_REPLICA_ROLE replicaRole, 
     FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
-    wstring const & address,
-    wstring const & nodeName,
+    std::wstring const & address,
+    std::wstring const & nodeName,
     std::int64_t lastInBuildDurationInSeconds)
 {
     return ServiceReplicaQueryResult(replicaId, replicaRole, replicaStatus, address, nodeName, lastInBuildDurationInSeconds);
@@ -192,7 +191,7 @@ void ServiceReplicaQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOpt
 
 std::wstring ServiceReplicaQueryResult::ToString() const
 {
-    wstring replicaString = L"";
+    std::wstring replicaString = L"";
 
     if (serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
     {

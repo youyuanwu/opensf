@@ -7,13 +7,12 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
 SendAvailableContainerImagesEventArgs::SendAvailableContainerImagesEventArgs(
-    std::vector<wstring> const & availableImages,
+    std::vector<std::wstring> const & availableImages,
     std::wstring const & nodeId)
     : availableImages_(availableImages),
     nodeId_(nodeId)
@@ -27,8 +26,8 @@ SendAvailableContainerImagesEventArgs::SendAvailableContainerImagesEventArgs(Sen
 }
 
 SendAvailableContainerImagesEventArgs::SendAvailableContainerImagesEventArgs(SendAvailableContainerImagesEventArgs && other)
-    : availableImages_(move(other.availableImages_)),
-    nodeId_(move(other.nodeId_))
+    : availableImages_(std::move(other.availableImages_)),
+    nodeId_(std::move(other.nodeId_))
 {
 }
 
@@ -46,8 +45,8 @@ SendAvailableContainerImagesEventArgs const & SendAvailableContainerImagesEventA
 {
     if (this != &other)
     {
-        this->availableImages_ = move(other.availableImages_);
-        this->nodeId_ = move(other.nodeId_);
+        this->availableImages_ = std::move(other.availableImages_);
+        this->nodeId_ = std::move(other.nodeId_);
     }
     return *this;
 }

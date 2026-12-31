@@ -6,7 +6,8 @@
 #include "Common/Utility.h"
 #include "Constants.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 using namespace Management::UpgradeOrchestrationService;
 
@@ -14,5 +15,5 @@ using namespace Management::UpgradeOrchestrationService;
 // Service Description
 // -------------------------------
 
-GlobalWString Constants::UpgradeOrchestrationServicePrimaryCountName = make_global<wstring>(L"__UpgradeOrchestrationServicePrimaryCount__");
-GlobalWString Constants::UpgradeOrchestrationServiceReplicaCountName = make_global<wstring>(L"__UpgradeOrchestrationServiceReplicaCount__");
+GlobalWString Constants::UpgradeOrchestrationServicePrimaryCountName = make_global<std::wstring>(L"__UpgradeOrchestrationServicePrimaryCount__");
+GlobalWString Constants::UpgradeOrchestrationServiceReplicaCountName = make_global<std::wstring>(L"__UpgradeOrchestrationServiceReplicaCount__");

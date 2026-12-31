@@ -11,6 +11,7 @@ module;
 #include "Common/StdFormat.h"
 
 export module opensf.common.formatting;
+import std;
 
 export namespace opensf
 {

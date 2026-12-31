@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Common
 {
-    using namespace std;
 
     ActivityId ActivityId::Empty(Guid::Empty());
 
@@ -28,7 +27,7 @@ namespace Common
     }
 
     ActivityId::ActivityId(Common::Guid && guid)
-      : guid_(move(guid))
+      : guid_(std::move(guid))
       , index_(0)
     {
     }
@@ -40,8 +39,8 @@ namespace Common
     }
 
     ActivityId::ActivityId(ActivityId && other)
-      : guid_(move(other.guid_))
-      , index_(move(other.index_))
+      : guid_(std::move(other.guid_))
+      , index_(std::move(other.index_))
     {
     }
 
@@ -108,12 +107,12 @@ namespace Common
         w.Write("{0}:{1}", guid_, index_);
     }
 
-    wstring ActivityId::ToString() const
+    std::wstring ActivityId::ToString() const
     {
         return wformatString("{0}:{1}", guid_, index_);
     }
 
-    string ActivityId::AddField(TraceEvent & traceEvent, std::string const & name)
+    std::string ActivityId::AddField(TraceEvent & traceEvent, std::string const & name)
     {
         traceEvent.AddField<Common::Guid>(name + ".id");
         traceEvent.AddField<std::uint64_t>(name + ".index");

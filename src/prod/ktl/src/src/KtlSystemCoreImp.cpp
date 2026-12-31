@@ -1,5 +1,7 @@
 #include <KtlSystemCoreImp.h>
 
+import std;
+
 static KtlSystemCoreImp* DefaultKtlSystemCoreImpSingleton = nullptr;
 
 std::mutex KtlSystemCoreImp::gs_SingletonLock;

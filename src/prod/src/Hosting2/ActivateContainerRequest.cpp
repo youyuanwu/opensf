@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -23,7 +20,7 @@ ActivateContainerRequest::ActivateContainerRequest()
 ActivateContainerRequest::ActivateContainerRequest(
     ContainerActivationArgs && activationArgs,
     std::int64_t timeoutTicks)
-    : activationArgs_(move(activationArgs))
+    : activationArgs_(std::move(activationArgs))
     , timeoutTicks_(timeoutTicks)
 {
 }

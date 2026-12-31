@@ -17,8 +17,6 @@ using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
 
-using namespace std;
-
 INITIALIZE_SIZE_ESTIMATION(EntityKindHealthStateCount)
 
 EntityKindHealthStateCount::EntityKindHealthStateCount()
@@ -38,7 +36,7 @@ EntityKindHealthStateCount::EntityKindHealthStateCount(
     EntityKind::Enum entityKind,
     HealthStateCount && healthCount)
     : entityKind_(entityKind)
-    , healthCount_(move(healthCount))
+    , healthCount_(std::move(healthCount))
 {
 }
 
@@ -64,8 +62,8 @@ EntityKindHealthStateCount & EntityKindHealthStateCount::operator=(EntityKindHea
 }
 
 EntityKindHealthStateCount::EntityKindHealthStateCount(EntityKindHealthStateCount && other)
-    : entityKind_(move(other.entityKind_))
-    , healthCount_(move(other.healthCount_))
+    : entityKind_(std::move(other.entityKind_))
+    , healthCount_(std::move(other.healthCount_))
 {
 }
 
@@ -73,8 +71,8 @@ EntityKindHealthStateCount & EntityKindHealthStateCount::operator=(EntityKindHea
 {
     if (this != &other)
     {
-        entityKind_ = move(other.entityKind_);
-        healthCount_ = move(other.healthCount_);
+        entityKind_ = std::move(other.entityKind_);
+        healthCount_ = std::move(other.healthCount_);
     }
 
     return *this;

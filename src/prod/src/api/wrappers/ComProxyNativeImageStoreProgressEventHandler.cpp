@@ -16,7 +16,6 @@ import opensf.fabricimagestore.internal;
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -30,7 +29,7 @@ INativeImageStoreProgressEventHandlerPtr ComProxyNativeImageStoreProgressEventHa
 
     ComPointer<IFabricNativeImageStoreProgressEventHandler> comHandler;
     comHandler.SetAndAddRef(const_cast<IFabricNativeImageStoreProgressEventHandler *>(handler));
-    auto proxy = make_shared<ComProxyNativeImageStoreProgressEventHandler>(comHandler);
+    auto proxy = std::make_shared<ComProxyNativeImageStoreProgressEventHandler>(comHandler);
     return INativeImageStoreProgressEventHandlerPtr(proxy.get(), proxy->CreateComponentRoot());
 }
 
@@ -62,7 +61,7 @@ ErrorCode ComProxyNativeImageStoreProgressEventHandler::GetUpdateInterval(/* [ou
     return ErrorCode::FromHResult(hr);
 }
 
-ErrorCode ComProxyNativeImageStoreProgressEventHandler::OnUpdateProgress(size_t completedItems, size_t totalItems, ServiceModel::ProgressUnitType::Enum itemType)
+ErrorCode ComProxyNativeImageStoreProgressEventHandler::OnUpdateProgress(std::size_t completedItems, std::size_t totalItems, ServiceModel::ProgressUnitType::Enum itemType)
 {
     return ErrorCode::FromHResult(comImpl_->OnUpdateProgress(completedItems, totalItems, ServiceModel::ProgressUnitType::ToPublicApi(itemType)));
 }

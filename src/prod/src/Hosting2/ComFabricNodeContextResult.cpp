@@ -11,7 +11,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.hosting.com;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -40,14 +39,14 @@ SfResult ComFabricNodeContextResult::GetDirectory(
     /* [in] */ wchar_t const * logicalDirectoryName,
     /* [out, retval] */ IFabricStringResult **directoryPath)
 {
-    wstring logicalDirectoryNameStr;
+    std::wstring logicalDirectoryNameStr;
     auto hr = StringUtility::LpcwstrToWstring(logicalDirectoryName, false /* acceptsNull */, logicalDirectoryNameStr);
     if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    wstring result;
+    std::wstring result;
     auto error = nodeContextImplSPtr_->GetDirectory(logicalDirectoryNameStr, result);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
     return ComUtility::OnPublicApiReturn(ComStringResult::ReturnStringResult(result, directoryPath));

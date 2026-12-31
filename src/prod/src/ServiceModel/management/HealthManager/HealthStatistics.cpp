@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -16,8 +15,6 @@ import opensf.servicemodel.health;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
-
-using namespace std;
 
 INITIALIZE_SIZE_ESTIMATION(HealthStatistics)
 
@@ -46,7 +43,7 @@ HealthStatistics & HealthStatistics::operator=(HealthStatistics const & other)
 }
 
 HealthStatistics::HealthStatistics(HealthStatistics && other)
-    : healthCounts_(move(other.healthCounts_))
+    : healthCounts_(std::move(other.healthCounts_))
 {
 }
             
@@ -54,7 +51,7 @@ HealthStatistics & HealthStatistics::operator=(HealthStatistics && other)
 {
     if (this != &other)
     {
-        healthCounts_ = move(other.healthCounts_);
+        healthCounts_ = std::move(other.healthCounts_);
     }
 
     return *this;
@@ -65,7 +62,7 @@ HealthStateCountMap HealthStatistics::GetHealthCountMap() const
     HealthStateCountMap map;
     for (auto const & entry : healthCounts_)
     {
-        map.insert(make_pair(entry.EntityKind, entry.StateCount));
+        map.insert(std::make_pair(entry.EntityKind, entry.StateCount));
     }
 
     return map;
@@ -103,11 +100,11 @@ void HealthStatistics::Add(EntityKind::Enum entityKind)
 
 void HealthStatistics::Add(EntityKind::Enum entityKind, HealthStateCount && count)
 {
-    auto it = find_if(healthCounts_.begin(),healthCounts_.end(), 
+    auto it = std::find_if(healthCounts_.begin(),healthCounts_.end(),
         [entityKind](EntityKindHealthStateCount const & entry) { return entry.EntityKind == entityKind; });
     if (it == healthCounts_.end())
     {
-        healthCounts_.push_back(EntityKindHealthStateCount(entityKind, move(count)));
+        healthCounts_.push_back(EntityKindHealthStateCount(entityKind, std::move(count)));
     }
     else
     {
@@ -117,13 +114,13 @@ void HealthStatistics::Add(EntityKind::Enum entityKind, HealthStateCount && coun
 
 void HealthStatistics::Add(EntityKind::Enum entityKind, FABRIC_HEALTH_STATE healthState)
 {
-    auto it = find_if(healthCounts_.begin(), healthCounts_.end(),
+    auto it = std::find_if(healthCounts_.begin(), healthCounts_.end(),
         [entityKind](EntityKindHealthStateCount const & entry) { return entry.EntityKind == entityKind; });
     if (it == healthCounts_.end())
     {
         HealthStateCount count;
         count.Add(healthState);
-        healthCounts_.push_back(EntityKindHealthStateCount(entityKind, move(count)));
+        healthCounts_.push_back(EntityKindHealthStateCount(entityKind, std::move(count)));
     }
     else
     {

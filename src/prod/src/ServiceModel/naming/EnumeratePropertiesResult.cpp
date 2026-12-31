@@ -11,20 +11,19 @@ import opensf.common.serialization;
 import opensf.servicemodel.naming;
 
 using namespace Common;
-using namespace std;
 
 namespace Naming
 {
     INITIALIZE_SIZE_ESTIMATION( EnumeratePropertiesResult )
 
-    size_t EnumeratePropertiesResult::EstimateSerializedSize(NamePropertyResult const & property)
+    std::size_t EnumeratePropertiesResult::EstimateSerializedSize(NamePropertyResult const & property)
     {
         return property.EstimateSize() +
             SizeEstimatorHelper::EvaluateDynamicSize(property.Metadata.PropertyName) + // ContinuationToken.LastEnumeratedPropertyName
             SerializationOverheadEstimate;
     }
 
-    size_t EnumeratePropertiesResult::EstimateSerializedSize(size_t uriLength, size_t propertyNameLength, size_t byteCount)
+    std::size_t EnumeratePropertiesResult::EstimateSerializedSize(std::size_t uriLength, std::size_t propertyNameLength, std::size_t byteCount)
     {
         return 
             NamePropertyResult::EstimateSerializedSize(uriLength, propertyNameLength, byteCount) +

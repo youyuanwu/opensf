@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;

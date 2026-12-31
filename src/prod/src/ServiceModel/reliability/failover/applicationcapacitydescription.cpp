@@ -3,14 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.error;
 import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -40,7 +38,7 @@ ApplicationCapacityDescription::ApplicationCapacityDescription(ApplicationCapaci
 ApplicationCapacityDescription::ApplicationCapacityDescription(ApplicationCapacityDescription && other)
     : minimumNodes_(other.minimumNodes_)
     , maximumNodes_(other.maximumNodes_)
-    , metrics_(move(other.metrics_))
+    , metrics_(std::move(other.metrics_))
 {
 }
 
@@ -62,7 +60,7 @@ ApplicationCapacityDescription & ApplicationCapacityDescription::operator = (App
     {
         minimumNodes_ = other.minimumNodes_;
         maximumNodes_ = other.maximumNodes_;
-        metrics_ = move(other.metrics_);
+        metrics_ = std::move(other.metrics_);
     }
 
     return *this;
@@ -111,7 +109,7 @@ Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(/* [in] */ const
     return ErrorCode::Success();
 }
 
-bool ApplicationCapacityDescription::TryValidate(/* [out] */ wstring & validationErrorMessage) const
+bool ApplicationCapacityDescription::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     ErrorCode error;
     if (minimumNodes_ > maximumNodes_)
@@ -122,7 +120,7 @@ bool ApplicationCapacityDescription::TryValidate(/* [out] */ wstring & validatio
         return false;
     }
 
-    wstring tempMessage;
+    std::wstring tempMessage;
 
     for (auto m : metrics_)
     {

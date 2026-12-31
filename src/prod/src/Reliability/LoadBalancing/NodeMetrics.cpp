@@ -8,11 +8,10 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-NodeMetrics::NodeMetrics(size_t totalMetricCount, size_t metricStartIndex, bool useAllMetrics)
+NodeMetrics::NodeMetrics(std::size_t totalMetricCount, std::size_t metricStartIndex, bool useAllMetrics)
     : LazyMap<NodeEntry const*, LoadEntry>(LoadEntry(totalMetricCount)),
     totalMetricCount_(totalMetricCount),
     useAllMetrics_(useAllMetrics),
@@ -20,11 +19,11 @@ NodeMetrics::NodeMetrics(size_t totalMetricCount, size_t metricStartIndex, bool 
 {
 }
 
-NodeMetrics::NodeMetrics(size_t totalMetricCount,
+NodeMetrics::NodeMetrics(std::size_t totalMetricCount,
     std::map<NodeEntry const*, LoadEntry> && data,
     bool useAllMetrics,
-    size_t metricStartIndex)
-    : LazyMap<NodeEntry const*, LoadEntry>(LoadEntry(totalMetricCount), move(data)),
+    std::size_t metricStartIndex)
+    : LazyMap<NodeEntry const*, LoadEntry>(LoadEntry(totalMetricCount), std::move(data)),
     totalMetricCount_(totalMetricCount),
     useAllMetrics_(useAllMetrics),
     metricStartIndex_(metricStartIndex)
@@ -32,7 +31,7 @@ NodeMetrics::NodeMetrics(size_t totalMetricCount,
 }
 
 NodeMetrics::NodeMetrics(NodeMetrics && other)
-    : LazyMap<NodeEntry const*, LoadEntry>(move(other)),
+    : LazyMap<NodeEntry const*, LoadEntry>(std::move(other)),
     totalMetricCount_(other.totalMetricCount_),
     useAllMetrics_(other.useAllMetrics_),
     metricStartIndex_(other.metricStartIndex_)
@@ -51,7 +50,7 @@ NodeMetrics & NodeMetrics::operator = (NodeMetrics && other)
 {
     if (this != &other)
     {
-        LazyMap<NodeEntry const*, LoadEntry>::operator = (move(other));
+        LazyMap<NodeEntry const*, LoadEntry>::operator = (std::move(other));
         totalMetricCount_ = other.totalMetricCount_;
         useAllMetrics_ = other.useAllMetrics_;
         metricStartIndex_ = other.metricStartIndex_;
@@ -360,7 +359,7 @@ void NodeMetrics::AddLoad(NodeEntry const* node, ServiceEntry const& service, Lo
     ASSERT_IFNOT(service.MetricCount == loadChange.Values.size(), "Size of changes should be equal to the corresponding service metric count");
     LoadEntry & nodeChange = this->operator[](node);
 
-    for (size_t i = 0; i < service.MetricCount; i++)
+    for (std::size_t i = 0; i < service.MetricCount; i++)
     {
         std::int64_t metricValue = loadChange.Values[i];
         if (metricValue != 0)
@@ -368,12 +367,12 @@ void NodeMetrics::AddLoad(NodeEntry const* node, ServiceEntry const& service, Lo
             // update local load balancing domain metric value
             if (useAllMetrics_ && service.LBDomain != nullptr)
             {
-                size_t index = i + service.LBDomain->MetricStartIndex;
+                std::size_t index = i + service.LBDomain->MetricStartIndex;
                 nodeChange.AddLoad(index, metricValue);
             }
 
             // update global load balancing domain metric value
-            size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
+            std::size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
             nodeChange.AddLoad(globalIndex, metricValue);
         }
     }
@@ -392,7 +391,7 @@ void NodeMetrics::ApplyPositiveDifference(
         "Size of two load changes should be equal");
     LoadEntry & nodeChange = this->operator[](node);
 
-    for (size_t i = 0; i < service.MetricCount; i++)
+    for (std::size_t i = 0; i < service.MetricCount; i++)
     {
         std::int64_t difference = loadChange1.Values[i] - loadChange2.Values[i];
         if (difference > 0)
@@ -400,12 +399,12 @@ void NodeMetrics::ApplyPositiveDifference(
             // update local load balancing domain metric value
             if (useAllMetrics_ && service.LBDomain != nullptr)
             {
-                size_t index = i + service.LBDomain->MetricStartIndex;
+                std::size_t index = i + service.LBDomain->MetricStartIndex;
                 nodeChange.AddLoad(index, removeDifference ? -difference : difference);
             }
 
             // update global load balancing domain metric value
-            size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
+            std::size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
             nodeChange.AddLoad(globalIndex, removeDifference ? -difference : difference);
         }
     }
@@ -417,7 +416,7 @@ void NodeMetrics::DeleteLoad(NodeEntry const* node, ServiceEntry const& service,
 
     LoadEntry & nodeChange = this->operator[](node);
 
-    for (size_t i = 0; i < service.MetricCount; i++)
+    for (std::size_t i = 0; i < service.MetricCount; i++)
     {
         std::int64_t metricValue = loadChange.Values[i];
         if (metricValue != 0)
@@ -425,12 +424,12 @@ void NodeMetrics::DeleteLoad(NodeEntry const* node, ServiceEntry const& service,
             // update local load balancing domain metric value
             if (useAllMetrics_ && service.LBDomain != nullptr)
             {
-                size_t index = i + service.LBDomain->MetricStartIndex;
+                std::size_t index = i + service.LBDomain->MetricStartIndex;
                 nodeChange.AddLoad(index, -metricValue);
             }
 
             // update global load balancing domain metric value
-            size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
+            std::size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
             nodeChange.AddLoad(globalIndex, -metricValue);
         }
     }
@@ -442,7 +441,7 @@ void NodeMetrics::MoveLoad(NodeEntry const* sourceNode, NodeEntry const* targetN
 
     LoadEntry & sourceChange = this->operator[](sourceNode);
     LoadEntry & targetChange = this->operator[](targetNode);
-    for (size_t i = 0; i < service.MetricCount; i++)
+    for (std::size_t i = 0; i < service.MetricCount; i++)
     {
         std::int64_t metricValue = loadChange.Values[i];
         if (metricValue != 0)
@@ -450,13 +449,13 @@ void NodeMetrics::MoveLoad(NodeEntry const* sourceNode, NodeEntry const* targetN
             // update local load balancing domain metric value
             if (useAllMetrics_ && service.LBDomain != nullptr)
             {
-                size_t index = i + service.LBDomain->MetricStartIndex;
+                std::size_t index = i + service.LBDomain->MetricStartIndex;
                 sourceChange.AddLoad(index, -metricValue);
                 targetChange.AddLoad(index, metricValue);
             }
 
             // update global load balancing domain metric value
-            size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
+            std::size_t globalIndex = service.GlobalMetricIndices[i] - metricStartIndex_;
             sourceChange.AddLoad(globalIndex, -metricValue);
             targetChange.AddLoad(globalIndex, metricValue);
         }
@@ -466,9 +465,9 @@ void NodeMetrics::MoveLoad(NodeEntry const* sourceNode, NodeEntry const* targetN
 LoadEntry const* NodeMetrics::StandByReplicaLoadOnTargetNode(NodeEntry const* node, PartitionEntry const* partition)
 {
     LoadEntry const* standByEntry = nullptr;
-    vector<NodeEntry const*> const& SBLocations = partition->StandByLocations;
+    std::vector<NodeEntry const*> const& SBLocations = partition->StandByLocations;
 
-    if (find(SBLocations.begin(), SBLocations.end(), node) != SBLocations.end())
+    if (std::find(SBLocations.begin(), SBLocations.end(), node) != SBLocations.end())
     {
         standByEntry = &partition->GetReplicaEntry(ReplicaRole::Secondary, true, node->NodeId);
     }

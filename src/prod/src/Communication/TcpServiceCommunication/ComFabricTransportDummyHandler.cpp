@@ -10,7 +10,6 @@ import std;
 import opensf.common.strings;
 
 using namespace Common;
-using namespace std;
 using  namespace Communication::TcpServiceCommunication;
 
 ComFabricTransportDummyHandler::ComFabricTransportDummyHandler(ComPointer<IFabricTransportMessage>  reply)
@@ -36,7 +35,7 @@ HRESULT ComFabricTransportDummyHandler::BeginProcessRequest(
         return hr;
     }
 
-    wstring sclientId;
+    std::wstring sclientId;
     hr = StringUtility::LpcwstrToWstring(clientId,
                                          false,
                                          ParameterValidator::MinStringSize,
@@ -73,7 +72,7 @@ HRESULT  ComFabricTransportDummyHandler::HandleOneWay(
 {
 	static_cast<void>(message);
 
-    wstring sclientId;
+    std::wstring sclientId;
     auto hr = StringUtility::LpcwstrToWstring(
         clientId,
         false,

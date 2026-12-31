@@ -11,12 +11,11 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 wchar_t HexTable[] = { L'0', L'1', L'2', L'3', L'4', L'5', L'6', L'7', L'8', L'9', L'a', L'b', L'c', L'd', L'e', L'f' }; 
 
-size_t const LargeInteger::SizeOfLargeInteger = sizeof(std::uint64_t) * 2;
+std::size_t const LargeInteger::SizeOfLargeInteger = sizeof(std::uint64_t) * 2;
 
 int const LargeInteger::NumBits = static_cast<int>(LargeInteger::SizeOfLargeInteger * 8);
 
@@ -42,7 +41,7 @@ LargeInteger const & LargeInteger::StaticInit_MaxValue()
 
 LargeInteger const & LargeInteger::MaxValue = LargeInteger::StaticInit_MaxValue();
 
-static mt19937_64 RandomEngine(Stopwatch::Now().Ticks);
+static std::mt19937_64 RandomEngine(Stopwatch::Now().Ticks);
 
 LargeInteger::LargeInteger()
     : high_(0), low_(0)
@@ -368,13 +367,13 @@ void WriteLargeInteger_To(std::uint64_t high, std::uint64_t low, TextWriter& wri
     }
 }
 
-bool TryParseLargeInteger(size_t sizeOfLargeInteger, wstring const & from, std::uint64_t & high, std::uint64_t & low)
+bool TryParseLargeInteger(std::size_t sizeOfLargeInteger, std::wstring const & from, std::uint64_t & high, std::uint64_t & low)
 {
     low = 0;
     high = 0;
 
-    size_t len = from.size();
-    size_t high_len = 0;
+    std::size_t len = from.size();
+    std::size_t high_len = 0;
 
     if (len > sizeOfLargeInteger * 2)
     {
@@ -398,9 +397,9 @@ bool TryParseLargeInteger(size_t sizeOfLargeInteger, wstring const & from, std::
     return true;
 }
 
-wstring LargeInteger::ToString() const
+std::wstring LargeInteger::ToString() const
 {
-    wstring result;
+    std::wstring result;
     result.reserve(33);
     StringWriter(result).Write(*this);
     return result;
@@ -425,7 +424,7 @@ void LargeInteger::FillEventData(TraceEventContext & context) const
     context.Write<std::uint64_t>(low_);
 }
 
-bool LargeInteger::TryParse(wstring const & from, LargeInteger & value)
+bool LargeInteger::TryParse(std::wstring const & from, LargeInteger & value)
 {
     return TryParseLargeInteger(LargeInteger::SizeOfLargeInteger, from, value.high_, value.low_);
 }

@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -81,7 +80,7 @@ void ResourceGovernancePolicyDescription::WriteTo(TextWriter & w, FormatOptions 
     w.Write("}");
 }
 
-wstring ResourceGovernancePolicyDescription::ToString() const
+std::wstring ResourceGovernancePolicyDescription::ToString() const
 {
     return wformatString("ResourceGovernancePolicyDescription[ CpuShares = {0} , MemoryInMB = {1} ]", CpuShares, MemoryInMB);
 }
@@ -113,7 +112,7 @@ void ResourceGovernancePolicyDescription::ReadFromXml(
     xmlReader->ReadElement();
 }
 
-void ResourceGovernancePolicyDescription::ReadFromXmlHelper(XmlReaderUPtr const & xmlReader, wstring const & readAttrib, unsigned int & valToUpdate)
+void ResourceGovernancePolicyDescription::ReadFromXmlHelper(XmlReaderUPtr const & xmlReader, std::wstring const & readAttrib, unsigned int & valToUpdate)
 {
     if (xmlReader->HasAttribute(readAttrib))
     {

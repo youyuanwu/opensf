@@ -20,7 +20,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::LoadBalancingComponent;
@@ -37,24 +36,24 @@ Checker::Checker(Placement const* pl, PLBEventSource const& trace, PLBDiagnostic
 {
     PLBConfig const& config = PLBConfig::GetConfig();
 
-    constraints_.push_back(make_unique<ReplicaExclusionStaticConstraint>(-1));
+    constraints_.push_back(std::make_unique<ReplicaExclusionStaticConstraint>(-1));
     staticConstraintIndexes_.push_back(constraints_.size() - 1);
 
     if (config.PlacementConstraintPriority >= 0)
     {
-        constraints_.push_back(make_unique<NodeBlockListConstraint>(config.PlacementConstraintPriority));
+        constraints_.push_back(std::make_unique<NodeBlockListConstraint>(config.PlacementConstraintPriority));
         staticConstraintIndexes_.push_back(constraints_.size() - 1);
     }
 
     if (config.PreferredLocationConstraintPriority >= 0)
     {
-        constraints_.push_back(make_unique<PreferredLocationConstraint>(config.PreferredLocationConstraintPriority));
+        constraints_.push_back(std::make_unique<PreferredLocationConstraint>(config.PreferredLocationConstraintPriority));
         staticConstraintIndexes_.push_back(constraints_.size() - 1);
     }
 
     if (pl->IsThrottlingConstraintNeeded)
     {
-        constraints_.push_back(make_unique<ThrottlingConstraint>(pl->ThrottlingConstraintPriority));
+        constraints_.push_back(std::make_unique<ThrottlingConstraint>(pl->ThrottlingConstraintPriority));
         if (0 == config.ThrottlingConstraintPriority)
         {
             // Limit the number of movement slots only if thrittling constraint is hard.
@@ -64,7 +63,7 @@ Checker::Checker(Placement const* pl, PLBEventSource const& trace, PLBDiagnostic
 
     if (config.FaultDomainConstraintPriority >= 0 && !pl->BalanceCheckerObj->FaultDomainStructure.IsEmpty)
     {
-        constraints_.push_back(make_unique<FaultDomainConstraint>(IConstraint::FaultDomain, config.FaultDomainConstraintPriority));
+        constraints_.push_back(std::make_unique<FaultDomainConstraint>(IConstraint::FaultDomain, config.FaultDomainConstraintPriority));
     }
 
     bool allNodesHaveItsOwnUD = true;
@@ -81,24 +80,24 @@ Checker::Checker(Placement const* pl, PLBEventSource const& trace, PLBDiagnostic
 
     if (config.UpgradeDomainConstraintPriority >= 0 && !pl->BalanceCheckerObj->UpgradeDomainStructure.IsEmpty && !allNodesHaveItsOwnUD)
     {
-        constraints_.push_back(make_unique<FaultDomainConstraint>(IConstraint::UpgradeDomain, config.UpgradeDomainConstraintPriority));
+        constraints_.push_back(std::make_unique<FaultDomainConstraint>(IConstraint::UpgradeDomain, config.UpgradeDomainConstraintPriority));
     }
 
-    constraints_.push_back(make_unique<ReplicaExclusionDynamicConstraint>(-1));
+    constraints_.push_back(std::make_unique<ReplicaExclusionDynamicConstraint>(-1));
 
     if (config.CapacityConstraintPriority >= 0)
     {
-        constraints_.push_back(make_unique<NodeCapacityConstraint>(config.CapacityConstraintPriority));
+        constraints_.push_back(std::make_unique<NodeCapacityConstraint>(config.CapacityConstraintPriority));
     }
 
     if (config.ScaleoutCountConstraintPriority >= 0)
     {
-        constraints_.push_back(make_unique<ScaleoutCountConstraint>(config.ScaleoutCountConstraintPriority));
+        constraints_.push_back(std::make_unique<ScaleoutCountConstraint>(config.ScaleoutCountConstraintPriority));
     }
 
     if (config.ApplicationCapacityConstraintPriority >= 0)
     {
-        constraints_.push_back(make_unique<ApplicationCapacityConstraint>(config.ApplicationCapacityConstraintPriority));
+        constraints_.push_back(std::make_unique<ApplicationCapacityConstraint>(config.ApplicationCapacityConstraintPriority));
     }
 
     // Note : Affinity must be last constraint to be checked!
@@ -106,13 +105,13 @@ Checker::Checker(Placement const* pl, PLBEventSource const& trace, PLBDiagnostic
     if (config.AffinityConstraintPriority >= 0)
     {
         affinityConstraintIndex_ = static_cast<int>(constraints_.size());
-        constraints_.push_back(make_unique<AffinityConstraint>(config.AffinityConstraintPriority));
+        constraints_.push_back(std::make_unique<AffinityConstraint>(config.AffinityConstraintPriority));
     }
 
-    for (size_t i = 0; i < constraints_.size(); ++i)
+    for (std::size_t i = 0; i < constraints_.size(); ++i)
     {
-        maxPriority_ = max(maxPriority_, constraints_[i]->Priority);
-        constraintPriorities_.insert(make_pair(constraints_[i]->Type, constraints_[i]->Priority));
+        maxPriority_ = std::max(maxPriority_, constraints_[i]->Priority);
+        constraintPriorities_.insert(std::make_pair(constraints_[i]->Type, constraints_[i]->Priority));
     }
 
 }
@@ -154,14 +153,14 @@ void Checker::DropExtraReplicas(TempSolution & tempSolution, Common::Random & ra
             continue;
         }
         ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(tempSolution, true, false, false, random);
-        subspaces.push_back(move(result.Subspace));
+        subspaces.push_back(std::move(result.Subspace));
     }
 
     Placement const* placement = tempSolution.OriginalPlacement;
 
     // Partitions are already ordered by from parent to child, hence we select starting from the back
     // In this way we will first drop child services, and after them parent services
-    for (size_t i = 0; i < placement->PartitionCount; ++i)
+    for (std::size_t i = 0; i < placement->PartitionCount; ++i)
     {
         PartitionEntry const& partition = placement->SelectPartition(placement->PartitionCount - 1 - i);
         // We want to allow drop of extra replica even if partition is in upgrade
@@ -191,12 +190,12 @@ void Checker::DropExtraReplicas(TempSolution & tempSolution, Common::Random & ra
                     return;
                 }
 
-                size_t dropIndex = tempSolution.DropReplica(r, random, r->Node);
+                std::size_t dropIndex = tempSolution.DropReplica(r, random, r->Node);
                 Score newScore = baseSolution.TryChange(tempSolution);
                 if (nullptr == candidateReplica || newScore.AvgStdDev < bestScore.AvgStdDev)
                 {
                     candidateReplica = r;
-                    bestScore = move(newScore);
+                    bestScore = std::move(newScore);
                 }
 
                 baseSolution.UndoChange(tempSolution);
@@ -219,8 +218,8 @@ bool Checker::CorrectSolution(
     Random & random,
     int maxConstraintPriority,
     bool constraintFixLight,
-    size_t currentTransition,
-    size_t transitionsPerRound)
+    std::size_t currentTransition,
+    std::size_t transitionsPerRound)
 {
     ASSERT_IFNOT(solution.IsEmpty, "Solution for constraint check should be empty");
 
@@ -337,21 +336,21 @@ ViolationList Checker::CheckSolution(
 
         if (!violation->IsEmpty())
         {
-            resultViolations.AddViolations((*it)->Priority, (*it)->Type, move(violation));
+            resultViolations.AddViolations((*it)->Priority, (*it)->Type, std::move(violation));
         }
     }
 
     return resultViolations;
 }
 
-set<Guid> Checker::CheckSolutionForInvalidPartitions(
+std::set<Guid> Checker::CheckSolutionForInvalidPartitions(
     TempSolution const& tempSolution,
     DiagnosticsOption option,
     /* [out] */ std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData,
     Random& random) const
 {
 
-    set<Guid> partitionList;
+    std::set<Guid> partitionList;
 
     for (auto it = constraints_.begin(); it != constraints_.end(); ++it)
     {
@@ -460,7 +459,7 @@ bool Checker::MoveSolution(
     int maxConstraintPriority) const
 {
     bool ret = true;
-    vector<ISubspaceUPtr> subspaces;
+    std::vector<ISubspaceUPtr> subspaces;
     subspaces.reserve(constraints_.size());
     NodeSet candidateNodes(tempSolution.OriginalPlacement, false);
 
@@ -472,7 +471,7 @@ bool Checker::MoveSolution(
         }
 
         ConstraintCheckResult result = (*itConstraint)->CheckSolutionAndGenerateSubspace(tempSolution, true, true, false, random);
-        subspaces.push_back(move(result.Subspace));
+        subspaces.push_back(std::move(result.Subspace));
 
         if (!result.IsValid)
         {
@@ -515,24 +514,24 @@ bool Checker::TraceMoveSolution(
         {
             if ((*it)->Priority > itReplica->Priority)
             {
-                subspaces.push_back(DiagnosticSubspace( (ISubspaceUPtr) nullptr, std::numeric_limits<size_t>::max(), L""));
+                subspaces.push_back(DiagnosticSubspace( (ISubspaceUPtr) nullptr, std::numeric_limits<std::size_t>::max(), L""));
                 continue;
             }
 
             ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(tempSolution, true, true, false, random);
-            subspaces.push_back(DiagnosticSubspace(move(result.Subspace), 0, L""));
+            subspaces.push_back(DiagnosticSubspace(std::move(result.Subspace), 0, L""));
         }
 
         candidateNodes.SelectAll();
         DiagnosticSubspace::RefreshSubspacesDiagnostics(subspaces);
-        size_t totalNodeCount = candidateNodes.Count, last = candidateNodes.Count;
+        std::size_t totalNodeCount = candidateNodes.Count, last = candidateNodes.Count;
         bool const trackEliminatedNodes = plbDiagnosticsSPtr_->TrackConstraintFixEliminatedNodes(itReplica->Replica, itReplica->Constraint);
-        NodeToConstraintDiagnosticsDataMapSPtr nodeToConstraintDiagnosticsDataMapSPtr = trackEliminatedNodes ? make_shared<NodeToConstraintDiagnosticsDataMap>() : nullptr;
+        NodeToConstraintDiagnosticsDataMapSPtr nodeToConstraintDiagnosticsDataMapSPtr = trackEliminatedNodes ? std::make_shared<NodeToConstraintDiagnosticsDataMap>() : nullptr;
         bool rxdBecauseofDroppedPLBMovements = false;
 
         for (auto it = subspaces.begin(); it != subspaces.end() && !candidateNodes.IsEmpty; ++it)
         {
-            if (it->Count == std::numeric_limits<size_t>::max())
+            if (it->Count == std::numeric_limits<std::size_t>::max())
             {
                 continue;
             }
@@ -548,7 +547,7 @@ bool Checker::TraceMoveSolution(
 
             if ((it->Subspace)->Type == IConstraint::ReplicaExclusionDynamic)
             {
-                if ((it->Count != 0) && (it->Count != std::numeric_limits<size_t>::max()))
+                if ((it->Count != 0) && (it->Count != std::numeric_limits<std::size_t>::max()))
                 {
                     rxdBecauseofDroppedPLBMovements = plbDiagnosticsSPtr_->IsPLBMovementBeingDropped(itReplica->Replica->Partition->PartitionId);
                 }
@@ -609,7 +608,7 @@ std::vector<ISubspaceUPtr> Checker::GenerateStaticSubspacesForRandomMove(
         }
 
         ConstraintCheckResult result = constraints_[staticConstraintIndex]->CheckSolutionAndGenerateSubspace(solution, true, true, false, random);
-        subspaces.push_back(move(result.Subspace));
+        subspaces.push_back(std::move(result.Subspace));
     }
     return subspaces;
 }
@@ -673,7 +672,7 @@ bool Checker::CheckPrimaryToBePlacedUpgradePartition(
 
 void Checker::CheckSecondaryToBePlacedUpgradePartition(
     PartitionEntry const& partition,
-    size_t newReplicaId,
+    std::size_t newReplicaId,
     std::vector<NodeEntry const*>& remainingSecondaryUpgradeLocations,
     TempSolution & tempSolution,
     std::vector<ISubspaceUPtr> const& subspaces,
@@ -735,7 +734,7 @@ void Checker::CheckSwapPrimaryUpgradePartition(
         }
 
         ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(tempSolution, true, false, true, random);
-        subspaces.push_back(move(result.Subspace));
+        subspaces.push_back(std::move(result.Subspace));
     }
 
     Placement const* placement = tempSolution.OriginalPlacement;
@@ -745,7 +744,7 @@ void Checker::CheckSwapPrimaryUpgradePartition(
     std::set<ServiceEntry const*> checkedAffinityParentServices;
 
     bool foundSolution;
-    for (size_t i = 0; i < partitions.size(); ++i)
+    for (std::size_t i = 0; i < partitions.size(); ++i)
     {
         foundSolution = false;
         PartitionEntry const* p = partitions[i];
@@ -757,7 +756,7 @@ void Checker::CheckSwapPrimaryUpgradePartition(
         if (settings_.CheckAlignedAffinityForUpgrade &&
             !(p->IsTargetOne && settings_.RelaxAlignAffinityConstraintDuringSingletonUpgrade))
         {
-            size_t movementUpgradeIndex = p->UpgradeIndex + tempSolution.BaseSolution.MaxNumberOfCreation;
+            std::size_t movementUpgradeIndex = p->UpgradeIndex + tempSolution.BaseSolution.MaxNumberOfCreation;
             Movement const& m = tempSolution.GetMove(movementUpgradeIndex);
             if (m.IsValid && m.IsSwap)
             {
@@ -839,12 +838,12 @@ void Checker::CheckSwapPrimaryUpgradePartition(
                         return;
                     }
 
-                    size_t upgradeIndex = tempSolution.PromoteSecondary(p, random, replicaNode);
+                    std::size_t upgradeIndex = tempSolution.PromoteSecondary(p, random, replicaNode);
                     Score newScore = baseSolution.TryChange(tempSolution);
                     if (nullptr == promoteNode || newScore.AvgStdDev < bestScore.AvgStdDev)
                     {
                         promoteNode = replicaNode;
-                        bestScore = move(newScore);
+                        bestScore = std::move(newScore);
                     }
                     
                     baseSolution.UndoChange(tempSolution);
@@ -912,19 +911,19 @@ void Checker::TraceCheckSwapPrimaryUpgradePartition(
     {
         if (relaxCapacity && ((*it)->Type == IConstraint::NodeCapacity || (*it)->Type == IConstraint::ApplicationCapacity))
         {
-            subspaces.push_back(DiagnosticSubspace( (ISubspaceUPtr) nullptr, std::numeric_limits<size_t>::max(), L""));
+            subspaces.push_back(DiagnosticSubspace( (ISubspaceUPtr) nullptr, std::numeric_limits<std::size_t>::max(), L""));
             continue;
         }
 
         ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(tempSolution, true, false, true, random);
-        subspaces.push_back(DiagnosticSubspace(move(result.Subspace), 0, L""));
+        subspaces.push_back(DiagnosticSubspace(std::move(result.Subspace), 0, L""));
     }
 
     Placement const* placement = tempSolution.OriginalPlacement;
     NodeSet candidateNodes(placement, false);
     NodeSet differenceNodes(placement, false);
 
-    for (size_t i = 0; i < partitions.size(); ++i)
+    for (std::size_t i = 0; i < partitions.size(); ++i)
     {
         PartitionEntry const* p = partitions[i];
         ASSERT_IFNOT(p->IsInUpgrade, "Invalid partition {0} for upgrade SwapPrimary", p);
@@ -932,7 +931,7 @@ void Checker::TraceCheckSwapPrimaryUpgradePartition(
         candidateNodes.SelectAll();
         DiagnosticSubspace::RefreshSubspacesDiagnostics(subspaces);
 
-        auto rex = find_if(subspaces.begin(), subspaces.end(), [&](DiagnosticSubspace & q) -> bool
+        auto rex = std::find_if(subspaces.begin(), subspaces.end(), [&](DiagnosticSubspace & q) -> bool
         {
             return  (q.Subspace)->Type == IConstraint::ReplicaExclusionStatic;
         });
@@ -941,7 +940,7 @@ void Checker::TraceCheckSwapPrimaryUpgradePartition(
 
         (rex->Subspace)->PromoteSecondary(tempSolution, p, candidateNodes, ISubspace::Enum::OnlySecondaries);
 
-        size_t totalNodeCount = candidateNodes.Count, last = candidateNodes.Count;
+        std::size_t totalNodeCount = candidateNodes.Count, last = candidateNodes.Count;
         bool const trackEliminatedNodes = plbDiagnosticsSPtr_->TrackUpgradeSwapEliminatedNodes(p);
         bool rxdBecauseofDroppedPLBMovements = false;
 
@@ -950,7 +949,7 @@ void Checker::TraceCheckSwapPrimaryUpgradePartition(
         {
             for (auto it = subspaces.begin(); it != subspaces.end() && !candidateNodes.IsEmpty; ++it)
             {
-                if (it->Count == std::numeric_limits<size_t>::max())
+                if (it->Count == std::numeric_limits<std::size_t>::max())
                 {
                     continue;
                 }
@@ -987,7 +986,7 @@ void Checker::TraceCheckSwapPrimaryUpgradePartition(
 
                 if ((it->Subspace)->Type == IConstraint::ReplicaExclusionDynamic)
                 {
-                    if ((it->Count != 0) && (it->Count != std::numeric_limits<size_t>::max()))
+                    if ((it->Count != 0) && (it->Count != std::numeric_limits<std::size_t>::max()))
                     {
                         rxdBecauseofDroppedPLBMovements = plbDiagnosticsSPtr_->IsPLBMovementBeingDropped(p->PartitionId);
                     }
@@ -1050,11 +1049,11 @@ void Checker::CheckUpgradePartitionsToBePlaced(
             continue;
         }
         ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(tempSolution, true, false, true, random);
-        subspaces.push_back(move(result.Subspace));
+        subspaces.push_back(std::move(result.Subspace));
     }
 
     bool foundSolution;
-    for (size_t i = 0; i < partitionsToBePlaced.size(); ++i)
+    for (std::size_t i = 0; i < partitionsToBePlaced.size(); ++i)
     {
         foundSolution = false;
         PartitionEntry const* partition = partitionsToBePlaced[i];
@@ -1079,7 +1078,7 @@ void Checker::CheckUpgradePartitionsToBePlaced(
         {
             std::vector<NodeEntry const*> remainingSecondaryUpgradeLocations(partition->SecondaryUpgradeLocations);
 
-            for (size_t newReplicaId = 0; newReplicaId < partition->SecondaryUpgradeLocations.size(); newReplicaId++)
+            for (std::size_t newReplicaId = 0; newReplicaId < partition->SecondaryUpgradeLocations.size(); newReplicaId++)
             {
                 CheckSecondaryToBePlacedUpgradePartition(
                     *partition,
@@ -1136,7 +1135,7 @@ std::vector<Federation::NodeId> Checker::NodesAvailableForTriggerRandomMove(Temp
         }
 
         ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(tempSolution, false, false, false, random);
-        subspaces.push_back(move(result.Subspace));
+        subspaces.push_back(std::move(result.Subspace));
     }
 
     Placement const* placement = tempSolution.OriginalPlacement;
@@ -1156,9 +1155,9 @@ std::vector<Federation::NodeId> Checker::NodesAvailableForTriggerRandomMove(Temp
     return candidateNodeIds;
 }
 
-void Checker::GetPartitionStartIndexes(Placement const* placement, size_t & startIndex, size_t & endIndex) const
+void Checker::GetPartitionStartIndexes(Placement const* placement, std::size_t & startIndex, std::size_t & endIndex) const
 {
-    std::vector<size_t> const& batchIndexVec = placement->PartitionBatchIndexVec;
+    std::vector<std::size_t> const& batchIndexVec = placement->PartitionBatchIndexVec;
 
     if (batchIndexVec.empty())
     {
@@ -1192,7 +1191,7 @@ void Checker::InnerPlaceNewReplicas(TempSolution & solution, Random & random, in
             continue;
         }
         ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(solution, true, false, true, random);
-        subspaces.push_back(move(result.Subspace));
+        subspaces.push_back(std::move(result.Subspace));
     }
 
     // TODO: call GetTargetNodeForUnplacedReplica directly for each constraint
@@ -1201,15 +1200,15 @@ void Checker::InnerPlaceNewReplicas(TempSolution & solution, Random & random, in
     std::set<PlacementReplica const*> processedParentReplicas;
     std::set<ApplicationEntry const*> processedScaleoutOneApplications;
 
-    size_t partitionStartIdx(0);
-    size_t partitionEndIdx(placement->PartitionCount);
+    std::size_t partitionStartIdx(0);
+    std::size_t partitionEndIdx(placement->PartitionCount);
     GetPartitionStartIndexes(placement, partitionStartIdx, partitionEndIdx);
 
-    for (size_t i = partitionStartIdx; i < partitionEndIdx; ++i)
+    for (std::size_t i = partitionStartIdx; i < partitionEndIdx; ++i)
     {
         // the partitions are already ordered by its parent/child level, so parent are always before child
         PartitionEntry const& partition = placement->SelectPartition(i);
-        std::vector<size_t> newReplicaIndex;
+        std::vector<std::size_t> newReplicaIndex;
 
         if (partition.NewReplicaCount == 0)
         {
@@ -1283,11 +1282,11 @@ void Checker::TraceInnerPlaceNewReplicas(
     {
         if ((*it)->Priority > maxConstraintPriority || (relaxAffinity && (*it)->Type == IConstraint::Affinity))
         {
-            subspaces.push_back(DiagnosticSubspace( (ISubspaceUPtr) nullptr, std::numeric_limits<size_t>::max(), L""));
+            subspaces.push_back(DiagnosticSubspace( (ISubspaceUPtr) nullptr, std::numeric_limits<std::size_t>::max(), L""));
             continue;
         }
         ConstraintCheckResult result = (*it)->CheckSolutionAndGenerateSubspace(solution, true, false, true, random);
-        subspaces.push_back(DiagnosticSubspace(move(result.Subspace), 0, L""));
+        subspaces.push_back(DiagnosticSubspace(std::move(result.Subspace), 0, L""));
     }
 
     // TODO: call GetTargetNodeForUnplacedReplica directly for each constraint
@@ -1299,15 +1298,15 @@ void Checker::TraceInnerPlaceNewReplicas(
 
     auto& tracePtr = trace_; //used for the lambda expression
 
-    size_t partitionStartIdx(0);
-    size_t partitionEndIdx(placement->PartitionCount);
+    std::size_t partitionStartIdx(0);
+    std::size_t partitionEndIdx(placement->PartitionCount);
     GetPartitionStartIndexes(placement, partitionStartIdx, partitionEndIdx);
 
-    for (size_t i = partitionStartIdx; i < partitionEndIdx; ++i)
+    for (std::size_t i = partitionStartIdx; i < partitionEndIdx; ++i)
     {
         // the partitions are already ordered by its parent/child level, so parent are always before child
         PartitionEntry const& partition = placement->SelectPartition(i);
-        std::vector<size_t> newReplicaIndex;
+        std::vector<std::size_t> newReplicaIndex;
 
         if (partition.NewReplicaCount == 0)
         {
@@ -1340,15 +1339,15 @@ void Checker::TraceInnerPlaceNewReplicas(
             {
                 candidateNodes.SelectAll();
                 DiagnosticSubspace::RefreshSubspacesDiagnostics(subspaces);
-                size_t totalNodeCount = candidateNodes.Count;
-                size_t last = candidateNodes.Count;
+                std::size_t totalNodeCount = candidateNodes.Count;
+                std::size_t last = candidateNodes.Count;
                 bool const trackEliminatedNodes = plbDiagnosticsSPtr_->TrackEliminatedNodes(r);
-                NodeToConstraintDiagnosticsDataMapSPtr nodeToConstraintDiagnosticsDataMapSPtr = trackEliminatedNodes ? make_shared<NodeToConstraintDiagnosticsDataMap>() : nullptr;
+                NodeToConstraintDiagnosticsDataMapSPtr nodeToConstraintDiagnosticsDataMapSPtr = trackEliminatedNodes ? std::make_shared<NodeToConstraintDiagnosticsDataMap>() : nullptr;
                 bool rxdBecauseofDroppedPLBMovements = false;
 
                 for (auto it = subspaces.begin(); it != subspaces.end() && !candidateNodes.IsEmpty; ++it)
                 {
-                    if (it->Count == std::numeric_limits<size_t>::max())
+                    if (it->Count == std::numeric_limits<std::size_t>::max())
                     {
                         continue;
                     }
@@ -1366,7 +1365,7 @@ void Checker::TraceInnerPlaceNewReplicas(
 
                     if ((it->Subspace)->Type == IConstraint::ReplicaExclusionDynamic)
                     {
-                        if ((it->Count != 0) && (it->Count != std::numeric_limits<size_t>::max()))
+                        if ((it->Count != 0) && (it->Count != std::numeric_limits<std::size_t>::max()))
                         {
                             rxdBecauseofDroppedPLBMovements = plbDiagnosticsSPtr_->IsPLBMovementBeingDropped(partition.PartitionId);
                         }
@@ -1431,7 +1430,7 @@ void Checker::TraceInnerPlaceNewReplicas(
 void Checker::AddOrMoveSingletonRelatedReplicasDuringUpgrade(
     NodeEntry const* node,
     std::vector<PlacementReplica const*> const& replicas,
-    std::vector<size_t>& newReplicaIndex,
+    std::vector<std::size_t>& newReplicaIndex,
     TempSolution & solution,
     Common::Random & random,
     std::vector<Common::Guid>& nonCreatedMovements) const
@@ -1470,7 +1469,7 @@ void Checker::SingletonReplicaUpgrade(
     NodeSet* differenceNodes,
     std::vector<ISubspaceUPtr>* subspaces,
     std::vector<DiagnosticSubspace>* traceSubspace,
-    std::vector<size_t>& newReplicaIndex,
+    std::vector<std::size_t>& newReplicaIndex,
     Common::Random & random,
     int maxConstraintPriority,
     bool isDummyPLB,
@@ -1535,7 +1534,7 @@ void Checker::SingletonReplicaUpgrade(
 
         // Set upgrade insight into temp solution
         solution.SolutionSearchInsight.HasInsight = true;
-        solution.SolutionSearchInsight.SingleReplicaUpgradeInfo.insert(make_pair(&partition, allRelatedReplicas));
+        solution.SolutionSearchInsight.SingleReplicaUpgradeInfo.insert(std::make_pair(&partition, allRelatedReplicas));
 
         candidateNodes.SelectAll();
 
@@ -1550,7 +1549,7 @@ void Checker::SingletonReplicaUpgrade(
 
             if (node != nullptr)
             {
-                solution.SolutionSearchInsight.SingleReplicaTargetNode.insert(make_pair(&partition, node->NodeId));
+                solution.SolutionSearchInsight.SingleReplicaTargetNode.insert(std::make_pair(&partition, node->NodeId));
                 std::vector<Common::Guid> nonCreatedMovements;
                 AddOrMoveSingletonRelatedReplicasDuringUpgrade(
                     node,
@@ -1561,23 +1560,23 @@ void Checker::SingletonReplicaUpgrade(
                     nonCreatedMovements);
                 if (nonCreatedMovements.size() > 0)
                 {
-                    solution.SolutionSearchInsight.SingleReplicaNonCreatedMoves.insert(make_pair(&partition, nonCreatedMovements));
+                    solution.SolutionSearchInsight.SingleReplicaNonCreatedMoves.insert(std::make_pair(&partition, nonCreatedMovements));
                 }
             }
         }
         else if (traceSubspace != nullptr)
         {
             DiagnosticSubspace::RefreshSubspacesDiagnostics(*traceSubspace);
-            size_t totalNodeCount = candidateNodes.Count;
-            size_t last = candidateNodes.Count;
+            std::size_t totalNodeCount = candidateNodes.Count;
+            std::size_t last = candidateNodes.Count;
             bool const trackEliminatedNodes = plbDiagnosticsSPtr_->TrackEliminatedNodes(curReplica);
-            NodeToConstraintDiagnosticsDataMapSPtr nodeToConstraintDiagnosticsDataMapSPtr = trackEliminatedNodes ? make_shared<NodeToConstraintDiagnosticsDataMap>() : nullptr;
+            NodeToConstraintDiagnosticsDataMapSPtr nodeToConstraintDiagnosticsDataMapSPtr = trackEliminatedNodes ? std::make_shared<NodeToConstraintDiagnosticsDataMap>() : nullptr;
             bool rxdBecauseofDroppedPLBMovements = false;
             auto& tracePtr = trace_;
 
             for (auto it = traceSubspace->begin(); it != traceSubspace->end() && !candidateNodes.IsEmpty; ++it)
             {
-                if (it->Count == std::numeric_limits<size_t>::max())
+                if (it->Count == std::numeric_limits<std::size_t>::max())
                 {
                     continue;
                 }
@@ -1593,7 +1592,7 @@ void Checker::SingletonReplicaUpgrade(
 
                 if ((it->Subspace)->Type == IConstraint::ReplicaExclusionDynamic)
                 {
-                    if ((it->Count != 0) && (it->Count != std::numeric_limits<size_t>::max()))
+                    if ((it->Count != 0) && (it->Count != std::numeric_limits<std::size_t>::max()))
                     {
                         rxdBecauseofDroppedPLBMovements = plbDiagnosticsSPtr_->IsPLBMovementBeingDropped(partition.PartitionId);
                     }
@@ -1615,7 +1614,7 @@ void Checker::SingletonReplicaUpgrade(
 
             if (node != nullptr)
             {
-                solution.SolutionSearchInsight.SingleReplicaTargetNode.insert(make_pair(&partition, node->NodeId));
+                solution.SolutionSearchInsight.SingleReplicaTargetNode.insert(std::make_pair(&partition, node->NodeId));
                 std::vector<Common::Guid> nonCreatedMovements;
                 if (modifySolutionWhenTracing)
                 {
@@ -1629,7 +1628,7 @@ void Checker::SingletonReplicaUpgrade(
                 }
                 if (nonCreatedMovements.size() > 0)
                 {
-                    solution.SolutionSearchInsight.SingleReplicaNonCreatedMoves.insert(make_pair(&partition, nonCreatedMovements));
+                    solution.SolutionSearchInsight.SingleReplicaNonCreatedMoves.insert(std::make_pair(&partition, nonCreatedMovements));
                 }
             }
             else
@@ -1698,7 +1697,7 @@ bool Checker::InnerCorrectSolution(
             continue;
         }
 
-        (*it)->CorrectViolations(solution, vector<ISubspaceUPtr>(), random);
+        (*it)->CorrectViolations(solution, std::vector<ISubspaceUPtr>(), random);
     }
 
     // finally correct all constraints together
@@ -1729,7 +1728,7 @@ bool Checker::InnerMoveSolutionRandomly(
 {
     ASSERT_IFNOT(solution.IsEmpty, "Solution for random move should be empty");
 
-    size_t position = static_cast<size_t>(random.Next(static_cast<int>(solution.BaseSolution.MaxNumberOfCreationAndMigration)));
+    std::size_t position = static_cast<std::size_t>(random.Next(static_cast<int>(solution.BaseSolution.MaxNumberOfCreationAndMigration)));
     ASSERT_IFNOT(position < solution.BaseSolution.MaxNumberOfCreationAndMigration, "Movement index {0} out of bound {1}", position, solution.BaseSolution.MaxNumberOfCreationAndMigration);
 
     NodeSet candidateNodes(solution.OriginalPlacement, false);
@@ -1758,7 +1757,7 @@ bool Checker::InnerMoveSolutionRandomly(
             return false;
         }
 
-        vector<ISubspaceUPtr> subspaces = GenerateStaticSubspacesForRandomMove(solution, random, maxConstraintPriority);
+        std::vector<ISubspaceUPtr> subspaces = GenerateStaticSubspacesForRandomMove(solution, random, maxConstraintPriority);
         GetTargetNodesForPlacedReplica(solution, replica, subspaces, candidateNodes, false, false);
 
         NodeEntry const* targetNode = candidateNodes.SelectRandom(random);
@@ -1851,7 +1850,7 @@ bool Checker::InnerMoveSolutionRandomly(
 
             // if the replica is already moved, get its position
             // TODO: use constraint to implement overflow to underflow only?
-            vector<ISubspaceUPtr> subspaces = GenerateStaticSubspacesForRandomMove(solution, random, maxConstraintPriority);
+            std::vector<ISubspaceUPtr> subspaces = GenerateStaticSubspacesForRandomMove(solution, random, maxConstraintPriority);
             GetTargetNodesForPlacedReplica(solution, replica, subspaces, candidateNodes, useNodeLoadAsHeuristic, false);
             NodeEntry const* targetNode = candidateNodes.SelectRandom(random);
 
@@ -1889,7 +1888,7 @@ bool Checker::InnerMoveSolutionRandomly(
 void Checker::GetTargetNodesForReplicaSwapBack(
     TempSolution const& tempSolution,
     PartitionEntry const* partition,
-    vector<ISubspaceUPtr> const& subspaces,
+    std::vector<ISubspaceUPtr> const& subspaces,
     NodeSet & candidateNodes) const
 {
     for (auto it = subspaces.begin(); it != subspaces.end() && !candidateNodes.IsEmpty; ++it)
@@ -1901,7 +1900,7 @@ void Checker::GetTargetNodesForReplicaSwapBack(
 void Checker::GetTargetNodesForPlacedReplica(
     TempSolution const& tempSolution,
     PlacementReplica const* replica,
-    vector<ISubspaceUPtr> const& subspaces,
+    std::vector<ISubspaceUPtr> const& subspaces,
     NodeSet & candidateNodes,
     bool useNodeLoadAsHeuristic,
     bool useNodeBufferCapacity) const
@@ -1910,7 +1909,7 @@ void Checker::GetTargetNodesForPlacedReplica(
     if (useNodeLoadAsHeuristic)
     {
         candidateNodes.Clear();
-        replica->ForEachBeneficialMetric([&](size_t metricIndex, bool forDefrag) -> bool
+        replica->ForEachBeneficialMetric([&](std::size_t metricIndex, bool forDefrag) -> bool
         {
             (void)forDefrag;
 
@@ -2024,7 +2023,7 @@ const NodeEntry* Checker::ChooseNodeForPlacement(
     Random& random,
     bool isDummyPLB) const
 {
-    vector<PlacementReplica const*> replicas;
+    std::vector<PlacementReplica const*> replicas;
     replicas.push_back(replica);
 
     return ChooseNodeForPlacement(placement, replicas, candidateNodes, random, isDummyPLB);
@@ -2032,7 +2031,7 @@ const NodeEntry* Checker::ChooseNodeForPlacement(
 
 const NodeEntry* Checker::ChooseNodeForPlacement(
     Placement const* placement,
-    vector<PlacementReplica const*> const& replicas,
+    std::vector<PlacementReplica const*> const& replicas,
     NodeSet& candidateNodes,
     Random& random,
     bool isDummyPLB) const
@@ -2045,7 +2044,7 @@ const NodeEntry* Checker::ChooseNodeForPlacement(
 
         for (auto replica : replicas)
         {
-            replica->ForEachWeightedDefragMetric([&](size_t metricIndex) -> bool
+            replica->ForEachWeightedDefragMetric([&](std::size_t metricIndex) -> bool
             {
                 // Iterate through all replica metrics to find good nodes for this replica placement
                 NodeSet const* beneficialNodes = placement->GetBeneficialTargetNodesForPlacementForMetric(metricIndex);

@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -20,7 +19,7 @@ CodePackageActivationId::CodePackageActivationId()
 {
 }
 
-CodePackageActivationId::CodePackageActivationId(wstring const & hostId)
+CodePackageActivationId::CodePackageActivationId(std::wstring const & hostId)
     : hostId_(hostId),
     instanceId_(DateTime::Now().get_Ticks())
 {
@@ -33,7 +32,7 @@ CodePackageActivationId::CodePackageActivationId(CodePackageActivationId const &
 }
 
 CodePackageActivationId::CodePackageActivationId(CodePackageActivationId && other)
-    : hostId_(move(other.hostId_)),
+    : hostId_(std::move(other.hostId_)),
     instanceId_(other.instanceId_)
 {
 }
@@ -53,7 +52,7 @@ CodePackageActivationId const & CodePackageActivationId::operator = (CodePackage
 {
     if (this != &other)
     {
-        this->hostId_ = move(other.hostId_);
+        this->hostId_ = std::move(other.hostId_);
         this->instanceId_ = other.instanceId_;
     }
 

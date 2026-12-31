@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -21,7 +18,7 @@ ServiceTypeRemovalSpecification::ServiceTypeRemovalSpecification()
 }
 
 ServiceTypeRemovalSpecification::ServiceTypeRemovalSpecification(
-    wstring const & packageName, 
+    std::wstring const & packageName,
     RolloutVersion const & packageRolloutVersion)
     : packageName_(packageName),
     packageRolloutVersion_(packageRolloutVersion),
@@ -30,9 +27,9 @@ ServiceTypeRemovalSpecification::ServiceTypeRemovalSpecification(
 }
 
 ServiceTypeRemovalSpecification::ServiceTypeRemovalSpecification(ServiceTypeRemovalSpecification && other)
-    : packageName_(forward<wstring>(other.packageName_)),
-    packageRolloutVersion_(forward<RolloutVersion>(other.packageRolloutVersion_)),
-    typeNames_(forward<set<wstring>>(other.typeNames_))
+    : packageName_(std::forward<std::wstring>(other.packageName_)),
+    packageRolloutVersion_(std::forward<RolloutVersion>(other.packageRolloutVersion_)),
+    typeNames_(std::forward<std::set<std::wstring>>(other.typeNames_))
 {
 }
 
@@ -40,9 +37,9 @@ ServiceTypeRemovalSpecification const & ServiceTypeRemovalSpecification::operato
 {
     if (this != &other)
     {
-        this->packageName_ = forward<wstring>(other.packageName_);
-        this->packageRolloutVersion_ = forward<RolloutVersion>(other.packageRolloutVersion_);
-        this->typeNames_ = forward<set<wstring>>(other.typeNames_);
+        this->packageName_ = std::forward<std::wstring>(other.packageName_);
+        this->packageRolloutVersion_ = std::forward<RolloutVersion>(other.packageRolloutVersion_);
+        this->typeNames_ = std::forward<std::set<std::wstring>>(other.typeNames_);
     }
 
     return *this;

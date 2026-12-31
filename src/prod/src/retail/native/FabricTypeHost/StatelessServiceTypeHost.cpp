@@ -8,14 +8,13 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace FabricTypeHost;
 
 StringLiteral const TraceType("StatelessServiceTypeHost");
 
-StatelessServiceTypeHost::StatelessServiceTypeHost(vector<wstring> && typesToHost)
-    : typesToHost_(move(typesToHost))
+StatelessServiceTypeHost::StatelessServiceTypeHost(std::vector<std::wstring> && typesToHost)
+    : typesToHost_(std::move(typesToHost))
 {
     traceId_ = wformatString("{0}", static_cast<void*>(this));
     WriteNoise(TraceType, traceId_, "ctor");
@@ -70,7 +69,7 @@ ErrorCode StatelessServiceTypeHost::OnClose()
 
 void StatelessServiceTypeHost::OnAbort()
 {
-    ComPointer<IFabricRuntime> cleanup = move(runtime_);
+    ComPointer<IFabricRuntime> cleanup = std::move(runtime_);
     if (cleanup.GetRawPointer() != NULL)
     {
         cleanup.Release();

@@ -380,17 +380,31 @@ def check_map(build, obj, tracked_imports, target, module_files):
 
 
 LEGACY_INTEGER = re.compile(r"\b(?:uint|u?int(?:16|32|64))\b")
+USING_NAMESPACE_STD = re.compile(r"\busing\s+namespace\s+(?:::\s*)?std\s*;")
+STD_NAME = re.compile(r"\bstd\s*::")
+STD_IMPORT = re.compile(r"\bimport\s+std\s*;")
+MODULE_DECLARATION = re.compile(r"^\s*(?:export\s+)?module\s+[\w.:]+\s*;", re.MULTILINE)
 COMMENTS_AND_LITERALS = re.compile(
     r'//(?:\\\n|[^\n])*|/\*.*?\*/|R"([^\s()\\]{0,16})\(.*?\)\1"|"(?:\\.|[^"\\\n])*"|'
     r"(?<!\d)'(?:\\.|[^'\\\n])+'", re.DOTALL)
 
 
-def check_integer_names(path):
+def check_native_names(path):
     text = path.read_text(encoding="utf-8-sig", errors="replace")
-    if not LEGACY_INTEGER.search(text):
+    implementation = path.suffix in (".cpp", ".cppm", ".cc", ".cxx")
+    if not LEGACY_INTEGER.search(text) and not ("std" in text and (implementation or "namespace" in text)):
         return
     # Keep line numbers for diagnostics, including after multiline comments.
     code = COMMENTS_AND_LITERALS.sub(lambda match: " " + "\n" * match[0].count("\n"), text)
+    for match in USING_NAMESPACE_STD.finditer(code):
+        line = code.count("\n", 0, match.start()) + 1
+        yield f"{path}:{line}: qualify standard library names with std:: instead of using namespace std"
+    if implementation:
+        # Textual dependencies in the global module fragment precede any named-module imports.
+        declaration = MODULE_DECLARATION.search(code)
+        body = code[declaration.end():] if declaration else code
+        if STD_NAME.search(body) and not STD_IMPORT.search(body):
+            yield f"{path}: use 'import std;' for standard library names and enable target module scanning"
     for line, content in enumerate(code.splitlines(), 1):
         for name in LEGACY_INTEGER.findall(content):
             replacement = "unsigned int" if name == "uint" else f"std::{name}_t"
@@ -479,7 +493,7 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
         if path.suffix == ".c" or path.is_relative_to(PREBUILT) or path.is_relative_to(SDK_ABI):
             continue
         if path.is_relative_to(OPENSF_ROOT) or path.is_relative_to(OPENSF_ROOT.parent / "src/prod"):
-            yield from check_integer_names(path)
+            yield from check_native_names(path)
 
 
 def main():

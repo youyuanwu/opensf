@@ -8,7 +8,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 

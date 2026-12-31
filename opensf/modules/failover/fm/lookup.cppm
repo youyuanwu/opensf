@@ -18,6 +18,7 @@ module;
 #include "Reliability/Failover/fm/ServiceTableUpdateMessageBody.h"
 
 export module opensf.failover.fm.lookup;
+import std;
 
 // Parse the table destructor with the delayed libc++ hash requirements visible.
 template std::unordered_map<Reliability::ConsistencyUnitId, Reliability::ServiceTableEntrySPtr,

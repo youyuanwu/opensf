@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace ServiceModel;
@@ -24,7 +23,7 @@ class TestTokenAuthenticator::AuthenticateAsyncOperation : public AsyncOperation
 public:
 
     AuthenticateAsyncOperation(
-        wstring const& inputToken,
+        std::wstring const& inputToken,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -43,8 +42,8 @@ public:
         AuthenticateAsyncOperation* thisPtr = AsyncOperation::End<AuthenticateAsyncOperation>(operationSPtr);
         if (thisPtr->Error.IsSuccess())
         {
-            expirationTime = move(thisPtr->expirationTime_);
-            claimsList = move(thisPtr->claimsList_);
+            expirationTime = std::move(thisPtr->expirationTime_);
+            claimsList = std::move(thisPtr->claimsList_);
         }
         return thisPtr->Error;
     }
@@ -53,16 +52,16 @@ protected:
     void OnStart(AsyncOperationSPtr const& thisSPtr)
     {
         // split "Claim && Claim && Claim ..."
-        vector<wstring> claimVector;
-        StringUtility::Split<wstring>(inputToken_, claimVector, L"&&", true);
+        std::vector<std::wstring> claimVector;
+        StringUtility::Split<std::wstring>(inputToken_, claimVector, L"&&", true);
         if (!claimVector.empty())
         {
-            for (wstring const& claim : claimVector)
+            for (std::wstring const& claim : claimVector)
             {
                 Claim c;
                 // split "ClaimType=ClaimValue"
-                vector<wstring> claimParts;
-                StringUtility::Split<wstring>(claim, claimParts, L"=", true);
+                std::vector<std::wstring> claimParts;
+                StringUtility::Split<std::wstring>(claim, claimParts, L"=", true);
                 if (claimParts.size() != 2)
                 {
                     TryComplete(thisSPtr, ErrorCodeValue::InvalidArgument);
@@ -70,7 +69,7 @@ protected:
                 }
                 c.ClaimType = claimParts[0];
                 c.Value = claimParts[1];
-                claimsList_.push_back(move(c));
+                claimsList_.push_back(std::move(c));
             }
         }
 
@@ -78,14 +77,14 @@ protected:
     }
 
 private:
-    wstring inputToken_;
+    std::wstring inputToken_;
     TimeSpan timeout_;
-    vector<Claim> claimsList_;
+    std::vector<Claim> claimsList_;
     TimeSpan expirationTime_;
 };
 
 AsyncOperationSPtr TestTokenAuthenticator::BeginAuthenticate(
-    wstring const& inputToken,
+    std::wstring const& inputToken,
     TimeSpan const timeout,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)

@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ DefaultRunAsPolicyDescription::DefaultRunAsPolicyDescription(DefaultRunAsPolicyD
 }
 
 DefaultRunAsPolicyDescription::DefaultRunAsPolicyDescription(DefaultRunAsPolicyDescription && other)
-    : UserRef(move(other.UserRef))
+    : UserRef(std::move(other.UserRef))
 {
 }
 
@@ -43,7 +42,7 @@ DefaultRunAsPolicyDescription const & DefaultRunAsPolicyDescription::operator = 
 {
     if (this != &other)
     {
-        this->UserRef = move(other.UserRef);
+        this->UserRef = std::move(other.UserRef);
     }
 
     return *this;

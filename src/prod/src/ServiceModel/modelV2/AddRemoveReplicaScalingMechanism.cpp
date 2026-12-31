@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
@@ -13,7 +12,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
@@ -45,7 +43,7 @@ bool AddRemoveReplicaScalingMechanism::Equals(AutoScalingMechanismSPtr const & o
         return false;
     }
 
-    auto castedOther = static_pointer_cast<AddRemoveReplicaScalingMechanism> (other);
+    auto castedOther = std::static_pointer_cast<AddRemoveReplicaScalingMechanism> (other);
 
     if (!ignoreDynamicContent)
     {

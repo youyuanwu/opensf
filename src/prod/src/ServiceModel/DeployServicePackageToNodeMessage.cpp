@@ -12,7 +12,6 @@ import opensf.common.json;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,11 +25,11 @@ DeployServicePackageToNodeMessage::DeployServicePackageToNodeMessage()
 }
 
 DeployServicePackageToNodeMessage::DeployServicePackageToNodeMessage(
-    wstring const & serviceManifestName,
-    wstring const & applicationTypeName,
-    wstring const & applicationTypeVersion,
-    wstring const & nodeName,
-    vector<PackageSharingPair> const & packageSharingPolicies)
+    std::wstring const & serviceManifestName,
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationTypeVersion,
+    std::wstring const & nodeName,
+    std::vector<PackageSharingPair> const & packageSharingPolicies)
     : serviceManifestName_(serviceManifestName),
     applicationTypeName_(applicationTypeName),
     applicationTypeVersion_(applicationTypeVersion),
@@ -41,11 +40,11 @@ DeployServicePackageToNodeMessage::DeployServicePackageToNodeMessage(
 
 DeployServicePackageToNodeMessage::DeployServicePackageToNodeMessage(
     DeployServicePackageToNodeMessage && other) 
-    : serviceManifestName_(move(other.serviceManifestName_)),
-    applicationTypeName_(move(other.applicationTypeName_)),
-    applicationTypeVersion_(move(other.applicationTypeVersion_)),
-    nodeName_(move(other.nodeName_)),
-    packageSharingPolicies_(move(other.packageSharingPolicies_))
+    : serviceManifestName_(std::move(other.serviceManifestName_)),
+    applicationTypeName_(std::move(other.applicationTypeName_)),
+    applicationTypeVersion_(std::move(other.applicationTypeVersion_)),
+    nodeName_(std::move(other.nodeName_)),
+    packageSharingPolicies_(std::move(other.packageSharingPolicies_))
 {
 }
 
@@ -53,21 +52,21 @@ DeployServicePackageToNodeMessage const & DeployServicePackageToNodeMessage::ope
 {
     if(this != &other)
     {
-        this->serviceManifestName_ = move(other.serviceManifestName_);
-        this->applicationTypeName_ = move(other.applicationTypeName_);
-        this->applicationTypeVersion_ = move(other.applicationTypeVersion_);
-        this->nodeName_ = move(other.nodeName_);
-        this->packageSharingPolicies_ = move(other.packageSharingPolicies_);
+        this->serviceManifestName_ = std::move(other.serviceManifestName_);
+        this->applicationTypeName_ = std::move(other.applicationTypeName_);
+        this->applicationTypeVersion_ = std::move(other.applicationTypeVersion_);
+        this->nodeName_ = std::move(other.nodeName_);
+        this->packageSharingPolicies_ = std::move(other.packageSharingPolicies_);
     }
     return *this;
 }
 
-ErrorCode DeployServicePackageToNodeMessage::GetSharingPoliciesFromRest(/* [out] */ wstring & result)
+ErrorCode DeployServicePackageToNodeMessage::GetSharingPoliciesFromRest(/* [out] */ std::wstring & result)
 {
 
     ErrorCode error(ErrorCodeValue::Success);
 
-    vector<PackageSharingPolicyQueryObject> policies;
+    std::vector<PackageSharingPolicyQueryObject> policies;
 
     for (auto iter = packageSharingPolicies_.begin(); iter != packageSharingPolicies_.end(); ++iter)
     {

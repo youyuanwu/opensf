@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -26,13 +25,13 @@ AutoScaler::~AutoScaler()
 
 }
 
-void AutoScaler::Refresh(Common::StopwatchTime timestamp, ServiceDomain & serviceDomain, size_t upNodeCount)
+void AutoScaler::Refresh(Common::StopwatchTime timestamp, ServiceDomain & serviceDomain, std::size_t upNodeCount)
 {
     RefreshFTs(timestamp, serviceDomain, upNodeCount);
     RefreshServices(timestamp, serviceDomain);
 }
 
-void AutoScaler::RefreshFTs(StopwatchTime timestamp, ServiceDomain & serviceDomain, size_t upNodeCount)
+void AutoScaler::RefreshFTs(StopwatchTime timestamp, ServiceDomain & serviceDomain, std::size_t upNodeCount)
 {
     while (!pendingAutoScaleSet_.empty())
     {
@@ -79,11 +78,11 @@ void AutoScaler::RefreshFTs(StopwatchTime timestamp, ServiceDomain & serviceDoma
                 pendingAutoScaleSet_.erase(itNext);
                 continue;
             }
-            AveragePartitionLoadScalingTriggerSPtr trigger = static_pointer_cast<AveragePartitionLoadScalingTrigger>(service.ServiceDesc.AutoScalingPolicy.Trigger);
-            InstanceCountScalingMechanismSPtr mechanism = static_pointer_cast<InstanceCountScalingMechanism>(service.ServiceDesc.AutoScalingPolicy.Mechanism);
+            AveragePartitionLoadScalingTriggerSPtr trigger = std::static_pointer_cast<AveragePartitionLoadScalingTrigger>(service.ServiceDesc.AutoScalingPolicy.Trigger);
+            InstanceCountScalingMechanismSPtr mechanism = std::static_pointer_cast<InstanceCountScalingMechanism>(service.ServiceDesc.AutoScalingPolicy.Mechanism);
 
             // Next autoScale check should not be scheduled immediately (if ScaleInterval is not set, or set to zero)
-            auto nextExpiry = timestamp + max(TimeSpan::FromSeconds(trigger->ScaleIntervalInSeconds), TimeSpan::FromSeconds(1));
+            auto nextExpiry = timestamp + std::max(TimeSpan::FromSeconds(trigger->ScaleIntervalInSeconds), TimeSpan::FromSeconds(1));
 
             auto itOngoingUpdates = ongoingTargetUpdates_.find(itNext->FUid);
             if (itOngoingUpdates != ongoingTargetUpdates_.end())
@@ -101,7 +100,7 @@ void AutoScaler::RefreshFTs(StopwatchTime timestamp, ServiceDomain & serviceDoma
             if (failoverUnit.IsLoadAvailable(trigger->MetricName))
             {
                 // Perform auto scaling only if there are load reports.
-                wstring const & metricName = trigger->MetricName;
+                std::wstring const & metricName = trigger->MetricName;
                 unsigned int metricLoad;
                 if (metricName == *ServiceModel::Constants::SystemMetricNameCpuCores || metricName == *ServiceModel::Constants::SystemMetricNameMemoryInMB)
                 {
@@ -157,9 +156,9 @@ void AutoScaler::RefreshFTs(StopwatchTime timestamp, ServiceDomain & serviceDoma
                     if (maxInstanceCount == -1)
                     {
                         //-1 should scaleup to all valid nodes, but shouldn't set target below minimum instance count
-                        maxInstanceCount = max((int)upNodeCount - (int)service.BlockList.Count, mechanism->MinimumInstanceCount);
+                        maxInstanceCount = std::max((int)upNodeCount - (int)service.BlockList.Count, mechanism->MinimumInstanceCount);
                     }
-                    newTargetInstanceCount = min(maxInstanceCount, failoverUnit.TargetReplicaSetSize + mechanism->ScaleIncrement);
+                    newTargetInstanceCount = std::min(maxInstanceCount, failoverUnit.TargetReplicaSetSize + mechanism->ScaleIncrement);
                 }
                 if (metricLoad < lowLimit)
                 {                    
@@ -176,7 +175,7 @@ void AutoScaler::RefreshFTs(StopwatchTime timestamp, ServiceDomain & serviceDoma
                         continue;
                     }
                     
-                    newTargetInstanceCount = max(mechanism->MinimumInstanceCount, failoverUnit.TargetReplicaSetSize - mechanism->ScaleIncrement);
+                    newTargetInstanceCount = std::max(mechanism->MinimumInstanceCount, failoverUnit.TargetReplicaSetSize - mechanism->ScaleIncrement);
                 }
                 if (newTargetInstanceCount != failoverUnit.TargetReplicaSetSize)
                 {
@@ -294,11 +293,11 @@ void AutoScaler::RefreshServices(Common::StopwatchTime timestamp, ServiceDomain 
                 pendingAutoScaleServices_.erase(itNext);
                 continue;
             }
-            AverageServiceLoadScalingTriggerSPtr trigger = static_pointer_cast<AverageServiceLoadScalingTrigger>(service.ServiceDesc.AutoScalingPolicy.Trigger);
-            AddRemoveIncrementalNamedPartitionScalingMechanismSPtr mechanism = static_pointer_cast<AddRemoveIncrementalNamedPartitionScalingMechanism>(service.ServiceDesc.AutoScalingPolicy.Mechanism);
+            AverageServiceLoadScalingTriggerSPtr trigger = std::static_pointer_cast<AverageServiceLoadScalingTrigger>(service.ServiceDesc.AutoScalingPolicy.Trigger);
+            AddRemoveIncrementalNamedPartitionScalingMechanismSPtr mechanism = std::static_pointer_cast<AddRemoveIncrementalNamedPartitionScalingMechanism>(service.ServiceDesc.AutoScalingPolicy.Mechanism);
 
             // Next autoScale check should not be scheduled immediately (if ScaleInterval is not set, or set to zero)
-            auto nextExpiry = timestamp + max(service.ServiceDesc.AutoScalingPolicy.GetScalingInterval(), TimeSpan::FromSeconds(1));
+            auto nextExpiry = timestamp + std::max(service.ServiceDesc.AutoScalingPolicy.GetScalingInterval(), TimeSpan::FromSeconds(1));
 
             auto itOngoingUpdates = ongoingServiceUpdates_.find(itNext->ServiceId);
             if (itOngoingUpdates != ongoingServiceUpdates_.end())
@@ -315,7 +314,7 @@ void AutoScaler::RefreshServices(Common::StopwatchTime timestamp, ServiceDomain 
                 continue;
             }
 
-            wstring const & metricName = trigger->MetricName;
+            std::wstring const & metricName = trigger->MetricName;
 
             if (!service.IsLoadAvailableForPartitions(metricName, serviceDomain))
             {
@@ -361,14 +360,14 @@ void AutoScaler::RefreshServices(Common::StopwatchTime timestamp, ServiceDomain 
             if (averageMetricLoad > highLimit)
             {
                 // Scale the service up
-                newPartitionCount = min(
+                newPartitionCount = std::min(
                     currentPartitionCount + mechanism->ScaleIncrement,
                     mechanism->MaximumPartitionCount);
             }
             else if (averageMetricLoad < lowLimit)
             {
                 // Scale the service down
-                newPartitionCount = max(
+                newPartitionCount = std::max(
                     currentPartitionCount - mechanism->ScaleIncrement,
                     mechanism->MinimumPartitionCount);
             }
@@ -377,7 +376,7 @@ void AutoScaler::RefreshServices(Common::StopwatchTime timestamp, ServiceDomain 
             if (change != 0)
             {
                 // Put in ongoing set, notify PLB so that it can scale without lock
-                ongoingServiceUpdates_.insert(make_pair(itNext->ServiceId, change));
+                ongoingServiceUpdates_.insert(std::make_pair(itNext->ServiceId, change));
                 serviceDomain.plb_.PendingAutoScalingRepartitions.push_back(
                     AutoScalingRepartitionInfo(
                         service.ServiceDesc.ServiceId,

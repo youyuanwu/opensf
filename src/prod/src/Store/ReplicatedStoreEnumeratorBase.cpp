@@ -10,7 +10,6 @@
 import std;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 ErrorCode ReplicatedStoreEnumeratorBase::TryMoveNextBase(bool & success)

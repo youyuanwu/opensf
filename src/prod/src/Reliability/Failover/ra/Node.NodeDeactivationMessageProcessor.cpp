@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -21,7 +20,7 @@ using namespace Node;
 
 NodeDeactivationMessageProcessor::NodeDeactivationMessageProcessor(
     ReconfigurationAgent & ra) :
-    processor_(make_unique<NodeDeactivationStateProcessor>(ra)),
+    processor_(std::make_unique<NodeDeactivationStateProcessor>(ra)),
     ra_(ra)
 {
 }
@@ -89,7 +88,7 @@ void NodeDeactivationMessageProcessor::ChangeActivationState(
      
         For deactivate deactivate only the sender of the request
     */
-    vector<FailoverManagerId> toBeChanged;
+    std::vector<FailoverManagerId> toBeChanged;
 
     if (newInfo.IsActivated && !sender.IsFmm)
     {

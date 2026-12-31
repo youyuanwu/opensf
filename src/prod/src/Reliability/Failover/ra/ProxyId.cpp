@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -28,10 +27,10 @@ void ReconfigurationAgentProxyId::WriteTo(Common::TextWriter& writer, Common::Fo
     writer << "node " << nodeId_ << "/apphost " << hostId_;
 }
 
-string ReconfigurationAgentProxyId::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ReconfigurationAgentProxyId::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "node {0}/apphost {1}";
-    size_t index = 0;
+    std::string format = "node {0}/apphost {1}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Federation::NodeId>(format, name + ".nodeId", index);
     traceEvent.AddEventField<Common::Guid>(format, name + ".hostId", index);

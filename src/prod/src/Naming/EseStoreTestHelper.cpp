@@ -16,7 +16,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Naming
 {
@@ -42,7 +41,7 @@ namespace Naming
                 ++attempts;
                 for (int ix = 0; ix < count; ++ix)
                 {
-                    wstring directory = GetEseDirectory(ix);
+                    std::wstring directory = GetEseDirectory(ix);
 
                     if (Directory::Exists(directory))
                     {
@@ -61,17 +60,17 @@ namespace Naming
             }
         }
 
-        wstring EseStoreTestHelper::GetEseDirectory(int index)
+        std::wstring EseStoreTestHelper::GetEseDirectory(int index)
         {
-            wstring directory;
+            std::wstring directory;
             StringWriter writer(directory);
             writer.Write(EseDirectoryPrefix);
             writer.Write(index);
             //writer.Write(L"\\");
 
-            wstring rootPath;
+            std::wstring rootPath;
             Environment::GetEnvironmentVariable(
-                wstring(L"TEMP"),
+                std::wstring(L"TEMP"),
                 rootPath,
                 Environment::GetExecutablePath());
 

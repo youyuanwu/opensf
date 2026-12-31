@@ -17,10 +17,8 @@ Abstract:
     this file or any other file.
 
 --*/
-#include <chrono>
 #include <cinttypes>
 #include <cstring>
-#include <thread>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
@@ -29,6 +27,8 @@ Abstract:
 
 #include "KVariantTests.h"
 #include <CommandLineParser.h>
+
+import std;
 
 KAllocator* g_Allocator = nullptr;
 

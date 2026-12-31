@@ -19,7 +19,6 @@ import std;
 import opensf.common.tracing;
 import opensf.store.config;
 
-using namespace std;
 using namespace Common;
 
 namespace Store
@@ -71,7 +70,7 @@ namespace Store
 
     void FabricTimeController::RefreshAndPersist()
     {
-        shared_ptr<ScopedActiveFlag> scopedActiveFlag;
+        std::shared_ptr<ScopedActiveFlag> scopedActiveFlag;
         if (!ScopedActiveFlag::TryAcquire(refreshActive_, scopedActiveFlag))
         {
             WriteInfo(

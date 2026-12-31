@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;

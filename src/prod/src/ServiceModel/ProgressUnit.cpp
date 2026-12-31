@@ -8,8 +8,6 @@
 import std;
 import opensf.servicemodel.storage;
 
-using namespace std;
-
 namespace ServiceModel
 {
     ProgressUnit::ProgressUnit(ServiceModel::ProgressUnitType::Enum itemType)
@@ -20,13 +18,13 @@ namespace ServiceModel
     {
     }
 
-    void ProgressUnit::IncrementCompletedItems(size_t value)
+    void ProgressUnit::IncrementCompletedItems(std::size_t value)
     {
         completedItems_ += value;
         lastModifiedTimeInTicks_.store(Common::DateTime::get_Now().Ticks);
     }
 
-    void ProgressUnit::IncrementTotalItems(size_t value)
+    void ProgressUnit::IncrementTotalItems(std::size_t value)
     {
         totalItems_ += value;
         lastModifiedTimeInTicks_.store(Common::DateTime::get_Now().Ticks);

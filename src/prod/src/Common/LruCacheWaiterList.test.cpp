@@ -14,6 +14,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,16 +23,15 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral const TraceComponent("LruCacheWaiterListTest");
 
     class LruCacheWaiterListTest
     {
     protected:
-        typedef shared_ptr<int> EntrySPtr;
+        typedef std::shared_ptr<int> EntrySPtr;
         typedef LruCacheWaiterAsyncOperation<int> WaiterType;
-        typedef shared_ptr<WaiterType> WaiterSPtr;
+        typedef std::shared_ptr<WaiterType> WaiterSPtr;
         typedef LruCacheWaiterList<int> WaiterList;
 
         static const int TestWaiterCount = 32;
@@ -42,16 +42,16 @@ namespace Common
         LruCacheWaiterListTest() { expect(TestcaseSetup()) << fatal; }
         bool TestcaseSetup();
 
-        typedef function<void(WaiterList &, int)> TestCaseHelperAction;
-        void TestCaseHelper(wstring const & testcase, TestCaseHelperAction const &);
+        typedef std::function<void(WaiterList &, int)> TestCaseHelperAction;
+        void TestCaseHelper(std::wstring const & testcase, TestCaseHelperAction const &);
 
-        static void AddWaiters(WaiterList &, int waiterCount, ManualResetEvent &, atomic_long &, vector<WaiterSPtr> &, TimeSpan const timeout);
+        static void AddWaiters(WaiterList &, int waiterCount, ManualResetEvent &, atomic_long &, std::vector<WaiterSPtr> &, TimeSpan const timeout);
         static void AddAndCompleteWaiters(WaiterList &, int waiterCount);
         static void AddAndFailWaiters(WaiterList &, int waiterCount);
         static void AddAndTimeoutWaiters(WaiterList &, int waiterCount);
         static void AddMixedWaiters(WaiterList &, int waiterCount);
-        static TimeSpan GetRandomTimeout(Random &, wstring const & traceTag);
-        static void VerifyWaiterUseCounts(vector<WaiterSPtr> &);
+        static TimeSpan GetRandomTimeout(Random &, std::wstring const & traceTag);
+        static void VerifyWaiterUseCounts(std::vector<WaiterSPtr> &);
     };
 
     bool LruCacheWaiterListTest::TestcaseSetup()
@@ -65,7 +65,7 @@ namespace Common
         int waiterCount,
         ManualResetEvent & waiterEvent,
         atomic_long & pendingWaiters,
-        vector<WaiterSPtr> & waiters,
+        std::vector<WaiterSPtr> & waiters,
         TimeSpan const timeout)
     {
         Random rand(static_cast<int>(DateTime::Now().Ticks));
@@ -93,7 +93,7 @@ namespace Common
                     } 
                 },
                 root);
-            waiters.push_back(move(waiter));
+            waiters.push_back(std::move(waiter));
         }
 
         expect(list.GetSize() == waiters.size()) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
@@ -140,7 +140,7 @@ namespace Common
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);
-        vector<WaiterSPtr> waiters;
+        std::vector<WaiterSPtr> waiters;
 
         AddWaiters(list, waiterCount, waiterEvent, pendingWaiters, waiters, TimeSpan::MaxValue);
 
@@ -148,7 +148,7 @@ namespace Common
         //
         auto expectedValue = Random(static_cast<int>(DateTime::Now().Ticks)).Next();
 
-        list.CompleteWaiters(make_shared<int>(expectedValue));
+        list.CompleteWaiters(std::make_shared<int>(expectedValue));
         expect(list.GetSize() == 0) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
 
         bool success = waiterEvent.WaitOne(TimeSpan::FromMilliseconds(LargeTimeoutInMilliseconds));
@@ -175,7 +175,7 @@ namespace Common
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);
-        vector<WaiterSPtr> waiters;
+        std::vector<WaiterSPtr> waiters;
 
         AddWaiters(list, waiterCount, waiterEvent, pendingWaiters, waiters, TimeSpan::MaxValue);
 
@@ -208,7 +208,7 @@ namespace Common
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);
-        vector<WaiterSPtr> waiters;
+        std::vector<WaiterSPtr> waiters;
 
         AddWaiters(list, waiterCount, waiterEvent, pendingWaiters, waiters, 
             TimeSpan::FromMilliseconds(SmallTimeoutInMilliseconds * TimeoutFactor ));
@@ -246,7 +246,7 @@ namespace Common
     {
         ManualResetEvent waiterEvent(false);
         atomic_long pendingWaiters(waiterCount);
-        vector<WaiterSPtr> waiters;
+        std::vector<WaiterSPtr> waiters;
 
         // Generate random timeouts
         AddWaiters(list, waiterCount, waiterEvent, pendingWaiters, waiters, TimeSpan::Zero);
@@ -261,7 +261,7 @@ namespace Common
 
         std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay)));
 
-        list.CompleteWaiters(make_shared<int>(expectedValue));
+        list.CompleteWaiters(std::make_shared<int>(expectedValue));
         expect(list.GetSize() == 0) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
 
         // Expect random number of successful completions and timeouts
@@ -312,7 +312,7 @@ namespace Common
             timeoutCount);
     }
 
-    TimeSpan LruCacheWaiterListTest::GetRandomTimeout(Random & rand, wstring const & traceTag)
+    TimeSpan LruCacheWaiterListTest::GetRandomTimeout(Random & rand, std::wstring const & traceTag)
     {
         auto min = SmallTimeoutInMilliseconds * TimeoutFactor;
         auto max = min * 2;
@@ -328,7 +328,7 @@ namespace Common
         return timeout;
     }
 
-    void LruCacheWaiterListTest::VerifyWaiterUseCounts(vector<WaiterSPtr> & waiters)
+    void LruCacheWaiterListTest::VerifyWaiterUseCounts(std::vector<WaiterSPtr> & waiters)
     {
         int maxRetries = 10;
         int ix = 0;
@@ -357,7 +357,7 @@ namespace Common
     }
 
     void LruCacheWaiterListTest::TestCaseHelper(
-        wstring const & testcase,
+        std::wstring const & testcase,
         TestCaseHelperAction const & action)
     {
         WaiterList list;
@@ -432,7 +432,7 @@ namespace Common
 
     void Cases::CreateCompletedTest()
     {
-        auto expected = make_shared<int>(42);
+        auto expected = std::make_shared<int>(42);
 
         auto operation = WaiterType::Create(
             expected,

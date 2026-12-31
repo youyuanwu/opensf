@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.resourcemonitor;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
 

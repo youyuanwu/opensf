@@ -15,7 +15,6 @@
 import std;
 import opensf.api.communication;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Transport;
@@ -46,7 +45,7 @@ HRESULT ComFabricServiceCommunicationClient::BeginRequest(
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return hr; }
 
-    auto rootSPtr = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto rootSPtr = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     auto senderImpl = RootedObjectPointer<ICommunicationMessageSender>(impl_.get(), impl_.get_Root());
     return ComUtility::OnPublicApiReturn(BeginSendRequest(
@@ -76,7 +75,7 @@ HRESULT ComFabricServiceCommunicationClient::SendMessage(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    auto error = impl_->SendOneWay(move(msg));
+    auto error = impl_->SendOneWay(std::move(msg));
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }

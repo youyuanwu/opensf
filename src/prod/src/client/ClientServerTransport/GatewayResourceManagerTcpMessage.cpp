@@ -12,7 +12,6 @@ import opensf.servicemodel.management;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -20,8 +19,8 @@ using namespace SystemServices;
 using namespace ClientServerTransport;
 using namespace Naming;
 
-GlobalWString GatewayResourceManagerTcpMessage::CreateGatewayResourceAction = make_global<wstring>(L"CreateGatewayResourceAction");
-GlobalWString GatewayResourceManagerTcpMessage::DeleteGatewayResourceAction = make_global<wstring>(L"DeleteGatewayResourceAction");
+GlobalWString GatewayResourceManagerTcpMessage::CreateGatewayResourceAction = make_global<std::wstring>(L"CreateGatewayResourceAction");
+GlobalWString GatewayResourceManagerTcpMessage::DeleteGatewayResourceAction = make_global<std::wstring>(L"DeleteGatewayResourceAction");
 
 const Actor::Enum GatewayResourceManagerTcpMessage::actor_ = Actor::GatewayResourceManager;
 

@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -19,11 +18,11 @@ using namespace Hosting2;
 using namespace Infrastructure;
 
 ApplicationUpgrade::ApplicationUpgrade(
-    wstring && activityId, 
+    std::wstring && activityId,
     ApplicationUpgradeSpecification const & upgradeSpec,
     ReconfigurationAgent & ra)
 : IUpgrade(ra, upgradeSpec.InstanceId),
-  activityId_(move(activityId)),
+  activityId_(std::move(activityId)),
   upgradeSpec_(upgradeSpec)
 {
 }
@@ -224,9 +223,9 @@ UpgradeStateName::Enum ApplicationUpgrade::ExitAsyncOperationState(
 
 void ApplicationUpgrade::SendReply()
 {
-    vector<FailoverUnitInfo> replyFTInfoList, replyDroppedFTInfoList;
+    std::vector<FailoverUnitInfo> replyFTInfoList, replyDroppedFTInfoList;
 
-    NodeUpgradeReplyMessageBody body(UpgradeSpecification, move(replyFTInfoList), move(replyDroppedFTInfoList));
+    NodeUpgradeReplyMessageBody body(UpgradeSpecification, std::move(replyFTInfoList), std::move(replyDroppedFTInfoList));
     ra_.FMTransportObj.SendApplicationUpgradeReplyMessage(GetActivityId(), body);
 }
 
@@ -242,7 +241,7 @@ UpgradeStateName::Enum ApplicationUpgrade::EnumerateFTs(AsyncStateActionComplete
         return UpgradeStateName::Completed;
     }
 
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         GetActivityId(),
         [this, callback] (MultipleEntityWork const & work, ReconfigurationAgent &)
         {
@@ -265,9 +264,9 @@ UpgradeStateName::Enum ApplicationUpgrade::EnumerateFTs(AsyncStateActionComplete
                 handler,
                 JobItemCheck::DefaultAndOpen,
                 *JobItemDescription::ApplicationUpgradeEnumerateFTs,
-                move(ApplicationUpgradeEnumerateFTsJobItemContext()));
+                std::move(ApplicationUpgradeEnumerateFTsJobItemContext()));
 
-            return make_shared<ApplicationUpgradeEnumerateFTsJobItem>(move(jobItemParameters));
+            return std::make_shared<ApplicationUpgradeEnumerateFTsJobItem>(std::move(jobItemParameters));
         });
 
     // Async execution is taking place now
@@ -359,20 +358,20 @@ AsyncOperationSPtr ApplicationUpgrade::Download(AsyncCallback const & callback)
 
 ApplicationDownloadSpecification ApplicationUpgrade::CreateFilteredDownloadSpecification() const
 {
-    vector<ServicePackageDownloadSpecification> packageDownloadsSpec;
+    std::vector<ServicePackageDownloadSpecification> packageDownloadsSpec;
 
     for(auto it = packagesAffectedByUpgrade_.cbegin(); it != packagesAffectedByUpgrade_.cend(); ++it)
     {
         packageDownloadsSpec.push_back(ServicePackageDownloadSpecification(it->first, it->second));
     }
 
-    return ApplicationDownloadSpecification(UpgradeSpecification.ApplicationId, UpgradeSpecification.AppVersion, UpgradeSpecification.AppName, move(packageDownloadsSpec));
+    return ApplicationDownloadSpecification(UpgradeSpecification.ApplicationId, UpgradeSpecification.AppVersion, UpgradeSpecification.AppName, std::move(packageDownloadsSpec));
 }
 
 ApplicationUpgradeSpecification ApplicationUpgrade::CreateFilteredUpgradeSpecification() const
 {
-    vector<ServiceTypeRemovalSpecification> removedTypes = upgradeSpec_.RemovedTypes;
-    vector<ServicePackageUpgradeSpecification> packageUpgrades;
+    std::vector<ServiceTypeRemovalSpecification> removedTypes = upgradeSpec_.RemovedTypes;
+    std::vector<ServicePackageUpgradeSpecification> packageUpgrades;
 
     // Only add affected packages
     for(auto it = upgradeSpec_.PackageUpgrades.cbegin(); it != upgradeSpec_.PackageUpgrades.cend(); ++it)
@@ -391,9 +390,9 @@ ApplicationUpgradeSpecification ApplicationUpgrade::CreateFilteredUpgradeSpecifi
         upgradeSpec_.UpgradeType,
         upgradeSpec_.IsMonitored,
         upgradeSpec_.IsManual,
-        move(packageUpgrades),
-        move(removedTypes),
-        map<ServicePackageIdentifier, ServicePackageResourceGovernanceDescription>());
+        std::move(packageUpgrades),
+        std::move(removedTypes),
+        std::map<ServicePackageIdentifier, ServicePackageResourceGovernanceDescription>());
 }
 
 UpgradeStateName::Enum ApplicationUpgrade::EndDownload(AsyncOperationSPtr const & asyncOp)
@@ -426,7 +425,7 @@ UpgradeStateName::Enum ApplicationUpgrade::UpdateVersionsAndCloseIfNeeded(AsyncS
     ASSERT_IF(ftsAffectedByUpgrade_.empty(), "There must be fts");
 
     // Create a multiple FT work. It is required to capture the callback
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         GetActivityId(),
         [this, callback] (MultipleEntityWork const & inner, ReconfigurationAgent &)
         {
@@ -449,9 +448,9 @@ UpgradeStateName::Enum ApplicationUpgrade::UpdateVersionsAndCloseIfNeeded(AsyncS
             handler,
             JobItemCheck::DefaultAndOpen,
             *JobItemDescription::ApplicationUpgradeUpdateVersionsAndCloseIfNeeded,
-            move(ApplicationUpgradeUpdateVersionJobItemContext()));
+            std::move(ApplicationUpgradeUpdateVersionJobItemContext()));
 
-        return make_shared<ApplicationUpgradeUpdateVersionJobItem>(move(jobItemParameters));
+        return std::make_shared<ApplicationUpgradeUpdateVersionJobItem>(std::move(jobItemParameters));
     });
 
     // Async processing
@@ -520,9 +519,9 @@ AsyncOperationSPtr ApplicationUpgrade::WaitForCloseCompletion(Common::AsyncCallb
     // Start the close completion check
     MultipleReplicaCloseCompletionCheckAsyncOperation::Parameters parameters = CreateParameters();
     parameters.CloseMode = ReplicaCloseMode::Close;
-    parameters.FTsToClose = move(fts);
+    parameters.FTsToClose = std::move(fts);
     parameters.MaxWaitBeforeTerminationEntry = &ra_.Config.ApplicationUpgradeMaxReplicaCloseDurationEntry;
-    parameters.Callback = [](wstring const & activityId, EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
+    parameters.Callback = [](std::wstring const & activityId, EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
     {
         RAEventSource::Events->UpgradeCloseCompletionCheckResult(ra.NodeInstanceIdStr, activityId, pendingCloseFT.size(), pendingCloseFT, EntityEntryBaseList());
     };
@@ -545,7 +544,7 @@ AsyncOperationSPtr ApplicationUpgrade::WaitForCloseCompletion(Common::AsyncCallb
         return !ft.LocalReplicaClosePending.IsSet;
     };
 
-    return AsyncOperation::CreateAndStart<MultipleReplicaCloseCompletionCheckAsyncOperation>(move(parameters), callback, ra_.Root.CreateAsyncOperationRoot());
+    return AsyncOperation::CreateAndStart<MultipleReplicaCloseCompletionCheckAsyncOperation>(std::move(parameters), callback, ra_.Root.CreateAsyncOperationRoot());
 }
 
 UpgradeStateName::Enum ApplicationUpgrade::EndWaitForCloseCompletion(Common::AsyncOperationSPtr const & op)
@@ -562,7 +561,7 @@ AsyncOperationSPtr ApplicationUpgrade::WaitForDropCompletion(Common::AsyncCallba
     // Start the close completion check
     MultipleReplicaCloseCompletionCheckAsyncOperation::Parameters parameters = CreateParameters();
     parameters.CloseMode = ReplicaCloseMode::Drop;
-    parameters.FTsToClose = move(fts);
+    parameters.FTsToClose = std::move(fts);
 
     /*
         For drop wait for inifinity and do not terminate the host. 
@@ -571,12 +570,12 @@ AsyncOperationSPtr ApplicationUpgrade::WaitForDropCompletion(Common::AsyncCallba
         the delete must complete and the delete requires all replicas
     */
     parameters.MaxWaitBeforeTerminationEntry = nullptr; 
-    parameters.Callback = [](wstring const & activityId, EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
+    parameters.Callback = [](std::wstring const & activityId, EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
     {
         RAEventSource::Events->UpgradeCloseCompletionCheckResult(ra.NodeInstanceIdStr, activityId, pendingCloseFT.size(), EntityEntryBaseList(), pendingCloseFT);
     };
 
-    return AsyncOperation::CreateAndStart<MultipleReplicaCloseCompletionCheckAsyncOperation>(move(parameters), callback, ra_.Root.CreateAsyncOperationRoot());
+    return AsyncOperation::CreateAndStart<MultipleReplicaCloseCompletionCheckAsyncOperation>(std::move(parameters), callback, ra_.Root.CreateAsyncOperationRoot());
 }
 
 UpgradeStateName::Enum ApplicationUpgrade::EndWaitForDropCompletion(Common::AsyncOperationSPtr const & op)
@@ -590,7 +589,7 @@ UpgradeStateName::Enum ApplicationUpgrade::ReplicaDownCompletionCheck(AsyncState
 {
     ASSERT_IF(ftsAffectedByUpgrade_.empty(), "upgrade must affect FTs");
 
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         GetActivityId(),
         [this, callback] (MultipleEntityWork const & inner, ReconfigurationAgent &)
         {
@@ -627,13 +626,13 @@ void ApplicationUpgrade::AddJobItemsForReplicaDownCompletionCheckWork(
             handler,
             JobItemCheck::Default,
             *JobItemDescription::ApplicationUpgradeReplicaDownCompletionCheck,
-            move(ApplicationUpgradeReplicaDownCompletionCheckJobItemContext()));
+            std::move(ApplicationUpgradeReplicaDownCompletionCheckJobItemContext()));
 
-        auto ji = make_shared<ApplicationUpgradeReplicaDownCompletionCheckJobItem>(move(jobItemParameters));
+        auto ji = std::make_shared<ApplicationUpgradeReplicaDownCompletionCheckJobItem>(std::move(jobItemParameters));
 
         auto element = Infrastructure::RAJobQueueManager::EntryJobItemListElement(it, ji);
 
-        list.push_back(move(element));
+        list.push_back(std::move(element));
     }
 }
 
@@ -654,7 +653,7 @@ bool ApplicationUpgrade::ReplicaDownCompletionCheckProcessor(HandlerParameters &
 
 void ApplicationUpgrade::OnReplicaDownCompletionCheckComplete(MultipleEntityWork const & work, AsyncStateActionCompleteCallback callback)
 {
-    vector<FailoverUnitId> stillPendingAckFTs;
+    std::vector<FailoverUnitId> stillPendingAckFTs;
 
     for(auto it = work.JobItems.cbegin(); it != work.JobItems.cend(); ++it)
     {
@@ -692,7 +691,7 @@ UpgradeStateName::Enum ApplicationUpgrade::Finalize(AsyncStateActionCompleteCall
 {
     ASSERT_IF(ftsAffectedByUpgrade_.empty(), "Upgrade must affect FTs");
 
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         GetActivityId(),
         [this, callback] (MultipleEntityWork const & inner, ReconfigurationAgent &)
         {
@@ -715,9 +714,9 @@ UpgradeStateName::Enum ApplicationUpgrade::Finalize(AsyncStateActionCompleteCall
                 handler,
                 JobItemCheck::Default,
                 *JobItemDescription::ApplicationUpgradeFinalizeFT,
-                move(JobItemContextBase()));
+                std::move(JobItemContextBase()));
 
-            return make_shared<ApplicationUpgradeFinalizeFTJobItem>(move(jobItemParameters));
+            return std::make_shared<ApplicationUpgradeFinalizeFTJobItem>(std::move(jobItemParameters));
         });
 
     // Async operation

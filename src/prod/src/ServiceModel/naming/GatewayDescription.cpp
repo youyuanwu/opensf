@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;

@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/NodeServiceTypes.h"
 #include "Common/ThreadRandom.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/RuntimeManagerTypes.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/OperationStatus.h"
@@ -32,7 +32,6 @@ import opensf.common.tracing;
 import opensf.hosting.events;
 import opensf.win32.security;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management;
@@ -353,8 +352,8 @@ public:
         /* [in] */ DownloadManager & owner,
         ApplicationIdentifier const & applicationId,
         ServicePackageActivationContext const & activationContext,
-        wstring const & applicationName,
-        wstring const & downloadId,
+        std::wstring const & applicationName,
+        std::wstring const & downloadId,
         int maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -467,10 +466,10 @@ protected:
     }
 
     ErrorCode CopySubPackageFromStore(
-        wstring const & storePath,
-        wstring const & runPath,
-        wstring const & storeChecksumPath = L"",
-        wstring const & expectedChecksumValue = L"",
+        std::wstring const & storePath,
+        std::wstring const & runPath,
+        std::wstring const & storeChecksumPath = L"",
+        std::wstring const & expectedChecksumValue = L"",
         bool refreshCache = false,
         ImageStore::CopyFlag::Enum copyFlag = ImageStore::CopyFlag::Echo,
         bool copyToLocalCacheOnly = false)
@@ -487,10 +486,10 @@ protected:
     }
 
     ErrorCode CopyFromStore(
-        wstring const & storePath,
-        wstring const & runPath,
-        wstring const & storeChecksumPath = L"",
-        wstring const & expectedChecksumValue = L"",
+        std::wstring const & storePath,
+        std::wstring const & runPath,
+        std::wstring const & storeChecksumPath = L"",
+        std::wstring const & expectedChecksumValue = L"",
         bool refreshCache = false,
         ImageStore::CopyFlag::Enum copyFlag = ImageStore::CopyFlag::Echo,
         bool copyToLocalCacheOnly = false,
@@ -519,7 +518,7 @@ protected:
 
     virtual ErrorCode OnRegisterComponent() = 0;
     virtual void OnUnregisterComponent() = 0;
-    virtual void OnReportHealth(SystemHealthReportCode::Enum reportCode, wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber) = 0;
+    virtual void OnReportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber) = 0;
     virtual bool IsNonRetryableError(ErrorCode const & error)
     {
         (void)error;
@@ -549,7 +548,7 @@ private:
         this->OnUnregisterComponent();
     }
 
-    void ReportHealth(SystemHealthReportCode::Enum reportCode, wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber)
+    void ReportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber)
     {
         if (applicationName_.empty())
         {
@@ -651,7 +650,7 @@ private:
                 kind_ != Kind::DownloadFabricUpgradePackageAsyncOperation)
             {
                 // passing in original error is necessary for a more descriptive error message
-                QueryDeletedApplicationInstance(operation->Parent, retryCount, move(error));
+                QueryDeletedApplicationInstance(operation->Parent, retryCount, std::move(error));
                 return;
             }
 
@@ -745,7 +744,7 @@ private:
 
         if (shouldReport)
         {
-            wstring description = L"";
+            std::wstring description = L"";
             if (!error.Message.empty())
             {
                 description = error.Message;
@@ -770,10 +769,10 @@ private:
 #if defined(PLATFORM_UNIX)
     void EnsureFolderAcl(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<wstring> applicationFolders;
-        vector<CertificateAccessDescription> certificateAccessDescriptions;
+        std::vector<std::wstring> applicationFolders;
+        std::vector<CertificateAccessDescription> certificateAccessDescriptions;
 
-        wstring applicationFolder = owner_.hosting_.RunLayout.GetApplicationFolder(applicationId_.ToString());
+        std::wstring applicationFolder = owner_.hosting_.RunLayout.GetApplicationFolder(applicationId_.ToString());
         if (applicationId_ == *ApplicationIdentifier::FabricSystemAppId)
         {
             if (TryStartComplete())
@@ -787,11 +786,11 @@ private:
 
         GetApplicationRootDirectories(applicationFolders);
 
-        wstring sidStr;
+        std::wstring sidStr;
         auto error = GetFolderAclSid(sidStr);
         if (error.IsSuccess())
         {
-            vector<wstring> sidStrings{sidStr};
+            std::vector<std::wstring> sidStrings{sidStr};
             auto operation = owner_.hosting_.FabricActivatorClientObj->BeginConfigureResourceACLs(
                 sidStrings,
                 opensf::win32::GenericAll,
@@ -825,7 +824,7 @@ private:
         }
     }
 
-    ErrorCode GetFolderAclSid(/* [out] */ wstring & sidStr)
+    ErrorCode GetFolderAclSid(/* [out] */ std::wstring & sidStr)
     {
 #ifdef SF_PROCESS_ONLY_HOSTING
         if (OneboxHostingConfig::UseCurrentUser())
@@ -834,7 +833,7 @@ private:
             return ErrorCodeValue::Success;
         }
 #endif
-        wstring groupName = ApplicationPrincipals::GetApplicationLocalGroupName(
+        std::wstring groupName = ApplicationPrincipals::GetApplicationLocalGroupName(
             owner_.hosting_.NodeId,
             applicationId_.ApplicationNumber).substr(0, 32);
         SidSPtr groupSid;
@@ -865,9 +864,9 @@ private:
 
     }
 
-    void GetApplicationRootDirectories(/* [in][out] */ std::vector<wstring> & applicationFolders)
+    void GetApplicationRootDirectories(/* [in][out] */ std::vector<std::wstring> & applicationFolders)
     {
-        wstring appInstanceId = applicationId_.ToString();
+        std::wstring appInstanceId = applicationId_.ToString();
 
         //Skip in case it is FabricApp as we donot setup the root folder for Fabric Application
         if (StringUtility::AreEqualCaseInsensitive(appInstanceId, ApplicationIdentifier::FabricSystemAppId->ToString()))
@@ -876,13 +875,13 @@ private:
         }
 
         Common::FabricNodeConfig::KeyStringValueCollectionMap const& jbodDrives = owner_.hosting_.FabricNodeConfigObj.LogicalApplicationDirectories;
-        wstring nodeId = owner_.hosting_.NodeId;
-        wstring rootDeployedfolder;
+        std::wstring nodeId = owner_.hosting_.NodeId;
+        std::wstring rootDeployedfolder;
         for (auto iter = jbodDrives.begin(); iter != jbodDrives.end(); ++iter)
         {
             rootDeployedfolder = Path::Combine(iter->second, nodeId);
             rootDeployedfolder = Path::Combine(rootDeployedfolder, appInstanceId);
-            applicationFolders.push_back(move(rootDeployedfolder));
+            applicationFolders.push_back(std::move(rootDeployedfolder));
         }
     }
 
@@ -890,12 +889,12 @@ private:
 
     void QueryDeletedApplicationInstance(AsyncOperationSPtr const & thisSPtr, std::uint32_t const retryCount, ErrorCode && originalError)
     {
-        vector<wstring> appIds;
+        std::vector<std::wstring> appIds;
         appIds.push_back(applicationId_.ToString());
 
         InternalDeletedApplicationsQueryObject queryObj(appIds);
         QueryArgumentMap argsMap;
-        wstring queryStr;
+        std::wstring queryStr;
         auto error = JsonHelper::Serialize<InternalDeletedApplicationsQueryObject>(queryObj, queryStr);
         if (!error.IsSuccess())
         {
@@ -930,7 +929,7 @@ private:
     void OnGetDeletedApplicationsListCompleted(AsyncOperationSPtr const & operation, std::uint32_t const retryCount, ErrorCode const & originalError)
     {
         QueryResult result;
-        wstring queryObStr;
+        std::wstring queryObStr;
         auto error = owner_.hosting_.QueryClient->EndInternalQuery(operation, result);
         WriteTrace(
             error.ToLogLevel(),
@@ -990,9 +989,9 @@ private:
         }
     }
 
-    static wstring ToWString(vector<wstring> const & paths)
+    static std::wstring ToWString(std::vector<std::wstring> const & paths)
     {
-        wstring retval(L"");
+        std::wstring retval(L"");
         for (auto iter = paths.begin(); iter != paths.end(); ++iter)
         {
             retval.append(*iter);
@@ -1037,8 +1036,8 @@ public:
 protected:
     DownloadManager & owner_;
     OperationStatus status_;
-    wstring const downloadId_;
-    wstring const applicationName_;
+    std::wstring const downloadId_;
+    std::wstring const applicationName_;
     ApplicationIdentifier applicationId_;
 
 private:
@@ -1054,7 +1053,7 @@ class DownloadManager::DownloadPackagesAsyncOperation : public AsyncOperation
 public:
     DownloadPackagesAsyncOperation(
         /* [in] */ DownloadManager & owner,
-        vector<FileDownloadSpec> filesToDownload,
+        std::vector<FileDownloadSpec> filesToDownload,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(
@@ -1089,7 +1088,7 @@ protected:
 
     void DownloadPackageContent(
         FileDownloadSpec const & downloadSpec,
-        wstring const & expectedChecksum,
+        std::wstring const & expectedChecksum,
         AsyncOperationSPtr const & thisSPtr)
     {
         WriteInfo(Trace_DownloadManager,
@@ -1120,8 +1119,8 @@ protected:
     void OnDownloadPackageCompleted(
         AsyncOperationSPtr const & operation,
         bool expectedCompletedSynchronously,
-        wstring const & source,
-        wstring const & target)
+        std::wstring const & source,
+        std::wstring const & target)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously)
         {
@@ -1160,7 +1159,7 @@ protected:
 
 private:
     DownloadManager & owner_;
-    vector<FileDownloadSpec> filesToDownload_;
+    std::vector<FileDownloadSpec> filesToDownload_;
     atomic_uint64 pendingOperationCount_;
     ErrorCode lastError_;
 };
@@ -1284,16 +1283,16 @@ protected:
 
     void ConfigureSymbolicLinks(
         AsyncOperationSPtr const & thisSPtr,
-        wstring const & applicationId)
+        std::wstring const & applicationId)
     {
         Common::FabricNodeConfig::KeyStringValueCollectionMap const& jbodDrives = owner_.hosting_.FabricNodeConfigObj.LogicalApplicationDirectories;
 
         ErrorCode error = ErrorCode(ErrorCodeValue::Success);
 
-        wstring workDir = owner_.RunLayout.GetApplicationWorkFolder(applicationId);
-        wstring deployedDir;
+        std::wstring workDir = owner_.RunLayout.GetApplicationWorkFolder(applicationId);
+        std::wstring deployedDir;
         auto nodeId = owner_.hosting_.NodeId;
-        wstring logDirectorySymbolicLink(L"");
+        std::wstring logDirectorySymbolicLink(L"");
 
         for (auto iter = jbodDrives.begin(); iter != jbodDrives.end(); ++iter)
         {
@@ -1322,7 +1321,7 @@ protected:
             }
 
             //Symbolic Link
-            ArrayPair<wstring, wstring> link;
+            ArrayPair<std::wstring, std::wstring> link;
             //key is %AppTYpe%_App%AppVersion%\work\directory
             link.key = Path::Combine(workDir, iter->first);
             link.value = deployedDir;
@@ -1339,7 +1338,7 @@ protected:
         SetupSymbolicLinks(thisSPtr);
     }
 
-    ErrorCode SetupLogDirectory(wstring const & applicationId, wstring const& nodeId, wstring const& logDirectorySymbolicLink)
+    ErrorCode SetupLogDirectory(std::wstring const & applicationId, std::wstring const& nodeId, std::wstring const& logDirectorySymbolicLink)
     {
         if (logDirectorySymbolicLink.empty())
         {
@@ -1347,7 +1346,7 @@ protected:
             return owner_.EnsureApplicationLogFolder(applicationId);
         }
 
-        wstring deployedLogDir = Path::Combine(logDirectorySymbolicLink, nodeId);
+        std::wstring deployedLogDir = Path::Combine(logDirectorySymbolicLink, nodeId);
         //Setup symbolic link from log to JBOD:\Dir\Log\NodeId\ApplicationId
         deployedLogDir = Path::Combine(deployedLogDir, applicationId);
 
@@ -1364,7 +1363,7 @@ protected:
         if (!error.IsSuccess()) { return error; }
 
         //Symbolic Link
-        ArrayPair<wstring, wstring> link;
+        ArrayPair<std::wstring, std::wstring> link;
         link.key = owner_.RunLayout.GetApplicationLogFolder(applicationId);
         link.value = deployedLogDir;
         symbolicLinks_.push_back(link);
@@ -1407,12 +1406,12 @@ private:
     ApplicationIdentifier const applicationId_;
     ApplicationVersion const applicationVersion_;
     ApplicationPackageDescription applicationPackageDescription_;
-    wstring const applicationIdStr_;
-    wstring const applicationVersionStr_;
-    wstring const healthPropertyId_;
-    wstring applicationPackageFilePath_;
-    wstring remoteApplicationPackageFilePath_;
-    std::vector<ArrayPair<wstring, wstring>> symbolicLinks_;
+    std::wstring const applicationIdStr_;
+    std::wstring const applicationVersionStr_;
+    std::wstring const healthPropertyId_;
+    std::wstring applicationPackageFilePath_;
+    std::wstring remoteApplicationPackageFilePath_;
+    std::vector<ArrayPair<std::wstring, std::wstring>> symbolicLinks_;
 };
 
 // ********************************************************************************************************************
@@ -1430,7 +1429,7 @@ public:
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
         ServicePackageActivationContext const & activationContext,
-        wstring const & applicationName,
+        std::wstring const & applicationName,
         std::uint32_t maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1472,13 +1471,13 @@ public:
                 thisPtr->owner_.Root.TraceId,
                 thisPtr->applicationIdStr_,
                 thisPtr->applicationVersionStr_);
-            applicationPackageDescription = move(thisPtr->applicationPackageDescription_);
+            applicationPackageDescription = std::move(thisPtr->applicationPackageDescription_);
         }
         downloadStatus = thisPtr->status_;
         return thisPtr->Error;
     }
 
-    void GetApplicationInfo(/* [out] */ wstring & applicationName, /* [out] */ ApplicationIdentifier & applicationId)
+    void GetApplicationInfo(/* [out] */ std::wstring & applicationName, /* [out] */ ApplicationIdentifier & applicationId)
     {
         applicationName = applicationName_;
         applicationId = applicationId_;
@@ -1528,9 +1527,9 @@ private:
     ApplicationIdentifier const applicationId_;
     ApplicationVersion const applicationVersion_;
     ApplicationPackageDescription applicationPackageDescription_;
-    wstring const applicationIdStr_;
-    wstring const applicationVersionStr_;
-    wstring const healthPropertyId_;
+    std::wstring const applicationIdStr_;
+    std::wstring const applicationVersionStr_;
+    std::wstring const healthPropertyId_;
 };
 
 // ********************************************************************************************************************
@@ -1544,7 +1543,7 @@ class DownloadManager::DownloadContainerImagesAsyncOperation
 
 public:
     DownloadContainerImagesAsyncOperation(
-        vector<ContainerImageDescription> const & containerImages,
+        std::vector<ContainerImageDescription> const & containerImages,
         ServicePackageActivationContext const & activationContext,
         /* [in] */ DownloadManager & owner,
         AsyncCallback const & callback,
@@ -1629,7 +1628,7 @@ protected:
 
 private:
     DownloadManager & owner_;
-    vector<ContainerImageDescription> containerImages_;
+    std::vector<ContainerImageDescription> containerImages_;
     ServicePackageActivationContext activationContext_;
 };
 
@@ -1641,7 +1640,7 @@ class DownloadManager::DownloadServicePackageContentsAsyncOperation : public Asy
 public:
     DownloadServicePackageContentsAsyncOperation(
         /* [in] */ DownloadManager & owner,
-        wstring const & applicationIdStr,
+        std::wstring const & applicationIdStr,
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageVersion const & servicePackageVersion,
         AsyncCallback const & callback,
@@ -1673,7 +1672,7 @@ public:
         auto thisPtr = AsyncOperation::End<DownloadServicePackageContentsAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            packageDescription = move(thisPtr->servicePackageDescription_);
+            packageDescription = std::move(thisPtr->servicePackageDescription_);
         }
         return thisPtr->Error;
     }
@@ -1789,7 +1788,7 @@ protected:
             TryComplete(thisSPtr, error);
             return;
         }
-        servicePackageDescription_ = move(servicepackageDescription);
+        servicePackageDescription_ = std::move(servicepackageDescription);
 
         // ensure manifest file is present
         manifestFilePath_ = owner_.RunLayout.GetServiceManifestFile(
@@ -1802,7 +1801,7 @@ protected:
             servicePackageDescription_.ManifestName,
             servicePackageDescription_.ManifestVersion);
 
-        wstring storeManifestChechsumFilePath = owner_.StoreLayout.GetServiceManifestChecksumFile(
+        std::wstring storeManifestChechsumFilePath = owner_.StoreLayout.GetServiceManifestChecksumFile(
             servicePackageId_.ApplicationId.ApplicationTypeName,
             servicePackageDescription_.ManifestName,
             servicePackageDescription_.ManifestVersion);
@@ -1872,7 +1871,7 @@ protected:
     {
         filesToDownload_.clear();
         containerImages_.clear();
-        vector<wstring> secretStoreRefs;
+        std::vector<std::wstring> secretStoreRefs;
         bool getRespositoryPwdForSecretStore = true;
         for (auto iter = servicePackage.DigestedCodePackages.begin();
             iter != servicePackage.DigestedCodePackages.end();
@@ -1899,7 +1898,7 @@ protected:
 
                 downloadSpec.Checksum = iter->ContentChecksum;
 
-                wstring runCodePackagePath = owner_.RunLayout.GetCodePackageFolder(
+                std::wstring runCodePackagePath = owner_.RunLayout.GetCodePackageFolder(
                     applicationIdStr_,
                     servicePackageId_.ServicePackageName,
                     iter->CodePackage.Name,
@@ -1908,7 +1907,7 @@ protected:
 
                 if (HostingConfig::GetConfig().EnableProcessDebugging && !iter->DebugParameters.CodePackageLinkFolder.empty())
                 {
-                    ArrayPair<wstring, wstring> link;
+                    ArrayPair<std::wstring, std::wstring> link;
                     link.key = runCodePackagePath;
                     link.value = iter->DebugParameters.CodePackageLinkFolder;
                     this->symbolicLinks_.push_back(link);
@@ -1925,7 +1924,7 @@ protected:
 
                     if (!Directory::IsSymbolicLink(runCodePackagePath))
                     {
-                        ArrayPair<wstring, wstring> link;
+                        ArrayPair<std::wstring, std::wstring> link;
                         link.key = runCodePackagePath;
                         link.value = downloadSpec.LocalDestinationLocation;
                         this->symbolicLinks_.push_back(link);
@@ -1944,7 +1943,7 @@ protected:
             }
             if (!iter->CodePackage.EntryPoint.ContainerEntryPoint.ImageName.empty())
             {
-                wstring imageName = iter->CodePackage.EntryPoint.ContainerEntryPoint.ImageName;
+                std::wstring imageName = iter->CodePackage.EntryPoint.ContainerEntryPoint.ImageName;
                 auto error = ContainerHelper::GetContainerHelper().GetContainerImageName(iter->ContainerPolicies.ImageOverrides, imageName);
 
                 if (!error.IsSuccess())
@@ -1994,7 +1993,7 @@ protected:
             return;
         }
 
-        map<wstring, wstring> decryptedSecretStoreRef;
+        std::map<std::wstring, std::wstring> decryptedSecretStoreRef;
         auto error = HostingHelper::EndGetSecretStoreRef(operation, decryptedSecretStoreRef);
         WriteTrace(
             error.ToLogLevel(),
@@ -2005,7 +2004,7 @@ protected:
 
         if (!error.IsSuccess())
         {
-            TryComplete(operation->Parent, move(error));
+            TryComplete(operation->Parent, std::move(error));
             return;
         }
 
@@ -2017,7 +2016,7 @@ protected:
                 owner_.Root.TraceId,
                 "Failed to substitute SecretStoreRef {0}",
                 error);
-            TryComplete(operation->Parent, move(error));
+            TryComplete(operation->Parent, std::move(error));
             return;
         }
 
@@ -2025,7 +2024,7 @@ protected:
     }
 
     void GetSecretStoreRefForRepositoryCredentials(
-        /* [out] */ vector<wstring> & secretStoreRefs,
+        /* [out] */ std::vector<std::wstring> & secretStoreRefs,
         ServiceModel::ContainerPoliciesDescription const& containerPolicies,
         /* [in][out] */ bool & getRespositoryPwdForSecretStore)
     {
@@ -2050,7 +2049,7 @@ protected:
         }
     }
 
-    ErrorCode ReplaceRepositoryCredentialValues(map<wstring, wstring> const& decryptedSecretStoreRef)
+    ErrorCode ReplaceRepositoryCredentialValues(std::map<std::wstring, std::wstring> const& decryptedSecretStoreRef)
     {
         for (auto & containerImageDescription : this->containerImages_)
         {
@@ -2179,7 +2178,7 @@ protected:
                 iter->ConfigPackage.Name,
                 iter->ConfigPackage.Version);
 
-            wstring runConfigPackagePath = owner_.RunLayout.GetConfigPackageFolder(
+            std::wstring runConfigPackagePath = owner_.RunLayout.GetConfigPackageFolder(
                 applicationIdStr_,
                 servicePackageId_.ServicePackageName,
                 iter->ConfigPackage.Name,
@@ -2188,7 +2187,7 @@ protected:
             downloadSpec.Checksum = iter->ContentChecksum;
             if (HostingConfig::GetConfig().EnableProcessDebugging && !iter->DebugParameters.ConfigPackageLinkFolder.empty())
             {
-                ArrayPair<wstring, wstring> link;
+                ArrayPair<std::wstring, std::wstring> link;
                 link.key = runConfigPackagePath;
                 link.value = iter->DebugParameters.ConfigPackageLinkFolder;
                 this->symbolicLinks_.push_back(link);
@@ -2205,7 +2204,7 @@ protected:
 
                 if (!Directory::IsSymbolicLink(runConfigPackagePath))
                 {
-                    ArrayPair<wstring, wstring> link;
+                    ArrayPair<std::wstring, std::wstring> link;
                     link.key = runConfigPackagePath;
                     link.value = downloadSpec.LocalDestinationLocation;
                     this->symbolicLinks_.push_back(link);
@@ -2239,7 +2238,7 @@ protected:
                 iter->DataPackage.Name,
                 iter->DataPackage.Version);
 
-            wstring runDataPackagePath = owner_.RunLayout.GetDataPackageFolder(
+            std::wstring runDataPackagePath = owner_.RunLayout.GetDataPackageFolder(
                 applicationIdStr_,
                 servicePackageId_.ServicePackageName,
                 iter->DataPackage.Name,
@@ -2248,7 +2247,7 @@ protected:
             downloadSpec.Checksum = iter->ContentChecksum;
             if (HostingConfig::GetConfig().EnableProcessDebugging && !iter->DebugParameters.DataPackageLinkFolder.empty())
             {
-                ArrayPair<wstring, wstring> link;
+                ArrayPair<std::wstring, std::wstring> link;
                 link.key = runDataPackagePath;
                 link.value = iter->DebugParameters.DataPackageLinkFolder;
                 this->symbolicLinks_.push_back(link);
@@ -2265,7 +2264,7 @@ protected:
 
                 if (!Directory::IsSymbolicLink(runDataPackagePath))
                 {
-                    ArrayPair<wstring, wstring> link;
+                    ArrayPair<std::wstring, std::wstring> link;
                     link.key = runDataPackagePath;
                     link.value = downloadSpec.LocalDestinationLocation;
                     this->symbolicLinks_.push_back(link);
@@ -2348,7 +2347,7 @@ protected:
             return;
         }
 
-        map<wstring, ConfigSettings> configSettingsMapResult;
+        std::map<std::wstring, ConfigSettings> configSettingsMapResult;
 
         auto error = HostingHelper::GenerateAllConfigSettings(
             servicePackageId_.ApplicationId.ToString(),
@@ -2363,7 +2362,7 @@ protected:
             return;
         }
 
-        vector<wstring> secretStoreRef;
+        std::vector<std::wstring> secretStoreRef;
         error = HostingHelper::DecryptAndGetSecretStoreRefForConfigSetting(configSettingsMapResult, secretStoreRef);
         if (!error.IsSuccess())
         {
@@ -2382,7 +2381,7 @@ protected:
         }
     }
 
-    void SetupSecretStoreServiceRefs(map<wstring, ConfigSettings> const& configSettingsMapResult, vector<std::wstring> const & secretStoreRefs, AsyncOperationSPtr const & thisSPtr)
+    void SetupSecretStoreServiceRefs(std::map<std::wstring, ConfigSettings> const& configSettingsMapResult, std::vector<std::wstring> const & secretStoreRefs, AsyncOperationSPtr const & thisSPtr)
     {
         auto secretStoreOp = HostingHelper::BeginGetSecretStoreRef(
             owner_.hosting_,
@@ -2398,7 +2397,7 @@ protected:
     }
 
     void OnBeginGetSecretsCompleted(
-        map<wstring, ConfigSettings> const& configSettingsMapResult,
+        std::map<std::wstring, ConfigSettings> const& configSettingsMapResult,
         AsyncOperationSPtr const& operation,
         bool expectedCompletedSynchronously)
     {
@@ -2406,7 +2405,7 @@ protected:
         {
             return;
         }
-        map<wstring, wstring> decryptedSecretStoreRef;
+        std::map<std::wstring, std::wstring> decryptedSecretStoreRef;
         auto error = HostingHelper::EndGetSecretStoreRef(operation, decryptedSecretStoreRef);
         WriteTrace(
             error.ToLogLevel(),
@@ -2425,13 +2424,13 @@ protected:
         TryComplete(operation->Parent, error);
     }
 
-    ErrorCode WriteConfigSettingToFile(map<wstring, ConfigSettings> const& configSettingsMapResult, map<wstring, wstring> const& secrteStoreRef = map<wstring, wstring>())
+    ErrorCode WriteConfigSettingToFile(std::map<std::wstring, ConfigSettings> const& configSettingsMapResult, std::map<std::wstring, std::wstring> const& secrteStoreRef = std::map<std::wstring, std::wstring>())
     {
-        wstring settingsDirectory = owner_.RunLayout.GetApplicationSettingsFolder(servicePackageId_.ApplicationId.ToString());
+        std::wstring settingsDirectory = owner_.RunLayout.GetApplicationSettingsFolder(servicePackageId_.ApplicationId.ToString());
 
         for (auto configPackage : configSettingsMapResult)
         {
-            wstring configPackageVerison;
+            std::wstring configPackageVerison;
             for (auto digestedConfigPackage : servicePackageDescription_.DigestedConfigPackages)
             {
                 if (StringUtility::AreEqualCaseInsensitive(digestedConfigPackage.Name, configPackage.first))
@@ -2442,14 +2441,14 @@ protected:
             }
 
             //In case of upgrades we need the config package version. If rollback happens then we do not have to query secret store again.
-            wstring ConfigPackagNameVersion = wformatString("{0}{1}", configPackage.first, configPackageVerison);
+            std::wstring ConfigPackagNameVersion = wformatString("{0}{1}", configPackage.first, configPackageVerison);
 
-            wstring fileName = Path::Combine(settingsDirectory, servicePackageId_.ServicePackageName);
+            std::wstring fileName = Path::Combine(settingsDirectory, servicePackageId_.ServicePackageName);
             fileName = Path::Combine(fileName, ConfigPackagNameVersion);
 
             for (auto section : configPackage.second.Sections)
             {
-                wstring sectionFile = Path::Combine(fileName, section.first);
+                std::wstring sectionFile = Path::Combine(fileName, section.first);
 
                 if (section.second.Parameters.size() > 0)
                 {
@@ -2464,7 +2463,7 @@ protected:
                             }
                         }
 
-                        wstring parameterFileName = Path::Combine(sectionFile, parameter.second.Name);
+                        std::wstring parameterFileName = Path::Combine(sectionFile, parameter.second.Name);
                         if (File::Exists(parameterFileName))
                         {
                             WriteInfo(
@@ -2512,16 +2511,16 @@ private:
     ServicePackageIdentifier const servicePackageId_;
     ServicePackageVersion const servicePackageVersion_;
     ServicePackageDescription servicePackageDescription_;
-    wstring const servicePackageIdStr_;
-    wstring const applicationIdStr_;
-    wstring packageFilePath_;
-    wstring remoteObject_;
-    wstring manifestFilePath_;
-    wstring storeManifestFilePath_;
-    vector<ContainerImageDescription> containerImages_;
+    std::wstring const servicePackageIdStr_;
+    std::wstring const applicationIdStr_;
+    std::wstring packageFilePath_;
+    std::wstring remoteObject_;
+    std::wstring manifestFilePath_;
+    std::wstring storeManifestFilePath_;
+    std::vector<ContainerImageDescription> containerImages_;
     ServicePackageActivationContext activationContext_;
-    std::vector<ArrayPair<wstring, wstring>> symbolicLinks_;
-    vector<FileDownloadSpec> filesToDownload_;
+    std::vector<ArrayPair<std::wstring, std::wstring>> symbolicLinks_;
+    std::vector<FileDownloadSpec> filesToDownload_;
 };
 
 // ********************************************************************************************************************
@@ -2539,7 +2538,7 @@ public:
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageVersion const & servicePackageVersion,
         ServicePackageActivationContext const & activationContext,
-        wstring const & applicationName,
+        std::wstring const & applicationName,
         std::uint32_t maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2584,13 +2583,13 @@ public:
                 thisPtr->owner_.Root.TraceId,
                 thisPtr->servicePackageId_.ToString(),
                 thisPtr->servicePackageVersion_.ToString());
-            servicePackageDescription = move(thisPtr->servicePackageDescription_);
+            servicePackageDescription = std::move(thisPtr->servicePackageDescription_);
         }
         downloadStatus = thisPtr->status_;
         return thisPtr->Error;
     }
 
-    void GetServicePackageInfo(/* [out] */ wstring & applicationName, /* [out] */ wstring & serviceManifestName)
+    void GetServicePackageInfo(/* [out] */ std::wstring & applicationName, /* [out] */ std::wstring & serviceManifestName)
     {
         applicationName = applicationName_;
         serviceManifestName = servicePackageId_.ServicePackageName;
@@ -2640,12 +2639,12 @@ private:
     ServicePackageInstanceIdentifier const svcPkgInstanceIdForHealth_;
     ServicePackageVersion const servicePackageVersion_;
     ServicePackageDescription servicePackageDescription_;
-    wstring const applicationIdStr_;
-    wstring packageFilePath_;
-    wstring remoteObject_;
-    wstring manifestFilePath_;
-    wstring const healthPropertyId_;
-    vector<ContainerImageDescription> containerImages_;
+    std::wstring const applicationIdStr_;
+    std::wstring packageFilePath_;
+    std::wstring remoteObject_;
+    std::wstring manifestFilePath_;
+    std::wstring const healthPropertyId_;
+    std::vector<ContainerImageDescription> containerImages_;
     ServicePackageActivationContext activationContext_;
 };
 
@@ -2656,9 +2655,9 @@ class DownloadManager::DownloadServiceManifestContentsAsyncOperation : public As
 public:
     DownloadServiceManifestContentsAsyncOperation(
         DownloadManager & owner,
-        wstring const & applicationTypeName,
-        wstring const & applicationTypeVersion,
-        wstring const & serviceManifestName,
+        std::wstring const & applicationTypeName,
+        std::wstring const & applicationTypeVersion,
+        std::wstring const & serviceManifestName,
         PackageSharingPolicyList const & sharingPolicies,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2788,7 +2787,7 @@ protected:
         }
 
         ServiceManifestDescription serviceDescription;
-        wstring manifestVersion;
+        std::wstring manifestVersion;
 
         for (auto iter = appDescription.ServiceManifestImports.begin(); iter != appDescription.ServiceManifestImports.end(); iter++)
         {
@@ -2821,7 +2820,7 @@ protected:
             serviceManifestName_,
             manifestVersion);
 
-        wstring expectedChecksum = L"";
+        std::wstring expectedChecksum = L"";
 
         auto checksumOperation = owner_.imageCacheManager_->BeginGetChecksum(
             storeManifestChechsumFilePath_,
@@ -2835,7 +2834,7 @@ protected:
     }
 
     void OnGetChecksumCompleted(
-        wstring const & manifestVersion,
+        std::wstring const & manifestVersion,
         AsyncOperationSPtr const & operation,
         bool expectedCompletedSynchronously)
     {
@@ -2843,7 +2842,7 @@ protected:
         {
             return;
         }
-        wstring checksum;
+        std::wstring checksum;
         auto error = owner_.imageCacheManager_->EndGetChecksum(operation, checksum);
         if (!error.IsSuccess())
         {
@@ -2982,7 +2981,7 @@ protected:
 
     ErrorCode GetPackagesToCopy(ServiceManifestDescription const & serviceManifestDescription)
     {
-        set<wstring> sharingPolicies;
+        std::set<std::wstring> sharingPolicies;
         for (auto iter = sharingPolicies_.PackageSharingPolicy.begin(); iter != sharingPolicies_.PackageSharingPolicy.end(); ++iter)
         {
             if (!iter->SharedPackageName.empty())
@@ -3076,7 +3075,7 @@ protected:
                     }
                 }
 
-                wstring imageName = iter->EntryPoint.ContainerEntryPoint.ImageName;
+                std::wstring imageName = iter->EntryPoint.ContainerEntryPoint.ImageName;
                 error = ContainerHelper::GetContainerHelper().GetContainerImageName(imageOverrides, imageName);
 
                 if (!error.IsSuccess())
@@ -3208,20 +3207,20 @@ protected:
 
 private:
     DownloadManager & owner_;
-    wstring const applicationTypeName_;
-    wstring const applicationTypeVersion_;
+    std::wstring const applicationTypeName_;
+    std::wstring const applicationTypeVersion_;
     StoreLayoutSpecification cacheLayout_;
-    wstring const serviceManifestName_;
-    wstring cacheAppManifestPath_;
-    wstring storeAppManifestPath_;
-    wstring cacheManifestPath_;
-    wstring storeManifestFilePath_;
-    wstring storeManifestChechsumFilePath_;
+    std::wstring const serviceManifestName_;
+    std::wstring cacheAppManifestPath_;
+    std::wstring storeAppManifestPath_;
+    std::wstring cacheManifestPath_;
+    std::wstring storeManifestFilePath_;
+    std::wstring storeManifestChechsumFilePath_;
     PackageSharingPolicyList sharingPolicies_;
     std::uint32_t sharingScope_;
-    vector<ContainerImageDescription> containerImages_;
-    vector<ContainerPoliciesDescription> containerPolicies_;
-    vector<FileDownloadSpec> filesToDownload_;
+    std::vector<ContainerImageDescription> containerImages_;
+    std::vector<ContainerPoliciesDescription> containerPolicies_;
+    std::vector<FileDownloadSpec> filesToDownload_;
 };
 
 // ********************************************************************************************************************
@@ -3240,9 +3239,9 @@ class DownloadManager::DownloadServiceManifestAsyncOperation
 public:
     DownloadServiceManifestAsyncOperation(
         /* [in] */ DownloadManager & owner,
-        wstring const & applicationTypeName,
-        wstring const & applicationTypeVersion,
-        wstring const & serviceManifestName,
+        std::wstring const & applicationTypeName,
+        std::wstring const & applicationTypeVersion,
+        std::wstring const & serviceManifestName,
         PackageSharingPolicyList const & sharingPolicies,
         std::uint32_t maxFailureCount,
         AsyncCallback const & callback,
@@ -3330,13 +3329,13 @@ protected:
     }
    
 private:
-    wstring const applicationTypeName_;
-    wstring const applicationTypeVersion_;
-    wstring const serviceManifestName_;
+    std::wstring const applicationTypeName_;
+    std::wstring const applicationTypeVersion_;
+    std::wstring const serviceManifestName_;
     StoreLayoutSpecification cacheLayout_;
     PackageSharingPolicyList sharingPolicies_;
     std::uint32_t sharingScope_;
-    vector<ContainerImageDescription> containerImages_;
+    std::vector<ContainerImageDescription> containerImages_;
 };
 
 
@@ -3429,8 +3428,8 @@ private:
 
     ErrorCode EnsureClusterManifestFile()
     {
-        wstring runLayoutClusterManifestFilePath = owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(fabricVersion_.ConfigVersion.ToString());
-        wstring clusterManifestStorePath = owner_.fabricUpgradeStoreLayout_.GetClusterManifestFile(fabricVersion_.ConfigVersion.ToString());
+        std::wstring runLayoutClusterManifestFilePath = owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(fabricVersion_.ConfigVersion.ToString());
+        std::wstring clusterManifestStorePath = owner_.fabricUpgradeStoreLayout_.GetClusterManifestFile(fabricVersion_.ConfigVersion.ToString());
         auto error = CopyFromStore(
             clusterManifestStorePath,
             runLayoutClusterManifestFilePath,
@@ -3466,8 +3465,8 @@ private:
 
         if (nodeVersionInstance.Version.ConfigVersion != fabricVersion_.ConfigVersion)
         {
-            wstring storeLayoutClusterManifestPath = owner_.fabricUpgradeStoreLayout_.GetClusterManifestFile(nodeVersionInstance.Version.ConfigVersion.ToString());
-            wstring runLayoutClusterManifestPath = owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(nodeVersionInstance.Version.ConfigVersion.ToString());
+            std::wstring storeLayoutClusterManifestPath = owner_.fabricUpgradeStoreLayout_.GetClusterManifestFile(nodeVersionInstance.Version.ConfigVersion.ToString());
+            std::wstring runLayoutClusterManifestPath = owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(nodeVersionInstance.Version.ConfigVersion.ToString());
 
             auto error = CopyFromStore(
                 storeLayoutClusterManifestPath,
@@ -3519,22 +3518,22 @@ private:
 
     ErrorCode CopyFabricCodePackage(std::wstring const & codePackageVersion)
     {
-        vector<pair<wstring, wstring>> packagePaths;
-        packagePaths.push_back(make_pair(
+        std::vector<std::pair<std::wstring, std::wstring>> packagePaths;
+        packagePaths.push_back(std::make_pair(
             owner_.fabricUpgradeStoreLayout_.GetPatchFile(codePackageVersion),
             owner_.fabricUpgradeRunLayout_.GetPatchFile(codePackageVersion)));
-        packagePaths.push_back(make_pair(
+        packagePaths.push_back(std::make_pair(
             owner_.fabricUpgradeStoreLayout_.GetCabPatchFile(codePackageVersion),
             owner_.fabricUpgradeRunLayout_.GetCabPatchFile(codePackageVersion)));
-        packagePaths.push_back(make_pair(
+        packagePaths.push_back(std::make_pair(
             owner_.fabricUpgradeStoreLayout_.GetCodePackageFolder(codePackageVersion),
             owner_.fabricUpgradeRunLayout_.GetCodePackageFolder(codePackageVersion)));
 
         // Check if any package type exists in cache. If so, use this type to copy.
         bool exists = false;
         ErrorCode error;
-        wstring storePath = L"";
-        wstring runPath = L"";
+        std::wstring storePath = L"";
+        std::wstring runPath = L"";
         for (auto& packagePath : packagePaths)
         {
             error = owner_.imageStore_->DoesContentExistInCache(packagePath.first, exists);
@@ -3612,12 +3611,12 @@ private:
         return error;
     }
 
-    ErrorCode  ContentExistsInStore(wstring const & content, bool & exists)
+    ErrorCode  ContentExistsInStore(std::wstring const & content, bool & exists)
     {
         exists = false;
-        vector<wstring> contents;
+        std::vector<std::wstring> contents;
         contents.push_back(content);
-        map<wstring, bool> result;
+        std::map<std::wstring, bool> result;
         auto error = owner_.imageStore_->DoesContentExist(contents, ServiceModelConfig::GetConfig().MaxOperationTimeout, result);
         if (!error.IsSuccess())
         {
@@ -3637,7 +3636,7 @@ private:
 
 private:
     FabricVersion const fabricVersion_;
-    wstring const healthPropertyId_;
+    std::wstring const healthPropertyId_;
 };
 
 // ********************************************************************************************************************
@@ -3663,7 +3662,7 @@ public:
         packageCount_(0),
         lastError_()
     {
-        statusMap_ = make_shared<OperationStatusMap>();
+        statusMap_ = std::make_shared<OperationStatusMap>();
     }
 
     virtual ~DownloadApplicationAsyncOperation()
@@ -3855,10 +3854,10 @@ DownloadManager::DownloadManager(
     refreshNTLMUsersTimer_(),
     refreshNTLMUsersTimerLock_()
 {
-    auto pendingDownloads = make_unique<PendingOperationMap>();
-    pendingDownloads_ = move(pendingDownloads);
-    auto imageCacheManager = make_unique<ImageCacheManager>(root, imageStore_);
-    imageCacheManager_ = move(imageCacheManager);
+    auto pendingDownloads = std::make_unique<PendingOperationMap>();
+    pendingDownloads_ = std::move(pendingDownloads);
+    auto imageCacheManager = std::make_unique<ImageCacheManager>(root, imageStore_);
+    imageCacheManager_ = std::move(imageCacheManager);
 }
 
 DownloadManager::~DownloadManager()
@@ -3970,8 +3969,8 @@ void DownloadManager::StartRefreshNTLMSecurityUsers(
     PrincipalsDescriptionUPtr principals;
     TimeoutHelper timeoutHelper(timeout);
     ErrorCode error(ErrorCodeValue::Success);
-    size_t previousThumbprintCount = 0;
-    size_t newThumbprintCount = 0;
+    std::size_t previousThumbprintCount = 0;
+    std::size_t newThumbprintCount = 0;
 
     { // lock
         AcquireWriteLock lock(refreshNTLMUsersTimerLock_);
@@ -3986,7 +3985,7 @@ void DownloadManager::StartRefreshNTLMSecurityUsers(
 
             // Get a principal with the new found users.
             // Use previously configured thumbprints to only get new users.
-            vector<wstring> newThumbprints;
+            std::vector<std::wstring> newThumbprints;
             error = Management::FileStoreService::Utility::GetPrincipalsDescriptionFromConfigByCommonName(
                 ntlmUserThumbprints_,
                 principals,
@@ -3994,7 +3993,7 @@ void DownloadManager::StartRefreshNTLMSecurityUsers(
             if (error.IsSuccess() && !newThumbprints.empty())
             {
                 newThumbprintCount = newThumbprints.size();
-                pendingNTLMUserThumbprints_ = make_unique<vector<wstring>>(move(newThumbprints));
+                pendingNTLMUserThumbprints_ = std::make_unique<std::vector<std::wstring>>(std::move(newThumbprints));
             }
         }
     } // endlock
@@ -4075,7 +4074,7 @@ void DownloadManager::OnRefreshNTLMSecurityUsersCompleted(
         ASSERT_IFNOT(pendingNTLMUserThumbprints_, "OnRefreshNTLMSecurityUsersCompleted: pendingNTLMUserThumbprints_ should be set");
         for (auto && thumbprint : *pendingNTLMUserThumbprints_)
         {
-            ntlmUserThumbprints_.push_back(move(thumbprint));
+            ntlmUserThumbprints_.push_back(std::move(thumbprint));
         }
 
         pendingNTLMUserThumbprints_.reset();
@@ -4107,7 +4106,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplicationPackage(
     ApplicationIdentifier const & applicationId,
     ApplicationVersion const & applicationVersion,
     ServicePackageActivationContext const & activationContext,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4126,7 +4125,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplicationPackage(
     ApplicationIdentifier const & applicationId,
     ApplicationVersion const & applicationVersion,
     ServicePackageActivationContext const & activationContext,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     std::uint32_t maxFailureCount,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4154,7 +4153,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadServicePackage(
     ServicePackageIdentifier const & servicePackageId,
     ServicePackageVersion const & servicePackageVersion,
     ServicePackageActivationContext const & activationContext,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4172,7 +4171,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadServicePackage(
     ServicePackageIdentifier const & servicePackageId,
     ServicePackageVersion const & servicePackageVersion,
     ServicePackageActivationContext const & activationContext,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     std::uint32_t maxFailureCount,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4215,9 +4214,9 @@ ErrorCode DownloadManager::EndDownloadFabricUpgradePackage(AsyncOperationSPtr co
 }
 
 AsyncOperationSPtr DownloadManager::BeginDownloadServiceManifestPackages(
-    wstring const & applicationTypeName,
-    wstring const & applicationTypeVersion,
-    wstring const & serviceManifestName,
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationTypeVersion,
+    std::wstring const & serviceManifestName,
     PackageSharingPolicyList const & packageSharingPolicies,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4238,29 +4237,29 @@ ErrorCode DownloadManager::EndDownloadServiceManifestPackages(AsyncOperationSPtr
     return DownloadServiceManifestAsyncOperation::End(operation);
 }
 
-wstring DownloadManager::GetOperationId(ApplicationIdentifier const & applicationId, ApplicationVersion const & applicationVersion)
+std::wstring DownloadManager::GetOperationId(ApplicationIdentifier const & applicationId, ApplicationVersion const & applicationVersion)
 {
     return wformatString("Download:{0}:{1}", applicationId, applicationVersion);
 }
 
-wstring DownloadManager::GetOperationId(ServicePackageIdentifier const & servicePackageId, ServicePackageVersion const & servicePackageVersion)
+std::wstring DownloadManager::GetOperationId(ServicePackageIdentifier const & servicePackageId, ServicePackageVersion const & servicePackageVersion)
 {
     return wformatString("Download:{0}:{1}", servicePackageId, servicePackageVersion);
 }
 
-wstring DownloadManager::GetOperationId(FabricVersion const & fabricVersion)
+std::wstring DownloadManager::GetOperationId(FabricVersion const & fabricVersion)
 {
     return wformatString("Download:{0}", fabricVersion);
 }
 
-wstring DownloadManager::GetOperationId(wstring const & applicationTypeName, wstring const & applicationTypeVersion, wstring const & serviceManifestName)
+std::wstring DownloadManager::GetOperationId(std::wstring const & applicationTypeName, std::wstring const & applicationTypeVersion, std::wstring const & serviceManifestName)
 {
     return wformatString("Download:{0}:{1}:{2}", applicationTypeName, applicationTypeVersion, serviceManifestName);
 }
 
-ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filterApplicationName, /* [out] */ vector<DeployedApplicationQueryResult> & deployedApplications, wstring const & continuationToken)
+ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filterApplicationName, /* [out] */ std::vector<DeployedApplicationQueryResult> & deployedApplications, std::wstring const & continuationToken)
 {
-    vector<AsyncOperationSPtr> pendingAsyncOperations;
+    std::vector<AsyncOperationSPtr> pendingAsyncOperations;
     auto error = pendingDownloads_->GetPendingAsyncOperations(pendingAsyncOperations);
     if (!error.IsSuccess())
     {
@@ -4272,7 +4271,7 @@ ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filte
         auto downloadAsyncOperation = AsyncOperation::Get<DownloadAsyncOperation>(*iter);
         if (downloadAsyncOperation->kind_ == DownloadAsyncOperation::Kind::DownloadApplicationPackageAsyncOperation)
         {
-            wstring applicationName;
+            std::wstring applicationName;
             ApplicationIdentifier applicationId;
             auto downloadApplicationPackageAsyncOperation = AsyncOperation::Get<DownloadApplicationPackageAsyncOperation>(*iter);
             downloadApplicationPackageAsyncOperation->GetApplicationInfo(applicationName, applicationId);
@@ -4287,11 +4286,11 @@ ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filte
 
             if (filterApplicationName.empty())
             {
-                deployedApplications.push_back(move(queryResult));
+                deployedApplications.push_back(std::move(queryResult));
             }
             else if (filterApplicationName == applicationName)
             {
-                deployedApplications.push_back(move(queryResult));
+                deployedApplications.push_back(std::move(queryResult));
                 return ErrorCodeValue::Success;
             }
         }
@@ -4300,11 +4299,11 @@ ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filte
     return ErrorCodeValue::Success;
 }
 
-ErrorCode DownloadManager::GetServiceManifestQueryResult(std::wstring const & filterApplicationName, std::wstring const & filterServiceManifestName, vector<DeployedServiceManifestQueryResult> & deployedServiceManifests)
+ErrorCode DownloadManager::GetServiceManifestQueryResult(std::wstring const & filterApplicationName, std::wstring const & filterServiceManifestName, std::vector<DeployedServiceManifestQueryResult> & deployedServiceManifests)
 {
     ASSERT_IF(filterApplicationName.empty(), "filterApplicationName should not be empty");
 
-    vector<AsyncOperationSPtr> pendingAsyncOperations;
+    std::vector<AsyncOperationSPtr> pendingAsyncOperations;
     auto error = pendingDownloads_->GetPendingAsyncOperations(pendingAsyncOperations);
     if (!error.IsSuccess())
     {
@@ -4316,7 +4315,7 @@ ErrorCode DownloadManager::GetServiceManifestQueryResult(std::wstring const & fi
         auto downloadAsyncOperation = AsyncOperation::Get<DownloadAsyncOperation>(*iter);
         if (downloadAsyncOperation->kind_ == DownloadAsyncOperation::Kind::DownloadServicePackageAsyncOperation)
         {
-            wstring applicationName, serviceManifestName;
+            std::wstring applicationName, serviceManifestName;
             auto downloadServicePackageAsyncOperation = AsyncOperation::Get<DownloadServicePackageAsyncOperation>(*iter);
             downloadServicePackageAsyncOperation->GetServicePackageInfo(applicationName, serviceManifestName);
 
@@ -4330,11 +4329,11 @@ ErrorCode DownloadManager::GetServiceManifestQueryResult(std::wstring const & fi
 
             if (filterServiceManifestName.empty())
             {
-                deployedServiceManifests.push_back(move(queryResult));
+                deployedServiceManifests.push_back(std::move(queryResult));
             }
             else if (StringUtility::AreEqualCaseInsensitive(filterServiceManifestName, serviceManifestName))
             {
-                deployedServiceManifests.push_back(move(queryResult));
+                deployedServiceManifests.push_back(std::move(queryResult));
                 return ErrorCodeValue::Success;
             }
         }
@@ -4381,8 +4380,8 @@ ErrorCode DownloadManager::DeleteCorruptedFile(std::wstring const & localFilePat
 
 ErrorCode DownloadManager::DeployFabricSystemPackages(TimeSpan timeout)
 {
-    wstring fabricSystemAppIdStr = ApplicationIdentifier::FabricSystemAppId->ToString();
-    wstring sourceFolder = Path::Combine(hosting_.FabricBinFolder, fabricSystemAppIdStr);
+    std::wstring fabricSystemAppIdStr = ApplicationIdentifier::FabricSystemAppId->ToString();
+    std::wstring sourceFolder = Path::Combine(hosting_.FabricBinFolder, fabricSystemAppIdStr);
 
     if (!Directory::Exists(sourceFolder))
     {
@@ -4397,7 +4396,7 @@ ErrorCode DownloadManager::DeployFabricSystemPackages(TimeSpan timeout)
         return error;
     }
 
-    wstring destinationFolder = RunLayout.GetApplicationFolder(fabricSystemAppIdStr);
+    std::wstring destinationFolder = RunLayout.GetApplicationFolder(fabricSystemAppIdStr);
     TimeoutHelper timeoutHelper(timeout);
     TimeSpan backoff = HostingConfig::GetConfig().DeployFabricSystemPackageRetryBackoff;
 

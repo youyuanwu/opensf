@@ -14,7 +14,6 @@ using namespace Client;
 using namespace ClientServerTransport;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 
 StringLiteral const TraceComponent("CacheManager.UpdateServiceTableEntryAsyncOperation");
@@ -45,11 +44,11 @@ ErrorCode LruClientCacheManager::UpdateServiceTableEntryAsyncOperation::End(
     {
         if (casted->rsp_)
         {
-            result = make_shared<ServiceNotificationResult>(casted->rsp_);
+            result = std::make_shared<ServiceNotificationResult>(casted->rsp_);
         }
         else
         {
-            result = make_shared<ServiceNotificationResult>(
+            result = std::make_shared<ServiceNotificationResult>(
                 casted->ste_,
                 casted->generation_);
         }
@@ -57,7 +56,7 @@ ErrorCode LruClientCacheManager::UpdateServiceTableEntryAsyncOperation::End(
     else if (LruClientCacheManager::ErrorIndicatesInvalidService(casted->Error)
         || LruClientCacheManager::ErrorIndicatesInvalidPartition(casted->Error))
     {
-        result = make_shared<ServiceNotificationResult>(
+        result = std::make_shared<ServiceNotificationResult>(
             casted->ste_,
             casted->generation_);
 
@@ -175,7 +174,7 @@ bool LruClientCacheManager::UpdateServiceTableEntryAsyncOperation::TryCreateRsp(
     PartitionInfo partitionInfo;
     if (cachedPsd.TryGetPartitionInfo(ste_->ConsistencyUnitId, partitionInfo))
     {
-        rsp_ = make_shared<ResolvedServicePartition>(
+        rsp_ = std::make_shared<ResolvedServicePartition>(
             cachedPsd.IsServiceGroup,
             *ste_,
             partitionInfo,

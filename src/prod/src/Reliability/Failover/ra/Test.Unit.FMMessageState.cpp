@@ -16,6 +16,7 @@
 #include "Test.Utility.Clock.h"
 #include "Test.Utility.FMMessageStateHolder.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -27,31 +28,30 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
-typedef pair<function<void()>, wstring> Transition;
+typedef std::pair<std::function<void()>, std::wstring> Transition;
 
 class UnitTest_FMMessageState : public TestBase
 {
 protected:
     UnitTest_FMMessageState() 
     {
-        EndpointUpdateTransition = make_pair([&]() {MarkEndpointUpdatePending(); }, L"MarkEndpoint");
-        ResetTransition = make_pair([&]() {Reset(); }, L"Reset");
-        OnDroppedTransition = make_pair([&]() {OnDropped(); }, L"Dropped");
-        OnClosingTransition = make_pair([&]() {OnClosing(); }, L"Closing");
-        OnDeletedTransition = make_pair([&]() {OnDeleted(); }, L"Deleted");
-        OnUpTransition = make_pair([&]() {OnUp(); }, L"Up");
-        OnPersistedReplicaDownTransition = make_pair([&]() {OnPersistedReplicaDown(1); }, L"PersistedDown");        
-        OnVolatileReplicaDownTransition = make_pair([&]() {OnVolatileReplicaDown(1); }, L"VolatileDown");
-        OnLfumLoadTransition = make_pair([&]() {OnLfumLoad(1); }, L"LfumLoad");
-        OnReplicaUpReplyTransition = make_pair([&]() {OnUpReply(); }, L"OnUpReply");
-        OnReplicaDownReplyTransition = make_pair([&]() {OnDownReply(1); }, L"DownReply");
-        OnReplicaDroppedReplyTransition = make_pair([&]() {OnDroppedReply(); }, L"Droppedreply");
-        OnLastReplicaUpPendingTransition = make_pair([&]() {OnLastReplicaUpPending(); }, L"OnLastReplicaUpPending");
-        OnLastReplicaUpAcknowledgedTransition = make_pair([&]() {OnLastReplicaUpAcknowledged(); }, L"OnLastReplicaUpAcknowledged");
+        EndpointUpdateTransition = std::make_pair([&]() {MarkEndpointUpdatePending(); }, L"MarkEndpoint");
+        ResetTransition = std::make_pair([&]() {Reset(); }, L"Reset");
+        OnDroppedTransition = std::make_pair([&]() {OnDropped(); }, L"Dropped");
+        OnClosingTransition = std::make_pair([&]() {OnClosing(); }, L"Closing");
+        OnDeletedTransition = std::make_pair([&]() {OnDeleted(); }, L"Deleted");
+        OnUpTransition = std::make_pair([&]() {OnUp(); }, L"Up");
+        OnPersistedReplicaDownTransition = std::make_pair([&]() {OnPersistedReplicaDown(1); }, L"PersistedDown");
+        OnVolatileReplicaDownTransition = std::make_pair([&]() {OnVolatileReplicaDown(1); }, L"VolatileDown");
+        OnLfumLoadTransition = std::make_pair([&]() {OnLfumLoad(1); }, L"LfumLoad");
+        OnReplicaUpReplyTransition = std::make_pair([&]() {OnUpReply(); }, L"OnUpReply");
+        OnReplicaDownReplyTransition = std::make_pair([&]() {OnDownReply(1); }, L"DownReply");
+        OnReplicaDroppedReplyTransition = std::make_pair([&]() {OnDroppedReply(); }, L"Droppedreply");
+        OnLastReplicaUpPendingTransition = std::make_pair([&]() {OnLastReplicaUpPending(); }, L"OnLastReplicaUpPending");
+        OnLastReplicaUpAcknowledgedTransition = std::make_pair([&]() {OnLastReplicaUpAcknowledged(); }, L"OnLastReplicaUpAcknowledged");
 
         expect(TestSetup()) << fatal;
     }
@@ -233,10 +233,10 @@ protected:
     }
 
     void VerifyNoOpTest(
-        function<void()> init,
-        function<void()> transition,
+        std::function<void()> init,
+        std::function<void()> transition,
         FMMessageStage::Enum expected,
-        wstring const & tag)
+        std::wstring const & tag)
     {
         TestSetup();
 
@@ -256,8 +256,8 @@ protected:
     }
 
     void VerifyNoOpTest(
-        initializer_list<pair<function<void()>, wstring>> transitions,
-        function<void()> init,
+        std::initializer_list<std::pair<std::function<void()>, std::wstring>> transitions,
+        std::function<void()> init,
         FMMessageStage::Enum expected)
     {
         for (auto it : transitions)
@@ -267,9 +267,9 @@ protected:
     }
 
     void VerifyAssertsTest(
-        function<void()> init,
-        function<void()> transition,
-        wstring const & tag)
+        std::function<void()> init,
+        std::function<void()> transition,
+        std::wstring const & tag)
     {
         TestSetup();
 
@@ -281,8 +281,8 @@ protected:
     }
 
     void VerifyAssertsTest(
-        initializer_list<pair<function<void()>, wstring>> transitions,
-        function<void()> init)
+        std::initializer_list<std::pair<std::function<void()>, std::wstring>> transitions,
+        std::function<void()> init)
     {
         for (auto it : transitions)
         {
@@ -303,7 +303,7 @@ protected:
         return sequenceNumber;
     }
 
-    unique_ptr<FMMessageStateHolder> holder_;
+    std::unique_ptr<FMMessageStateHolder> holder_;
 
     Transition EndpointUpdateTransition;
     Transition ResetTransition;
@@ -326,7 +326,7 @@ protected:
 bool UnitTest_FMMessageState::TestSetup()
 {
     sequenceNumber_ = 0;
-    holder_ = make_unique<FMMessageStateHolder>();
+    holder_ = std::make_unique<FMMessageStateHolder>();
     return true;
 }
 

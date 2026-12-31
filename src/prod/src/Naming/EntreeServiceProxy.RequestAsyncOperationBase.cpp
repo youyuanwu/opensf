@@ -11,7 +11,6 @@ import opensf.common.tracing;
 using namespace Naming;
 using namespace Common;
 using namespace Transport;
-using namespace std;
 using namespace ClientServerTransport;
 
 StringLiteral const TraceType("ProcessRequest");
@@ -32,7 +31,7 @@ EntreeServiceProxy::RequestAsyncOperationBase::RequestAsyncOperationBase(
     : ActivityTracedComponent(owner.InstanceString, FabricActivityHeader::FromMessage(*receivedMessage))
     , TimedAsyncOperation(timeout, callback, parent)
     , owner_(owner)
-    , receivedMessage_(move(receivedMessage))
+    , receivedMessage_(std::move(receivedMessage))
     , to_(to)
 {
 }
@@ -46,19 +45,19 @@ void EntreeServiceProxy::RequestAsyncOperationBase::OnStart(AsyncOperationSPtr c
             Owner.Instance,
             Owner.NodeName);
 
-        MessageUPtr reply = NamingTcpMessage::GetGatewayPingReply(std::make_unique<PingReplyMessageBody>(move(gateway)))->GetTcpMessage();
+        MessageUPtr reply = NamingTcpMessage::GetGatewayPingReply(std::make_unique<PingReplyMessageBody>(std::move(gateway)))->GetTcpMessage();
         reply->Headers.Add(*ClientProtocolVersionHeader::CurrentVersionHeader);
 
         SetReplyAndComplete(
             thisSPtr,
-            move(reply),
+            std::move(reply),
             ErrorCodeValue::Success);
 
     }
     else if (IS_NOTIFICATION_ACTION(receivedMessage_->Action))
     {
         auto op = owner_.notificationManagerProxyUPtr_->BeginProcessRequest(
-            move(receivedMessage_),
+            std::move(receivedMessage_),
             to_,
             RemainingTime,
             [this](AsyncOperationSPtr const &operation)
@@ -73,7 +72,7 @@ void EntreeServiceProxy::RequestAsyncOperationBase::OnStart(AsyncOperationSPtr c
     {
         receivedMessage_->Headers.Replace(TimeoutHeader(RemainingTime));
         auto operation = owner_.BeginProcessRequest(
-            move(receivedMessage_),
+            std::move(receivedMessage_),
             to_,
             RemainingTime,
             [this](AsyncOperationSPtr const &operation)
@@ -95,7 +94,7 @@ void EntreeServiceProxy::RequestAsyncOperationBase::OnRequestComplete(AsyncOpera
 
     MessageUPtr reply;
     auto error = owner_.EndProcessRequest(operation, reply);
-    SetReplyAndComplete(operation->Parent, move(reply), error);
+    SetReplyAndComplete(operation->Parent, std::move(reply), error);
 }
 
 void EntreeServiceProxy::RequestAsyncOperationBase::OnNotificationComplete(AsyncOperationSPtr const &operation, bool expectedCompletedSynchronously)
@@ -107,7 +106,7 @@ void EntreeServiceProxy::RequestAsyncOperationBase::OnNotificationComplete(Async
 
     MessageUPtr reply;
     auto error = owner_.notificationManagerProxyUPtr_->EndProcessRequest(operation, reply);
-    SetReplyAndComplete(operation->Parent, move(reply), error);
+    SetReplyAndComplete(operation->Parent, std::move(reply), error);
 }
 
 void EntreeServiceProxy::RequestAsyncOperationBase::SetReplyAndComplete(
@@ -115,7 +114,7 @@ void EntreeServiceProxy::RequestAsyncOperationBase::SetReplyAndComplete(
     MessageUPtr &&reply,
     ErrorCode const &error)
 {
-    reply_ = move(reply);
+    reply_ = std::move(reply);
     TryComplete(thisSPtr, error);
 }
 
@@ -124,7 +123,7 @@ ErrorCode EntreeServiceProxy::RequestAsyncOperationBase::End(AsyncOperationSPtr 
     auto casted = AsyncOperation::End<RequestAsyncOperationBase>(operation);
     if (casted->Error.IsSuccess())
     {
-        reply = move(casted->reply_);
+        reply = std::move(casted->reply_);
     }
 
     return casted->Error;

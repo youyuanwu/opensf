@@ -14,7 +14,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -92,9 +91,9 @@ ScalingMechanismSPtr ScalingMechanism::CreateSPtr(ScalingMechanismKind::Enum kin
     switch (kind)
     {
     case ScalingMechanismKind::AddRemoveIncrementalNamedPartition:
-        return make_shared<AddRemoveIncrementalNamedPartitionScalingMechanism>();
+        return std::make_shared<AddRemoveIncrementalNamedPartitionScalingMechanism>();
     case ScalingMechanismKind::PartitionInstanceCount:
-        return make_shared<InstanceCountScalingMechanism>();
+        return std::make_shared<InstanceCountScalingMechanism>();
     default:
         return nullptr;
     }

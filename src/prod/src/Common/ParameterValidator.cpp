@@ -12,34 +12,33 @@
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 
+import std;
 import opensf.common.tracing;
-
-using namespace std;
 
 namespace Common
 {
-    const size_t ParameterValidator::MinStringSize = 1;
-    const size_t ParameterValidator::MaxStringSize = 4 * 1024;
-    const size_t ParameterValidator::MaxConnectionStringSize = 4 * 1024;
-    const size_t ParameterValidator::MaxNameSize = 4 * 1024;
-    const size_t ParameterValidator::MaxEndpointSize = 4 * 1024 * 1024;
-    const size_t ParameterValidator::MaxFilePathSize = 32 * 1024;
+    const std::size_t ParameterValidator::MinStringSize = 1;
+    const std::size_t ParameterValidator::MaxStringSize = 4 * 1024;
+    const std::size_t ParameterValidator::MaxConnectionStringSize = 4 * 1024;
+    const std::size_t ParameterValidator::MaxNameSize = 4 * 1024;
+    const std::size_t ParameterValidator::MaxEndpointSize = 4 * 1024 * 1024;
+    const std::size_t ParameterValidator::MaxFilePathSize = 32 * 1024;
 
     StringLiteral const TraceCategory("ParameterValidator");
 
     ErrorCode ParameterValidator::IsValid(
         wchar_t const * param,
-        size_t minAllowedLength,
-        size_t maxAllowedLength)
+        std::size_t minAllowedLength,
+        std::size_t maxAllowedLength)
     {
-        size_t length;
+        std::size_t length;
         return IsValid(param, minAllowedLength, maxAllowedLength, length);
     }
 
     ErrorCode ParameterValidator::IsValidTruncated(
         wchar_t const * param,
-        size_t minAllowedLength,
-        /* [in][out] */ size_t & length)
+        std::size_t minAllowedLength,
+        /* [in][out] */ std::size_t & length)
     {
         // Keep the original StrSafe character limit for truncated input.
         return IsValid(param, minAllowedLength, INT_MAX, length);
@@ -47,9 +46,9 @@ namespace Common
 
     ErrorCode ParameterValidator::IsValid(
         wchar_t const * param,
-        size_t minAllowedLength, 
-        size_t maxAllowedLength,
-        /* [in][out] */ size_t & length)
+        std::size_t minAllowedLength,
+        std::size_t maxAllowedLength,
+        /* [in][out] */ std::size_t & length)
     {
         if (param == nullptr)
         {
@@ -62,14 +61,14 @@ namespace Common
         {
             return TraceAndCreateError(
                 ErrorCodeValue::InvalidArgument, 
-                wformatString(GET_COMMON_RC(String_Too_Long2), wstring(param, maxAllowedLength), maxAllowedLength));
+                wformatString(GET_COMMON_RC(String_Too_Long2), std::wstring(param, maxAllowedLength), maxAllowedLength));
         }
 
         if (length < minAllowedLength)
         {
             return TraceAndCreateError(
                 ErrorCodeValue::InvalidArgument,
-                wformatString(GET_COMMON_RC(String_Too_Short), wstring(param), minAllowedLength));
+                wformatString(GET_COMMON_RC(String_Too_Short), std::wstring(param), minAllowedLength));
         }
 
         return ErrorCodeValue::Success;
@@ -89,10 +88,10 @@ namespace Common
         }
     }
 
-    ErrorCode ParameterValidator::TraceAndCreateError(ErrorCodeValue::Enum error, wstring && errorMessage)
+    ErrorCode ParameterValidator::TraceAndCreateError(ErrorCodeValue::Enum error, std::wstring && errorMessage)
     {
         Trace.WriteWarning(TraceCategory, "{0}", errorMessage);
 
-        return ErrorCode(error, move(errorMessage));
+        return ErrorCode(error, std::move(errorMessage));
     }
 }

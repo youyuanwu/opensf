@@ -17,7 +17,6 @@ import std;
 import opensf.os.error;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceType_XmlFileStream = "XmlFileStream";

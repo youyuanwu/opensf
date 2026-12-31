@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;
@@ -29,14 +28,14 @@ StringLiteral const TraceComponent("ProcessRepairTaskContextsAsyncOperation");
 
 ProcessRepairTaskContextsAsyncOperation::ProcessRepairTaskContextsAsyncOperation(
     /* [in] */ RepairManagerServiceReplica & owner,
-    vector<shared_ptr<RepairTaskContext>> && tasks,
+    std::vector<std::shared_ptr<RepairTaskContext>> && tasks,
     Store::ReplicaActivityId const & activityId,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
     : AsyncOperation(callback, parent)
     , ReplicaActivityTraceComponent(activityId)
     , owner_(owner)
-    , tasks_(move(tasks))
+    , tasks_(std::move(tasks))
     , currentTaskIndex_(0)
     , currentNestedActivityId_(this->ActivityId)
 {

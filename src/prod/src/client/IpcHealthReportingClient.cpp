@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Client;
 using namespace Common;
@@ -37,7 +36,7 @@ AsyncOperationSPtr IpcHealthReportingClient::IpcHealthReportingClientTransport::
     message->Headers.Replace(ActorHeader(owner_.actor_));
 
     return owner_.ipcClient_.BeginRequest(
-        move(message),
+        std::move(message),
         timeout,
         callback,
         parent);
@@ -74,8 +73,8 @@ IpcHealthReportingClient::~IpcHealthReportingClient()
 
 Common::ErrorCode IpcHealthReportingClient::OnOpen()
 {
-    healthClientTransport_ = make_unique<IpcHealthReportingClientTransport>(get_Root(), *this);
-    healthClient_ = make_shared<HealthReportingComponent>(*healthClientTransport_,traceContext_,enableMaxNumberOfReportThrottle);
+    healthClientTransport_ = std::make_unique<IpcHealthReportingClientTransport>(get_Root(), *this);
+    healthClient_ = std::make_shared<HealthReportingComponent>(*healthClientTransport_,traceContext_,enableMaxNumberOfReportThrottle);
     return healthClient_->Open();
 }
 
@@ -104,7 +103,7 @@ Common::ErrorCode IpcHealthReportingClient::AddReport(
     {
         if (IsOpened())
         {
-            return healthClient_->AddHealthReport(move(healthReport), move(sendOptions));
+            return healthClient_->AddHealthReport(std::move(healthReport), std::move(sendOptions));
         }
 
         return ErrorCodeValue::InvalidState;
@@ -121,7 +120,7 @@ Common::ErrorCode IpcHealthReportingClient::AddReports(
     {
         if (IsOpened())
         {
-            return healthClient_->AddHealthReports(move(healthReports), move(sendOptions));
+            return healthClient_->AddHealthReports(std::move(healthReports), std::move(sendOptions));
         }
         return ErrorCodeValue::InvalidState;
     }

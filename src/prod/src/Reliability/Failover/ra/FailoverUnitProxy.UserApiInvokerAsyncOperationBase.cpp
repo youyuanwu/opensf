@@ -11,7 +11,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -19,7 +18,7 @@ using namespace ReconfigurationAgentComponent;
 ProxyErrorCode FailoverUnitProxy::UserApiInvokerAsyncOperationBase::EndHelper() 
 {
     auto error = Error;
-    return invoker_.GetError(move(error));
+    return invoker_.GetError(std::move(error));
 }
 
 void FailoverUnitProxy::UserApiInvokerAsyncOperationBase::TraceBeforeStart(Common::AcquireExclusiveLock & proxyLock) const

@@ -13,7 +13,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,10 +34,10 @@ LoadMetricReport::LoadMetricReport()
 }
 
 LoadMetricReport::LoadMetricReport(LoadMetricReport && other)
-    : name_(move(other.name_)),
-      value_(move(other.value_)),
-      currentValue_(move(other.currentValue_)),
-      lastReportedTime_(move(other.lastReportedTime_))
+    : name_(std::move(other.name_)),
+      value_(std::move(other.value_)),
+      currentValue_(std::move(other.currentValue_)),
+      lastReportedTime_(std::move(other.lastReportedTime_))
 {
 }
 
@@ -46,10 +45,10 @@ LoadMetricReport & LoadMetricReport::operator=(LoadMetricReport && other)
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
-        value_ = move(other.value_);
-        currentValue_ = move(other.currentValue_);
-        lastReportedTime_ = move(other.lastReportedTime_);
+        name_ = std::move(other.name_);
+        value_ = std::move(other.value_);
+        currentValue_ = std::move(other.currentValue_);
+        lastReportedTime_ = std::move(other.lastReportedTime_);
     }
 
     return *this;
@@ -73,7 +72,7 @@ ErrorCode LoadMetricReport::ToPublicApi(
 
 Common::ErrorCode LoadMetricReport::FromPublicApi(/* [in] */ FABRIC_LOAD_METRIC_REPORT const& publicResult)
 {
-    name_ = wstring(publicResult.Name);
+    name_ = std::wstring(publicResult.Name);
     value_ = static_cast<Common::Win32ULong>(publicResult.Value);
     lastReportedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastReportedUtc);
 

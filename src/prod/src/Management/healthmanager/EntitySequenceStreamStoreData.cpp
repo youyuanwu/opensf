@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -48,14 +47,14 @@ EntitySequenceStreamStoreData<TEntityType> & EntitySequenceStreamStoreData<TEnti
 
 template <class TEntityType>
 EntitySequenceStreamStoreData<TEntityType>::EntitySequenceStreamStoreData(EntitySequenceStreamStoreData && other)
-    : SequenceStreamStoreData(move(other))
+    : SequenceStreamStoreData(std::move(other))
 {
 }
 
 template <class TEntityType>
 EntitySequenceStreamStoreData<TEntityType> & EntitySequenceStreamStoreData<TEntityType>::operator = (EntitySequenceStreamStoreData && other)
 {
-    SequenceStreamStoreData::operator=(move(other));
+    SequenceStreamStoreData::operator=(std::move(other));
     return *this;
 }
 

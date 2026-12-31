@@ -12,7 +12,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -24,9 +23,9 @@ InfrastructureTaskQueryResult::InfrastructureTaskQueryResult()
 }
 
 InfrastructureTaskQueryResult::InfrastructureTaskQueryResult(
-    shared_ptr<InfrastructureTaskDescription> && description,
+    std::shared_ptr<InfrastructureTaskDescription> && description,
     InfrastructureTaskState::Enum state)
-    : description_(move(description))
+    : description_(std::move(description))
     , state_(state)
 { 
 }

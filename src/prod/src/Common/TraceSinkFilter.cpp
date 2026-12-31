@@ -5,15 +5,12 @@
 
 #include "Common/TraceSinkFilter.h"
 
-#include <memory>
-#include <string>
-#include <utility>
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceFilterDescription.h"
 #include "Common/TraceTaskCodes.h"
 
-using namespace std;
+import std;
 
 namespace Common
 {
@@ -50,7 +47,7 @@ namespace Common
         bool enable = (level <= defaultLevel_);
         samplingRatio = defaultSamplingRatio_;
 
-        for (unique_ptr<TraceFilterDescription> const & filter:filters_)
+        for (std::unique_ptr<TraceFilterDescription> const & filter:filters_)
         {
             int rank = filter->StaticCheck(taskId, eventName);
             if (rank > result)

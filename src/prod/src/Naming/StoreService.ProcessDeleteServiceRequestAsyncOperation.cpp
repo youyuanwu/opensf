@@ -17,7 +17,6 @@ namespace Naming
     using namespace Transport;
     using namespace Federation;
     using namespace Reliability;
-    using namespace std;
     using namespace Store;
 
     StringLiteral const TraceComponent("ProcessDeleteService");
@@ -50,7 +49,7 @@ namespace Naming
         RetryCallback const & callback)
     {
         this->UpdateForceDeleteFlag(); 
-        StoreService::ProcessRequestAsyncOperation::CompleteOrScheduleRetry(thisSPtr, move(error), callback);
+        StoreService::ProcessRequestAsyncOperation::CompleteOrScheduleRetry(thisSPtr, std::move(error), callback);
     }
 
     void StoreService::ProcessDeleteServiceRequestAsyncOperation::UpdateForceDeleteFlag()
@@ -69,7 +68,7 @@ namespace Naming
             this->SetName(this->RequestBody.NamingUri);
             this->isForceDelete_ = this->RequestBody.IsForce;
 
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -108,7 +107,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -167,12 +166,12 @@ namespace Naming
 
         if (this->IsLocalRetryable(error))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartRemoveService(thisSPtr); });
         }
         else if (!error.IsSuccess())
         {
-            this->CompleteOrRecoverPrimary(thisSPtr, move(error),
+            this->CompleteOrRecoverPrimary(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartRemoveService(thisSPtr); });
         }
         else
@@ -205,7 +204,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -252,7 +251,7 @@ namespace Naming
 
         if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::UserServiceNotFound) && !error.IsError(ErrorCodeValue::NameNotFound))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -305,7 +304,7 @@ namespace Naming
         }
         else
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->FinishRemoveService(thisSPtr); });
         }
     }
@@ -316,7 +315,7 @@ namespace Naming
         innerRequest->Headers.Replace(this->ActivityHeader);
 
         auto inner = AsyncOperation::CreateAndStart<ProcessDeleteNameRequestAsyncOperation>(
-            move(innerRequest),
+            std::move(innerRequest),
             this->Store,
             this->Properties,
             false,  // don't need to re-acquire named lock since we are already holding it to create the service
@@ -344,7 +343,7 @@ namespace Naming
         //
         if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NameNotFound))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartRecursiveDeleteName(thisSPtr); });
         }
         else

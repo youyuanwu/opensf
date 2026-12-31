@@ -61,8 +61,6 @@ import opensf.common.tracing;
 #include <arpa/inet.h>
 #include <sys/fsuid.h>
 
-using std::string;
-
 Common::Global<std::map<int, unsigned int>> ErrnoToWindowsError(new std::map<int, unsigned int> {
         {0, opensf::win32::Success},
         {ENOENT, opensf::win32::PathNotFound},
@@ -130,9 +128,9 @@ DWORD DirGetLastErrorFromErrno()
     return FileGetLastErrorFromErrno();
 }
 
-static string FileNormalizePath(LPCWSTR pathW)
+static std::string FileNormalizePath(LPCWSTR pathW)
 {
-    string pathA;
+    std::string pathA;
     if (!pathW)
     {
         opensf::os::set_last_error(opensf::win32::InvalidName);
@@ -148,14 +146,14 @@ static string FileNormalizePath(LPCWSTR pathW)
     return pathA;
 }
 
-static int mkdir_r(string const & path)
+static int mkdir_r(std::string const & path)
 {
     char tmp[PATH_MAX];
 
     snprintf(tmp, sizeof(tmp), "%s", path.c_str());
 
     char* dir = dirname((char*)tmp);
-    size_t len = strlen(tmp);
+    std::size_t len = strlen(tmp);
 
     if(tmp[len - 1] != '/')
     {
@@ -196,7 +194,7 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
         return opensf::win32::InvalidFileAttributes;
     }
     struct stat stat_data, lstat_data;
-    string pathA = FileNormalizePath(lpFileName);
+    std::string pathA = FileNormalizePath(lpFileName);
 
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
@@ -240,7 +238,7 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, DWORD dwFileAttributes)
         return false;
     }
     struct stat stat_data;
-    string pathA = FileNormalizePath(lpFileName);
+    std::string pathA = FileNormalizePath(lpFileName);
 
     if (stat(pathA.c_str(), &stat_data) != 0)
     {
@@ -277,8 +275,8 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, DWORD dwFileAttributes)
 
 BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfExists)
 {
-    string srcA = FileNormalizePath(lpExistingFileName);
-    string destA = FileNormalizePath(lpNewFileName);
+    std::string srcA = FileNormalizePath(lpExistingFileName);
+    std::string destA = FileNormalizePath(lpNewFileName);
 
     int oflags = O_CREAT | O_WRONLY | O_TRUNC | O_CLOEXEC;
     int srcfd = open(srcA.c_str(), O_RDONLY | O_CLOEXEC);
@@ -358,8 +356,8 @@ BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfEx
 
 BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlags)
 {
-    string srcA = FileNormalizePath(lpExistingFileName);
-    string destA = FileNormalizePath(lpNewFileName);
+    std::string srcA = FileNormalizePath(lpExistingFileName);
+    std::string destA = FileNormalizePath(lpNewFileName);
 
     struct stat lstat_data;
     if (lstat(srcA.c_str(), &lstat_data) == 0 && S_ISLNK(lstat_data.st_mode))
@@ -396,7 +394,7 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
 
 BOOL DeleteFileW(LPCWSTR lpFileName)
 {
-    string fileA = FileNormalizePath(lpFileName);
+    std::string fileA = FileNormalizePath(lpFileName);
     int result = unlink(fileA.c_str());
     if (result != 0)
     {
@@ -414,7 +412,7 @@ BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelI
     }
     LPWIN32_FILE_ATTRIBUTE_DATA attr_data = (LPWIN32_FILE_ATTRIBUTE_DATA)lpFileInformation;;
     struct stat stat_data;
-    string pathA = FileNormalizePath(lpFileName);
+    std::string pathA = FileNormalizePath(lpFileName);
     attr_data->dwFileAttributes = GetFileAttributesW(lpFileName);
     if (attr_data->dwFileAttributes == (DWORD)-1)
     {
@@ -442,7 +440,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
         opensf::os::set_last_error(opensf::win32::PathNotFound);
         return opensf::win32::InvalidHandleValue;
     }
-    string pathA = FileNormalizePath(lpFileName);
+    std::string pathA = FileNormalizePath(lpFileName);
 
     std::map<DWORD, int> FlagMap = {
             {0, 0},
@@ -723,8 +721,6 @@ BOOL FlushFileBuffers(HANDLE hFile)
 
 #endif
 
-using namespace std;
-
 namespace Common
 {
     StringLiteral const TraceSource("File");
@@ -814,7 +810,7 @@ namespace Common
             if (!inited_)
             {
                 inited_ = true;
-                string pathA = FileNormalizePath(pattern_.c_str());
+                std::string pathA = FileNormalizePath(pattern_.c_str());
                 char dirA[opensf::win32::MaxPath], patA[opensf::win32::MaxPath];
                 memcpy(dirA, pathA.c_str(), pathA.length() + 1);
                 memcpy(patA, pathA.c_str(), pathA.length() + 1);
@@ -831,11 +827,11 @@ namespace Common
                 while (true) {
                     if (readdir_r(dp, &entry, &dptr) || !dptr) break;
 
-                    string currentName(dptr->d_name);
-                    string currentPath = string(dir) + "/" + currentName;
+                    std::string currentName(dptr->d_name);
+                    std::string currentPath = std::string(dir) + "/" + currentName;
                     if (GlobMatch(currentName.c_str(), pat))
                     {
-                        wstring currentNameW;
+                        std::wstring currentNameW;
                         StringUtility::Utf8ToUtf16(currentName, currentNameW);
 
                         WIN32_FIND_DATA findData;
@@ -888,7 +884,7 @@ namespace Common
 
         bool inited_;
         int index_;
-        vector<WIN32_FIND_DATA> fileList_;
+        std::vector<WIN32_FIND_DATA> fileList_;
     };
 
 #endif
@@ -905,9 +901,9 @@ namespace Common
     }
 
     File::File(File && other)
-        : fileName_(move(other.fileName_))
-        , handle_(move(other.handle_))
-        , isHandleOwned_(move(other.isHandleOwned_))
+        : fileName_(std::move(other.fileName_))
+        , handle_(std::move(other.handle_))
+        , isHandleOwned_(std::move(other.isHandleOwned_))
     {
         other.handle_ = opensf::win32::InvalidHandleValue;
         other.isHandleOwned_ = false;
@@ -925,7 +921,7 @@ namespace Common
     {
         if (this != &other)
         {
-            fileName_ = move(other.fileName_);
+            fileName_ = std::move(other.fileName_);
             handle_ = Common::CheckHandle(opensf::win32::InvalidHandleValue, other.handle_, "other.handle_");
             isHandleOwned_ = other.isHandleOwned_;
 
@@ -1168,7 +1164,7 @@ namespace Common
             return ErrorCode::FromWin32Error();
         }
 
-        string pathA = FileNormalizePath(lpFileName);
+        std::string pathA = FileNormalizePath(lpFileName);
         int result = chmod(pathA.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
         if (result != 0)
         {
@@ -1271,7 +1267,7 @@ namespace Common
 #ifdef PLATFORM_UNIX
         ignoreMergeErrors;
 
-        wstring backupFileToUse = backupFileName.empty()? GetTempFileName() : backupFileName;
+        std::wstring backupFileToUse = backupFileName.empty()? GetTempFileName() : backupFileName;
         auto err = Move(replacedFileName, backupFileToUse, false);
         if (!err.IsSuccess())
         {
@@ -1316,7 +1312,7 @@ namespace Common
 #else
         auto ntPathReplacedFileName = Path::ConvertToNtPath(replacedFileName);
         auto ntPathReplacementFileName = Path::ConvertToNtPath(replacementFileName);
-        wstring ntPathBackupFileName;
+        std::wstring ntPathBackupFileName;
         if (backupFileName.length() != 0)
         {
             ntPathBackupFileName = Path::ConvertToNtPath(backupFileName);
@@ -1342,9 +1338,9 @@ namespace Common
     bool File::CreateHardLink(std::wstring const & fileName, std::wstring const & existingFileName)
     {
 #ifdef PLATFORM_UNIX
-        string fileNameUtf8;
+        std::string fileNameUtf8;
         StringUtility::Utf16ToUtf8(fileName, fileNameUtf8);
-        string existingFileNameUtf8;
+        std::string existingFileNameUtf8;
         StringUtility::Utf16ToUtf8(existingFileName, existingFileNameUtf8);
         auto retval = link(existingFileNameUtf8.c_str(), fileNameUtf8.c_str());
         if (retval < 0)
@@ -1372,9 +1368,9 @@ namespace Common
 #endif
     }
 
-    shared_ptr<File::IFileEnumerator> File::Search(wstring && pattern)
+    std::shared_ptr<File::IFileEnumerator> File::Search(std::wstring && pattern)
     {
-        return make_shared<FileFind>(move(pattern));
+        return std::make_shared<FileFind>(std::move(pattern));
     }
 
     bool File::TryGetSize(/* [out] */ std::int64_t & size) const
@@ -1395,7 +1391,7 @@ namespace Common
         return ErrorCode();
     }
 
-    ErrorCode File::GetSize(wstring const & fname, /* [out] */ std::int64_t & size)
+    ErrorCode File::GetSize(std::wstring const & fname, /* [out] */ std::int64_t & size)
     {
         if (!File::Exists(fname))
         {
@@ -1491,7 +1487,7 @@ namespace Common
         }
 
         ErrorCode error(ErrorCodeValue::Success);
-        wstring volumePath = L"\\\\.\\";
+        std::wstring volumePath = L"\\\\.\\";
         volumePath.push_back(driveLetter);
         volumePath.push_back(L':');
         ::HANDLE volumeHandle = ::CreateFile(volumePath.c_str(), FILE_GENERIC_WRITE, Common::FileShare::ReadWrite, nullptr, Common::FileMode::Open, FILE_FLAG_OVERLAPPED, nullptr);
@@ -1552,7 +1548,7 @@ namespace Common
 #endif // !defined(PLATFORM_UNIX)
 
 
-    ErrorCode File::Touch(wstring const & fileName)
+    ErrorCode File::Touch(std::wstring const & fileName)
     {
         File file;
         auto error = file.TryOpen(
@@ -1674,21 +1670,21 @@ namespace Common
             friend class ScpSessionManagerSingleton;
 
         private:
-            string peer_;
-            string src_;
-            string dest_;
-            string acct_;
-            string passwd_;
+            std::string peer_;
+            std::string src_;
+            std::string dest_;
+            std::string acct_;
+            std::string passwd_;
 
             bool write_;
 
             std::binary_semaphore completed_{0};
             ErrorCode error_;
-            size_t szCopied_;
-            size_t szSrc_;
+            std::size_t szCopied_;
+            std::size_t szSrc_;
 
         public:
-            ScpRequest(const string &peer, const string &acct, const string &passwd, const string &src, const string &dest, bool write)
+            ScpRequest(const std::string &peer, const std::string &acct, const std::string &passwd, const std::string &src, const std::string &dest, bool write)
             : peer_(peer), src_(src), dest_(dest), acct_(acct), passwd_(passwd), write_(write), error_(ErrorCodeValue::Success), szCopied_(0), szSrc_(0)
             {
             }
@@ -1699,29 +1695,29 @@ namespace Common
 
             ErrorCode GetError() { return error_; }
 
-            size_t GetSrcSize() { return szSrc_; }
+            std::size_t GetSrcSize() { return szSrc_; }
 
-            size_t GetCopiedSize() { return szCopied_; }
+            std::size_t GetCopiedSize() { return szCopied_; }
         };
 
         class ScpWorker
         {
         public:
-            explicit ScpWorker(shared_ptr<ScpRequest> const & first)
+            explicit ScpWorker(std::shared_ptr<ScpRequest> const & first)
                 : peerAddr_(first->peer_), account_(first->acct_), password_(first->passwd_)
             {
                 queue_.push(first);
             }
 
-            static shared_ptr<ScpWorker> Start(shared_ptr<ScpRequest> const & first)
+            static std::shared_ptr<ScpWorker> Start(std::shared_ptr<ScpRequest> const & first)
             {
-                auto worker = make_shared<ScpWorker>(first);
+                auto worker = std::make_shared<ScpWorker>(first);
                 // The manager may replace a closed worker before its thread finishes cleanup.
                 std::thread(ScpWorkerThreadStart, worker).detach();
                 return worker;
             }
 
-            bool QueueWork(shared_ptr<ScpRequest> const & request)
+            bool QueueWork(std::shared_ptr<ScpRequest> const & request)
             {
                 {
                     std::lock_guard lock(queueLock_);
@@ -1733,18 +1729,18 @@ namespace Common
             }
 
         private:
-            string peerAddr_;
-            string account_;
-            string password_;
+            std::string peerAddr_;
+            std::string account_;
+            std::string password_;
 
             int errno_ = 0;
             bool closed_ = false;
 
             std::mutex queueLock_;
             std::condition_variable ready_;
-            queue<shared_ptr<ScpRequest>> queue_;
+            std::queue<std::shared_ptr<ScpRequest>> queue_;
 
-            shared_ptr<ScpRequest> TakeNext()
+            std::shared_ptr<ScpRequest> TakeNext()
             {
                 std::unique_lock lock(queueLock_);
                 if (!ready_.wait_for(lock, std::chrono::seconds(10), [this] { return !queue_.empty(); }))
@@ -1759,7 +1755,7 @@ namespace Common
                 return request;
             }
 
-            static void ScpWorkerThreadCleanup(shared_ptr<ScpWorker> const & worker, LIBSSH2_SESSION *session, LIBSSH2_SFTP *sftp_session)
+            static void ScpWorkerThreadCleanup(std::shared_ptr<ScpWorker> const & worker, LIBSSH2_SESSION *session, LIBSSH2_SFTP *sftp_session)
             {
                 Trace.WriteInfo(TraceSource, L"SCPCopy", "ScpCopy worker to {0} is cleaning up with errno {1}.", worker->peerAddr_, worker->errno_);
 
@@ -1787,7 +1783,7 @@ namespace Common
                 }
             }
 
-            static void ScpWorkerThreadStart(shared_ptr<ScpWorker> worker)
+            static void ScpWorkerThreadStart(std::shared_ptr<ScpWorker> worker)
             {
                 const char* ScpTmpFileSuffix = "._sftmp_";
 
@@ -1899,7 +1895,7 @@ namespace Common
                             continue;
                         }
 
-                        string tmpdest = pRequest->dest_ + ScpTmpFileSuffix;
+                        std::string tmpdest = pRequest->dest_ + ScpTmpFileSuffix;
                         LIBSSH2_CHANNEL *channel = libssh2_scp_send(session, tmpdest.c_str(), srcinfo.st_mode & 0777, (unsigned long)srcinfo.st_size);
                         if (!channel)
                         {
@@ -1912,7 +1908,7 @@ namespace Common
 
                         char buf[4096];
                         bool internal_failure = false;
-                        size_t totalsize = 0;
+                        std::size_t totalsize = 0;
                         do
                         {
                             ssize_t nread = read(srcfile, buf, sizeof(buf));
@@ -1962,7 +1958,7 @@ namespace Common
 
                     else // if (pRequest->write_)
                     {
-                        string tmpdest = pRequest->dest_ + ScpTmpFileSuffix;
+                        std::string tmpdest = pRequest->dest_ + ScpTmpFileSuffix;
                         int destfile = open(tmpdest.c_str(), O_CREAT | O_WRONLY | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
                         if (destfile < 0) {
                             auto error = opensf::os::errno_code();
@@ -1985,7 +1981,7 @@ namespace Common
                         }
                         pRequest->szSrc_ = srcinfo.st_size;
 
-                        size_t got = 0;
+                        std::size_t got = 0;
                         char buf[4096];
                         while (got < srcinfo.st_size)
                         {
@@ -2067,9 +2063,9 @@ namespace Common
             return singleton.get();
         }
 
-        shared_ptr<ScpRequest> QueueWork(const string & peer, const string & acct, const string &passwd, const string & src, const string & dest, bool write)
+        std::shared_ptr<ScpRequest> QueueWork(const std::string & peer, const std::string & acct, const std::string &passwd, const std::string & src, const std::string & dest, bool write)
         {
-            auto request = make_shared<ScpRequest>(peer, acct, passwd, src, dest, write);
+            auto request = std::make_shared<ScpRequest>(peer, acct, passwd, src, dest, write);
             std::lock_guard lock(apiLock_);
             auto & worker = workers_[peer + ":" + acct + ":" + passwd];
             if (!worker || !worker->QueueWork(request))
@@ -2081,27 +2077,27 @@ namespace Common
 
     private:
         std::mutex apiLock_;
-        map<string, shared_ptr<ScpWorker>> workers_;
+        std::map<std::string, std::shared_ptr<ScpWorker>> workers_;
     };
 
     ErrorCode File::Copy(const std::wstring& src, const std::wstring& dest, const std::wstring& acct, const std::wstring& pwd, bool overwrite)
     {
         bool isWrite = false;
-        string peerA, acctA, pwdA;
+        std::string peerA, acctA, pwdA;
         StringUtility::Utf16ToUtf8(acct, acctA);
         StringUtility::Utf16ToUtf8(pwd, pwdA);
 
         // for scp copy
-        if(src.find(L":/")!=wstring::npos || dest.find(L":/")!=wstring::npos)
+        if(src.find(L":/")!=std::wstring::npos || dest.find(L":/")!=std::wstring::npos)
         {
-            string srcA, destA;
+            std::string srcA, destA;
             StringUtility::Utf16ToUtf8(src, srcA);
             StringUtility::Utf16ToUtf8(dest, destA);
             std::replace(srcA.begin(), srcA.end(), '\\', '/');
             std::replace(destA.begin(), destA.end(), '\\', '/');
 
             auto scpSeparatorPos = destA.find(":/");
-            if(scpSeparatorPos == string::npos)
+            if(scpSeparatorPos == std::string::npos)
             {
                 mkdir_r(destA);
             }
@@ -2115,7 +2111,7 @@ namespace Common
             if (!isWrite)
             {
                 scpSeparatorPos = srcA.find(":/");
-                if(scpSeparatorPos != string::npos)
+                if(scpSeparatorPos != std::string::npos)
                 {
                     peerA = srcA.substr(0, scpSeparatorPos);
                     srcA = srcA.substr(scpSeparatorPos + 1);
@@ -2326,10 +2322,10 @@ namespace Common
         return ErrorCodeValue::Success;
     }   
 
-    string File::GetFileAccessDiagnostics(string const & path)
+    std::string File::GetFileAccessDiagnostics(std::string const & path)
     {
 #ifdef PLATFORM_UNIX
-        string str;
+        std::string str;
         StringWriterA sw(str);
         auto fsuid = setfsuid(-1);
         sw.Write("fsuid={0}", fsuid);
@@ -2381,7 +2377,7 @@ namespace Common
 
         }
 
-        vector<string> facl;
+        std::vector<std::string> facl;
         if (ProcessUtility::GetStatusOutput(formatString("getfacl {0}", path), facl).IsSuccess() && !facl.empty())
         {
             sw.Write(",facl={{{0}", facl[0]);
@@ -2400,7 +2396,7 @@ namespace Common
 #else
 
         path;
-        return string();
+        return std::string();
 
 #endif
     }

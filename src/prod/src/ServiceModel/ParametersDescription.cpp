@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ ParametersDescription::ParametersDescription(
 }
 
 ParametersDescription::ParametersDescription(ParametersDescription && other) 
-    : Parameter(move(other.Parameter))
+    : Parameter(std::move(other.Parameter))
 {
 }
 
@@ -42,7 +41,7 @@ ParametersDescription const & ParametersDescription::operator = (ParametersDescr
 {
     if (this != &other)
     {
-        this->Parameter = move(other.Parameter);
+        this->Parameter = std::move(other.Parameter);
     }
     return *this;
 }
@@ -54,7 +53,7 @@ bool ParametersDescription::operator == (ParametersDescription const & other) co
     equals = this->Parameter.size() == other.Parameter.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->Parameter.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->Parameter.size(); ++ix)
     {
         equals = this->Parameter[ix] == other.Parameter[ix];
         if (!equals) { return equals; }
@@ -104,7 +103,7 @@ void ParametersDescription::ReadFromXml(
         {
             ParameterDescription parameter;
             parameter.ReadFromXml(xmlReader);
-            this->Parameter.push_back(move(parameter));
+            this->Parameter.push_back(std::move(parameter));
         }
         else
         {

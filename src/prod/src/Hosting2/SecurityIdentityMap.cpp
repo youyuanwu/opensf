@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <memory>
 #include "Common/RwLock.h"
 #include "Common/StringUtility.h"
 #include "Common/ErrorCode.h"
@@ -12,7 +10,6 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -31,7 +28,7 @@ SecurityIdentityMap<T>::~SecurityIdentityMap()
 
 template <class T>
 ErrorCode SecurityIdentityMap<T>::Add(
-    wstring const & principalId,
+    std::wstring const & principalId,
     T const & principal)
 {
     {
@@ -45,14 +42,14 @@ ErrorCode SecurityIdentityMap<T>::Add(
         }
         else
         {
-            map_.insert(make_pair(principalId, principal));
+            map_.insert(std::make_pair(principalId, principal));
         }
     }
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 template <class T>
-ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, /* [out] */ bool & contains)
+ErrorCode SecurityIdentityMap<T>::Contains(std::wstring const & principalId, /* [out] */ bool & contains)
 {
     T principal;
     auto error = this->Get(principalId, principal);
@@ -75,7 +72,7 @@ ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, /* [out]
 
 template <class T>
 ErrorCode SecurityIdentityMap<T>::Get(
-    wstring const & principalId, 
+    std::wstring const & principalId,
     /* [out] */ T & principal)
 {
     {
@@ -95,7 +92,7 @@ ErrorCode SecurityIdentityMap<T>::Get(
 
 template <class T>
 ErrorCode SecurityIdentityMap<T>::Remove(
-    wstring const & principalId,
+    std::wstring const & principalId,
     /* [out] */ T & obj)
 {
     {
@@ -114,9 +111,9 @@ ErrorCode SecurityIdentityMap<T>::Remove(
 }
 
 template <class T>
-vector<T> SecurityIdentityMap<T>::Close()
+std::vector<T> SecurityIdentityMap<T>::Close()
 {
-    vector<T> retval;
+    std::vector<T> retval;
 
     {
         AcquireWriteLock writelock(lock_);
@@ -124,7 +121,7 @@ vector<T> SecurityIdentityMap<T>::Close()
         {
             for(auto i = map_.begin(); i != map_.end(); ++i)
             {
-                retval.push_back(move(i->second));
+                retval.push_back(std::move(i->second));
             }
 
             map_.clear();
@@ -136,9 +133,9 @@ vector<T> SecurityIdentityMap<T>::Close()
 }
 
 template <class T>
-vector<T> SecurityIdentityMap<T>::GetAll()
+std::vector<T> SecurityIdentityMap<T>::GetAll()
 {
-    vector<T> retval;
+    std::vector<T> retval;
 
     {
         AcquireReadLock lock(lock_);

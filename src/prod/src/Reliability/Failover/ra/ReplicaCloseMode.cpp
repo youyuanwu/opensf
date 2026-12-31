@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.ra.lifecycle;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -38,8 +37,8 @@ void ReplicaCloseMode::WriteTo(Common::TextWriter& w, Common::FormatOptions cons
 
 std::string ReplicaCloseMode::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}";
-    size_t index = 0;
+    std::string format = "{0}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ReplicaCloseModeName::Trace>(format, name + ".name", index);
 

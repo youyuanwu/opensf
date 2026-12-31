@@ -11,7 +11,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -82,7 +81,7 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
 
                         if (policyDescriptionEx->HealthPolicy != nullptr)
                         {
-                            healthPolicy_ = make_shared<ClusterHealthPolicy>();
+                            healthPolicy_ = std::make_shared<ClusterHealthPolicy>();
                             healthPolicy_->FromPublicApi(*reinterpret_cast<FABRIC_CLUSTER_HEALTH_POLICY*>(policyDescriptionEx->HealthPolicy));
                         }
 
@@ -97,7 +96,7 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
                             
                             if (policyDescriptionEx2->UpgradeHealthPolicy != nullptr)
                             {
-                                upgradeHealthPolicy_ = make_shared<ClusterUpgradeHealthPolicy>();
+                                upgradeHealthPolicy_ = std::make_shared<ClusterUpgradeHealthPolicy>();
                                 upgradeHealthPolicy_->FromPublicApi(*reinterpret_cast<FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY*>(policyDescriptionEx2->UpgradeHealthPolicy));
                             }
 
@@ -106,7 +105,7 @@ ErrorCode FabricUpgradeDescriptionWrapper::FromPublicApi(FABRIC_UPGRADE_DESCRIPT
                                 auto policyDescriptionEx3 = static_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX3*>(policyDescriptionEx2->Reserved);
                                 if (policyDescriptionEx3->ApplicationHealthPolicyMap != nullptr)
                                 {
-                                    applicationHealthPolicies_ = make_shared<ApplicationHealthPolicyMap>();
+                                    applicationHealthPolicies_ = std::make_shared<ApplicationHealthPolicyMap>();
                                     auto error = applicationHealthPolicies_->FromPublicApi(*policyDescriptionEx3->ApplicationHealthPolicyMap);
                                     if (!error.IsSuccess())
                                     {

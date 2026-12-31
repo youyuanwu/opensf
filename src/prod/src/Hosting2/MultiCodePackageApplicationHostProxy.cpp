@@ -5,7 +5,6 @@
 
 module;
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/Atomics.h"
 #include "Common/ComponentRoot.h"
@@ -21,7 +20,6 @@ module opensf.hosting.proxies;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ImageModel;
@@ -138,7 +136,7 @@ ApplicationHostProxySPtr Hosting2::CreateMultiPackageHostProxy(
     ApplicationHostIsolationContext const & isolationContext,
     CodePackageInstanceSPtr const & codePackageInstance)
 {
-    return make_shared<MultiCodePackageApplicationHostProxy>(
+    return std::make_shared<MultiCodePackageApplicationHostProxy>(
         hostingHolder,
         hostId,
         isolationContext,
@@ -175,9 +173,9 @@ public:
             if (iter == map_.end())
             {
                 map_.insert(
-                    make_pair(
+                    std::make_pair(
                         codePackageInstance->CodePackageInstanceId,
-                        make_shared<Entry>(activationId, codePackageInstance)));
+                        std::make_shared<Entry>(activationId, codePackageInstance)));
                 return ErrorCode(ErrorCodeValue::Success);
             }
             else
@@ -187,7 +185,7 @@ public:
         }
     }
 
-    size_t Size()
+    std::size_t Size()
     {
         {
             AcquireReadLock lock(lock_);
@@ -195,15 +193,15 @@ public:
         }
     }
 
-    vector<pair<CodePackageActivationId, CodePackageInstanceSPtr>> Items()
+    std::vector<std::pair<CodePackageActivationId, CodePackageInstanceSPtr>> Items()
     {
-        vector<pair<CodePackageActivationId, CodePackageInstanceSPtr>> items;
+        std::vector<std::pair<CodePackageActivationId, CodePackageInstanceSPtr>> items;
 
         {
             AcquireReadLock lock(lock_);
             for (auto iter = map_.cbegin(); iter != map_.cend(); ++iter)
             {
-                items.push_back(make_pair(iter->second->activationId_, iter->second->codePackageInstance_));
+                items.push_back(std::make_pair(iter->second->activationId_, iter->second->codePackageInstance_));
             }
         }
 
@@ -234,9 +232,9 @@ public:
         }
     }
 
-    vector<pair<CodePackageActivationId, CodePackageInstanceSPtr>> Close()
+    std::vector<std::pair<CodePackageActivationId, CodePackageInstanceSPtr>> Close()
     {
-        vector<pair<CodePackageActivationId, CodePackageInstanceSPtr>> removed;
+        std::vector<std::pair<CodePackageActivationId, CodePackageInstanceSPtr>> removed;
         {
             AcquireWriteLock lock(lock_);
             if (!isClosed_)
@@ -244,7 +242,7 @@ public:
                 isClosed_ = true;
                 for (auto iter = map_.begin(); iter != map_.end(); ++iter)
                 {
-                    removed.push_back(make_pair(iter->second->activationId_, iter->second->codePackageInstance_));
+                    removed.push_back(std::make_pair(iter->second->activationId_, iter->second->codePackageInstance_));
                 }
                 map_.clear();
             }
@@ -266,11 +264,11 @@ private:
         CodePackageActivationId const activationId_;
         CodePackageInstanceSPtr const codePackageInstance_;
     };
-    typedef shared_ptr<Entry> EntrySPtr;
+    typedef std::shared_ptr<Entry> EntrySPtr;
 
 private:
     Common::RwLock lock_;
-    map<CodePackageInstanceIdentifier, EntrySPtr> map_;
+    std::map<CodePackageInstanceIdentifier, EntrySPtr> map_;
     bool isClosed_;
 };
 
@@ -353,7 +351,7 @@ private:
             processDescription,
             owner_.RunAsId,
             false,
-            move(make_unique<ContainerDescription>()),
+            std::move(std::make_unique<ContainerDescription>()),
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnProcessActivated(operation); },
             thisSPtr);
@@ -386,7 +384,7 @@ private:
 
         if (error.IsSuccess())
         {
-            owner_.codePackageRuntimeInformation_ = make_shared<CodePackageRuntimeInformation>(processPath_, processId);
+            owner_.codePackageRuntimeInformation_ = std::make_shared<CodePackageRuntimeInformation>(processPath_, processId);
 #if !defined(PLATFORM_UNIX)
             error = SetupAppHostMonitor(processId);
 #endif
@@ -426,8 +424,8 @@ private:
             else
             {
                 HostingSubsystem & hosting = owner_.Hosting;
-                wstring hostId = owner_.HostId;
-                owner_.procHandle_ = move(appHostProcessHandle);
+                std::wstring hostId = owner_.HostId;
+                owner_.procHandle_ = std::move(appHostProcessHandle);
                 auto hostMonitor = ProcessWait::CreateAndStart(
                     Handle(owner_.procHandle_->Value, Handle::DUPLICATE()),
                     processId,
@@ -437,7 +435,7 @@ private:
                     hosting.ApplicationHostManagerObj->OnApplicationHostTerminated(ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), hostId, exitCode);
                 });
 
-                owner_.apphostMonitor_ = move(hostMonitor);
+                owner_.apphostMonitor_ = std::move(hostMonitor);
             }
         }
         return ErrorCodeValue::Success;
@@ -677,7 +675,7 @@ protected:
             timeout);
 
         auto operation = owner_.Hosting.IpcServerObj.BeginRequest(
-            move(request),
+            std::move(request),
             owner_.HostId,
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnCodePackageActivationReplyReceived(operation); },
@@ -775,13 +773,13 @@ protected:
     {
         ActivateCodePackageRequest requestBody(codePackageInstance_->Context, activationId_, timeout);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHost));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ActivateCodePackageRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateActivateCodePackageRequest: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 private:
     MultiCodePackageApplicationHostProxy & owner_;
@@ -846,7 +844,7 @@ private:
             timeout);
         
         auto operation = owner_.Hosting.IpcServerObj.BeginRequest(
-            move(request),
+            std::move(request),
             owner_.HostId,
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnCodePackageDeactivationReplyReceived(operation); },
@@ -926,13 +924,13 @@ private:
     {
         DeactivateCodePackageRequest requestBody(codePackageInstanceId_, activationId_, timeout);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHost));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DeactivateCodePackageRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateDeactivateCodePackageRequest: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
     void RemoveCodePackageFromTable(AsyncOperationSPtr const & thisSPtr)
@@ -962,9 +960,9 @@ private:
 
 MultiCodePackageApplicationHostProxy::MultiCodePackageApplicationHostProxy(
     HostingSubsystemHolder const & hostingHolder,
-    wstring const & hostId,
+    std::wstring const & hostId,
     ApplicationHostIsolationContext const & isolationContext,
-    wstring const & runAsId,
+    std::wstring const & runAsId,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     bool removeServiceFabricRuntimeAccess)
     : ApplicationHostProxy(
@@ -1048,8 +1046,8 @@ ErrorCode MultiCodePackageApplicationHostProxy::EndDeactivateCodePackage(
 }
 
 AsyncOperationSPtr MultiCodePackageApplicationHostProxy::BeginGetContainerInfo(
-    wstring const &,
-    wstring const &,
+    std::wstring const &,
+    std::wstring const &,
     TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -1062,7 +1060,7 @@ AsyncOperationSPtr MultiCodePackageApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode MultiCodePackageApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    /* [out] */ wstring & containerInfo)
+    /* [out] */ std::wstring & containerInfo)
 {
     containerInfo = L"Operation not Supported";
     return CompletedAsyncOperation::End(operation);
@@ -1190,14 +1188,14 @@ void MultiCodePackageApplicationHostProxy::OnAbort()
 ErrorCode MultiCodePackageApplicationHostProxy::GetProcessDescription(
     /* [out] */ ProcessDescriptionUPtr & processDescription)
 {
-    wstring appDirectory;
-    wstring tempDirectory;
-    wstring workDirectory;
-    wstring logDirectory;
-    wstring startInDirectory;
+    std::wstring appDirectory;
+    std::wstring tempDirectory;
+    std::wstring workDirectory;
+    std::wstring logDirectory;
+    std::wstring startInDirectory;
 
     RunLayoutSpecification runLayout(Hosting.DeploymentFolder);
-    wstring applicationIdStr = this->ApplicationId.ToString();
+    std::wstring applicationIdStr = this->ApplicationId.ToString();
     appDirectory = runLayout.GetApplicationFolder(applicationIdStr);
 
     tempDirectory = runLayout.GetApplicationTempFolder(applicationIdStr);
@@ -1211,13 +1209,13 @@ ErrorCode MultiCodePackageApplicationHostProxy::GetProcessDescription(
 
     startInDirectory = workDirectory;
 
-    wstring dllHostPath;
-    wstring dllHostArguments;
+    std::wstring dllHostPath;
+    std::wstring dllHostArguments;
 
     error = Hosting.GetDllHostPathAndArguments(dllHostPath, dllHostArguments);
     if (!error.IsSuccess()) { return error; }
 
-    processDescription = make_unique<ProcessDescription>(
+    processDescription = std::make_unique<ProcessDescription>(
         dllHostPath,
         dllHostArguments,
         startInDirectory,
@@ -1235,7 +1233,7 @@ ErrorCode MultiCodePackageApplicationHostProxy::GetProcessDescription(
 }
 
 void MultiCodePackageApplicationHostProxy::NotifyTermination(
-    vector<pair<CodePackageActivationId, CodePackageInstanceSPtr>> const & hostedCodePackages)
+    std::vector<std::pair<CodePackageActivationId, CodePackageInstanceSPtr>> const & hostedCodePackages)
 {
     if (this->Hosting.State.Value > FabricComponentState::Opened)
     {

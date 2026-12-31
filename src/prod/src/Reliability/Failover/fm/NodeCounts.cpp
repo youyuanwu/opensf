@@ -7,7 +7,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.diagnostics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -28,23 +27,23 @@ NodeCounts::NodeCounts()
 {
 }
 
-string NodeCounts::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string NodeCounts::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "Nodes={0}\r\nUp={1}\r\nDown={2}\r\nDeactivatedNodes={3}\r\n  Pause={4}\r\n  Restart={5}\r\n  RemoveData={6}\r\n  RemoveNode={7}\r\nUnknown={8}\r\nRemovedNodes={9}\r\nPendingDeactivateNode={10}\r\nPendingFabricUpgrade={11}";
-    size_t index = 0;
+    std::string format = "Nodes={0}\r\nUp={1}\r\nDown={2}\r\nDeactivatedNodes={3}\r\n  Pause={4}\r\n  Restart={5}\r\n  RemoveData={6}\r\n  RemoveNode={7}\r\nUnknown={8}\r\nRemovedNodes={9}\r\nPendingDeactivateNode={10}\r\nPendingFabricUpgrade={11}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<size_t>(format, name + ".nodes", index);
-    traceEvent.AddEventField<size_t>(format, name + ".upNodeCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".downNodeCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".deactivatedNodes", index);
-    traceEvent.AddEventField<size_t>(format, name + ".pauseIntentNodes", index);
-    traceEvent.AddEventField<size_t>(format, name + ".restartIntentNodes", index);
-    traceEvent.AddEventField<size_t>(format, name + ".removeDataIntentNodes", index);
-    traceEvent.AddEventField<size_t>(format, name + ".removeNodeIntentNodes", index);
-    traceEvent.AddEventField<size_t>(format, name + ".unknownCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".removedNodeCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".pendingDeactivateNode", index);
-    traceEvent.AddEventField<size_t>(format, name + ".pendingFabricUpgrade", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".nodes", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".upNodeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".downNodeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".deactivatedNodes", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".pauseIntentNodes", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".restartIntentNodes", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".removeDataIntentNodes", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".removeNodeIntentNodes", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".unknownCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".removedNodeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".pendingDeactivateNode", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".pendingFabricUpgrade", index);
 
     return format;
 }

@@ -33,7 +33,6 @@ namespace ServiceModel { class QueryResult; }
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Transport;
@@ -90,14 +89,14 @@ public:
     ClientRequestJobItem(
         MessageUPtr &&message,
         ReceiverContextUPtr &&context)
-        : message_(move(message))
-        , context_(move(context))
+        : message_(std::move(message))
+        , context_(std::move(context))
     {
     }
 
     virtual void Process(EntreeServiceProxy &owner)
     {
-        owner.ProcessClientMessage(move(message_), context_->ReplyTarget);
+        owner.ProcessClientMessage(std::move(message_), context_->ReplyTarget);
     }
 
 private:
@@ -107,7 +106,7 @@ private:
 
 EntreeServiceProxy::EntreeServiceProxy(
     ComponentRoot const & root,
-    wstring const & listenAddress,
+    std::wstring const & listenAddress,
     ProxyToEntreeServiceIpcChannel &proxyToEntreeServiceTransport,
     SecuritySettings const& securitySettings)
     : HealthReportingTransport(root)
@@ -150,7 +149,7 @@ ErrorCode EntreeServiceProxy::OnOpen()
         return error;
     }
 
-    fileTransferGatewayUPtr_ = make_unique<FileTransferGateway>(
+    fileTransferGatewayUPtr_ = std::make_unique<FileTransferGateway>(
         Instance,
         receivingChannel_,
         demuxer_,
@@ -486,7 +485,7 @@ void EntreeServiceProxy::ProcessClientMessage(
 
     if (!error.IsSuccess())
     {
-        ReplyWithError(replyTarget, message->MessageId, move(error));
+        ReplyWithError(replyTarget, message->MessageId, std::move(error));
     }
 }
 
@@ -495,7 +494,7 @@ void EntreeServiceProxy::OnProcessClientMessageComplete(
     FabricActivityHeader const & activityHeader,
     ISendTarget::SPtr const & replyTarget,
     AsyncOperationSPtr const & asyncOperation,
-    wstring const & action,
+    std::wstring const & action,
     bool expectedCompletedSynchronously)
 {
     if (expectedCompletedSynchronously != asyncOperation->CompletedSynchronously)
@@ -545,7 +544,7 @@ void EntreeServiceProxy::OnProcessClientMessageComplete(
             error,
             activityHeader);
 
-        ReplyWithError(replyTarget, requestId, move(error));
+        ReplyWithError(replyTarget, requestId, std::move(error));
     }
 
     if (perfCounters_)
@@ -559,7 +558,7 @@ void EntreeServiceProxy::ReplyWithError(
     MessageId const & requestId,
     ErrorCode && error)
 {
-    MessageUPtr reply = NamingMessage::GetClientOperationFailure(requestId, move(error));
+    MessageUPtr reply = NamingMessage::GetClientOperationFailure(requestId, std::move(error));
     receivingChannel_->SendOneWay(replyTarget, std::move(reply));
 }
 
@@ -567,7 +566,7 @@ IClaimsTokenAuthenticator * EntreeServiceProxy::CreateClaimsTokenAuthenticator()
 {
     if (SecurityConfig::GetConfig().UseTestClaimsAuthenticator)
     {
-        testTokenAuthenticator_ = make_shared<TestTokenAuthenticator>();
+        testTokenAuthenticator_ = std::make_shared<TestTokenAuthenticator>();
         return &(*testTokenAuthenticator_);
     }
     else
@@ -578,7 +577,7 @@ IClaimsTokenAuthenticator * EntreeServiceProxy::CreateClaimsTokenAuthenticator()
 
 void EntreeServiceProxy::ClaimsHandler(
     /* [in] */ IClaimsTokenAuthenticator *tokenAuthenticator,
-    wstring const& token,
+    std::wstring const& token,
     SecurityContextSPtr const& context)
 {
     if (AzureActiveDirectory::ServerWrapper::IsAadEnabled() && !isAadServiceEnabled_)
@@ -605,10 +604,10 @@ void EntreeServiceProxy::LoadIsAadServiceEnabled()
 }
 
 void EntreeServiceProxy::ValidateAadToken(
-    wstring const & jwt,
+    std::wstring const & jwt,
     SecurityContextSPtr const & context)
 {
-    wstring claims;
+    std::wstring claims;
     TimeSpan expiration;
     auto error = AzureActiveDirectory::ServerWrapper::ValidateClaims(
         jwt,
@@ -631,7 +630,7 @@ void EntreeServiceProxy::OnAuthenticateComplete(
     SecurityContextSPtr const& context)
 {
     TimeSpan expirationTime;
-    vector<Claim> claimList;
+    std::vector<Claim> claimList;
     SecuritySettings::RoleClaims roleClaims;
 
     auto error = tokenAuthenticator->EndAuthenticate(operation, expirationTime, claimList);
@@ -665,7 +664,7 @@ AsyncOperationSPtr EntreeServiceProxy::BeginAuthenticate(
     ServiceRoutingAgentMessage::WrapForForwardingToTokenValidationService(*tokenMessage);
 
     return BeginProcessRequest(
-        move(tokenMessage),
+        std::move(tokenMessage),
         ISendTarget::SPtr(),
         timeout,
         callback,
@@ -675,7 +674,7 @@ AsyncOperationSPtr EntreeServiceProxy::BeginAuthenticate(
 ErrorCode EntreeServiceProxy::EndAuthenticate(
     AsyncOperationSPtr const& operation,
     /* [out] */ TimeSpan &expirationTime,
-    /* [out] */ vector<Claim> &claimsList)
+    /* [out] */ std::vector<Claim> &claimsList)
 {
     MessageUPtr replyMessage;
     auto error = EndProcessRequest(operation, replyMessage);
@@ -686,7 +685,7 @@ ErrorCode EntreeServiceProxy::EndAuthenticate(
         if (replyMessage->GetBody(body))
         {
             error = body.Error;
-            claimsList = move(body.ClaimsResult.ClaimsList);
+            claimsList = std::move(body.ClaimsResult.ClaimsList);
             expirationTime = body.TokenExpiryTime;
         }
         else
@@ -706,7 +705,7 @@ AsyncOperationSPtr EntreeServiceProxy::BeginProcessRequest(
     AsyncOperationSPtr const &parent)
 {
     return proxyToEntreeServiceTransport_.BeginSendToEntreeService(
-        move(message),
+        std::move(message),
         timeout,
         callback,
         parent);
@@ -730,7 +729,7 @@ AsyncOperationSPtr EntreeServiceProxy::BeginReport(
     SystemServices::ServiceRoutingAgentMessage::WrapForForwarding(*message);
     message->Headers.Add(FabricActivityHeader(Guid::NewGuid()));
     return proxyToEntreeServiceTransport_.BeginSendToEntreeService(
-        move(message),
+        std::move(message),
         timeout,
         callback,
         parent);
@@ -1070,7 +1069,7 @@ ErrorCode EntreeServiceProxy::InitializeExternalChannel()
     auto tokenAuthenticator = this->CreateClaimsTokenAuthenticator();
 
     this->receivingChannel_->SetClaimsHandler(
-        [this, tokenAuthenticator](wstring const& token, SecurityContextSPtr const& context)
+        [this, tokenAuthenticator](std::wstring const& token, SecurityContextSPtr const& context)
         {
             this->ClaimsHandler(tokenAuthenticator, token, context);
         });
@@ -1082,9 +1081,9 @@ ErrorCode EntreeServiceProxy::InitializeExternalChannel()
         this->receivingChannel_->SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata::CreateForAAD());
     }
 
-    demuxer_ = make_unique<Demuxer>(this->Root, receivingChannel_);
+    demuxer_ = std::make_unique<Demuxer>(this->Root, receivingChannel_);
 
-    clientRequestQueue_ = make_unique<CommonJobQueue<EntreeServiceProxy>>(
+    clientRequestQueue_ = std::make_unique<CommonJobQueue<EntreeServiceProxy>>(
         L"EntreeServiceProxy",
         *this,
         false,
@@ -1097,7 +1096,7 @@ ErrorCode EntreeServiceProxy::InitializeExternalChannel()
         Actor::NamingGateway,
         [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiverContext)
         {
-            if (!clientRequestQueue_->Enqueue(make_unique<ClientRequestJobItem>(message->Clone(), move(receiverContext))))
+            if (!clientRequestQueue_->Enqueue(std::make_unique<ClientRequestJobItem>(message->Clone(), std::move(receiverContext))))
             {
                 WriteWarning(
                     RequestProcessingFailedTraceComponent,
@@ -1118,11 +1117,11 @@ ErrorCode EntreeServiceProxy::InitializeExternalChannel()
         return error;
     }
 
-    requestReply_ = make_shared<RequestReply>(Root, receivingChannel_);
+    requestReply_ = std::make_shared<RequestReply>(Root, receivingChannel_);
     requestReply_->Open();
     demuxer_->SetReplyHandler(*requestReply_);
 
-    notificationManagerProxyUPtr_ = make_unique<ServiceNotificationManagerProxy>(
+    notificationManagerProxyUPtr_ = std::make_unique<ServiceNotificationManagerProxy>(
         this->Root,
         this->Instance,
         requestReply_,

@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Query;
@@ -36,18 +35,18 @@ QueryRequestContext::QueryRequestContext(
 }
 
 QueryRequestContext::QueryRequestContext(QueryRequestContext && other)
-    : ReplicaActivityTraceComponent(move(other))
+    : ReplicaActivityTraceComponent(std::move(other))
     , queryArgs_(other.queryArgs_)
-    , contextKind_(move(other.contextKind_))
-    , applicationHealthPolicy_(move(other.applicationHealthPolicy_))
-    , clusterHealthPolicy_(move(other.clusterHealthPolicy_))
-    , applicationHealthPolicies_(move(other.applicationHealthPolicies_))
-    , queryResult_(move(other.queryResult_))
-    , filters_(move(other.filters_))
-    , childrenKind_(move(other.childrenKind_))
-    , contextId_(move(other.contextId_))
-    , maxResults_(move(other.maxResults_))
-    , canCacheResult_(move(other.canCacheResult_))
+    , contextKind_(std::move(other.contextKind_))
+    , applicationHealthPolicy_(std::move(other.applicationHealthPolicy_))
+    , clusterHealthPolicy_(std::move(other.clusterHealthPolicy_))
+    , applicationHealthPolicies_(std::move(other.applicationHealthPolicies_))
+    , queryResult_(std::move(other.queryResult_))
+    , filters_(std::move(other.filters_))
+    , childrenKind_(std::move(other.childrenKind_))
+    , contextId_(std::move(other.contextId_))
+    , maxResults_(std::move(other.maxResults_))
+    , canCacheResult_(std::move(other.canCacheResult_))
 {
 }
 
@@ -55,17 +54,17 @@ QueryRequestContext & QueryRequestContext::operator = (QueryRequestContext && ot
 {
     if (this != &other)
     {
-        queryArgs_ = move(other.queryArgs_);
-        contextKind_ = move(other.contextKind_);
-        applicationHealthPolicy_ = move(other.applicationHealthPolicy_);
-        clusterHealthPolicy_ = move(other.clusterHealthPolicy_);
-        applicationHealthPolicies_ = move(other.applicationHealthPolicies_);
-        queryResult_ = move(other.queryResult_);
-        filters_ = move(other.filters_);
-        childrenKind_ = move(other.childrenKind_);
-        contextId_ = move(other.contextId_);
-        maxResults_ = move(other.maxResults_);
-        canCacheResult_ = move(other.canCacheResult_);
+        queryArgs_ = std::move(other.queryArgs_);
+        contextKind_ = std::move(other.contextKind_);
+        applicationHealthPolicy_ = std::move(other.applicationHealthPolicy_);
+        clusterHealthPolicy_ = std::move(other.clusterHealthPolicy_);
+        applicationHealthPolicies_ = std::move(other.applicationHealthPolicies_);
+        queryResult_ = std::move(other.queryResult_);
+        filters_ = std::move(other.filters_);
+        childrenKind_ = std::move(other.childrenKind_);
+        contextId_ = std::move(other.contextId_);
+        maxResults_ = std::move(other.maxResults_);
+        canCacheResult_ = std::move(other.canCacheResult_);
     }
 
     return *this;
@@ -106,7 +105,7 @@ Common::ErrorCode QueryRequestContext::SetApplicationHealthPolicy(
         return error;
     }
 
-    applicationHealthPolicy_ = make_shared<ApplicationHealthPolicy>(std::move(applicationHealthPolicy));
+    applicationHealthPolicy_ = std::make_shared<ApplicationHealthPolicy>(std::move(applicationHealthPolicy));
     return ErrorCode::Success();
 }
 
@@ -120,13 +119,13 @@ Common::ErrorCode QueryRequestContext::SetClusterHealthPolicy(
         return error;
     }
 
-    clusterHealthPolicy_ = make_shared<ClusterHealthPolicy>(std::move(clusterHealthPolicy));
+    clusterHealthPolicy_ = std::make_shared<ClusterHealthPolicy>(std::move(clusterHealthPolicy));
     return ErrorCode::Success();
 }
 
 Common::ErrorCode QueryRequestContext::SetClusterHealthPolicy()
 {
-    wstring healthPolicyArg;
+    std::wstring healthPolicyArg;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ClusterHealthPolicy, healthPolicyArg))
     {
         auto error = SetClusterHealthPolicy(healthPolicyArg);
@@ -148,7 +147,7 @@ Common::ErrorCode QueryRequestContext::SetClusterHealthPolicy()
 
 Common::ErrorCode QueryRequestContext::SetApplicationHealthPolicy()
 {
-    wstring healthPolicyArg;
+    std::wstring healthPolicyArg;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ApplicationHealthPolicy, healthPolicyArg))
     {
         auto error = SetApplicationHealthPolicy(healthPolicyArg);
@@ -170,12 +169,12 @@ Common::ErrorCode QueryRequestContext::SetApplicationHealthPolicy()
 
 Common::ErrorCode QueryRequestContext::SetContinuationToken()
 {
-    wstring continuationToken;
+    std::wstring continuationToken;
     if (queryArgs_.TryGetValue(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken))
     {
         // Can't cache result if continuation token is specified
         canCacheResult_ = false;
-        continuationToken_ = move(continuationToken);
+        continuationToken_ = std::move(continuationToken);
     }
 
     return ErrorCode::Success();
@@ -228,7 +227,7 @@ Common::ErrorCode QueryRequestContext::SetMaxResults()
 
     if (error.IsError(ErrorCodeValue::InvalidArgument) || maxResults < 0)
     {
-        wstring maxResultsString;
+        std::wstring maxResultsString;
         queryArgs_.TryGetValue(Query::QueryResourceProperties::QueryMetadata::MaxResults, maxResultsString);
 
         return ErrorCode(
@@ -241,7 +240,7 @@ Common::ErrorCode QueryRequestContext::SetMaxResults()
 
 Common::ErrorCode QueryRequestContext::SetApplicationHealthPolicyMap()
 {
-    wstring healthPolicyArg;
+    std::wstring healthPolicyArg;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ApplicationHealthPolicyMap, healthPolicyArg))
     {
         ApplicationHealthPolicyMap policies;
@@ -255,7 +254,7 @@ Common::ErrorCode QueryRequestContext::SetApplicationHealthPolicyMap()
             return error;
         }
 
-        applicationHealthPolicies_ = make_shared<ApplicationHealthPolicyMap>(move(policies));
+        applicationHealthPolicies_ = std::make_shared<ApplicationHealthPolicyMap>(std::move(policies));
         // Can't cache result if custom policies are specified
         canCacheResult_ = false;
     }
@@ -266,7 +265,7 @@ Common::ErrorCode QueryRequestContext::SetApplicationHealthPolicyMap()
 Common::ErrorCode QueryRequestContext::GetPartitionHealthStatsFilter(
     /* [in][out] */ ServiceModel::PartitionHealthStatisticsFilterUPtr & statsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
     {
         PartitionHealthStatisticsFilter filter;
@@ -280,7 +279,7 @@ Common::ErrorCode QueryRequestContext::GetPartitionHealthStatsFilter(
             return error;
         }
 
-        statsFilter = make_unique<PartitionHealthStatisticsFilter>(move(filter));
+        statsFilter = std::make_unique<PartitionHealthStatisticsFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -289,7 +288,7 @@ Common::ErrorCode QueryRequestContext::GetPartitionHealthStatsFilter(
 Common::ErrorCode QueryRequestContext::GetServiceHealthStatsFilter(
     /* [in][out] */ ServiceModel::ServiceHealthStatisticsFilterUPtr & statsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
     {
         ServiceHealthStatisticsFilter filter;
@@ -303,7 +302,7 @@ Common::ErrorCode QueryRequestContext::GetServiceHealthStatsFilter(
             return error;
         }
 
-        statsFilter = make_unique<ServiceHealthStatisticsFilter>(move(filter));
+        statsFilter = std::make_unique<ServiceHealthStatisticsFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -312,7 +311,7 @@ Common::ErrorCode QueryRequestContext::GetServiceHealthStatsFilter(
 Common::ErrorCode QueryRequestContext::GetApplicationHealthStatsFilter(
     /* [in][out] */ ServiceModel::ApplicationHealthStatisticsFilterUPtr & statsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
     {
         ApplicationHealthStatisticsFilter filter;
@@ -326,7 +325,7 @@ Common::ErrorCode QueryRequestContext::GetApplicationHealthStatsFilter(
             return error;
         }
 
-        statsFilter = make_unique<ApplicationHealthStatisticsFilter>(move(filter));
+        statsFilter = std::make_unique<ApplicationHealthStatisticsFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -335,7 +334,7 @@ Common::ErrorCode QueryRequestContext::GetApplicationHealthStatsFilter(
 Common::ErrorCode QueryRequestContext::GetDeployedApplicationHealthStatsFilter(
     /* [in][out] */ ServiceModel::DeployedApplicationHealthStatisticsFilterUPtr & statsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
     {
         DeployedApplicationHealthStatisticsFilter filter;
@@ -349,7 +348,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedApplicationHealthStatsFilter(
             return error;
         }
 
-        statsFilter = make_unique<DeployedApplicationHealthStatisticsFilter>(move(filter));
+        statsFilter = std::make_unique<DeployedApplicationHealthStatisticsFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -358,7 +357,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedApplicationHealthStatsFilter(
 Common::ErrorCode QueryRequestContext::GetClusterHealthStatsFilter(
     /* [in][out] */ ServiceModel::ClusterHealthStatisticsFilterUPtr & statsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
     {
         ClusterHealthStatisticsFilter filter;
@@ -377,7 +376,7 @@ Common::ErrorCode QueryRequestContext::GetClusterHealthStatsFilter(
             canCacheResult_ = false;
         }
 
-        statsFilter = make_unique<ClusterHealthStatisticsFilter>(move(filter));
+        statsFilter = std::make_unique<ClusterHealthStatisticsFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -385,7 +384,7 @@ Common::ErrorCode QueryRequestContext::GetClusterHealthStatsFilter(
 
 Common::ErrorCode QueryRequestContext::GetEventsFilter(/* [in][out] */ std::unique_ptr<ServiceModel::HealthEventsFilter> & eventsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::EventsFilter, filterString))
     {
         HealthEventsFilter filter;
@@ -399,7 +398,7 @@ Common::ErrorCode QueryRequestContext::GetEventsFilter(/* [in][out] */ std::uniq
             return error;
         }
 
-        eventsFilter = make_unique<HealthEventsFilter>(move(filter));
+        eventsFilter = std::make_unique<HealthEventsFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -408,7 +407,7 @@ Common::ErrorCode QueryRequestContext::GetEventsFilter(/* [in][out] */ std::uniq
 Common::ErrorCode QueryRequestContext::GetServicesFilter(
     /* [in][out] */ std::unique_ptr<ServiceModel::ServiceHealthStatesFilter> & servicesFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ServicesFilter, filterString))
     {
         ServiceHealthStatesFilter filter;
@@ -422,7 +421,7 @@ Common::ErrorCode QueryRequestContext::GetServicesFilter(
             return error;
         }
 
-        servicesFilter = make_unique<ServiceHealthStatesFilter>(move(filter));
+        servicesFilter = std::make_unique<ServiceHealthStatesFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -431,7 +430,7 @@ Common::ErrorCode QueryRequestContext::GetServicesFilter(
 Common::ErrorCode QueryRequestContext::GetDeployedApplicationsFilter(
     /* [in][out] */ std::unique_ptr<ServiceModel::DeployedApplicationHealthStatesFilter> & deployedApplicationsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::DeployedApplicationsFilter, filterString))
     {
         DeployedApplicationHealthStatesFilter filter;
@@ -445,7 +444,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedApplicationsFilter(
             return error;
         }
 
-        deployedApplicationsFilter = make_unique<DeployedApplicationHealthStatesFilter>(move(filter));
+        deployedApplicationsFilter = std::make_unique<DeployedApplicationHealthStatesFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -454,7 +453,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedApplicationsFilter(
 Common::ErrorCode QueryRequestContext::GetDeployedServicePackagesFilter(
     /* [in][out] */ std::unique_ptr<ServiceModel::DeployedServicePackageHealthStatesFilter> & deployedServicePackagesFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::DeployedServicePackagesFilter, filterString))
     {
         DeployedServicePackageHealthStatesFilter filter;
@@ -468,7 +467,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedServicePackagesFilter(
             return error;
         }
 
-        deployedServicePackagesFilter = make_unique<DeployedServicePackageHealthStatesFilter>(move(filter));
+        deployedServicePackagesFilter = std::make_unique<DeployedServicePackageHealthStatesFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -477,7 +476,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedServicePackagesFilter(
 Common::ErrorCode QueryRequestContext::GetPartitionsFilter(
     /* [in][out] */ std::unique_ptr<ServiceModel::PartitionHealthStatesFilter> & partitionsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::PartitionsFilter, filterString))
     {
         PartitionHealthStatesFilter filter;
@@ -491,7 +490,7 @@ Common::ErrorCode QueryRequestContext::GetPartitionsFilter(
             return error;
         }
 
-        partitionsFilter = make_unique<PartitionHealthStatesFilter>(move(filter));
+        partitionsFilter = std::make_unique<PartitionHealthStatesFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -500,7 +499,7 @@ Common::ErrorCode QueryRequestContext::GetPartitionsFilter(
 Common::ErrorCode QueryRequestContext::GetNodesFilter(
     /* [in][out] */ std::unique_ptr<ServiceModel::NodeHealthStatesFilter> & nodesFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::NodesFilter, filterString))
     {
         NodeHealthStatesFilter filter;
@@ -514,7 +513,7 @@ Common::ErrorCode QueryRequestContext::GetNodesFilter(
             return error;
         }
 
-        nodesFilter = make_unique<NodeHealthStatesFilter>(move(filter));
+        nodesFilter = std::make_unique<NodeHealthStatesFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -523,7 +522,7 @@ Common::ErrorCode QueryRequestContext::GetNodesFilter(
 Common::ErrorCode QueryRequestContext::GetApplicationsFilter(
     /* [in][out] */ std::unique_ptr<ServiceModel::ApplicationHealthStatesFilter> & applicationsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ApplicationsFilter, filterString))
     {
         ApplicationHealthStatesFilter filter;
@@ -537,7 +536,7 @@ Common::ErrorCode QueryRequestContext::GetApplicationsFilter(
             return error;
         }
 
-        applicationsFilter = make_unique<ApplicationHealthStatesFilter>(move(filter));
+        applicationsFilter = std::make_unique<ApplicationHealthStatesFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -546,7 +545,7 @@ Common::ErrorCode QueryRequestContext::GetApplicationsFilter(
 Common::ErrorCode QueryRequestContext::GetReplicasFilter(
     /* [in][out] */ std::unique_ptr<ServiceModel::ReplicaHealthStatesFilter> & replicasFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ReplicasFilter, filterString))
     {
         ReplicaHealthStatesFilter filter;
@@ -560,7 +559,7 @@ Common::ErrorCode QueryRequestContext::GetReplicasFilter(
             return error;
         }
 
-        replicasFilter = make_unique<ReplicaHealthStatesFilter>(move(filter));
+        replicasFilter = std::make_unique<ReplicaHealthStatesFilter>(std::move(filter));
     }
 
     return ErrorCode::Success();
@@ -569,7 +568,7 @@ Common::ErrorCode QueryRequestContext::GetReplicasFilter(
 Common::ErrorCode QueryRequestContext::GetNodesFilter(
     /* [in][out] */ ServiceModel::NodeHealthStateFilterListWrapper & nodesFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::NodeFilters, filterString))
     {
         auto error = NodeHealthStateFilterListWrapper::FromJsonString(filterString, nodesFilter);
@@ -589,7 +588,7 @@ Common::ErrorCode QueryRequestContext::GetNodesFilter(
 Common::ErrorCode QueryRequestContext::GetApplicationsFilter(
     /* [in][out] */ ServiceModel::ApplicationHealthStateFilterListWrapper & applicationsFilter) const
 {
-    wstring filterString;
+    std::wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ApplicationFilters, filterString))
     {
         auto error = ApplicationHealthStateFilterListWrapper::FromJsonString(filterString, applicationsFilter);
@@ -611,9 +610,9 @@ std::wstring QueryRequestContext::GetFilterDescription() const
     return wformatString(queryArgs_);
 }
 
-size_t QueryRequestContext::GetMaxAllowedSize()
+std::size_t QueryRequestContext::GetMaxAllowedSize()
 {
-    return static_cast<size_t>(
+    return static_cast<std::size_t>(
         static_cast<double>(ManagementConfig::GetConfig().MaxMessageSize) * ManagementConfig::GetConfig().MessageContentBufferRatio);
 }
 
@@ -637,7 +636,7 @@ void QueryRequestContext::AddQueryListResults(ServiceModel::ListPager<TAggregate
         static_cast<std::uint64_t>(pager.Entries.size()),
         continuationToken_);
 
-    this->SetQueryResult(QueryResult(move(pager)));
+    this->SetQueryResult(QueryResult(std::move(pager)));
 }
 
 void QueryRequestContext::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
@@ -665,25 +664,25 @@ void QueryRequestContext::InitializeEmptyQueryResult()
     switch (childrenKind_)
     {
     case HealthEntityKind::Replica:
-        this->SetQueryResult(QueryResult(vector<ReplicaAggregatedHealthState>()));
+        this->SetQueryResult(QueryResult(std::vector<ReplicaAggregatedHealthState>()));
         break;
     case HealthEntityKind::Partition:
-        this->SetQueryResult(QueryResult(vector<PartitionAggregatedHealthState>()));
+        this->SetQueryResult(QueryResult(std::vector<PartitionAggregatedHealthState>()));
         break;
     case HealthEntityKind::Service:
-        this->SetQueryResult(QueryResult(vector<ServiceAggregatedHealthState>()));
+        this->SetQueryResult(QueryResult(std::vector<ServiceAggregatedHealthState>()));
         break;
     case HealthEntityKind::DeployedApplication:
-        this->SetQueryResult(QueryResult(vector<DeployedApplicationAggregatedHealthState>()));
+        this->SetQueryResult(QueryResult(std::vector<DeployedApplicationAggregatedHealthState>()));
         break;
     case HealthEntityKind::DeployedServicePackage:
-        this->SetQueryResult(QueryResult(vector<DeployedServicePackageAggregatedHealthState>()));
+        this->SetQueryResult(QueryResult(std::vector<DeployedServicePackageAggregatedHealthState>()));
         break;
     case HealthEntityKind::Application:
-        this->SetQueryResult(QueryResult(vector<ApplicationAggregatedHealthState>()));
+        this->SetQueryResult(QueryResult(std::vector<ApplicationAggregatedHealthState>()));
         break;
     case HealthEntityKind::Node:
-        this->SetQueryResult(QueryResult(vector<NodeAggregatedHealthState>()));
+        this->SetQueryResult(QueryResult(std::vector<NodeAggregatedHealthState>()));
         break;
     default:
         break;

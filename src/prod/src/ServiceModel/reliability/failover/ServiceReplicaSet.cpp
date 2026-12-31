@@ -13,13 +13,12 @@ import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 INITIALIZE_SIZE_ESTIMATION(ServiceReplicaSet)
 
-GlobalWString InvalidPrimaryTrace = make_global<wstring>(L"Primary=[-invalid-], ");
-GlobalWString SecondariesTrace = make_global<wstring>(L"Secondaries");
-GlobalWString ReplicasTrace = make_global<wstring>(L"Replicas");
+GlobalWString InvalidPrimaryTrace = make_global<std::wstring>(L"Primary=[-invalid-], ");
+GlobalWString SecondariesTrace = make_global<std::wstring>(L"Secondaries");
+GlobalWString ReplicasTrace = make_global<std::wstring>(L"Replicas");
 
 ServiceReplicaSet::ServiceReplicaSet()
     : isStateful_(false),
@@ -38,8 +37,8 @@ ServiceReplicaSet::ServiceReplicaSet(
     std::int64_t lookupVersion)
     : isStateful_(isStateful),
     isPrimaryLocationValid_(isPrimaryLocationValid),
-    primaryLocation_(move(primaryLocation)),
-    replicaLocations_(move(replicaLocations)),
+    primaryLocation_(std::move(primaryLocation)),
+    replicaLocations_(std::move(replicaLocations)),
     lookupVersion_(lookupVersion)
 {
 }
@@ -160,11 +159,11 @@ void ServiceReplicaSet::WriteTo(/* [in] */ Common::TextWriter & w, Common::Forma
     w.WriteLine("Version: {0}", lookupVersion_);
 }
 
-string ServiceReplicaSet::AddField(Common::TraceEvent &traceEvent, string const& name)
+std::string ServiceReplicaSet::AddField(Common::TraceEvent &traceEvent, std::string const& name)
 {
-    traceEvent.AddField<wstring>(name + ".primary");
-    traceEvent.AddField<wstring>(name + ".replicaType");
-    traceEvent.AddField<wstring>(name + ".replicas");
+    traceEvent.AddField<std::wstring>(name + ".primary");
+    traceEvent.AddField<std::wstring>(name + ".replicaType");
+    traceEvent.AddField<std::wstring>(name + ".replicas");
     traceEvent.AddField<std::int64_t>(name + ".version");
     return "{0}{1}=[{2}], Version={3}";
 }
@@ -179,18 +178,18 @@ void ServiceReplicaSet::FillEventData(TraceEventContext &context) const
         }
         else
         {
-            context.Write<wstring>(*InvalidPrimaryTrace);
+            context.Write<std::wstring>(*InvalidPrimaryTrace);
         }
 
-        context.Write<wstring>(*SecondariesTrace);
+        context.Write<std::wstring>(*SecondariesTrace);
     }
     else
     {
-        context.Write<wstring>(L"");
-        context.Write<wstring>(*ReplicasTrace);   
+        context.Write<std::wstring>(L"");
+        context.Write<std::wstring>(*ReplicasTrace);
     }
 
-    wstring replicas;
+    std::wstring replicas;
     StringWriter writer(replicas);
     bool isFirst = true;
     for (auto it = replicaLocations_.begin(); it != replicaLocations_.end(); ++it)
@@ -207,7 +206,7 @@ void ServiceReplicaSet::FillEventData(TraceEventContext &context) const
         writer << L"'" << *it << L"'";
     }
 
-    context.WriteCopy<wstring>(replicas);
+    context.WriteCopy<std::wstring>(replicas);
 
     context.Write<std::int64_t>(lookupVersion_);
 }

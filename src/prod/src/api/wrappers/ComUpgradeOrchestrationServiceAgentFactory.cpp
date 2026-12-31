@@ -10,7 +10,6 @@
 import std;
 import opensf.api.agents;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 

@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,9 +25,9 @@ ServiceGroupMemberDescription::ServiceGroupMemberDescription(ServiceGroupMemberD
 }
 
 ServiceGroupMemberDescription::ServiceGroupMemberDescription(ServiceGroupMemberDescription && other) :
-    ServiceTypeName(move(other.ServiceTypeName)), 
-    MemberName(move(other.MemberName)),
-    LoadMetrics(move(other.LoadMetrics))
+    ServiceTypeName(std::move(other.ServiceTypeName)),
+    MemberName(std::move(other.MemberName)),
+    LoadMetrics(std::move(other.LoadMetrics))
 {
 }
 
@@ -48,9 +47,9 @@ ServiceGroupMemberDescription const & ServiceGroupMemberDescription::operator = 
 {
     if (this != &other)
     {
-        this->ServiceTypeName = move(other.ServiceTypeName);
-        this->MemberName = move(other.MemberName);
-        this->LoadMetrics = move(other.LoadMetrics);
+        this->ServiceTypeName = std::move(other.ServiceTypeName);
+        this->MemberName = std::move(other.MemberName);
+        this->LoadMetrics = std::move(other.LoadMetrics);
     }
 
     return *this;
@@ -66,9 +65,9 @@ bool ServiceGroupMemberDescription::operator == (ServiceGroupMemberDescription c
     equals = StringUtility::AreEqualCaseInsensitive(this->MemberName, other.MemberName);
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
     {
-        auto it = find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
+        auto it = std::find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
         equals = it != other.LoadMetrics.end();
         if (!equals) { return equals; }
     }

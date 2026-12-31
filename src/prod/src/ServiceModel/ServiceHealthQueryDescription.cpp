@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -31,8 +30,8 @@ ServiceHealthQueryDescription::ServiceHealthQueryDescription()
 ServiceHealthQueryDescription::ServiceHealthQueryDescription(
     Common::NamingUri && serviceName,
     std::unique_ptr<ApplicationHealthPolicy> && healthPolicy)
-    : serviceName_(move(serviceName))
-    , healthPolicy_(move(healthPolicy))
+    : serviceName_(std::move(serviceName))
+    , healthPolicy_(std::move(healthPolicy))
     , eventsFilter_()
     , partitionsFilter_()
     , healthStatsFilter_()
@@ -68,7 +67,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
             return error;
         }
 
-        healthPolicy_ = make_unique<ApplicationHealthPolicy>(move(appPolicy));
+        healthPolicy_ = std::make_unique<ApplicationHealthPolicy>(std::move(appPolicy));
     }
 
     // EventsFilter
@@ -82,7 +81,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     // PartitionsFilter
@@ -96,7 +95,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
             return error;
         }
 
-        partitionsFilter_ = make_unique<PartitionHealthStatesFilter>(move(partitionsFilter));
+        partitionsFilter_ = std::make_unique<PartitionHealthStatesFilter>(std::move(partitionsFilter));
     }
 
     if (publicServiceHealthQueryDescription.Reserved != nullptr)
@@ -106,7 +105,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
         // ClusterHealthStatisticsFilter
         if (ex1->HealthStatisticsFilter != nullptr)
         {
-            healthStatsFilter_ = make_unique<ServiceHealthStatisticsFilter>();
+            healthStatsFilter_ = std::make_unique<ServiceHealthStatisticsFilter>();
             auto error = healthStatsFilter_->FromPublicApi(*ex1->HealthStatisticsFilter);
             if (!error.IsSuccess())
             {

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <queue>
 #include "Transport/ComponentImports.h"
 #include "ServiceCommunicationTransport.h"
 #include "ServiceCommunicationTransportSettings.h"
@@ -79,7 +80,6 @@ using namespace Common;
 using namespace Transport;
 using namespace Api;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 
 static const StringLiteral TraceType("ServiceCommunicationTransport");
 
@@ -87,25 +87,25 @@ class ServiceCommunicationTransport::ClientTable
 {
     DENY_COPY(ClientTable);
 public:
-    ClientTable(wstring const & traceId);
+    ClientTable(std::wstring const & traceId);
 
-    bool UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, ReceiverContextUPtr && context, ServiceMethodCallDispatcherSPtr const & dispatcher);
-    ClientConnectionStateInfoSPtr  GetClientConnectionStateInfo(wstring const & clientId);
-    ClientConnectionStateInfoSPtr  GetClientConnectionStateInfoUsingSendTarget(wstring const & targetId);
-    void Remove(wstring const & clientId);
-    ISendTarget::SPtr GetSendTarget(wstring const & clientId);
+    bool UpdateIfNeeded(std::wstring const & clientId, ISendTarget::SPtr const & sendTarget, ReceiverContextUPtr && context, ServiceMethodCallDispatcherSPtr const & dispatcher);
+    ClientConnectionStateInfoSPtr  GetClientConnectionStateInfo(std::wstring const & clientId);
+    ClientConnectionStateInfoSPtr  GetClientConnectionStateInfoUsingSendTarget(std::wstring const & targetId);
+    void Remove(std::wstring const & clientId);
+    ISendTarget::SPtr GetSendTarget(std::wstring const & clientId);
 
-    vector<ClientConnectionStateInfoSPtr> RemoveClients(wstring const & serviceInfo);
+    std::vector<ClientConnectionStateInfoSPtr> RemoveClients(std::wstring const & serviceInfo);
 
 private:
-    unordered_map<wstring /* client ID */, ClientConnectionStateInfoSPtr> clients_;
+    std::unordered_map<std::wstring /* client ID */, ClientConnectionStateInfoSPtr> clients_;
     //TODO: Optimize lookup to not to use 2 maps.
-    unordered_map<wstring /* Send Target ID */, pair<wstring/*ClientId*/, wstring /*ServiceLocation*/ >> sendTargetToClientId_;
-    wstring traceId_;
+    std::unordered_map<std::wstring /* Send Target ID */, std::pair<std::wstring/*ClientId*/, std::wstring /*ServiceLocation*/ >> sendTargetToClientId_;
+    std::wstring traceId_;
 };
 
 ClientConnectionStateInfoSPtr ServiceCommunicationTransport::ClientTable::GetClientConnectionStateInfo(
-    wstring const & clientId)
+    std::wstring const & clientId)
 {
     auto iter = clients_.find(clientId);
     if (iter == clients_.end())
@@ -116,7 +116,7 @@ ClientConnectionStateInfoSPtr ServiceCommunicationTransport::ClientTable::GetCli
 }
 
 ClientConnectionStateInfoSPtr ServiceCommunicationTransport::ClientTable::GetClientConnectionStateInfoUsingSendTarget(
-    wstring const & sendTargetId)
+    std::wstring const & sendTargetId)
 {
     auto iter = sendTargetToClientId_.find(sendTargetId);
     if (iter == sendTargetToClientId_.end())
@@ -129,27 +129,27 @@ ClientConnectionStateInfoSPtr ServiceCommunicationTransport::ClientTable::GetCli
 
 }
 
-ServiceCommunicationTransport::ClientTable::ClientTable(wstring const &traceId)
+ServiceCommunicationTransport::ClientTable::ClientTable(std::wstring const &traceId)
 {
     this->traceId_ = traceId;
 }
 
-bool ServiceCommunicationTransport::ClientTable::UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, ReceiverContextUPtr && context, ServiceMethodCallDispatcherSPtr const & dispatcher)
+bool ServiceCommunicationTransport::ClientTable::UpdateIfNeeded(std::wstring const & clientId, ISendTarget::SPtr const & sendTarget, ReceiverContextUPtr && context, ServiceMethodCallDispatcherSPtr const & dispatcher)
 {
 
     auto iter = clients_.find(clientId);
     if (iter == clients_.end())
     {
-        auto clientConnectionState = make_shared<ClientConnectionStateInfo>(sendTarget, dispatcher, clientId, move(context));
-        clients_.emplace(pair<wstring, ClientConnectionStateInfoSPtr>(clientId, clientConnectionState));
-        sendTargetToClientId_.emplace(pair<wstring, pair<wstring, wstring>>(sendTarget->Id(), pair<wstring, wstring>(clientId, dispatcher->ServiceInfo)));
+        auto clientConnectionState = std::make_shared<ClientConnectionStateInfo>(sendTarget, dispatcher, clientId, std::move(context));
+        clients_.emplace(std::pair<std::wstring, ClientConnectionStateInfoSPtr>(clientId, clientConnectionState));
+        sendTargetToClientId_.emplace(std::pair<std::wstring, std::pair<std::wstring, std::wstring>>(sendTarget->Id(), std::pair<std::wstring, std::wstring>(clientId, dispatcher->ServiceInfo)));
         WriteNoise(TraceType, this->traceId_, "Updating Client  {0} Entry", clientId);
         return true;
     }
     return false;
 }
 
-void ServiceCommunicationTransport::ClientTable::Remove(wstring const & clientId)
+void ServiceCommunicationTransport::ClientTable::Remove(std::wstring const & clientId)
 {
     auto clientIditer = clients_.find(clientId);
     if (clientIditer == clients_.cend())
@@ -171,7 +171,7 @@ void ServiceCommunicationTransport::ClientTable::Remove(wstring const & clientId
 
 }
 
-ISendTarget::SPtr ServiceCommunicationTransport::ClientTable::GetSendTarget(wstring const & clientId)
+ISendTarget::SPtr ServiceCommunicationTransport::ClientTable::GetSendTarget(std::wstring const & clientId)
 {
     auto iter = clients_.find(clientId);
     if (iter == clients_.cend())
@@ -181,10 +181,10 @@ ISendTarget::SPtr ServiceCommunicationTransport::ClientTable::GetSendTarget(wstr
     return iter->second->Get_SendTarget();
 }
 
-vector<ClientConnectionStateInfoSPtr> ServiceCommunicationTransport::ClientTable::RemoveClients(wstring const& serviceInfo)
+std::vector<ClientConnectionStateInfoSPtr> ServiceCommunicationTransport::ClientTable::RemoveClients(std::wstring const& serviceInfo)
 {
     auto sendTargetsItr = clients_.begin();
-    vector<ClientConnectionStateInfoSPtr> clientInfoList;
+    std::vector<ClientConnectionStateInfoSPtr> clientInfoList;
     WriteInfo(TraceType, this->traceId_, "Removing ClientTable Entries  for Service {0}", serviceInfo);
     while (sendTargetsItr != clients_.end())
     {
@@ -225,7 +225,7 @@ public:
 
     ~OnConnectAsyncOperation() {}
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & clientId)
+    static ErrorCode End(AsyncOperationSPtr const & operation, std::wstring & clientId)
     {
         auto casted = AsyncOperation::End<OnConnectAsyncOperation>(operation);
         clientId = casted->clientConnection_->Get_ClientId();
@@ -269,8 +269,8 @@ public:
     OnDisconnectAsyncOperation(
         /* [in] */ IServiceConnectionHandlerPtr const & connectHandler,
         ClientConnectionStateInfoSPtr const & clientInfo,
-        wstring const & serviceLocation,
-        wstring const & traceId,
+        std::wstring const & serviceLocation,
+        std::wstring const & traceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -343,8 +343,8 @@ private:
 
     IServiceConnectionHandlerPtr const & connectHandler_;
     ClientConnectionStateInfoSPtr clientInfo_;
-    wstring serviceLocation_;
-    wstring traceId_;
+    std::wstring serviceLocation_;
+    std::wstring traceId_;
 };
 
 class ServiceCommunicationTransport::DisconnectClientsAsyncOperation
@@ -354,9 +354,9 @@ class ServiceCommunicationTransport::DisconnectClientsAsyncOperation
 
 public:
     DisconnectClientsAsyncOperation(
-        vector<ClientConnectionStateInfoSPtr> const & clientIds,
+        std::vector<ClientConnectionStateInfoSPtr> const & clientIds,
         ServiceMethodCallDispatcherSPtr const & dispatcher,
-        wstring const & traceId,
+        std::wstring const & traceId,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent) :
         ParallelVectorAsyncOperation<ClientConnectionStateInfoSPtr, ErrorCode>(clientIds, callback, parent)
@@ -367,7 +367,7 @@ public:
 
     ~DisconnectClientsAsyncOperation() {}
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, vector<ErrorCode> & errors)
+    static ErrorCode End(AsyncOperationSPtr const & operation, std::vector<ErrorCode> & errors)
     {
         return ParallelVectorAsyncOperation::End(operation, errors);
     }
@@ -397,7 +397,7 @@ protected:
 private:
 
     ServiceMethodCallDispatcherSPtr dispatcher_;
-    wstring traceId_;
+    std::wstring traceId_;
 };
 
 class ServiceCommunicationTransport::UnRegisterAsyncOperation
@@ -408,8 +408,8 @@ class ServiceCommunicationTransport::UnRegisterAsyncOperation
 public:
     UnRegisterAsyncOperation(
         ServiceCommunicationTransport  & owner,
-        wstring const & serviceInfo,
-        wstring const & traceId,
+        std::wstring const & serviceInfo,
+        std::wstring const & traceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -432,7 +432,7 @@ protected:
     {
         auto dispatcher = transport_.messageHandlerCollection_->GetMessageHandler(serviceInfo_);
         transport_.messageHandlerCollection_->UnregisterMessageHandler(serviceInfo_);
-        vector<ClientConnectionStateInfoSPtr> clientInfo;
+        std::vector<ClientConnectionStateInfoSPtr> clientInfo;
         {
             AcquireWriteLock grab(transport_.clientTablelock_);
             clientInfo = transport_.clientTable_->RemoveClients(dispatcher->get_ServiceInfo());
@@ -472,8 +472,8 @@ protected:
     }
 private:
     ServiceCommunicationTransport & transport_;
-    wstring const & serviceInfo_;
-    wstring const & traceId_;
+    std::wstring const & serviceInfo_;
+    std::wstring const & traceId_;
 
 };
 
@@ -497,10 +497,10 @@ AsyncOperationSPtr ServiceCommunicationTransport::BeginRequest(
     {
         WriteWarning(TraceType, this->traceId_, "Cannot Connect to Unknown Client");
         //Request Reply Operation has the logic of handling nullptr send Target
-        return requestReply_.BeginRequest(move(message), sendTarget, timeout, callback, parent);
+        return requestReply_.BeginRequest(std::move(message), sendTarget, timeout, callback, parent);
     }
 
-    return this->requestReply_.BeginRequest(move(message), sendTarget, TransportPriority::Normal, timeout, callback, parent);
+    return this->requestReply_.BeginRequest(std::move(message), sendTarget, TransportPriority::Normal, timeout, callback, parent);
 }
 
 ErrorCode ServiceCommunicationTransport::EndRequest(
@@ -534,7 +534,7 @@ ErrorCode  ServiceCommunicationTransport::SendOneWay(
     Protocol::AddAsyncOperation(message->Headers, false);
     message->Headers.Add(ActorHeader(Actor::ServiceCommunicationActor));
 
-    auto errorcode = transport_->SendOneWay(sendTarget, move(message));
+    auto errorcode = transport_->SendOneWay(sendTarget, std::move(message));
     if (!errorcode.IsSuccess() && ServiceCommunicationHelper::IsCannotConnectErrorDuringUserRequest(errorcode))
     {
         errorcode = ErrorCodeValue::ServiceCommunicationCannotConnect;
@@ -611,7 +611,7 @@ ErrorCode ServiceCommunicationTransport::Open()
         Actor::ServiceCommunicationActor,
         [this](MessageUPtr & m, ReceiverContextUPtr & r)
     {
-        this->ProcessRequest(move(m), move(r));
+        this->ProcessRequest(std::move(m), std::move(r));
     },
         true);
 
@@ -685,7 +685,7 @@ ErrorCode ServiceCommunicationTransport::Create(ServiceCommunicationTransportSet
 
     auto securitysettings = settings->get_SecuritySetting();
     securitysettings.SetDefaultRemoteRole(RoleMask::User); //when client role is not enabled, all clients are treated as non-admin client for message size limit checking
-    auto serviceCommunicationTransportSptr = shared_ptr<ServiceCommunicationTransport>(new ServiceCommunicationTransport(move(settings), address));
+    auto serviceCommunicationTransportSptr = std::shared_ptr<ServiceCommunicationTransport>(new ServiceCommunicationTransport(std::move(settings), address));
     auto error = serviceCommunicationTransportSptr->transport_->SetSecurity(securitysettings);
     if (error.IsSuccess())
     {
@@ -701,13 +701,13 @@ ServiceCommunicationTransport::ServiceCommunicationTransport(
     , traceId_(Guid::NewGuid().ToString())
     , transport_(DatagramTransportFactory::CreateTcp(listenAddress_, listenAddress_ + L"+" + traceId_, L"ServiceCommunicationTransport"))
     , requestReply_(*this, transport_, false /* dispatchOnTransportThread */)
-    , clientTable_(make_unique<ClientTable>(traceId_))
-    , messageHandlerCollection_(make_unique<ServiceCommunicationMessageHandlerCollection>(*this, settings->MaxConcurrentCalls, settings->MaxQueueSize))
-    , settings_(move(settings))
+    , clientTable_(std::make_unique<ClientTable>(traceId_))
+    , messageHandlerCollection_(std::make_unique<ServiceCommunicationMessageHandlerCollection>(*this, settings->MaxConcurrentCalls, settings->MaxQueueSize))
+    , settings_(std::move(settings))
     , openListenerCount_(0)
     , isClosed_(false)
 {
-    demuxer_ = make_unique<Demuxer>(*this, transport_);
+    demuxer_ = std::make_unique<Demuxer>(*this, transport_);
     demuxer_->SetReplyHandler(this->requestReply_);
     transport_->SetMaxIncomingFrameSize(settings_->get_MaxMessageSize());
     transport_->SetMaxOutgoingFrameSize(settings_->get_MaxMessageSize());
@@ -739,7 +739,7 @@ ErrorCode ServiceCommunicationTransport::GenerateEndpoint(std::wstring const & l
 ISendTarget::SPtr ServiceCommunicationTransport::GetSendTarget(MessageUPtr const & message)
 {
     ISendTarget::SPtr sendTarget;
-    wstring clientId;
+    std::wstring clientId;
 
     if (!Protocol::TryReadClientId(message->Headers, clientId))
     {
@@ -815,10 +815,10 @@ void  ServiceCommunicationTransport::OnDisconnectComplete(
     auto error = OnDisconnectAsyncOperation::End(operation);
 }
 
-wstring ServiceCommunicationTransport::GetServiceLocation(wstring const & location)
+std::wstring ServiceCommunicationTransport::GetServiceLocation(std::wstring const & location)
 {
     auto index = location.find(Constants::ConnectActorDelimiter);
-    if (index != wstring::npos)
+    if (index != std::wstring::npos)
     {
         return location.substr(0, index);
     }
@@ -831,13 +831,13 @@ wstring ServiceCommunicationTransport::GetServiceLocation(wstring const & locati
 void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, ReceiverContextUPtr && context)
 {
 
-    wstring serviceLocation;
+    std::wstring serviceLocation;
     if (!Protocol::TryReadServiceLocation(message->Headers, serviceLocation))
     {
         // Not Valid Service Address
         WriteWarning(TraceType, this->traceId_, "Message  has invalid/Empty Service Address {0} ", message->TraceId());
         auto msgReply = ServiceCommunicationHelper::CreateReplyMessageWithError(ErrorCodeValue::InvalidAddress);
-        context->Reply(move(msgReply));
+        context->Reply(std::move(msgReply));
         return;
     }
 
@@ -856,14 +856,14 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
         // Endpoint Not Found
         WriteWarning(TraceType, this->traceId_, "Service not Found for this Actor : {0}", serviceLocation);
         auto msgReply = ServiceCommunicationHelper::CreateReplyMessageWithError(ErrorCodeValue::EndpointNotFound);
-        context->Reply(move(msgReply));
+        context->Reply(std::move(msgReply));
         return;
     }
 
     // Legacy clients have no header. Keep the lookup key separate from their reply target ID.
-    wstring headerClientId;
+    std::wstring headerClientId;
     bool const useExplicitConnect = Protocol::TryReadClientId(message->Headers, headerClientId);
-    wstring const clientId = useExplicitConnect ? headerClientId : context->ReplyTarget->Id();
+    std::wstring const clientId = useExplicitConnect ? headerClientId : context->ReplyTarget->Id();
 
     //Check Action
     if (action == Constants::ConnectAction)
@@ -875,7 +875,7 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
             //Add Entry to ClientTable
             {
                 AcquireWriteLock grab(clientTablelock_);
-                newClient = this->clientTable_->UpdateIfNeeded(clientId, context->ReplyTarget, move(context), dispatcher);
+                newClient = this->clientTable_->UpdateIfNeeded(clientId, context->ReplyTarget, std::move(context), dispatcher);
             }
             //Call ConnectHandler If its new Client
             CallConnectHandlerIfItsNewClient(clientId, dispatcher, newClient);
@@ -900,8 +900,8 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
             //Add Entry to ClientTable
             {
                 AcquireWriteLock grab(clientTablelock_);
-                auto emptyContext = unique_ptr<ReceiverContext>();
-                newClient = this->clientTable_->UpdateIfNeeded(clientId, context->ReplyTarget, move(emptyContext), dispatcher);
+                auto emptyContext = std::unique_ptr<ReceiverContext>();
+                newClient = this->clientTable_->UpdateIfNeeded(clientId, context->ReplyTarget, std::move(emptyContext), dispatcher);
             }
             //Call ConnectHandler If its new Client
             connectionStateInfo = CallConnectHandlerIfItsNewClient(clientId, dispatcher, newClient);
@@ -911,7 +911,7 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
             //if new clients try to send Request without sending Connect Request.
             WriteWarning(TraceType, this->traceId_, "Client has not send a Connect Request : {0}", serviceLocation);
             auto msgReply = ServiceCommunicationHelper::CreateReplyMessageWithError(ErrorCodeValue::InvalidMessage);
-            context->Reply(move(msgReply));
+            context->Reply(std::move(msgReply));
             return;
         }
     }
@@ -934,7 +934,7 @@ void ServiceCommunicationTransport::ProcessRequest(MessageUPtr && message, Recei
 }
 
 ClientConnectionStateInfoSPtr ServiceCommunicationTransport::CallConnectHandlerIfItsNewClient(
-    wstring const & clientId,
+    std::wstring const & clientId,
     ServiceMethodCallDispatcherSPtr const & dispatcher,
     bool newClient)
 {
@@ -969,12 +969,12 @@ ClientConnectionStateInfoSPtr ServiceCommunicationTransport::CallConnectHandlerI
     return connectionStateInfo;
 }
 
-void ServiceCommunicationTransport::OnConnect(wstring clientId, ServiceMethodCallDispatcherSPtr dispatcher)
+void ServiceCommunicationTransport::OnConnect(std::wstring clientId, ServiceMethodCallDispatcherSPtr dispatcher)
 {
     auto connectionHandler = dispatcher->ConnectionHandler;
 
     //Create Client Connection 
-    auto clientConnectionSPtr = make_shared<ClientConnection>(clientId, dynamic_pointer_cast<ServiceCommunicationTransport>(this->shared_from_this()));
+    auto clientConnectionSPtr = std::make_shared<ClientConnection>(clientId, std::dynamic_pointer_cast<ServiceCommunicationTransport>(this->shared_from_this()));
     auto clientConnectionPtr = RootedObjectPointer<IClientConnection>(clientConnectionSPtr.get(), clientConnectionSPtr->CreateComponentRoot());
 
     auto operation = AsyncOperation::CreateAndStart<OnConnectAsyncOperation>(
@@ -999,7 +999,7 @@ void  ServiceCommunicationTransport::OnConnectComplete(
         return;
     }
 
-    wstring clientId;
+    std::wstring clientId;
     auto error = OnConnectAsyncOperation::End(operation, clientId);
     ClientConnectionStateInfoSPtr connectionStateInfo;
     {

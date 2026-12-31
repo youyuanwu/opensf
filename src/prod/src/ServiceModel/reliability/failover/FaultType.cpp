@@ -10,7 +10,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 
 namespace Reliability

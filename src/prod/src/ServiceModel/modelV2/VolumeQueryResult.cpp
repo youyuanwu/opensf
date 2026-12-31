@@ -9,7 +9,6 @@ import std;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ClusterManager;
 using namespace ServiceModel;

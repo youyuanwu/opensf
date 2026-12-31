@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Naming;
@@ -19,8 +18,8 @@ Context::Context(
 	ComponentRoot const & componentRoot,
 	Store::PartitionedReplicaId const & partitionedReplicaId,
 	IReplicatedStore * replicatedStore,
-	wstring const & resourceTypeName,
-	wstring const & traceSubComponent,
+	std::wstring const & resourceTypeName,
+	std::wstring const & traceSubComponent,
 	QueryMetadataFunction const & queryResourceMetadataFunction,
 	TimeSpan const & maxRetryDelay)
 	: partitionedReplicaId_(partitionedReplicaId)

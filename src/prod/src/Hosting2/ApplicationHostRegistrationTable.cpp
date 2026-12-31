@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/RwLock.h"
 #include "Common/StringUtility.h"
 
@@ -11,7 +10,6 @@ import std;
 import opensf.common.error;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -39,13 +37,13 @@ ErrorCode ApplicationHostRegistrationTable::Add(ApplicationHostRegistrationSPtr 
         {
             return ErrorCode(ErrorCodeValue::HostingApplicationHostAlreadyRegistered);
         }
-        map_.insert(make_pair(registration->HostId, registration));
+        map_.insert(std::make_pair(registration->HostId, registration));
     }
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration)
+ErrorCode ApplicationHostRegistrationTable::Remove(std::wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -64,7 +62,7 @@ ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, /* [o
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHostRegistrationTable::Find(wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration)
+ErrorCode ApplicationHostRegistrationTable::Find(std::wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration)
 {
      {
         AcquireReadLock lock(lock_);
@@ -82,9 +80,9 @@ ErrorCode ApplicationHostRegistrationTable::Find(wstring const & hostId, /* [out
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<ApplicationHostRegistrationSPtr> ApplicationHostRegistrationTable::Close()
+std::vector<ApplicationHostRegistrationSPtr> ApplicationHostRegistrationTable::Close()
 {
-    vector<ApplicationHostRegistrationSPtr> removed;
+    std::vector<ApplicationHostRegistrationSPtr> removed;
     {
         AcquireWriteLock lock(lock_);
         for(auto iter = map_.begin(); iter != map_.end(); ++iter)

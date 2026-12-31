@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -37,11 +36,11 @@ ConfigParameter::ConfigParameter(ConfigParameter const & other)
 }
 
 ConfigParameter::ConfigParameter(ConfigParameter && other)
-    : Name(move(other.Name)),
-    Value(move(other.Value)),
+    : Name(std::move(other.Name)),
+    Value(std::move(other.Value)),
     MustOverride(other.MustOverride),
     IsEncrypted(other.IsEncrypted),
-    Type(move(other.Type))
+    Type(std::move(other.Type))
 {
 }
 

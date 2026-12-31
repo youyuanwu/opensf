@@ -17,7 +17,6 @@ import opensf.clustermanager.operations;
 #include "ClearSingleInstanceDeploymentUpgradeContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -45,7 +44,7 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
     auto const & deploymentName = context_.DeploymentName;
     auto storeTx = this->CreateTransaction();
 
-    auto deploymentContext = make_unique<SingleInstanceDeploymentContext>(deploymentName);
+    auto deploymentContext = std::make_unique<SingleInstanceDeploymentContext>(deploymentName);
     ErrorCode error = storeTx.ReadExact(*deploymentContext);
     if (error.IsError(ErrorCodeValue::NotFound))
     {
@@ -72,7 +71,7 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
             context_.TraceId,
             deploymentName,
             error);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
     else
@@ -87,7 +86,7 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
     // If upgrading, clear ApplicationContext and ApplicationUpgradeContext
     if (context_.ShouldUpgrade())
     {
-        auto applicationUpgradeContext = make_unique<ApplicationUpgradeContext>(context_.ApplicationName);
+        auto applicationUpgradeContext = std::make_unique<ApplicationUpgradeContext>(context_.ApplicationName);
         error = storeTx.ReadExact(*applicationUpgradeContext);
         if (!error.IsSuccess())
         {
@@ -96,7 +95,7 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
                 "{0} failed to read ApplicationUpgradeContext. Error {1}",
                 context_.TraceId,
                 error);
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -111,14 +110,14 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
                 "{0} failed to clear upgrade status from application contexts. Error {1}",
                 context_.TraceId,
                 error);
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
     }
     //TODO: Deal with scenario that UD failed in the middle
     else if (context_.ShouldProvision())
     {
-        auto targetAppTypeContext = make_shared<ApplicationTypeContext>(
+        auto targetAppTypeContext = std::make_shared<ApplicationTypeContext>(
             context_.TypeName,
             context_.TargetTypeVersion);
         error = storeTx.DeleteIfFound(*targetAppTypeContext);
@@ -132,7 +131,7 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
                 context_.TargetTypeVersion);
         }
 
-        auto targetStoreData = make_shared<StoreDataSingleInstanceApplicationInstance>(
+        auto targetStoreData = std::make_shared<StoreDataSingleInstanceApplicationInstance>(
             context_.DeploymentName,
             context_.TargetTypeVersion);
         error = storeTx.DeleteIfFound(*targetStoreData);
@@ -151,14 +150,14 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
     error = context_.UpdateStatus(storeTx, RolloutStatus::Failed);
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
     error = context_.UpdateUpgradeStatus(storeTx, SingleInstanceDeploymentUpgradeState::Enum::Failed);
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -166,7 +165,7 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
     if (error.IsSuccess())
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -174,7 +173,7 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOpe
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -189,5 +188,5 @@ void ClearSingleInstanceDeploymentUpgradeContextAsyncOperation::OnCommitComplete
 
     ErrorCode error = StoreTransaction::EndCommit(operation);
 
-    this->TryComplete(operation->Parent, move(error));
+    this->TryComplete(operation->Parent, std::move(error));
 }

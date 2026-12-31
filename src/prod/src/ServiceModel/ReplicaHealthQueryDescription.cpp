@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,7 +32,7 @@ ReplicaHealthQueryDescription::ReplicaHealthQueryDescription(
     std::unique_ptr<ApplicationHealthPolicy> && healthPolicy)
     : partitionId_(partitionId)
     , replicaOrInstanceId_(replicaOrInstanceId)
-    , healthPolicy_(move(healthPolicy))
+    , healthPolicy_(std::move(healthPolicy))
     , eventsFilter_()
 {
 }
@@ -59,7 +58,7 @@ ErrorCode ReplicaHealthQueryDescription::FromPublicApi(FABRIC_REPLICA_HEALTH_QUE
             return error;
         }
 
-        healthPolicy_ = make_unique<ApplicationHealthPolicy>(move(appPolicy));
+        healthPolicy_ = std::make_unique<ApplicationHealthPolicy>(std::move(appPolicy));
     }
 
     // EventsFilter
@@ -73,7 +72,7 @@ ErrorCode ReplicaHealthQueryDescription::FromPublicApi(FABRIC_REPLICA_HEALTH_QUE
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     return ErrorCode::Success();

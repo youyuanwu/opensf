@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace SystemServices;
@@ -24,7 +23,7 @@ class ServiceDirectMessagingAgent::Impl
 public:
     Impl(
         Federation::NodeInstance const & nodeInstance,
-        wstring const & hostAddress,
+        std::wstring const & hostAddress,
         ComponentRoot const & root)
         : RootedObject(root)
         , Federation::NodeTraceComponent<TraceTaskCodes::SystemServices>(nodeInstance)
@@ -56,7 +55,7 @@ private:
     void ProcessDirectRequest(MessageUPtr &&, ReceiverContextUPtr &&);
     void Cleanup();
 
-    wstring hostAddress_;
+    std::wstring hostAddress_;
     IDatagramTransportSPtr transport_;
     DemuxerUPtr demuxer_;
 
@@ -71,7 +70,7 @@ ErrorCode ServiceDirectMessagingAgent::Impl::Open()
         hostAddress_,
         this->TraceId,
         L"ServiceDirectMessagingAgent");
-    demuxer_ = make_unique<Transport::Demuxer>(*root, transport_);
+    demuxer_ = std::make_unique<Transport::Demuxer>(*root, transport_);
 
     auto error = demuxer_->Open();
     if (!error.IsSuccess())
@@ -97,7 +96,7 @@ ErrorCode ServiceDirectMessagingAgent::Impl::Open()
         Actor::DirectMessagingAgent,
         [this, root](MessageUPtr & m, ReceiverContextUPtr & r)
         {
-            this->ProcessDirectRequest(move(m), move(r));
+            this->ProcessDirectRequest(std::move(m), std::move(r));
         },
         false);
 
@@ -185,23 +184,23 @@ void ServiceDirectMessagingAgent::Impl::ProcessDirectRequest(
 
 void ServiceDirectMessagingAgent::Impl::SendDirectReply(MessageUPtr && reply, ReceiverContext const & receiverContext)
 {
-    receiverContext.Reply(move(reply));
+    receiverContext.Reply(std::move(reply));
 }
 
 void ServiceDirectMessagingAgent::Impl::OnDirectFailure(ErrorCode const & error, ReceiverContext const & receiverContext, ActivityId const & activityId)
 {
     auto reply = ServiceDirectMessagingAgentMessage::CreateFailureMessage(error, activityId);
 
-    this->SendDirectReply(move(reply), receiverContext);
+    this->SendDirectReply(std::move(reply), receiverContext);
 }
 
 // *** Public ServiceDirectMessagingAgent
 
 ServiceDirectMessagingAgent::ServiceDirectMessagingAgent(
     Federation::NodeInstance const & nodeInstance,
-    wstring const & hostAddress,
+    std::wstring const & hostAddress,
     ComponentRoot const & root)
-    : implUPtr_(make_unique<Impl>(
+    : implUPtr_(std::make_unique<Impl>(
         nodeInstance,
         hostAddress,
         root))
@@ -210,10 +209,10 @@ ServiceDirectMessagingAgent::ServiceDirectMessagingAgent(
 
 ServiceDirectMessagingAgentSPtr ServiceDirectMessagingAgent::CreateShared(
     Federation::NodeInstance const & nodeInstance,
-    wstring const & hostAddress,
+    std::wstring const & hostAddress,
     ComponentRoot const & root)
 {
-    return shared_ptr<ServiceDirectMessagingAgent>(new ServiceDirectMessagingAgent(nodeInstance, hostAddress, root));
+    return std::shared_ptr<ServiceDirectMessagingAgent>(new ServiceDirectMessagingAgent(nodeInstance, hostAddress, root));
 }
 
 Federation::NodeInstance const & ServiceDirectMessagingAgent::get_NodeInstance() const
@@ -259,7 +258,7 @@ void ServiceDirectMessagingAgent::SendDirectReply(MessageUPtr && message, Receiv
 {
     ThrowIfCreatedOrOpening();
 
-    implUPtr_->SendDirectReply(move(message), receiverContext);
+    implUPtr_->SendDirectReply(std::move(message), receiverContext);
 }
 
 void ServiceDirectMessagingAgent::OnDirectFailure(ErrorCode const & error, ReceiverContext const & receiverContext)

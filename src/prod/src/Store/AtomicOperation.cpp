@@ -21,7 +21,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 using namespace Store;
 
@@ -37,7 +36,7 @@ AtomicOperation::AtomicOperation()
 
 AtomicOperation::AtomicOperation(
     Guid const & activityId,
-    vector<ReplicationOperation> && replicationOperations,
+    std::vector<ReplicationOperation> && replicationOperations,
     ::FABRIC_SEQUENCE_NUMBER lastQuorumAck)
     : activityId_(activityId)
     , replicationOperations_(std::move(replicationOperations))
@@ -47,6 +46,6 @@ AtomicOperation::AtomicOperation(
 
 ErrorCode AtomicOperation::TakeReplicationOperations(/* [out] */ std::vector<ReplicationOperation> & operations)
 {
-    operations = move(replicationOperations_);
+    operations = std::move(replicationOperations_);
     return ErrorCodeValue::Success;
 }

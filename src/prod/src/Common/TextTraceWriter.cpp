@@ -5,10 +5,6 @@
 
 #include "Common/TextTraceWriter.h"
 #include <cstdint>
-#include <format>
-#include <span>
-#include <string>
-#include <string_view>
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
 #include "Common/LogLevel.h"
@@ -19,7 +15,7 @@
 #include "Common/TraceTaskCodes.h"
 #include "Common/VariableArgument.h"
 
-using namespace std;
+import std;
 
 namespace Common
 {
@@ -80,7 +76,7 @@ namespace Common
 	//
 	void ServiceFabricKtlTraceCallback(/* [in] */ wchar_t const * typeText, /* [in] */ std::uint16_t level, /* [in] */ char const * textA)
 	{
-		wstring parsed_typeText;
+		std::wstring parsed_typeText;
 		auto parseHResult = StringUtility::LpcwstrToWstring(typeText, false, parsed_typeText);
 		if (parseHResult < 0)
 		{

@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Hosting2;
@@ -74,7 +73,7 @@ private:
             : TimedAsyncOperation(timeout, callback, root)
             , NodeActivityTraceComponent(owner.NodeInstance, FabricActivityHeader::FromMessage(*message).ActivityId)
             , owner_(owner)
-            , request_(move(message))
+            , request_(std::move(message))
             , error_(error)
             , reply_()
         {
@@ -82,7 +81,7 @@ private:
 
         virtual ~RequestAsyncOperationBase() { }
 
-        MessageUPtr && TakeReply() { return move(reply_); }
+        MessageUPtr && TakeReply() { return std::move(reply_); }
 
     protected:
         virtual void OnStart(AsyncOperationSPtr const & thisSPtr) { this->TryComplete(thisSPtr, error_); }
@@ -109,12 +108,12 @@ private:
             AsyncOperationSPtr const & root)
             : RequestAsyncOperationBase(
                 owner,
-                move(message),
+                std::move(message),
                 ErrorCodeValue::Success,
                 timeout, 
                 callback, 
                 root)
-            , receiverContext_(move(receiverContext))
+            , receiverContext_(std::move(receiverContext))
         {
         }
 
@@ -132,7 +131,7 @@ private:
                 timeout, 
                 callback, 
                 root)
-            , receiverContext_(move(receiverContext))
+            , receiverContext_(std::move(receiverContext))
         {
         }
 
@@ -162,12 +161,12 @@ private:
             AsyncOperationSPtr const & root)
             : RequestAsyncOperationBase(
                 owner,
-                move(message),
+                std::move(message),
                 ErrorCodeValue::Success,
                 timeout, 
                 callback, 
                 root)
-            , receiverContext_(move(receiverContext))
+            , receiverContext_(std::move(receiverContext))
         {
         }
 
@@ -185,7 +184,7 @@ private:
                 timeout, 
                 callback, 
                 root)
-            , receiverContext_(move(receiverContext))
+            , receiverContext_(std::move(receiverContext))
         {
         }
 
@@ -198,7 +197,7 @@ private:
         virtual void OnStart(AsyncOperationSPtr const &);
 
     private:
-        ErrorCode GetHostId(ServiceTypeIdentifier const &, /* [out] */ wstring & clientId);
+        ErrorCode GetHostId(ServiceTypeIdentifier const &, /* [out] */ std::wstring & clientId);
         void OnForwardToServiceComplete(AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
         RequestReceiverContextUPtr receiverContext_;
@@ -251,7 +250,7 @@ ErrorCode ServiceRoutingAgent::Impl::Open()
         Actor::ServiceRoutingAgent,
         [this, root] (MessageUPtr & message, IpcReceiverContextUPtr & receiverContext)
         {
-            this->ProcessIpcRequest(move(message), move(receiverContext));
+            this->ProcessIpcRequest(std::move(message), std::move(receiverContext));
         },
         false);
 
@@ -263,7 +262,7 @@ ErrorCode ServiceRoutingAgent::Impl::Open()
         },
         [this, root] (MessageUPtr & message, RequestReceiverContextUPtr & receiverContext) 
         { 
-            this->ProcessFederationRequest(move(message), move(receiverContext));
+            this->ProcessFederationRequest(std::move(message), std::move(receiverContext));
         },
         false);
 
@@ -342,8 +341,8 @@ void ServiceRoutingAgent::Impl::ProcessIpcRequest(MessageUPtr && message, IpcRec
     {
         auto operation = AsyncOperation::CreateAndStart<ServiceToNodeAsyncOperation>(
             *this,
-            move(message),
-            move(receiverContext),
+            std::move(message),
+            std::move(receiverContext),
             timeoutHeader.Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnIpcRequestComplete(operation, false); },
             this->Root.CreateAsyncOperationRoot());
@@ -356,7 +355,7 @@ void ServiceRoutingAgent::Impl::ProcessIpcRequest(MessageUPtr && message, IpcRec
         auto operation = AsyncOperation::CreateAndStart<ServiceToNodeAsyncOperation>(
             *this,
             ErrorCodeValue::InvalidMessage,
-            move(receiverContext),
+            std::move(receiverContext),
             timeoutHeader.Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnIpcRequestComplete(operation, false); },
             this->Root.CreateAsyncOperationRoot());
@@ -382,7 +381,7 @@ void ServiceRoutingAgent::Impl::OnIpcRequestComplete(AsyncOperationSPtr const & 
         //
         reply->Headers.Compact();
 
-        this->SendIpcReply(move(reply), casted->ReceiverContext);
+        this->SendIpcReply(std::move(reply), casted->ReceiverContext);
     }
     else
     {
@@ -392,13 +391,13 @@ void ServiceRoutingAgent::Impl::OnIpcRequestComplete(AsyncOperationSPtr const & 
 
 void ServiceRoutingAgent::Impl::SendIpcReply(MessageUPtr && reply, IpcReceiverContext const & receiverContext)
 {
-    receiverContext.Reply(move(reply));
+    receiverContext.Reply(std::move(reply));
 }
 
 void ServiceRoutingAgent::Impl::OnIpcFailure(ErrorCode const & error, IpcReceiverContext const & receiverContext, ActivityId const & activityId)
 {
     auto reply = ServiceRoutingAgentMessage::CreateIpcFailureMessage(IpcFailureBody(error.ReadValue()), activityId);
-    this->SendIpcReply(move(reply), receiverContext);
+    this->SendIpcReply(std::move(reply), receiverContext);
 }
 
 //
@@ -419,8 +418,8 @@ void ServiceRoutingAgent::Impl::ProcessFederationRequest(MessageUPtr && message,
     {
         auto operation = AsyncOperation::CreateAndStart<NodeToServiceAsyncOperation>(
             *this,
-            move(message),
-            move(receiverContext),
+            std::move(message),
+            std::move(receiverContext),
             timeoutHeader.Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnFederationRequestComplete(operation, false); },
             this->Root.CreateAsyncOperationRoot());
@@ -433,7 +432,7 @@ void ServiceRoutingAgent::Impl::ProcessFederationRequest(MessageUPtr && message,
         auto operation = AsyncOperation::CreateAndStart<NodeToServiceAsyncOperation>(
             *this,
             ErrorCodeValue::InvalidMessage,
-            move(receiverContext),
+            std::move(receiverContext),
             timeoutHeader.Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnFederationRequestComplete(operation, false); },
             this->Root.CreateAsyncOperationRoot());
@@ -462,7 +461,7 @@ void ServiceRoutingAgent::Impl::OnFederationRequestComplete(AsyncOperationSPtr c
 
 void ServiceRoutingAgent::Impl::SendFederationReply(MessageUPtr && reply, RequestReceiverContext & receiverContext)
 {
-    receiverContext.Reply(move(reply));
+    receiverContext.Reply(std::move(reply));
 }
 
 void ServiceRoutingAgent::Impl::OnFederationFailure(ErrorCode const & error, RequestReceiverContext & receiverContext)
@@ -484,7 +483,7 @@ AsyncOperationSPtr ServiceRoutingAgent::Impl::BeginRouteGatewayMessage(
     {
        operation = AsyncOperation::CreateAndStart<NodeToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             nullptr, // RequestReceiverContextUPtr
             timeout,
             callback,
@@ -564,7 +563,7 @@ void ServiceRoutingAgent::Impl::ServiceToNodeAsyncOperation::OnNodeProcessingCom
 
     if (error.IsSuccess())
     {
-        this->SetReply(move(reply));
+        this->SetReply(std::move(reply));
     }
 
     this->TryComplete(operation->Parent, error);
@@ -589,7 +588,7 @@ void ServiceRoutingAgent::Impl::NodeToServiceAsyncOperation::OnStart(AsyncOperat
         return;
     }
 
-    wstring hostId;
+    std::wstring hostId;
     ErrorCode error = this->GetHostId(routingAgentHeader.TypeId, hostId);
 
     if (error.IsSuccess())
@@ -627,7 +626,7 @@ void ServiceRoutingAgent::Impl::NodeToServiceAsyncOperation::OnStart(AsyncOperat
 
 ErrorCode ServiceRoutingAgent::Impl::NodeToServiceAsyncOperation::GetHostId(
     ServiceTypeIdentifier const & serviceTypeId,
-    /* [out] */ wstring & hostId)
+    /* [out] */ std::wstring & hostId)
 {
     auto error = owner_.hosting_.GetHostId(
         VersionedServiceTypeIdentifier(serviceTypeId, ServicePackageVersionInstance()),
@@ -673,7 +672,7 @@ void ServiceRoutingAgent::Impl::NodeToServiceAsyncOperation::OnForwardToServiceC
 
         if (error.IsSuccess())
         {
-            this->SetReply(move(reply));
+            this->SetReply(std::move(reply));
         }
     }
 
@@ -688,7 +687,7 @@ ServiceRoutingAgent::ServiceRoutingAgent(
     /* [in] */ IHostingSubsystem & hosting,
     /* [in] */ IGateway & naming,
     ComponentRoot const & root)
-    : implUPtr_(make_unique<Impl>(
+    : implUPtr_(std::make_unique<Impl>(
         ipcServer,
         federation,
         hosting,
@@ -704,7 +703,7 @@ ServiceRoutingAgentUPtr ServiceRoutingAgent::Create(
     /* [in] */ IGateway & naming,
     ComponentRoot const & root)
 {
-    return unique_ptr<ServiceRoutingAgent>(new ServiceRoutingAgent(ipcServer, federation, hosting, naming, root));
+    return std::unique_ptr<ServiceRoutingAgent>(new ServiceRoutingAgent(ipcServer, federation, hosting, naming, root));
 }
 
 ErrorCode ServiceRoutingAgent::OnOpen()

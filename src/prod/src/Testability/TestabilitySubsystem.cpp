@@ -21,7 +21,6 @@ using namespace Federation;
 using namespace ServiceModel;
 using namespace Transport;
 using namespace Query;
-using namespace std;
 using namespace Testability;
 using namespace ClientServerTransport;
 
@@ -86,7 +85,7 @@ public:
         auto casted = AsyncOperation::End<TestabilitySubsystemRequestHandler>(asyncOperation);
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
         return casted->Error;
     }
@@ -95,12 +94,12 @@ protected:
     
     void OnStart(AsyncOperationSPtr const& thisSPtr)
     {
-        auto jobItem = make_unique<QueryMessageHandlerJobItem>(
+        auto jobItem = std::make_unique<QueryMessageHandlerJobItem>(
             this->get_RemainingTime(),
             [thisSPtr, this](TestabilitySubsystem &) { this->ProcessQuery(thisSPtr); },
             [thisSPtr, this](TestabilitySubsystem &) { this->OnTimeOut(thisSPtr); });
         
-        bool success = owner_.queryJobQueue_->Enqueue(move(jobItem));
+        bool success = owner_.queryJobQueue_->Enqueue(std::move(jobItem));
 
         if (!success)
         {
@@ -150,7 +149,7 @@ protected:
 
         if (completeAsyncOperation)
         {
-            reply_ = make_unique<Message>(result);
+            reply_ = std::make_unique<Message>(result);
             TryComplete(thisSPtr, error);
         }
     }
@@ -175,7 +174,7 @@ private:
             owner_.Root.TraceId,
             "{0}: TestabilitySubsystem::RestartDeployedCodePackage",
             activityId_);
-        wstring instanceId;
+        std::wstring instanceId;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::CodePackage::InstanceId, instanceId) ||
             instanceId.empty())
         {
@@ -188,26 +187,26 @@ private:
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring applicationNameArgument;
+        std::wstring applicationNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring serviceManifestNameArgument;
+        std::wstring serviceManifestNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring codePackageNameArgument;
+        std::wstring codePackageNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::CodePackage::CodePackageName, codePackageNameArgument) ||
             codePackageNameArgument.empty())
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring servicePackageActivationIdArgument;
+        std::wstring servicePackageActivationIdArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ServicePackage::ServicePackageActivationId, servicePackageActivationIdArgument))
         {
             WriteNoise(
@@ -296,8 +295,8 @@ public:
         , owner_(owner)
         , queryMessageHandler_(queryMessageHandler)
         , error_(ErrorCodeValue::Success)
-        , request_(move(request))
-        , requestContext_(move(requestContext))
+        , request_(std::move(request))
+        , requestContext_(std::move(requestContext))
     {
     }
 
@@ -338,11 +337,11 @@ public:
         {
             if (casted->reply_)
             {
-                reply = move(casted->reply_);
+                reply = std::move(casted->reply_);
             }
         }
         // request context is used to reply with errors to client, so always return it
-        requestContext = move(casted->requestContext_);
+        requestContext = std::move(casted->requestContext_);
         return casted->Error;
     }
 
@@ -479,7 +478,7 @@ TestabilitySubsystem::TestabilitySubsystem(
     , hostingSubSytem_(hostingSubSytem)
     , queryMessageHandler_(nullptr)
     , unreliableTx_(UnreliableTransportHelper::CreateSPtr(nodeConfig))
-    , unreliableLease_(make_unique<UnreliableLeaseHelper>())
+    , unreliableLease_(std::make_unique<UnreliableLeaseHelper>())
 {
 }
 
@@ -560,7 +559,7 @@ ErrorCode TestabilitySubsystem::OnOpen()
     // and not the fabric root (FabricNode)
     //
     auto selfRoot = this->CreateComponentRoot();
-    queryMessageHandler_ = make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::TestabilityAddressSegment);
+    queryMessageHandler_ = std::make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::TestabilityAddressSegment);
     queryMessageHandler_->RegisterQueryHandler(
         [this](QueryNames::Enum queryName, QueryArgumentMap const & queryArgs, Common::ActivityId const & activityId, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
     {
@@ -582,7 +581,7 @@ ErrorCode TestabilitySubsystem::OnOpen()
         return error;
     }
 
-    queryJobQueue_ = make_unique<CommonTimedJobQueue<TestabilitySubsystem>>(
+    queryJobQueue_ = std::make_unique<CommonTimedJobQueue<TestabilitySubsystem>>(
         L"TestabilitySubsystem." + this->Root.TraceId,
         *this,
         false,
@@ -615,9 +614,9 @@ ErrorCode TestabilitySubsystem::OnOpen()
 
     bool isInZombieMode = false;
     
-    wstring workingDir = nodeConfig_->WorkingDir;
-    wstring startStopFileName = nodeConfig_->StartStopFileName;
-    wstring absolutePathToStartStopFile = Path::Combine(workingDir, startStopFileName);        
+    std::wstring workingDir = nodeConfig_->WorkingDir;
+    std::wstring startStopFileName = nodeConfig_->StartStopFileName;
+    std::wstring absolutePathToStartStopFile = Path::Combine(workingDir, startStopFileName);
         
     WriteInfo(
         TraceType,
@@ -675,8 +674,8 @@ void TestabilitySubsystem::RequestMessageHandler(
         activityId);
 
     BeginProcessRequest(
-        move(message),
-        move(requestReceiverContext),
+        std::move(message),
+        std::move(requestReceiverContext),
         timeout,
         [this, activityId](AsyncOperationSPtr const & asyncOperation) mutable
     {
@@ -740,8 +739,8 @@ AsyncOperationSPtr TestabilitySubsystem::BeginProcessRequest(
     return AsyncOperation::CreateAndStart<TestabilitySubsystemQueryMessageHandler>(
         *this,
         queryMessageHandler_,
-        move(message),
-        move(receiverContext),
+        std::move(message),
+        std::move(receiverContext),
         timeout,
         callback,
         parent);
@@ -792,21 +791,21 @@ ErrorCode TestabilitySubsystem::StopNode(
     ActivityId const & activityId,
     /* [out] */ QueryResult &)
 {
-    wstring instanceId;
+    std::wstring instanceId;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Node::InstanceId, instanceId) ||
         instanceId.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring restartNodeString;
+    std::wstring restartNodeString;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Node::Restart, restartNodeString) ||
         restartNodeString.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring createFabricDumpString;
+    std::wstring createFabricDumpString;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Node::CreateFabricDump, createFabricDumpString) ||
         createFabricDumpString.empty())
     {
@@ -820,7 +819,7 @@ ErrorCode TestabilitySubsystem::StopNode(
            "{0} - StartStop parsing duration from query arg to string",
            activityId);
 
-    wstring durationString;    
+    std::wstring durationString;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Node::StopDurationInSeconds, durationString) ||
             instanceId.empty())
     {
@@ -880,10 +879,10 @@ ErrorCode TestabilitySubsystem::StopNode(
 
     if (!restartNode)
     {
-        wstring workingDir = nodeConfig_->WorkingDir;
-        wstring startStopFileName = nodeConfig_->StartStopFileName;
-        wstring absolutePathToStartStopFile = Path::Combine(workingDir, startStopFileName);
-        wstring lockFile = wformatString("{0}.lock", absolutePathToStartStopFile);
+        std::wstring workingDir = nodeConfig_->WorkingDir;
+        std::wstring startStopFileName = nodeConfig_->StartStopFileName;
+        std::wstring absolutePathToStartStopFile = Path::Combine(workingDir, startStopFileName);
+        std::wstring lockFile = wformatString("{0}.lock", absolutePathToStartStopFile);
         WriteInfo(
             TraceType,
             Root.TraceId,
@@ -929,7 +928,7 @@ ErrorCode TestabilitySubsystem::StopNode(
 #if !defined(PLATFORM_UNIX)
             std::wofstream startStopFile(absolutePathToStartStopFile);
 #else
-            string absolutePathToStartStopFileUtf8;
+            std::string absolutePathToStartStopFileUtf8;
             StringUtility::Utf16ToUtf8(absolutePathToStartStopFile, absolutePathToStartStopFileUtf8);
             std::ofstream startStopFile(absolutePathToStartStopFileUtf8);
 #endif
@@ -948,7 +947,7 @@ ErrorCode TestabilitySubsystem::StopNode(
                     duration);
                 
                     DateTime expiredTime = DateTime::Now() + TimeSpan::FromSeconds(duration);
-                    wstring expiredTimeAsString = expiredTime.ToString();
+                    std::wstring expiredTimeAsString = expiredTime.ToString();
                     WriteInfo(
                         TraceType,
                         Root.TraceId,

@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -33,9 +32,9 @@ ServiceNotificationFilter::ServiceNotificationFilter(ServiceNotificationFilter c
 }
 
 ServiceNotificationFilter::ServiceNotificationFilter(ServiceNotificationFilter && other)
-    : filterId_(move(other.filterId_))
-    , name_(move(other.name_))
-    , flags_(move(other.flags_))
+    : filterId_(std::move(other.filterId_))
+    , name_(std::move(other.name_))
+    , flags_(std::move(other.flags_))
 {
 }
 
@@ -62,10 +61,10 @@ ErrorCode ServiceNotificationFilter::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-string ServiceNotificationFilter::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ServiceNotificationFilter::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
-    string format = "(id={0} name={1} flags={2})";
-    size_t index = 0;
+    std::string format = "(id={0} name={1} flags={2})";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<std::uint64_t>(format, name + ".filterId", index);
     traceEvent.AddEventField<Uri>(format, name + ".name", index);

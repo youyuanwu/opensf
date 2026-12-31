@@ -20,6 +20,7 @@ import opensf.common.json;
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ServiceGroup.Serialization.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -28,7 +29,6 @@ using boost::ut::fatal;
 
 namespace ServiceGroupTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceGroup;
     using namespace ServiceModel;
@@ -217,7 +217,7 @@ namespace ServiceGroupTests
              (void)partitionId;
              (void)instanceId;
 
-             if (wstring(serviceType) == wstring(L"E_FAIL"))
+             if (std::wstring(serviceType) == std::wstring(L"E_FAIL"))
              {
                  return E_FAIL;
              }
@@ -246,7 +246,7 @@ namespace ServiceGroupTests
              (void)partitionId;
              (void)replicaId;
 
-             if (wstring(serviceType) == wstring(L"E_FAIL"))
+             if (std::wstring(serviceType) == std::wstring(L"E_FAIL"))
              {
                  return E_FAIL;
              }
@@ -708,7 +708,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        vector<byte> initData;
+        std::vector<byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
@@ -771,7 +771,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        vector<byte> initData;
+        std::vector<byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
@@ -834,7 +834,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        vector<byte> initData;
+        std::vector<byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
@@ -897,7 +897,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        vector<byte> initData;
+        std::vector<byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
@@ -960,7 +960,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        vector<byte> initData;
+        std::vector<byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
@@ -1023,7 +1023,7 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        vector<byte> initData;
+        std::vector<byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(

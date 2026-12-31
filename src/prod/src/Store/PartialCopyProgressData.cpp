@@ -12,7 +12,6 @@ import opensf.store.config;
 import opensf.store.records;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 PartialCopyProgressData::PartialCopyProgressData()
@@ -25,12 +24,12 @@ PartialCopyProgressData::PartialCopyProgressData(FABRIC_SEQUENCE_NUMBER lsn)
 { 
 }
 
-wstring const & PartialCopyProgressData::get_Type() const
+std::wstring const & PartialCopyProgressData::get_Type() const
 {
     return Constants::PartialCopyProgressDataType;
 }
 
-wstring PartialCopyProgressData::ConstructKey() const
+std::wstring PartialCopyProgressData::ConstructKey() const
 {
     return Constants::PartialCopyProgressDataName;
 }

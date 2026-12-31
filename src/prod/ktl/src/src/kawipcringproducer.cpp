@@ -27,6 +27,7 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
+import std;
 
 KAWIpcRingProducer::KAWIpcRingProducer()
 {

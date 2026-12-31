@@ -9,7 +9,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -36,13 +35,13 @@ InfrastructureNodeDescription::InfrastructureNodeDescription(InfrastructureNodeD
 }
 
 InfrastructureNodeDescription::InfrastructureNodeDescription(InfrastructureNodeDescription && other) 
-    : NodeName(move(other.NodeName)),
-    NodeTypeRef(move(other.NodeTypeRef)),
-    RoleOrTierName(move(other.RoleOrTierName)),
+    : NodeName(std::move(other.NodeName)),
+    NodeTypeRef(std::move(other.NodeTypeRef)),
+    RoleOrTierName(std::move(other.RoleOrTierName)),
     IsSeedNode(other.IsSeedNode),
-    IPAddressOrFQDN(move(other.IPAddressOrFQDN)),
-    FaultDomain(move(other.FaultDomain)),
-    UpgradeDomain(move(other.UpgradeDomain))
+    IPAddressOrFQDN(std::move(other.IPAddressOrFQDN)),
+    FaultDomain(std::move(other.FaultDomain)),
+    UpgradeDomain(std::move(other.UpgradeDomain))
 {
 }
 
@@ -66,13 +65,13 @@ InfrastructureNodeDescription const & InfrastructureNodeDescription::operator = 
 {
     if (this != & other)
     {
-        this->NodeName = move(other.NodeName);
-        this->NodeTypeRef = move(other.NodeTypeRef);
-        this->RoleOrTierName = move(other.RoleOrTierName);
+        this->NodeName = std::move(other.NodeName);
+        this->NodeTypeRef = std::move(other.NodeTypeRef);
+        this->RoleOrTierName = std::move(other.RoleOrTierName);
         this->IsSeedNode = other.IsSeedNode;
-        this->IPAddressOrFQDN = move(other.IPAddressOrFQDN);
-        this->FaultDomain = move(other.FaultDomain);
-        this->UpgradeDomain = move(other.UpgradeDomain);
+        this->IPAddressOrFQDN = std::move(other.IPAddressOrFQDN);
+        this->FaultDomain = std::move(other.FaultDomain);
+        this->UpgradeDomain = std::move(other.UpgradeDomain);
     }
 
     return *this;
@@ -142,7 +141,7 @@ void InfrastructureNodeDescription::ReadFromXml(
     
 	    if (xmlReader->HasAttribute(*SchemaNames::Attribute_IsSeedNode))
 	    {
-	        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsSeedNode);
+	        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsSeedNode);
 	        if (!StringUtility::TryFromWString<bool>(
 		        attrValue,
 		        this->IsSeedNode))

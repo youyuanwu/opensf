@@ -14,13 +14,12 @@ import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
 INITIALIZE_SIZE_ESTIMATION(ResourceDescription)
 
-ErrorCode ResourceDescription::TryValidate(wstring const & traceId) const
+ErrorCode ResourceDescription::TryValidate(std::wstring const & traceId) const
 {
     if (Name.empty())
     {
@@ -29,7 +28,7 @@ ErrorCode ResourceDescription::TryValidate(wstring const & traceId) const
 
     if (!invalidNameCharacters_.empty())
     {
-        if (Name.find_first_of(invalidNameCharacters_) != wstring::npos)
+        if (Name.find_first_of(invalidNameCharacters_) != std::wstring::npos)
         {
             return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString(GET_MODELV2_RC(InvalidCharactersInName), traceId, invalidNameCharacters_, Name));
         }

@@ -5,8 +5,8 @@
 
 #include "Transport/ComponentImports.h"
 #include "Transport/Demuxer.h"
-#include <memory>
 
+import std;
 import opensf.common.tracing;
 
 using namespace Common;

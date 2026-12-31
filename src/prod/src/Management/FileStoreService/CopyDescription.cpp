@@ -10,7 +10,6 @@ import std;
 import opensf.common.strings;
 import opensf.filestore.metadata;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -41,7 +40,7 @@ CopyDescription const & CopyDescription::operator = (CopyDescription && other)
 {
     if (this != &other)
     {
-        this->storeRelativeLocation_ = move(other.storeRelativeLocation_);
+        this->storeRelativeLocation_ = std::move(other.storeRelativeLocation_);
         this->version_ = other.version_;
     }
 
@@ -71,7 +70,7 @@ void CopyDescription::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring CopyDescription::ToString() const
+std::wstring CopyDescription::ToString() const
 {
     return wformatString("CopyDescription=[{0}, {1}]", this->storeRelativeLocation_, this->version_);
 }

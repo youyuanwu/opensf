@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceGroup;
 using namespace ServiceModel;
@@ -99,13 +98,13 @@ public:
 
         std::map<std::uint64_t, Naming::NotificationClientSynchronizationRequestBody> pages;
 
-        auto pageSizeLimit = static_cast<size_t>(
+        auto pageSizeLimit = static_cast<std::size_t>(
             ServiceModel::ServiceModelConfig::GetConfig().MaxMessageSize * ServiceModel::ServiceModelConfig::GetConfig().MessageContentBufferRatio);
 
-        size_t baseSizeEstimate = Naming::NotificationClientConnectionRequestBody::SerializationOverheadEstimate
+        std::size_t baseSizeEstimate = Naming::NotificationClientConnectionRequestBody::SerializationOverheadEstimate
             + (clientId.size() * sizeof(wchar_t));
 
-        size_t currentPageSize = baseSizeEstimate;
+        std::size_t currentPageSize = baseSizeEstimate;
 
         std::uint64_t pageIndex = 0;
         std::vector<Reliability::VersionedConsistencyUnitId> undeletedPartitions;
@@ -139,7 +138,7 @@ public:
                         std::move(Naming::NotificationClientSynchronizationRequestBody(
                             clientId,
                             clientGeneration,
-                            move(undeletedPartitions)))));
+                            std::move(undeletedPartitions)))));
 
                     currentPageSize = baseSizeEstimate;
                 }
@@ -156,7 +155,7 @@ public:
                 std::move(Naming::NotificationClientSynchronizationRequestBody(
                     clientId,
                     clientGeneration,
-                    move(undeletedPartitions)))));
+                    std::move(undeletedPartitions)))));
         }
 
         return pages;
@@ -270,7 +269,7 @@ public:
                     undeletedPartitionsByVersion_.erase(it->first);
                 }
 
-                undeletedPartitionsByVersion_.insert(make_pair(move(newVersion), move(partitionData)));
+                undeletedPartitionsByVersion_.insert(std::make_pair(std::move(newVersion), std::move(partitionData)));
 
                 findIt->second.UpdateVersion(entry.Version);
 
@@ -354,7 +353,7 @@ private:
 
         VersionData(VersionData && other)
             : version_(std::move(other.version_))
-            , primaryEndpoint_(move(other.primaryEndpoint_))
+            , primaryEndpoint_(std::move(other.primaryEndpoint_))
         {
         }
 
@@ -465,11 +464,11 @@ public:
 
 protected:
 
-    typedef function<void(AsyncOperationSPtr const &)> RetryCallback;
+    typedef std::function<void(AsyncOperationSPtr const &)> RetryCallback;
 
     void ScheduleRetryOrTimeout(
         AsyncOperationSPtr const & thisSPtr,
-        wstring const & action,
+        std::wstring const & action,
         RetryCallback const & retryCallback,
         TimeSpan delay)
     {
@@ -618,10 +617,10 @@ private:
             "{0}: collecting synchronization filters",
             this->ActivityId);
 
-        vector<std::uint64_t> filterIds;
-        vector<ServiceNotificationFilterSPtr> filters;
+        std::vector<std::uint64_t> filterIds;
+        std::vector<ServiceNotificationFilterSPtr> filters;
         GenerationNumber generation;
-        shared_ptr<VersionRangeCollection> versions;
+        std::shared_ptr<VersionRangeCollection> versions;
         {
             AcquireReadLock lock(this->Owner.lifecycleLock_);
 
@@ -656,8 +655,8 @@ private:
         auto body = std::make_unique<NotificationClientConnectionRequestBody>(
             this->Owner.ClientId,
             generation,
-            move(versions),
-            move(filters));
+            std::move(versions),
+            std::move(filters));
 
         sendStopwatch_.Restart();
 
@@ -665,7 +664,7 @@ private:
         request->Headers.Replace(FabricActivityHeader(this->ActivityId));
 
         auto operation = this->Owner.clientConnection_.BeginSendHighPriorityToGateway( 
-            move(request),
+            std::move(request),
             this->Owner.ClientSettings->NotificationGatewayConnectionTimeout,
             [this](AsyncOperationSPtr const & operation) { this->OnConnectionRequestComplete(operation, false); },
             thisSPtr);
@@ -744,7 +743,7 @@ private:
             {
                 AcquireExclusiveLock lock(synchronizationPagesLock_);
 
-                map<std::uint64_t, NotificationClientSynchronizationRequestBody> temp(move(synchronizationContext_.GetSynchronizationRequestPages(
+                std::map<std::uint64_t, NotificationClientSynchronizationRequestBody> temp(std::move(synchronizationContext_.GetSynchronizationRequestPages(
                     this->ActivityId,
                     lastDeletedEmptyPartitionVersion)));
                 synchronizationPages_.swap(temp);
@@ -762,7 +761,7 @@ private:
     {
         if (this->TryCancelIfStaleGateway(thisSPtr)) { return; }
 
-        vector<pair<std::uint64_t,shared_ptr<ClientServerRequestMessageUPtr>>> requests;
+        std::vector<std::pair<std::uint64_t,std::shared_ptr<ClientServerRequestMessageUPtr>>> requests;
         {
             AcquireExclusiveLock lock(synchronizationPagesLock_);
 
@@ -773,11 +772,11 @@ private:
                 auto pageIndex = it.first;
                 auto const & page = it.second;
 
-                auto request = make_shared<ClientServerRequestMessageUPtr>(
+                auto request = std::make_shared<ClientServerRequestMessageUPtr>(
                     NamingTcpMessage::GetNotificationClientSynchronizationRequest(
-                        make_unique<NotificationClientSynchronizationRequestBody>(page)));
+                        std::make_unique<NotificationClientSynchronizationRequestBody>(page)));
 
-                requests.push_back(make_pair(pageIndex, move(request)));
+                requests.push_back(std::make_pair(pageIndex, std::move(request)));
             }
         }
 
@@ -801,7 +800,7 @@ private:
                 request->Headers.Replace(FabricActivityHeader(this->ActivityId));
 
                 auto operation = this->Owner.clientConnection_.BeginSendHighPriorityToGateway( 
-                    move(request),
+                    std::move(request),
                     this->Owner.ClientSettings->NotificationGatewayConnectionTimeout,
                     [this, pageIndex](AsyncOperationSPtr const & operation) { this->OnSynchronizationRequestComplete(pageIndex, operation, false); },
                     thisSPtr);
@@ -833,7 +832,7 @@ private:
             {
                 auto deletedVersions = body.TakeVersions();
 
-                vector<ServiceNotificationResultSPtr> updates;
+                std::vector<ServiceNotificationResultSPtr> updates;
 
                 for (auto version : deletedVersions)
                 {
@@ -844,13 +843,13 @@ private:
 
                     if (entry)
                     {
-                        updates.push_back(make_shared<ServiceNotificationResult>(
-                            move(entry),
+                        updates.push_back(std::make_shared<ServiceNotificationResult>(
+                            std::move(entry),
                             this->Owner.generation_));
                     }
                 }
 
-                this->Owner.PostNotifications(move(updates));
+                this->Owner.PostNotifications(std::move(updates));
 
                 AcquireExclusiveLock lock(synchronizationPagesLock_);
 
@@ -929,7 +928,7 @@ private:
 
     Stopwatch sendStopwatch_;
 
-    map<std::uint64_t, NotificationClientSynchronizationRequestBody> synchronizationPages_;
+    std::map<std::uint64_t, NotificationClientSynchronizationRequestBody> synchronizationPages_;
     ExclusiveLock synchronizationPagesLock_;
     Common::atomic_long pendingSynchronizationPageCount_;
 };
@@ -1073,7 +1072,7 @@ public:
         request->Headers.Replace(FabricActivityHeader(this->ActivityId));
 
         auto operation = this->Owner.clientConnection_.BeginSendHighPriorityToGateway( 
-            move(request),
+            std::move(request),
             this->RemainingTimeout,
             [this](AsyncOperationSPtr const & operation) { this->OnSendToGatewayComplete(operation, false); },
             thisSPtr);
@@ -1173,7 +1172,7 @@ public:
         request->Headers.Replace(FabricActivityHeader(this->ActivityId));
 
         auto operation = this->Owner.clientConnection_.BeginSendHighPriorityToGateway( 
-            move(request),
+            std::move(request),
             this->RemainingTimeout,
             [this](AsyncOperationSPtr const & operation) { this->OnSendToGatewayComplete(operation, false); },
             thisSPtr);
@@ -1221,7 +1220,7 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
         , owner_(owner)
-        , receiverContext_(move(receiverContext))
+        , receiverContext_(std::move(receiverContext))
         , notification_()
         , error_()
     {
@@ -1288,14 +1287,14 @@ private:
         // PartitionInfo is not guaranteed to be available in all cases. For example,
         // the PSD no longer exists after delete.
         //
-        vector<ServiceNotificationResultSPtr> notificationResults;
+        std::vector<ServiceNotificationResultSPtr> notificationResults;
         error_ = owner_.clientCache_.EndUpdateCacheEntries(operation, notificationResults);
 
         if (error_.IsSuccess())
         {
             owner_.AcceptAndPostNotificationsIfSynchronized(
-                move(notification_),
-                move(notificationResults));
+                std::move(notification_),
+                std::move(notificationResults));
         }
         
         this->SendReplyAndComplete(thisSPtr);
@@ -1326,7 +1325,7 @@ private:
 //
 
 ServiceNotificationClient::ServiceNotificationClient(
-    wstring const & clientId,
+    std::wstring const & clientId,
     INotificationClientSettingsUPtr && settings,
     /* [in] */ ClientConnectionManager & clientConnection,
     /* [in] */ INotificationClientCache & clientCache,
@@ -1334,7 +1333,7 @@ ServiceNotificationClient::ServiceNotificationClient(
     ComponentRoot const & root)
     : RootedObject(root)
     , clientId_(clientId)
-    , settings_(move(settings))
+    , settings_(std::move(settings))
     , clientConnection_(clientConnection)
     , clientCache_(clientCache)
     , notificationHandler_(handler)
@@ -1344,14 +1343,14 @@ ServiceNotificationClient::ServiceNotificationClient(
     , nextFilterId_(1)
     , registeredFilters_()
     , generation_()
-    , versions_(make_shared<VersionRangeCollection>())
+    , versions_(std::make_shared<VersionRangeCollection>())
     , gatewaySynchronizationContext_()
     , pendingNotifications_()
     , isSynchronized_(false)
     , lifecycleLock_()
     , connectionHandlersId_(0)
 {
-    gatewaySynchronizationContext_ = make_unique<GatewaySynchronizationContext>(*this);
+    gatewaySynchronizationContext_ = std::make_unique<GatewaySynchronizationContext>(*this);
 }
 
 ServiceNotificationClient::~ServiceNotificationClient()
@@ -1375,7 +1374,7 @@ ErrorCode ServiceNotificationClient::OnOpen()
         {
             // intentional no-op
         },
-        [this, root](ClientConnectionManager::HandlerId, shared_ptr<ClaimsRetrievalMetadata> const &, /* [out] */ wstring &)
+        [this, root](ClientConnectionManager::HandlerId, std::shared_ptr<ClaimsRetrievalMetadata> const &, /* [out] */ std::wstring &)
         {
             return ErrorCodeValue::NotImplemented;
         });
@@ -1470,7 +1469,7 @@ void ServiceNotificationClient::AddFilter(
     ServiceNotificationFilterSPtr const & filter)
 {
     AcquireWriteLock lock(lifecycleLock_);
-    registeredFilters_.insert(make_pair(
+    registeredFilters_.insert(std::make_pair(
         filter->FilterId,
         filter));
 }
@@ -1500,19 +1499,19 @@ void ServiceNotificationClient::UpdateVersionsCallerHoldsLock(
 
 void ServiceNotificationClient::AcceptAndPostNotificationsIfSynchronized(
     ServiceNotificationSPtr && notification,
-    vector<ServiceNotificationResultSPtr> && notificationResults)
+    std::vector<ServiceNotificationResultSPtr> && notificationResults)
 {
-    vector<ServiceNotificationResultSPtr> updates;
+    std::vector<ServiceNotificationResultSPtr> updates;
     {
-        auto pendingNotification = make_shared<PendingServiceNotificationResultsItem>(
-            move(notification),
-            move(notificationResults));
+        auto pendingNotification = std::make_shared<PendingServiceNotificationResultsItem>(
+            std::move(notification),
+            std::move(notificationResults));
 
         AcquireWriteLock lock(lifecycleLock_);
 
         if (isSynchronized_)
         {
-            updates = this->ComputeAcceptedNotificationsCallerHoldsLock(move(pendingNotification));
+            updates = this->ComputeAcceptedNotificationsCallerHoldsLock(std::move(pendingNotification));
         }
         else
         {
@@ -1523,11 +1522,11 @@ void ServiceNotificationClient::AcceptAndPostNotificationsIfSynchronized(
                 notification->GetNotificationPageId(),
                 pendingNotifications_.size());
 
-            pendingNotifications_.push_back(move(pendingNotification));
+            pendingNotifications_.push_back(std::move(pendingNotification));
         }
     }
 
-    this->PostNotifications(move(updates));
+    this->PostNotifications(std::move(updates));
 }
 
 bool ServiceNotificationClient::TryDrainPendingNotificationsOnSynchronized(
@@ -1536,7 +1535,7 @@ bool ServiceNotificationClient::TryDrainPendingNotificationsOnSynchronized(
 {
     bool synchronized = false;
 
-    vector<ServiceNotificationResultSPtr> updates;
+    std::vector<ServiceNotificationResultSPtr> updates;
     {
         AcquireWriteLock lock(lifecycleLock_);
 
@@ -1551,7 +1550,7 @@ bool ServiceNotificationClient::TryDrainPendingNotificationsOnSynchronized(
 
             for (auto & it : pendingNotifications_)
             {
-                auto temp = this->ComputeAcceptedNotificationsCallerHoldsLock(move(it));
+                auto temp = this->ComputeAcceptedNotificationsCallerHoldsLock(std::move(it));
 
                 updates.insert(updates.end(), temp.begin(), temp.end());
             }
@@ -1576,16 +1575,16 @@ bool ServiceNotificationClient::TryDrainPendingNotificationsOnSynchronized(
 
     if (synchronized)
     {
-        this->PostNotifications(move(updates));
+        this->PostNotifications(std::move(updates));
     }
 
     return synchronized;
 }
 
-vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAcceptedNotificationsCallerHoldsLock(
+std::vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAcceptedNotificationsCallerHoldsLock(
     PendingServiceNotificationResultsItemSPtr && pendingNotification)
 {
-    vector<ServiceNotificationResultSPtr> updates;
+    std::vector<ServiceNotificationResultSPtr> updates;
 
     auto notificationPageId = pendingNotification->GetNotificationPageId();
     auto generation = pendingNotification->GetGenerationNumber();
@@ -1594,7 +1593,7 @@ vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAccepted
 
     if (!versions)
     {
-        versions = make_shared<VersionRangeCollection>();
+        versions = std::make_shared<VersionRangeCollection>();
     }
 
     // Stale generation - drop all incoming notifications
@@ -1609,7 +1608,7 @@ vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAccepted
             generation,
             generation_); 
 
-        return move(updates);
+        return std::move(updates);
     }
 
     // New generation - reset all known version information
@@ -1627,7 +1626,7 @@ vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAccepted
             *versions_,
             *versions); 
 
-        this->UpdateVersionsCallerHoldsLock(generation, move(versions));
+        this->UpdateVersionsCallerHoldsLock(generation, std::move(versions));
 
         for (auto const & notificationResult : notificationResults)
         {
@@ -1639,7 +1638,7 @@ vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAccepted
                 notificationResult);
         }
 
-        return move(updates);
+        return std::move(updates);
     }
 
     // Generation is current - filter notifications
@@ -1681,13 +1680,13 @@ vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAccepted
         notificationResults.size(),
         updates.size());
 
-    this->UpdateVersionsCallerHoldsLock(generation, move(versions));
+    this->UpdateVersionsCallerHoldsLock(generation, std::move(versions));
 
-    return move(updates);
+    return std::move(updates);
 }
 
 void ServiceNotificationClient::TryAcceptNotification(
-    /* [in] */ vector<ServiceNotificationResultSPtr> & updates,
+    /* [in] */ std::vector<ServiceNotificationResultSPtr> & updates,
     ServiceNotificationPageId const & pageId,
     ServiceNotificationResultSPtr const & notificationResult)
 {
@@ -1697,7 +1696,7 @@ void ServiceNotificationClient::TryAcceptNotification(
         partition, 
         notificationResult->IsMatchedPrimaryOnly))
     {
-        vector<ServiceTableEntrySPtr> serviceGroupMembers;
+        std::vector<ServiceTableEntrySPtr> serviceGroupMembers;
         if (notificationResult->Rsp &&
             notificationResult->Rsp->IsServiceGroup &&
             ServiceGroup::Utility::TryConvertToServiceGroupMembers(partition, serviceGroupMembers))
@@ -1713,10 +1712,10 @@ void ServiceNotificationClient::TryAcceptNotification(
                     *member);
 
                 updates.push_back(
-                    make_shared<ServiceNotificationResult>(
-                        make_shared<ResolvedServicePartition>(
+                    std::make_shared<ServiceNotificationResult>(
+                        std::make_shared<ResolvedServicePartition>(
                             *notificationResult->Rsp,
-                            move(*member))));
+                            std::move(*member))));
             }
         }
         else
@@ -1743,11 +1742,11 @@ void ServiceNotificationClient::TryAcceptNotification(
 }
 
 void ServiceNotificationClient::PostNotifications(
-    vector<ServiceNotificationResultSPtr> && notificationResults)
+    std::vector<ServiceNotificationResultSPtr> && notificationResults)
 {
     if (!notificationResults.empty())
     {
-        auto notificationsSPtr = make_shared<vector<ServiceNotificationResultSPtr>>();
+        auto notificationsSPtr = std::make_shared<std::vector<ServiceNotificationResultSPtr>>();
         notificationsSPtr->swap(notificationResults);
 
         auto root = this->Root.CreateComponentRoot();

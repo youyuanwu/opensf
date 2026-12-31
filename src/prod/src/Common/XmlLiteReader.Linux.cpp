@@ -5,14 +5,12 @@
 
 #include "Common/XmlLiteReader.Linux.h"
 #include <opensf/utf16.h>
-#include <algorithm>
 #include <cassert>
 #include <cstring>
-#include <new>
-#include <string>
-#include <utility>
 #include <libxml/xmlreader.h>
 #include <libxml/xmlstring.h>
+
+import std;
 
 using namespace Common;
 

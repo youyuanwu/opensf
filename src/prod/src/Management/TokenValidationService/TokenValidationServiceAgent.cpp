@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Federation;
@@ -25,7 +24,7 @@ using namespace ClientServerTransport;
 
 StringLiteral const TraceComponent("TokenValidationServiceAgent");
 
-GlobalWString TokenValidationServiceAgent::ExpirationClaim = make_global<wstring>(L"exp");
+GlobalWString TokenValidationServiceAgent::ExpirationClaim = make_global<std::wstring>(L"exp");
 
 //------------------------------------------------------------------------------
 // Message Dispatch Helpers
@@ -47,8 +46,8 @@ public:
         : TimedAsyncOperation(timeout, callback, parent)
         , NodeActivityTraceComponent(nodeInstance, FabricActivityHeader::FromMessage(*message).ActivityId)
         , service_(service)
-        , request_(move(message))
-        , receiverContext_(move(receiverContext))
+        , request_(std::move(message))
+        , receiverContext_(std::move(receiverContext))
     {
     }
 
@@ -66,11 +65,11 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         // Always return receiver context for caller to send IPC failure
-        receiverContext = move(casted->receiverContext_);
+        receiverContext = std::move(casted->receiverContext_);
 
         return casted->Error;
     }
@@ -109,7 +108,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent) 
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
         , claimResult_()
     {
     }
@@ -139,7 +138,7 @@ protected:
     ErrorCode EndDispatch(AsyncOperationSPtr const & operation)
     {
         TimeSpan expiration = TimeSpan::MaxValue;
-        vector<Claim> claims;
+        std::vector<Claim> claims;
 
         auto error = this->Service.EndValidateToken(operation, &claimResult_);
 
@@ -168,13 +167,13 @@ protected:
                 error.Message);
         }
 
-        ClaimsCollection claimsCollection(move(claims));
+        ClaimsCollection claimsCollection(std::move(claims));
         TokenValidationMessage response(claimsCollection, expiration, error);
 
-        MessageUPtr reply = make_unique<Message>(response);
+        MessageUPtr reply = std::make_unique<Message>(response);
         reply->Headers.Add(Transport::ActorHeader(Actor::Tvs));
         reply->Headers.Add(Transport::ActionHeader(Constants::TokenValidationAction));
-        reply_ = move(reply);
+        reply_ = std::move(reply);
         WriteNoise(TraceComponent, this->TraceId, "TokenValidationMessage: Message={0}", *reply);
 
         return error;
@@ -187,7 +186,7 @@ protected:
 // TokenValidationServiceAgent
 //
 
-ErrorCode TokenValidationServiceAgent::Create(/* [out] */ shared_ptr<TokenValidationServiceAgent> & result)
+ErrorCode TokenValidationServiceAgent::Create(/* [out] */ std::shared_ptr<TokenValidationServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -221,7 +220,7 @@ ErrorCode TokenValidationServiceAgent::Create(/* [out] */ shared_ptr<TokenValida
 
     IpcClient & ipcClient = runtimeImpl->Host.Client;
 
-    shared_ptr<TokenValidationServiceAgent> agentSPtr(new TokenValidationServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
+    std::shared_ptr<TokenValidationServiceAgent> agentSPtr(new TokenValidationServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
 
     error = agentSPtr->Initialize();
 
@@ -269,7 +268,7 @@ void TokenValidationServiceAgent::RegisterTokenValidationService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     ITokenValidationServicePtr const & rootedService,
-    /* [out] */ wstring & serviceAddress)
+    /* [out] */ std::wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -302,7 +301,7 @@ void TokenValidationServiceAgent::UnregisterTokenValidationService(
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -330,7 +329,7 @@ void TokenValidationServiceAgent::ReplaceServiceLocation(SystemServiceLocation c
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -367,17 +366,17 @@ void TokenValidationServiceAgent::DispatchMessage(
         }
         if(message->Action == TokenValidationServiceTcpMessage::ValidateTokenAction)
         {
-            vector<ComponentRootSPtr> roots;
+            std::vector<ComponentRootSPtr> roots;
             roots.push_back(servicePtr.get_Root());
             roots.push_back(this->CreateComponentRoot());
             auto operation = AsyncOperation::CreateAndStart<ValidateTokenAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if(message->Action == TokenValidationServiceTcpMessage::GetMetadataAction)
@@ -404,7 +403,7 @@ void TokenValidationServiceAgent::OnDispatchMessageComplete(
 
     if (error.IsSuccess())
     {
-        routingAgentProxyUPtr_->SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxyUPtr_->SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {
@@ -423,11 +422,11 @@ void TokenValidationServiceAgent::GetTokenServiceMetadata(
     {
         const FABRIC_TOKEN_SERVICE_METADATA* metadata = metadataResult->get_Result();
         TokenValidationServiceMetadata returnData(metadata->Metadata, metadata->ServiceName, metadata->ServiceDnsName);
-        reply = make_unique<Message>(returnData);
+        reply = std::make_unique<Message>(returnData);
         reply->Headers.Add(Transport::ActorHeader(Actor::Tvs));
         reply->Headers.Add(Transport::ActionHeader(Constants::GetMetadataAction));
 
-        routingAgentProxyUPtr_->SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxyUPtr_->SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {

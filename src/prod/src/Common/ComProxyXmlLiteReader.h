@@ -5,9 +5,9 @@
 
 #pragma once 
 
-#include "Common/XmlImports.h"
 #include <memory>
 #include <string>
+#include "Common/XmlImports.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"

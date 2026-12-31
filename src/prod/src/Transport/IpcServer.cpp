@@ -19,7 +19,6 @@ import opensf.transport.internal.events;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static const  StringLiteral TraceType("Server");
 static const IpcEventSource ipcTrace;
@@ -28,8 +27,8 @@ namespace
 {
     IDatagramTransportSPtr CreateTransport(
         ComponentRoot const & root,
-        wstring const & transportListenAddress,
-        wstring const & serverId,
+        std::wstring const & transportListenAddress,
+        std::wstring const & serverId,
         std::wstring const & owner,
         bool useUnreliableTransport)
     {
@@ -55,40 +54,40 @@ class IpcServer::ClientTable
 {
     DENY_COPY(ClientTable);
 public:
-    ClientTable(wstring const & traceId);
+    ClientTable(std::wstring const & traceId);
 
-    void UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, std::uint32_t clientProcessId);
-    bool Remove(wstring const & clientId);
-    ISendTarget::SPtr GetSendTarget(wstring const & clientId, /* [out] */ std::uint32_t & clientProcessId);
+    void UpdateIfNeeded(std::wstring const & clientId, ISendTarget::SPtr const & sendTarget, std::uint32_t clientProcessId);
+    bool Remove(std::wstring const & clientId);
+    ISendTarget::SPtr GetSendTarget(std::wstring const & clientId, /* [out] */ std::uint32_t & clientProcessId);
 
     void Close();
 
 private:
-    wstring const traceId_;
+    std::wstring const traceId_;
     RwLock lock_;
-    unordered_map<wstring /* client ID */, pair<ISendTarget::SPtr, std::uint32_t/*ClientProcessId*/>> clients_;
+    std::unordered_map<std::wstring /* client ID */, std::pair<ISendTarget::SPtr, std::uint32_t/*ClientProcessId*/>> clients_;
 };
 
-IpcServer::ClientTable::ClientTable(wstring const & traceId) : traceId_(traceId)
+IpcServer::ClientTable::ClientTable(std::wstring const & traceId) : traceId_(traceId)
 {
 }
 
-void IpcServer::ClientTable::UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, std::uint32_t clientProcessId)
+void IpcServer::ClientTable::UpdateIfNeeded(std::wstring const & clientId, ISendTarget::SPtr const & sendTarget, std::uint32_t clientProcessId)
 {
     AcquireWriteLock lockInScope(lock_);
 
     auto iter = clients_.find(clientId);
     if (iter == clients_.end())
     {
-        clients_.emplace(pair<wstring, pair<ISendTarget::SPtr, std::uint32_t>>(clientId, pair<ISendTarget::SPtr, std::uint32_t>(sendTarget, clientProcessId)));
+        clients_.emplace(std::pair<std::wstring, std::pair<ISendTarget::SPtr, std::uint32_t>>(clientId, std::pair<ISendTarget::SPtr, std::uint32_t>(sendTarget, clientProcessId)));
     }
     else if ((sendTarget != iter->second.first) || (clientProcessId != iter->second.second))
     {
-        iter->second = pair<ISendTarget::SPtr, std::uint32_t>(sendTarget, clientProcessId);
+        iter->second = std::pair<ISendTarget::SPtr, std::uint32_t>(sendTarget, clientProcessId);
     }
 }
 
-bool IpcServer::ClientTable::Remove(wstring const & clientId)
+bool IpcServer::ClientTable::Remove(std::wstring const & clientId)
 {
     AcquireWriteLock lockInScope(lock_);
 
@@ -104,7 +103,7 @@ bool IpcServer::ClientTable::Remove(wstring const & clientId)
     return true;
 }
 
-ISendTarget::SPtr IpcServer::ClientTable::GetSendTarget(wstring const & clientId, std::uint32_t & clientProcessId)
+ISendTarget::SPtr IpcServer::ClientTable::GetSendTarget(std::wstring const & clientId, std::uint32_t & clientProcessId)
 {
     AcquireReadLock lockInScope(lock_);
 
@@ -138,7 +137,7 @@ IpcServer::TransportUnit::TransportUnit(
     transport_(CreateTransport(root, listenAddress, serverId, owner, useUnreliableTransport)),
     demuxer_(root, transport_),
     requestReply_(root, transport_, /* dispatchOnTransportThread = */false),
-    clientTable_(make_unique<ClientTable>(traceId))
+    clientTable_(std::make_unique<ClientTable>(traceId))
 {
     /*
     1. If we want to use Unreliable transport but we want RequestReply communication to happen over reliable transport
@@ -211,15 +210,15 @@ void IpcServer::TransportUnit::Close()
 
 IpcServer::IpcServer(
     ComponentRoot const & root,
-    wstring const & listenAddress,
-    wstring const & listenAddressTls,
-    wstring const & serverId,
+    std::wstring const & listenAddress,
+    std::wstring const & listenAddressTls,
+    std::wstring const & serverId,
     bool useUnreliableTransport,
-    wstring const & owner) :
+    std::wstring const & owner) :
     serverId_(serverId),
     traceId_(serverId.empty() ? wformatString("{0}", TextTraceThis) : wformatString("{0}-{1}", TextTraceThis, serverId)),
     localUnit_(this, root, listenAddress, serverId, owner, traceId_, useUnreliableTransport),
-    tlsUnit_(listenAddressTls.empty() ? nullptr : make_unique<TransportUnit>(this, root, listenAddressTls, serverId, owner, traceId_, useUnreliableTransport))
+    tlsUnit_(listenAddressTls.empty() ? nullptr : std::make_unique<TransportUnit>(this, root, listenAddressTls, serverId, owner, traceId_, useUnreliableTransport))
 {
     ipcTrace.ServerCreated(traceId_, owner);
 }
@@ -334,7 +333,7 @@ void IpcServer::Cleanup()
 
 AsyncOperationSPtr IpcServer::BeginRequest(
     MessageUPtr && request,
-    wstring const & client,
+    std::wstring const & client,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -344,7 +343,7 @@ AsyncOperationSPtr IpcServer::BeginRequest(
     if (sendTarget)
     {
         OnSending(request);
-        auto operation = localUnit_.requestReply_.BeginRequest(move(request), sendTarget, timeout, callback, parent);
+        auto operation = localUnit_.requestReply_.BeginRequest(std::move(request), sendTarget, timeout, callback, parent);
         return operation;
     }
 
@@ -354,12 +353,12 @@ AsyncOperationSPtr IpcServer::BeginRequest(
         if (sendTarget)
         {
             OnSending(request);
-            return tlsUnit_->requestReply_.BeginRequest<bool>(move(request), sendTarget, true, timeout, callback, parent);
+            return tlsUnit_->requestReply_.BeginRequest<bool>(std::move(request), sendTarget, true, timeout, callback, parent);
         }
     }
 
     ipcTrace.ServerCannotSendToUnknownClient(traceId_, client, request->TraceId(), request->Actor, request->Action);
-    return localUnit_.requestReply_.BeginRequest(move(request), sendTarget, timeout, callback, parent);
+    return localUnit_.requestReply_.BeginRequest(std::move(request), sendTarget, timeout, callback, parent);
 }
 
 ErrorCode IpcServer::EndRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)
@@ -373,14 +372,14 @@ ErrorCode IpcServer::EndRequest(AsyncOperationSPtr const & operation, MessageUPt
     return localUnit_.requestReply_.EndRequest(operation, reply);
 }
 
-Common::ErrorCode IpcServer::SendOneWay(wstring const & client, MessageUPtr && message, TimeSpan expiration)
+Common::ErrorCode IpcServer::SendOneWay(std::wstring const & client, MessageUPtr && message, TimeSpan expiration)
 {
     std::uint32_t clientProcessId;
     ISendTarget::SPtr sendTarget = localUnit_.clientTable_->GetSendTarget(client, clientProcessId);
     if (sendTarget)
     {
         OnSending(message);
-        auto error = localUnit_.transport_->SendOneWay(sendTarget, move(message), expiration);
+        auto error = localUnit_.transport_->SendOneWay(sendTarget, std::move(message), expiration);
         if (!error.IsSuccess())
         {
             ipcTrace.ServerFailedToSend(traceId_, client, clientProcessId);
@@ -395,7 +394,7 @@ Common::ErrorCode IpcServer::SendOneWay(wstring const & client, MessageUPtr && m
         if (sendTarget)
         {
             OnSending(message);
-            auto error = tlsUnit_->transport_->SendOneWay(sendTarget, move(message), expiration);
+            auto error = tlsUnit_->transport_->SendOneWay(sendTarget, std::move(message), expiration);
             if (!error.IsSuccess())
             {
                 ipcTrace.ServerFailedToSend(traceId_, client, clientProcessId);
@@ -417,7 +416,7 @@ void IpcServer::OnSending(MessageUPtr & message) const
     }
 }
 
-void IpcServer::RemoveClient(wstring const & client)
+void IpcServer::RemoveClient(std::wstring const & client)
 {
     if (localUnit_.clientTable_->Remove(client)) return;
 

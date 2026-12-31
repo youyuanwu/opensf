@@ -6,6 +6,7 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.ReaderTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +18,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 using namespace Hosting;
 using namespace Hosting2;
 
@@ -78,7 +78,7 @@ bool TestServiceTypeMapEntity::TestCleanup()
 
 void TestServiceTypeMapEntity::Create(ServiceTypeRegistrationSPtr const & registration)
 {
-    entity_ = make_unique<ServiceTypeMapEntity>(
+    entity_ = std::make_unique<ServiceTypeMapEntity>(
         utContext_->RA.NodeInstance,
         registration, 
         utContext_->Config.PerServiceTypeMinimumIntervalBetweenMessageToFMEntry);
@@ -108,7 +108,7 @@ void TestServiceTypeMapEntity::ExecuteOnReply(ServiceTypeRegistrationSPtr const 
 
 void TestServiceTypeMapEntity::ExecuteAddToListAndVerify(ServiceTypeRegistrationSPtr const & expected, bool expectedIsPending)
 {
-    vector<ServiceTypeInfo> infos; 
+    std::vector<ServiceTypeInfo> infos;
     bool actualFlag = false;
 
     entity_->UpdateFlagIfRetryPending(actualFlag);

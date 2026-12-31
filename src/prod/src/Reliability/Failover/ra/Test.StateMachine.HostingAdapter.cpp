@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -13,7 +14,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -34,7 +34,7 @@ protected:
         hosting.TerminateServiceHost(L"a", Hosting::TerminateServiceHostReason::FabricUpgrade, ft.ServiceTypeRegistration);
     }
 
-    void ServiceTypeRegisteredIsIgnoredForFTTestHelper(wstring const & tag, wstring const & shortName, wstring const & initial, wstring const & serviceType)
+    void ServiceTypeRegisteredIsIgnoredForFTTestHelper(std::wstring const & tag, std::wstring const & shortName, std::wstring const & initial, std::wstring const & serviceType)
     {
         Recreate();
 
@@ -48,14 +48,14 @@ protected:
     }
 
     void EventIsProcessedTestHelper(
-        wstring const & tag,
-        wstring const & initial,
+        std::wstring const & tag,
+        std::wstring const & initial,
         RALifeCycleState::Enum lifeCycleState,
         bool isNodeUpAckFromFMReceived,
         bool isNodeUpAckFromFmmReceived,
         bool isEventProcessed,
-        function<void()> runner,
-        function<bool(FailoverUnit const &)> verifier)
+        std::function<void()> runner,
+        std::function<bool(FailoverUnit const &)> verifier)
     {
         Recreate();
 
@@ -74,7 +74,7 @@ protected:
     }
 
     void ServiceTypeRegistrationHelper(
-        wstring const & tag, 
+        std::wstring const & tag,
         RALifeCycleState::Enum lifeCycleState,
         bool isNodeUpAckFromFMReceived, 
         bool isNodeUpAckFromFmmReceived, 
@@ -92,7 +92,7 @@ protected:
     }
 
     void RuntimeHelper(
-        wstring const & tag,
+        std::wstring const & tag,
         RALifeCycleState::Enum lifeCycleState,
         bool isNodeUpAckFromFMReceived,
         bool isNodeUpAckFromFmmReceived,
@@ -110,7 +110,7 @@ protected:
     }
 
     void AppHostHelper(
-        wstring const & tag,
+        std::wstring const & tag,
         RALifeCycleState::Enum lifeCycleState,
         bool isNodeUpAckFromFMReceived,
         bool isNodeUpAckFromFmmReceived,
@@ -168,7 +168,7 @@ protected:
         test.AddFTContext(L"SL1a", sl1a);
     }
 
-    void VerifyServiceTypeRegistered(ScenarioTest & test, initializer_list<wstring> registeredFTs, initializer_list<wstring> pendingFTs)
+    void VerifyServiceTypeRegistered(ScenarioTest & test, std::initializer_list<std::wstring> registeredFTs, std::initializer_list<std::wstring> pendingFTs)
     {
         for (auto const & it : registeredFTs)
         {

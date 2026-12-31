@@ -12,6 +12,7 @@ namespace ServiceModel { struct DriverOptionDescription; }
 #include "Hosting2/ContainerConfigHelper.h"
 
 export module opensf.hosting.process;
+import std;
 import opensf.win32.errors;
 import opensf.win32.security;
 

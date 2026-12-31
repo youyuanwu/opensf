@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/Throw.h"
@@ -16,7 +15,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,7 +32,7 @@ AttributeList::AttributeList(
 }
 
 AttributeList::AttributeList(AttributeList && other)
-    : attributes_(move(other.attributes_))
+    : attributes_(std::move(other.attributes_))
 {
 }
 
@@ -42,7 +40,7 @@ AttributeList & AttributeList::operator = (AttributeList && other)
 {
     if (this != &other)
     {
-        attributes_ = move(other.attributes_);
+        attributes_ = std::move(other.attributes_);
     }
 
     return *this;
@@ -54,7 +52,7 @@ ErrorCode AttributeList::FromPublicApi(FABRIC_STRING_PAIR_LIST const & attribute
     {
         for (std::uint32_t i = 0; i < attributeList.Count; i++)
         {
-            attributes_.insert(pair<wstring, wstring>(attributeList.Items[i].Name, attributeList.Items[i].Value));
+            attributes_.insert(std::pair<std::wstring, std::wstring>(attributeList.Items[i].Name, attributeList.Items[i].Value));
         }
     }
 
@@ -88,7 +86,7 @@ void AttributeList::AddAttribute(
     std::wstring const & key,
     std::wstring const & value)
 {
-    attributes_.insert(pair<wstring, wstring>(key, value));
+    attributes_.insert(std::pair<std::wstring, std::wstring>(key, value));
 }
 
 void AttributeList::WriteTo(TextWriter& writer, FormatOptions const &) const
@@ -98,7 +96,7 @@ void AttributeList::WriteTo(TextWriter& writer, FormatOptions const &) const
 
 std::wstring AttributeList::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }

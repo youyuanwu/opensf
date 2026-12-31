@@ -16,7 +16,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ::Query;
 using namespace ServiceModel;
@@ -25,24 +24,24 @@ QueryArgumentMap::QueryArgumentMap()
     : queryArgumentMap_()
 {}
 
-void QueryArgumentMap::Insert(wstring const & key, wstring const & value)
+void QueryArgumentMap::Insert(std::wstring const & key, std::wstring const & value)
 {
-    queryArgumentMap_.insert(make_pair(QueryArgumentMapKey(key), value));
+    queryArgumentMap_.insert(std::make_pair(QueryArgumentMapKey(key), value));
 }
 
 std::wstring QueryArgumentMap::operator[](std::wstring const & key) const
 {
-    wstring value;
+    std::wstring value;
     TryGetValue(key, value);
     return value;
 }
 
-bool QueryArgumentMap::ContainsKey(wstring const & key) const
+bool QueryArgumentMap::ContainsKey(std::wstring const & key) const
 {
     return queryArgumentMap_.find(QueryArgumentMapKey(key)) != queryArgumentMap_.end();
 }
 
-void QueryArgumentMap::Erase(wstring const & key)
+void QueryArgumentMap::Erase(std::wstring const & key)
 {
     queryArgumentMap_.erase(QueryArgumentMapKey(key));
 }
@@ -52,7 +51,7 @@ std::wstring QueryArgumentMap::FirstKey()
     return queryArgumentMap_.begin()->first.Key;
 }
 
-bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ wstring & value) const
+bool QueryArgumentMap::TryGetValue(std::wstring const & key, /* [out] */ std::wstring & value) const
 {
     auto entry = queryArgumentMap_.find(QueryArgumentMapKey(key));
     if (entry == queryArgumentMap_.end()) { return false; }
@@ -61,9 +60,9 @@ bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ wstring & va
 }
 
 
-bool QueryArgumentMap::TryGetInt64(wstring const & key, /* [out] */ std::int64_t & value) const
+bool QueryArgumentMap::TryGetInt64(std::wstring const & key, /* [out] */ std::int64_t & value) const
 {
-    wstring foundValueString;
+    std::wstring foundValueString;
 
     if (TryGetValue(key, foundValueString))
     {
@@ -77,9 +76,9 @@ bool QueryArgumentMap::TryGetInt64(wstring const & key, /* [out] */ std::int64_t
     return false;
 }
 
-bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ std::int64_t & value) const
+bool QueryArgumentMap::TryGetValue(std::wstring const & key, /* [out] */ std::int64_t & value) const
 {
-    wstring stringVal;
+    std::wstring stringVal;
     if (TryGetValue(key, stringVal))
     {
         if (Common::TryParseInt64(stringVal, value))
@@ -91,9 +90,9 @@ bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ std::int64_t
     return false;
 }
 
-Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, /* [out] */ std::int64_t & value) const
+Common::ErrorCode QueryArgumentMap::GetInt64(std::wstring const & key, /* [out] */ std::int64_t & value) const
 {
-    wstring foundValueString;
+    std::wstring foundValueString;
     bool valueIsFound = TryGetValue(key, foundValueString);
 
     if (!valueIsFound)
@@ -114,9 +113,9 @@ Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, /* [out] */ st
     }
 }
 
-Common::ErrorCode QueryArgumentMap::GetBool(wstring const & key, /* [out] */ bool & value) const
+Common::ErrorCode QueryArgumentMap::GetBool(std::wstring const & key, /* [out] */ bool & value) const
 {
-    wstring foundValueString;
+    std::wstring foundValueString;
     bool valueIsFound = TryGetValue(key, foundValueString);
 
     if (!valueIsFound)
@@ -135,9 +134,9 @@ Common::ErrorCode QueryArgumentMap::GetBool(wstring const & key, /* [out] */ boo
     }
 }
 
-bool QueryArgumentMap::TryGetBool(wstring const & key, /* [out] */ bool & value) const
+bool QueryArgumentMap::TryGetBool(std::wstring const & key, /* [out] */ bool & value) const
 {
-    wstring foundValueString;
+    std::wstring foundValueString;
     bool valueIsFound = TryGetValue(key, foundValueString);
 
     if (valueIsFound)
@@ -149,9 +148,9 @@ bool QueryArgumentMap::TryGetBool(wstring const & key, /* [out] */ bool & value)
     return false;
 }
 
-bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ Guid & value) const
+bool QueryArgumentMap::TryGetValue(std::wstring const & key, /* [out] */ Guid & value) const
 {
-    wstring stringVal;
+    std::wstring stringVal;
     if (!TryGetValue(key, stringVal))
     {
         return false;
@@ -211,15 +210,15 @@ void QueryArgumentMap::WriteTo(TextWriter & w, FormatOptions const &) const
     }
 }
 
-string QueryArgumentMap::AddField(Common::TraceEvent &traceEvent, string const& name)
+std::string QueryArgumentMap::AddField(Common::TraceEvent &traceEvent, std::string const& name)
 {
-    traceEvent.AddField<wstring>(name);
-    return string();
+    traceEvent.AddField<std::wstring>(name);
+    return std::string();
 }
 
 void QueryArgumentMap::FillEventData(TraceEventContext &context) const
 {
-    wstring string;
+    std::wstring string;
     StringWriter writer(string);
 
     for (auto itr = queryArgumentMap_.begin(); itr != queryArgumentMap_.end(); ++itr)

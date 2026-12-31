@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -50,25 +49,25 @@ LoadMetricInformation::LoadMetricInformation(LoadMetricInformation const & other
 }
 
 LoadMetricInformation::LoadMetricInformation(LoadMetricInformation && other) :
-    name_(move(other.name_)),
-    isBlanacedBefore_(move(other.isBlanacedBefore_)),
-    isBlanacedAfter_(move(other.isBlanacedAfter_)),
-    deviationBefore_(move(other.deviationBefore_)),
-    deviationAfter_(move(other.deviationAfter_)),
-    balancingThreshold_(move(other.balancingThreshold_)),
-    action_(move(other.action_)),
-    activityThreshold_(move(other.activityThreshold_)),
-    clusterCapacity_(move(other.clusterCapacity_)),
-    clusterLoad_(move(other.clusterLoad_)),
-    remainingUnbufferedCapacity_(move(other.remainingUnbufferedCapacity_)),
-    nodeBufferPercentage_(move(other.nodeBufferPercentage_)),
-    bufferedCapacity_(move(other.bufferedCapacity_)),
-    remainingBufferedCapacity_(move(other.remainingBufferedCapacity_)),
-    isClusterCapacityViolation_(move(other.isClusterCapacityViolation_)),
-    minNodeLoadValue_(move(other.minNodeLoadValue_)),
-    minNodeLoadNodeId_(move(other.minNodeLoadNodeId_)),
-    maxNodeLoadValue_(move(other.maxNodeLoadValue_)),
-    maxNodeLoadNodeId_(move(other.maxNodeLoadNodeId_)),
+    name_(std::move(other.name_)),
+    isBlanacedBefore_(std::move(other.isBlanacedBefore_)),
+    isBlanacedAfter_(std::move(other.isBlanacedAfter_)),
+    deviationBefore_(std::move(other.deviationBefore_)),
+    deviationAfter_(std::move(other.deviationAfter_)),
+    balancingThreshold_(std::move(other.balancingThreshold_)),
+    action_(std::move(other.action_)),
+    activityThreshold_(std::move(other.activityThreshold_)),
+    clusterCapacity_(std::move(other.clusterCapacity_)),
+    clusterLoad_(std::move(other.clusterLoad_)),
+    remainingUnbufferedCapacity_(std::move(other.remainingUnbufferedCapacity_)),
+    nodeBufferPercentage_(std::move(other.nodeBufferPercentage_)),
+    bufferedCapacity_(std::move(other.bufferedCapacity_)),
+    remainingBufferedCapacity_(std::move(other.remainingBufferedCapacity_)),
+    isClusterCapacityViolation_(std::move(other.isClusterCapacityViolation_)),
+    minNodeLoadValue_(std::move(other.minNodeLoadValue_)),
+    minNodeLoadNodeId_(std::move(other.minNodeLoadNodeId_)),
+    maxNodeLoadValue_(std::move(other.maxNodeLoadValue_)),
+    maxNodeLoadNodeId_(std::move(other.maxNodeLoadNodeId_)),
     currentClusterLoad_(other.currentClusterLoad_),
     bufferedClusterCapacityRemaining_(other.bufferedClusterCapacityRemaining_),
     clusterCapacityRemaining_(other.clusterCapacityRemaining_),
@@ -114,25 +113,25 @@ LoadMetricInformation const & LoadMetricInformation::operator=(LoadMetricInforma
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
-        isBlanacedBefore_ = move(other.isBlanacedBefore_);
-        isBlanacedAfter_ = move(other.isBlanacedAfter_);
-        deviationBefore_ = move(other.deviationBefore_);
-        deviationAfter_ = move(other.deviationAfter_);
-        balancingThreshold_ = move(other.balancingThreshold_);
-        action_ = move(other.action_);
-        activityThreshold_ = move(other.activityThreshold_);
-        clusterCapacity_ = move(other.clusterCapacity_);
-        clusterLoad_ = move(other.clusterLoad_);
-        remainingUnbufferedCapacity_ = move(other.remainingUnbufferedCapacity_);
-        nodeBufferPercentage_ = move(other.nodeBufferPercentage_);
-        bufferedCapacity_ = move(other.bufferedCapacity_);
-        remainingBufferedCapacity_ = move(other.remainingBufferedCapacity_);
-        isClusterCapacityViolation_ = move(other.isClusterCapacityViolation_);
-        minNodeLoadValue_ = move(other.minNodeLoadValue_);
-        minNodeLoadNodeId_ = move(other.minNodeLoadNodeId_);
-        maxNodeLoadValue_ = move(other.maxNodeLoadValue_);
-        maxNodeLoadNodeId_ = move(other.maxNodeLoadNodeId_);
+        name_ = std::move(other.name_);
+        isBlanacedBefore_ = std::move(other.isBlanacedBefore_);
+        isBlanacedAfter_ = std::move(other.isBlanacedAfter_);
+        deviationBefore_ = std::move(other.deviationBefore_);
+        deviationAfter_ = std::move(other.deviationAfter_);
+        balancingThreshold_ = std::move(other.balancingThreshold_);
+        action_ = std::move(other.action_);
+        activityThreshold_ = std::move(other.activityThreshold_);
+        clusterCapacity_ = std::move(other.clusterCapacity_);
+        clusterLoad_ = std::move(other.clusterLoad_);
+        remainingUnbufferedCapacity_ = std::move(other.remainingUnbufferedCapacity_);
+        nodeBufferPercentage_ = std::move(other.nodeBufferPercentage_);
+        bufferedCapacity_ = std::move(other.bufferedCapacity_);
+        remainingBufferedCapacity_ = std::move(other.remainingBufferedCapacity_);
+        isClusterCapacityViolation_ = std::move(other.isClusterCapacityViolation_);
+        minNodeLoadValue_ = std::move(other.minNodeLoadValue_);
+        minNodeLoadNodeId_ = std::move(other.minNodeLoadNodeId_);
+        maxNodeLoadValue_ = std::move(other.maxNodeLoadValue_);
+        maxNodeLoadNodeId_ = std::move(other.maxNodeLoadNodeId_);
         currentClusterLoad_ = other.currentClusterLoad_;
         bufferedClusterCapacityRemaining_ = other.bufferedClusterCapacityRemaining_;
         clusterCapacityRemaining_ = other.clusterCapacityRemaining_;
@@ -250,11 +249,11 @@ void LoadMetricInformation::WriteTo(Common::TextWriter& w, Common::FormatOptions
 
 std::wstring LoadMetricInformation::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<LoadMetricInformation&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
     return objectString;
 }

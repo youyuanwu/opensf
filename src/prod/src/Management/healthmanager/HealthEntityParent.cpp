@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;

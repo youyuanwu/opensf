@@ -14,7 +14,6 @@ import opensf.clustermanager.operations;
 #include "MigrateDataAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -33,8 +32,8 @@ StringLiteral const TraceComponent("MigrateDataAsyncOperation");
 MigrateDataAsyncOperation::MigrateDataAsyncOperation(
     /* [in] */ RolloutManager & rolloutManager,
     Common::ActivityId const & activityId,
-    vector<ApplicationTypeContext> && recoveredApplicationTypeContexts,
-    vector<ApplicationContext> && recoveredApplicationContexts,
+    std::vector<ApplicationTypeContext> && recoveredApplicationTypeContexts,
+    std::vector<ApplicationContext> && recoveredApplicationContexts,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -49,8 +48,8 @@ MigrateDataAsyncOperation::MigrateDataAsyncOperation(
     , pendingMigrations_(0)
     , appManifestData_()
     , serviceManifestData_()
-    , applicationTypesToMigrate_(move(recoveredApplicationTypeContexts))
-    , applicationsToMigrate_(move(recoveredApplicationContexts))
+    , applicationTypesToMigrate_(std::move(recoveredApplicationTypeContexts))
+    , applicationsToMigrate_(std::move(recoveredApplicationContexts))
 {
 }
 
@@ -123,7 +122,7 @@ void MigrateDataAsyncOperation::MigrateApplicationTypes(AsyncOperationSPtr const
         {
             pendingMigrations_.store(static_cast<std::int32_t>(applicationTypesToMigrate_.size()));
 
-            for (size_t ix = 0; ix < applicationTypesToMigrate_.size(); ++ix)
+            for (std::size_t ix = 0; ix < applicationTypesToMigrate_.size(); ++ix)
             {
                 auto storeTx = this->CreateTransaction();
 
@@ -134,7 +133,7 @@ void MigrateDataAsyncOperation::MigrateApplicationTypes(AsyncOperationSPtr const
                 storeTx.UpdateOrInsertIfNotFound(serviceManifestData_[ix]);
 
                 auto operation = StoreTransaction::BeginCommit(
-                    move(storeTx),
+                    std::move(storeTx),
                     applicationTypesToMigrate_[ix],
                     [this, ix](AsyncOperationSPtr const & operation) { this->OnCommitManifestsComplete(ix, operation, false); },
                     thisSPtr);
@@ -148,7 +147,7 @@ void MigrateDataAsyncOperation::MigrateApplicationTypes(AsyncOperationSPtr const
     }
 }
 
-void MigrateDataAsyncOperation::OnCommitManifestsComplete(size_t index, AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
+void MigrateDataAsyncOperation::OnCommitManifestsComplete(std::size_t index, AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -228,7 +227,7 @@ void MigrateDataAsyncOperation::OnReportApplicationPolicyComplete(/* [in] */ App
         storeTx.Update(context);
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context,
             [this, &context](AsyncOperationSPtr const & operation) { this->OnCommitApplicationContextComplete(context, operation, false); },
             thisSPtr);

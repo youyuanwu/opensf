@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -28,7 +27,7 @@ void Reliability::LoadBalancingComponent::WriteToTextWriter(Common::TextWriter &
 }
 
 Service::Service(ServiceDescription && desc)
-    : serviceDesc_(move(desc)),
+    : serviceDesc_(std::move(desc)),
     actualPartitionCount_(0),
     failoverUnitId_(),
     failoverUnits_(),
@@ -45,19 +44,19 @@ Service::Service(ServiceDescription && desc)
 }
 
 Service::Service(Service && other)
-    : serviceDesc_(move(other.serviceDesc_)),
+    : serviceDesc_(std::move(other.serviceDesc_)),
     actualPartitionCount_(other.actualPartitionCount_),
     failoverUnitId_(other.failoverUnitId_),
     failoverUnits_(other.failoverUnits_),
     nonEmptyPartitionCount_(other.nonEmptyPartitionCount_),
     isSingleton_(other.isSingleton_),
-    metricTable_(move(other.metricTable_)),
-    shouldDisappearMetricTable_(move(other.shouldDisappearMetricTable_)),
-    serviceBlockList_(move(other.serviceBlockList_)),
-    overallBlockList_(move(other.overallBlockList_)),
-    primaryReplicaBlockList_(move(other.primaryReplicaBlockList_)),
-    FDDistribution_(move(other.FDDistribution_)),
-    partiallyPlace_(move(other.partiallyPlace_))
+    metricTable_(std::move(other.metricTable_)),
+    shouldDisappearMetricTable_(std::move(other.shouldDisappearMetricTable_)),
+    serviceBlockList_(std::move(other.serviceBlockList_)),
+    overallBlockList_(std::move(other.overallBlockList_)),
+    primaryReplicaBlockList_(std::move(other.primaryReplicaBlockList_)),
+    FDDistribution_(std::move(other.FDDistribution_)),
+    partiallyPlace_(std::move(other.partiallyPlace_))
 {
 }
 
@@ -126,9 +125,9 @@ void Service::OnFailoverUnitDeleted(FailoverUnit const& failoverUnit, SearcherSe
     DeleteNodeLoad(failoverUnit, failoverUnit.FuDescription.Replicas, settings);
 }
 
-vector<unsigned int> Service::GetDefaultLoads(ReplicaRole::Enum role) const
+std::vector<unsigned int> Service::GetDefaultLoads(ReplicaRole::Enum role) const
 {
-    vector<unsigned int> loads;
+    std::vector<unsigned int> loads;
     loads.reserve(serviceDesc_.Metrics.size());
     ASSERT_IF(role == ReplicaRole::None, "Invalid role for getting loads");
 
@@ -201,7 +200,7 @@ bool Service::GetAverageLoadPerPartitions(std::wstring const & metricName, Servi
     bool isResource = metricName == *ServiceModel::Constants::SystemMetricNameCpuCores || metricName == *ServiceModel::Constants::SystemMetricNameMemoryInMB;
     int metricIndex = -1;
     double loadSum = 0.0;
-    size_t count = 0;
+    std::size_t count = 0;
 
     if (!isResource)
     {
@@ -279,7 +278,7 @@ int Service::GetCustomLoadIndex(std::wstring const& name) const
 {
     int ret = -1;
 
-    for (size_t index = 0; index < serviceDesc_.Metrics.size(); ++index)
+    for (std::size_t index = 0; index < serviceDesc_.Metrics.size(); ++index)
     {
         if (!serviceDesc_.Metrics[index].IsBuiltIn && serviceDesc_.Metrics[index].Name == name)
         {
@@ -295,7 +294,7 @@ bool Service::ContainsMetric(std::wstring const& name) const
 {
     bool ret = false;
 
-    for (size_t index = 0; index < serviceDesc_.Metrics.size(); ++index)
+    for (std::size_t index = 0; index < serviceDesc_.Metrics.size(); ++index)
     {
         if (serviceDesc_.Metrics[index].Name == name)
         {
@@ -307,7 +306,7 @@ bool Service::ContainsMetric(std::wstring const& name) const
     return ret;
 }
 
-void Service::AddNodeLoad(FailoverUnit const& failoverUnit, vector<ReplicaDescription> const& replicas, SearcherSettings const & settings)
+void Service::AddNodeLoad(FailoverUnit const& failoverUnit, std::vector<ReplicaDescription> const& replicas, SearcherSettings const & settings)
 {
     if (replicas.empty() || isSingleton_)
     {
@@ -326,7 +325,7 @@ void Service::AddNodeLoad(FailoverUnit const& failoverUnit, vector<ReplicaDescri
         shouldDisappearMetricTable_.resize(metrics.size());
     }
 
-    for (size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
     {
         for (auto itReplica = replicas.begin(); itReplica != replicas.end(); ++itReplica)
         {
@@ -357,7 +356,7 @@ void Service::AddNodeLoad(FailoverUnit const& failoverUnit, vector<ReplicaDescri
     }
 }
 
-void Service::DeleteNodeLoad(FailoverUnit const& failoverUnit, vector<ReplicaDescription> const& replicas, SearcherSettings const & settings)
+void Service::DeleteNodeLoad(FailoverUnit const& failoverUnit, std::vector<ReplicaDescription> const& replicas, SearcherSettings const & settings)
 {
     if (replicas.empty() || isSingleton_)
     {
@@ -376,7 +375,7 @@ void Service::DeleteNodeLoad(FailoverUnit const& failoverUnit, vector<ReplicaDes
         shouldDisappearMetricTable_.resize(metrics.size());
     }
 
-    for (size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
     {
         for (auto itReplica = replicas.begin(); itReplica != replicas.end(); ++itReplica)
         {
@@ -411,11 +410,11 @@ LoadEntry Service::GetNodeLoad(Federation::NodeId nodeId, bool shouldDisappear) 
 {
     std::vector<ServiceDomainLocalMetric> const* metricTable = shouldDisappear ? &shouldDisappearMetricTable_ : &metricTable_;
 
-    size_t metricCount = serviceDesc_.Metrics.size();
+    std::size_t metricCount = serviceDesc_.Metrics.size();
     LoadEntry loads(metricCount, 0);
     if (!metricTable->empty())
     {
-        for (size_t metricIndex = 0; metricIndex < metricCount; ++metricIndex)
+        for (std::size_t metricIndex = 0; metricIndex < metricCount; ++metricIndex)
         {
             loads.Set(metricIndex, metricTable->at(metricIndex).GetLoad(nodeId));
         }
@@ -428,7 +427,7 @@ void Service::WriteTo(TextWriter& writer, FormatOptions const&) const
     writer.Write("{0} {1} {2} {3}", serviceDesc_, actualPartitionCount_, nonEmptyPartitionCount_, overallBlockList_);
 }
 
-void Service::VerifyMetricLoads(map<wstring, ServiceDomainLocalMetric> const& baseLoads, bool includeDisappearingLoad) const
+void Service::VerifyMetricLoads(std::map<std::wstring, ServiceDomainLocalMetric> const& baseLoads, bool includeDisappearingLoad) const
 {
     std::vector<ServiceDomainLocalMetric> const& table = includeDisappearingLoad ? shouldDisappearMetricTable_ : metricTable_;
 
@@ -446,7 +445,7 @@ void Service::VerifyMetricLoads(map<wstring, ServiceDomainLocalMetric> const& ba
     }
 
     auto &metrics = serviceDesc_.Metrics;
-    for (size_t i = 0; i < metrics.size(); i++)
+    for (std::size_t i = 0; i < metrics.size(); i++)
     {
         if (!metrics[i].IsRGMetric)
         {
@@ -458,7 +457,7 @@ void Service::VerifyMetricLoads(map<wstring, ServiceDomainLocalMetric> const& ba
     }
 }
 
-void Service::SetFDDistributionPolicy(wstring const& distPolicy)
+void Service::SetFDDistributionPolicy(std::wstring const& distPolicy)
 {
     if (distPolicy.front() == L'P' || distPolicy.front() == L'p')
     {

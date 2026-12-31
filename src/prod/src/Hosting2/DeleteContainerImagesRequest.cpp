@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -19,7 +17,7 @@ DeleteContainerImagesRequest::DeleteContainerImagesRequest()
 }
 
 DeleteContainerImagesRequest::DeleteContainerImagesRequest(
-    std::vector<wstring> const & containerImages,
+    std::vector<std::wstring> const & containerImages,
     std::int64_t timeoutTicks)
     : containerImages_(containerImages)
     , timeoutTicks_(timeoutTicks)

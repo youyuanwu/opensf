@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -21,7 +19,7 @@ RegisterFabricActivatorClientRequest::RegisterFabricActivatorClientRequest()
 
 RegisterFabricActivatorClientRequest::RegisterFabricActivatorClientRequest(
     std::uint32_t parentProcessId,
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     std::uint64_t nodeInstanceId)
     : parentProcessId_(parentProcessId),
     nodeId_(nodeId),

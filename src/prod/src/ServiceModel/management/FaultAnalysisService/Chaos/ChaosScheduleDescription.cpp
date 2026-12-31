@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -15,7 +14,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -37,7 +35,7 @@ ErrorCode ChaosScheduleDescription::FromPublicApi(
         Trace.WriteWarning(TraceComponent, "ChaosScheduleDescription::FromPublicApi/Failed at chaosSchedule.FromPublicApi");
     }
 
-    scheduleUPtr_ = make_unique<ChaosSchedule>(move(chaosSchedule));
+    scheduleUPtr_ = std::make_unique<ChaosSchedule>(std::move(chaosSchedule));
 
     version_ = publicDescription.Version;
 

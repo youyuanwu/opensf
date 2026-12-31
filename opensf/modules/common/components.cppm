@@ -81,6 +81,7 @@ import opensf.common.json;
 #include "Common/PaasConfig.h"
 
 export module opensf.common.components;
+import std;
 export import opensf.fabrictypes.internal;
 import opensf.common.com;
 import opensf.common.com.config;

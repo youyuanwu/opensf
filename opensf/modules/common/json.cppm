@@ -5,6 +5,7 @@ module;
 #include "Common/JsonReaderHelper.h"
 
 export module opensf.common.json;
+import std;
 
 // Clang 21 crashes evaluating vector<int> initializers in importers unless
 // the destructor used by the intrinsic JSON visitor is instantiated here.

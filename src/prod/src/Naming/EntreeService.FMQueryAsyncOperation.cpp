@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Query;
@@ -77,7 +76,7 @@ namespace Naming
         ErrorCode error = Properties.AdminClient.EndQuery(asyncOperation, replyMessage);
         if (error.IsSuccess())
         {
-            this->SetReplyAndComplete(asyncOperation->Parent, move(replyMessage), error);
+            this->SetReplyAndComplete(asyncOperation->Parent, std::move(replyMessage), error);
         }
         else if (this->IsRetryable(error))
         {

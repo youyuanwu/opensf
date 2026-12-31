@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 #include "Common/EnumTrace.h"
 #include "ReconfigurationProgressStages.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -24,7 +24,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -69,7 +68,7 @@ protected:
     bool TestSetup();
     bool TestCleanup();
 
-    ReconfigurationStuckDescriptorSPtr CreateStuckHealthReportDescriptor(ReconfigurationProgressStages::Enum stage, wstring ftId);
+    ReconfigurationStuckDescriptorSPtr CreateStuckHealthReportDescriptor(ReconfigurationProgressStages::Enum stage, std::wstring ftId);
 
     ReconfigurationStuckHealthReportDescriptorFactory factory_;
 
@@ -87,7 +86,7 @@ bool TestReconfigurationStuckHealthReportDescriptorFactory::TestCleanup()
     return true;
 }
 
-ReconfigurationStuckDescriptorSPtr TestReconfigurationStuckHealthReportDescriptorFactory::CreateStuckHealthReportDescriptor(ReconfigurationProgressStages::Enum stage, wstring ftId)
+ReconfigurationStuckDescriptorSPtr TestReconfigurationStuckHealthReportDescriptorFactory::CreateStuckHealthReportDescriptor(ReconfigurationProgressStages::Enum stage, std::wstring ftId)
 {
     return factory_.CreateReconfigurationStuckHealthReportDescriptor(
         stage,

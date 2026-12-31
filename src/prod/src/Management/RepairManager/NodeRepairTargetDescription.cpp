@@ -10,7 +10,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::RepairManager;
@@ -28,8 +27,8 @@ NodeRepairTargetDescription::NodeRepairTargetDescription(NodeRepairTargetDescrip
 }
 
 NodeRepairTargetDescription::NodeRepairTargetDescription(NodeRepairTargetDescription && other)
-    : RepairTargetDescriptionBase(move(other))
-    , nodeList_(move(other.nodeList_))
+    : RepairTargetDescriptionBase(std::move(other))
+    , nodeList_(std::move(other.nodeList_))
 {
 }
 
@@ -49,16 +48,16 @@ ErrorCode NodeRepairTargetDescription::FromPublicApi(FABRIC_REPAIR_TARGET_DESCRI
     auto publicNodeList = static_cast<FABRIC_STRING_LIST*>(publicDescription.Value);
     if (publicNodeList == nullptr) { return ErrorCodeValue::InvalidArgument; }
 
-    vector<wstring> nodeList;
+    std::vector<std::wstring> nodeList;
 
     for (Common::Win32ULong ix = 0; ix < publicNodeList->Count; ++ix)
     {
-        wstring targetName;
+        std::wstring targetName;
 
         Common::SfResult hr = StringUtility::LpcwstrToWstring(publicNodeList->Items[ix], false, targetName);
         if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-        nodeList.push_back(move(targetName));
+        nodeList.push_back(std::move(targetName));
     }
 
     nodeList_.swap(nodeList);
@@ -95,5 +94,5 @@ bool NodeRepairTargetDescription::IsValid() const
 
 RepairTargetDescriptionBaseSPtr NodeRepairTargetDescription::Clone() const
 {
-    return make_shared<NodeRepairTargetDescription>(*this);
+    return std::make_shared<NodeRepairTargetDescription>(*this);
 }

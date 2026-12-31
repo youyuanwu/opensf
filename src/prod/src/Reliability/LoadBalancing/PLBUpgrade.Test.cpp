@@ -5,6 +5,7 @@
 
 #include "TestFM.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.config;
@@ -14,7 +15,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
     using namespace Reliability::LoadBalancingComponent;
@@ -129,7 +129,7 @@ namespace PlacementAndLoadBalancingUnitTest
             };
         };
 
-        shared_ptr<TestFM> fm_;
+        std::shared_ptr<TestFM> fm_;
         Reliability::FailoverUnitFlags::Flags upgradingFlag_;
         Reliability::FailoverUnitFlags::Flags swappingPrimaryFlag_;
 
@@ -140,12 +140,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
     // Define multiple test flavors that will be run on the same scenario
     struct CheckAffinityFlavor {
-        wstring value;
+        std::wstring value;
         CheckAffinityFlavor() :value(L"CheckAffinity") {};
     };
 
     struct RelaxedScaleoutFlavor {
-        wstring value;
+        std::wstring value;
         RelaxedScaleoutFlavor() :value(L"RelaxedScaleout") {};
     };
 
@@ -193,8 +193,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // child will not have it set. Expectation is that we add one replica for and move other
         // RelaxedScaleout: One replica will be in upgrade while other is not
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeBasicTest{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeBasicTest{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -214,13 +214,13 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0, upgradingFlag_));
+            CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
         expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
         expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
@@ -235,8 +235,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Then, we set the flag to false and expect to add 2 new primaries (1 parent + 1 child).
         // RelaxedScaleout: The same scenario, but replicas are in application scaleout 1 correlation
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradePlacementNegativeTest{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradePlacementNegativeTest{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -269,15 +269,15 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(2), wstring(testHelper.services_[2]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(2), std::wstring(testHelper.services_[2]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(0u == actionList.size()) << fatal;
 
         // Reset the optimization config
@@ -303,7 +303,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Basic test for CheckAffinityForUpgradePlacement with negative outcome:
         // Parent will be in upgrade, will have 2 replicas and replica difference 0, child will have replica difference +1
         // Expectation is that we add one replica for the child without moving the parent
-        wstring testName = L"UpgradeWithSvt1AffinityParentWithTwoReplicasTest";
+        std::wstring testName = L"UpgradeWithSvt1AffinityParentWithTwoReplicasTest";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -316,24 +316,24 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(1));
         plb.UpdateNode(CreateNodeDescription(2));
 
-        wstring parentType = wformatString("{0}_ParentType", testName);
-        wstring childType = wformatString("{0}_ChildType", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(parentType), set<NodeId>()));
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(childType), set<NodeId>()));
+        std::wstring parentType = wformatString("{0}_ParentType", testName);
+        std::wstring childType = wformatString("{0}_ChildType", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(parentType), std::set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(childType), std::set<NodeId>()));
 
-        wstring parentService = wformatString("{0}_ParentService", testName);
-        wstring childService = wformatString("{0}_ChildService", testName);
+        std::wstring parentService = wformatString("{0}_ParentService", testName);
+        std::wstring childService = wformatString("{0}_ChildService", testName);
         plb.UpdateService(CreateServiceDescription(parentService, parentType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW, false, 2, false));
         plb.UpdateService(CreateServiceDescriptionWithAffinity(childService, childType, true, parentService, CreateMetrics(L""), false, 1, false, false));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(0), wstring(parentService), 0, CreateReplicas(L"P/0,S/1"), 0, upgradingFlag_));
+            CreateGuid(0), std::wstring(parentService), 0, CreateReplicas(L"P/0,S/1"), 0, upgradingFlag_));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(1), wstring(childService), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(1), std::wstring(childService), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(1u == actionList.size()) << fatal;
 
         expect(1 == CountIf(actionList, ActionMatch(L"1 add secondary 1", value))) << fatal;
@@ -351,8 +351,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Also, primary and secondary default loads are different, and expectation is that primary def load will be used,
         // for both primary and secondary replicas
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradePlacementWithRelaxedAffinityOrScaleoutTest{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradePlacementWithRelaxedAffinityOrScaleoutTest{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -379,14 +379,14 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0, upgradingFlag_));
+            CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0, upgradingFlag_));
 
         // Node 2 cannot accept both services, so no movement.
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(0u == actionList.size()) << fatal;
 
         // Then upgrade starts, and affinity is relaxed
@@ -411,8 +411,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Also, primary replica load got updated, and expectation is that primary load will be used,
         // for both primary and secondary replicas
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradePlacementWithNodeCapacityTest{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradePlacementWithNodeCapacityTest{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -442,20 +442,20 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0, upgradingFlag_));
+            CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0, upgradingFlag_));
 
         // Update the load of singleton replica services, with misaligned primary and secondary loads.
         // Expectation is that both primary and secondary load will be aligned for singletons (i.e. 16)
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, wstring(testHelper.services_[0]), L"NoNameMetric", 15, 5));
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, wstring(testHelper.services_[1]), L"NoNameMetric", 15, 5));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, std::wstring(testHelper.services_[0]), L"NoNameMetric", 15, 5));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, std::wstring(testHelper.services_[1]), L"NoNameMetric", 15, 5));
 
         // Node 3 should be eliminated because is has capacity of 20.
         // If we don't eliminate it while searching dummy PLB will force add/move to 3
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
 
         expect(1 == CountIf(actionList, ActionMatch(L"0 add secondary 1", value))) << fatal;
@@ -469,8 +469,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Loads are zero for both replicas, but reservation is set so that only one node can accommodate both.
         // RelaxedScaleout: The same scenario, except replicas are in application scaleout 1 correlation
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradePlacementWithReservationTest{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradePlacementWithReservationTest{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -517,25 +517,25 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         // Add one more service to the application and place it on node 3 to use load of 10
-        wstring otherServiceType = wformatString("{0}_OtherType", testName);
-        ServiceTypeDescription otherServiceTypeDescription = ServiceTypeDescription(wstring(otherServiceType), set<NodeId>());
-        plb.UpdateServiceType(move(otherServiceTypeDescription));
-        wstring otherServiceName = wformatString("{0}_OtherService", testName);
+        std::wstring otherServiceType = wformatString("{0}_OtherType", testName);
+        ServiceTypeDescription otherServiceTypeDescription = ServiceTypeDescription(std::wstring(otherServiceType), std::set<NodeId>());
+        plb.UpdateServiceType(std::move(otherServiceTypeDescription));
+        std::wstring otherServiceName = wformatString("{0}_OtherService", testName);
         plb.UpdateService(CreateServiceDescriptionWithApplication(
             otherServiceName,
             otherServiceType,
-            wstring(L""),
+            std::wstring(L""),
             true,
             CreateMetrics(L"NoNameMetric/1.0/10/10")));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(3), wstring(otherServiceName), 0, CreateReplicas(L"P/3"), 0, upgradingFlag_));
+            CreateGuid(3), std::wstring(otherServiceName), 0, CreateReplicas(L"P/3"), 0, upgradingFlag_));
 
         // Node 3 should be eliminated because two replicas can't be placed on it due to application capacity.
         // If we don't eliminate it while searching dummy PLB will force add/move to 3
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
 
         expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
@@ -547,7 +547,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Parent will be in upgrade and will have +1 replica difference, child will not have it set.
         // Due to application capacity only one node will have enough capacity to accommodate add+move
         // Expectation is that we add one replica for parent and move child to a correct node
-        wstring testName = L"CheckAffinityForUpgradePlacementWithOneApplicationTest";
+        std::wstring testName = L"CheckAffinityForUpgradePlacementWithOneApplicationTest";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         PLBConfigScopeChange(MinConstraintCheckInterval, TimeSpan, TimeSpan::MaxValue);
@@ -574,26 +574,26 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         // Add one more service to the application and place it on node 2 to use load of 10
-        wstring otherServiceType = wformatString("{0}_OtherType", testName);
-        ServiceTypeDescription otherServiceTypeDescription = ServiceTypeDescription(wstring(otherServiceType), set<NodeId>());
-        plb.UpdateServiceType(move(otherServiceTypeDescription));
-        wstring otherServiceName = wformatString("{0}_OtherService", testName);
+        std::wstring otherServiceType = wformatString("{0}_OtherType", testName);
+        ServiceTypeDescription otherServiceTypeDescription = ServiceTypeDescription(std::wstring(otherServiceType), std::set<NodeId>());
+        plb.UpdateServiceType(std::move(otherServiceTypeDescription));
+        std::wstring otherServiceName = wformatString("{0}_OtherService", testName);
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(
             otherServiceName,
             otherServiceType,
-            wstring(testHelper.applications_[0]),
+            std::wstring(testHelper.applications_[0]),
             true,
             CreateMetrics(L"NoNameMetric/1.0/10/10")));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(3), wstring(otherServiceName), 0, CreateReplicas(L"P/2"), 0, upgradingFlag_));
+            CreateGuid(3), std::wstring(otherServiceName), 0, CreateReplicas(L"P/2"), 0, upgradingFlag_));
 
         // Node 3 should be eliminated because two replicas can't be placed on it due to application capacity.
         // If we don't eliminate it while searching dummy PLB will force add/move to 3
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
 
         expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
@@ -607,7 +607,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Due to application capacity only one node will have enough capacity to accommodate add+move
         // Each application should eliminate one node
         // Expectation is that we add one replica for parent and move child to a correct node
-        wstring testName = L"CheckAffinityForUpgradePlacementWithTwoApplicationsTest";
+        std::wstring testName = L"CheckAffinityForUpgradePlacementWithTwoApplicationsTest";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         PLBConfigScopeChange(MinConstraintCheckInterval, TimeSpan, TimeSpan::MaxValue);
@@ -637,43 +637,43 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(3));
 
         // Add one more service to parent application and place it on node 3 to use load of 10
-        wstring otherServiceType = wformatString("{0}_OtherParentType", testName);
-        ServiceTypeDescription otherServiceTypeDescription = ServiceTypeDescription(wstring(otherServiceType), set<NodeId>());
-        plb.UpdateServiceType(move(otherServiceTypeDescription));
-        wstring otherServiceName = wformatString("{0}_OtherParentService", testName);
+        std::wstring otherServiceType = wformatString("{0}_OtherParentType", testName);
+        ServiceTypeDescription otherServiceTypeDescription = ServiceTypeDescription(std::wstring(otherServiceType), std::set<NodeId>());
+        plb.UpdateServiceType(std::move(otherServiceTypeDescription));
+        std::wstring otherServiceName = wformatString("{0}_OtherParentService", testName);
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(
             otherServiceName,
             otherServiceType,
-            wstring(testHelper.applications_[0]),
+            std::wstring(testHelper.applications_[0]),
             true,
             CreateMetrics(L"NoNameMetric/1.0/20/20")));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(3), wstring(otherServiceName), 0, CreateReplicas(L"P/3"), 0, upgradingFlag_));
+            CreateGuid(3), std::wstring(otherServiceName), 0, CreateReplicas(L"P/3"), 0, upgradingFlag_));
 
         // Add one more service to child application and place it on node 2 to use load of 10
         otherServiceType = wformatString("{0}_OtherChildType", testName);
-        otherServiceTypeDescription = ServiceTypeDescription(wstring(otherServiceType), set<NodeId>());
-        plb.UpdateServiceType(move(otherServiceTypeDescription));
+        otherServiceTypeDescription = ServiceTypeDescription(std::wstring(otherServiceType), std::set<NodeId>());
+        plb.UpdateServiceType(std::move(otherServiceTypeDescription));
         otherServiceName = wformatString("{0}_OtherChildService", testName);
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(
             otherServiceName,
             otherServiceType,
-            wstring(testHelper.applications_[1]),
+            std::wstring(testHelper.applications_[1]),
             true,
             CreateMetrics(L"NoNameMetric/1.0/20/20")));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(4), wstring(otherServiceName), 0, CreateReplicas(L"P/2"), 0, upgradingFlag_));
+            CreateGuid(4), std::wstring(otherServiceName), 0, CreateReplicas(L"P/2"), 0, upgradingFlag_));
 
         // Node 3 should be eliminated because it already uses 20 load in parent application
         // Node 2 should be eliminated because it already uses 20 load in child application
         // If we don't eliminate it while searching dummy PLB will force add/move to 3
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
 
         expect(1 == CountIf(actionList, ActionMatch(L"1 move primary 0=>1", value))) << fatal;
@@ -686,7 +686,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Total application capacity will be breached if both new replicas are added.
         // Per-node capacity is set so that it won't be violated and that we can find target nodes
         // Expectation is that we do not do anything
-        wstring testName = L"CheckAffinityForUpgradePlacementInitialAffinityViolation";
+        std::wstring testName = L"CheckAffinityForUpgradePlacementInitialAffinityViolation";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         PLBConfigScopeChange(MinConstraintCheckInterval, TimeSpan, TimeSpan::MaxValue);
@@ -700,26 +700,26 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(1));
         plb.UpdateNode(CreateNodeDescription(2));
 
-        wstring parentApplicationName = wformatString("{0}_Application", testName);
-        wstring childApplicationName = parentApplicationName;
+        std::wstring parentApplicationName = wformatString("{0}_Application", testName);
+        std::wstring childApplicationName = parentApplicationName;
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(parentApplicationName, 0, CreateApplicationCapacities(L"NoNameMetric/60/30/0")));
 
-        wstring parentType = wformatString("{0}_ParentType", testName);
-        wstring childType = wformatString("{0}_ChildType", testName);
+        std::wstring parentType = wformatString("{0}_ParentType", testName);
+        std::wstring childType = wformatString("{0}_ChildType", testName);
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(parentType), set<NodeId>()));
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(childType), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(parentType), std::set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(childType), std::set<NodeId>()));
 
-        wstring parentService = wformatString("{0}_ParentService", testName);
-        wstring childService = wformatString("{0}_ChildService", testName);
+        std::wstring parentService = wformatString("{0}_ParentService", testName);
+        std::wstring childService = wformatString("{0}_ChildService", testName);
 
         plb.UpdateService(ServiceDescription(
-            wstring(parentService),             // Service Name
-            move(parentType),                   // Parent service type
-            wstring(parentApplicationName),     // Application name
+            std::wstring(parentService),             // Service Name
+            std::move(parentType),                   // Parent service type
+            std::wstring(parentApplicationName),     // Application name
             true,                               // Stateful
-            wstring(L""),                       // Placement constraints
-            wstring(L""),                       // Parent service
+            std::wstring(L""),                       // Placement constraints
+            std::wstring(L""),                       // Parent service
             true,                               // Aligned affinity
             CreateMetrics(L"NoNameMetric/1.0/10/10"),// Service metrics
             FABRIC_MOVE_COST_LOW,               // Default move cost
@@ -729,12 +729,12 @@ namespace PlacementAndLoadBalancingUnitTest
             false));                            // Has persisted state
 
         plb.UpdateService(ServiceDescription(
-            wstring(childService),              // Service Name
-            move(childType),                    // Parent service type
-            wstring(childApplicationName),      // Application name
+            std::wstring(childService),              // Service Name
+            std::move(childType),                    // Parent service type
+            std::wstring(childApplicationName),      // Application name
             true,                               // Stateful
-            wstring(L""),                       // Placement constraints
-            wstring(parentService),             // Parent service
+            std::wstring(L""),                       // Placement constraints
+            std::wstring(parentService),             // Parent service
             true,                               // Aligned affinity
             CreateMetrics(L"NoNameMetric/1.0/10/10"), // Service metrics
             FABRIC_MOVE_COST_LOW,               // Default move cost
@@ -744,18 +744,18 @@ namespace PlacementAndLoadBalancingUnitTest
             false));                            // Has persisted state
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(0), wstring(parentService), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+            CreateGuid(0), std::wstring(parentService), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
 
         // Affinity teardown - but we will still attempt placement for upgrade
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(1), wstring(childService), 0, CreateReplicas(L"P/1/LI"), 1, upgradingFlag_));
+            CreateGuid(1), std::wstring(childService), 0, CreateReplicas(L"P/1/LI"), 1, upgradingFlag_));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(2), wstring(childService), 0, CreateReplicas(L"P/1/LI"), 1, upgradingFlag_));
+            CreateGuid(2), std::wstring(childService), 0, CreateReplicas(L"P/1/LI"), 1, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         // Total application capacity is 40, we're already using 30 and trying to add 30 more
         expect(3u == actionList.size()) << fatal;
         expect(3u == CountIf(actionList, ActionMatch(L"* add secondary 2", value))) << fatal;
@@ -774,8 +774,8 @@ namespace PlacementAndLoadBalancingUnitTest
         //  That target node is the same for both partitions
         // RelaxedScaleout: The same scenario, except replicas are in application scaleout 1 correlation
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradePlacementAllCombinationsTest{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradePlacementAllCombinationsTest{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         if (!PLBConfig::GetConfig().IsTestMode)
@@ -820,7 +820,7 @@ namespace PlacementAndLoadBalancingUnitTest
                             {
                                 continue;
                             }
-                            wstring testCaseName = wformatString("{0}_{1}-{2}-{3}-{4}-{5}",
+                            std::wstring testCaseName = wformatString("{0}_{1}-{2}-{3}-{4}-{5}",
                                 testName,
                                 firstReplicaIsStateful,
                                 firstReplicaIsStateful,
@@ -855,8 +855,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Expected behavior is that new replica will not move already moved application replicas
         // RelaxedScaleout: The same scenario, except replicas are in application scaleout 1 correlation
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeNewServiceCreation{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeNewServiceCreation{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -897,14 +897,14 @@ namespace PlacementAndLoadBalancingUnitTest
             testHelper.appScaleout_,
             CreateApplicationCapacities(L""),
             true,
-            move(completedUDs)));
+            std::move(completedUDs)));
 
         // Instantiate all partitions except two with application in upgrade flag ("B")
         Reliability::FailoverUnitFlags::Flags replicaFlags(true);
         replicaFlags.SetUpgrading(true);
         for (int i = 0; i < testHelper.numberOfServices_ - 2; i++)
         {
-            plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(i), wstring(testHelper.services_[i]), 1, CreateReplicas(L"P/1"), 0, replicaFlags));
+            plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(i), std::wstring(testHelper.services_[i]), 1, CreateReplicas(L"P/1"), 0, replicaFlags));
         }
         plb.ProcessPendingUpdatesPeriodicTask();
 
@@ -915,14 +915,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // New (child) service has been created in the middle of upgrade process (no replicas in upgrade),
         // it is expected that it should not initiate movements of other replicas
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 1, CreateReplicas(L""), 1, replicaFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 1, CreateReplicas(L""), 1, replicaFlags));
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(1u == actionList.size()) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"4 add primary 1", value))) << fatal;
         // Apply the movement
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 2, CreateReplicas(L"P/1"), 0, replicaFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 2, CreateReplicas(L"P/1"), 0, replicaFlags));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // New (child) service has been created in the middle of upgrade process (some replicas are in upgrade),
@@ -931,13 +931,13 @@ namespace PlacementAndLoadBalancingUnitTest
         {
             plb.UpdateFailoverUnit(FailoverUnitDescription(
                 CreateGuid(i),
-                wstring(testHelper.services_[i]),
+                std::wstring(testHelper.services_[i]),
                 2,
                 CreateReplicas(i % 2 == 0 ? L"P/1/LI" : L"P/1"),
                 i % 2 == 0 ? 1 : 0,
                 replicaFlags));
         }
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(testHelper.services_[5]), 0, CreateReplicas(L""), 1, replicaFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(testHelper.services_[5]), 0, CreateReplicas(L""), 1, replicaFlags));
         fm_->Clear();
 
         fm_->RefreshPLB(Stopwatch::Now());
@@ -958,8 +958,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // and leave others to finish building process
         // RelaxedScaleout: The same scenario, except replicas are in application scaleout 1 correlation
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeToBePromotedReplicas{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeToBePromotedReplicas{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -992,9 +992,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
         for (int i = 0; i < testHelper.numberOfServices_; i++)
         {
-            fm_->FuMap.insert(make_pair(CreateGuid(i), FailoverUnitDescription(
+            fm_->FuMap.insert(std::make_pair(CreateGuid(i), FailoverUnitDescription(
                 CreateGuid(i),
-                wstring(testHelper.services_[i]),
+                std::wstring(testHelper.services_[i]),
                 0,
                 CreateReplicas(L"P/1"),
                 0)));
@@ -1016,7 +1016,7 @@ namespace PlacementAndLoadBalancingUnitTest
             testHelper.appScaleout_,
             CreateApplicationCapacities(L""),
             true,
-            move(completedUDs)));
+            std::move(completedUDs)));
 
         // All partitions have got application in-upgrade flag ("B")
         // Partition that is not in upgrade (e.g. only set of service packages are in upgrade)
@@ -1024,16 +1024,16 @@ namespace PlacementAndLoadBalancingUnitTest
         // Other partitions (parent and child2), will receive update with actual difference +1
         Reliability::FailoverUnitFlags::Flags replicaFlags(true);
         replicaFlags.SetUpgrading(true);
-        fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 1, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 1, CreateReplicas(L"P/1"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/1"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 1, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 1, CreateReplicas(L"P/1"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/1"), 0, replicaFlags)));
         fm_->UpdatePlb();
         fm_->Clear();
 
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(4u == actionList.size()) << fatal;
         expect(2u == CountIf(actionList, ActionMatch(L"0|2 add secondary 0", value))) << fatal;
         expect(2u == CountIf(actionList, ActionMatch(L"1|3 move primary 1=>0", value))) << fatal;
@@ -1042,10 +1042,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // Now, all replicas, except one, have started building process on node 0.
         // FM had rejected movement for child3 service (from some reason), and it receives late +1
         // Expectation is that no movement will be generated until there is some non-movable replicas
-        fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 2, CreateReplicas(L"S/0/B, P/1/LI"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 2, CreateReplicas(L"S/0/B, P/1/LI"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 2, CreateReplicas(L"S/0/B, P/1/LI"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 2, CreateReplicas(L"S/0/B, P/1/LI"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 2, CreateReplicas(L"S/0/B, P/1/LI"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 2, CreateReplicas(L"S/0/B, P/1/LI"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1056,10 +1056,10 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Then, all replicas are build on node 0, and swap primary is initiated.
         // Expectation is that no movement will be generated until there is some non-movable replicas
-        fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 2, CreateReplicas(L"P/0/P, S/1/L"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 2, CreateReplicas(L"P/0/P, S/1/L"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 2, CreateReplicas(L"P/0/P, S/1/L"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 2, CreateReplicas(L"P/0/P, S/1/L"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 2, CreateReplicas(L"P/0/P, S/1/L"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 2, CreateReplicas(L"P/0/P, S/1/L"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1069,10 +1069,10 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(0u == actionList.size()) << fatal;
 
         // At the end, all replicas are movable, and we should move the pending one to the node 0
-        fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 3, CreateReplicas(L"P/0"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 3, CreateReplicas(L"P/0"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 3, CreateReplicas(L"P/0"), 0, replicaFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 3, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 3, CreateReplicas(L"P/0"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 3, CreateReplicas(L"P/0"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 3, CreateReplicas(L"P/0"), 0, replicaFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 3, CreateReplicas(L"P/1/LI"), 1, replicaFlags)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1091,8 +1091,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // some movements are rejected/dropped by the FM, and replica receives new +1 request.
         // Also, test verifies that creation of new replica doesn't move replicas that are not movable
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeWithMovementDrop{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeWithMovementDrop{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1155,9 +1155,9 @@ namespace PlacementAndLoadBalancingUnitTest
         // Replica setup
         for (int i = 0; i < testHelper.numberOfServices_ - 1; i++)
         {
-            fm_->FuMap.insert(make_pair(CreateGuid(i), FailoverUnitDescription(
+            fm_->FuMap.insert(std::make_pair(CreateGuid(i), FailoverUnitDescription(
                 CreateGuid(i),
-                wstring(testHelper.services_[i]),
+                std::wstring(testHelper.services_[i]),
                 0,
                 CreateReplicas(i == 1 ? L"I/2" : L"P/2"),
                 0)));
@@ -1184,7 +1184,7 @@ namespace PlacementAndLoadBalancingUnitTest
             testHelper.appScaleout_,
             CreateApplicationCapacities(L""),
             true,
-            move(completedUDs)));
+            std::move(completedUDs)));
 
         // Partitions that do not get +1 during pre-upgrade phase (stateless),
         // or partitions that are not in upgrade (only set of code packages are in upgrade),
@@ -1193,18 +1193,18 @@ namespace PlacementAndLoadBalancingUnitTest
         Reliability::FailoverUnitFlags::Flags statefullFlags(true);
         statelessFlags.SetUpgrading(true);
         statefullFlags.SetUpgrading(true);
-        fm_->FuMap.insert(make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/2"), 0, statelessFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/2"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/2"), 0, statefullFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/2"), 0, statelessFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/2"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/2"), 0, statefullFlags)));
         fm_->UpdatePlb();
         fm_->Clear();
 
         // Initiate primary swap-out for stateful replicas in upgrade
         //
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 1, CreateReplicas(L"P/2/LI"), 1, statefullFlags));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 1, CreateReplicas(L"P/2/LI"), 1, statefullFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 1, CreateReplicas(L"P/2/LI"), 1, statefullFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 1, CreateReplicas(L"P/2/LI"), 1, statefullFlags));
         fm_->RefreshPLB(Stopwatch::Now());
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(5u == actionList.size()) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"0 add secondary 0", value))) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"1 move instance 2=>0", value))) << fatal;
@@ -1223,11 +1223,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // FM accept all the actions, except for the partition 4 (which was dropped)
         // and new failover unit update is sent for it with +1
-        fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 2, CreateReplicas(L"P/2/LI,S/0/B"), 0, statefullFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 2, CreateReplicas(L"I/0/B"), 0, statelessFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 2, CreateReplicas(L"P/2/LI,S/0/B"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/2/LI"), 1, statefullFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(4), FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 2, CreateReplicas(L"P/2/LI,S/0/B"), 0, statefullFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 2, CreateReplicas(L"P/2/LI,S/0/B"), 0, statefullFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 2, CreateReplicas(L"I/0/B"), 0, statelessFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 2, CreateReplicas(L"P/2/LI,S/0/B"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/2/LI"), 1, statefullFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(4), FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 2, CreateReplicas(L"P/2/LI,S/0/B"), 0, statefullFlags)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1244,12 +1244,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // One new partition is created in the meanwhile, and all replicas that are in upgrade are movable now,
         // but expectation is that new replica will not initiate movement of other replica in upgrade
-        fm_->FuMap.insert(make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 3, CreateReplicas(L"P/0"), 0, statefullFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 3, CreateReplicas(L"I/0"), 0, statelessFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 3, CreateReplicas(L"P/0"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 3, CreateReplicas(L"P/0"), 0, statefullFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(4), FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 3, CreateReplicas(L"P/0"), 0, statefullFlags)));
-        fm_->FuMap.insert(make_pair(CreateGuid(5), FailoverUnitDescription(CreateGuid(5), wstring(testHelper.services_[5]), 0, CreateReplicas(L""), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0), FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 3, CreateReplicas(L"P/0"), 0, statefullFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1), FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 3, CreateReplicas(L"I/0"), 0, statelessFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2), FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 3, CreateReplicas(L"P/0"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3), FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 3, CreateReplicas(L"P/0"), 0, statefullFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(4), FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 3, CreateReplicas(L"P/0"), 0, statefullFlags)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(5), FailoverUnitDescription(CreateGuid(5), std::wstring(testHelper.services_[5]), 0, CreateReplicas(L""), 1)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1266,8 +1266,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // in an affinity or scaleout one correlation, is currently in movement state
         // Expectations is that none of the replicas is moved
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeWhileMovementIsInProgress{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeWhileMovementIsInProgress{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1290,14 +1290,14 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         // Replica setup
-        fm_->FuMap.insert(make_pair(CreateGuid(0),
-            FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1),
-            FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2),
-            FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 0, CreateReplicas(L"S/0/B,P/1/V"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3),
-            FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 0, CreateReplicas(L"P/0/LI"), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0),
+            FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/LI"), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1),
+            FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2),
+            FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 0, CreateReplicas(L"S/0/B,P/1/V"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3),
+            FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 0, CreateReplicas(L"P/0/LI"), 1)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1310,7 +1310,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(0u == actionList.size()) << fatal;
     }
 
@@ -1321,8 +1321,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // (in an affinity or scaleout one correlation), due to RestoreReplicaLocationAfterUpgrade flag
         // Expectations is that all replicas will be moved to the preferred location
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeResotreLocationAfterUpgrade{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeResotreLocationAfterUpgrade{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1360,16 +1360,16 @@ namespace PlacementAndLoadBalancingUnitTest
         std::vector<bool> isReplicaUpVolatile;
         isReplicaUpVolatile.push_back(false);
         isReplicaUpVolatile.push_back(true);
-        fm_->FuMap.insert(make_pair(CreateGuid(0),
-            FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"D/0/ZLJ,P/1", isReplicaUpVolatile), 1)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1),
-            FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/1"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2),
-            FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 0, CreateReplicas(L"P/1"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3),
-            FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 0, CreateReplicas(L"I/1"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(4),
-            FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0),
+            FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"D/0/ZLJ,P/1", isReplicaUpVolatile), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1),
+            FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/1"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2),
+            FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 0, CreateReplicas(L"P/1"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3),
+            FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 0, CreateReplicas(L"I/1"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(4),
+            FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1383,7 +1383,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(5u == actionList.size()) << fatal;
         expect(2u == CountIf(actionList, ActionMatch(L"0|4 add primary 0", value))) << fatal;
         expect(2u == CountIf(actionList, ActionMatch(L"1|2 move primary 1=>0", value))) << fatal;
@@ -1397,8 +1397,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // (in an affinity or scaleout one correlation), due to RestoreReplicaLocationAfterUpgrade flag
         // Expectations is that all replicas will be moved to the preferred location
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeIncludeAllStandByInAppCapacity{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeIncludeAllStandByInAppCapacity{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1436,16 +1436,16 @@ namespace PlacementAndLoadBalancingUnitTest
         std::vector<bool> isReplicaUpVolatile;
         isReplicaUpVolatile.push_back(false);
         isReplicaUpVolatile.push_back(true);
-        fm_->FuMap.insert(make_pair(CreateGuid(0),
-            FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"D/0/ZLJ,P/1", isReplicaUpVolatile), 1)));
-        fm_->FuMap.insert(make_pair(CreateGuid(1),
-            FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"S/1"), 0)));
-        fm_->FuMap.insert(make_pair(CreateGuid(2),
-            FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
-        fm_->FuMap.insert(make_pair(CreateGuid(3),
-            FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
-        fm_->FuMap.insert(make_pair(CreateGuid(4),
-            FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(0),
+            FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"D/0/ZLJ,P/1", isReplicaUpVolatile), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(1),
+            FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"S/1"), 0)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(2),
+            FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(3),
+            FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
+        fm_->FuMap.insert(std::make_pair(CreateGuid(4),
+            FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 0, CreateReplicas(L"SB/0/LJ,P/1"), 1)));
         fm_->UpdatePlb();
         fm_->Clear();
 
@@ -1459,7 +1459,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(5u == actionList.size()) << fatal;
         expect(4u == CountIf(actionList, ActionMatch(L"0|2|3|4 add primary 0", value))) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"1 move instance 1=>0", value))) << fatal;
@@ -1471,8 +1471,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // Scenario is testing that upgrade domain constraint is respected during single replica upgrades,
         // i.e. other upgrade domain is chosen when moving single replicas in upgrade
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeMoveToDifferentUD{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeMoveToDifferentUD{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1516,7 +1516,7 @@ namespace PlacementAndLoadBalancingUnitTest
         {
             plb.UpdateFailoverUnit(FailoverUnitDescription(
                 CreateGuid(i),
-                wstring(testHelper.services_[i]),
+                std::wstring(testHelper.services_[i]),
                 1,
                 CreateReplicas(wformatString("{0}", (i > 0 && i % 3 == 0) ? L"S/0" : (i % 4 == 0 ? L"P/0/LI" : L"P/0"))),
                 (i % 4 == 0) ? 1 : 0));
@@ -1528,7 +1528,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Stateless:  3xI
 
         fm_->RefreshPLB(Stopwatch::Now());
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(10u == actionList.size()) << fatal;
         expect(3u == CountIf(actionList, ActionMatch(L"0|4|8 add secondary 5", value))) << fatal;
         expect(4u == CountIf(actionList, ActionMatch(L"1|2|5|7 move primary 0=>5", value))) << fatal;
@@ -1539,8 +1539,8 @@ namespace PlacementAndLoadBalancingUnitTest
     void Cases::SingleReplicaUpgradeMultipleAppUpgrades()
     {
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeMultipleAppUpgrades{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeMultipleAppUpgrades{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1579,7 +1579,7 @@ namespace PlacementAndLoadBalancingUnitTest
                     L"M1/60/30/0" :
                     L"M1/30/30/0"), // check relaxed capacity
                 true,
-                move(completedUDApp)));
+                std::move(completedUDApp)));
         }
         // Service setup
         testHelper.numberOfServices_ = 6;
@@ -1595,7 +1595,7 @@ namespace PlacementAndLoadBalancingUnitTest
         {
             plb.UpdateFailoverUnit(FailoverUnitDescription(
                 CreateGuid(i),
-                wstring(testHelper.services_[i]),
+                std::wstring(testHelper.services_[i]),
                 1,
                 CreateReplicas(i < 3 ? L"P/2/LI" : L"P/2"),
                 i < 3 ? 1 : 0));
@@ -1608,7 +1608,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         // Expecting all partitions to be moved to the node1 in already upgraded domain UD1
         expect(6u == actionList.size()) << fatal;
         expect(3u == CountIf(actionList, ActionMatch(L"0|1|2 add secondary 1", value))) << fatal;
@@ -1619,13 +1619,13 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->Clear();
         Reliability::FailoverUnitFlags::Flags updateFlags(true);
         updateFlags.SetUpgrading(true);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 2, CreateReplicas(L"P/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 2, CreateReplicas(L"P/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 2, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 2, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 2, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 2, CreateReplicas(L"P/1"), 0));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 2, CreateReplicas(L"P/2/LI,S/1/B"), 0, updateFlags));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/2/LI,S/1/B"), 0, updateFlags));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(testHelper.services_[5]), 2, CreateReplicas(L"P/2/LI"), 1, updateFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 2, CreateReplicas(L"P/2/LI,S/1/B"), 0, updateFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 2, CreateReplicas(L"P/2/LI,S/1/B"), 0, updateFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(testHelper.services_[5]), 2, CreateReplicas(L"P/2/LI"), 1, updateFlags));
 
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
@@ -1635,12 +1635,12 @@ namespace PlacementAndLoadBalancingUnitTest
         // FM accepts all the movements from TestApp1, and it finish its upgrade
         // Regarding TestApp2, FM reject one movement, hence new failover unit update is sent for it with +1
         fm_->Clear();
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 3, CreateReplicas(L"P/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 3, CreateReplicas(L"P/1"), 0, updateFlags));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 3, CreateReplicas(L"P/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 3, CreateReplicas(L"P/1"), 0, updateFlags));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(testHelper.services_[4]), 3, CreateReplicas(L"P/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(testHelper.services_[5]), 3, CreateReplicas(L"P/2/LI"), 1, updateFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 3, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 3, CreateReplicas(L"P/1"), 0, updateFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 3, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 3, CreateReplicas(L"P/1"), 0, updateFlags));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), std::wstring(testHelper.services_[4]), 3, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), std::wstring(testHelper.services_[5]), 3, CreateReplicas(L"P/2/LI"), 1, updateFlags));
 
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
@@ -1657,8 +1657,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // but +1 replica difference is still missing
         // Expectations is that all replicas will be moved atomically
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeToBeDroppedWithoutNewReplica{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeToBeDroppedWithoutNewReplica{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1686,14 +1686,14 @@ namespace PlacementAndLoadBalancingUnitTest
         std::vector<bool> isReplicaUp;
         isReplicaUp.push_back(false);
         isReplicaUp.push_back(true);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 1, CreateReplicas(L"D/0/LJ,P/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 1, CreateReplicas(L"D/0/ZLJ,P/1"), 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 1, CreateReplicas(L"D/0/ZLJ,P/1"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 1, CreateReplicas(L"D/0/LJ,P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 1, CreateReplicas(L"D/0/ZLJ,P/1"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 1, CreateReplicas(L"D/0/ZLJ,P/1"), 1));
 
         // Expecting than all replicas are moved
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(3u == actionList.size()) << fatal;
         expect(2u == CountIf(actionList, ActionMatch(L"1|2 add primary 0", value))) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 1=>0", value))) << fatal;
@@ -1707,8 +1707,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // and persisted movements are dropped from initial run, but stateless one has already started movement
         // Expectations is that all persisted replicas are moved only when stateless replica is built
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeStatelessMoveInProgress{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeStatelessMoveInProgress{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1744,20 +1744,20 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         // Replica setup
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 1, CreateReplicas(L"P/0/LI"), 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 1, CreateReplicas(L"P/0/LI"), 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/0/LI"), 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 2, CreateReplicas(L"I/0/V,I/1/B"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 1, CreateReplicas(L"P/0/LI"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 1, CreateReplicas(L"P/0/LI"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/0/LI"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 2, CreateReplicas(L"I/0/V,I/1/B"), 0));
 
         // Expecting that non of the persisted replicas is moved
         // until stateless is build
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(0u == actionList.size()) << fatal;
 
         // Stateless replica has finished building
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 3, CreateReplicas(L"I/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 3, CreateReplicas(L"I/1"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
         actionList = GetActionListString(fm_->MoveActions);
@@ -1772,8 +1772,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // when parent replica is stateless and not in upgrade, and child is volatile replica in upgrade
         // Expectations is that all replicas are moved
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeStatelessParentWithVolatileChildInUpgrade{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeStatelessParentWithVolatileChildInUpgrade{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1804,15 +1804,15 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         // Replica setup
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 1, CreateReplicas(L"I/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 1, CreateReplicas(L"D/0/ZLJ,P/1",false), 1));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 1, CreateReplicas(L"I/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 1, CreateReplicas(L"D/0/ZLJ,P/1",false), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/1"), 0));
 
         // Expecting that non of the all replicas are moved
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(4u == actionList.size()) << fatal;
         expect(2u == CountIf(actionList, ActionMatch(L"0|1 move instance 1=>0", value))) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"2 add primary 0", value))) << fatal;
@@ -1824,10 +1824,10 @@ namespace PlacementAndLoadBalancingUnitTest
         // Scenario is testing corner case, when stateless service is parent and persisted child movement is dropped,
         // but other children have already been moved to other node
         // Expectations is that this case will be recognized and persisted child is moved
-        wstring testName = L"SingleReplicaUpgradeStatelessParentWithPersistedChildDroppedMove";
+        std::wstring testName = L"SingleReplicaUpgradeStatelessParentWithPersistedChildDroppedMove";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
-        wstring flavor = L"CheckAffinity";
+        std::wstring flavor = L"CheckAffinity";
         PLBConfigScopeChange(MinConstraintCheckInterval, TimeSpan, TimeSpan::MaxValue);
         PLBConfigScopeChange(MinLoadBalancingInterval, TimeSpan, TimeSpan::MaxValue);
         PLBConfigScopeChange(CheckAffinityForUpgradePlacement, bool, true);
@@ -1848,15 +1848,15 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         // Replica setup
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 1, CreateReplicas(L"I/0,I/1/V"), 0)); // Stateless parent
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/0"), 0)); // Stateless child
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/0,S/1/L"), 0)); // Volatile child
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/1/LI"), 1)); // Persisted child
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 1, CreateReplicas(L"I/0,I/1/V"), 0)); // Stateless parent
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/0"), 0)); // Stateless child
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/0,S/1/L"), 0)); // Volatile child
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(testHelper.services_[3]), 1, CreateReplicas(L"P/1/LI"), 1)); // Persisted child
 
         // Expecting that non of the all replicas are moved
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(1u == actionList.size()) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"3 add secondary 0", value))) << fatal;
     }
@@ -1868,8 +1868,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // and it is now ready to do primary swap out
         // Expectations is that swap out should be performed
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingleReplicaUpgradeVolatilePrimaryToBeSwappedOut{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingleReplicaUpgradeVolatilePrimaryToBeSwappedOut{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
 
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
@@ -1901,14 +1901,14 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         // Replica setup
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(testHelper.services_[0]), 1, CreateReplicas(L"S/0,P/1/LI"), 0, upgradingFlag_));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/0"), 0, upgradingFlag_));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/0"), 0, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(testHelper.services_[0]), 1, CreateReplicas(L"S/0,P/1/LI"), 0, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(testHelper.services_[1]), 1, CreateReplicas(L"I/0"), 0, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(testHelper.services_[2]), 1, CreateReplicas(L"P/0"), 0, upgradingFlag_));
 
         // Expecting that volatile primary will be swapped out
         fm_->RefreshPLB(Stopwatch::Now());
         VerifyPLBAction(plb, L"NewReplicaPlacement");
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(1u == actionList.size()) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 1<=>0", value))) << fatal;
     }
@@ -1918,7 +1918,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Test simulates a possible situation during partition upgrade.
         // We want to verify that replica drop could be one of the actions.
 
-        wstring testName = L"DropingReplicaDuringUpgradeMoveInProgress";
+        std::wstring testName = L"DropingReplicaDuringUpgradeMoveInProgress";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -1927,18 +1927,18 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"S/0/J/P, S/1, P/2, S/3/V, I/4"), -1, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"S/0/J/P, S/1, P/2, S/3/V, I/4"), -1, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
 
         // Primary should be swapped with secondary on node 0 and secondary on node 3 should be dropped
@@ -1951,7 +1951,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Test simulates a possible situation during partition upgrade.
         // We want to verify that replica drop could be one of the actions.
 
-        wstring testName = L"DropingReplicaDuringUpgradePrimaryToBeSwappedOut";
+        std::wstring testName = L"DropingReplicaDuringUpgradePrimaryToBeSwappedOut";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -1960,18 +1960,18 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"S/0/P/V, S/1, P/2/I, S/3, I/4"), -1, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"S/0/P/V, S/1, P/2/I, S/3, I/4"), -1, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
 
         // Secondary on node 0 should be dropped and primary should be swapped with some of the others secondaries
@@ -1984,7 +1984,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Check that singleton replica primary cannot be swapped out,
         // to the secondary marked with move in progress ('V') flag,
         // hence void movement is generated, to clear the flags
-        wstring testName = L"SingletonReplicaUpgradeSwapMoveInProgressBasicTest";
+        std::wstring testName = L"SingletonReplicaUpgradeSwapMoveInProgressBasicTest";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         FailoverConfigScopeChange(IsSingletonReplicaMoveAllowedDuringUpgradeEntry, bool, true);
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -1992,16 +1992,16 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(0));
         plb.UpdateNode(CreateNodeDescription(1));
 
-        wstring parentType = wformatString("{0}_ServiceType", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(parentType), set<NodeId>()));
-        wstring parentService = wformatString("{0}_TestService", testName);
+        std::wstring parentType = wformatString("{0}_ServiceType", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(parentType), std::set<NodeId>()));
+        std::wstring parentService = wformatString("{0}_TestService", testName);
         plb.UpdateService(ServiceDescription(
-            wstring(parentService),
-            wstring(parentType),
-            wstring(L""),
+            std::wstring(parentService),
+            std::wstring(parentType),
+            std::wstring(L""),
             true,                   // isStateful
-            wstring(L""),           // placementConstraints
-            wstring(L""),           // affinitizedService
+            std::wstring(L""),           // placementConstraints
+            std::wstring(L""),           // affinitizedService
             true,                   // alignedAffinity
             CreateMetrics(L""),
             FABRIC_MOVE_COST_LOW,
@@ -2010,11 +2010,11 @@ namespace PlacementAndLoadBalancingUnitTest
             1,                      // targetReplicaSetSize
             false));                 // hasPersistedState
  
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(parentService), 0, CreateReplicas(L"P/0/I,S/1/V"), 0, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(parentService), 0, CreateReplicas(L"P/0/I,S/1/V"), 0, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(1u == actionList.size()) << fatal;
 
         expect(1 == CountIf(actionList, ActionMatch(L"0 void movement on 1", value))) << fatal;
@@ -2028,8 +2028,8 @@ namespace PlacementAndLoadBalancingUnitTest
         // in both upgrade optimizations (check affinity and relaxed scaleout),
         // hence void movement is generated, to clear the flags
         TestFlavor testFlavor;
-        wstring flavor = testFlavor.value;
-        wstring testName = wformatString(L"SingletonReplicaUpgradeSwapMoveInProgress{0}", flavor);
+        std::wstring flavor = testFlavor.value;
+        std::wstring testName = wformatString(L"SingletonReplicaUpgradeSwapMoveInProgress{0}", flavor);
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -2050,13 +2050,13 @@ namespace PlacementAndLoadBalancingUnitTest
         RunTestHelper(plb, testHelper);
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(0), wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/I,S/1/V"), 0, upgradingFlag_));
+            CreateGuid(0), std::wstring(testHelper.services_[0]), 0, CreateReplicas(L"P/0/I,S/1/V"), 0, upgradingFlag_));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            CreateGuid(1), wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0/I,S/1"), 0, upgradingFlag_));
+            CreateGuid(1), std::wstring(testHelper.services_[1]), 0, CreateReplicas(L"P/0/I,S/1"), 0, upgradingFlag_));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(2u == actionList.size()) << fatal;
         expect(1 == CountIf(actionList, ActionMatch(L"0 void movement on 1", value))) << fatal;
         expect(1 == CountIf(actionList, ActionMatch(L"1 swap primary 0<=>1", value))) << fatal;
@@ -2064,7 +2064,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::UpgradePrimaryToBeSwappedOutBalancingTest1()
     {
-        wstring testName = L"UpgradePrimaryToBeSwappedOutBalancingTest1";
+        std::wstring testName = L"UpgradePrimaryToBeSwappedOutBalancingTest1";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -2073,21 +2073,21 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(serviceName), 0, CreateReplicas(L"P/0, S/1, S/2, S/3, S/4"), 0, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1, S/2, S/3, S/4"), 0, upgradingFlag_));
         for (int ftId = 1; ftId < 5; ++ftId)
         {
-            plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(ftId), wstring(serviceName), 0, CreateReplicas(L"P/0/I, S/1, S/2, S/3, S/4"), 0, upgradingFlag_));
+            plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(ftId), std::wstring(serviceName), 0, CreateReplicas(L"P/0/I, S/1, S/2, S/3, S/4"), 0, upgradingFlag_));
         }
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(4u == actionList.size()) << fatal;
 
         // Secondary on node 0 should be dropped and primary should be swapped with some of the others secondaries
@@ -2103,7 +2103,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Check that all affinitized replicas are moved at once,
         // when CheckAffinityForUpgradePlacement flag is enabled,
         // and only one child replica is in singleton replica upgrade
-        wstring testName = L"SingleChildUpgradeWithCheckAffinityTest";
+        std::wstring testName = L"SingleChildUpgradeWithCheckAffinityTest";
         Trace.WriteInfo("PLBUpgradeTestSource", "{0}", testName);
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -2116,20 +2116,20 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(0));
         plb.UpdateNode(CreateNodeDescription(1));
 
-        wstring parentType = wformatString("{0}_ParentType", testName);
-        wstring childType = wformatString("{0}_ChildType", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(parentType), set<NodeId>()));
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(childType), set<NodeId>()));
+        std::wstring parentType = wformatString("{0}_ParentType", testName);
+        std::wstring childType = wformatString("{0}_ChildType", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(parentType), std::set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(childType), std::set<NodeId>()));
 
-        wstring parentService = L"ParentService";
+        std::wstring parentService = L"ParentService";
         plb.UpdateService(CreateServiceDescription(parentService, parentType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW, false, 1, false));
         for (int i = 1; i < 7; ++i)
         {
             plb.UpdateService(CreateServiceDescriptionWithAffinity(wformatString("ChildService{0}", i), childType, true, parentService, CreateMetrics(L""), false, 1, false, false));
         }
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(parentService), 0, CreateReplicas(L"P/0"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"ChildService1"), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(parentService), 0, CreateReplicas(L"P/0"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"ChildService1"), 0, CreateReplicas(L"P/0/LI"), 1, upgradingFlag_));
         for (int i = 2; i < 7; ++i)
         {
             plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(i), wformatString("ChildService{0}", i), 0, CreateReplicas(L"P/0"), 0));
@@ -2137,7 +2137,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(7u == actionList.size()) << fatal;
         expect(1u == CountIf(actionList, ActionMatch(L"1 add secondary 1", value))) << fatal;
         expect(6u == CountIf(actionList, ActionMatch(L"0|2|3|4|5|6 move primary 0=>1", value))) << fatal;
@@ -2183,7 +2183,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBUpgradeTestSource", "Random seed: {0}", PLBConfig::GetConfig().InitialRandomSeed);
 
-        fm_ = make_shared<TestFM>();
+        fm_ = std::make_shared<TestFM>();
 
         upgradingFlag_.SetUpgrading(true);
         swappingPrimaryFlag_.SetSwappingPrimary(true);
@@ -2281,7 +2281,7 @@ namespace PlacementAndLoadBalancingUnitTest
                             testHelper.appScaleout_,
                             CreateApplicationCapacities(testHelper.appCapacities_[0]),
                             testHelper.isAppUpgradeInProgress_,
-                            move(testHelper.appCompletedUDs_)));
+                            std::move(testHelper.appCompletedUDs_)));
                     }
                     else
                     {
@@ -2307,7 +2307,7 @@ namespace PlacementAndLoadBalancingUnitTest
         for (int i = 0; i < testHelper.numberOfServices_; i++)
         {
             testHelper.serviceTypes_.push_back(wformatString(L"ServiceType{0}{1}", testHelper.flavor_, i));
-            plb.UpdateServiceType(ServiceTypeDescription(wstring(testHelper.serviceTypes_[i]), set<NodeId>()));
+            plb.UpdateServiceType(ServiceTypeDescription(std::wstring(testHelper.serviceTypes_[i]), std::set<NodeId>()));
 
             testHelper.services_.push_back(wformatString(L"Service{0}{1}", testHelper.flavor_, i));
 
@@ -2334,12 +2334,12 @@ namespace PlacementAndLoadBalancingUnitTest
             if (i == 0)
             {
                 serviceRet = plb.UpdateService(ServiceDescription(
-                    wstring(testHelper.services_[0]),
-                    wstring(testHelper.serviceTypes_[0]),
-                    wstring(testHelper.applications_[0]),
+                    std::wstring(testHelper.services_[0]),
+                    std::wstring(testHelper.serviceTypes_[0]),
+                    std::wstring(testHelper.applications_[0]),
                     testHelper.isStateful_[0],                  // isStateful
-                    wstring(L""),                               // placementConstraints
-                    wstring(L""),                               // affinitizedService
+                    std::wstring(L""),                               // placementConstraints
+                    std::wstring(L""),                               // affinitizedService
                     true,                                       // alignedAffinity
                     CreateMetrics(testHelper.defaultMetrics_[0]),
                     FABRIC_MOVE_COST_LOW,
@@ -2351,16 +2351,16 @@ namespace PlacementAndLoadBalancingUnitTest
             else
             {
                 serviceRet = plb.UpdateService(ServiceDescription(
-                    wstring(testHelper.services_[i]),
-                    wstring(testHelper.serviceTypes_[i]),
-                    wstring(testHelper.singleApplication_ ?
+                    std::wstring(testHelper.services_[i]),
+                    std::wstring(testHelper.serviceTypes_[i]),
+                    std::wstring(testHelper.singleApplication_ ?
                         testHelper.applications_[0] :
                         testHelper.applications_[i]),
                     testHelper.isStateful_[i],                  // isStateful
-                    wstring(L""),                               // placementConstraints
-                    wstring(testHelper.hasParentService_ ?      // affinitizedService
+                    std::wstring(L""),                               // placementConstraints
+                    std::wstring(testHelper.hasParentService_ ?      // affinitizedService
                         testHelper.services_[0] :
-                        wstring(L"")),
+                        std::wstring(L"")),
                     true,                                       // alignedAffinity
                     CreateMetrics(testHelper.defaultMetrics_[i]),
                     FABRIC_MOVE_COST_LOW,
@@ -2396,7 +2396,7 @@ namespace PlacementAndLoadBalancingUnitTest
                     {
                         plb.UpdateFailoverUnit(FailoverUnitDescription(
                             CreateGuid(i),                              // GUID
-                            wstring(testHelper.services_[i]),           // Service name
+                            std::wstring(testHelper.services_[i]),           // Service name
                             0,                                          // Version
                             CreateReplicas(wformatString(L"P/{0}/LI", testHelper.replicaPlacement_[i])),
                             1,                                          // Replica difference
@@ -2406,7 +2406,7 @@ namespace PlacementAndLoadBalancingUnitTest
                     {
                         plb.UpdateFailoverUnit(FailoverUnitDescription(
                             CreateGuid(i),                              // GUID
-                            wstring(testHelper.services_[i]),           // Service name
+                            std::wstring(testHelper.services_[i]),           // Service name
                             0,                                          // Version
                             CreateReplicas(wformatString(L"P/{0}", testHelper.replicaPlacement_[i])),
                             0,                                          // Replica difference
@@ -2419,7 +2419,7 @@ namespace PlacementAndLoadBalancingUnitTest
                 {
                     plb.UpdateFailoverUnit(FailoverUnitDescription(
                         CreateGuid(i),                              // GUID
-                        wstring(testHelper.services_[i]),           // Service name
+                        std::wstring(testHelper.services_[i]),           // Service name
                         0,                                          // Version
                         CreateReplicas(wformatString(L"S/{0}", testHelper.replicaPlacement_[i])),
                         0,                                          // Replica difference
@@ -2433,7 +2433,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // update the status
         if (testHelper.clusterUpgradeInProgress_)
         {
-            plb.UpdateClusterUpgrade(true, move(testHelper.clusterCompletedUDs_));
+            plb.UpdateClusterUpgrade(true, std::move(testHelper.clusterCompletedUDs_));
         }
 
         // Run and verify
@@ -2441,12 +2441,12 @@ namespace PlacementAndLoadBalancingUnitTest
         {
             fm_->RefreshPLB(Stopwatch::Now());
 
-            vector<wstring> actionList = GetActionListString(fm_->MoveActions);
-            size_t expectedNumberOfMoves = testHelper.numberOfServices_;
+            std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
+            std::size_t expectedNumberOfMoves = testHelper.numberOfServices_;
             expect(expectedNumberOfMoves == actionList.size()) << fatal;
 
-            size_t targetOne = 0;
-            size_t targetTwo = 0;
+            std::size_t targetOne = 0;
+            std::size_t targetTwo = 0;
 
             for (int i = 0; i < testHelper.numberOfServices_; i++)
             {

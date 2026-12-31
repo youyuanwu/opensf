@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -38,13 +37,13 @@ void CreateAndStartWork(
     Diagnostics::FilterEntityMapPerformanceData performanceData(ra.ClockSPtr);
     auto fts = FilterUnderReadLockOverMap(ra.LocalFailoverUnitMapObj, JobItemCheck::None, filter, performanceData);
     
-    auto work = make_shared<MultipleFailoverUnitWorkWithInput<TInput>>(
+    auto work = std::make_shared<MultipleFailoverUnitWorkWithInput<TInput>>(
         activityId, 
         [performanceData] (MultipleEntityWork & innerWork, ReconfigurationAgent & innerRA)
         {
             RAEventSource::Events->HostingFinishEvent(innerRA.NodeInstanceIdStr, innerWork.ActivityId, performanceData);
         },
-        move(input));
+        std::move(input));
 
     ra.JobQueueManager.CreateJobItemsAndStartMultipleFailoverUnitWork(work, fts, factory);
 }
@@ -77,9 +76,9 @@ void HostingEventHandler::ProcessServiceTypeRegistered(ServiceTypeRegistrationSP
             handler,
             JobItemCheck::DefaultAndOpen,
             *JobItemDescription::ServiceTypeRegistered,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<ServiceTypeRegisteredJobItem>(move(jobItemParameters));
+        return std::make_shared<ServiceTypeRegisteredJobItem>(std::move(jobItemParameters));
     };
 
     auto const & activationContext = registration->ActivationContext;
@@ -91,10 +90,10 @@ void HostingEventHandler::ProcessServiceTypeRegistered(ServiceTypeRegistrationSP
             return;
         }
 
-        vector<EntityEntryBaseSPtr> fts;
-        fts.push_back(move(entry));
+        std::vector<EntityEntryBaseSPtr> fts;
+        fts.push_back(std::move(entry));
 
-        auto work = make_shared<MultipleFailoverUnitWorkWithInput<ServiceTypeRegisteredInput>>(activityId, move(input));
+        auto work = std::make_shared<MultipleFailoverUnitWorkWithInput<ServiceTypeRegisteredInput>>(activityId, std::move(input));
 
         ra_.JobQueueManager.CreateJobItemsAndStartMultipleFailoverUnitWork(work, fts, factory);
     }
@@ -110,13 +109,13 @@ void HostingEventHandler::ProcessServiceTypeRegistered(ServiceTypeRegistrationSP
             TODO: This code has much in common with the other hosting event processors
             Move this into the hosting adapter - Create a hosting event handler
         */
-        function<bool(ReadOnlyLockedFailoverUnitPtr&)> filter = [&registration](ReadOnlyLockedFailoverUnitPtr & ft)
+        std::function<bool(ReadOnlyLockedFailoverUnitPtr&)> filter = [&registration](ReadOnlyLockedFailoverUnitPtr & ft)
         {
             ASSERT_IF(ft.IsEntityDeleted, "Deleted should never be passed to the filter");
             return (!ft || ft->ServiceDescription.Type == registration->ServiceTypeId);
         };
 
-        CreateAndStartWork(activityId, filter, move(input), factory, ra_);
+        CreateAndStartWork(activityId, filter, std::move(input), factory, ra_);
     }
 }
 
@@ -138,7 +137,7 @@ void HostingEventHandler::ProcessRuntimeClosed(std::wstring const & hostId, std:
         Another thread could have a write lock and be in the process of performing an insert or even adding the STR
         so a write lock does need to be acquired for final validation
     */
-    function<bool(ReadOnlyLockedFailoverUnitPtr&)> filter = [&runtimeId, &hostId](ReadOnlyLockedFailoverUnitPtr & ft)
+    std::function<bool(ReadOnlyLockedFailoverUnitPtr&)> filter = [&runtimeId, &hostId](ReadOnlyLockedFailoverUnitPtr & ft)
     {
         ASSERT_IF(ft.IsEntityDeleted, "Deleted should never be passed to the filter");
         if (!ft || ft->ServiceTypeRegistration == nullptr)
@@ -162,20 +161,20 @@ void HostingEventHandler::ProcessRuntimeClosed(std::wstring const & hostId, std:
             handler,
             static_cast<JobItemCheck::Enum>(JobItemCheck::FTIsNotNull | JobItemCheck::FTIsOpen | JobItemCheck::RAIsOpenOrClosing),
             *JobItemDescription::RuntimeClosed,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<RuntimeClosedJobItem>(move(jobItemParameters));
+        return std::make_shared<RuntimeClosedJobItem>(std::move(jobItemParameters));
     };
 
     RuntimeClosedInput input(hostId, runtimeId);
-    CreateAndStartWork(activityId, filter, move(input), factory, ra_);
+    CreateAndStartWork(activityId, filter, std::move(input), factory, ra_);
 }
 
-void HostingEventHandler::ProcessAppHostClosed(wstring const & hostId, ActivityDescription const & activityDescription)
+void HostingEventHandler::ProcessAppHostClosed(std::wstring const & hostId, ActivityDescription const & activityDescription)
 {
     ASSERT_IFNOT(hostId.size() > 0, "Empty apphost id during AppHost failure processing");
 
-    RAEventSource::Events->HostingProcessClosedEvent(ra_.NodeInstanceIdStr, HostingEventName::AppHostDown, hostId, wstring(), activityDescription.ActivityId.ToString());
+    RAEventSource::Events->HostingProcessClosedEvent(ra_.NodeInstanceIdStr, HostingEventName::AppHostDown, hostId, std::wstring(), activityDescription.ActivityId.ToString());
     if (!CanProcessEvent(activityDescription.ActivityId.ToString(), false))
     {
         return;
@@ -186,7 +185,7 @@ void HostingEventHandler::ProcessAppHostClosed(wstring const & hostId, ActivityD
         Another thread could have a write lock and be in the process of performing an insert or even adding the STR
         so a write lock does need to be acquired for final validation
     */
-    function<bool(ReadOnlyLockedFailoverUnitPtr&)> filter = [&hostId](ReadOnlyLockedFailoverUnitPtr & ft)
+    std::function<bool(ReadOnlyLockedFailoverUnitPtr&)> filter = [&hostId](ReadOnlyLockedFailoverUnitPtr & ft)
     {
         ASSERT_IF(ft.IsEntityDeleted, "Deleted should never be passed to the filter");
         if (!ft || ft->ServiceTypeRegistration == nullptr)
@@ -213,22 +212,22 @@ void HostingEventHandler::ProcessAppHostClosed(wstring const & hostId, ActivityD
             handler,
             static_cast<JobItemCheck::Enum>(JobItemCheck::FTIsNotNull | JobItemCheck::RAIsOpenOrClosing),
             *JobItemDescription::AppHostClosed,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<AppHostClosedJobItem>(move(jobItemParameters));
+        return std::make_shared<AppHostClosedJobItem>(std::move(jobItemParameters));
     };
 
     AppHostClosedInput input(activityDescription, hostId);
-    CreateAndStartWork(activityDescription.ActivityId.ToString(), filter, move(input), factory, ra_);
+    CreateAndStartWork(activityDescription.ActivityId.ToString(), filter, std::move(input), factory, ra_);
 }
 
-wstring HostingEventHandler::CreateActivityId() const
+std::wstring HostingEventHandler::CreateActivityId() const
 {
     // TODO: When the entire infrastructure moves to activity id use it everywhere
     return ActivityId().ToString();
 }
 
-bool HostingEventHandler::CanProcessEvent(wstring const & activityId, bool doesEventCauseReplicaOpen)
+bool HostingEventHandler::CanProcessEvent(std::wstring const & activityId, bool doesEventCauseReplicaOpen)
 {
     StringLiteral const * reason = nullptr;
 

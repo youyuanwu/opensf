@@ -15,8 +15,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
-
 namespace Common
 {
     LinkableAsyncOperation::LinkableAsyncOperation(
@@ -33,7 +31,7 @@ namespace Common
     LinkableAsyncOperation::LinkableAsyncOperation(AsyncCallback const & callback, AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
           primary_(),
-          secondaries_(std::make_unique<vector<AsyncOperationSPtr>>()),
+          secondaries_(std::make_unique<std::vector<AsyncOperationSPtr>>()),
           lock_()
     {
     }
@@ -79,7 +77,7 @@ namespace Common
 
     void LinkableAsyncOperation::CompleteSecondaries()
     {
-        unique_ptr<vector<AsyncOperationSPtr>> secondaries = nullptr;
+        std::unique_ptr<std::vector<AsyncOperationSPtr>> secondaries = nullptr;
 
         // beginlock
         {
@@ -175,7 +173,7 @@ namespace Common
         }
 
         primary_.reset();
-        secondaries_ = std::make_unique<vector<AsyncOperationSPtr>>();
+        secondaries_ = std::make_unique<std::vector<AsyncOperationSPtr>>();
         return true;
     }
 
@@ -224,7 +222,7 @@ namespace Common
         }
     }
 
-    void LinkableAsyncOperation::CheckIsSecondaryCallerHoldsLock(wstring const & methodName)
+    void LinkableAsyncOperation::CheckIsSecondaryCallerHoldsLock(std::wstring const & methodName)
     {
         if (primary_.get() == 0)
         {
@@ -232,7 +230,7 @@ namespace Common
         }
     }
 
-    void LinkableAsyncOperation::CheckIsPrimaryCallerHoldsLock(wstring const & methodName)
+    void LinkableAsyncOperation::CheckIsPrimaryCallerHoldsLock(std::wstring const & methodName)
     {
         if (primary_.get() != 0)
         {

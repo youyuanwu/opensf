@@ -3,7 +3,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <memory>
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
@@ -18,7 +17,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -43,7 +41,7 @@ ErrorCode ChaosScheduleJob::FromPublicApi(
         Trace.WriteWarning(TraceComponent, "ChaosScheduleJob::FromPublicApi/Failed at activeDays.FromPublicApi");
         return error;
     }
-	daysUPtr_ = make_unique<ChaosScheduleJobActiveDays>(move(activeDays));
+	daysUPtr_ = std::make_unique<ChaosScheduleJobActiveDays>(std::move(activeDays));
 
     error = PublicApiHelper::FromPublicApiList<ChaosScheduleTimeRangeUtc, FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC_LIST>(
         publicJob.Times,

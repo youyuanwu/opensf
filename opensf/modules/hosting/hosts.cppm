@@ -39,6 +39,7 @@ module;
 #include "Hosting2/RuntimeSharingHelper.h"
 
 export module opensf.hosting.hosts;
+import std;
 import opensf.win32.records;
 import opensf.win32.security;
 

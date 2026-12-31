@@ -13,16 +13,15 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.principals;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
 
 StringLiteral const TracePrincipalsProvider("PrincipalsProvider");
 
-GlobalWString PrincipalsProvider::GlobalMutexName = make_global<wstring>(L"Global\\WinFabEnvMgr");
+GlobalWString PrincipalsProvider::GlobalMutexName = make_global<std::wstring>(L"Global\\WinFabEnvMgr");
 
-PrincipalsProvider::PrincipalsProvider(ComponentRoot const & root, wstring const & nodeId)
+PrincipalsProvider::PrincipalsProvider(ComponentRoot const & root, std::wstring const & nodeId)
     : RootedObject(root),
     FabricComponent(),
     nodeId_(nodeId)

@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -26,13 +25,13 @@ class MissingFailoverUnitJobItem : public Common::CommonTimedJobItem<FailoverMan
 public:
     MissingFailoverUnitJobItem(StateMachineTaskUPtr && task, TimeSpan timeout)
         : CommonTimedJobItem(timeout)
-        , task_(move(task))
+        , task_(std::move(task))
     {
     }
 
     virtual void Process(FailoverManager & fm)
     {
-        vector<StateMachineActionUPtr> actions;
+        std::vector<StateMachineActionUPtr> actions;
         LockedFailoverUnitPtr failoverUnit;
         task_->CheckFailoverUnit(failoverUnit, actions);
 
@@ -48,12 +47,12 @@ private:
 
 template <class T>
 FailoverUnitMessageTask<T>::FailoverUnitMessageTask(
-    wstring const & action,
-    unique_ptr<T> && body,
+    std::wstring const & action,
+    std::unique_ptr<T> && body,
     FailoverManager & failoverManager,
     NodeInstance const & from)
     :   action_(action),
-        body_(move(body)),
+        body_(std::move(body)),
         failoverManager_(failoverManager),
         from_(from)
 {
@@ -71,38 +70,38 @@ void FailoverUnitMessageTask<T>::ProcessRequest(
     FailoverManager & failoverManager,
     NodeInstance const & from)
 {
-    unique_ptr<T> body = std::make_unique_for_overwrite<T>();
+    std::unique_ptr<T> body = std::make_unique_for_overwrite<T>();
     if (!request.GetBody<T>(*body))
     {
         failoverManager.MessageEvents.InvalidMessageDropped(failoverManager.Id, request.MessageId, request.Action, request.Status);
         return;
     }
 
-    FailoverUnitMessageTask<T>::ProcessRequest(request.Action, move(body), failoverManager, from);
+    FailoverUnitMessageTask<T>::ProcessRequest(request.Action, std::move(body), failoverManager, from);
 }
 
 template <class T>
 void FailoverUnitMessageTask<T>::ProcessRequest(
-    wstring const& action,
-    unique_ptr<T> && body,
+    std::wstring const& action,
+    std::unique_ptr<T> && body,
     FailoverManager & failoverManager,
     NodeInstance const & from)
 {
     FailoverUnitId failoverUnitId = body->FailoverUnitDescription.FailoverUnitId;
 
-    DynamicStateMachineTaskUPtr task(new FailoverUnitMessageTask(action, move(body), failoverManager, from));
+    DynamicStateMachineTaskUPtr task(new FailoverUnitMessageTask(action, std::move(body), failoverManager, from));
 
     bool result = failoverManager.FailoverUnitCacheObj.TryProcessTaskAsync(failoverUnitId, task, from);
     if (!result)
     {
-        failoverManager.CommonQueue.Enqueue(make_unique<MissingFailoverUnitJobItem>(move(task), TimeSpan::MaxValue));
+        failoverManager.CommonQueue.Enqueue(std::make_unique<MissingFailoverUnitJobItem>(std::move(task), TimeSpan::MaxValue));
     }
 }
 
 template <class T>
 void FailoverUnitMessageTask<T>::CheckFailoverUnit(
     LockedFailoverUnitPtr & lockedFailoverUnit,
-    vector<StateMachineActionUPtr> & actions)
+    std::vector<StateMachineActionUPtr> & actions)
 {
     (void)actions;
 
@@ -144,11 +143,11 @@ void FailoverUnitMessageTask<T>::CheckFailoverUnit(
     {
         if (action_ == RSMessage::GetReplicaDropped().Action)
         {
-            processor.ReplicaDroppedProcessor(lockedFailoverUnit, action_, move(body_), from_, actions);
+            processor.ReplicaDroppedProcessor(lockedFailoverUnit, action_, std::move(body_), from_, actions);
         }
         else if (action_ == RSMessage::GetReplicaEndpointUpdated().Action)
         {
-            processor.ReplicaEndpointUpdatedProcessor(lockedFailoverUnit, move(body_), from_, actions);
+            processor.ReplicaEndpointUpdatedProcessor(lockedFailoverUnit, std::move(body_), from_, actions);
         }
     }
 
@@ -160,7 +159,7 @@ void FailoverUnitMessageTask<T>::CheckFailoverUnit(
         }
         else if (action_ == RSMessage::GetRemoveInstanceReply().Action)
         {
-            processor.RemoveInstanceReplyProcessor(lockedFailoverUnit, action_, move(body_), from_);
+            processor.RemoveInstanceReplyProcessor(lockedFailoverUnit, action_, std::move(body_), from_);
         }
         else if (action_ == RSMessage::GetAddReplicaReply().Action)
         {
@@ -176,7 +175,7 @@ void FailoverUnitMessageTask<T>::CheckFailoverUnit(
         }
         else if (action_ == RSMessage::GetDeleteReplicaReply().Action)
         {
-            processor.DeleteReplicaReplyProcessor(lockedFailoverUnit, action_, move(body_), from_);
+            processor.DeleteReplicaReplyProcessor(lockedFailoverUnit, action_, std::move(body_), from_);
         }
     }
 

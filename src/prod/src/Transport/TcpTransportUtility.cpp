@@ -18,13 +18,12 @@ import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace Transport
 {
     namespace ResolveOptions
     {
-            bool TryParse(wstring const & input, Enum & result)
+            bool TryParse(std::wstring const & input, Enum & result)
         {
             if (StringUtility::AreEqualCaseInsensitive(input, L"unspecified"))
             {
@@ -76,9 +75,9 @@ namespace Transport
         }
     };
 
-    using AddressList = unique_ptr<AddressInfo, AddrInfoDeleter>;
+    using AddressList = std::unique_ptr<AddressInfo, AddrInfoDeleter>;
 
-    static ErrorCode ResolveHost(wstring const & host, AddressInfo const & hints, AddressList & addresses)
+    static ErrorCode ResolveHost(std::wstring const & host, AddressInfo const & hints, AddressList & addresses)
     {
         AddressInfo * result = nullptr;
 #ifdef PLATFORM_UNIX
@@ -88,7 +87,7 @@ namespace Transport
         {
             return ErrorCode::FromErrno();
         }
-        auto name = host.empty() ? string(localHost) : StringUtility::Utf16ToUtf8(host);
+        auto name = host.empty() ? std::string(localHost) : StringUtility::Utf16ToUtf8(host);
         int error = ::getaddrinfo(name.c_str(), nullptr, &hints, &result);
         if (error == EAI_SYSTEM) return ErrorCode::FromErrno();
 #else
@@ -105,7 +104,7 @@ namespace Transport
     }
 }
 
-bool TcpTransportUtility::IsLoopbackAddress(wstring const & address)
+bool TcpTransportUtility::IsLoopbackAddress(std::wstring const & address)
 {
     Endpoint endpoint;
     if (TcpTransportUtility::TryParseEndpointString(address, endpoint).IsSuccess())
@@ -113,7 +112,7 @@ bool TcpTransportUtility::IsLoopbackAddress(wstring const & address)
         return endpoint.IsLoopback();
     }
 
-    const wstring localhost = L"localhost:";
+    const std::wstring localhost = L"localhost:";
     return StringUtility::StartsWithCaseInsensitive(address, localhost);
 }
 
@@ -133,7 +132,7 @@ ErrorCode TcpTransportUtility::GetLocalFqdn(std::wstring & hostname)
 #ifdef PLATFORM_UNIX
             StringUtility::Utf8ToUtf16(ptr->ai_canonname, hostname);
 #else
-            hostname = wstring(ptr->ai_canonname);
+            hostname = std::wstring(ptr->ai_canonname);
 #endif
             return ErrorCodeValue::Success;
         }
@@ -144,12 +143,12 @@ ErrorCode TcpTransportUtility::GetLocalFqdn(std::wstring & hostname)
 }
 
 bool TcpTransportUtility::TryParseHostNameAddress(
-    wstring const & hostnameAddress,
-    /* [out] */ wstring & hostnameResult,
+    std::wstring const & hostnameAddress,
+    /* [out] */ std::wstring & hostnameResult,
     /* [out] */ std::uint16_t & portResult)
 {
-    size_t delimiterOffset = hostnameAddress.find(L":");
-    if (delimiterOffset == wstring::npos)
+    std::size_t delimiterOffset = hostnameAddress.find(L":");
+    if (delimiterOffset == std::wstring::npos)
     {
         WriteError(
             Constants::TcpTrace,
@@ -158,8 +157,8 @@ bool TcpTransportUtility::TryParseHostNameAddress(
         return false;
     }
 
-    wstring hostname = hostnameAddress.substr(0, delimiterOffset);
-    wstring port = hostnameAddress.substr(delimiterOffset + 1);
+    std::wstring hostname = hostnameAddress.substr(0, delimiterOffset);
+    std::wstring port = hostnameAddress.substr(delimiterOffset + 1);
 
     if (!TryParsePortString(port, portResult))
     {
@@ -176,11 +175,11 @@ bool TcpTransportUtility::TryParseHostNameAddress(
 }
 
 ErrorCode TcpTransportUtility::TryResolveHostNameAddress(
-    wstring const & hostnameAddress,
+    std::wstring const & hostnameAddress,
     ResolveOptions::Enum addressType,
     std::vector<Endpoint> & endpoints)
 {
-    wstring hostname;
+    std::wstring hostname;
     std::uint16_t portValue;
 
     if (!TryParseHostNameAddress(hostnameAddress, hostname, portValue))
@@ -210,7 +209,7 @@ bool TcpTransportUtility::IsLocalEndpoint(Common::Endpoint const & endpoint)
     }
 
     // Is it one of the local addresses?
-    vector<Endpoint> localAddresses;
+    std::vector<Endpoint> localAddresses;
     auto error = TcpTransportUtility::GetLocalAddresses(localAddresses, static_cast<ResolveOptions::Enum>(endpoint.get_AddressFamily()));
     if (!error.IsSuccess())
     {
@@ -228,7 +227,7 @@ bool TcpTransportUtility::IsLocalEndpoint(Common::Endpoint const & endpoint)
     return false;
 }
 
-ErrorCode TcpTransportUtility::ResolveToAddresses(wstring const & hostName, ResolveOptions::Enum options, vector<Endpoint> & addresses)
+ErrorCode TcpTransportUtility::ResolveToAddresses(std::wstring const & hostName, ResolveOptions::Enum options, std::vector<Endpoint> & addresses)
 {
     addresses.clear();
 
@@ -264,13 +263,13 @@ ErrorCode TcpTransportUtility::ResolveToAddresses(wstring const & hostName, Reso
     return ErrorCode();
 }
 
-ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, ResolveOptions::Enum options)
+ErrorCode TcpTransportUtility::GetLocalAddresses(std::vector<Endpoint> & result, ResolveOptions::Enum options)
 {
     WriteNoise(Constants::TcpTrace, "GetLocalAddresses({0})", options);
     result.clear();
     ErrorCode error;
     using Scope = decltype(std::declval<Endpoint>().IpScopeLevel());
-    multimap<Scope, Endpoint, std::greater<>> addrMap; // sort addresses by visibility
+    std::multimap<Scope, Endpoint, std::greater<>> addrMap; // sort addresses by visibility
 
 #ifdef PLATFORM_UNIX
     struct ifaddrs* addrStruct = NULL;
@@ -295,13 +294,13 @@ ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, Reso
         Endpoint ep(*(iter->ifa_addr));
         if (ep.IsIPv4() && (options != ResolveOptions::IPv6))
         {
-            addrMap.emplace(make_pair(ep.IpScopeLevel(), ep));
+            addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
             continue;
         }
 
         if (ep.IsIPv6() && (options != ResolveOptions::IPv4))
         {
-            addrMap.emplace(make_pair(ep.IpScopeLevel(), ep));
+            addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
             continue;
         }
     }
@@ -329,13 +328,13 @@ ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, Reso
             if (addressTable->Table[i].Address.si_family == AF_INET)
             {
                 Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv4);
-                addrMap.emplace(make_pair(ep.IpScopeLevel(), ep));
+                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
             }
             else
             {
                 KInvariant(addressTable->Table[i].Address.si_family == AF_INET6);
                 Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv6);
-                addrMap.emplace(make_pair(ep.IpScopeLevel(), ep));
+                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
             }
             break;
 
@@ -343,7 +342,7 @@ ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, Reso
             if (addressTable->Table[i].Address.si_family == AF_INET)
             {
                 Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv4);
-                addrMap.emplace(make_pair(ep.IpScopeLevel(), ep));
+                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
             }
             break;
 
@@ -351,7 +350,7 @@ ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, Reso
             if (addressTable->Table[i].Address.si_family == AF_INET6)
             {
                 Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv6);
-                addrMap.emplace(make_pair(ep.IpScopeLevel(), ep));
+                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
             }
             break;
 
@@ -366,7 +365,7 @@ ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, Reso
     for (auto & addrEntry : addrMap)
     {
         WriteNoise(Constants::TcpTrace, "GetLocalAddresses: {0}, scopeLevel={1}", addrEntry.second, (unsigned int)addrEntry.first);
-        result.emplace_back(move(addrEntry.second));
+        result.emplace_back(std::move(addrEntry.second));
     }
 
     return error;
@@ -374,7 +373,7 @@ ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, Reso
 
 ErrorCode TcpTransportUtility::GetFirstLocalAddress(Endpoint & localAddress, ResolveOptions::Enum options)
 {
-    vector<Endpoint> localAddresses;
+    std::vector<Endpoint> localAddresses;
     auto error = GetLocalAddresses(localAddresses, options);
     if (!error.IsSuccess()) { return error; }
 
@@ -400,7 +399,7 @@ ErrorCode TcpTransportUtility::GetFirstLocalAddress(Endpoint & localAddress, Res
     return ErrorCodeValue::InvalidAddress;
 }
 
-Endpoint TcpTransportUtility::ParseEndpointString(wstring const & address)
+Endpoint TcpTransportUtility::ParseEndpointString(std::wstring const & address)
 {
     Endpoint endpoint;
 
@@ -412,10 +411,10 @@ Endpoint TcpTransportUtility::ParseEndpointString(wstring const & address)
     Common::Assert::CodingError("Supplied ip address is invalid: {0}", address);
 }
 
-std::wstring TcpTransportUtility::ParseHostString(wstring const & address)
+std::wstring TcpTransportUtility::ParseHostString(std::wstring const & address)
 {
-    wstring host;
-    wstring port;
+    std::wstring host;
+    std::wstring port;
     if (TcpTransportUtility::TryParseHostPortString(address, host, port).IsSuccess())
     {
         return host;
@@ -424,10 +423,10 @@ std::wstring TcpTransportUtility::ParseHostString(wstring const & address)
     Common::Assert::CodingError("Supplied ip address is invalid: {0}", address);
 }
 
-std::uint16_t TcpTransportUtility::ParsePortString(wstring const & address)
+std::uint16_t TcpTransportUtility::ParsePortString(std::wstring const & address)
 {
-    wstring host;
-    wstring port;
+    std::wstring host;
+    std::wstring port;
     if (TcpTransportUtility::TryParseHostPortString(address, host, port).IsSuccess())
     { 
         std::uint16_t clientConnectionPort = 0;
@@ -442,8 +441,8 @@ std::uint16_t TcpTransportUtility::ParsePortString(wstring const & address)
 
 ErrorCode TcpTransportUtility::TryParseEndpointString(std::wstring const & address, Common::Endpoint & endpoint)
 {
-    wstring host;
-    wstring port;
+    std::wstring host;
+    std::wstring port;
 
     ErrorCode error = TryParseHostPortString(address, host, port);
     if (!error.IsSuccess())
@@ -473,11 +472,11 @@ ErrorCode TcpTransportUtility::TryParseEndpointString(std::wstring const & addre
 
 ErrorCode TcpTransportUtility::TryParseHostPortString(std::wstring const & address, std::wstring & host, std::wstring & port)
 {
-    size_t startAddress = address.find(L"[");
-    size_t endAddress;
-    size_t portAddress;
+    std::size_t startAddress = address.find(L"[");
+    std::size_t endAddress;
+    std::size_t portAddress;
 
-    if (startAddress == wstring::npos) 
+    if (startAddress == std::wstring::npos)
     {
         startAddress = 0;
         endAddress = address.find(L":");
@@ -490,7 +489,7 @@ ErrorCode TcpTransportUtility::TryParseHostPortString(std::wstring const & addre
         portAddress = endAddress + 2;
     }
 
-    if (endAddress == wstring::npos)
+    if (endAddress == std::wstring::npos)
     {
         return ErrorCodeValue::InvalidAddress;
     }
@@ -515,7 +514,7 @@ bool TcpTransportUtility::IsValidEndpointString(std::wstring const & address)
 
 void TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(
     Socket & socket,
-    wstring const & traceId)
+    std::wstring const & traceId)
 {
     if (!TransportConfig::GetConfig().TcpFastLoopbackEnabled)
     {
@@ -527,8 +526,8 @@ void TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(
     WriteInfo(Constants::TcpTrace, traceId, "enable TCP fast loopback: {0}", error);
 }
 
-wstring TcpTransportUtility::ConstructAddressString(
-    wstring const & ipAddressOrFQDN,
+std::wstring TcpTransportUtility::ConstructAddressString(
+    std::wstring const & ipAddressOrFQDN,
     unsigned int port)
 {
     Endpoint endpoint;
@@ -536,7 +535,7 @@ wstring TcpTransportUtility::ConstructAddressString(
     if (!error.IsSuccess())
     {
         // domain is hostname
-        wstring result;
+        std::wstring result;
         StringWriter(result).Write("{0}:{1}", ipAddressOrFQDN, port);
         return result;
     }

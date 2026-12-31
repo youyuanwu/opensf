@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.events;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -52,7 +51,7 @@ void FailoverUnitProxy::OpenReplicatorAsyncOperation::OnStart(AsyncOperationSPtr
 
         if (!owner_.replicatorOperationManager_)
         {
-            owner_.replicatorOperationManager_ = make_unique<ReplicatorOperationManager>(owner_);
+            owner_.replicatorOperationManager_ = std::make_unique<ReplicatorOperationManager>(owner_);
         }
 
         ASSERT_IF(owner_.replicatorOperationManager_ == nullptr, "Replicator operation manager expected but not available.");

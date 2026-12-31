@@ -14,7 +14,6 @@ import opensf.failover.fm.events;
 import opensf.failover.fm.manager;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -39,7 +38,7 @@ FailoverUnitCountsContext::FailoverUnitCountsContext()
 
 BackgroundThreadContextUPtr FailoverUnitCountsContext::CreateNewContext() const
 {
-    return make_unique<FailoverUnitCountsContext>();
+    return std::make_unique<FailoverUnitCountsContext>();
 }
 
 void FailoverUnitCountsContext::Merge(BackgroundThreadContext const & context)
@@ -113,8 +112,8 @@ bool FailoverUnitCountsContext::ReadyToComplete()
 
 void FailoverUnitCountsContext::Complete(FailoverManager & fm, bool isContextCompleted, bool)
 {
-    size_t failoverUnitCount = fm.FailoverUnitCacheObj.Count;
-    size_t inBuildFailoverUnitCount = fm.InBuildFailoverUnitCacheObj.Count;
+    std::size_t failoverUnitCount = fm.FailoverUnitCacheObj.Count;
+    std::size_t inBuildFailoverUnitCount = fm.InBuildFailoverUnitCacheObj.Count;
     
     TraceWriter traceWriter(
         *this,
@@ -138,35 +137,35 @@ void FailoverUnitCountsContext::Complete(FailoverManager & fm, bool isContextCom
 
 FailoverUnitCountsContext::TraceWriter::TraceWriter(
     FailoverUnitCountsContext const& performanceCounterContext,
-    size_t failoverUnitCount,
-    size_t inBuildFailoverUnitCount)
+    std::size_t failoverUnitCount,
+    std::size_t inBuildFailoverUnitCount)
     : performanceCounterContext_(performanceCounterContext),
       failoverUnitCount_(failoverUnitCount),
       inBuildFailoverUnitCount_(inBuildFailoverUnitCount)
 {
 }
 
-string FailoverUnitCountsContext::TraceWriter::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FailoverUnitCountsContext::TraceWriter::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    size_t index = 0;
-    string format = "FailoverUnits={0}\r\n  Persisted={1}\r\n  Volatile={2}\r\n  Stateless={3}\r\n  QuorumLoss={4}\r\n  InBuild={5}\r\n  Unhealthy={6}\r\n  Deleting={7}\r\n  Deleted={8}\r\nReplicas={9}\r\n  InBuild={10}\r\n  Standby={11}\r\n  Offline={12}\r\n  Dropped={13}";
+    std::size_t index = 0;
+    std::string format = "FailoverUnits={0}\r\n  Persisted={1}\r\n  Volatile={2}\r\n  Stateless={3}\r\n  QuorumLoss={4}\r\n  InBuild={5}\r\n  Unhealthy={6}\r\n  Deleting={7}\r\n  Deleted={8}\r\nReplicas={9}\r\n  InBuild={10}\r\n  Standby={11}\r\n  Offline={12}\r\n  Dropped={13}";
 
-    traceEvent.AddEventField<size_t>(format, name + ".failoverUnits", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".failoverUnits", index);
     traceEvent.AddEventField<int>(format, name + ".persistedFailoverUnits", index);
     traceEvent.AddEventField<int>(format, name + ".volatileFailoverUnits", index);
     traceEvent.AddEventField<int>(format, name + ".statelessFailoverUnits", index);
 
     traceEvent.AddEventField<int>(format, name + ".quorumLossFailoverUnits", index);
-    traceEvent.AddEventField<size_t>(format, name + ".inBuildFailoverUnits", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".inBuildFailoverUnits", index);
     traceEvent.AddEventField<int>(format, name + ".unhealthyFailoverUnits", index);
     traceEvent.AddEventField<int>(format, name + ".deletingFailoverUnits", index);
     traceEvent.AddEventField<int>(format, name + ".deletedFailoverUnits", index);
 
-    traceEvent.AddEventField<size_t>(format, name + ".replicas", index);
-    traceEvent.AddEventField<size_t>(format, name + ".inBuildReplicas", index);
-    traceEvent.AddEventField<size_t>(format, name + ".standByReplicas", index);
-    traceEvent.AddEventField<size_t>(format, name + ".offlineReplicas", index);
-    traceEvent.AddEventField<size_t>(format, name + ".droppedReplicas", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".replicas", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".inBuildReplicas", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".standByReplicas", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".offlineReplicas", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".droppedReplicas", index);
 
     return format;
 }

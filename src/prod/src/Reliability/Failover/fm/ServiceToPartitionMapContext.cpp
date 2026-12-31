@@ -14,12 +14,11 @@ import opensf.failover.fm.manager;
 import opensf.failover.fm.services;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-ServiceToPartitionMapContext::ServiceToPartitionMapContext(wstring const & serviceName, std::uint64_t serviceInstance)
+ServiceToPartitionMapContext::ServiceToPartitionMapContext(std::wstring const & serviceName, std::uint64_t serviceInstance)
     : serviceName_(serviceName),
       serviceInstance_(serviceInstance),
       failoverUnitIds_(),
@@ -29,7 +28,7 @@ ServiceToPartitionMapContext::ServiceToPartitionMapContext(wstring const & servi
 
 BackgroundThreadContextUPtr ServiceToPartitionMapContext::CreateNewContext() const
 {
-    return make_unique<ServiceToPartitionMapContext>(serviceName_, serviceInstance_);
+    return std::make_unique<ServiceToPartitionMapContext>(serviceName_, serviceInstance_);
 }
 
 void ServiceToPartitionMapContext::Merge(BackgroundThreadContext const & context)
@@ -62,6 +61,6 @@ void ServiceToPartitionMapContext::Complete(FailoverManager & fm, bool isContext
 
     if (isContextCompleted)
     {
-        fm.ServiceCacheObj.SetFailoverUnitIdsAsync(serviceName_, serviceInstance_, move(failoverUnitIds_));
+        fm.ServiceCacheObj.SetFailoverUnitIdsAsync(serviceName_, serviceInstance_, std::move(failoverUnitIds_));
     }
 }

@@ -15,7 +15,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Transport;
 
 static const StringLiteral TraceType("RequestReply");
@@ -35,8 +34,8 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         requestReply_(requestReply),
-        request_(move(request)),
-        target_(move(to)),
+        request_(std::move(request)),
+        target_(std::move(to)),
         priority_(priority),
         timeout_(timeout),
         requestSendCompleted_(false)
@@ -116,7 +115,7 @@ protected:
 
                 });
 
-                requestReply_.datagramTransport_->SendOneWay(target_, move(request_), timeout_, priority_);
+                requestReply_.datagramTransport_->SendOneWay(target_, std::move(request_), timeout_, priority_);
             }
 
             if (operation->CompletedSynchronously)
@@ -223,7 +222,7 @@ void RequestReply::OnDisconnected(IDatagramTransport::DisconnectEventArgs const 
         eventArgs.Fault);
 
     auto matchTargetValue = eventArgs.Target;
-    auto removed = requestTable_.RemoveIf([matchTargetValue](pair<MessageId, RequestAsyncOperationSPtr> const & entry)
+    auto removed = requestTable_.RemoveIf([matchTargetValue](std::pair<MessageId, RequestAsyncOperationSPtr> const & entry)
     {
         auto tableEntryValue = ((RequestReplyAsyncOperation*)entry.second->Parent.get())->SendTarget();
         return tableEntryValue == matchTargetValue;
@@ -243,7 +242,7 @@ Common::AsyncOperationSPtr RequestReply::BeginRequest(
     Common::AsyncOperationSPtr const & parent)
 {
     return this->BeginRequest(
-        move(request),
+        std::move(request),
         to,
         TransportPriority::Normal,
         timeout,
@@ -259,7 +258,7 @@ Common::AsyncOperationSPtr RequestReply::BeginRequest(
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)
 {
-    return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(*this, move(request), to, priority, timeout, callback, parent);
+    return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(*this, std::move(request), to, priority, timeout, callback, parent);
 }
 
 Common::ErrorCode RequestReply::EndRequest(
@@ -277,7 +276,7 @@ Common::AsyncOperationSPtr RequestReply::BeginNotification(
     Common::AsyncOperationSPtr const & parent)
 {
     request->Headers.Add(UncorrelatedReplyHeader());
-    return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(*this, move(request), to, TransportPriority::Normal, timeout, callback, parent);
+    return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(*this, std::move(request), to, TransportPriority::Normal, timeout, callback, parent);
 }
 
 Common::ErrorCode RequestReply::EndNotification(
@@ -306,6 +305,6 @@ AsyncOperationSPtr RequestReply::CreateRequestAsyncOperation(
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)
 {
-    return make_shared<RequestReplyAsyncOperation>(
+    return std::make_shared<RequestReplyAsyncOperation>(
         *this, std::move(request), to, TransportPriority::Normal, timeout, callback, parent);
 }

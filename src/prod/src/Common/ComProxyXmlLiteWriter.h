@@ -5,9 +5,9 @@
 
 #pragma once 
 
-#include "Common/XmlImports.h"
 #include <memory>
 #include <string>
+#include "Common/XmlImports.h"
 #if !defined(PLATFORM_UNIX)
 #include <Shlwapi.h>
 #endif

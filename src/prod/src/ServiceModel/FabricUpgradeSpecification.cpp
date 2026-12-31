@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -49,7 +48,7 @@ FabricUpgradeSpecification::FabricUpgradeSpecification(FabricUpgradeSpecificatio
 }
 
 FabricUpgradeSpecification::FabricUpgradeSpecification(FabricUpgradeSpecification && other)
-    : fabricVersion_(move(other.fabricVersion_)),
+    : fabricVersion_(std::move(other.fabricVersion_)),
     instanceId_(other.instanceId_),
     upgradeType_(other.upgradeType_),
     isMonitored_(other.isMonitored_),
@@ -76,7 +75,7 @@ FabricUpgradeSpecification const & FabricUpgradeSpecification::operator = (Fabri
 {
     if (this != &other)
     {
-        this->fabricVersion_ = move(other.fabricVersion_);
+        this->fabricVersion_ = std::move(other.fabricVersion_);
         this->instanceId_ = other.instanceId_;
         this->upgradeType_ = other.upgradeType_;
         this->isMonitored_ = other.isMonitored_;
@@ -91,11 +90,11 @@ void FabricUpgradeSpecification::WriteTo(TextWriter & w, FormatOptions const &) 
     w.Write(TraceFormat, fabricVersion_, instanceId_, upgradeType_, isMonitored_, isManual_);
 }
 
-string FabricUpgradeSpecification::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FabricUpgradeSpecification::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {            
-    string format("{Version={0}:{1};UpgradeType={2};IsMonitored={3};IsManual={4}}");
+    std::string format("{Version={0}:{1};UpgradeType={2};IsMonitored={3};IsManual={4}}");
 
-    size_t index = 0;
+    std::size_t index = 0;
     traceEvent.AddEventField<FabricVersion>(format, name + ".version", index);
     traceEvent.AddEventField<std::uint64_t>(format, name + ".instanceId", index);
     traceEvent.AddEventField<UpgradeType::Trace>(format, name + ".upgradeType", index);

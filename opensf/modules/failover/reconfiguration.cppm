@@ -17,6 +17,7 @@ module;
 #include "Reliability/Failover/common/GetLSNReplyMessageBody.h"
 
 export module opensf.failover.reconfiguration;
+import std;
 
 template void Common::TextWriter::WriteLine<Reliability::FailoverUnitDescription const &>(
     Common::StringLiteral, Reliability::FailoverUnitDescription const &);

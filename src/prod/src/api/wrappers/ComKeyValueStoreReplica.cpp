@@ -248,7 +248,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Store;
@@ -575,7 +574,7 @@ HRESULT ComKeyValueStoreReplica::Add(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -606,7 +605,7 @@ HRESULT ComKeyValueStoreReplica::Remove(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -638,7 +637,7 @@ HRESULT ComKeyValueStoreReplica::Update(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -670,7 +669,7 @@ HRESULT ComKeyValueStoreReplica::Get(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -708,7 +707,7 @@ HRESULT ComKeyValueStoreReplica::GetMetadata(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -746,7 +745,7 @@ HRESULT ComKeyValueStoreReplica::Contains(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -803,7 +802,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateByKey(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, false /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 
@@ -863,7 +862,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, false /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 
@@ -895,7 +894,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey(
 HRESULT ComKeyValueStoreReplica::Backup( 
     /* [in] */ LPCWSTR backupDirectory)
 {
-    wstring dir;
+    std::wstring dir;
     HRESULT hr = StringUtility::LpcwstrToWstring(backupDirectory, false /* acceptsNull */, dir);
     if (FAILED(hr)) 
     { 
@@ -916,7 +915,7 @@ HRESULT ComKeyValueStoreReplica::Backup(
 HRESULT ComKeyValueStoreReplica::Restore( 
     /* [in] */ LPCWSTR backupDirectory)
 {
-    wstring dir;
+    std::wstring dir;
     HRESULT hr = StringUtility::LpcwstrToWstring(backupDirectory, false /* acceptsNull */, dir);
     if (FAILED(hr)) 
     { 
@@ -942,7 +941,7 @@ HRESULT ComKeyValueStoreReplica::BeginBackup(
 {
     bool allowNull = (backupOption == FABRIC_STORE_BACKUP_OPTION_TRUNCATE_LOGS_ONLY) ? true : false;
     
-    wstring dir;
+    std::wstring dir;
     HRESULT hr = StringUtility::LpcwstrToWstring(backupDir, allowNull, dir);
     if (FAILED(hr))
     {
@@ -953,7 +952,7 @@ HRESULT ComKeyValueStoreReplica::BeginBackup(
     hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<BackupOperationContext> operation
         = make_com<BackupOperationContext>(*this);
@@ -966,7 +965,7 @@ HRESULT ComKeyValueStoreReplica::BeginBackup(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    hr = ComAsyncOperationContext::StartAndDetach(move(operation), context);
+    hr = ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
 
     return ComUtility::OnPublicApiReturn(hr);
 }
@@ -984,7 +983,7 @@ HRESULT ComKeyValueStoreReplica::BeginRestore(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
-    wstring dir;
+    std::wstring dir;
     HRESULT hr = StringUtility::LpcwstrToWstring(backupDir, false, dir);
     if (FAILED(hr))
     {
@@ -995,7 +994,7 @@ HRESULT ComKeyValueStoreReplica::BeginRestore(
     hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<RestoreOperationContext> operation
         = make_com<RestoreOperationContext>(*this);
@@ -1007,7 +1006,7 @@ HRESULT ComKeyValueStoreReplica::BeginRestore(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    hr = ComAsyncOperationContext::StartAndDetach(move(operation), context);
+    hr = ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
 
     return ComUtility::OnPublicApiReturn(hr);
 }
@@ -1018,7 +1017,7 @@ HRESULT ComKeyValueStoreReplica::BeginRestore2(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
-    wstring dir;
+    std::wstring dir;
     HRESULT hr = StringUtility::LpcwstrToWstring(backupDir, false, dir);
     if (FAILED(hr))
     {
@@ -1029,7 +1028,7 @@ HRESULT ComKeyValueStoreReplica::BeginRestore2(
     hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<RestoreOperationContext> operation
         = make_com<RestoreOperationContext>(*this);
@@ -1041,7 +1040,7 @@ HRESULT ComKeyValueStoreReplica::BeginRestore2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    hr = ComAsyncOperationContext::StartAndDetach(move(operation), context);
+    hr = ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
 
     return ComUtility::OnPublicApiReturn(hr);
 }
@@ -1070,7 +1069,7 @@ HRESULT ComKeyValueStoreReplica::TryAdd(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -1106,7 +1105,7 @@ HRESULT ComKeyValueStoreReplica::TryRemove(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -1143,7 +1142,7 @@ HRESULT ComKeyValueStoreReplica::TryUpdate(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -1179,7 +1178,7 @@ HRESULT ComKeyValueStoreReplica::TryGet(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -1224,7 +1223,7 @@ HRESULT ComKeyValueStoreReplica::TryGetMetadata(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyStr;
+    std::wstring keyStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(key, false /* acceptsNull */, keyStr);
     if (FAILED(hr)) 
     { 
@@ -1270,7 +1269,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateByKey2(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, false /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 
@@ -1310,7 +1309,7 @@ HRESULT ComKeyValueStoreReplica::EnumerateMetadataByKey2(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, false /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 

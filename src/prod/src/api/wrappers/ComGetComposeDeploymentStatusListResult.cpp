@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetComposeDeploymentStatusListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetComposeDeploymentStatusListResult::ComGetComposeDeploymentStatusListResult(
-        vector<ComposeDeploymentStatusQueryResult> && queryResultList,
+        std::vector<ComposeDeploymentStatusQueryResult> && queryResultList,
         PagingStatusUPtr && pagingStatus)
         : dockerComposeDeploymentStatusList_()
         , pagingStatus_()
@@ -30,7 +29,7 @@ namespace Api
             FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM,
             FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_LIST>(
                 heap_,
-                move(queryResultList),
+                std::move(queryResultList),
                 *dockerComposeDeploymentStatusList_);
 
         if (pagingStatus)

@@ -1,4 +1,3 @@
-
 /*++
 
     (c) 2012 by Microsoft Corp. All Rights Reserved.
@@ -14,6 +13,8 @@
 --*/
 
 #include <ktl.h>
+
+import std;
 
 //*** KDomPipeQueuedWriteOp implementation
 KDomPipeQueuedWriteOp::KDomPipeQueuedWriteOp()

@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management;
@@ -173,20 +172,20 @@ ErrorCode LocalSecretServiceManager::EndGetSecrets(
 }
 
 ErrorCode LocalSecretServiceManager::ParseSecretStoreRef(
-    std::vector<wstring> const & secretStoreRefs,
+    std::vector<std::wstring> const & secretStoreRefs,
     /* [out] */ Management::CentralSecretService::GetSecretsDescription & getSecretsDescription)
 {
     ErrorCode error(ErrorCodeValue::Success);
-    wstring delimiter = L":";
+    std::wstring delimiter = L":";
     std::vector<Management::CentralSecretService::SecretReference> parsedSecretRefs;
 
     for (auto secretStoreRef: secretStoreRefs)
     {
         std::size_t startTokenPos = secretStoreRef.find_last_of(delimiter);
-        if (startTokenPos != string::npos && (startTokenPos + 1) < (secretStoreRef).length())
+        if (startTokenPos != std::string::npos && (startTokenPos + 1) < (secretStoreRef).length())
         {
-            wstring secretFqdn = (secretStoreRef).substr(0, startTokenPos);
-            wstring secretVersion = (secretStoreRef).substr(startTokenPos + 1, (secretStoreRef).length() - startTokenPos);
+            std::wstring secretFqdn = (secretStoreRef).substr(0, startTokenPos);
+            std::wstring secretVersion = (secretStoreRef).substr(startTokenPos + 1, (secretStoreRef).length() - startTokenPos);
             SecretReference parsedRef(secretFqdn, secretVersion);
             parsedSecretRefs.push_back(parsedRef);
         }
@@ -204,7 +203,7 @@ ErrorCode LocalSecretServiceManager::ParseSecretStoreRef(
     }
 
     GetSecretsDescription secretDesc(parsedSecretRefs, true);
-    getSecretsDescription = move(secretDesc);
+    getSecretsDescription = std::move(secretDesc);
 
     return error;
 }

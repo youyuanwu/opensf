@@ -17,13 +17,12 @@ import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
-GlobalWString ApplicationHostContext::EnvVarName_HostId = make_global<wstring>(L"Fabric_ApplicationHostId");
-GlobalWString ApplicationHostContext::EnvVarName_HostType = make_global<wstring>(L"Fabric_ApplicationHostType");
-GlobalWString ApplicationHostContext::EnvVarName_IsCodePackageActivatorHost = make_global<wstring>(L"Fabric_IsCodePackageActivatorHost");
+GlobalWString ApplicationHostContext::EnvVarName_HostId = make_global<std::wstring>(L"Fabric_ApplicationHostId");
+GlobalWString ApplicationHostContext::EnvVarName_HostType = make_global<std::wstring>(L"Fabric_ApplicationHostType");
+GlobalWString ApplicationHostContext::EnvVarName_IsCodePackageActivatorHost = make_global<std::wstring>(L"Fabric_IsCodePackageActivatorHost");
 
 ApplicationHostContext::ApplicationHostContext()
     : hostId_(Guid::NewGuid().ToString()),
@@ -35,7 +34,7 @@ ApplicationHostContext::ApplicationHostContext()
 }
 
 ApplicationHostContext::ApplicationHostContext(
-    wstring const & hostId, 
+    std::wstring const & hostId,
     ApplicationHostType::Enum const hostType,
     bool isContainerHost,
     bool isCodePackageActivatorHost)
@@ -62,7 +61,7 @@ ApplicationHostContext::ApplicationHostContext(ApplicationHostContext const & ot
 }
 
 ApplicationHostContext::ApplicationHostContext(ApplicationHostContext && other)
-    : hostId_(move(other.hostId_)),
+    : hostId_(std::move(other.hostId_)),
     hostType_(other.hostType_),
     processId_(other.processId_),
     isContainerHost_(other.isContainerHost_),
@@ -88,7 +87,7 @@ ApplicationHostContext const & ApplicationHostContext::operator = (ApplicationHo
 {
     if (this != &other)
     {
-        this->hostId_ = move(other.hostId_);
+        this->hostId_ = std::move(other.hostId_);
         this->hostType_ = other.hostType_;
         this->processId_ = other.processId_;
         this->isContainerHost_ = other.isContainerHost_;
@@ -151,7 +150,7 @@ ErrorCode ApplicationHostContext::FromEnvironmentMap(
         return ErrorCode(ErrorCodeValue::InvalidState);
     }
 
-    wstring hostId(hostIdIterator->second);
+    std::wstring hostId(hostIdIterator->second);
     ApplicationHostType::Enum hostType;
     auto error = ApplicationHostType::FromString(hostTypeIterator->second, hostType);
     if (!error.IsSuccess()) { return error; }

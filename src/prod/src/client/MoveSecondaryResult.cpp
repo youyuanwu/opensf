@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IMoveSecondaryResult.h"
 #include "MoveSecondaryResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 MoveSecondaryResult::MoveSecondaryResult(
     MoveSecondaryStatus && status)
-    : status_(move(status))
+    : status_(std::move(status))
 {
 }
 
-shared_ptr<SecondaryMoveResult> const & MoveSecondaryResult::GetMoveSecondaryResult()
+std::shared_ptr<SecondaryMoveResult> const & MoveSecondaryResult::GetMoveSecondaryResult()
 {
     return status_.GetMoveSecondaryResult();
 }

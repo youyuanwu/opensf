@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::CentralSecretService;
@@ -19,7 +18,7 @@ SecretMetadataDataItem::SecretMetadataDataItem()
     , key_(L"")
 {}
 
-SecretMetadataDataItem::SecretMetadataDataItem(wstring const & name) 
+SecretMetadataDataItem::SecretMetadataDataItem(std::wstring const & name)
     : SecretDataItemBase(name)
     , latestVersionNumber_(0)
     , key_(name)
@@ -43,7 +42,7 @@ SecretMetadataDataItem::~SecretMetadataDataItem()
 {
 }
 
-wstring const SecretMetadataDataItem::get_LatestVersion() const
+std::wstring const SecretMetadataDataItem::get_LatestVersion() const
 {
     auto version = std::format(L"{:010d}", latestVersionNumber_);
     ASSERT_IF(version.size() != 10, "Secret version exceeds ten characters: {0}", latestVersionNumber_);
@@ -55,7 +54,7 @@ void SecretMetadataDataItem::WriteTo(/* [in] */ TextWriter & w, FormatOptions co
     w.Write("SecretMetadata:{0}", this->Name);
 }
 
-wstring SecretMetadataDataItem::ConstructKey() const
+std::wstring SecretMetadataDataItem::ConstructKey() const
 { 
     return key_;
 }

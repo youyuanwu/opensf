@@ -10,7 +10,6 @@
 import std;
 import opensf.failover.ra.actions;
 
-using namespace std;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
     

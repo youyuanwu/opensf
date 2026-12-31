@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -34,8 +33,8 @@ StopNodeDescriptionUsingNodeName::StopNodeDescriptionUsingNodeName(StopNodeDescr
 }
 
 StopNodeDescriptionUsingNodeName::StopNodeDescriptionUsingNodeName(StopNodeDescriptionUsingNodeName && other)
-: nodeName_(move(other.nodeName_))
-, instanceId_(move(other.instanceId_))
+: nodeName_(std::move(other.nodeName_))
+, instanceId_(std::move(other.instanceId_))
 {
 }
 

@@ -9,6 +9,8 @@
 
 #include "KtlLogShimKernel.h"
 
+import std;
+
 OverlayStreamFreeService::OverlayStreamFreeService(
     /* [in] */ KtlLogStreamId& StreamId,
     /* [in] */ KGuid DiskId,

@@ -13,14 +13,13 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 StringLiteral const TraceType_ApplicationHostRegistration("ApplicationHostRegistration");
 
 ApplicationHostRegistration::ApplicationHostRegistration(
-    wstring const & hostId, 
+    std::wstring const & hostId,
     ApplicationHostType::Enum hostType)
     : lock_(),
     hostId_(hostId),
@@ -59,7 +58,7 @@ Common::ErrorCode ApplicationHostRegistration::OnStartRegistration(Common::Timer
             return ErrorCode(ErrorCodeValue::InvalidState);
         }
 
-        finishRegistrationTimer_ = move(timer);
+        finishRegistrationTimer_ = std::move(timer);
         status_ = ApplicationHostRegistrationStatus::InProgress;
     }
 
@@ -82,7 +81,7 @@ Common::ErrorCode ApplicationHostRegistration::OnMonitoringInitialized(Common::P
             return ErrorCode(ErrorCodeValue::InvalidState);
         }
 
-        hostProcessMonitor_ = move(processMonitor);
+        hostProcessMonitor_ = std::move(processMonitor);
         status_ = ApplicationHostRegistrationStatus::InProgress_Monitored;
     }
 

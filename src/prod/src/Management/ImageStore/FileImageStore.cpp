@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
@@ -18,36 +17,36 @@ using namespace ImageStore;
 using namespace FileStoreService;
 
 StringLiteral const FileImageStoreLiteral("FileImageStore");
-GlobalWString FileImageStore::SchemaTag = make_global<wstring>(L"file:");
+GlobalWString FileImageStore::SchemaTag = make_global<std::wstring>(L"file:");
 
 FileImageStore::FileImageStore(    
-    wstring const & rootUri, 
-    wstring const & cacheUri,
-    wstring const & localRoot,
+    std::wstring const & rootUri,
+    std::wstring const & cacheUri,
+    std::wstring const & localRoot,
     ImageStoreAccessDescriptionUPtr && accessDescription)
     : IImageStore(localRoot, cacheUri)
     , rootUri_(RemoveSchemaTag(rootUri))
-    , accessDescription_(move(accessDescription))
+    , accessDescription_(std::move(accessDescription))
 {    
     markFile_ = std::wstring(L"");
 }
 
-wstring FileImageStore::GetRemoteFileName(wstring const & tag)
+std::wstring FileImageStore::GetRemoteFileName(std::wstring const & tag)
 {
     return Path::Combine(rootUri_, tag);
 }
 
-wstring FileImageStore::RemoveSchemaTag(wstring const & uri)
+std::wstring FileImageStore::RemoveSchemaTag(std::wstring const & uri)
 {
     return uri.substr(FileImageStore::SchemaTag->size());
 }
 
 ErrorCode FileImageStore::OnRemoveObjectFromStore(
-    vector<wstring> const & objects,
+    std::vector<std::wstring> const & objects,
     Common::TimeSpan const timeout)
 {
-    vector<wstring> objectsToDelete;
-    for (size_t i = 0; i < objects.size(); i++)
+    std::vector<std::wstring> objectsToDelete;
+    for (std::size_t i = 0; i < objects.size(); i++)
     {
         objectsToDelete.push_back(GetRemoteFileName(objects[i]));
     }
@@ -63,19 +62,19 @@ ErrorCode FileImageStore::OnRemoveObjectFromStore(
 }
 
 ErrorCode FileImageStore::OnDownloadFromStore(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
-    vector<CopyFlag::Enum> const & flags,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
+    std::vector<CopyFlag::Enum> const & flags,
     Common::TimeSpan const timeout)
 {           
     TimeoutHelper timeoutHelper(timeout);
 
-    vector<wstring> remoteFileNames;
-    vector<wstring> localFileNames;    
-    vector<bool> checkMakeFiles;
-    vector<shared_ptr<vector<wstring>>> skipFiles;
+    std::vector<std::wstring> remoteFileNames;
+    std::vector<std::wstring> localFileNames;
+    std::vector<bool> checkMakeFiles;
+    std::vector<std::shared_ptr<std::vector<std::wstring>>> skipFiles;
 
-    for(size_t i = 0; i < remoteObjects.size(); i++)
+    for(std::size_t i = 0; i < remoteObjects.size(); i++)
     {
         remoteFileNames.push_back(GetRemoteFileName(remoteObjects[i]));        
         localFileNames.push_back(GetLocalFileNameForDownload(localObjects[i]));   
@@ -85,15 +84,15 @@ ErrorCode FileImageStore::OnDownloadFromStore(
     
     if(accessDescription_ && !accessDescription_->HasWriteAccess)
     {                
-        unique_ptr<ResourceHolder<wstring>> directoryHolder;        
+        std::unique_ptr<ResourceHolder<std::wstring>> directoryHolder;
         auto error = CreateAndAclTempDirectory(
             accessDescription_->Sid,
             Common::FileAccess::ReadWrite,
             directoryHolder);
         if(!error.IsSuccess()) { return error; }
 
-        vector<wstring> tempLocalFileNames;		
-        for(size_t i = 0; i < remoteObjects.size(); i++)
+        std::vector<std::wstring> tempLocalFileNames;
+        for(std::size_t i = 0; i < remoteObjects.size(); i++)
         {
             tempLocalFileNames.push_back(Path::Combine(directoryHolder->Value, remoteObjects[i]));
         }
@@ -124,19 +123,19 @@ ErrorCode FileImageStore::OnDownloadFromStore(
 }
 
 ErrorCode FileImageStore::OnUploadToStore(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
-    vector<CopyFlag::Enum> const & flags,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
+    std::vector<CopyFlag::Enum> const & flags,
     Common::TimeSpan const timeout)
 {
     TimeoutHelper timeoutHelper(timeout);
 
-    vector<wstring> remoteFileNames;
-    vector<wstring> localFileNames;
-    vector<bool> checkMakeFiles;
-    vector<shared_ptr<vector<wstring>>> skipFiles;
+    std::vector<std::wstring> remoteFileNames;
+    std::vector<std::wstring> localFileNames;
+    std::vector<bool> checkMakeFiles;
+    std::vector<std::shared_ptr<std::vector<std::wstring>>> skipFiles;
 
-    for(size_t i = 0; i < remoteObjects.size(); i++)
+    for(std::size_t i = 0; i < remoteObjects.size(); i++)
     {
         remoteFileNames.push_back(GetRemoteFileName(remoteObjects[i]));
         localFileNames.push_back(GetLocalFileNameForUpload(localObjects[i]));
@@ -146,15 +145,15 @@ ErrorCode FileImageStore::OnUploadToStore(
 
     if(accessDescription_ && !accessDescription_->HasReadAccess)
     {
-        unique_ptr<ResourceHolder<wstring>> directoryHolder;        
+        std::unique_ptr<ResourceHolder<std::wstring>> directoryHolder;
         auto error = CreateAndAclTempDirectory(            
             accessDescription_->Sid,
             Common::FileAccess::ReadWrite,
             directoryHolder);
         if(!error.IsSuccess()) { return error; }
 
-        vector<wstring> tempLocalFileNames;
-        for(size_t i = 0; i < remoteObjects.size(); i++)
+        std::vector<std::wstring> tempLocalFileNames;
+        for(std::size_t i = 0; i < remoteObjects.size(); i++)
         {
             tempLocalFileNames.push_back(Path::Combine(directoryHolder->Value, remoteObjects[i]));
         }        
@@ -185,9 +184,9 @@ ErrorCode FileImageStore::OnUploadToStore(
 }
 
 ErrorCode FileImageStore::OnDoesContentExistInStore(
-    vector<wstring> const & remoteObjects,
+    std::vector<std::wstring> const & remoteObjects,
     Common::TimeSpan const timeout,
-    /* [out] */ map<wstring, bool> & objectExistsMap)
+    /* [out] */ std::map<std::wstring, bool> & objectExistsMap)
 {
     TimeoutHelper timeoutHelper(timeout);
 
@@ -202,7 +201,7 @@ ErrorCode FileImageStore::OnDoesContentExistInStore(
     {
         if (timeoutHelper.GetRemainingTime() > Common::TimeSpan::Zero)
         {
-            wstring fileName = GetRemoteFileName(*iter);
+            std::wstring fileName = GetRemoteFileName(*iter);
             objectExistsMap[*iter] = Directory::Exists(fileName) || File::Exists(fileName);
         }
         else
@@ -217,17 +216,17 @@ ErrorCode FileImageStore::OnDoesContentExistInStore(
 ErrorCode FileImageStore::CreateAndAclTempDirectory(    
     SidSPtr const & sid,
     Common::Win32ULong const accessMask,
-    /* [out] */ unique_ptr<ResourceHolder<wstring>> & directoryHolder)
+    /* [out] */ std::unique_ptr<ResourceHolder<std::wstring>> & directoryHolder)
 {
-    wstring directoryName = File::GetTempFileNameW();
+    std::wstring directoryName = File::GetTempFileNameW();
     if(!Directory::Exists(directoryName))
     {
         auto error = Directory::Create2(directoryName);
         if(!error.IsSuccess()) { return error; }
 
-        directoryHolder = make_unique<ResourceHolder<wstring>>(
+        directoryHolder = std::make_unique<ResourceHolder<std::wstring>>(
             directoryName,
-            [](ResourceHolder<wstring> * thisPtr)
+            [](ResourceHolder<std::wstring> * thisPtr)
         {
             if(Directory::Exists(thisPtr->Value))
             {

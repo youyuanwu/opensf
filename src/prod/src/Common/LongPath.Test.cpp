@@ -9,13 +9,13 @@
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 Common::StringLiteral const TraceType = "LongPathTest";
 #define LONG_PATH_LENGTH 500
 
@@ -35,11 +35,11 @@ namespace Common
     class TestLongPath
     {
     protected:
-        void VerifyPath(const wstring & childPath, const wstring & root);
-        static wstring TestLongPath::BuildLongPath(wstring & basePath, wchar_t charToFill = 'x', int dirSize = 100);
-        wstring ConvertToRemotePath(const wstring & path);
-        void VerifyGetFiles(const wstring & path, bool recursive, int exepectResultSize);
-        void VerifyGetSubDirectories(const wstring & path, bool recursive, int expectResultSize);
+        void VerifyPath(const std::wstring & childPath, const std::wstring & root);
+        static std::wstring TestLongPath::BuildLongPath(std::wstring & basePath, wchar_t charToFill = 'x', int dirSize = 100);
+        std::wstring ConvertToRemotePath(const std::wstring & path);
+        void VerifyGetFiles(const std::wstring & path, bool recursive, int exepectResultSize);
+        void VerifyGetSubDirectories(const std::wstring & path, bool recursive, int expectResultSize);
     };
 
     namespace TestLongPathSuite
@@ -53,23 +53,23 @@ namespace Common
 
     void Cases::VerifyRegularPaths()
     {
-        wstring absolutePath = Path::Combine(Directory::GetCurrentDirectoryW(), L"LongPath.test");
+        std::wstring absolutePath = Path::Combine(Directory::GetCurrentDirectoryW(), L"LongPath.test");
         VerifyPath(absolutePath, absolutePath);
 
-        wstring relativePath = L"LongPath.test";
+        std::wstring relativePath = L"LongPath.test";
         VerifyPath(relativePath, relativePath);
 
 #if !defined(PLATFORM_UNIX)
 // Note: Does not make much sense to verify creation of folder: /LongPath.test
-        wstring relativePathWithALeadingSlash = PATH_SEPARATOR_S L"LongPath.test";
+        std::wstring relativePathWithALeadingSlash = PATH_SEPARATOR_S L"LongPath.test";
         VerifyPath(relativePathWithALeadingSlash, relativePathWithALeadingSlash);
 #endif
     }
 
     void Cases::VerifyLocalLongPath()
     {
-        wstring basePath;
-        wstring longPath = TestLongPath::BuildLongPath(basePath);
+        std::wstring basePath;
+        std::wstring longPath = TestLongPath::BuildLongPath(basePath);
         TestLongPath::VerifyPath(longPath, basePath);
     }
 
@@ -77,8 +77,8 @@ namespace Common
     {
 #if !defined(PLATFORM_UNIX)
 // Note: Remote path is Windows only feature
-        wstring basePath;
-        wstring longPath = TestLongPath::BuildLongPath(basePath);
+        std::wstring basePath;
+        std::wstring longPath = TestLongPath::BuildLongPath(basePath);
         TestLongPath::VerifyPath(TestLongPath::ConvertToRemotePath(longPath),
             TestLongPath::ConvertToRemotePath((basePath)));
 #endif
@@ -93,11 +93,11 @@ namespace Common
     };
     }
 
-    void TestLongPath::VerifyPath(const wstring & childPath, const wstring & root)
+    void TestLongPath::VerifyPath(const std::wstring & childPath, const std::wstring & root)
     {
-        wstring longFilePath = Path::Combine(childPath, L"abc.txt");
-        wstring copyFilePath = Path::Combine(childPath, L"abc_copy.txt");
-        wstring moveFilePath = Path::Combine(childPath, L"abc_moved.txt");
+        std::wstring longFilePath = Path::Combine(childPath, L"abc.txt");
+        std::wstring copyFilePath = Path::Combine(childPath, L"abc_copy.txt");
+        std::wstring moveFilePath = Path::Combine(childPath, L"abc_moved.txt");
 
         expect(Directory::Create2(childPath).IsSuccess()) << fatal;
         expect(Directory::Exists(childPath)) << fatal;
@@ -151,9 +151,9 @@ namespace Common
         VerifyGetSubDirectories(root, true, 0);
     }
 
-    void TestLongPath::VerifyGetFiles(const wstring & path, bool recursive, int exepectResultSize)
+    void TestLongPath::VerifyGetFiles(const std::wstring & path, bool recursive, int exepectResultSize)
     {
-        vector<wstring> result;
+        std::vector<std::wstring> result;
         if (recursive)
         {
             result = Directory::GetFiles(path, L"*", true, false);
@@ -169,9 +169,9 @@ namespace Common
 #endif
     }
 
-    void TestLongPath::VerifyGetSubDirectories(const wstring & path, bool recursive, int exepectResultSize)
+    void TestLongPath::VerifyGetSubDirectories(const std::wstring & path, bool recursive, int exepectResultSize)
     {
-        vector<wstring> result;
+        std::vector<std::wstring> result;
         if (recursive)
         {
             result = Directory::GetSubDirectories(path, L"*", true, false);
@@ -187,9 +187,9 @@ namespace Common
 #endif
     }
 
-    wstring TestLongPath::BuildLongPath(wstring & basePath, wchar_t charToFill, int dirSize)
+    std::wstring TestLongPath::BuildLongPath(std::wstring & basePath, wchar_t charToFill, int dirSize)
     {
-        wstring path(LONG_PATH_LENGTH + 1, charToFill);
+        std::wstring path(LONG_PATH_LENGTH + 1, charToFill);
         // each individual directory name is still limited to 255
         for (int i = dirSize; i < LONG_PATH_LENGTH; i = i + dirSize)
         {
@@ -200,9 +200,9 @@ namespace Common
         return Path::Combine(Directory::GetCurrentDirectoryW(), path);
     }
 
-    wstring TestLongPath::ConvertToRemotePath(const wstring & path)
+    std::wstring TestLongPath::ConvertToRemotePath(const std::wstring & path)
     {
-        wstring remotePath(path);
+        std::wstring remotePath(path);
         // Converting to a remote path i.e. if the local path is d:\abc, 
         // corresponding remote path would be \\localhost\d$\abc
         remotePath.insert(0, L"\\\\localhost\\");

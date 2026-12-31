@@ -9,6 +9,7 @@ module;
 #include <string>
 
 export module opensf.hosting.addresses;
+import std;
 
 export namespace Hosting2
 {

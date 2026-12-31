@@ -17,11 +17,10 @@ using Common::ComUtility;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
-using namespace std;
 
 
 ComGetTestCommandStatusResult::ComGetTestCommandStatusResult(
-    vector<TestCommandListQueryResult> && result)
+    std::vector<TestCommandListQueryResult> && result)
     : result_()
     , heap_()
 {
@@ -32,7 +31,7 @@ ComGetTestCommandStatusResult::ComGetTestCommandStatusResult(
         TEST_COMMAND_QUERY_RESULT_ITEM,
         TEST_COMMAND_QUERY_RESULT_LIST>(
             heap_, 
-            move(result), 
+            std::move(result),
             *result_);
 }
 

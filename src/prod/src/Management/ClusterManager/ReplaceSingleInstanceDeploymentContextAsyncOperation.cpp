@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <map>
 #include "Common/ErrorCodeValue.h"
 #include "Common/Timer.h"
 #include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
@@ -16,7 +15,6 @@ import opensf.clustermanager.operations;
 #include "ReplaceSingleInstanceDeploymentContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -102,7 +100,7 @@ void ReplaceSingleInstanceDeploymentContextAsyncOperation::CompleteDeletion(
 
     instanceCounter.UpdateNextApplicationId(storeTx);
 
-    auto applicationContext = make_shared<ApplicationContext>(
+    auto applicationContext = std::make_shared<ApplicationContext>(
         singleInstanceDeploymentContext_.ReplicaActivityId,
         singleInstanceDeploymentContext_.ApplicationName,
         singleInstanceDeploymentContext_.ApplicationId,
@@ -110,7 +108,7 @@ void ReplaceSingleInstanceDeploymentContextAsyncOperation::CompleteDeletion(
         singleInstanceDeploymentContext_.TypeName,
         singleInstanceDeploymentContext_.TypeVersion,
         L"",
-        map<wstring, wstring>(),
+        std::map<std::wstring, std::wstring>(),
         ApplicationDefinitionKind::Enum::MeshApplicationDescription);
 
     // The current application context was not deleted.
@@ -130,7 +128,7 @@ void ReplaceSingleInstanceDeploymentContextAsyncOperation::CompleteDeletion(
     else
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             singleInstanceDeploymentContext_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitSwitchReplaceToCreateComplete(operation, false); },
             thisSPtr);

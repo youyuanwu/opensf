@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/ComponentRoot.h"
 #include "Common/AsyncOperation.h"
@@ -19,7 +18,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -31,7 +29,7 @@ struct ApplicationHostCodePackageActivator::EventHandlerInfo
     EventHandlerInfo(
         std::uint64_t hanlderId,
         ComPointer<IFabricCodePackageEventHandler> const & eventHandler,
-        wstring const & sourceComObjectId)
+        std::wstring const & sourceComObjectId)
         : HanlderId(hanlderId)
         , EventHandler(eventHandler)
         , SourceComObjectId(sourceComObjectId)
@@ -39,7 +37,7 @@ struct ApplicationHostCodePackageActivator::EventHandlerInfo
     }
 
     std::uint64_t HanlderId;
-    wstring SourceComObjectId;
+    std::wstring SourceComObjectId;
     ComPointer<IFabricCodePackageEventHandler> EventHandler;
 };
 
@@ -50,7 +48,7 @@ class ApplicationHostCodePackageActivator::ActivateAsyncOperation : public Async
 public:
     ActivateAsyncOperation(
         /* [in] */ ApplicationHostCodePackageActivator & owner,
-        vector<wstring> const & codePackageNames,
+        std::vector<std::wstring> const & codePackageNames,
         EnvironmentMap const & environment,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -84,7 +82,7 @@ protected:
         auto request = this->CreateActivateCodePackageRequestMessage();
 
         auto operation = owner_.BeginSendRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation)
             {
@@ -119,8 +117,8 @@ protected:
         if (!replyBody.Error.IsSuccess())
         {
             owner_.TraceWarning(
-                move(L"ActivateAsyncOperation"),
-                move(codePackageNames_),
+                std::move(L"ActivateAsyncOperation"),
+                std::move(codePackageNames_),
                 replyBody.Error);
         }
 
@@ -142,12 +140,12 @@ protected:
             environment_,
             timeoutHelper_.GetRemainingTime().get_Ticks());
         
-        return move(requestBody);
+        return std::move(requestBody);
     }
 
 protected:
     ApplicationHostCodePackageActivator & owner_;
-    vector<wstring> codePackageNames_;
+    std::vector<std::wstring> codePackageNames_;
     EnvironmentMap environment_;
     TimeoutHelper timeoutHelper_;
 };
@@ -159,7 +157,7 @@ class ApplicationHostCodePackageActivator::DeactivateAsyncOperation : public Asy
 public:
     DeactivateAsyncOperation(
         /* [in] */ ApplicationHostCodePackageActivator & owner,
-        vector<wstring> const & codePackageNames,
+        std::vector<std::wstring> const & codePackageNames,
         bool isGraceful,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -193,7 +191,7 @@ protected:
         auto request = this->CreateDeactivateCodePackageRequestMessage();
 
         auto operation = owner_.BeginSendRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation)
             {
@@ -228,8 +226,8 @@ protected:
         if (!replyBody.Error.IsSuccess())
         {
             owner_.TraceWarning(
-                move(wformatString("DeactivateAsyncOperation(isGraceful={0})", isGraceful_)),
-                move(codePackageNames_),
+                std::move(wformatString("DeactivateAsyncOperation(isGraceful={0})", isGraceful_)),
+                std::move(codePackageNames_),
                 replyBody.Error);
         }
 
@@ -263,12 +261,12 @@ protected:
             EnvironmentMap(),
             timeoutHelper_.GetRemainingTime().get_Ticks());
 
-        return move(requestBody);
+        return std::move(requestBody);
     }
 
 protected:
     ApplicationHostCodePackageActivator & owner_;
-    vector<wstring> codePackageNames_;
+    std::vector<std::wstring> codePackageNames_;
     bool isGraceful_;
     TimeoutHelper timeoutHelper_;
 };
@@ -288,7 +286,7 @@ ApplicationHostCodePackageActivator::~ApplicationHostCodePackageActivator()
 }
 
 AsyncOperationSPtr ApplicationHostCodePackageActivator::BeginActivateCodePackage(
-    vector<wstring> const & codePackageNames,
+    std::vector<std::wstring> const & codePackageNames,
     EnvironmentMap && environment,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -310,7 +308,7 @@ ErrorCode ApplicationHostCodePackageActivator::EndActivateCodePackage(
 }
 
 AsyncOperationSPtr ApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
-    vector<wstring> const & codePackageNames,
+    std::vector<std::wstring> const & codePackageNames,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -331,11 +329,11 @@ ErrorCode ApplicationHostCodePackageActivator::EndDeactivateCodePackage(
 }
 
 void ApplicationHostCodePackageActivator::AbortCodePackage(
-    vector<wstring> const & codePackageNames)
+    std::vector<std::wstring> const & codePackageNames)
 {
     auto timeout = HostingConfig::GetConfig().ActivationTimeout;
 
-    auto waiter = make_shared<AsyncOperationWaiter>();
+    auto waiter = std::make_shared<AsyncOperationWaiter>();
 
     auto operation = AsyncOperation::CreateAndStart<DeactivateAsyncOperation>(
         *this,
@@ -355,15 +353,15 @@ void ApplicationHostCodePackageActivator::AbortCodePackage(
         auto cpNames = codePackageNames;
 
         this->TraceWarning(
-            move(L"AbortCodePackage"),
-            move(cpNames),
+            std::move(L"AbortCodePackage"),
+            std::move(cpNames),
             ErrorCode(ErrorCodeValue::Timeout));
     }
 }
 
 std::uint64_t ApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     ComPointer<IFabricCodePackageEventHandler> const & eventHandlerCPtr,
-    wstring const & sourceId)
+    std::wstring const & sourceId)
 {
     std::uint64_t handleId;
 
@@ -372,7 +370,7 @@ std::uint64_t ApplicationHostCodePackageActivator::RegisterCodePackageEventHandl
 
         handleId = ++handlerIdTracker_;
 
-        eventHandlers_.push_back(make_shared<EventHandlerInfo>(
+        eventHandlers_.push_back(std::make_shared<EventHandlerInfo>(
             handleId,
             eventHandlerCPtr,
             sourceId));
@@ -389,7 +387,7 @@ void ApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(std:
 }
 
 void ApplicationHostCodePackageActivator::RegisterComCodePackageActivator(
-    wstring const& sourceId,
+    std::wstring const& sourceId,
     ITentativeApplicationHostCodePackageActivator const & comActivator)
 {
     AcquireWriteLock lock(eventHandlersLock_);
@@ -399,11 +397,11 @@ void ApplicationHostCodePackageActivator::RegisterComCodePackageActivator(
 
     auto sourcePointer = ReferencePointer<ITentativeApplicationHostCodePackageActivator>(
         const_cast<ITentativeApplicationHostCodePackageActivator*>(&comActivator));
-    comSourcePointers_.insert(make_pair(sourceId, sourcePointer));
+    comSourcePointers_.insert(std::make_pair(sourceId, sourcePointer));
 }
 
 void ApplicationHostCodePackageActivator::UnregisterComCodePackageActivator(
-    wstring const& sourceId)
+    std::wstring const& sourceId)
 {
     AcquireWriteLock lock(eventHandlersLock_);
     
@@ -414,7 +412,7 @@ void ApplicationHostCodePackageActivator::UnregisterComCodePackageActivator(
 }
 
 void ApplicationHostCodePackageActivator::CopyEventHandlers(
-    vector<shared_ptr<EventHandlerInfo>> & eventHandlersSnap)
+    std::vector<std::shared_ptr<EventHandlerInfo>> & eventHandlersSnap)
 {
     AcquireReadLock lock(eventHandlersLock_);
     eventHandlersSnap = eventHandlers_;
@@ -423,7 +421,7 @@ void ApplicationHostCodePackageActivator::CopyEventHandlers(
 void ApplicationHostCodePackageActivator::NotifyEventHandlers(
     CodePackageEventDescription const & eventDesc)
 {
-    vector<shared_ptr<EventHandlerInfo>> eventHandlersSnap;
+    std::vector<std::shared_ptr<EventHandlerInfo>> eventHandlersSnap;
     this->CopyEventHandlers(eventHandlersSnap);
 
     if (eventHandlersSnap.size() == 0)
@@ -457,7 +455,7 @@ void ApplicationHostCodePackageActivator::NotifyEventHandlers(
 }
 
 bool ApplicationHostCodePackageActivator::TryGetComSource(
-    wstring const & sourceId,
+    std::wstring const & sourceId,
     /* [out] */ ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource)
 {
     ReferencePointer<ITentativeApplicationHostCodePackageActivator> snap;
@@ -479,11 +477,11 @@ bool ApplicationHostCodePackageActivator::TryGetComSource(
 }
 
 void ApplicationHostCodePackageActivator::TraceWarning(
-    wstring && operationName,
-    vector<wstring> && codePackageNames,
+    std::wstring && operationName,
+    std::vector<std::wstring> && codePackageNames,
     ErrorCode error)
 {
-    wstring cpNames;
+    std::wstring cpNames;
     for (auto const & cp : codePackageNames)
     {
         cpNames = cpNames.empty() ? cp : wformatString("{0}, {1}", cpNames, cp);

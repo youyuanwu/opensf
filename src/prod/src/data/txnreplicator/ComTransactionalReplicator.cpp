@@ -98,11 +98,11 @@ ComTransactionalReplicator::ComTransactionalReplicator(
             *partition,
             v1StateReplicator,
             *proxyStateProvider2Factory,
-            move(transactionalReplicatorConfig),
-            move(ktlLoggerSharedLogConfig),
+            std::move(transactionalReplicatorConfig),
+            std::move(ktlLoggerSharedLogConfig),
             logManager,
             *dataLossHandlerSPtr,
-            move(healthClient),
+            std::move(healthClient),
             hasPersistedState,
             allocator);
     }
@@ -265,11 +265,11 @@ NTSTATUS ComTransactionalReplicator::Create(
             *comProxyStateReplicator,
             factory,
             runtimeFolders,
-            move(transactionalReplicatorConfig),
-            move(ktlLoggerSharedLogConfig),
+            std::move(transactionalReplicatorConfig),
+            std::move(ktlLoggerSharedLogConfig),
             logManager,
             userDataLossHandler,
-            move(v2HealthClient),
+            std::move(v2HealthClient),
             hasPersistedState);
 
     if (comTransactionalReplicator == nullptr)

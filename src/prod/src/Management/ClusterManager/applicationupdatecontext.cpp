@@ -10,7 +10,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Store;
@@ -37,11 +36,11 @@ ApplicationUpdateContext::ApplicationUpdateContext(
 
 
 ApplicationUpdateContext::ApplicationUpdateContext(ApplicationUpdateContext && other)
-    : RolloutContext(move(other))
-    , applicationName_(move(other.applicationName_))
-    , applicationId_(move(other.applicationId_))
-    , currentCapacities_(move(other.currentCapacities_))
-    , updatedCapacities_(move(other.updatedCapacities_))
+    : RolloutContext(std::move(other))
+    , applicationName_(std::move(other.applicationName_))
+    , applicationId_(std::move(other.applicationId_))
+    , currentCapacities_(std::move(other.currentCapacities_))
+    , updatedCapacities_(std::move(other.updatedCapacities_))
 {
 }
 
@@ -60,11 +59,11 @@ ApplicationUpdateContext & ApplicationUpdateContext::operator=(
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        this->applicationName_ = move(other.applicationName_);
-        this->applicationId_ = move(other.applicationId_);
-        this->currentCapacities_ = move(other.currentCapacities_);
-        this->updatedCapacities_ = move(other.updatedCapacities_);
+        __super::operator = (std::move(other));
+        this->applicationName_ = std::move(other.applicationName_);
+        this->applicationId_ = std::move(other.applicationId_);
+        this->currentCapacities_ = std::move(other.currentCapacities_);
+        this->updatedCapacities_ = std::move(other.updatedCapacities_);
     }
 
     return *this;
@@ -77,7 +76,7 @@ std::wstring const & ApplicationUpdateContext::get_Type() const
 
 std::wstring ApplicationUpdateContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}", applicationName_);
     return temp;

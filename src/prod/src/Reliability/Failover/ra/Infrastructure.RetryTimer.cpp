@@ -17,8 +17,6 @@ import opensf.failover.ra.events;
 import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.retry;
 
-using namespace std;
-
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -35,7 +33,7 @@ RetryTimer::RetryTimer(
     std::wstring const & id,
     ReconfigurationAgent & component, 
     TimeSpanConfigEntry const & retryInterval,
-    wstring const & activityIdPrefix,
+    std::wstring const & activityIdPrefix,
     RetryTimerCallback const & callback)
     : component_(component),
       callback_(callback),

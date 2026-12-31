@@ -9,14 +9,13 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace Management::InfrastructureService;
 
-GlobalWString InfrastructureServiceMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
+GlobalWString InfrastructureServiceMessage::OperationSuccessAction = make_global<std::wstring>(L"OperationSuccessAction");
 
 void InfrastructureServiceMessage::WrapForInfrastructureService(/* [in][out] */ Message & message)
 {
@@ -29,7 +28,7 @@ void InfrastructureServiceMessage::WrapForInfrastructureService(/* [in][out] */ 
             SystemServiceApplicationNameHelper::InfrastructureServiceType));
 }
 
-void InfrastructureServiceMessage::SetHeaders(Message & message, wstring const & action)
+void InfrastructureServiceMessage::SetHeaders(Message & message, std::wstring const & action)
 {
     message.Headers.Add(ActionHeader(action));
     message.Headers.Add(ActorHeader(Actor::IS));

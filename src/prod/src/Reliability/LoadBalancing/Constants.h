@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent

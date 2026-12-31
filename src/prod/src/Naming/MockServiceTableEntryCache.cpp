@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -23,22 +22,22 @@ MockServiceTableEntryCache::MockServiceTableEntryCache()
     : handler_()
     , handlerLock_()
     , generation_(DateTime::Now().Ticks, NodeId::MinNodeId)
-    , versions_(make_shared<VersionRangeCollection>())
+    , versions_(std::make_shared<VersionRangeCollection>())
     , cacheIndex_()
     , cacheLock_()
 { 
-    cacheIndex_ = make_unique<NotificationCacheIndex>(generation_.ToString());
+    cacheIndex_ = std::make_unique<NotificationCacheIndex>(generation_.ToString());
 }
 
 MockServiceTableEntryCache::MockServiceTableEntryCache(std::uint64_t generation)
     : handler_()
     , handlerLock_()
     , generation_(generation, NodeId::MinNodeId)
-    , versions_(make_shared<VersionRangeCollection>())
+    , versions_(std::make_shared<VersionRangeCollection>())
     , cacheIndex_()
     , cacheLock_()
 { 
-    cacheIndex_ = make_unique<NotificationCacheIndex>(generation_.ToString());
+    cacheIndex_ = std::make_unique<NotificationCacheIndex>(generation_.ToString());
 }
 
 void MockServiceTableEntryCache::SetUpdateHandler(UpdateHandler const & handler)
@@ -63,7 +62,7 @@ RwLock & MockServiceTableEntryCache::GetCacheLock()
 MatchedServiceTableEntryMap MockServiceTableEntryCache::GetUpdatesCallerHoldsCacheLock(
     ActivityId const & activityId,
     IClientRegistration const & clientRegistration,
-    vector<ServiceNotificationFilterSPtr> const & filters,
+    std::vector<ServiceNotificationFilterSPtr> const & filters,
     GenerationNumber const & clientGeneration,
     VersionRangeCollectionSPtr const & clientVersions,
     /* [out] */ GenerationNumber & cacheGeneration,
@@ -94,9 +93,9 @@ void MockServiceTableEntryCache::GetUpdateMetadata(
 
 void MockServiceTableEntryCache::GetDeletedVersions(
     GenerationNumber const & clientGeneration,
-    vector<VersionedConsistencyUnitId> const & partitionsTocheck,
+    std::vector<VersionedConsistencyUnitId> const & partitionsTocheck,
     /* [out] */ GenerationNumber & cacheGeneration,
-    /* [out] */ vector<std::int64_t> & deletedVersions)
+    /* [out] */ std::vector<std::int64_t> & deletedVersions)
 {
     cacheGeneration = generation_;
 
@@ -106,7 +105,7 @@ void MockServiceTableEntryCache::GetDeletedVersions(
     }
     else
     {
-        deletedVersions = vector<std::int64_t>();
+        deletedVersions = std::vector<std::int64_t>();
     }
 }
 
@@ -118,7 +117,7 @@ void MockServiceTableEntryCache::GetCurrentVersions(
     cacheVersions = versions_;
 }
 
-void MockServiceTableEntryCache::UpdateCacheEntries(vector<ServiceTableEntrySPtr> const & partitions)
+void MockServiceTableEntryCache::UpdateCacheEntries(std::vector<ServiceTableEntrySPtr> const & partitions)
 {
     auto startVersion = partitions.front()->Version;
     auto endVersion = partitions.back()->Version + 1;
@@ -139,7 +138,7 @@ void MockServiceTableEntryCache::UpdateCacheEntries(vector<ServiceTableEntrySPtr
                 generation_,
                 *versions_,
                 cacheEntries,
-                *make_shared<VersionRangeCollection>(startVersion, endVersion));
+                *std::make_shared<VersionRangeCollection>(startVersion, endVersion));
         }
     }
 }

@@ -6,6 +6,7 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::Upgrade;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -43,7 +43,7 @@ protected:
     ~TestStateMachine_ReplicaUp() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void DroppedFTTestHelper(wstring const & ft, wstring const & replicaUpReply);
+    void DroppedFTTestHelper(std::wstring const & ft, std::wstring const & replicaUpReply);
 
     ScenarioTest & GetScenarioTest()
     {
@@ -65,7 +65,7 @@ bool TestStateMachine_ReplicaUp::TestCleanup()
     return true;
 }
 
-void TestStateMachine_ReplicaUp::DroppedFTTestHelper(wstring const & ft, wstring const & replicaUpReply)
+void TestStateMachine_ReplicaUp::DroppedFTTestHelper(std::wstring const & ft, std::wstring const & replicaUpReply)
 {
     // FT was closed and sent by RA in dropped list
     GetScenarioTest().AddFT(ft, L"C None 000/000/411 1:1 -");
@@ -137,7 +137,7 @@ protected:
 
     // the message has to have replica id = 1 and instance id = 3
     template<MessageType::Enum IncomingMessage>
-    void ReplicaCreateReportsHealthTestHelper(wstring const & ftShortName, wstring const & message)
+    void ReplicaCreateReportsHealthTestHelper(std::wstring const & ftShortName, std::wstring const & message)
     {
         test_->ProcessFMMessageAndDrain<IncomingMessage>(ftShortName, message);
 
@@ -146,7 +146,7 @@ protected:
         test_->StateItemHelpers.ResetAll();
     }
 
-    void ReplicaCloseReportsHealthTestHelper(wstring const & ftShortName);
+    void ReplicaCloseReportsHealthTestHelper(std::wstring const & ftShortName);
 
     ScenarioTestUPtr test_;
 };
@@ -161,7 +161,7 @@ bool TestStateMachine_Health::TestCleanup()
 {
     return test_->Cleanup();
 }
-void TestStateMachine_Health::ReplicaCloseReportsHealthTestHelper(wstring const & ftShortName)
+void TestStateMachine_Health::ReplicaCloseReportsHealthTestHelper(std::wstring const & ftShortName)
 {
     test_->AddFT(ftShortName, L"O None 000/000/411 1:1 CMHlL [N/N/N ID U N F 1:1]");
 
@@ -296,16 +296,16 @@ protected:
     ~TestStateMachine_Upgrade() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void UpgradeTargetingNoFTsTestHelper(wstring const & upgradeMessage);
+    void UpgradeTargetingNoFTsTestHelper(std::wstring const & upgradeMessage);
 
-    void UpgradeWithReplicaRestartTestHelper(wstring const & upgradeMessage);
+    void UpgradeWithReplicaRestartTestHelper(std::wstring const & upgradeMessage);
 
-    void UpgradeWithLowerInstanceDoesNotAffectReplicas(wstring const & upgradeMessage);
+    void UpgradeWithLowerInstanceDoesNotAffectReplicas(std::wstring const & upgradeMessage);
 
 #pragma region RA Ready tests
 
     template<MessageType::Enum TMsg>
-    void MessageShouldBeDroppedIfRAIsNotReadyTestHelper(wstring const & message, bool isFM, bool isFmm)
+    void MessageShouldBeDroppedIfRAIsNotReadyTestHelper(std::wstring const & message, bool isFM, bool isFmm)
     {
         scenarioTest_->SetNodeUpAckProcessed(isFM, isFmm);
         scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
@@ -391,14 +391,14 @@ void TestStateMachine_Upgrade::ValidateUpgradeIsComplete(std::uint64_t instanceI
     scenarioTest_->ValidateApplicationUpgradeIsCompleted(instanceId);
 }
 
-void TestStateMachine_Upgrade::UpgradeTargetingNoFTsTestHelper(wstring const & upgradeMessage)
+void TestStateMachine_Upgrade::UpgradeTargetingNoFTsTestHelper(std::wstring const & upgradeMessage)
 {
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::NodeUpgradeRequest>(upgradeMessage);
     scenarioTest_->ValidateFMMessage<MessageType::NodeUpgradeReply>(L"2 | ");
     ValidateUpgradeIsComplete(2);
 }
 
-void TestStateMachine_Upgrade::UpgradeWithReplicaRestartTestHelper(wstring const & upgradeMessage)
+void TestStateMachine_Upgrade::UpgradeWithReplicaRestartTestHelper(std::wstring const & upgradeMessage)
 {
     // Affect only the runtimes in the first service package
     // The scenario is:
@@ -471,7 +471,7 @@ void TestStateMachine_Upgrade::UpgradeWithReplicaRestartTestHelper(wstring const
     scenarioTest_->ValidateFMMessage<MessageType::NodeUpgradeReply>(L"2 | ");
 }
 
-void TestStateMachine_Upgrade::UpgradeWithLowerInstanceDoesNotAffectReplicas(wstring const & upgradeMessage)
+void TestStateMachine_Upgrade::UpgradeWithLowerInstanceDoesNotAffectReplicas(std::wstring const & upgradeMessage)
 {
     // Validate that replicas at a higher instance are not affected
     // The scenario is:
@@ -1174,10 +1174,10 @@ protected:
         }
     };
 
-    void VerifyPackageVersionInstance(wstring const & ftShortName, Version::Enum expected);
-    void AddServicePackage(wstring const & ftShortName, Version::Enum version);
-    void AddFindServiceTypeRegistrationVersionMismatch(wstring const & ftShortName, Version::Enum version);
-    void ProcessAddPrimary(wstring const & ftShortName);
+    void VerifyPackageVersionInstance(std::wstring const & ftShortName, Version::Enum expected);
+    void AddServicePackage(std::wstring const & ftShortName, Version::Enum version);
+    void AddFindServiceTypeRegistrationVersionMismatch(std::wstring const & ftShortName, Version::Enum version);
+    void ProcessAddPrimary(std::wstring const & ftShortName);
     void UpgradeToV2();
 
     void Execute(Version::Enum ftVersion, bool isUp, bool hasRegistration, Version::Enum messageVersion, Version::Enum upgradeVersion, Version::Enum expected)
@@ -1192,7 +1192,7 @@ protected:
     }
 };
 
-void TestStateMachine_PackageVersionInstance::VerifyPackageVersionInstance(wstring const & ftShortName, Version::Enum expected)
+void TestStateMachine_PackageVersionInstance::VerifyPackageVersionInstance(std::wstring const & ftShortName, Version::Enum expected)
 {
     auto & test = holder_->ScenarioTestObj;
     auto & ft = test.GetFT(ftShortName);
@@ -1201,7 +1201,7 @@ void TestStateMachine_PackageVersionInstance::VerifyPackageVersionInstance(wstri
     Verify::AreEqual(ft.ServiceDescription.PackageVersionInstance, expectedVersion, L"ServiceDescription");
 }
 
-void TestStateMachine_PackageVersionInstance::AddServicePackage(wstring const & ftShortName, Version::Enum)
+void TestStateMachine_PackageVersionInstance::AddServicePackage(std::wstring const & ftShortName, Version::Enum)
 {
     auto upgradedSTContext = Default::GetInstance().SP1_SP1_STContext;
     upgradedSTContext.ServicePackageVersionInstance = Version::Get(Version::V3);
@@ -1218,7 +1218,7 @@ void TestStateMachine_PackageVersionInstance::UpgradeToV2()
     holder_->ScenarioTestObj.ProcessFMMessageAndDrain<MessageType::NodeUpgradeRequest>(L"2 Rolling false [SP1 2.0] |");
 }
 
-void TestStateMachine_PackageVersionInstance::AddFindServiceTypeRegistrationVersionMismatch(wstring const &, Version::Enum version)
+void TestStateMachine_PackageVersionInstance::AddFindServiceTypeRegistrationVersionMismatch(std::wstring const &, Version::Enum version)
 {
     auto stContext = Default::GetInstance().SP1_SP1_STContext;
     stContext.ServicePackageVersionInstance = Version::Get(version);
@@ -1226,7 +1226,7 @@ void TestStateMachine_PackageVersionInstance::AddFindServiceTypeRegistrationVers
     holder_->ScenarioTestObj.HostingHelper.HostingObj.AddFindServiceTypeExpectation(stContext, ErrorCodeValue::HostingServiceTypeRegistrationVersionMismatch);
 }
 
-void TestStateMachine_PackageVersionInstance::ProcessAddPrimary(wstring const & ftShortName)
+void TestStateMachine_PackageVersionInstance::ProcessAddPrimary(std::wstring const & ftShortName)
 {
     holder_->ScenarioTestObj.ProcessFMMessageAndDrain<MessageType::AddPrimary>(ftShortName, L"411/422 [P/P IB U 1:1]");
 }
@@ -1620,7 +1620,7 @@ namespace CreateReplicaTest
         class ScenarioDescription
         {
         public:
-            ScenarioDescription(ScenarioName::Enum name, wstring const & ftShortName)
+            ScenarioDescription(ScenarioName::Enum name, std::wstring const & ftShortName)
                 : ftShortName_(ftShortName),
                 name_(name)
             {
@@ -1679,11 +1679,11 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetReplicaOpenMessage(ReplicaOpenType::Enum type) const
+            std::wstring GetReplicaOpenMessage(ReplicaOpenType::Enum type) const
             {
-                wstring flags;
+                std::wstring flags;
                 flags = type == ReplicaOpenType::NormalRetry ? L"-" : L"A";
-                wstring replicaFragment;
+                std::wstring replicaFragment;
 
                 switch (name_)
                 {
@@ -1708,7 +1708,7 @@ namespace CreateReplicaTest
                 return wformatString("{0} {1} s", replicaFragment, flags);
             }
 
-            wstring GetReplicaReopenMessage(ReplicaReopenType::Enum type) const
+            std::wstring GetReplicaReopenMessage(ReplicaReopenType::Enum type) const
             {
                 ASSERT_IF(name_ != ScenarioName::StatefulPersistedRestart, "Must be restart");
 
@@ -1722,17 +1722,17 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetReplicaReopenReply(ReplicaReopenReplyType::Enum type) const
+            std::wstring GetReplicaReopenReply(ReplicaReopenReplyType::Enum type) const
             {
-                wstring error = type == ReplicaReopenReplyType::Success ? L"Success" : L"GlobalLeaseLost";
-                wstring flags = type == ReplicaReopenReplyType::FailureWithAbort ? L"A" : L"-";
+                std::wstring error = type == ReplicaReopenReplyType::Success ? L"Success" : L"GlobalLeaseLost";
+                std::wstring flags = type == ReplicaReopenReplyType::FailureWithAbort ? L"A" : L"-";
                 return L"000/422 [N/P SB U 1:1] " + error + L" " + flags;
             }
 
-            wstring GetReplicaOpenReply(ReplicaOpenReplyType::Enum type) const
+            std::wstring GetReplicaOpenReply(ReplicaOpenReplyType::Enum type) const
             {
-                wstring flags = type == ReplicaOpenReplyType::FailureWithAbort ? L"A" : L"-";
-                wstring prefix;
+                std::wstring flags = type == ReplicaOpenReplyType::FailureWithAbort ? L"A" : L"-";
+                std::wstring prefix;
 
                 switch (name_)
                 {
@@ -1757,7 +1757,7 @@ namespace CreateReplicaTest
                 return prefix + L" " + flags;
             }
 
-            wstring GetStateString(StateName::Enum name) const
+            std::wstring GetStateString(StateName::Enum name) const
             {
                 switch (name)
                 {
@@ -1877,12 +1877,12 @@ namespace CreateReplicaTest
         private:
             void ValidateReplicaDroppedSent(ScenarioTest & test) const
             {
-                wstring message = GetReplicaDroppedMessageText();
+                std::wstring message = GetReplicaDroppedMessageText();
 
                 test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false | {" + ftShortName_ + L" " + GetReplicaDroppedMessageText() + L"}");
             }
 
-            wstring GetReplicaDroppedMessageText() const
+            std::wstring GetReplicaDroppedMessageText() const
             {
                 switch (name_)
                 {
@@ -1937,28 +1937,28 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetStateStringForStandByWithoutServiceTypeRegistration() const
+            std::wstring GetStateStringForStandByWithoutServiceTypeRegistration() const
             {
                 ASSERT_IF(name_ != ScenarioName::StatefulPersistedRestart, "Must be restart");
 
                 return L"O None 000/000/422 1:1 1 S [N/N/P SB U N F 1:1]";
             }
 
-            wstring GetStateStringForStandByWithServiceTypeRegistration() const
+            std::wstring GetStateStringForStandByWithServiceTypeRegistration() const
             {
                 ASSERT_IF(name_ != ScenarioName::StatefulPersistedRestart, "Must be restart");
 
                 return L"O None 000/000/422 1:1 1 MS [N/N/P SB U N F 1:1]";
             }
 
-            wstring GetStateStringForDeleting() const
+            std::wstring GetStateStringForDeleting() const
             {
                 ASSERT_IF(name_ != ScenarioName::StatefulPersistedRestart, "Must be restart");
 
                 return L"O None 000/000/422 1:1 CMLHF [N/N/P ID U N F 1:1]";
             }
 
-            wstring GetStateStringForDropped() const
+            std::wstring GetStateStringForDropped() const
             {
                 switch (name_)
                 {
@@ -1985,7 +1985,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetStateStringForOpen() const
+            std::wstring GetStateStringForOpen() const
             {
                 switch (name_)
                 {
@@ -2012,7 +2012,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetStateStringForICWithServiceTypeRegistration() const
+            std::wstring GetStateStringForICWithServiceTypeRegistration() const
             {
                 switch (name_)
                 {
@@ -2032,7 +2032,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetStateStringForClosed() const
+            std::wstring GetStateStringForClosed() const
             {
                 switch (name_)
                 {
@@ -2050,12 +2050,12 @@ namespace CreateReplicaTest
                 };
             }
 
-            wstring GetStateStringForClosedWithLowerInstanceId() const
+            std::wstring GetStateStringForClosedWithLowerInstanceId() const
             {
                 return L"C None 000/000/422 1:0 -";
             }
 
-            wstring GetStateStringForICWithoutServiceTypeRegistration() const
+            std::wstring GetStateStringForICWithoutServiceTypeRegistration() const
             {
                 switch (name_)
                 {
@@ -2075,7 +2075,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetStateStringForClosing() const
+            std::wstring GetStateStringForClosing() const
             {
                 switch (name_)
                 {
@@ -2098,7 +2098,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetReplicaOpenReplyForStateless(ReplicaOpenReplyType::Enum type) const
+            std::wstring GetReplicaOpenReplyForStateless(ReplicaOpenReplyType::Enum type) const
             {
                 ASSERT_IF(name_ != ScenarioName::Stateless, "Can only be called for stateless");
 
@@ -2117,7 +2117,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetReplicaOpenReplyForStatefulPrimary(ReplicaOpenReplyType::Enum type) const
+            std::wstring GetReplicaOpenReplyForStatefulPrimary(ReplicaOpenReplyType::Enum type) const
             {
                 ASSERT_IF(name_ != ScenarioName::StatefulVolatileAddPrimary && name_ != ScenarioName::StatefulPersistedAddPrimary, "Can only be called for add primary");
 
@@ -2138,7 +2138,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring GetReplicaOpenReplyForStatefulIdle(ReplicaOpenReplyType::Enum type) const
+            std::wstring GetReplicaOpenReplyForStatefulIdle(ReplicaOpenReplyType::Enum type) const
             {
                 ASSERT_IF(name_ != ScenarioName::StatefulPersistedCreateIdleReplica && name_ != ScenarioName::StatefulVolatileCreateIdleReplica, "Can only be called for add primary");
 
@@ -2157,7 +2157,7 @@ namespace CreateReplicaTest
                 }
             }
 
-            wstring ftShortName_;
+            std::wstring ftShortName_;
             ScenarioName::Enum name_;
         };
 
@@ -2324,13 +2324,13 @@ namespace CreateReplicaTest
 
             void VerifyReplicaReopenMessage(ReplicaReopenType::Enum type)
             {
-                wstring message = scenario_.GetReplicaReopenMessage(type);
+                std::wstring message = scenario_.GetReplicaReopenMessage(type);
                 test_->ValidateRAPMessage<MessageType::StatefulServiceReopen>(scenario_.FTShortName, message);
             }
 
             void VerifyReplicaOpenMessage(ReplicaOpenType::Enum type)
             {
-                wstring message = scenario_.GetReplicaOpenMessage(type);
+                std::wstring message = scenario_.GetReplicaOpenMessage(type);
                 test_->ValidateRAPMessage<MessageType::ReplicaOpen>(scenario_.FTShortName, message);
             }
 
@@ -2439,7 +2439,7 @@ namespace CreateReplicaTest
 
             void PerformReplicaReopenReply(ReplicaReopenReplyType::Enum type)
             {
-                wstring message = scenario_.GetReplicaReopenReply(type);
+                std::wstring message = scenario_.GetReplicaReopenReply(type);
                 test_->ProcessRAPMessageAndDrain<MessageType::StatefulServiceReopenReply>(scenario_.FTShortName, message);
             }
 
@@ -2451,7 +2451,7 @@ namespace CreateReplicaTest
 
             void PerformReplicaOpenReply(ReplicaOpenReplyType::Enum type)
             {
-                wstring message = scenario_.GetReplicaOpenReply(type);
+                std::wstring message = scenario_.GetReplicaOpenReply(type);
                 test_->ProcessRAPMessageAndDrain<MessageType::ReplicaOpenReply>(scenario_.FTShortName, message);
             }
 
@@ -3558,15 +3558,15 @@ protected:
 #pragma region Federation
 
 #pragma region AddInstance
-    void AddInstanceLocalReplicaInstanceIdTestHelper(wstring const & message, wstring const & replyMessage);
+    void AddInstanceLocalReplicaInstanceIdTestHelper(std::wstring const & message, std::wstring const & replyMessage);
 #pragma endregion
 
 #pragma region AddPrimary
-    void AddPrimaryLocalReplicaInstanceIdTestHelper(wstring const & message, wstring const & replyMessage);
+    void AddPrimaryLocalReplicaInstanceIdTestHelper(std::wstring const & message, std::wstring const & replyMessage);
 #pragma endregion
 
 #pragma region CreateReplica
-    void CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosedTestHelper(wstring const & input, wstring const & expectedReply);
+    void CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosedTestHelper(std::wstring const & input, std::wstring const & expectedReply);
 #pragma endregion
 
 #pragma endregion
@@ -3574,9 +3574,9 @@ protected:
 #pragma region Configuration Message Body
     // In these tests the replica role etc is not really important
     // Staleness is determined based on replica instances and up/down
-    void VerifyBodyIsNotStale(wstring const & ft, wstring const & messageBody);
-    void VerifyBodyIsStale(wstring const & ft, wstring const & messageBody);
-    void ConfigurationMessageBodyTestHelper(wstring const & ft, wstring const & messageBody, bool expected);
+    void VerifyBodyIsNotStale(std::wstring const & ft, std::wstring const & messageBody);
+    void VerifyBodyIsStale(std::wstring const & ft, std::wstring const & messageBody);
+    void ConfigurationMessageBodyTestHelper(std::wstring const & ft, std::wstring const & messageBody, bool expected);
 #pragma endregion
 
 #pragma region Member Variables And Functions
@@ -3585,10 +3585,10 @@ protected:
 
     template<MessageType::Enum T>
     void RunStaleMessageTest(
-        wstring const & tag,
-        wstring const & ftShortName,
-        wstring const & messageBodyStr,
-        wstring const & failoverUnitStr,
+        std::wstring const & tag,
+        std::wstring const & ftShortName,
+        std::wstring const & messageBodyStr,
+        std::wstring const & failoverUnitStr,
         JobItemType::Enum jobItemType = JobItemType::Dropped)
     {
         TestLog::WriteInfo(tag);
@@ -3605,7 +3605,7 @@ protected:
 
         EntityJobItemBaseSPtr jobItem = scenarioTest->RA.MessageHandlerObj.Test_CreateFTJobItem(
                 metadata,                                        
-                move(message), 
+                std::move(message),
                 header, 
                 Federation::NodeInstance(Federation::NodeId(LargeInteger(0, SenderNodeId)), 1));
 
@@ -3627,9 +3627,9 @@ protected:
 
     template<MessageType::Enum T>
     void RunFinalReplicaOpenStaleMessageTest(
-        wstring const & ftShortName,
-        wstring const & messageBodyStr,
-        wstring const & failoverUnitStr,
+        std::wstring const & ftShortName,
+        std::wstring const & messageBodyStr,
+        std::wstring const & failoverUnitStr,
         RetryableErrorStateName::Enum rest)
     {
         ScenarioTestHolder holder;
@@ -3649,12 +3649,12 @@ protected:
 
         auto jobItem = scenarioTest->RA.MessageHandlerObj.Test_CreateFTJobItem(
             scenarioTest->RA.MessageMetadataTable.LookupMetadata(message),
-            move(message),
+            std::move(message),
             GenerationHeader(),
             ReconfigurationAgent::InvalidNode);
 
         auto copy = jobItem;
-        scenarioTest->RA.JobQueueManager.ScheduleJobItem(move(copy));
+        scenarioTest->RA.JobQueueManager.ScheduleJobItem(std::move(copy));
 
         scenarioTest->DrainJobQueues();
 
@@ -3679,7 +3679,7 @@ bool TestStateMachine_Staleness::TestCleanup()
 
 #pragma region Configuration Message Body
 
-void TestStateMachine_Staleness::ConfigurationMessageBodyTestHelper(wstring const & ftString, wstring const & messageBody, bool expected)
+void TestStateMachine_Staleness::ConfigurationMessageBodyTestHelper(std::wstring const & ftString, std::wstring const & messageBody, bool expected)
 {
     ScenarioTestHolder holder;
     ScenarioTest & scenarioTest = holder.ScenarioTestObj;
@@ -3692,18 +3692,18 @@ void TestStateMachine_Staleness::ConfigurationMessageBodyTestHelper(wstring cons
 
     bool actual = ft.IsConfigurationMessageBodyStale(configBody);
 
-    wstring message = wformatString("Message: {0}\r\nFT: {1}\r\nExpected: {2}. Actual: {3}", configBody, ft, expected, actual);
+    std::wstring message = wformatString("Message: {0}\r\nFT: {1}\r\nExpected: {2}. Actual: {3}", configBody, ft, expected, actual);
     TestLog::WriteInfo(message);
 
     Verify::AreEqual(expected, actual);
 }
 
-void TestStateMachine_Staleness::VerifyBodyIsNotStale(wstring const & ft, wstring const & messageBody)
+void TestStateMachine_Staleness::VerifyBodyIsNotStale(std::wstring const & ft, std::wstring const & messageBody)
 {
     ConfigurationMessageBodyTestHelper(ft, messageBody, false);
 }
 
-void TestStateMachine_Staleness::VerifyBodyIsStale(wstring const & ft, wstring const & messageBody)
+void TestStateMachine_Staleness::VerifyBodyIsStale(std::wstring const & ft, std::wstring const & messageBody)
 {
     ConfigurationMessageBodyTestHelper(ft, messageBody, true);
 }
@@ -3711,7 +3711,7 @@ void TestStateMachine_Staleness::VerifyBodyIsStale(wstring const & ft, wstring c
 #pragma endregion
 
 
-void TestStateMachine_Staleness::AddInstanceLocalReplicaInstanceIdTestHelper(wstring const & message, wstring const & replyMessage)
+void TestStateMachine_Staleness::AddInstanceLocalReplicaInstanceIdTestHelper(std::wstring const & message, std::wstring const & replyMessage)
 {
     ScenarioTestHolder holder;
     ScenarioTest & context = holder.ScenarioTestObj;
@@ -3726,7 +3726,7 @@ void TestStateMachine_Staleness::AddInstanceLocalReplicaInstanceIdTestHelper(wst
     context.ValidateFMMessage<MessageType::AddInstanceReply>(L"SL1", replyMessage);
 }
 
-void TestStateMachine_Staleness::AddPrimaryLocalReplicaInstanceIdTestHelper(wstring const & message, wstring const & replyMessage)
+void TestStateMachine_Staleness::AddPrimaryLocalReplicaInstanceIdTestHelper(std::wstring const & message, std::wstring const & replyMessage)
 {
     ScenarioTestHolder holder;
     ScenarioTest & context = holder.ScenarioTestObj;
@@ -3741,7 +3741,7 @@ void TestStateMachine_Staleness::AddPrimaryLocalReplicaInstanceIdTestHelper(wstr
     context.ValidateFMMessage<MessageType::AddPrimaryReply>(L"SV1", replyMessage);
 }
 
-void TestStateMachine_Staleness::CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosedTestHelper(wstring const & input, wstring const & expectedReply)
+void TestStateMachine_Staleness::CreateReplica_LocalReplicaInstanceIdGreaterAndFTIsClosedTestHelper(std::wstring const & input, std::wstring const & expectedReply)
 {
     ScenarioTestHolder holder;
     ScenarioTest & context = holder.ScenarioTestObj;
@@ -4512,7 +4512,7 @@ void Cases::GetLSNReply_FTIsInIncorrectReconfigurationStage()
 
     for (int i = 0; i < std::size(incorrectReconfigStages); i++)
     {
-        wstring ft = wformatString("O {0} 411/000/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]", incorrectReconfigStages[i]);
+        std::wstring ft = wformatString("O {0} 411/000/412 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]", incorrectReconfigStages[i]);
 
         RunStaleMessageTest<MessageType::GetLSNReply>(
             wformatString("Incorrect reconfig stage {0}", incorrectReconfigStages[i]),
@@ -6197,11 +6197,11 @@ protected:
     ~TestStateMachine_Reopen() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void ReopenNegativeTestHelper(wstring const & ft, wstring const & initial);
+    void ReopenNegativeTestHelper(std::wstring const & ft, std::wstring const & initial);
 
-    void RestartNegativeTestHelper(wstring const & ft, wstring const & initial);
+    void RestartNegativeTestHelper(std::wstring const & ft, std::wstring const & initial);
 
-    void ReopenWaitsUntilNodeIsReadyTestHelper(wstring const & ftShortName, bool isFMNodeUpAckReceived, bool isFmmNodeUpAckReceived);
+    void ReopenWaitsUntilNodeIsReadyTestHelper(std::wstring const & ftShortName, bool isFMNodeUpAckReceived, bool isFmmNodeUpAckReceived);
 
     ScenarioTest & GetScenarioTest()
     {
@@ -6307,7 +6307,7 @@ static const boost::ut::suite<"StateMachine/TestStateMachine_ReopenSuite"> tests
 
 }
 
-void TestStateMachine_Reopen::ReopenNegativeTestHelper(wstring const & ftShortName, wstring const & initial)
+void TestStateMachine_Reopen::ReopenNegativeTestHelper(std::wstring const & ftShortName, std::wstring const & initial)
 {
     ScenarioTest & scenarioTest = holder_->Recreate();
 
@@ -6325,7 +6325,7 @@ void TestStateMachine_Reopen::ReopenNegativeTestHelper(wstring const & ftShortNa
     scenarioTest.ValidateFT(ftShortName, initial);
 }
 
-void TestStateMachine_Reopen::RestartNegativeTestHelper(wstring const & ftShortName, wstring const & initial)
+void TestStateMachine_Reopen::RestartNegativeTestHelper(std::wstring const & ftShortName, std::wstring const & initial)
 {
     ScenarioTest & scenarioTest = holder_->Recreate();
 
@@ -6343,7 +6343,7 @@ void TestStateMachine_Reopen::RestartNegativeTestHelper(wstring const & ftShortN
     scenarioTest.ValidateFT(ftShortName, initial);
 }
 
-void TestStateMachine_Reopen::ReopenWaitsUntilNodeIsReadyTestHelper(wstring const & ftShortName, bool isFMNodeUpAckReceived, bool isFmmNodeUpAckReceived)
+void TestStateMachine_Reopen::ReopenWaitsUntilNodeIsReadyTestHelper(std::wstring const & ftShortName, bool isFMNodeUpAckReceived, bool isFmmNodeUpAckReceived)
 {
     GetScenarioTest().SetNodeUpAckProcessed(isFMNodeUpAckReceived, isFmmNodeUpAckReceived);
     GetScenarioTest().SetFindServiceTypeRegistrationSuccess(ftShortName);
@@ -6369,9 +6369,9 @@ protected:
     void FabricUpgradeWaitsForCloseOfReplicasTest(std::wstring const & ft);
     void FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHosting(bool value);
     void FabricUpgradePassesInCorrectValueOfShouldRestartReplicaToHostingAtNodeUp(bool value);
-    void UpgradeIsDroppedTestHelper(wstring const & upgradeMessage, wstring const & reply);
+    void UpgradeIsDroppedTestHelper(std::wstring const & upgradeMessage, std::wstring const & reply);
     template<MessageType::Enum TMsg>
-    void MessageShouldBeDroppedIfRAIsNotReadyTestHelper(wstring const & message, bool isFM, bool isFmm)
+    void MessageShouldBeDroppedIfRAIsNotReadyTestHelper(std::wstring const & message, bool isFM, bool isFmm)
     {
         scenarioTest_->SetNodeUpAckProcessed(isFM, isFmm);
         scenarioTest_->AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
@@ -6389,7 +6389,7 @@ protected:
     void VerifyDeactivationInfoIsStillValid();
     void ProcessUpgradeMessageToVersionThatSupportsDeactivationInfo();
     void ProcessUpgradeMessageToVersionThatDoesNotSupportDeactivationInfo();
-    void ProcessUpgradeMessage(wstring const & message);
+    void ProcessUpgradeMessage(std::wstring const & message);
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -6458,7 +6458,7 @@ void TestStateMachine_FabricUpgrade::FabricUpgradePassesInCorrectValueOfShouldRe
     Verify::AreEqual(value, shouldRestartReplicaValueToFabric);
 }
 
-void TestStateMachine_FabricUpgrade::UpgradeIsDroppedTestHelper(wstring const & upgradeMessage, wstring const & reply)
+void TestStateMachine_FabricUpgrade::UpgradeIsDroppedTestHelper(std::wstring const & upgradeMessage, std::wstring const & reply)
 {
     scenarioTest_->UTContext.Hosting.DownloadFabricAsyncApi.SetCompleteAsynchronously();
 
@@ -6488,7 +6488,7 @@ void TestStateMachine_FabricUpgrade::ProcessUpgradeMessageToVersionThatDoesNotSu
     ProcessUpgradeMessage(L"1.0.0:cfg1:2 Rolling");
 }
 
-void TestStateMachine_FabricUpgrade::ProcessUpgradeMessage(wstring const & message)
+void TestStateMachine_FabricUpgrade::ProcessUpgradeMessage(std::wstring const & message)
 {
     auto & test = *scenarioTest_;
     test.ProcessFMMessageAndDrain<MessageType::NodeFabricUpgradeRequest>(message);
@@ -6956,13 +6956,13 @@ protected:
     bool TestCleanup();
 
     void SetupBuildSecondaryToBeActivatedTestFromNone(
-        wstring const & incomingReplica, 
-        wstring const & expected);
+        std::wstring const & incomingReplica,
+        std::wstring const & expected);
 
     void SetupBuildSecondaryToBeActivatedTestFromReconfigStage(
-        wstring const & reconfigStage,
-        wstring const & incomingReplica,
-        wstring const & expected);
+        std::wstring const & reconfigStage,
+        std::wstring const & incomingReplica,
+        std::wstring const & expected);
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -7278,7 +7278,7 @@ static const boost::ut::suite<"StateMachine/TestStateMachine_BuildSecondarySuite
 
 }
 
-void TestStateMachine_BuildSecondary::SetupBuildSecondaryToBeActivatedTestFromNone(wstring const & incomingReplica, wstring const & expected)
+void TestStateMachine_BuildSecondary::SetupBuildSecondaryToBeActivatedTestFromNone(std::wstring const & incomingReplica, std::wstring const & expected)
 {
     SetupBuildSecondaryToBeActivatedTestFromReconfigStage(
         L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S IB U RA A 2:1]",
@@ -7287,13 +7287,13 @@ void TestStateMachine_BuildSecondary::SetupBuildSecondaryToBeActivatedTestFromNo
 }
 
 void TestStateMachine_BuildSecondary::SetupBuildSecondaryToBeActivatedTestFromReconfigStage(
-    wstring const & initial,
-    wstring const & incomingReplica,
-    wstring const & expected)
+    std::wstring const & initial,
+    std::wstring const & incomingReplica,
+    std::wstring const & expected)
 {
     scenarioTest_->AddFT(L"SP1", initial);
 
-    wstring msg = wformatString("411/412 [P/P RD U 1:1] {0}", incomingReplica);
+    std::wstring msg = wformatString("411/412 [P/P RD U 1:1] {0}", incomingReplica);
     scenarioTest_->ProcessFMMessageAndDrain<MessageType::DoReconfiguration>(L"SP1", msg);
 
     scenarioTest_->DumpFT(L"SP1");
@@ -7371,21 +7371,21 @@ protected:
     bool TestCleanup();
 
     void ValidateReplicaRecreateDueToEpochChangeInner(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialFT,
-        wstring const & message,
-        wstring const & expectedFT);
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialFT,
+        std::wstring const & message,
+        std::wstring const & expectedFT);
 
     void ValidateReplicaRecreateDueToEpochChange(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialFT,
-        wstring const & message,
-        wstring const & expectedFT);
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialFT,
+        std::wstring const & message,
+        std::wstring const & expectedFT);
 
     template<MessageType::Enum T>
-    void ReplicaCreateTestHelper(wstring const & ft, wstring const & message, wstring const & expected)
+    void ReplicaCreateTestHelper(std::wstring const & ft, std::wstring const & message, std::wstring const & expected)
     {
         ScenarioTest & scenarioTest = holder_->Recreate();
 
@@ -7396,7 +7396,7 @@ protected:
         scenarioTest.ValidateFT(ft, expected);
     }
 
-    void CreateReplicaTestHelper(wstring const & initial, wstring const & msg, wstring const & expected);
+    void CreateReplicaTestHelper(std::wstring const & initial, std::wstring const & msg, std::wstring const & expected);
 
     ScenarioTest& GetScenarioTest()
     {
@@ -7419,11 +7419,11 @@ bool TestStateMachine_CreateReplica::TestCleanup()
 }
 
 void TestStateMachine_CreateReplica::ValidateReplicaRecreateDueToEpochChangeInner(
-    wstring const & log,
-    wstring const & ftShortName,
-    wstring const & initialFT,
-    wstring const & message,
-    wstring const & expectedFT)
+    std::wstring const & log,
+    std::wstring const & ftShortName,
+    std::wstring const & initialFT,
+    std::wstring const & message,
+    std::wstring const & expectedFT)
 {
     ScenarioTest & scenarioTest = holder_->Recreate();
     scenarioTest.LogStep(wformatString("{0} {1}", log, ftShortName));
@@ -7436,11 +7436,11 @@ void TestStateMachine_CreateReplica::ValidateReplicaRecreateDueToEpochChangeInne
 }
 
 void TestStateMachine_CreateReplica::ValidateReplicaRecreateDueToEpochChange(
-    wstring const & log,
-    wstring const & initialFT,
-    wstring const & message,
-    wstring const & expectedFTSP,
-    wstring const & expectedFTSV)
+    std::wstring const & log,
+    std::wstring const & initialFT,
+    std::wstring const & message,
+    std::wstring const & expectedFTSP,
+    std::wstring const & expectedFTSV)
 {
     ValidateReplicaRecreateDueToEpochChangeInner(
         log,
@@ -7457,7 +7457,7 @@ void TestStateMachine_CreateReplica::ValidateReplicaRecreateDueToEpochChange(
         expectedFTSV);
 }
 
-void TestStateMachine_CreateReplica::CreateReplicaTestHelper(wstring const & initial, wstring const & msg, wstring const & expected)
+void TestStateMachine_CreateReplica::CreateReplicaTestHelper(std::wstring const & initial, std::wstring const & msg, std::wstring const & expected)
 {
     auto & test = holder_->Recreate();
     auto shortName = L"SP1";
@@ -7493,10 +7493,10 @@ struct Cases : TestStateMachine_CreateReplica
 
 void Cases::ReplicaRecreateDueToEpochChange()
 {
-    wstring const NoPCEpochInitial = L"O None 000/000/411 1:1 CM [N/N/I IB U N F 1:1]";
-    wstring const NoPCEpochMessage = L"000/422 [N/S IB U 1:1]";
-    wstring const NoPCEpochPersisted = L"O None 000/000/411 1:1 CMHr [N/N/I IB U N F 1:1]";
-    wstring const NoPCEpochVolatile = L"O None 000/000/411 1:1 CMHd [N/N/I ID U N F 1:1]";
+    std::wstring const NoPCEpochInitial = L"O None 000/000/411 1:1 CM [N/N/I IB U N F 1:1]";
+    std::wstring const NoPCEpochMessage = L"000/422 [N/S IB U 1:1]";
+    std::wstring const NoPCEpochPersisted = L"O None 000/000/411 1:1 CMHr [N/N/I IB U N F 1:1]";
+    std::wstring const NoPCEpochVolatile = L"O None 000/000/411 1:1 CMHd [N/N/I ID U N F 1:1]";
 
 
     // No PC Epoch
@@ -7507,10 +7507,10 @@ void Cases::ReplicaRecreateDueToEpochChange()
         NoPCEpochPersisted,
         NoPCEpochVolatile);
 
-    wstring const CCEpochGreaterThanPCEpochInitial = L"O None 411/000/412 1:1 CM [S/N/I IB U N F 1:1]";
-    wstring const CCEpochGreaterThanPCEpoch = L"000/433 [N/S IB U 1:1]";
-    wstring const CCEpochGreaterThanPCEpochPersisted = L"O None 411/000/412 1:1 CMHr [S/N/I IB U N F 1:1]";
-    wstring const CCEpochGreaterThanPCEpochVolatile = L"O None 411/000/412 1:1 CMHd [S/N/I ID U N F 1:1]";
+    std::wstring const CCEpochGreaterThanPCEpochInitial = L"O None 411/000/412 1:1 CM [S/N/I IB U N F 1:1]";
+    std::wstring const CCEpochGreaterThanPCEpoch = L"000/433 [N/S IB U 1:1]";
+    std::wstring const CCEpochGreaterThanPCEpochPersisted = L"O None 411/000/412 1:1 CMHr [S/N/I IB U N F 1:1]";
+    std::wstring const CCEpochGreaterThanPCEpochVolatile = L"O None 411/000/412 1:1 CMHd [S/N/I ID U N F 1:1]";
 
     ValidateReplicaRecreateDueToEpochChange(
         L"CCEpochGreaterThanPCEpoch",
@@ -7520,7 +7520,7 @@ void Cases::ReplicaRecreateDueToEpochChange()
         CCEpochGreaterThanPCEpochVolatile);
 
     // Data Loss version changes
-    wstring const NoPCEpochDataLossChangeMessage = L"000/511 [N/S IB U 1:1]";
+    std::wstring const NoPCEpochDataLossChangeMessage = L"000/511 [N/S IB U 1:1]";
     ValidateReplicaRecreateDueToEpochChange(
         L"NoPCEpochdataLossChange",
         NoPCEpochInitial,
@@ -7528,7 +7528,7 @@ void Cases::ReplicaRecreateDueToEpochChange()
         NoPCEpochPersisted,
         NoPCEpochVolatile);
 
-    wstring const PCEpochDataLossChangeMessage = L"411/512 [S/S IB U 1:1]";
+    std::wstring const PCEpochDataLossChangeMessage = L"411/512 [S/S IB U 1:1]";
     ValidateReplicaRecreateDueToEpochChange(
         L"PCEpochDataLossChange",
         CCEpochGreaterThanPCEpochInitial,
@@ -7691,18 +7691,18 @@ static const boost::ut::suite<"StateMachine/TestStateMachine_CreateReplicaSuite"
 class TestStateMachine_LfumReply
 {
 public:
-    void LfumReplyTestHelper(ScenarioTest & scenarioTest, GenerationNumberSource::Enum source, wstring const & generation);
+    void LfumReplyTestHelper(ScenarioTest & scenarioTest, GenerationNumberSource::Enum source, std::wstring const & generation);
 
-    void ProcessLfumReplyStalenessCheckTestHelper(GenerationNumberSource::Enum source, wstring const & generation);
+    void ProcessLfumReplyStalenessCheckTestHelper(GenerationNumberSource::Enum source, std::wstring const & generation);
 
-    void ProcessLfumReplyTestHelper(GenerationNumberSource::Enum source, wstring const & generation);
+    void ProcessLfumReplyTestHelper(GenerationNumberSource::Enum source, std::wstring const & generation);
 
 private:
     static const int sourceInitialSendGeneration = 1, sourceInitialReceiveGeneration = 2, sourceInitialProposedGeneration = 3;
     static const int otherInitialSendGeneration = 4, otherInitialReceiveGeneration = 5, otherInitialProposedGeneration = 6;
 };
 
-void TestStateMachine_LfumReply::LfumReplyTestHelper(ScenarioTest & scenarioTest, GenerationNumberSource::Enum source, wstring const & generation)
+void TestStateMachine_LfumReply::LfumReplyTestHelper(ScenarioTest & scenarioTest, GenerationNumberSource::Enum source, std::wstring const & generation)
 {
     auto other = scenarioTest.GenerationStateHelper.GetOther(source);
 
@@ -7717,7 +7717,7 @@ void TestStateMachine_LfumReply::LfumReplyTestHelper(ScenarioTest & scenarioTest
     scenarioTest.RA.ProcessLFUMUploadReply(header);
 }
 
-void TestStateMachine_LfumReply::ProcessLfumReplyStalenessCheckTestHelper(GenerationNumberSource::Enum source, wstring const & generation)
+void TestStateMachine_LfumReply::ProcessLfumReplyStalenessCheckTestHelper(GenerationNumberSource::Enum source, std::wstring const & generation)
 {
     ScenarioTestHolder scenarioTestHolder;
     ScenarioTest & scenarioTest = scenarioTestHolder.ScenarioTestObj;
@@ -7729,7 +7729,7 @@ void TestStateMachine_LfumReply::ProcessLfumReplyStalenessCheckTestHelper(Genera
 }
 
 
-void TestStateMachine_LfumReply::ProcessLfumReplyTestHelper(GenerationNumberSource::Enum source, wstring const & generation)
+void TestStateMachine_LfumReply::ProcessLfumReplyTestHelper(GenerationNumberSource::Enum source, std::wstring const & generation)
 {
     ScenarioTestHolder scenarioTestHolder;
     ScenarioTest & scenarioTest = scenarioTestHolder.ScenarioTestObj;
@@ -7799,7 +7799,7 @@ public:
     void GenerationProposalUpdatesGenerationTest(
         GenerationNumberSource::Enum source,
         int generationNumberInMessage,
-        wstring const & message,
+        std::wstring const & message,
         bool isUpdated);
 
 private:
@@ -7822,8 +7822,8 @@ void TestStateMachine_GenerationProposal::GenerationProposalReplyTestHelper(
     scenarioTest.GenerationStateHelper.SetGeneration(other, 1, otherInitialSendGeneration, otherInitialReceiveGeneration, otherInitialProposedGeneration);
 
     // Create the input message
-    wstring inputMessageBody;
-    wstring expectedProposalBody;
+    std::wstring inputMessageBody;
+    std::wstring expectedProposalBody;
     if (source == GenerationNumberSource::FM)
     {
         inputMessageBody = L"g:1:2,fm 1:2";
@@ -7847,7 +7847,7 @@ void TestStateMachine_GenerationProposal::GenerationProposalReplyTestHelper(
 void TestStateMachine_GenerationProposal::GenerationProposalUpdatesGenerationTest(
     GenerationNumberSource::Enum source,
     int generationNumberInMessage,
-    wstring const & message,
+    std::wstring const & message,
     bool isUpdated)
 {
     ScenarioTestHolder scenarioTestHolder;
@@ -7927,9 +7927,9 @@ class TestStateMachine_NullFT
 public:
     template<MessageType::Enum T>
     void TestHelperForFMMessage(
-        wstring const & ftShortName,
-        wstring const & message,
-        wstring const & ftExpected)
+        std::wstring const & ftShortName,
+        std::wstring const & message,
+        std::wstring const & ftExpected)
     {
         TestHelper<T>(ftShortName, message, ftExpected, true);
     }
@@ -7937,18 +7937,18 @@ public:
 
     template<MessageType::Enum T>
     void TestHelperForRAMessage(
-        wstring const & ftShortName,
-        wstring const & message,
-        wstring const & ftExpected)
+        std::wstring const & ftShortName,
+        std::wstring const & message,
+        std::wstring const & ftExpected)
     {
         TestHelper<T>(ftShortName, message, ftExpected, false);
     }
 
     template<MessageType::Enum T>
     void TestHelper(
-        wstring const & ftShortName,
-        wstring const & message,
-        wstring const & ftExpected,
+        std::wstring const & ftShortName,
+        std::wstring const & message,
+        std::wstring const & ftExpected,
         bool isFM)
     {
         ScenarioTestHolder holder;
@@ -8046,8 +8046,8 @@ namespace UpdateReplicatorConfiguration
         ~TestStateMachine_UpdateReplicatorConfiguration() { expect(TestCleanup()) << fatal; }
         bool TestCleanup();
 
-        void RunRemoteReplicaComparisonTest(wstring const & ftRemoteReplicas, wstring const & replicatorRemoteReplicas, bool expected);
-        void RunRemoteReplicaComparisonTestInner(wstring const & ftPrefix, wstring const & msg, bool expected);
+        void RunRemoteReplicaComparisonTest(std::wstring const & ftRemoteReplicas, std::wstring const & replicatorRemoteReplicas, bool expected);
+        void RunRemoteReplicaComparisonTestInner(std::wstring const & ftPrefix, std::wstring const & msg, bool expected);
 
         ScenarioTestHolderUPtr holder_;
     };
@@ -8064,7 +8064,7 @@ namespace UpdateReplicatorConfiguration
         return true;
     }
 
-    void TestStateMachine_UpdateReplicatorConfiguration::RunRemoteReplicaComparisonTest(wstring const & ftRemoteReplicas, wstring const & replicatorRemoteReplicas, bool expected)
+    void TestStateMachine_UpdateReplicatorConfiguration::RunRemoteReplicaComparisonTest(std::wstring const & ftRemoteReplicas, std::wstring const & replicatorRemoteReplicas, bool expected)
     {
         auto ftStr = wformatString("O Phase4_Activate 411/412/412 1:1 BM [P/P/P RD U N F 1:1] {0}", ftRemoteReplicas);
         auto msgStr = wformatString("411/412 [P/P RD U 1:1] [P/P RD U 1:1] {0} Success -", replicatorRemoteReplicas);
@@ -8072,7 +8072,7 @@ namespace UpdateReplicatorConfiguration
         RunRemoteReplicaComparisonTestInner(ftStr, msgStr, expected);
     }
 
-    void TestStateMachine_UpdateReplicatorConfiguration::RunRemoteReplicaComparisonTestInner(wstring const & ft, wstring const & msg, bool expected)
+    void TestStateMachine_UpdateReplicatorConfiguration::RunRemoteReplicaComparisonTestInner(std::wstring const & ft, std::wstring const & msg, bool expected)
     {
         auto & test = holder_->Recreate();
         test.AddFT(L"SP1", ft);
@@ -8205,49 +8205,49 @@ protected:
     ~TestStateMachine_ClientReportFault() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void ObliterateWithAppHostDownTestHelper(wstring const & initial);
-    void ObliterateDirectTestHelper(wstring const & shortName);
+    void ObliterateWithAppHostDownTestHelper(std::wstring const & initial);
+    void ObliterateDirectTestHelper(std::wstring const & shortName);
 
-    void TestNotReadyScenario(wstring const & ftShortName, wstring const & initial, wstring const & message)
+    void TestNotReadyScenario(std::wstring const & ftShortName, std::wstring const & initial, std::wstring const & message)
     {
         TestScenarioWithError(ftShortName, initial, message, ErrorCodeValue::InvalidReplicaStateForReplicaOperation, L"Cannot close replica that is not open or has close in progress.");
     }
 
-    void TestScenarioWithError(wstring const & ftShortName, wstring const & initial, wstring const & message, ErrorCode error, std::wstring errorMessage)
+    void TestScenarioWithError(std::wstring const & ftShortName, std::wstring const & initial, std::wstring const & message, ErrorCode error, std::wstring errorMessage)
     {
         TestScenario(ftShortName, initial, message, error, initial, errorMessage);
     }
 
-    void TestSuccessScenario(wstring const & ftShortName, wstring const & initial, wstring const & message, wstring const & final)
+    void TestSuccessScenario(std::wstring const & ftShortName, std::wstring const & initial, std::wstring const & message, std::wstring const & final)
     {
         TestScenario(ftShortName, initial, message, ErrorCodeValue::Success, final);
     }
 
     void TestScenario(
-        wstring const & ftShortName,
-        wstring const & initial,
-        wstring const & message,
+        std::wstring const & ftShortName,
+        std::wstring const & initial,
+        std::wstring const & message,
         ErrorCode reply,
-        wstring const & final);
+        std::wstring const & final);
 
     void TestScenario(
-        wstring const & ftShortName,
-        wstring const & initial,
-        wstring const & message,
+        std::wstring const & ftShortName,
+        std::wstring const & initial,
+        std::wstring const & message,
         ErrorCode reply,
-        wstring const & final,
+        std::wstring const & final,
         std::wstring errorMessage);
 
     void TestScenario(
-        wstring const & ftShortName,
-        wstring const & initial,
-        wstring const & message,
+        std::wstring const & ftShortName,
+        std::wstring const & initial,
+        std::wstring const & message,
         ErrorCode reply);
 
     void TestScenarioInternal(
-        wstring const & ftShortName,
-        wstring const & initial,
-        wstring const & message,
+        std::wstring const & ftShortName,
+        std::wstring const & initial,
+        std::wstring const & message,
         ErrorCode reply,
         std::wstring errorMessage);
 
@@ -8261,7 +8261,7 @@ protected:
 
 bool TestStateMachine_ClientReportFault::TestSetup()
 {
-    holder_ = make_unique<ScenarioTestHolder>();
+    holder_ = std::make_unique<ScenarioTestHolder>();
     return true;
 }
 
@@ -8272,18 +8272,18 @@ bool TestStateMachine_ClientReportFault::TestCleanup()
 }
 
 void TestStateMachine_ClientReportFault::TestScenario(
-    wstring const & ftShortName,
-    wstring const & initial,
-    wstring const & message,
+    std::wstring const & ftShortName,
+    std::wstring const & initial,
+    std::wstring const & message,
     ErrorCode reply)
 {
     TestScenarioInternal(ftShortName, initial, message, reply, L"");
 }
 
 void TestStateMachine_ClientReportFault::TestScenarioInternal(
-    wstring const & ftShortName,
-    wstring const & initial,
-    wstring const & message,
+    std::wstring const & ftShortName,
+    std::wstring const & initial,
+    std::wstring const & message,
     ErrorCode reply,
     std::wstring errorMessage)
 {
@@ -8299,21 +8299,21 @@ void TestStateMachine_ClientReportFault::TestScenarioInternal(
 }
 
 void TestStateMachine_ClientReportFault::TestScenario(
-    wstring const & ftShortName,
-    wstring const & initial,
-    wstring const & message,
+    std::wstring const & ftShortName,
+    std::wstring const & initial,
+    std::wstring const & message,
     ErrorCode reply,
-    wstring const & final)
+    std::wstring const & final)
 {
     TestScenario(ftShortName, initial, message, reply, final, L"");
 }
 
 void TestStateMachine_ClientReportFault::TestScenario(
-    wstring const & ftShortName,
-    wstring const & initial,
-    wstring const & message,
+    std::wstring const & ftShortName,
+    std::wstring const & initial,
+    std::wstring const & message,
     ErrorCode reply,
-    wstring const & final,
+    std::wstring const & final,
     std::wstring errorMessage)
 {
     TestScenarioInternal(ftShortName, initial, message, reply, errorMessage);
@@ -8321,7 +8321,7 @@ void TestStateMachine_ClientReportFault::TestScenario(
     GetScenarioTest().ValidateFT(ftShortName, final);
 }
 
-void TestStateMachine_ClientReportFault::ObliterateWithAppHostDownTestHelper(wstring const & initial)
+void TestStateMachine_ClientReportFault::ObliterateWithAppHostDownTestHelper(std::wstring const & initial)
 {
     TestScenario(
         L"SP1",
@@ -8335,7 +8335,7 @@ void TestStateMachine_ClientReportFault::ObliterateWithAppHostDownTestHelper(wst
     test.ValidateFMMessage<MessageType::ReplicaUp>();
 }
 
-void TestStateMachine_ClientReportFault::ObliterateDirectTestHelper(wstring const & ftShortName)
+void TestStateMachine_ClientReportFault::ObliterateDirectTestHelper(std::wstring const & ftShortName)
 {
     TestScenario(
         ftShortName,
@@ -8630,8 +8630,8 @@ namespace Deactivate
         ~TestStateMachine_Deactivate() { expect(TestCleanup()) << fatal; }
         bool TestCleanup();
 
-        void AddFT(wstring const & deactivationInfo);
-        void ValidateDeactivationInfo(wstring const & expected);
+        void AddFT(std::wstring const & deactivationInfo);
+        void ValidateDeactivationInfo(std::wstring const & expected);
         void ProcessDeactivateWithDeactivationEpochAndDrain();
         void ProcessDeactivateWithoutDeactivationEpochAndDrain();
 
@@ -8650,13 +8650,13 @@ namespace Deactivate
         return true;
     }
 
-    void TestStateMachine_Deactivate::AddFT(wstring const & deactivationInfo)
+    void TestStateMachine_Deactivate::AddFT(std::wstring const & deactivationInfo)
     {
         auto ftString = wformatString("O None 000/000/411 {0} 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1] [N/N/S RD U N F 3:1]", deactivationInfo);
         holder_->ScenarioTestObj.AddFT(L"SP1", ftString);
     }
 
-    void TestStateMachine_Deactivate::ValidateDeactivationInfo(wstring const & expectedStr)
+    void TestStateMachine_Deactivate::ValidateDeactivationInfo(std::wstring const & expectedStr)
     {
         auto expected = Reader::ReadHelper<ReplicaDeactivationInfo>(expectedStr);
 

@@ -7,6 +7,7 @@
 #include "BinaryReader.h"
 #include "BinaryWriter.h"
 
+import std;
 import opensf.dns.wire;
 
 using namespace DNS;

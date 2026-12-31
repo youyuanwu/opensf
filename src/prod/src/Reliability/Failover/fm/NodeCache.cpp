@@ -23,7 +23,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -32,7 +31,7 @@ using namespace Reliability::FailoverManagerComponent;
 
 NodeCache::NodeCache(
     FailoverManager & fm,
-    vector<NodeInfoSPtr> & nodes)
+    std::vector<NodeInfoSPtr> & nodes)
     : fm_(fm)
     , lastNodeUpTime_(DateTime::Zero)
     , isClusterStable_(false)
@@ -44,7 +43,7 @@ NodeCache::NodeCache(
     , initialSequence_(0)
     , invalidateSequence_(0)
 {
-    for (size_t i = 0; i < nodes.size(); i++)
+    for (std::size_t i = 0; i < nodes.size(); i++)
     {
         auto nodeCopy = nodes[i];
         if (nodeCopy->HealthSequence >= healthSequence_)
@@ -52,7 +51,7 @@ NodeCache::NodeCache(
             healthSequence_ = nodeCopy->HealthSequence + 1;
         }
 
-        InitializeNode(move(nodeCopy));
+        InitializeNode(std::move(nodeCopy));
     }
 
     // Currently we only need health report from FM, not FMM.
@@ -88,7 +87,7 @@ void NodeCache::InitializeNode(NodeInfoSPtr && node)
     isClusterStable_ = (stableTime < DateTime::Now());
 
     Federation::NodeId const& nodeId = node->NodeInstance.Id;
-    nodes_.insert(make_pair(nodeId, make_shared<CacheEntry<NodeInfo>>(move(node))));
+    nodes_.insert(std::make_pair(nodeId, std::make_shared<CacheEntry<NodeInfo>>(std::move(node))));
 
     nodeCount_++;
 }
@@ -109,21 +108,21 @@ bool NodeCache::get_IsClusterStable() const
 
 bool NodeCache::get_IsClusterPaused() const
 {
-     return !fm_.IsMaster && UpCount < static_cast<size_t>(FailoverConfig::GetConfig().ClusterPauseThreshold);
+     return !fm_.IsMaster && UpCount < static_cast<std::size_t>(FailoverConfig::GetConfig().ClusterPauseThreshold);
 }
 
-void NodeCache::Initialize(vector<NodeInfo> && nodes)
+void NodeCache::Initialize(std::vector<NodeInfo> && nodes)
 {
     ASSERT_IF(
         nodes_.size() > 0u,
         "Initialize should only be called when the NodeCache is empty: {0}", nodes_.size());
 
-    for (size_t i = 0; i < nodes.size(); ++i)
+    for (std::size_t i = 0; i < nodes.size(); ++i)
     {
-        NodeInfoSPtr node = make_shared<NodeInfo>(move(nodes[i]));
+        NodeInfoSPtr node = std::make_shared<NodeInfo>(std::move(nodes[i]));
         std::int64_t plbDuration;
         fm_.PLB.UpdateNode(node->GetPLBNodeDescription(), plbDuration);
-        InitializeNode(move(node));
+        InitializeNode(std::move(node));
     }
 }
 
@@ -150,7 +149,7 @@ void NodeCache::ProcessHealth()
         return;
     }
 
-    vector<CacheEntrySPtr> nodesToUpdate;
+    std::vector<CacheEntrySPtr> nodesToUpdate;
 
     {
         AcquireWriteLock grab(lock_);
@@ -194,11 +193,11 @@ void NodeCache::ProcessHealth()
         ErrorCode error = (*it)->Lock(*it, lockedNodeInfo, TimeSpan::Zero);
         if (error.IsSuccess() && lockedNodeInfo->HealthSequence < invalidateSequence_)
         {
-            NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+            NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
             newNodeInfo->HealthSequence = healthSequence_.fetch_add(1);
             newNodeInfo->PersistenceState = PersistenceState::ToBeUpdated;
 
-            auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(move(make_unique<LockedNodeInfo>(move(lockedNodeInfo))));
+            auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
 
             fm_.Store.BeginUpdateData(
                 *newNodeInfo,
@@ -215,7 +214,7 @@ void NodeCache::ProcessHealth()
                             "Health sequence updated: {0}Commit Duration = {1} ms", *newNodeInfo, commitDuration);
 
                         auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                        lockedNodeInfo->Commit(move(newNodeInfo));
+                        lockedNodeInfo->Commit(std::move(newNodeInfo));
                     }
                     else
                     {
@@ -256,10 +255,10 @@ void NodeCache::InitializeHealthState()
         }
     }
 
-    size_t reportCount = 0;
+    std::size_t reportCount = 0;
     if (initialSequence_ > progress)
     {
-        vector<HealthReport> reports;
+        std::vector<HealthReport> reports;
 
         for (auto it = nodes_.begin(); it != nodes_.end(); ++it)
         {
@@ -276,7 +275,7 @@ void NodeCache::InitializeHealthState()
         reportCount = reports.size();
         if (reportCount > 0)
         {
-            fm_.HealthClient->AddHealthReports(move(reports));
+            fm_.HealthClient->AddHealthReports(std::move(reports));
         }
     }
 
@@ -287,7 +286,7 @@ void NodeCache::InitializeHealthState()
     healthInitialized_ = true;
 }
 
-void NodeCache::GetNodes(vector<NodeInfo> & nodes) const
+void NodeCache::GetNodes(std::vector<NodeInfo> & nodes) const
 {
     AcquireReadLock grab(lock_);
 
@@ -298,7 +297,7 @@ void NodeCache::GetNodes(vector<NodeInfo> & nodes) const
     }
 }
 
-ErrorCode NodeCache::GetNodesForGFUMTransfer(/* [out] */ vector<NodeInfo> & nodeInfos) const
+ErrorCode NodeCache::GetNodesForGFUMTransfer(/* [out] */ std::vector<NodeInfo> & nodeInfos) const
 {
     ASSERT_IFNOT(fm_.IsMaster, "Only FMM request the nodes GFUM transfer");
 
@@ -319,7 +318,7 @@ ErrorCode NodeCache::GetNodesForGFUMTransfer(/* [out] */ vector<NodeInfo> & node
     return ErrorCode::Success();
 }
 
-void NodeCache::GetNodes(vector<NodeInfoSPtr> & nodes) const
+void NodeCache::GetNodes(std::vector<NodeInfoSPtr> & nodes) const
 {
     AcquireReadLock grab(lock_);
 
@@ -330,7 +329,7 @@ void NodeCache::GetNodes(vector<NodeInfoSPtr> & nodes) const
     }
 }
 
-void NodeCache::GetNodes(NodeId continuationToken, vector<NodeInfoSPtr> & nodes) const
+void NodeCache::GetNodes(NodeId continuationToken, std::vector<NodeInfoSPtr> & nodes) const
 {
     AcquireReadLock grab(lock_);
 
@@ -362,10 +361,10 @@ NodeInfoSPtr NodeCache::GetNode(NodeId id) const
     return it->second->Get();
 }
 
-ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> const& nodesToDeactivate, wstring const& batchId, std::int64_t sequenceNumber)
+ErrorCode NodeCache::DeactivateNodes(std::map<NodeId, NodeDeactivationIntent::Enum> const& nodesToDeactivate, std::wstring const& batchId, std::int64_t sequenceNumber)
 {
-    vector<LockedNodeInfo> lockedNodeInfos;
-    vector<NodeInfoSPtr> newNodeInfos;
+    std::vector<LockedNodeInfo> lockedNodeInfos;
+    std::vector<NodeInfoSPtr> newNodeInfos;
 
     for (auto it = nodesToDeactivate.begin(); it != nodesToDeactivate.end(); ++it)
     {
@@ -409,7 +408,7 @@ ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> c
             }
         }
 
-        NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+        NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
         newNodeInfo->DeactivationInfo.AddBatch(batchId, deactivationIntent, sequenceNumber);
 
         if ((!newNodeInfo->IsUp &&
@@ -426,14 +425,14 @@ ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> c
             newNodeInfo->PersistenceState = PersistenceState::ToBeInserted;
         }
 
-        lockedNodeInfos.push_back(move(lockedNodeInfo));
-        newNodeInfos.push_back(move(newNodeInfo));
+        lockedNodeInfos.push_back(std::move(lockedNodeInfo));
+        newNodeInfos.push_back(std::move(newNodeInfo));
     }
 
     ErrorCode error = fm_.Store.UpdateNodes(newNodeInfos);
     if (error.IsSuccess())
     {
-        for (size_t i = 0; i < newNodeInfos.size(); i++)
+        for (std::size_t i = 0; i < newNodeInfos.size(); i++)
         {
             NodeInfoSPtr & newNodeInfo = newNodeInfos[i];
             
@@ -481,12 +480,12 @@ ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> c
                     newNodeInfo->DeactivationInfo.StartTime);
             }
 
-            lockedNodeInfos[i].Commit(move(newNodeInfo));
+            lockedNodeInfos[i].Commit(std::move(newNodeInfo));
         }
     }
     else
     {
-        for (size_t i = 0; i < newNodeInfos.size(); i++)
+        for (std::size_t i = 0; i < newNodeInfos.size(); i++)
         {
             NodeInfoSPtr & newNodeInfo = newNodeInfos[i];
 
@@ -508,9 +507,9 @@ ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> c
 }
 
 ErrorCode NodeCache::GetNodeDeactivationStatus(
-    wstring const& batchId,
+    std::wstring const& batchId,
     /* [out] */ NodeDeactivationStatus::Enum & nodeDeactivationStatus,
-    /* [out] */ vector<NodeProgress> & progressDetails) const
+    /* [out] */ std::vector<NodeProgress> & progressDetails) const
 {
     nodeDeactivationStatus = NodeDeactivationStatus::None;
     bool isFound = false;
@@ -532,7 +531,7 @@ ErrorCode NodeCache::GetNodeDeactivationStatus(
                 if (!nodeInfo->DeactivationInfo.PendingSafetyChecks.empty())
                 {
                     NodeProgress nodeProgress(nodeInfo->Id, nodeInfo->NodeName, nodeInfo->DeactivationInfo.PendingSafetyChecks);
-                    progressDetails.push_back(move(nodeProgress));
+                    progressDetails.push_back(std::move(nodeProgress));
                 }
             }
         }
@@ -546,10 +545,10 @@ ErrorCode NodeCache::GetNodeDeactivationStatus(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode NodeCache::RemoveNodeDeactivation(wstring const& batchId, std::int64_t sequenceNumber)
+ErrorCode NodeCache::RemoveNodeDeactivation(std::wstring const& batchId, std::int64_t sequenceNumber)
 {
-    vector<LockedNodeInfo> lockedNodeInfos;
-    vector<NodeInfoSPtr> newNodeInfos;
+    std::vector<LockedNodeInfo> lockedNodeInfos;
+    std::vector<NodeInfoSPtr> newNodeInfos;
 
     {
         AcquireReadLock grab(lock_);
@@ -564,11 +563,11 @@ ErrorCode NodeCache::RemoveNodeDeactivation(wstring const& batchId, std::int64_t
                 ErrorCode error = it->second->Lock(it->second, lockedNodeInfo);
                 if (error.IsSuccess() && lockedNodeInfo->DeactivationInfo.ContainsBatch(batchId))
                 {
-                    NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+                    NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
                     newNodeInfo->DeactivationInfo.RemoveBatch(batchId, sequenceNumber, newNodeInfo->IsUp);
 
-                    lockedNodeInfos.push_back(move(lockedNodeInfo));
-                    newNodeInfos.push_back(move(newNodeInfo));
+                    lockedNodeInfos.push_back(std::move(lockedNodeInfo));
+                    newNodeInfos.push_back(std::move(newNodeInfo));
                 }
                 else if (!error.IsSuccess())
                 {
@@ -585,7 +584,7 @@ ErrorCode NodeCache::RemoveNodeDeactivation(wstring const& batchId, std::int64_t
     ErrorCode error = fm_.Store.UpdateNodes(newNodeInfos);
     if (error.IsSuccess())
     {
-        for (size_t i = 0; i < newNodeInfos.size(); i++)
+        for (std::size_t i = 0; i < newNodeInfos.size(); i++)
         {
             NodeInfoSPtr & newNodeInfo = newNodeInfos[i];
 
@@ -596,12 +595,12 @@ ErrorCode NodeCache::RemoveNodeDeactivation(wstring const& batchId, std::int64_t
                 Constants::NodeUpdateSource, newNodeInfo->IdString,
                 "Node deactivation removed for batch {0}: {1}, PLB duration = {2} ms", batchId, *newNodeInfo, plbElapsedTime);
 
-            lockedNodeInfos[i].Commit(move(newNodeInfo));
+            lockedNodeInfos[i].Commit(std::move(newNodeInfo));
         }
     }
     else
     {
-        for (size_t i = 0; i < newNodeInfos.size(); i++)
+        for (std::size_t i = 0; i < newNodeInfos.size(); i++)
         {
             NodeInfoSPtr & newNodeInfo = newNodeInfos[i];
 
@@ -618,9 +617,9 @@ ErrorCode NodeCache::UpdateNodeDeactivationStatus(
     NodeId nodeId,
     NodeDeactivationIntent::Enum deactivationIntent,
     NodeDeactivationStatus::Enum deactivationStatus,
-    map<NodeId, NodeUpgradeProgress> && pending,
-    map<NodeId, pair<NodeUpgradeProgress, NodeInfoSPtr>> && ready,
-    map<NodeId, NodeUpgradeProgress> && waiting)
+    std::map<NodeId, NodeUpgradeProgress> && pending,
+    std::map<NodeId, std::pair<NodeUpgradeProgress, NodeInfoSPtr>> && ready,
+    std::map<NodeId, NodeUpgradeProgress> && waiting)
 {
     LockedNodeInfo lockedNodeInfo;
     ErrorCode error = GetLockedNode(nodeId, lockedNodeInfo);
@@ -640,7 +639,7 @@ ErrorCode NodeCache::UpdateNodeDeactivationStatus(
         deactivationStatus = NodeDeactivationStatus::DeactivationComplete;
     }
 
-    lockedNodeInfo->DeactivationInfo.UpdateProgressDetails(nodeId, move(pending), move(ready), move(waiting), deactivationStatus == NodeDeactivationStatus::DeactivationComplete);
+    lockedNodeInfo->DeactivationInfo.UpdateProgressDetails(nodeId, std::move(pending), std::move(ready), std::move(waiting), deactivationStatus == NodeDeactivationStatus::DeactivationComplete);
 
     if (lockedNodeInfo->DeactivationInfo.Intent != deactivationIntent)
     {
@@ -652,7 +651,7 @@ ErrorCode NodeCache::UpdateNodeDeactivationStatus(
         return error;
     }
 
-    NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNodeInfo->DeactivationInfo.Status = deactivationStatus;
 
     if (deactivationStatus == NodeDeactivationStatus::DeactivationComplete)
@@ -686,7 +685,7 @@ ErrorCode NodeCache::UpdateNodeDeactivationStatus(
                 newNodeInfo->DeactivationInfo.StartTime);
         }
 
-        lockedNodeInfo.Commit(move(newNodeInfo));
+        lockedNodeInfo.Commit(std::move(newNodeInfo));
     }
     else
     {
@@ -728,11 +727,11 @@ void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, std::int64
 
     if (lockedNodeInfo->DeactivationInfo.IsSafetyCheckComplete)
     {
-        NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+        NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
         newNodeInfo->DeactivationInfo.Status = NodeDeactivationStatus::DeactivationComplete;
         newNodeInfo->IsPendingDeactivateNode = false;
 
-        auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(move(make_unique<LockedNodeInfo>(move(lockedNodeInfo))));
+        auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
 
         fm_.Store.BeginUpdateData(
             *newNodeInfo,
@@ -759,7 +758,7 @@ void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, std::int64
                         newNodeInfo->DeactivationInfo.StartTime);
 
                     auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                    lockedNodeInfo->Commit(move(newNodeInfo));
+                    lockedNodeInfo->Commit(std::move(newNodeInfo));
                 }
                 else
                 {
@@ -803,11 +802,11 @@ void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, std::int64_t
 
     if (!lockedNodeInfo->DeactivationInfo.IsDeactivated && lockedNodeInfo->DeactivationInfo.IsActivationInProgress)
     {
-        NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+        NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
         newNodeInfo->DeactivationInfo.Status = NodeDeactivationStatus::None;    
         newNodeInfo->IsPendingDeactivateNode = false;
 
-        auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(move(make_unique<LockedNodeInfo>(move(lockedNodeInfo))));
+        auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
 
         fm_.Store.BeginUpdateData(
             *newNodeInfo,
@@ -825,7 +824,7 @@ void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, std::int64_t
                         "Node activation complete: {0}Commit Duration = {1} ms, PLB Duration = {2} ms", *newNodeInfo, commitDuration, plbElapsedTime);
 
                     auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                    lockedNodeInfo->Commit(move(newNodeInfo));
+                    lockedNodeInfo->Commit(std::move(newNodeInfo));
                 }
                 else
                 {
@@ -853,9 +852,9 @@ NodeDeactivationInfo NodeCache::GetNodeDeactivationInfo(Federation::NodeId const
     return NodeDeactivationInfo();
 }
 
-void NodeCache::AddDeactivateNodeContext(vector<BackgroundThreadContextUPtr> & contexts) const
+void NodeCache::AddDeactivateNodeContext(std::vector<BackgroundThreadContextUPtr> & contexts) const
 {
-    map<wstring, map<NodeId, NodeDeactivationIntent::Enum>> deactivateBatches;
+    std::map<std::wstring, std::map<NodeId, NodeDeactivationIntent::Enum>> deactivateBatches;
 
     {
         AcquireReadLock grab(lock_);
@@ -867,16 +866,16 @@ void NodeCache::AddDeactivateNodeContext(vector<BackgroundThreadContextUPtr> & c
             if (nodeInfo->DeactivationInfo.IsDeactivated &&
                 !nodeInfo->DeactivationInfo.IsDeactivationComplete)
             {
-                for (wstring const& batchId : nodeInfo->DeactivationInfo.BatchIds)
+                for (std::wstring const& batchId : nodeInfo->DeactivationInfo.BatchIds)
                 {
                     auto it1 = deactivateBatches.find(batchId);
 
                     if (it1 == deactivateBatches.end())
                     {
-                        map<NodeId, NodeDeactivationIntent::Enum> nodesToDeactivate;
+                        std::map<NodeId, NodeDeactivationIntent::Enum> nodesToDeactivate;
                         nodesToDeactivate[nodeInfo->Id] = nodeInfo->DeactivationInfo.Intent;
 
-                        deactivateBatches[batchId] = move(nodesToDeactivate);
+                        deactivateBatches[batchId] = std::move(nodesToDeactivate);
                     }
                     else
                     {
@@ -893,10 +892,10 @@ void NodeCache::AddDeactivateNodeContext(vector<BackgroundThreadContextUPtr> & c
         auto it = deactivateBatches.begin();
         std::advance(it, ThreadRandom::Next(deactivateBatches.size()));
 
-        auto context = make_unique<DeactivateNodesContext>(it->second, it->first);
+        auto context = std::make_unique<DeactivateNodesContext>(it->second, it->first);
         context->Initialize(fm_);
 
-        contexts.push_back(move(context));
+        contexts.push_back(std::move(context));
     }
 }
 
@@ -919,22 +918,22 @@ AsyncOperationSPtr NodeCache::BeginUpdateNodeSequenceNumber(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(ErrorCodeValue::StaleRequest, callback, state);
     }
 
-    NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNodeInfo->SequenceNumber = sequenceNumber;
 
     auto newNodeInfoPtr = newNodeInfo.get();
 
-    pair<LockedNodeInfo, NodeInfoSPtr> context(move(lockedNodeInfo), move(newNodeInfo));
+    std::pair<LockedNodeInfo, NodeInfoSPtr> context(std::move(lockedNodeInfo), std::move(newNodeInfo));
 
     return fm_.Store.BeginUpdateData(
         *newNodeInfoPtr,
-        OperationContextCallback<pair<LockedNodeInfo, NodeInfoSPtr>>(callback, move(context)),
+        OperationContextCallback<std::pair<LockedNodeInfo, NodeInfoSPtr>>(callback, std::move(context)),
         state);
 }
 
 ErrorCode NodeCache::EndUpdateNodeSequenceNumber(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<pair<LockedNodeInfo, NodeInfoSPtr>>> context = operation->PopOperationContext<pair<LockedNodeInfo, NodeInfoSPtr>>();
+    std::unique_ptr<OperationContext<std::pair<LockedNodeInfo, NodeInfoSPtr>>> context = operation->PopOperationContext<std::pair<LockedNodeInfo, NodeInfoSPtr>>();
 
     if (context)
     {
@@ -950,7 +949,7 @@ ErrorCode NodeCache::EndUpdateNodeSequenceNumber(AsyncOperationSPtr const& opera
                 Constants::NodeUpdateSource, newNodeInfo->IdString,
                 "SequenceNumber updated: {0}Commit Duration = {1} ms", *newNodeInfo, commitDuration);
 
-            lockedNodeInfo.Commit(move(newNodeInfo));
+            lockedNodeInfo.Commit(std::move(newNodeInfo));
         }
 
         return error;
@@ -992,12 +991,12 @@ void NodeCache::UpdateVersionInstanceAsync(NodeInstance const& nodeInstance, Fab
         lockedNodeInfo->Description.ClusterConnectionPort,
         lockedNodeInfo->Description.HttpGatewayPort);
 
-    NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNodeInfo->Description = nodeDescription;
     newNodeInfo->IsPendingFabricUpgrade = false;
     newNodeInfo->PersistenceState = PersistenceState::ToBeUpdated;
 
-    auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(move(make_unique<LockedNodeInfo>(move(lockedNodeInfo))));
+    auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
 
     fm_.Store.BeginUpdateData(
         *newNodeInfo,
@@ -1013,7 +1012,7 @@ void NodeCache::UpdateVersionInstanceAsync(NodeInstance const& nodeInstance, Fab
                     "VersionInstance updated: {0}Commit Duration = {1} ms", *newNodeInfo, commitDuration);
 
                 auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                lockedNodeInfo->Commit(move(newNodeInfo));
+                lockedNodeInfo->Commit(std::move(newNodeInfo));
             }
             else
             {
@@ -1142,7 +1141,7 @@ ErrorCode NodeCache::NodeUp(
                 }
             }
 
-            lockedNodeInfo.Commit(move(node));
+            lockedNodeInfo.Commit(std::move(node));
         }
         else if (isNewEntry)
         {
@@ -1186,21 +1185,21 @@ AsyncOperationSPtr NodeCache::BeginReplicaUploaded(
         lockedNodeInfo->NodeInstance.InstanceId != nodeInstance.InstanceId,
         "{0} not match {1} for ReplicaUploaded", nodeInstance, *lockedNodeInfo);
 
-    NodeInfoSPtr newNode = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNode = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNode->IsReplicaUploaded = true;
 
     auto newNodeInfoPtr = newNode.get();
-    pair<LockedNodeInfo, NodeInfoSPtr> context(move(lockedNodeInfo), move(newNode));
+    std::pair<LockedNodeInfo, NodeInfoSPtr> context(std::move(lockedNodeInfo), std::move(newNode));
 
     return fm_.Store.BeginUpdateData(
         *newNodeInfoPtr,
-        OperationContextCallback<pair<LockedNodeInfo, NodeInfoSPtr>>(callback, move(context)),
+        OperationContextCallback<std::pair<LockedNodeInfo, NodeInfoSPtr>>(callback, std::move(context)),
         state);
 }
 
 ErrorCode NodeCache::EndReplicaUploaded(AsyncOperationSPtr const& operation)
 {
-    auto context = operation->PopOperationContext<pair<LockedNodeInfo, NodeInfoSPtr>>();
+    auto context = operation->PopOperationContext<std::pair<LockedNodeInfo, NodeInfoSPtr>>();
 
     if (context)
     {
@@ -1215,7 +1214,7 @@ ErrorCode NodeCache::EndReplicaUploaded(AsyncOperationSPtr const& operation)
             fm_.WriteInfo(Constants::NodeUpdateSource, newNode->IdString,
                 "Replicas uploaded: {0}Commit Duration = {1} ms", *newNode, commitDuration);
 
-            lockedNodeInfo.Commit(move(newNode));
+            lockedNodeInfo.Commit(std::move(newNode));
         }
 
         return error;
@@ -1255,7 +1254,7 @@ ErrorCode NodeCache::NodeDown(NodeInstance const& nodeInstance)
         return ErrorCodeValue::Success;
     }
 
-    NodeInfoSPtr node = make_shared<NodeInfo>(
+    NodeInfoSPtr node = std::make_shared<NodeInfo>(
         nodeInstance,
         NodeDescription(lockedNodeInfo->Description),
         false, // IsUp
@@ -1333,7 +1332,7 @@ ErrorCode NodeCache::NodeDown(NodeInstance const& nodeInstance)
             }
         }
 
-        lockedNodeInfo.Commit(move(node));
+        lockedNodeInfo.Commit(std::move(node));
     }
     else if (isNewEntry)
     {
@@ -1385,7 +1384,7 @@ AsyncOperationSPtr NodeCache::BeginNodeStateRemoved(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, state);
     }
 
-    NodeInfoSPtr newNode = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNode = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNode->IsNodeStateRemoved = true;
     if (!fm_.IsMaster)
     {
@@ -1393,17 +1392,17 @@ AsyncOperationSPtr NodeCache::BeginNodeStateRemoved(
     }
 
     auto newNodePtr = newNode.get();
-    pair<LockedNodeInfo, NodeInfoSPtr> context(move(lockedNodeInfo), newNode);
+    std::pair<LockedNodeInfo, NodeInfoSPtr> context(std::move(lockedNodeInfo), newNode);
 
     return fm_.Store.BeginUpdateData(
         *newNodePtr,
-        OperationContextCallback<pair<LockedNodeInfo, NodeInfoSPtr>>(callback, move(context)),
+        OperationContextCallback<std::pair<LockedNodeInfo, NodeInfoSPtr>>(callback, std::move(context)),
         state);
 }
 
 ErrorCode NodeCache::EndNodeStateRemoved(AsyncOperationSPtr const& operation)
 {
-    auto context = operation->PopOperationContext<pair<LockedNodeInfo, NodeInfoSPtr>>();
+    auto context = operation->PopOperationContext<std::pair<LockedNodeInfo, NodeInfoSPtr>>();
 
     if (context)
     {
@@ -1417,7 +1416,7 @@ ErrorCode NodeCache::EndNodeStateRemoved(AsyncOperationSPtr const& operation)
 
         if (error.IsSuccess())
         {
-            wstring upgradeDomain = newNode->ActualUpgradeDomainId;
+            std::wstring upgradeDomain = newNode->ActualUpgradeDomainId;
 
             if (!fm_.IsMaster)
             {
@@ -1427,7 +1426,7 @@ ErrorCode NodeCache::EndNodeStateRemoved(AsyncOperationSPtr const& operation)
             fm_.WriteInfo(Constants::NodeUpdateSource, newNode->IdString,
                 "NodeStateRemoved: {0}Commit Duration = {1} ms", *newNode, commitDuration);
 
-            lockedNodeInfo.Commit(move(newNode));
+            lockedNodeInfo.Commit(std::move(newNode));
 
             // Update the set of upgrade domains
             RemoveUpgradeDomain(upgradeDomain);
@@ -1458,9 +1457,9 @@ UpgradeDomainsCSPtr NodeCache::GetUpgradeDomains(UpgradeDomainSortPolicy::Enum s
     if (it == upgradeDomains_.end())
     {
         UpgradeDomains const& upgradeDomains = *(upgradeDomains_.begin()->second);
-        UpgradeDomainsSPtr newUpgradeDomains = make_shared<UpgradeDomains>(upgradeDomains, sortPolicy);
+        UpgradeDomainsSPtr newUpgradeDomains = std::make_shared<UpgradeDomains>(upgradeDomains, sortPolicy);
         
-        upgradeDomains_[sortPolicy] = move(newUpgradeDomains);
+        upgradeDomains_[sortPolicy] = std::move(newUpgradeDomains);
 
         return upgradeDomains_[sortPolicy];
     }
@@ -1484,10 +1483,10 @@ void NodeCache::AddUpgradeDomain(NodeInfo const& nodeInfo)
         UpgradeDomainSortPolicy::Enum sortPolicy =
             (FailoverConfig::GetConfig().SortUpgradeDomainNamesAsNumbers ? UpgradeDomainSortPolicy::DigitsAsNumbers : UpgradeDomainSortPolicy::Lexicographical);
 
-        UpgradeDomainsSPtr upgradeDomains = make_shared<UpgradeDomains>(sortPolicy);
+        UpgradeDomainsSPtr upgradeDomains = std::make_shared<UpgradeDomains>(sortPolicy);
         upgradeDomains->AddUpgradeDomain(nodeInfo.ActualUpgradeDomainId);
 
-        upgradeDomains_[sortPolicy] = move(upgradeDomains);
+        upgradeDomains_[sortPolicy] = std::move(upgradeDomains);
 
         return;
     }
@@ -1497,17 +1496,17 @@ void NodeCache::AddUpgradeDomain(NodeInfo const& nodeInfo)
         UpgradeDomains & upgradeDomains = *(it->second);
         if (!upgradeDomains.Exists(nodeInfo.ActualUpgradeDomainId))
         {
-            UpgradeDomainsSPtr newUpgradeDomains = make_shared<UpgradeDomains>(upgradeDomains);
+            UpgradeDomainsSPtr newUpgradeDomains = std::make_shared<UpgradeDomains>(upgradeDomains);
             newUpgradeDomains->AddUpgradeDomain(nodeInfo.ActualUpgradeDomainId);
 
             upgradeDomains.IsStale = true;
 
-            it->second = move(newUpgradeDomains);
+            it->second = std::move(newUpgradeDomains);
         }
     }
 }
 
-void NodeCache::RemoveUpgradeDomain(wstring const& upgradeDomain)
+void NodeCache::RemoveUpgradeDomain(std::wstring const& upgradeDomain)
 {
     AcquireWriteLock grab(lock_);
 
@@ -1526,12 +1525,12 @@ void NodeCache::RemoveUpgradeDomain(wstring const& upgradeDomain)
         UpgradeDomains & upgradeDomains = *(it->second);
         if (upgradeDomains.Exists(upgradeDomain))
         {
-            UpgradeDomainsSPtr newUpgradeDomains = make_shared<UpgradeDomains>(upgradeDomains);
+            UpgradeDomainsSPtr newUpgradeDomains = std::make_shared<UpgradeDomains>(upgradeDomains);
             newUpgradeDomains->RemoveUpgradeDomain(upgradeDomain);
 
             upgradeDomains.IsStale = true;
 
-            it->second = move(newUpgradeDomains);
+            it->second = std::move(newUpgradeDomains);
         }
     }
 }
@@ -1625,7 +1624,7 @@ ErrorCode NodeCache::SetPendingDeactivateNode(NodeInstance const& nodeInstance, 
     }
 
 
-    NodeInfoSPtr newNode = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNode = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNode->IsPendingDeactivateNode = value;
 
     std::int64_t commitDuration;
@@ -1634,7 +1633,7 @@ ErrorCode NodeCache::SetPendingDeactivateNode(NodeInstance const& nodeInstance, 
     {
         fm_.WriteInfo(Constants::NodeUpdateSource, wformatString(nodeInstance.Id), "NodeInfo updated: {0}Commit Duration = {1} ms", *newNode, commitDuration);
 
-        lockedNodeInfo.Commit(move(newNode));
+        lockedNodeInfo.Commit(std::move(newNode));
     }
 
     return error;
@@ -1675,20 +1674,20 @@ AsyncOperationSPtr NodeCache::BeginSetPendingFabricUpgrade(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, state);
     }
 
-    NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNodeInfo->IsPendingFabricUpgrade = value;
 
     auto newNodeInfoPtr = newNodeInfo.get();
 
     return fm_.Store.BeginUpdateData(
         *newNodeInfoPtr,
-        OperationContextCallback<pair<NodeInfoSPtr, LockedNodeInfo>>(callback, move(make_pair(move(newNodeInfo), move(lockedNodeInfo)))),
+        OperationContextCallback<std::pair<NodeInfoSPtr, LockedNodeInfo>>(callback, std::move(std::make_pair(std::move(newNodeInfo), std::move(lockedNodeInfo)))),
         state);
 }
 
 ErrorCode NodeCache::EndSetPendingFabricUpgrade(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<pair<NodeInfoSPtr, LockedNodeInfo>>> context = operation->PopOperationContext<pair<NodeInfoSPtr, LockedNodeInfo>>();
+    std::unique_ptr<OperationContext<std::pair<NodeInfoSPtr, LockedNodeInfo>>> context = operation->PopOperationContext<std::pair<NodeInfoSPtr, LockedNodeInfo>>();
 
     if (context)
     {
@@ -1703,7 +1702,7 @@ ErrorCode NodeCache::EndSetPendingFabricUpgrade(AsyncOperationSPtr const& operat
                 Constants::NodeUpdateSource, newNodeInfo->IdString,
                 "NodeInfo updated: {0}Commit Duration = {1} ms", *newNodeInfo, commitDuration);
 
-            lockedNodeInfo.Commit(move(newNodeInfo));
+            lockedNodeInfo.Commit(std::move(newNodeInfo));
         }
 
         return error;
@@ -1747,20 +1746,20 @@ AsyncOperationSPtr NodeCache::BeginAddPendingApplicationUpgrade(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, state);
     }
 
-    NodeInfoSPtr newNodeInfo = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNodeInfo = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNodeInfo->AddPendingApplicationUpgrade(applicationId);
 
     auto newNodeInfoPtr = newNodeInfo.get();
 
     return fm_.Store.BeginUpdateData(
         *newNodeInfoPtr,
-        OperationContextCallback<pair<NodeInfoSPtr, LockedNodeInfo>>(callback, move(make_pair(move(newNodeInfo), move(lockedNodeInfo)))),
+        OperationContextCallback<std::pair<NodeInfoSPtr, LockedNodeInfo>>(callback, std::move(std::make_pair(std::move(newNodeInfo), std::move(lockedNodeInfo)))),
         state);
 }
 
 ErrorCode NodeCache::EndAddPendingApplicationUpgrade(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<pair<NodeInfoSPtr, LockedNodeInfo>>> context = operation->PopOperationContext<pair<NodeInfoSPtr, LockedNodeInfo>>();
+    std::unique_ptr<OperationContext<std::pair<NodeInfoSPtr, LockedNodeInfo>>> context = operation->PopOperationContext<std::pair<NodeInfoSPtr, LockedNodeInfo>>();
 
     if (context)
     {
@@ -1775,7 +1774,7 @@ ErrorCode NodeCache::EndAddPendingApplicationUpgrade(AsyncOperationSPtr const& o
                 Constants::NodeUpdateSource, newNodeInfo->IdString,
                 "NodeInfo updated: {0}Commit Duration = {1} ms", *newNodeInfo, commitDuration);
 
-            lockedNodeInfo.Commit(move(newNodeInfo));
+            lockedNodeInfo.Commit(std::move(newNodeInfo));
         }
 
         return error;
@@ -1811,7 +1810,7 @@ ErrorCode NodeCache::RemovePendingApplicationUpgrade(NodeInstance const& nodeIns
     }
 
 
-    NodeInfoSPtr newNode = make_shared<NodeInfo>(*lockedNodeInfo);
+    NodeInfoSPtr newNode = std::make_shared<NodeInfo>(*lockedNodeInfo);
     newNode->RemovePendingApplicationUpgrade(applicationId);
 
     std::int64_t commitDuration;
@@ -1820,7 +1819,7 @@ ErrorCode NodeCache::RemovePendingApplicationUpgrade(NodeInstance const& nodeIns
     {
         fm_.WriteInfo(Constants::NodeUpdateSource, wformatString(nodeInstance.Id), "NodeInfo updated: {0}Commit Duration = {1} ms", *newNode, commitDuration);
 
-        lockedNodeInfo.Commit(move(newNode));
+        lockedNodeInfo.Commit(std::move(newNode));
     }
 
     return error;
@@ -1828,19 +1827,19 @@ ErrorCode NodeCache::RemovePendingApplicationUpgrade(NodeInstance const& nodeIns
 
 void NodeCache::ProcessNodes(NodePeriodicTaskCounts & taskCounts)
 {
-    vector<LockedNodeInfo> nodesToRemove;
+    std::vector<LockedNodeInfo> nodesToRemove;
 
     // Tracing
-    vector<NodeInstance> upNodes;
+    std::vector<NodeInstance> upNodes;
     NodeCounts counts;
     counts.NodeCount = nodes_.size();
 
     // Health reporting
     DateTime upgradeStartTime;
     bool shouldReportFabricUpgradeHealth = !fm_.IsMaster && fm_.FabricUpgradeManager.GetUpgradeStartTime(upgradeStartTime);
-    vector<CacheEntrySPtr> nodesToReportFabricUpgradeHealth;
-    vector<CacheEntrySPtr> nodesToReportDeactivationStuck;
-    vector<CacheEntrySPtr> nodesToReportDeactivationComplete;
+    std::vector<CacheEntrySPtr> nodesToReportFabricUpgradeHealth;
+    std::vector<CacheEntrySPtr> nodesToReportDeactivationStuck;
+    std::vector<CacheEntrySPtr> nodesToReportDeactivationComplete;
 
     {
         AcquireReadLock grab(lock_);
@@ -1892,7 +1891,7 @@ void NodeCache::ProcessNodeForCleanup(
     NodePeriodicTaskCounts & taskCounts,
     NodeInfoSPtr const& nodeInfo,
     CacheEntrySPtr const& cacheEntry,
-    vector<LockedNodeInfo> & nodesToRemove) const
+    std::vector<LockedNodeInfo> & nodesToRemove) const
 {
     bool isDeleteNeeded = (nodeInfo->IsUnknown &&
         DateTime::Now() - nodeInfo->LastUpdated >= FailoverConfig::GetConfig().UnknownNodeKeepDuration);
@@ -1908,7 +1907,7 @@ void NodeCache::ProcessNodeForCleanup(
         {
             ASSERT_IF(nodeInfo->IsUp, "An unknown/removed node should be down: {0}", *lockedNodeInfo);
 
-            nodesToRemove.push_back(move(lockedNodeInfo));
+            nodesToRemove.push_back(std::move(lockedNodeInfo));
 
             taskCounts.NodesToRemove++;
         }
@@ -1923,24 +1922,24 @@ void NodeCache::ProcessNodeForActivation(NodeInfoSPtr const& nodeInfo) const
 
         // Send NodeActivateRequest message to RA
         NodeActivateRequestMessageBody body(nodeInfo->DeactivationInfo.SequenceNumber, fm_.IsMaster);
-        Transport::MessageUPtr request = RSMessage::GetNodeActivateRequest().CreateMessage(move(body));
+        Transport::MessageUPtr request = RSMessage::GetNodeActivateRequest().CreateMessage(std::move(body));
         GenerationHeader header(fm_.Generation, fm_.IsMaster);
         request->Headers.Add(header);
 
-        fm_.SendToNodeAsync(move(request), nodeInfo->NodeInstance);
+        fm_.SendToNodeAsync(std::move(request), nodeInfo->NodeInstance);
     }
 }
 
 void NodeCache::RemoveNodesAsync(
     NodePeriodicTaskCounts & taskCounts,
-    vector<LockedNodeInfo> & nodesToRemove)
+    std::vector<LockedNodeInfo> & nodesToRemove)
 {
     for (auto it = nodesToRemove.begin(); it != nodesToRemove.end(); ++it)
     {
         LockedNodeInfo & lockedNodeInfo = *it;
         lockedNodeInfo->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedNodeInfo>(move(make_unique<LockedNodeInfo>(move(lockedNodeInfo))));
+        auto mover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
         NodeInfo & nodeInfo = *mover->Get();
 
         fm_.Store.BeginUpdateData(
@@ -1951,8 +1950,8 @@ void NodeCache::RemoveNodesAsync(
                 ErrorCode error = fm_.Store.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveNodeCommitJobItemUPtr commitJobItem = make_unique<RemoveNodeCommitJobItem>(move(*mover.TakeUPtr()), commitDuration);
-                    fm_.CommitQueue.Enqueue(move(commitJobItem));
+                    RemoveNodeCommitJobItemUPtr commitJobItem = std::make_unique<RemoveNodeCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration);
+                    fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
             },
             fm_.CreateAsyncOperationRoot());
@@ -1964,7 +1963,7 @@ void NodeCache::RemoveNodesAsync(
 void NodeCache::ProcessNodeForCounts(
     NodeInfoSPtr const& nodeInfo,
     NodeCounts & counts,
-    vector<NodeInstance> & upNodes) const
+    std::vector<NodeInstance> & upNodes) const
 {
     if (nodeInfo->DeactivationInfo.IsDeactivated || nodeInfo->IsPendingUpgrade)
     {
@@ -2030,7 +2029,7 @@ void NodeCache::ProcessNodeForCounts(
 
 void NodeCache::TraceNodeCounts(
     NodeCounts const& counts,
-    vector<NodeInstance> const& upNodes) const
+    std::vector<NodeInstance> const& upNodes) const
 {
     fm_.NodeEvents.NodeCounts(counts);
 
@@ -2042,9 +2041,9 @@ void NodeCache::TraceNodeCounts(
 
         while (first < total)
         {
-            std::int32_t last = min(first + nodesPerRecord, total);
+            std::int32_t last = std::min(first + nodesPerRecord, total);
 
-            string result;
+            std::string result;
             StringWriterA writer(result);
 
             std::int32_t index = first;
@@ -2067,9 +2066,9 @@ void NodeCache::ProcessNodeForHealthReporting(
     CacheEntrySPtr const& cacheEntry,
     bool shouldReportFabricUpgradeHealth,
     DateTime const& upgradeStartTime,
-    vector<CacheEntrySPtr> & nodesToReportFabricUpgradeHealth,
-    vector<CacheEntrySPtr> & nodesToReportDeactivationStuck,
-    vector<CacheEntrySPtr> & nodesToReportDeactivationComplete) const
+    std::vector<CacheEntrySPtr> & nodesToReportFabricUpgradeHealth,
+    std::vector<CacheEntrySPtr> & nodesToReportDeactivationStuck,
+    std::vector<CacheEntrySPtr> & nodesToReportDeactivationComplete) const
 {
     if (shouldReportFabricUpgradeHealth &&
         !nodeInfo->IsUp &&
@@ -2104,9 +2103,9 @@ void NodeCache::ProcessNodeForHealthReporting(
 void NodeCache::ReportHealthForNodes(
     NodePeriodicTaskCounts & taskCounts,
     bool shouldReportFabricUpgradeHealth,
-    vector<CacheEntrySPtr> & nodesToReportFabricUpgradeHealth,
-    vector<CacheEntrySPtr> & nodesToReportDeactivationStuck,
-    vector<CacheEntrySPtr> & nodesToReportDeactivationComplete)
+    std::vector<CacheEntrySPtr> & nodesToReportFabricUpgradeHealth,
+    std::vector<CacheEntrySPtr> & nodesToReportDeactivationStuck,
+    std::vector<CacheEntrySPtr> & nodesToReportDeactivationComplete)
 {
 
     if (shouldReportFabricUpgradeHealth)
@@ -2117,7 +2116,7 @@ void NodeCache::ReportHealthForNodes(
             ErrorCode error = (*it)->Lock(*it, lockedNode, TimeSpan::Zero);
             if (error.IsSuccess() && !lockedNode->IsUp && !lockedNode->IsNodeHealthReportedDuringUpgrade)
             {
-                NodeInfoSPtr node = make_shared<NodeInfo>(*lockedNode);
+                NodeInfoSPtr node = std::make_shared<NodeInfo>(*lockedNode);
                 node->HealthSequence = healthSequence_.fetch_add(1);
                 node->IsNodeHealthReportedDuringUpgrade = true;
                 node->PersistenceState = PersistenceState::ToBeUpdated;
@@ -2139,7 +2138,7 @@ void NodeCache::ReportHealthForNodes(
 
                 taskCounts.UpgradeHealthReports++;
 
-                lockedNode.Commit(move(node));
+                lockedNode.Commit(std::move(node));
             }
         }
     }
@@ -2164,7 +2163,7 @@ void NodeCache::ReportNodeDeactivationHealth(
     ErrorCode error = cacheEntry->Lock(cacheEntry, lockedNode, TimeSpan::Zero);
     if (error.IsSuccess())
     {
-        NodeInfoSPtr node = make_shared<NodeInfo>(*lockedNode);
+        NodeInfoSPtr node = std::make_shared<NodeInfo>(*lockedNode);
         node->HealthSequence = healthSequence_.fetch_add(1);
         node->IsNodeHealthReportedDuringDeactivate = !isDeactivationComplete;
         node->PersistenceState = PersistenceState::ToBeUpdated;
@@ -2203,7 +2202,7 @@ void NodeCache::ReportNodeDeactivationHealth(
             taskCounts.DeactivationStuckHealthReports++;
         }
 
-        lockedNode.Commit(move(node));
+        lockedNode.Commit(std::move(node));
     }
 }
 
@@ -2286,9 +2285,9 @@ ErrorCode NodeCache::GetLockedNode(
     {
         TESTASSERT_IFNOT(createNewEntry, "createNewEntry is not true");
 
-        NodeInfoSPtr nodeInfo = make_shared<NodeInfo>(NodeInstance(nodeId, 0), NodeDescription(nodeId), false, false, false, DateTime::Now());
-        CacheEntrySPtr entry1 = make_shared<CacheEntry<NodeInfo>>(move(nodeInfo));
-        it = nodes_.insert(make_pair(nodeId, move(entry1))).first;
+        NodeInfoSPtr nodeInfo = std::make_shared<NodeInfo>(NodeInstance(nodeId, 0), NodeDescription(nodeId), false, false, false, DateTime::Now());
+        CacheEntrySPtr entry1 = std::make_shared<CacheEntry<NodeInfo>>(std::move(nodeInfo));
+        it = nodes_.insert(std::make_pair(nodeId, std::move(entry1))).first;
 
         isNewEntry = true;
     }
@@ -2299,16 +2298,16 @@ ErrorCode NodeCache::GetLockedNode(
 
 void NodeCache::SortUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, /* [in][out] */ std::vector<std::wstring> & upgradeDomains)
 {
-    sort(
+    std::sort(
         upgradeDomains.begin(),
         upgradeDomains.end(),
-        [sortPolicy](wstring const& upgradeDomain1, wstring const& upgradeDomain2)
+        [sortPolicy](std::wstring const& upgradeDomain1, std::wstring const& upgradeDomain2)
         {
             return CompareUpgradeDomains(sortPolicy, upgradeDomain1, upgradeDomain2);
         });
 }
 
-bool NodeCache::CompareUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, wstring const& upgradeDomain1, wstring const& upgradeDomain2)
+bool NodeCache::CompareUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, std::wstring const& upgradeDomain1, std::wstring const& upgradeDomain2)
 {
     switch (sortPolicy)
     {

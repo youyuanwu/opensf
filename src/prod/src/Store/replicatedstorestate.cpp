@@ -10,8 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace Store
 {
     namespace ReplicatedStoreState

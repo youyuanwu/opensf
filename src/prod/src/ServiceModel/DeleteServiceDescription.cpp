@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -73,10 +72,10 @@ Common::ErrorCode DeleteServiceDescription::FromPublicApi(FABRIC_DELETE_SERVICE_
     return ErrorCodeValue::Success;
 }
 
-string DeleteServiceDescription::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string DeleteServiceDescription::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "(serviceName={0} isForce={1})";
-    size_t index = 0;
+    std::string format = "(serviceName={0} isForce={1})";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Uri>(format, name + ".serviceName", index);
     traceEvent.AddEventField<bool>(format, name + ".isForce", index);

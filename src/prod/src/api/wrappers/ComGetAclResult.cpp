@@ -13,7 +13,6 @@ import opensf.servicemodel.naming;
 using namespace Api;
 using namespace AccessControl;
 using namespace Common;
-using namespace std;
 
 ComGetAclResult::ComGetAclResult(FabricAcl const & fabricAcl)
 {

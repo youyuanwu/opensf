@@ -69,7 +69,7 @@ IViolationUPtr ThrottlingConstraint::GetViolations(TempSolution const & solution
 {
     (void)useNodeBufferCapacity;
     PlacementReplicaSet invalidReplicas = GetInvalidReplicas(solution, changedOnly, relaxed, random);
-    return make_unique<ReplicaSetViolation> (move(invalidReplicas));
+    return std::make_unique<ReplicaSetViolation> (std::move(invalidReplicas));
 }
 
 ConstraintCheckResult ThrottlingConstraint::CheckSolutionAndGenerateSubspace(TempSolution const & tempSolution,
@@ -82,7 +82,7 @@ ConstraintCheckResult ThrottlingConstraint::CheckSolutionAndGenerateSubspace(Tem
     (void)useNodeBufferCapacity;
 
     auto invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed, random);
-    return ConstraintCheckResult(std::make_unique<ThrottlingSubspace>(relaxed), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<ThrottlingSubspace>(relaxed), std::move(invalidReplicas));
 }
 
 int ThrottlingConstraint::GetPriority(PLBSchedulerActionType::Enum action)

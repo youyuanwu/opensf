@@ -22,9 +22,9 @@ Revision History:
 
 --*/
 
-#include <limits>
 #include <ktl.h>
 
+import std;
 
 /*++
     

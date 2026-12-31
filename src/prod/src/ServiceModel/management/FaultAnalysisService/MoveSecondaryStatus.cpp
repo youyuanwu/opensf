@@ -9,7 +9,6 @@ import std;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FaultAnalysisService;
 
 StringLiteral const TraceComponent("MoveSecondaryStatus");
@@ -20,13 +19,13 @@ MoveSecondaryStatus::MoveSecondaryStatus()
 }
 
 MoveSecondaryStatus::MoveSecondaryStatus(
-    shared_ptr<Management::FaultAnalysisService::SecondaryMoveResult> && secondaryMoveResultSPtr)
+    std::shared_ptr<Management::FaultAnalysisService::SecondaryMoveResult> && secondaryMoveResultSPtr)
     : secondaryMoveResultSPtr_(std::move(secondaryMoveResultSPtr))
 {
 }
 
 MoveSecondaryStatus::MoveSecondaryStatus(MoveSecondaryStatus && other)
-: secondaryMoveResultSPtr_(move(other.secondaryMoveResultSPtr_))
+: secondaryMoveResultSPtr_(std::move(other.secondaryMoveResultSPtr_))
 {
 }
 
@@ -34,13 +33,13 @@ MoveSecondaryStatus & MoveSecondaryStatus::operator=(MoveSecondaryStatus && othe
 {
     if (this != &other)
     {
-        secondaryMoveResultSPtr_ = move(other.secondaryMoveResultSPtr_);
+        secondaryMoveResultSPtr_ = std::move(other.secondaryMoveResultSPtr_);
     }
 
     return *this;
 }
 
-shared_ptr<SecondaryMoveResult> const & MoveSecondaryStatus::GetMoveSecondaryResult()
+std::shared_ptr<SecondaryMoveResult> const & MoveSecondaryStatus::GetMoveSecondaryResult()
 {
     return secondaryMoveResultSPtr_;
 }

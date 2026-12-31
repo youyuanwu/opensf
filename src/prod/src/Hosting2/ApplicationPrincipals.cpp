@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <set>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
@@ -24,16 +22,15 @@ import opensf.common.tracing;
 import opensf.hosting.accounts;
 import opensf.hosting.principals;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
 
 StringLiteral const TraceApplicationPrincipals("ApplicationPrincipals");
 
-GlobalWString ApplicationPrincipals::WinFabAplicationGroupCommentPrefix = make_global<wstring>(L"WinFabApplication");
-GlobalWString ApplicationPrincipals::WinFabAplicationLocalGroupComment = make_global<wstring>(L"WinFabApplication-LocalGroup");
-GlobalWString ApplicationPrincipals::GroupNamePrefix = make_global<wstring>(L"WF-App-");
+GlobalWString ApplicationPrincipals::WinFabAplicationGroupCommentPrefix = make_global<std::wstring>(L"WinFabApplication");
+GlobalWString ApplicationPrincipals::WinFabAplicationLocalGroupComment = make_global<std::wstring>(L"WinFabApplication-LocalGroup");
+GlobalWString ApplicationPrincipals::GroupNamePrefix = make_global<std::wstring>(L"WF-App-");
 
 ApplicationPrincipals::ApplicationPrincipals(ConfigureSecurityPrincipalRequest && request)
     : StateMachine(Inactive),
@@ -55,7 +52,7 @@ ApplicationPrincipals::~ApplicationPrincipals()
 }
 
 ErrorCode ApplicationPrincipals::SetupApplicationPrincipals(
-    /* [in][out] */ vector<SecurityUserDescription> & failedUsers)
+    /* [in][out] */ std::vector<SecurityUserDescription> & failedUsers)
 {
     WriteInfo(
         TraceApplicationPrincipals,
@@ -71,7 +68,7 @@ ErrorCode ApplicationPrincipals::SetupApplicationPrincipals(
             it->NTLMAuthenticationPolicy.IsEnabled = true;
         }
 
-        SecurityGroupSPtr group = make_shared<SecurityGroup>(applicationId_, *it);
+        SecurityGroupSPtr group = std::make_shared<SecurityGroup>(applicationId_, *it);
         auto error = CreateOrLoadSecurityPrincipal(group, false, (*it).Name, applicationPackageCounter_);
         if (!error.IsSuccess())
         {
@@ -84,8 +81,8 @@ ErrorCode ApplicationPrincipals::SetupApplicationPrincipals(
             return error;
         }
 
-        applicationGroupNameMap_.insert(make_pair(group->Name, group->AccountName));
-        groups_.push_back(move(group));
+        applicationGroupNameMap_.insert(std::make_pair(group->Name, group->AccountName));
+        groups_.push_back(std::move(group));
     }
 
     for (auto it = principalsDescription_.Users.begin(); it != principalsDescription_.Users.end(); ++it)
@@ -169,7 +166,7 @@ void ApplicationPrincipals::RetryUserCreation(std::vector<ServiceModel::Security
     }
 
     bool configureAppGroup = false;
-    vector<SecurityUserDescription> newFailedUsers;
+    std::vector<SecurityUserDescription> newFailedUsers;
     for(auto it = failedUsers.begin(); it != failedUsers.end(); ++it)
     {
         auto processUserError = this->ProcessUser(*it);
@@ -208,7 +205,7 @@ void ApplicationPrincipals::RetryUserCreation(std::vector<ServiceModel::Security
 
     if(newFailedUsers.size() > 0 || !error.IsSuccess())
     {
-        this->ScheduleUserCreation(move(newFailedUsers));
+        this->ScheduleUserCreation(std::move(newFailedUsers));
     }
     else
     {
@@ -266,7 +263,7 @@ Common::ErrorCode ApplicationPrincipals::UpdateApplicationPrincipals(
     for (auto it = principals.Groups.begin(); it != principals.Groups.end(); ++it)
     {
         auto const & newGroup = *it;
-        auto it2 = find_if(
+        auto it2 = std::find_if(
             principalsDescription_.Groups.begin(),
             principalsDescription_.Groups.end(),
             [&newGroup](SecurityGroupDescription const & group) { return group.Name == newGroup.Name; });
@@ -295,7 +292,7 @@ Common::ErrorCode ApplicationPrincipals::UpdateApplicationPrincipals(
     {
         // Check that the user doesn't already exist
         auto & name = it->Name;
-        auto itCrt = find_if(principalsDescription_.Users.begin(), principalsDescription_.Users.end(), [&name](SecurityUserDescription const & user) { return user.Name == name; });
+        auto itCrt = std::find_if(principalsDescription_.Users.begin(), principalsDescription_.Users.end(), [&name](SecurityUserDescription const & user) { return user.Name == name; });
         if (itCrt != principalsDescription_.Users.end())
         {
             WriteInfo(
@@ -363,7 +360,7 @@ Common::ErrorCode ApplicationPrincipals::UpdateApplicationPrincipals(
 }
 
 Common::ErrorCode ApplicationPrincipals::GetSecurityPrincipalInformation(
-    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ std::vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     std::uint64_t previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -378,19 +375,19 @@ Common::ErrorCode ApplicationPrincipals::GetSecurityPrincipalInformation(
     auto transitionError = TransitionToGettingPrincipalPreviousState(previousState);
     if (!transitionError.IsSuccess() && error.IsSuccess())
     {
-        error.Overwrite(move(transitionError));
+        error.Overwrite(std::move(transitionError));
     }
 
     return error;
 }
 
 Common::ErrorCode ApplicationPrincipals::InternalGetSecurityPrincipalInformation(
-    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ std::vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     ErrorCode error(ErrorCodeValue::Success);
     for (auto iter = users_.begin(); iter != users_.end(); ++iter)
     {
-        wstring sid;
+        std::wstring sid;
         error = (*iter)->SidObj->ToString(sid);
         if (!error.IsSuccess())
         {
@@ -404,15 +401,15 @@ Common::ErrorCode ApplicationPrincipals::InternalGetSecurityPrincipalInformation
         }
 
         bool isLocal = (*iter)->AccountType == ServiceModel::SecurityPrincipalAccountType::LocalUser;
-        auto principalInfo = make_shared<SecurityPrincipalInformation>((*iter)->Name, (*iter)->Name, sid, isLocal);
-        principalInformation.push_back(move(principalInfo));
+        auto principalInfo = std::make_shared<SecurityPrincipalInformation>((*iter)->Name, (*iter)->Name, sid, isLocal);
+        principalInformation.push_back(std::move(principalInfo));
     }
 
     if (error.IsSuccess())
     {
         for (auto it = groups_.begin(); it != groups_.end(); ++it)
         {
-            wstring sid;
+            std::wstring sid;
             error = (*it)->SidObj->ToString(sid);
             if (!error.IsSuccess())
             {
@@ -425,8 +422,8 @@ Common::ErrorCode ApplicationPrincipals::InternalGetSecurityPrincipalInformation
                 break;
             }
 
-            auto principalInfo = make_shared<SecurityPrincipalInformation>((*it)->Name, (*it)->AccountName, sid, false);
-            principalInformation.push_back(move(principalInfo));
+            auto principalInfo = std::make_shared<SecurityPrincipalInformation>((*it)->Name, (*it)->AccountName, sid, false);
+            principalInformation.push_back(std::move(principalInfo));
         }
     }
 
@@ -489,7 +486,7 @@ ErrorCode ApplicationPrincipals::ProcessUser(SecurityUserDescription & securityU
         securityUser.NTLMAuthenticationPolicy.IsPasswordSecretEncrypted = HostingConfig().GetConfig().NTLMAuthenticationPasswordSecretEntry.IsEncrypted();
     }
 
-    std::vector<wstring> actualParentApplicationGroupNames;
+    std::vector<std::wstring> actualParentApplicationGroupNames;
     for(auto groupNameIter = securityUser.ParentApplicationGroups.begin(); groupNameIter != securityUser.ParentApplicationGroups.end(); ++groupNameIter)
     {
         auto mapIter = applicationGroupNameMap_.find(*groupNameIter);
@@ -507,7 +504,7 @@ ErrorCode ApplicationPrincipals::ProcessUser(SecurityUserDescription & securityU
     SecurityUserSPtr user = SecurityUser::CreateSecurityUser(applicationId_, userDescription);
     if(user->AccountType == SecurityPrincipalAccountType::LocalUser)
     {
-        auto localUser = shared_ptr<ISecurityPrincipal>(dynamic_pointer_cast<ISecurityPrincipal>(user));
+        auto localUser = std::shared_ptr<ISecurityPrincipal>(std::dynamic_pointer_cast<ISecurityPrincipal>(user));
 
         auto error = CreateOrLoadSecurityPrincipal(localUser, true, userDescription.Name, applicationPackageCounter_);
         if(!error.IsSuccess())
@@ -530,7 +527,7 @@ ErrorCode ApplicationPrincipals::ProcessUser(SecurityUserDescription & securityU
         }
     }
 
-    users_.push_back(move(user));
+    users_.push_back(std::move(user));
 
     return ErrorCodeValue::Success;
 }
@@ -544,9 +541,9 @@ ErrorCode ApplicationPrincipals::CreateOrLoadSecurityPrincipal(
     if(principal->NTLMAuthenticationPolicy.IsEnabled)
     {
         bool canSkipAddCounter = (applicationPackageCounter == ApplicationIdentifier::FabricSystemAppId->ApplicationNumber);
-        wstring accountName = AccountHelper::GetAccountName(principalName, applicationPackageCounter, canSkipAddCounter);
+        std::wstring accountName = AccountHelper::GetAccountName(principalName, applicationPackageCounter, canSkipAddCounter);
         MutexHandleUPtr mutex;
-        wstring mutexName = PrincipalsProvider::GlobalMutexName;
+        std::wstring mutexName = PrincipalsProvider::GlobalMutexName;
 #if !defined(PLATFORM_UNIX)
         mutexName.append(accountName);
 #else
@@ -558,7 +555,7 @@ ErrorCode ApplicationPrincipals::CreateOrLoadSecurityPrincipal(
             return error;
         }
 
-        wstring comment;
+        std::wstring comment;
         error = isSecurityUser ? SecurityPrincipalHelper::GetUserComment(accountName, comment) : SecurityPrincipalHelper::GetGroupComment(accountName, comment);
         if(error.IsSuccess())
         {
@@ -644,7 +641,7 @@ ErrorCode ApplicationPrincipals::CreateOrLoadSecurityPrincipal(
     }
     else
     {
-        wstring comment = ApplicationPrincipals::CreateComment(principalName, nodeId_, applicationId_);
+        std::wstring comment = ApplicationPrincipals::CreateComment(principalName, nodeId_, applicationId_);
         auto error = principal->CreateAccountwithRandomName(comment);
         WriteInfo(
             TraceApplicationPrincipals,
@@ -692,7 +689,7 @@ void ApplicationPrincipals::CleanupApplicationPrincipals()
     {
         if((*it)->AccountType == SecurityPrincipalAccountType::LocalUser)
         {
-            auto localUser = shared_ptr<ISecurityPrincipal>(dynamic_pointer_cast<ISecurityPrincipal>(*it));
+            auto localUser = std::shared_ptr<ISecurityPrincipal>(std::dynamic_pointer_cast<ISecurityPrincipal>(*it));
 
             error = DeleteOrUnloadSecurityPrincipal(localUser, true);
             if(!error.IsSuccess())
@@ -718,7 +715,7 @@ ErrorCode ApplicationPrincipals::DeleteOrUnloadSecurityPrincipal(ISecurityPrinci
     if(principal->NTLMAuthenticationPolicy.IsEnabled)
     {
         MutexHandleUPtr mutex;
-        wstring mutexName = PrincipalsProvider::GlobalMutexName;
+        std::wstring mutexName = PrincipalsProvider::GlobalMutexName;
         mutexName.append(principal->AccountName);
         error = SecurityPrincipalHelper::AcquireMutex(mutexName, mutex);
         if (!error.IsSuccess())
@@ -726,7 +723,7 @@ ErrorCode ApplicationPrincipals::DeleteOrUnloadSecurityPrincipal(ISecurityPrinci
             return error;
         }
 
-        wstring comment;
+        std::wstring comment;
         error = isSecurityUser ? SecurityPrincipalHelper::GetUserComment(principal->AccountName, comment) : SecurityPrincipalHelper::GetGroupComment(principal->AccountName, comment);
         if(error.IsSuccess())
         {
@@ -822,12 +819,12 @@ void ApplicationPrincipals::CleanupGroups(std::wstring const& nodeId, std::wstri
         {
             for (DWORD i = 0; i < entriesRead; i++)
             {
-                wstring comment(p->lgrpi1_comment);
-                wstring name(p->lgrpi1_name);
+                std::wstring comment(p->lgrpi1_comment);
+                std::wstring name(p->lgrpi1_name);
                 bool isLastNodeInComment = false;
 
                 MutexHandleUPtr mutex;
-                wstring mutexName = PrincipalsProvider::GlobalMutexName;
+                std::wstring mutexName = PrincipalsProvider::GlobalMutexName;
                 mutexName.append(name);
                 error = SecurityPrincipalHelper::AcquireMutex(mutexName, mutex);
                 if (error.IsSuccess())
@@ -914,10 +911,10 @@ void ApplicationPrincipals::CleanupUsers(std::wstring const& nodeId, std::wstrin
             p = pBuff;
             for(; entryCount > 0; entryCount--)
             {
-                wstring comment(p->usri1_comment);
-                wstring name(p->usri1_name);
+                std::wstring comment(p->usri1_comment);
+                std::wstring name(p->usri1_name);
                 MutexHandleUPtr mutex;
-                wstring mutexName = PrincipalsProvider::GlobalMutexName;
+                std::wstring mutexName = PrincipalsProvider::GlobalMutexName;
                 mutexName.append(name);
                 error = SecurityPrincipalHelper::AcquireMutex(mutexName, mutex);
                 if (error.IsSuccess())
@@ -979,8 +976,8 @@ void ApplicationPrincipals::CleanupUsers(std::wstring const& nodeId, std::wstrin
     } while (status == ERROR_MORE_DATA);
 }
 #else
-void ApplicationPrincipals::CleanupGroups(wstring const &, wstring const &) {}
-void ApplicationPrincipals::CleanupUsers(wstring const &, wstring const &) {}
+void ApplicationPrincipals::CleanupGroups(std::wstring const &, std::wstring const &) {}
+void ApplicationPrincipals::CleanupUsers(std::wstring const &, std::wstring const &) {}
 #endif
 
 void ApplicationPrincipals::CleanupEnvironment(std::wstring const& nodeId, std::wstring const& appId)
@@ -994,9 +991,9 @@ void ApplicationPrincipals::CleanupEnvironment(std::wstring const& nodeId, std::
     ApplicationPrincipals::CleanupUsers(nodeId, appId);
 }
 
-wstring ApplicationPrincipals::CreateComment(wstring const& actualAccountName, wstring const& nodeIds, wstring const& appId)
+std::wstring ApplicationPrincipals::CreateComment(std::wstring const& actualAccountName, std::wstring const& nodeIds, std::wstring const& appId)
 {
-    wstring comment = *(ApplicationPrincipals::WinFabAplicationGroupCommentPrefix) + L"|" +
+    std::wstring comment = *(ApplicationPrincipals::WinFabAplicationGroupCommentPrefix) + L"|" +
         actualAccountName + L"|" +
         nodeIds + L"|" +
         appId;
@@ -1004,29 +1001,29 @@ wstring ApplicationPrincipals::CreateComment(wstring const& actualAccountName, w
     return comment;
 }
 
-ErrorCode ApplicationPrincipals::AddNodeToComment(wstring & comment)
+ErrorCode ApplicationPrincipals::AddNodeToComment(std::wstring & comment)
 {
-    if(StringUtility::StartsWith<wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
+    if(StringUtility::StartsWith<std::wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
     {
         StringCollection collection;
-        StringUtility::Split<wstring>(comment, collection, L"|");
+        StringUtility::Split<std::wstring>(comment, collection, L"|");
         if(collection.size() == 4)
         {
             StringCollection nodeIds;
-            StringUtility::Split<wstring>(collection[2], nodeIds, L",");
+            StringUtility::Split<std::wstring>(collection[2], nodeIds, L",");
             ASSERT_IF(nodeIds.size() == 0, "nodeIds in comment '{0}' cannot be empty", comment);
 
             ASSERT_IF(collection[3] != applicationId_, "AppId {0} did not match in comment '{1}'", applicationId_, comment);
 
             // Assert that NodeId is not already present for Non-SystemApplication comments            
-            auto nodeIdIter = find(nodeIds.begin(), nodeIds.end(), nodeId_);
+            auto nodeIdIter = std::find(nodeIds.begin(), nodeIds.end(), nodeId_);
             ASSERT_IF(
                 !StringUtility::AreEqualCaseInsensitive(applicationId_, ApplicationIdentifier::FabricSystemAppId->ToString()) && nodeIdIter != nodeIds.end(),
                 "Current nodeId {0} cannot be in comment '{1}'", nodeId_, comment);
 
             if(nodeIdIter == nodeIds.end())
             {
-                wstring newNodeIds = collection[2] + L"," + nodeId_;
+                std::wstring newNodeIds = collection[2] + L"," + nodeId_;
                 comment = CreateComment(collection[1], newNodeIds, applicationId_);
             }
 
@@ -1044,18 +1041,18 @@ ErrorCode ApplicationPrincipals::AddNodeToComment(wstring & comment)
 }
 
 ErrorCode ApplicationPrincipals::RemoveNodeFromComment(
-    wstring & comment,
-    wstring const& nodeId,
+    std::wstring & comment,
+    std::wstring const& nodeId,
     bool removeAll /*Indicates if all of entries for the given NodeId should be removed*/)
 {
-    if(StringUtility::StartsWith<wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
+    if(StringUtility::StartsWith<std::wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
     {
         StringCollection collection;
-        StringUtility::Split<wstring>(comment, collection, L"|");
+        StringUtility::Split<std::wstring>(comment, collection, L"|");
         if(collection.size() == 4)
         {
             StringCollection nodeIds;
-            StringUtility::Split<wstring>(collection[2], nodeIds, L",");
+            StringUtility::Split<std::wstring>(collection[2], nodeIds, L",");
             ASSERT_IF(nodeIds.size() < 2, "nodeIds in comment '{0}' cannot be of size less than 2", comment);
 
             if(removeAll)
@@ -1075,13 +1072,13 @@ ErrorCode ApplicationPrincipals::RemoveNodeFromComment(
             }
             else
             {
-                auto nodeIdIter = find(nodeIds.begin(), nodeIds.end(), nodeId);
+                auto nodeIdIter = std::find(nodeIds.begin(), nodeIds.end(), nodeId);
                 ASSERT_IF(nodeIdIter == nodeIds.end(), "Current nodeId {0} should be in comment '{1}'", nodeId, comment);
                 nodeIds.erase(nodeIdIter);
             }
 
             auto iter = nodeIds.begin();
-            wstring newNodeIds = *iter;
+            std::wstring newNodeIds = *iter;
             ++iter;
             for(; iter != nodeIds.end(); ++iter)
             {
@@ -1101,17 +1098,17 @@ ErrorCode ApplicationPrincipals::RemoveNodeFromComment(
 }
 
 bool ApplicationPrincipals::IsPrincipalOwned(
-    wstring const& comment,
-    wstring const& nodeId,
-    wstring const& appId,
+    std::wstring const& comment,
+    std::wstring const& nodeId,
+    std::wstring const& appId,
     bool removeAll /*Indicates if all of entries for the given NodeId should be considered for computing 'isLastNodeInComment'*/,
     bool & isLastNodeInComment)
 {
     isLastNodeInComment = false;
-    if(StringUtility::StartsWith<wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
+    if(StringUtility::StartsWith<std::wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
     {
         StringCollection collection;
-        StringUtility::Split<wstring>(comment, collection, L"|");
+        StringUtility::Split<std::wstring>(comment, collection, L"|");
         if(collection.size() != 4 || collection[0] != ApplicationPrincipals::WinFabAplicationGroupCommentPrefix)
         {
             return false;
@@ -1123,7 +1120,7 @@ bool ApplicationPrincipals::IsPrincipalOwned(
         if(!nodeId.empty())
         {
             StringCollection nodeIds;
-            StringUtility::Split<wstring>(collection[2], nodeIds, L",");
+            StringUtility::Split<std::wstring>(collection[2], nodeIds, L",");
             ASSERT_IF(nodeIds.size() == 0, "nodeIds in comment '{0}' cannot be empty", comment);
 
             for(auto nodeIdIter = nodeIds.begin(); nodeIdIter != nodeIds.end(); ++nodeIdIter)
@@ -1155,7 +1152,7 @@ bool ApplicationPrincipals::IsPrincipalOwned(
     return false;
 }
 
-ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, /* [out] */ SecurityUserSPtr & secUser)
+ErrorCode ApplicationPrincipals::GetSecurityUser(std::wstring const & name, /* [out] */ SecurityUserSPtr & secUser)
 {
     std::uint64_t previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -1189,7 +1186,7 @@ ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, /* [out] 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationPrincipals::GetSecurityGroup(wstring const & name, /* [out] */ SecurityGroupSPtr & secUser)
+ErrorCode ApplicationPrincipals::GetSecurityGroup(std::wstring const & name, /* [out] */ SecurityGroupSPtr & secUser)
 {
     std::uint64_t previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -1247,14 +1244,14 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
             error);
     }
 
-    vector<SidPointer> members;
-    set<wstring, Common::IsLessCaseInsensitiveComparer<std::wstring>> uniquemembers;
+    std::vector<SidPointer> members;
+    std::set<std::wstring, Common::IsLessCaseInsensitiveComparer<std::wstring>> uniquemembers;
 
     for (auto iter = users_.begin(); iter != users_.end(); ++iter)
     {
         if ((*iter)->AccountType == ServiceModel::SecurityPrincipalAccountType::LocalUser)
         {
-            wstring sid;
+            std::wstring sid;
             error = (*iter)->SidObj->ToString(sid);
             if (!error.IsSuccess())
             {
@@ -1298,7 +1295,7 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
     return error;
 }
 
-wstring ApplicationPrincipals::GetApplicationLocalGroupName(wstring const & nodeId, std::uint32_t applicationCounter)
+std::wstring ApplicationPrincipals::GetApplicationLocalGroupName(std::wstring const & nodeId, std::uint32_t applicationCounter)
 {
     return wformatString("{0}{1}-{2}",
         ApplicationPrincipals::GroupNamePrefix,
@@ -1325,14 +1322,14 @@ ErrorCode ApplicationPrincipals::Open()
         return error;
     }
 
-    vector<SecurityUserDescription> failedUsers;
+    std::vector<SecurityUserDescription> failedUsers;
     error = this->SetupApplicationPrincipals(failedUsers);
 
     if (error.IsSuccess())
     {
         if (failedUsers.size() > 0)
         {
-            error = this->ScheduleUserCreation(move(failedUsers));
+            error = this->ScheduleUserCreation(std::move(failedUsers));
         }
         else
         {

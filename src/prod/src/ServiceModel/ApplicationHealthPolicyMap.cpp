@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiList.h"
 
@@ -13,7 +12,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,17 +23,17 @@ ApplicationHealthPolicyMap::ApplicationHealthPolicyMap()
 #if defined(PLATFORM_UNIX)
 void ApplicationHealthPolicyMap::Insert(std::wstring & appName, ApplicationHealthPolicy && policy)
 {
-	map_.insert(make_pair<wstring&, ApplicationHealthPolicy&&>(appName, move(policy)));
+	map_.insert(std::make_pair<std::wstring&, ApplicationHealthPolicy&&>(appName, std::move(policy)));
 }
 #else
 void ApplicationHealthPolicyMap::Insert(std::wstring const & appName, ApplicationHealthPolicy && policy)
 
 {
-    map_.insert(make_pair(appName, move(policy)));
+    map_.insert(std::make_pair(appName, std::move(policy)));
 }
 #endif
 
-std::shared_ptr<ApplicationHealthPolicy> ApplicationHealthPolicyMap::GetApplicationHealthPolicy(wstring const & applicationName) const
+std::shared_ptr<ApplicationHealthPolicy> ApplicationHealthPolicyMap::GetApplicationHealthPolicy(std::wstring const & applicationName) const
 {
     auto iter  = map_.find(applicationName);
     if (iter == map_.end())
@@ -44,11 +42,11 @@ std::shared_ptr<ApplicationHealthPolicy> ApplicationHealthPolicyMap::GetApplicat
     }
     else
     {
-        return make_shared<ApplicationHealthPolicy>(iter->second);
+        return std::make_shared<ApplicationHealthPolicy>(iter->second);
     }
 }
 
-bool ApplicationHealthPolicyMap::TryValidate(/* [in][out] */ wstring & validationErrorMessage) const
+bool ApplicationHealthPolicyMap::TryValidate(/* [in][out] */ std::wstring & validationErrorMessage) const
 {
     for (auto const & entry : map_)
     {
@@ -86,19 +84,19 @@ bool ApplicationHealthPolicyMap::operator != (ApplicationHealthPolicyMap const &
     return !(*this == other);
 }
 
-wstring ApplicationHealthPolicyMap::ToString() const
+std::wstring ApplicationHealthPolicyMap::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ApplicationHealthPolicyMap&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
-ErrorCode ApplicationHealthPolicyMap::FromString(wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicyMap & ApplicationHealthPolicyMap)
+ErrorCode ApplicationHealthPolicyMap::FromString(std::wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicyMap & ApplicationHealthPolicyMap)
 {
     return opensf::deserialize_json(ApplicationHealthPolicyMap, applicationHealthPolicyStr);
 }
@@ -136,7 +134,7 @@ Common::ErrorCode ApplicationHealthPolicyMap::FromPublicApiMap(
     /* [in][out] */ std::map<std::wstring, ApplicationHealthPolicy> & map)
 {
     ErrorCode error(ErrorCodeValue::Success);
-    for (size_t i = 0; i < publicAppHealthPolicyMap.Count; ++i)
+    for (std::size_t i = 0; i < publicAppHealthPolicyMap.Count; ++i)
     {
         auto publicApplicationHealthPolicyItem = publicAppHealthPolicyMap.Items[i];
         if (publicApplicationHealthPolicyItem.HealthPolicy == nullptr)
@@ -161,7 +159,7 @@ Common::ErrorCode ApplicationHealthPolicyMap::FromPublicApiMap(
             return error;
         }
 
-        map.insert(make_pair<wstring, ApplicationHealthPolicy>(appName.ToString(), move(healthPolicy)));
+        map.insert(std::make_pair<std::wstring, ApplicationHealthPolicy>(appName.ToString(), std::move(healthPolicy)));
     }
 
     return ErrorCode(ErrorCodeValue::Success);

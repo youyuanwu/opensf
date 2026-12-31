@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
+#include "Transport/ComponentImports.h"
 #include "Common/Stopwatch.h"
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/EventTypes.h"
@@ -25,7 +25,6 @@ import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -36,19 +35,19 @@ namespace
 SecurityContextSPtr SecurityContext::Create(
     IConnectionSPtr const & connection,
     TransportSecuritySPtr const & transportSecurity,
-    wstring const & targetName,
+    std::wstring const & targetName,
     ListenInstance localListenInstance)
 {
     SecurityContextSPtr result;
 
     if (SecurityContextSsl::Supports(transportSecurity->SecurityProvider))
     {
-        result = make_shared<SecurityContextSsl>(connection, transportSecurity, targetName, localListenInstance);
+        result = std::make_shared<SecurityContextSsl>(connection, transportSecurity, targetName, localListenInstance);
     }
 #ifndef PLATFORM_UNIX
     else if (SecurityContextWin::Supports(transportSecurity->SecurityProvider))
     {
-        result = make_shared<SecurityContextWin>(connection, transportSecurity, targetName, localListenInstance);
+        result = std::make_shared<SecurityContextWin>(connection, transportSecurity, targetName, localListenInstance);
     }
 #endif
 
@@ -63,7 +62,7 @@ SecurityContextSPtr SecurityContext::Create(
 SecurityContext::SecurityContext(
     IConnectionSPtr const & connection,
     TransportSecuritySPtr const & transportSecurity,
-    wstring const & targetName,
+    std::wstring const & targetName,
     ListenInstance localListenInstance)
     : connection_(connection)
     , id_(connection->TraceId())
@@ -134,20 +133,20 @@ void SecurityContext::Initialize()
 
 ErrorCode SecurityContext::FaultToReport() const
 {
-    wstring errorMsg = wformatString(
+    std::wstring errorMsg = wformatString(
         "{0}: {1}",
         inbound_ ? ErrorCodeValue::ConnectionDenied : ErrorCodeValue::ServerAuthenticationFailed,
         ErrorCodeValue::Enum(connectionAuthorizationState_));
 
     if (IsConnectionAuthorizationFailureRetryable())
     {
-        return ErrorCode(ErrorCodeValue::Enum(connectionAuthorizationState_), move(errorMsg));
+        return ErrorCode(ErrorCodeValue::Enum(connectionAuthorizationState_), std::move(errorMsg));
     }
 
     // FabricClient stops retrying on the following error code values.
     return ErrorCode(
         inbound_ ? ErrorCodeValue::ConnectionDenied : ErrorCodeValue::ServerAuthenticationFailed,
-        move(errorMsg));
+        std::move(errorMsg));
 }
 
 void SecurityContext::CreateSessionExpirationTimer()
@@ -180,14 +179,14 @@ SecurityContext::~SecurityContext()
 
 ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage)
 {
-    vector<::byte> merged;
+    std::vector<::byte> merged;
     if (!inputMessage)
     {
         return merged;
     }
 
-    size_t securityTokenSize = 0;
-    vector<const_buffer> inputBufferList;
+    std::size_t securityTokenSize = 0;
+    std::vector<const_buffer> inputBufferList;
     inputMessage->GetBody(inputBufferList);
     for (auto const & buffer : inputBufferList)
     {
@@ -195,7 +194,7 @@ ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessag
     }
 
     merged.resize(securityTokenSize);
-    size_t offset = 0;
+    std::size_t offset = 0;
 
     for (auto const & buffer : inputBufferList)
     {
@@ -223,7 +222,7 @@ void SecurityContext::SearchForServerAuthHeaderOnFirstIncomingMessage(MessageUPt
             auto metadata = serverAuthHeader.TakeClaimsRetrievalMetadata();
             if (metadata)
             {
-                transportSecurity_->SetClaimsRetrievalMetadata(move(*metadata));
+                transportSecurity_->SetClaimsRetrievalMetadata(std::move(*metadata));
             }
         }
     }
@@ -475,9 +474,9 @@ MessageUPtr SecurityContext::CreateSecurityNegoMessage(PSecBufferDesc pBuffers)
     return message;
 }
 
-void SecurityContext::FreeSecurityBuffers(vector<Common::const_buffer> const & buffers, void *)
+void SecurityContext::FreeSecurityBuffers(std::vector<Common::const_buffer> const & buffers, void *)
 {
-    for (size_t i = 0; i < buffers.size(); i++)
+    for (std::size_t i = 0; i < buffers.size(); i++)
     {
         ::FreeContextBuffer(reinterpret_cast<char*>(const_cast<unsigned char*>(buffers[i].data())));
     }
@@ -543,7 +542,7 @@ void SecurityContext::SetNegotiationStartIfNeeded()
 MessageUPtr SecurityContext::CreateConnectionAuthMessage(ErrorCode const & authStatus)
 {
     ConnectionAuthMessage mb(authStatus.Message, roleMask_);
-    MessageUPtr message = make_unique<Message>(mb);
+    MessageUPtr message = std::make_unique<Message>(mb);
     message->Headers.Add(MessageIdHeader());
     message->Headers.Add(ActorHeader(Actor::TransportSendTarget));
     message->Headers.Add(ActionHeader(*Constants::ConnectionAuth));
@@ -711,20 +710,20 @@ ConnectionAuthMessage::ConnectionAuthMessage()
 {
 }
 
-ConnectionAuthMessage::ConnectionAuthMessage(wstring const & errorMessage, RoleMask::Enum roleGranted)
+ConnectionAuthMessage::ConnectionAuthMessage(std::wstring const & errorMessage, RoleMask::Enum roleGranted)
     : errorMessage_(errorMessage)
     , roleGranted_(roleGranted)
 {
 }
 
-wstring const & ConnectionAuthMessage::ErrorMessage() const
+std::wstring const & ConnectionAuthMessage::ErrorMessage() const
 {
     return errorMessage_;
 }
 
-wstring && ConnectionAuthMessage::TakeMessage()
+std::wstring && ConnectionAuthMessage::TakeMessage()
 {
-    return move(errorMessage_);
+    return std::move(errorMessage_);
 }
 
 void ConnectionAuthMessage::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const

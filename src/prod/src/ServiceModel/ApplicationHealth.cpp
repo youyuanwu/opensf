@@ -17,7 +17,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -42,10 +41,10 @@ ApplicationHealth::ApplicationHealth(
     std::vector<ServiceAggregatedHealthState> && servicesAggregatedHealthStates,
     std::vector<DeployedApplicationAggregatedHealthState> && deployedApplicationsAggregatedHealthStates,
     HealthStatisticsUPtr && healthStatistics)
-    : EntityHealthBase(move(events), aggregatedHealthState, move(unhealthyEvaluations), move(healthStatistics))
+    : EntityHealthBase(std::move(events), aggregatedHealthState, std::move(unhealthyEvaluations), std::move(healthStatistics))
     , applicationName_(applicationName)
-    , servicesAggregatedHealthStates_(move(servicesAggregatedHealthStates))
-    , deployedApplicationsAggregatedHealthStates_(move(deployedApplicationsAggregatedHealthStates))
+    , servicesAggregatedHealthStates_(std::move(servicesAggregatedHealthStates))
+    , deployedApplicationsAggregatedHealthStates_(std::move(deployedApplicationsAggregatedHealthStates))
 {
 }
 
@@ -165,7 +164,7 @@ Common::ErrorCode ApplicationHealth::FromPublicApi(
             // HealthStatistics
             if (ex2->HealthStatistics != nullptr)
             {
-                healthStats_ = make_unique<HealthStatistics>();
+                healthStats_ = std::make_unique<HealthStatistics>();
                 error = healthStats_->FromPublicApi(ex2->HealthStatistics);
                 if (!error.IsSuccess()) { return error; }
             }

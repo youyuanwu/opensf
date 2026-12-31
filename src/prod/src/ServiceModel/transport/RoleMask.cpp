@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.security;
 
 using namespace Common;
-using namespace std;
 
 namespace Transport
 {

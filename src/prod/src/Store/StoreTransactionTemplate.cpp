@@ -15,7 +15,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("StoreTransaction");
@@ -36,8 +35,8 @@ public:
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : AsyncOperation(callback, root)
-        , storeTx_(move(storeTx))
-        , storeDataHolder_(make_unique<StoreDataHolder>(storeData))
+        , storeTx_(std::move(storeTx))
+        , storeDataHolder_(std::make_unique<StoreDataHolder>(storeData))
         , timeoutHelper_(timeout)
     {
     }
@@ -48,7 +47,7 @@ public:
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : AsyncOperation(callback, root)
-        , storeTx_(move(storeTx))
+        , storeTx_(std::move(storeTx))
         , storeDataHolder_(nullptr)
         , timeoutHelper_(timeout)
     {
@@ -136,9 +135,9 @@ StoreTransactionTemplate<TReplicatedStore>::StoreTransactionTemplate(Store::Repl
 
 template <class TReplicatedStore>
 StoreTransactionTemplate<TReplicatedStore>::StoreTransactionTemplate(StoreTransactionTemplate && other)
-    : ReplicaActivityTraceComponent(move(other))
-    , store_(move(other.store_))
-    , txSPtr_(move(other.txSPtr_))
+    : ReplicaActivityTraceComponent(std::move(other))
+    , store_(std::move(other.store_))
+    , txSPtr_(std::move(other.txSPtr_))
     , storeError_(other.storeError_)
     , isReadOnly_(other.isReadOnly_)
 {
@@ -150,12 +149,12 @@ StoreTransactionTemplate<TReplicatedStore> & StoreTransactionTemplate<TReplicate
 {
     if (this != &other)
     {
-        ReplicaActivityTraceComponent::operator=(move(other));
+        ReplicaActivityTraceComponent::operator=(std::move(other));
 
-        store_ = move(other.store_);
-        txSPtr_ = move(other.txSPtr_);
-        storeError_ = move(other.storeError_);
-        isReadOnly_ = move(other.isReadOnly_);
+        store_ = std::move(other.store_);
+        txSPtr_ = std::move(other.txSPtr_);
+        storeError_ = std::move(other.storeError_);
+        isReadOnly_ = std::move(other.isReadOnly_);
     }
 
     return *this;
@@ -311,7 +310,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::InternalReadExact(
 {
     if (!storeError_.IsSuccess()) { return storeError_; }
 
-    vector<byte> buffer;
+    std::vector<byte> buffer;
     std::int64_t operationLsn = -1;
 
     auto error = this->OnReadExact(type, key, buffer, operationLsn);
@@ -461,7 +460,7 @@ AsyncOperationSPtr StoreTransactionTemplate<TReplicatedStore>::BeginCommit(
     AsyncOperationSPtr const & root)
 {
     return AsyncOperation::CreateAndStart<CommitAsyncOperation>(
-        move(storeTx),
+        std::move(storeTx),
         timeout,
         callback,
         root);
@@ -476,7 +475,7 @@ AsyncOperationSPtr StoreTransactionTemplate<TReplicatedStore>::BeginCommit(
     AsyncOperationSPtr const & root)
 {
     return AsyncOperation::CreateAndStart<CommitAsyncOperation>(
-        move(storeTx),
+        std::move(storeTx),
         storeData,
         timeout,
         callback,
@@ -491,7 +490,7 @@ AsyncOperationSPtr StoreTransactionTemplate<TReplicatedStore>::BeginCommit(
     AsyncOperationSPtr const & root)
 {
     return BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         storeData,
         TimeSpan::MaxValue,
         callback,
@@ -612,7 +611,7 @@ ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnCreateEnumeration(
     std::wstring const & key,
     /* [out] */ IStoreBase::EnumerationSPtr & enumSPtr) const
 {
-    auto casted = dynamic_pointer_cast<ReplicatedStore::Transaction>(txSPtr_);
+    auto casted = std::dynamic_pointer_cast<ReplicatedStore::Transaction>(txSPtr_);
     if (!casted)
     {
         TRACE_ERROR_AND_TESTASSERT(
@@ -655,7 +654,7 @@ template<>
 ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
-    /* [out] */ vector<byte> & buffer,
+    /* [out] */ std::vector<byte> & buffer,
     /* [out] */ std::int64_t & operationLsn) const
 {
 
@@ -666,7 +665,7 @@ template<>
 ErrorCode StoreTransactionTemplate<IReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
-    /* [out] */ vector<byte> & buffer,
+    /* [out] */ std::vector<byte> & buffer,
     /* [out] */ std::int64_t & operationLsn) const
 {
 

@@ -20,7 +20,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;

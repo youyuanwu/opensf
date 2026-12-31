@@ -29,7 +29,6 @@ import opensf.replication.operations;
 using namespace Reliability::ReplicationComponent;
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace TransportTraceTagPrefix
 {
@@ -54,8 +53,8 @@ GlobalWString ReplicationTransport::RequestAckAction = make_global<std::wstring>
 GlobalWString ReplicationTransport::InduceFaultAction = make_global<std::wstring>(L"InduceFault");
 
 ReplicationTransport::ReplicationTransport(
-    wstring const & endpoint, 
-    wstring const & id) :
+    std::wstring const & endpoint,
+    std::wstring const & id) :
     unicastTransport_(DatagramTransportFactory::CreateTcp(endpoint, id, L"Replication")),
     endpoint_(),
     publishEndpoint_(),
@@ -90,9 +89,9 @@ ReplicationTransport::~ReplicationTransport()
     Stop();
 }
 
-std::shared_ptr<ReplicationTransport> ReplicationTransport::Create(wstring const & address, wstring const& id)
+std::shared_ptr<ReplicationTransport> ReplicationTransport::Create(std::wstring const & address, std::wstring const& id)
 {
-    auto transportSPtr = shared_ptr<ReplicationTransport>(
+    auto transportSPtr = std::shared_ptr<ReplicationTransport>(
         new ReplicationTransport(address, id));
 
     // all messages now pass through unreliable transport.
@@ -137,7 +136,7 @@ bool ReplicationTransport::SecuritySettingsMatch(SecuritySettings const & securi
 }
 
 ErrorCode ReplicationTransport::Start(
-    /* [in] */ wstring const & publishAddress,
+    /* [in] */ std::wstring const & publishAddress,
     /* [in][optional] */ SecuritySettings const & securitySettings)
 {
     auto errorCode = this->SetSecurity(securitySettings);
@@ -210,14 +209,14 @@ MessageUPtr ReplicationTransport::CreateAckMessage(
         Constants::NonInitializedLSN == copyQuorumLSN)
     {
         // If copy is done, use only replication LSN's in trace
-        message->SetLocalTraceContext(move(wformatString("{0}:{1},{2}", TransportTraceTagPrefix::ReplicationAck, replicationReceivedLSN, replicationQuorumLSN)));
+        message->SetLocalTraceContext(std::move(wformatString("{0}:{1},{2}", TransportTraceTagPrefix::ReplicationAck, replicationReceivedLSN, replicationQuorumLSN)));
     }
     else
     {
-        message->SetLocalTraceContext(move(wformatString("{0}:{1},{2}:{3},{4}", TransportTraceTagPrefix::ReplicationAck, replicationReceivedLSN, replicationQuorumLSN, copyReceivedLSN, copyQuorumLSN)));
+        message->SetLocalTraceContext(std::move(wformatString("{0}:{1},{2}:{3},{4}", TransportTraceTagPrefix::ReplicationAck, replicationReceivedLSN, replicationQuorumLSN, copyReceivedLSN, copyQuorumLSN)));
     }
 
-    return move(message);
+    return std::move(message);
 }
 
 void ReplicationTransport::GetAckFromMessage(
@@ -260,9 +259,9 @@ Transport::MessageUPtr ReplicationTransport::CreateCopyContextAckMessage(
         message->Headers.Add(OperationErrorHeader(errorCodeValue));
     }
 
-    message->SetLocalTraceContext(move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyContextAck, sequenceNumber)));
+    message->SetLocalTraceContext(std::move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyContextAck, sequenceNumber)));
 
-    return move(message);
+    return std::move(message);
 }
 
 void ReplicationTransport::GetCopyContextAckFromMessage(
@@ -300,9 +299,9 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
     operation->GetData(&bufferCount, &replicaBuffers);
 
     FABRIC_SEQUENCE_NUMBER sequenceNumber = operation->SequenceNumber;
-    vector<Common::const_buffer> buffers;
-    vector<std::uint32_t> segmentSizes;
-    vector<std::uint32_t> bufferCounts(1, bufferCount);
+    std::vector<Common::const_buffer> buffers;
+    std::vector<std::uint32_t> segmentSizes;
+    std::vector<std::uint32_t> bufferCounts(1, bufferCount);
 
     for (std::uint32_t i = 0; i < bufferCount; ++i)
     {
@@ -325,7 +324,7 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
     ByteBufferSPtr replicationOperationBodyHeaderBuffer;
     if (enableReplicationOperationHeaderInBody)
     {
-        replicationOperationBodyHeaderBuffer = make_shared<ByteBuffer>();
+        replicationOperationBodyHeaderBuffer = std::make_shared<ByteBuffer>();
         FabricSerializer::Serialize(&opHeader, *replicationOperationBodyHeaderBuffer);
     
         //adding the replicationOperationHeader as the first buffer.
@@ -335,14 +334,14 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
     void * state = nullptr;
 
     ComOperationCPtr copy(operation);
-    MoveCPtr<ComOperation> mover(move(copy));
+    MoveCPtr<ComOperation> mover(std::move(copy));
     MessageUPtr message = std::make_unique<Message>(
         buffers,
-        [mover, sequenceNumber, lastSequenceNumberInBatch, replicationOperationBodyHeaderBuffer] (vector<Common::const_buffer> const & buffers, void *)
+        [mover, sequenceNumber, lastSequenceNumberInBatch, replicationOperationBodyHeaderBuffer] (std::vector<Common::const_buffer> const & buffers, void *)
         {
             //replicationOperationBodyHeaderBuffer is captured as its value is placed in the buffers that are sent out with the message
             //if not captures, it could be garbage collected and no correct message buffer will be sent.
-            size_t size = 0;
+            std::size_t size = 0;
             for (auto const & buffer : buffers)
             {
                 size += buffer.size();
@@ -371,14 +370,14 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
     
     message->Headers.Add(MessageIdHeader());
 
-    message->SetLocalTraceContext(move(wformatString("{0}:{1}", TransportTraceTagPrefix::ReplicationOperation, sequenceNumber)));
+    message->SetLocalTraceContext(std::move(wformatString("{0}:{1}", TransportTraceTagPrefix::ReplicationOperation, sequenceNumber)));
 
-    return move(message);
+    return std::move(message);
 }
 
 bool ReplicationTransport::ReadOperationHeaderInBodyBytes(
     /* [in] */ Transport::Message & message,
-    /* [in][out] */ vector<Common::const_buffer> & msgBuffers,
+    /* [in][out] */ std::vector<Common::const_buffer> & msgBuffers,
     /* [out] */ ByteBuffer & bodyHeaderBytes)
 {
     bool bodyHeaderDetected = false;
@@ -437,7 +436,7 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
     //
     // Process ReplicationOperationHeader
     //
-    vector<const_buffer> msgBuffers;
+    std::vector<const_buffer> msgBuffers;
     bool isBodyValid = message.GetBody(msgBuffers);
     ASSERT_IF(!isBodyValid, "GetBody() in GetReplicationOperationFromMessage failed with message status {0}", message.Status);
     
@@ -446,8 +445,8 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
 
     if (bodyHeaderDetected || message.Headers.TryReadFirst(header))
     {
-        vector<std::uint32_t> segmentSizes = std::move(header.SegmentSizes);
-        vector<std::uint32_t> bufferCounts = std::move(header.BufferCounts);
+        std::vector<std::uint32_t> segmentSizes = std::move(header.SegmentSizes);
+        std::vector<std::uint32_t> bufferCounts = std::move(header.BufferCounts);
 
         FABRIC_SEQUENCE_NUMBER firstSequenceNumber = header.FirstSequenceNumber;
         FABRIC_SEQUENCE_NUMBER lastSequenceNumber = header.LastSequenceNumber;
@@ -484,14 +483,14 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
             return false;
         }
 
-        size_t start = 0;
-        size_t bufferStart = 0;
+        std::size_t start = 0;
+        std::size_t bufferStart = 0;
         int bufferIndex = 0;
 
         for (FABRIC_SEQUENCE_NUMBER lsn = firstSequenceNumber; lsn <= lastSequenceNumber; lsn++)
         {
             std::uint32_t bufferCount = bufferCounts[static_cast<std::uint32_t>(lsn - firstSequenceNumber)];
-            vector<std::uint32_t> segment(bufferCount);
+            std::vector<std::uint32_t> segment(bufferCount);
             if (start + bufferCount > segmentSizes.size())
             {
                 return false;
@@ -500,7 +499,7 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
             std::swap_ranges(segmentSizes.begin()+start, segmentSizes.begin()+start+bufferCount, segment.begin());
             start += bufferCount;
 
-            size_t totalSize = 0;
+            std::size_t totalSize = 0;
             for (auto it = segment.begin(); it != segment.end(); it++)
             {
                 totalSize += *it;
@@ -553,10 +552,10 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
 
 MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
     ComOperationCPtr const & operation,
-    vector<std::uint32_t> & segmentSizes)
+    std::vector<std::uint32_t> & segmentSizes)
 {
-    const wstring NullOperationTraceString(L"Null Operation");
-    const wstring EmptyOperationTraceString(L"Empty Operation");
+    const std::wstring NullOperationTraceString(L"Null Operation");
+    const std::wstring EmptyOperationTraceString(L"Empty Operation");
     MessageUPtr message;
 
     if (operation->IsEmpty())
@@ -580,7 +579,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
         {
             FABRIC_SEQUENCE_NUMBER sequenceNumber = operation->SequenceNumber;
 
-            vector<Common::const_buffer> buffers;
+            std::vector<Common::const_buffer> buffers;
 
             for (std::uint32_t i = 0; i < bufferCount; ++i)
             {
@@ -590,12 +589,12 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
 
             void * state = nullptr;
             ComOperationCPtr copy(operation);
-            MoveCPtr<ComOperation> mover(move(copy));
+            MoveCPtr<ComOperation> mover(std::move(copy));
             message = std::make_unique<Message>(
                 buffers,
-                [mover, sequenceNumber] (vector<Common::const_buffer> const & buffers, void *)
+                [mover, sequenceNumber] (std::vector<Common::const_buffer> const & buffers, void *)
             {
-                size_t size = 0;
+                std::size_t size = 0;
                 for (auto const & buffer : buffers)
                 {
                     size += buffer.size();
@@ -610,7 +609,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
         }
     }
 
-    return move(message);
+    return std::move(message);
 }
 
 MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody(
@@ -625,8 +624,8 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
 
     Common::Win32ULong bufferCount;
     FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
-    vector<Common::const_buffer> buffers;
-    vector<std::uint32_t> segmentSizes;
+    std::vector<Common::const_buffer> buffers;
+    std::vector<std::uint32_t> segmentSizes;
     
     FABRIC_SEQUENCE_NUMBER sequenceNumber;
 
@@ -655,7 +654,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
     }
 
     CopyOperationHeader copyOperationHeader(replicaId, epoch, operation->Metadata, std::move(segmentSizes), isLast);
-    copyOperationHeaderInBodyBuffer = make_shared<ByteBuffer>();
+    copyOperationHeaderInBodyBuffer = std::make_shared<ByteBuffer>();
     
     //serializing the copy operation header to bytes
     FabricSerializer::Serialize(&copyOperationHeader, *copyOperationHeaderInBodyBuffer);
@@ -665,14 +664,14 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
 
     void * state = nullptr;
     ComOperationCPtr copy(operation);
-    MoveCPtr<ComOperation> mover(move(copy));
+    MoveCPtr<ComOperation> mover(std::move(copy));
     message = std::make_unique<Message>(
         buffers,
-        [mover, sequenceNumber, isNullOperation, isEmptyOperation, copyOperationHeaderInBodyBuffer](vector<Common::const_buffer> const & buffers, void *)
+        [mover, sequenceNumber, isNullOperation, isEmptyOperation, copyOperationHeaderInBodyBuffer](std::vector<Common::const_buffer> const & buffers, void *)
     {
         //copyOperationHeaderInBodyBuffer is captured as its value is placed in the buffers that are sent out with the message
         //if not captured, it could be garbage collected and no correct message buffer will be sent.
-        size_t size = 0;
+        std::size_t size = 0;
         for (auto const & buffer : buffers)
         {
             size += buffer.size();
@@ -700,7 +699,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
     ASSERT_IF(copyOperationHeaderInBodyBuffer == nullptr, "copy operation header buffer cannot be null");
     message->Headers.Add(ReplicationOperationBodyHeader(static_cast<std::uint32_t>(copyOperationHeaderInBodyBuffer->size())));
 
-    return move(message);
+    return std::move(message);
 }
 
 MessageUPtr ReplicationTransport::CreateCopyOperationMessage(
@@ -724,9 +723,9 @@ MessageUPtr ReplicationTransport::CreateCopyOperationMessage(
             std::move(segmentSizes),
             isLast));
 
-        message->SetLocalTraceContext(move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyOperation, operation->SequenceNumber)));
+        message->SetLocalTraceContext(std::move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyOperation, operation->SequenceNumber)));
 
-        return move(message);
+        return std::move(message);
     }
     else
     {
@@ -736,9 +735,9 @@ MessageUPtr ReplicationTransport::CreateCopyOperationMessage(
             epoch,
             isLast);
 
-        message->SetLocalTraceContext(move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyOperation, operation->SequenceNumber)));
+        message->SetLocalTraceContext(std::move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyOperation, operation->SequenceNumber)));
 
-        return move(message);
+        return std::move(message);
     }
 }
 
@@ -753,7 +752,7 @@ bool ReplicationTransport::GetCopyOperationFromMessage(
     CopyOperationHeader header;
     isLast = false;
 
-    vector<const_buffer> msgBuffers;
+    std::vector<const_buffer> msgBuffers;
     bool isBodyValid = message.GetBody(msgBuffers);
     ASSERT_IF(!isBodyValid, "GetBody() in GetCopyOperationFromMessage failed with message status {0}", message.Status);
 
@@ -790,9 +789,9 @@ MessageUPtr ReplicationTransport::CreateCopyContextOperationMessage(
     message->Headers.Add(MessageIdHeader());
     message->Headers.Add(CopyContextOperationHeader(operation->Metadata, std::move(segmentSizes), isLast));
 
-    message->SetLocalTraceContext(move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyContextOperation, operation->SequenceNumber)));
+    message->SetLocalTraceContext(std::move(wformatString("{0}:{1}", TransportTraceTagPrefix::CopyContextOperation, operation->SequenceNumber)));
 
-    return move(message);
+    return std::move(message);
 }
 
 bool ReplicationTransport::GetCopyContextOperationFromMessage(
@@ -805,7 +804,7 @@ bool ReplicationTransport::GetCopyContextOperationFromMessage(
 
     if (message.Headers.TryReadFirst(header))
     {
-        vector<const_buffer> msgBuffers;
+        std::vector<const_buffer> msgBuffers;
         bool isBodyValid = message.GetBody(msgBuffers);
         ASSERT_IF(!isBodyValid, "GetBody() in GetCopyContextOperationFromMessage failed with message status {0}", message.Status);
 
@@ -833,9 +832,9 @@ MessageUPtr ReplicationTransport::CreateStartCopyMessage(
 
     message->Headers.Add(MessageIdHeader());
 
-    message->SetLocalTraceContext(move(wformatString("{0}:{1}", TransportTraceTagPrefix::StartCopy, replicationStartSequenceNumber)));
+    message->SetLocalTraceContext(std::move(wformatString("{0}:{1}", TransportTraceTagPrefix::StartCopy, replicationStartSequenceNumber)));
 
-    return move(message);
+    return std::move(message);
 }
 
 void ReplicationTransport::GetStartCopyFromMessage(
@@ -858,23 +857,23 @@ MessageUPtr ReplicationTransport::CreateRequestAckMessage()
 
     message->Headers.Add(MessageIdHeader());
 
-    message->SetLocalTraceContext(move(wformatString("{0}", TransportTraceTagPrefix::RequestAck)));
+    message->SetLocalTraceContext(std::move(wformatString("{0}", TransportTraceTagPrefix::RequestAck)));
 
-    return move(message);
+    return std::move(message);
 }
 
 MessageUPtr ReplicationTransport::CreateInduceFaultMessage(
     /* [in] */ FABRIC_REPLICA_ID targetReplicaId,
     /* [in] */ Common::Guid const & targetReplicaIncarnationId,
-    /* [in] */ wstring const & reason)
+    /* [in] */ std::wstring const & reason)
 {
     MessageUPtr message = std::make_unique<Transport::Message>(InduceFaultMessageBody(targetReplicaId, targetReplicaIncarnationId, reason));
 
     message->Headers.Add(MessageIdHeader());
 
-    message->SetLocalTraceContext(move(wformatString("{0}", TransportTraceTagPrefix::InduceFault)));
+    message->SetLocalTraceContext(std::move(wformatString("{0}", TransportTraceTagPrefix::InduceFault)));
 
-    return move(message);
+    return std::move(message);
 }
             
 void ReplicationTransport::GetInduceFaultFromMessage(
@@ -909,7 +908,7 @@ ErrorCode ReplicationTransport::SendMessage(
     ASSERT_IF(message == nullptr, "SendMessage to {0}: null message", receiverTarget->Address());
     message->Headers.Add(buffer, true);
     UnreliableTransport::AddPartitionIdToMessageProperty(*message, partitionId);
-    auto errorCode = unicastTransport_->SendOneWay(receiverTarget, move(message), messageExpiration);
+    auto errorCode = unicastTransport_->SendOneWay(receiverTarget, std::move(message), messageExpiration);
 
     return this->ReturnSendMessage(errorCode, receiverTarget);
 }
@@ -941,7 +940,7 @@ ErrorCode ReplicationTransport::ReturnSendMessage(
 KBuffer::SPtr ReplicationTransport::CreateSharedHeaders(
     ReplicationEndpointId const & sendActor,
     ReplicationEndpointId const & receiverActor,
-    wstring const & action) const
+    std::wstring const & action) const
 {
     auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
     auto status = MessageHeaders::Serialize(*sharedStream, ReplicationFromHeader(publishEndpoint_,sendActor));

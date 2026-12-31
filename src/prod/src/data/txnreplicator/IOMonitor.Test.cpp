@@ -19,7 +19,6 @@ import opensf.common.tracing;
 
 namespace TransactionalReplicatorTests
 {
-    using namespace std;
     using namespace ktl;
     using namespace TxnReplicator;
     using namespace Data::Utilities;
@@ -73,8 +72,8 @@ namespace TransactionalReplicatorTests
             TransactionalReplicatorSettings::FromPublicApi(txrSettings_, tmp);
 
             config_ = TRInternalSettings::Create(
-                move(tmp),
-                make_shared<TransactionalReplicatorConfig>());
+                std::move(tmp),
+                std::make_shared<TransactionalReplicatorConfig>());
 
             ioTracker_ = IOMonitor::Create(
                 *prId_,
@@ -93,7 +92,7 @@ namespace TransactionalReplicatorTests
             }
         }
 
-        void UpdateConfig(wstring name, wstring newvalue, ConfigSettings & settings, shared_ptr<ConfigSettingsConfigStore> & store)
+        void UpdateConfig(std::wstring name, std::wstring newvalue, ConfigSettings & settings, std::shared_ptr<ConfigSettingsConfigStore> & store)
         {
             ConfigSection section;
             section.Name = L"TransactionalReplicator2";
@@ -289,7 +288,7 @@ namespace TransactionalReplicatorTests
             (void)allocator;
             
             ConfigSettings settings;
-            auto configStore = make_shared<ConfigSettingsConfigStore>(settings);
+            auto configStore = std::make_shared<ConfigSettingsConfigStore>(settings);
             Config::SetConfigStore(configStore);
 
             // Count = 0, Time Threshold = 1s

@@ -13,12 +13,11 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 ServiceDomain::ServiceDomain(DomainId && id, PlacementAndLoadBalancing & plb)
-    : domainId_(move(id)),
+    : domainId_(std::move(id)),
     plb_(plb),
     serviceTable_(),
     metricTable_(),
@@ -65,16 +64,16 @@ ServiceDomain::ServiceDomain(DomainId && id, PlacementAndLoadBalancing & plb)
 }
 
 ServiceDomain::ServiceDomain(ServiceDomain && other)
-    : domainId_(move(other.domainId_)),
+    : domainId_(std::move(other.domainId_)),
     plb_(other.plb_),
-    serviceTable_(move(other.serviceTable_)),
-    metricTable_(move(other.metricTable_)),
-    failoverUnitTable_(move(other.failoverUnitTable_)),
-    movePlan_(move(other.movePlan_)),
-    scheduler_(move(other.scheduler_)),
-    changedNodes_(move(other.changedNodes_)),
-    changedServiceTypes_(move(other.changedServiceTypes_)),
-    changedServices_(move(other.changedServices_)),
+    serviceTable_(std::move(other.serviceTable_)),
+    metricTable_(std::move(other.metricTable_)),
+    failoverUnitTable_(std::move(other.failoverUnitTable_)),
+    movePlan_(std::move(other.movePlan_)),
+    scheduler_(std::move(other.scheduler_)),
+    changedNodes_(std::move(other.changedNodes_)),
+    changedServiceTypes_(std::move(other.changedServiceTypes_)),
+    changedServices_(std::move(other.changedServices_)),
     lastNodeLoadsTrace_(other.lastNodeLoadsTrace_),
     lastApplicationLoadsTrace_(other.lastNodeLoadsTrace_),
     lastTracedApplication_(other.lastTracedApplication_),
@@ -83,18 +82,18 @@ ServiceDomain::ServiceDomain(ServiceDomain && other)
     movableReplicaCount_(other.movableReplicaCount_),
     existingReplicaCount_(other.existingReplicaCount_),
     newReplicaCount_(other.newReplicaCount_),
-    partitionsWithNewReplicas_(move(other.partitionsWithNewReplicas_)),
-    partitionsWithExtraReplicas_(move(other.partitionsWithExtraReplicas_)),
-    partitionsWithInUpgradeReplicas_(move(other.partitionsWithInUpgradeReplicas_)),
-    constraintCheckClosure_(move(other.constraintCheckClosure_)),
+    partitionsWithNewReplicas_(std::move(other.partitionsWithNewReplicas_)),
+    partitionsWithExtraReplicas_(std::move(other.partitionsWithExtraReplicas_)),
+    partitionsWithInUpgradeReplicas_(std::move(other.partitionsWithInUpgradeReplicas_)),
+    constraintCheckClosure_(std::move(other.constraintCheckClosure_)),
     fullConstraintCheck_(other.fullConstraintCheck_),
-    partitionsPerNode_(move(other.partitionsPerNode_)),
-    inBuildCountPerNode_(move(other.inBuildCountPerNode_)),
-    childServices_(move(other.childServices_)),
-    applicationPartitions_(move(other.applicationPartitions_)),
-    reservationLoadTable_(move(other.reservationLoadTable_)),
-    applicationLoadTable_(move(other.applicationLoadTable_)),
-    servicePackageReplicaCountPerNode_(move(other.servicePackageReplicaCountPerNode_)),
+    partitionsPerNode_(std::move(other.partitionsPerNode_)),
+    inBuildCountPerNode_(std::move(other.inBuildCountPerNode_)),
+    childServices_(std::move(other.childServices_)),
+    applicationPartitions_(std::move(other.applicationPartitions_)),
+    reservationLoadTable_(std::move(other.reservationLoadTable_)),
+    applicationLoadTable_(std::move(other.applicationLoadTable_)),
+    servicePackageReplicaCountPerNode_(std::move(other.servicePackageReplicaCountPerNode_)),
     partitionsInAppUpgrade_(other.partitionsInAppUpgrade_),
     autoScaler_(other.autoScaler_)
 {
@@ -117,12 +116,12 @@ void ServiceDomain::AddMetric(std::wstring metricName,bool incrementAppCount)
         return;
     }
 
-    ServiceDomainMetric domainMetric(move(wstring(metricName)));
+    ServiceDomainMetric domainMetric(std::move(std::wstring(metricName)));
     if (incrementAppCount)
     {
         domainMetric.ApplicationCount++;
     }
-    metricTable_.insert(make_pair(metricName, move(domainMetric)));
+    metricTable_.insert(std::make_pair(metricName, std::move(domainMetric)));
 }
 /// <summary>
 /// Removes the metric, if it is not being referenced. Can also decrement Application count.
@@ -166,7 +165,7 @@ void ServiceDomain::AddService(ServiceDescription && serviceDescription)
 {
     ASSERT_IF(serviceTable_.find(serviceDescription.ServiceId) != serviceTable_.end(), "Service {0} already exists", serviceDescription.Name);
 
-    auto itInserted = serviceTable_.insert(make_pair(serviceDescription.ServiceId, Service(move(serviceDescription)))).first;
+    auto itInserted = serviceTable_.insert(std::make_pair(serviceDescription.ServiceId, Service(std::move(serviceDescription)))).first;
     changedServices_.insert(itInserted->first);
 
     auto & parent = itInserted->second.ServiceDesc.AffinitizedService;
@@ -175,22 +174,22 @@ void ServiceDomain::AddService(ServiceDescription && serviceDescription)
         auto itChildServices = childServices_.find(parent);
         if (itChildServices == childServices_.end())
         {
-            itChildServices = childServices_.insert(make_pair(parent, set<wstring>())).first;
+            itChildServices = childServices_.insert(std::make_pair(parent, std::set<std::wstring>())).first;
         }
         itChildServices->second.insert(itInserted->second.ServiceDesc.Name);
     }
 
     bool affectsBalancing = IsServiceAffectingBalancing(itInserted->second);
-    vector<ServiceMetric> const& metrics = itInserted->second.ServiceDesc.Metrics;
+    std::vector<ServiceMetric> const& metrics = itInserted->second.ServiceDesc.Metrics;
 
     for (auto itMetric = metrics.begin(); itMetric != metrics.end(); ++itMetric)
     {
         auto it = metricTable_.find(itMetric->Name);
         if (it == metricTable_.end())
         {
-            ServiceDomainMetric domainMetric(wstring(itMetric->Name));
+            ServiceDomainMetric domainMetric(std::wstring(itMetric->Name));
             domainMetric.IncreaseServiceCount(itMetric->Weight, affectsBalancing);
-            metricTable_.insert(make_pair(itMetric->Name, move(domainMetric)));
+            metricTable_.insert(std::make_pair(itMetric->Name, std::move(domainMetric)));
         }
         else
         {
@@ -204,8 +203,8 @@ void ServiceDomain::AddService(ServiceDescription && serviceDescription)
     movePlan_.OnServiceChanged(itInserted->second);
 }
 
-void ServiceDomain::DeleteService(std::uint64_t serviceId, wstring const& serviceName, std::uint64_t & applicationId, std::vector<wstring> & deletedMetrics,
-    bool & depended, wstring & affinitizedService, bool assertFailoverUnitEmpty)
+void ServiceDomain::DeleteService(std::uint64_t serviceId, std::wstring const& serviceName, std::uint64_t & applicationId, std::vector<std::wstring> & deletedMetrics,
+    bool & depended, std::wstring & affinitizedService, bool assertFailoverUnitEmpty)
 {
     // returns the deleted metrics and whether the service is depended by any existing service
     // assume all failover units of this service are already deleted
@@ -237,7 +236,7 @@ void ServiceDomain::DeleteService(std::uint64_t serviceId, wstring const& servic
     {
         bool affectsBalancing = IsServiceAffectingBalancing(itService->second);
 
-        vector<ServiceMetric> const& metrics = itService->second.ServiceDesc.Metrics;
+        std::vector<ServiceMetric> const& metrics = itService->second.ServiceDesc.Metrics;
         auto & blockList = itService->second.BlockList;
         for (auto itMetric = metrics.begin(); itMetric != metrics.end(); ++itMetric)
         {
@@ -248,7 +247,7 @@ void ServiceDomain::DeleteService(std::uint64_t serviceId, wstring const& servic
 
             if (affectsBalancing)
             {
-                blockList.ForEach([&domainMetric](size_t nodeId) -> void
+                blockList.ForEach([&domainMetric](std::size_t nodeId) -> void
                 {
                     domainMetric.UpdateBlockNodeServiceCount(nodeId, -1);
                 });
@@ -327,7 +326,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
     // assumes there is no overlap between the two domains
     for (auto it = other.serviceTable_.begin(); it != other.serviceTable_.end(); ++it)
     {
-        serviceTable_.insert(move(*it));
+        serviceTable_.insert(std::move(*it));
     }
 
     for (auto it = other.metricTable_.begin(); it != other.metricTable_.end(); ++it)
@@ -335,7 +334,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
         auto metricIt = metricTable_.find(it->first);
         if (metricIt == metricTable_.end())
         {
-            metricTable_.insert(move(*it));
+            metricTable_.insert(std::move(*it));
         }
         //if both domains contain an entry, we should choose whichever one is populated...
         else
@@ -344,7 +343,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
             if (metricIt->second.ServiceCount == 0u)
             {
                 it->second.ApplicationCount  += metricIt->second.ApplicationCount;
-                metricTable_.insert(move(*it));
+                metricTable_.insert(std::move(*it));
             }
             else
             {
@@ -355,18 +354,18 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
 
     for (auto it = other.failoverUnitTable_.begin(); it != other.failoverUnitTable_.end(); ++it)
     {
-        failoverUnitTable_.insert(move(*it));
+        failoverUnitTable_.insert(std::move(*it));
     }
 
-    movePlan_.Merge(move(other.movePlan_));
+    movePlan_.Merge(std::move(other.movePlan_));
 
     changedNodes_.insert(other.changedNodes_.begin(), other.changedNodes_.end());
     changedServiceTypes_.insert(other.changedServiceTypes_.begin(), other.changedServiceTypes_.end());
     changedServices_.insert(other.changedServices_.begin(), other.changedServices_.end());
 
-    scheduler_.Merge(Stopwatch::Now(), move(other.scheduler_));
-    lastNodeLoadsTrace_ = max(lastNodeLoadsTrace_, other.lastNodeLoadsTrace_);
-    lastApplicationLoadsTrace_ = max(lastApplicationLoadsTrace_, other.lastApplicationLoadsTrace_);
+    scheduler_.Merge(Stopwatch::Now(), std::move(other.scheduler_));
+    lastNodeLoadsTrace_ = std::max(lastNodeLoadsTrace_, other.lastNodeLoadsTrace_);
+    lastApplicationLoadsTrace_ = std::max(lastApplicationLoadsTrace_, other.lastApplicationLoadsTrace_);
 
     inTransitionPartitionCount_ += other.inTransitionPartitionCount_;
     movableReplicaCount_ += other.movableReplicaCount_;
@@ -383,7 +382,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
         auto itNode = partitionsPerNode_.find(it->first);
         if (itNode == partitionsPerNode_.end())
         {
-            partitionsPerNode_.insert(make_pair(it->first, move(it->second)));
+            partitionsPerNode_.insert(std::make_pair(it->first, std::move(it->second)));
         }
         else
         {
@@ -396,7 +395,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
         auto itNode = inBuildCountPerNode_.find(it->first);
         if (itNode == inBuildCountPerNode_.end())
         {
-            inBuildCountPerNode_.insert(make_pair(it->first, it->second));
+            inBuildCountPerNode_.insert(std::make_pair(it->first, it->second));
         }
         else
         {
@@ -409,7 +408,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
         auto itParent = childServices_.find(it->first);
         if (itParent == childServices_.end())
         {
-            childServices_.insert(make_pair(it->first, move(it->second)));
+            childServices_.insert(std::make_pair(it->first, std::move(it->second)));
         }
         else
         {
@@ -422,7 +421,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
         auto itApp = applicationPartitions_.find(it->first);
         if (itApp == applicationPartitions_.end())
         {
-            applicationPartitions_.insert(make_pair(it->first, move(it->second)));
+            applicationPartitions_.insert(std::make_pair(it->first, std::move(it->second)));
         }
         else
         {
@@ -437,7 +436,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
         if (itAppLoad == applicationLoadTable_.end())
         {
             // no application load for this application
-            applicationLoadTable_.insert(make_pair(it->first, move(it->second)));
+            applicationLoadTable_.insert(std::make_pair(it->first, std::move(it->second)));
         }
         else
         {
@@ -453,7 +452,7 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
         if (itAppRes == reservationLoadTable_.end())
         {
             // no reservation load for this app
-            itAppRes = reservationLoadTable_.insert(make_pair(it->first, move(it->second))).first;
+            itAppRes = reservationLoadTable_.insert(std::make_pair(it->first, std::move(it->second))).first;
         }
         else
         {
@@ -477,19 +476,19 @@ void ServiceDomain::MergeDomain(ServiceDomain && other)
                 }
                 else
                 {
-                    itNode->second[itOtherServicePackage->first] = move(itOtherServicePackage->second);
+                    itNode->second[itOtherServicePackage->first] = std::move(itOtherServicePackage->second);
                 }
             }
         }
         else
         {
-            servicePackageReplicaCountPerNode_[itOther->first] = move(itOther->second);
+            servicePackageReplicaCountPerNode_[itOther->first] = std::move(itOther->second);
         }
     }
 
     partitionsInAppUpgrade_ += other.partitionsInAppUpgrade_;
 
-    autoScaler_.MergeAutoScaler(move(other.autoScaler_));
+    autoScaler_.MergeAutoScaler(std::move(other.autoScaler_));
 }
 
 void ServiceDomain::AddFailoverUnit(FailoverUnit && failoverUnitToAdd, StopwatchTime timeStamp)
@@ -503,7 +502,7 @@ void ServiceDomain::AddFailoverUnit(FailoverUnit && failoverUnitToAdd, Stopwatch
         UpdateApplicationPartitions(service.ServiceDesc.ApplicationId, fuId);
     }
 
-    auto itFU = failoverUnitTable_.insert(make_pair(fuId, move(failoverUnitToAdd))).first;
+    auto itFU = failoverUnitTable_.insert(std::make_pair(fuId, std::move(failoverUnitToAdd))).first;
 
     // currentFU would be modified if necessary, so this should be called before AddNodeLoad
     AddToUpgradeStatistics(itFU->second.FuDescription);
@@ -516,7 +515,7 @@ void ServiceDomain::AddFailoverUnit(FailoverUnit && failoverUnitToAdd, Stopwatch
     AddNodeLoad(service, failoverUnit, failoverUnit.FuDescription.Replicas);
     UpdateApplicationNodeCounts(service.ServiceDesc.ApplicationId, failoverUnit.FuDescription.Replicas, true);
     UpdateServicePackagePlacement(service, failoverUnit.FuDescription.Replicas, true);
-    UpdateNodeToFailoverUnitMapping(failoverUnit, vector<ReplicaDescription>(), failoverUnit.FuDescription.Replicas, service.ServiceDesc.IsStateful);
+    UpdateNodeToFailoverUnitMapping(failoverUnit, std::vector<ReplicaDescription>(), failoverUnit.FuDescription.Replicas, service.ServiceDesc.IsStateful);
     AddToPartitionStatistics(failoverUnit);
     AddToReplicaDifferenceStatistics(fuId, failoverUnit.ActualReplicaDifference);
 
@@ -598,8 +597,8 @@ bool ServiceDomain::UpdateFailoverUnit(FailoverUnitDescription && failoverUnitDe
     else if (itFU == failoverUnitTable_.end())
     {
         // insert new FailoverUnit
-        vector<unsigned int> primaryLoads = service.GetDefaultLoads(ReplicaRole::Primary);
-        vector<unsigned int> secondaryLoads = service.GetDefaultLoads(ReplicaRole::Secondary);
+        std::vector<unsigned int> primaryLoads = service.GetDefaultLoads(ReplicaRole::Primary);
+        std::vector<unsigned int> secondaryLoads = service.GetDefaultLoads(ReplicaRole::Secondary);
         unsigned int primaryDefaultMoveCost = service.GetDefaultMoveCost(ReplicaRole::Primary);
         unsigned int secondaryDefaultMoveCost = service.GetDefaultMoveCost(ReplicaRole::Secondary);
 
@@ -612,7 +611,7 @@ bool ServiceDomain::UpdateFailoverUnit(FailoverUnitDescription && failoverUnitDe
             }
         }
 
-        AddFailoverUnit(FailoverUnit(move(failoverUnitDescription), move(primaryLoads), move(secondaryLoads),
+        AddFailoverUnit(FailoverUnit(std::move(failoverUnitDescription), std::move(primaryLoads), std::move(secondaryLoads),
             std::map<Federation::NodeId, std::vector<unsigned int>>(), primaryDefaultMoveCost, secondaryDefaultMoveCost, isOnEveryNode, std::map<Federation::NodeId, FailoverUnit::ResourceLoad>(), nextScalingTime), timeStamp);
         ret = true;
     }
@@ -672,7 +671,7 @@ bool ServiceDomain::UpdateFailoverUnit(FailoverUnitDescription && failoverUnitDe
 
             RemoveFromPartitionStatistics(currentFU);
 
-            itFU->second.UpdateDescription(move(failoverUnitDescription));
+            itFU->second.UpdateDescription(std::move(failoverUnitDescription));
 
             AddToPartitionStatistics(currentFU);
             if (replicaDiffChanged)
@@ -734,7 +733,7 @@ void ServiceDomain::UpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMove
 {
     bool isReset = loadOrMoveCost.IsReset;
 
-    size_t updatedMetricCount = 0;
+    std::size_t updatedMetricCount = 0;
 
     Common::Guid fuId = loadOrMoveCost.FailoverUnitId;
     auto itFailoverUnit = failoverUnitTable_.find(fuId);
@@ -806,7 +805,7 @@ void ServiceDomain::UpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMove
                 {
                     plb_.Trace.IgnoreLoadInvalidMetric(fuId, ReplicaRole::ToString(ReplicaRole::Primary), it->Name, it->Value);
                 }
-                else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Primary, static_cast<size_t>(index), it->Value, plb_.Settings, false, Federation::NodeId(), isReset, isSingletonReplicaService))
+                else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Primary, static_cast<std::size_t>(index), it->Value, plb_.Settings, false, Federation::NodeId(), isReset, isSingletonReplicaService))
                 {
                     if  (failoverUnit.FuDescription.PrimaryReplica)
                     {
@@ -849,7 +848,7 @@ void ServiceDomain::UpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMove
                 {
                     plb_.Trace.IgnoreLoadInvalidMetric(fuId, ReplicaRole::ToString(ReplicaRole::Secondary), it->Name, it->Value);
                 }
-                else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Secondary, static_cast<size_t>(index), it->Value, plb_.Settings, false, Federation::NodeId(), isReset))
+                else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Secondary, static_cast<std::size_t>(index), it->Value, plb_.Settings, false, Federation::NodeId(), isReset))
                 {
                     plb_.Trace.UpdateLoad(fuId, ReplicaRole::ToString(ReplicaRole::Secondary), it->Name, it->Value);
                     ++updatedMetricCount;
@@ -868,7 +867,7 @@ void ServiceDomain::UpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMove
             {
                 plb_.Trace.IgnoreLoadInvalidMetric(fuId, ReplicaRole::ToString(ReplicaRole::Secondary), it->Name, it->Value);
             }
-            else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Secondary, static_cast<size_t>(index), it->Value, plb_.Settings, false, Federation::NodeId(), isReset))
+            else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Secondary, static_cast<std::size_t>(index), it->Value, plb_.Settings, false, Federation::NodeId(), isReset))
             {
                 plb_.Trace.UpdateLoad(fuId, ReplicaRole::ToString(ReplicaRole::Secondary), it->Name, it->Value);
                 ++updatedMetricCount;
@@ -907,7 +906,7 @@ void ServiceDomain::UpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMove
                     {
                         plb_.Trace.IgnoreLoadInvalidMetricOnNode(fuId, ReplicaRole::ToString(ReplicaRole::Secondary), it->Name, it->Value, mapIt->first);
                     }
-                    else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Secondary, static_cast<size_t>(index),
+                    else if (itFailoverUnit->second.UpdateLoad(ReplicaRole::Secondary, static_cast<std::size_t>(index),
                         it->Value, plb_.Settings, true, mapIt->first, isReset))
                     {
                         plb_.Trace.UpdateLoadOnNode(fuId, ReplicaRole::ToString(ReplicaRole::Secondary), it->Name, it->Value, mapIt->first);
@@ -957,7 +956,7 @@ void ServiceDomain::SetMovementEnabled(bool constraintCheckEnabled, bool balanci
 bool ServiceDomain::CheckReservationViolation(
     Node const& node,
     FailoverUnit const& currentFUnit,
-    wstring const& metricName,
+    std::wstring const& metricName,
     std::int64_t loadChangeNode,
     std::int64_t currentNodeLoad,
     unsigned int currentNodeCapacity) const
@@ -1079,7 +1078,7 @@ int ServiceDomain::CompareNodeForPromotion(Guid fuId, Node const& node1, Node co
     }
 
     // moving parent service will also consider dependent services
-    vector<unsigned int> childPrimaryLoadSum;
+    std::vector<unsigned int> childPrimaryLoadSum;
 
     auto itParent = childServices_.find(service.ServiceDesc.Name);
 
@@ -1098,7 +1097,7 @@ int ServiceDomain::CompareNodeForPromotion(Guid fuId, Node const& node1, Node co
 
             FailoverUnit const& childFailoverunit = childFailoverunitPtr->second;
 
-            vector<unsigned int> const& childPrimaryEntries = childFailoverunit.PrimaryEntries;
+            std::vector<unsigned int> const& childPrimaryEntries = childFailoverunit.PrimaryEntries;
             bool includeChild = true;
             //include child partitions that are not in node1 or node2, TODO: consider replica on node1 or node2 for loadChange calculation
             for (auto replicaIter = childFailoverunit.FuDescription.Replicas.begin();
@@ -1147,9 +1146,9 @@ int ServiceDomain::CompareNodeForPromotion(Guid fuId, Node const& node1, Node co
     double score1 = 0, score2 = 0;
     unsigned int nodeCount = static_cast<unsigned int>(plb_.nodes_.size());
     ASSERT_IFNOT(nodeCount > 0, "No existing node");
-    for (size_t metricIndex = 0; metricIndex < service.ServiceDesc.Metrics.size(); ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < service.ServiceDesc.Metrics.size(); ++metricIndex)
     {
-        wstring const& metricName = service.ServiceDesc.Metrics[metricIndex].Name;
+        std::wstring const& metricName = service.ServiceDesc.Metrics[metricIndex].Name;
         auto itDomainMetric = metricTable_.find(metricName);
         ASSERT_IF(itDomainMetric == metricTable_.end(), "Metric {0} doesn't exist", metricName);
 
@@ -1330,7 +1329,7 @@ void ServiceDomain::OnServiceTypeChanged(std::wstring const& serviceTypeName)
     fullConstraintCheck_ = true;
 }
 
-void ServiceDomain::UpdateFailoverUnitWithCreationMoves(vector<Common::Guid> & partitionsWithCreations)
+void ServiceDomain::UpdateFailoverUnitWithCreationMoves(std::vector<Common::Guid> & partitionsWithCreations)
 {
     if (!partitionsWithCreations.empty() && (scheduler_.CurrentAction.IsCreation() || scheduler_.CurrentAction.IsCreationWithMove()))
     {
@@ -1394,7 +1393,7 @@ void ServiceDomain::OnMovementGenerated(StopwatchTime timeStamp, Common::Guid de
     }
 
     scheduler_.OnMovementGenerated(timeStamp, newAvgStdDev, movementList);
-    movePlan_.OnMovementGenerated(move(movementList), timeStamp);
+    movePlan_.OnMovementGenerated(std::move(movementList), timeStamp);
 }
 
 void ServiceDomain::OnDomainInterrupted(StopwatchTime timeStamp)
@@ -1420,7 +1419,7 @@ ServiceDomain::DomainData ServiceDomain::TakeSnapshot(PLBDiagnosticsSPtr const& 
     SystemState systemState(*this, plb_.Trace, plbDiagnosticsSPtr);
     systemState.CreatePlacementAndChecker(closureType);
 
-    return DomainData(DomainId(domainId_), scheduler_.CurrentAction, move(systemState), FailoverUnitMovementTable());
+    return DomainData(DomainId(domainId_), scheduler_.CurrentAction, std::move(systemState), FailoverUnitMovementTable());
 }
 
 void ServiceDomain::TraceNodeLoads(StopwatchTime const& now)
@@ -1435,7 +1434,7 @@ void ServiceDomain::TraceNodeLoads(StopwatchTime const& now)
             iteration++;
             plb_.Trace.NodeLoads(
                 domainId_,
-                TraceLoadsVector<std::uint64_t, Node, ServiceDomainMetric, vector<Node>, map<wstring, ServiceDomainMetric>>(
+                TraceLoadsVector<std::uint64_t, Node, ServiceDomainMetric, std::vector<Node>, std::map<std::wstring, ServiceDomainMetric>>(
                     plb_.nodes_,
                     metricTable_,
                     iteration,
@@ -1516,7 +1515,7 @@ ServiceDomain::DomainData ServiceDomain::RefreshStates(StopwatchTime now, PLBDia
                         applicationLoadTable_,
                         applicationTraceIterationNumber_,
                         &lastTracedApplication_,
-                        min(totalMaxEntries,maxEntriesPerTrace)
+                        std::min(totalMaxEntries,maxEntriesPerTrace)
                     )
                 );
                 totalMaxEntries = totalMaxEntries > maxEntriesPerTrace ? totalMaxEntries - maxEntriesPerTrace : 0;
@@ -1537,7 +1536,7 @@ ServiceDomain::DomainData ServiceDomain::RefreshStates(StopwatchTime now, PLBDia
 
     PLBSchedulerAction action;
     bool const movePlanExists = !movePlan_.IsEmpty;
-    SchedulingDiagnostics::ServiceDomainSchedulerStageDiagnosticsSPtr stageDiagnosticsSPtr = make_shared<ServiceDomainSchedulerStageDiagnostics>();
+    SchedulingDiagnostics::ServiceDomainSchedulerStageDiagnosticsSPtr stageDiagnosticsSPtr = std::make_shared<ServiceDomainSchedulerStageDiagnostics>();
 
     if (movePlanExists)
     {
@@ -1561,7 +1560,7 @@ ServiceDomain::DomainData ServiceDomain::RefreshStates(StopwatchTime now, PLBDia
     stageDiagnosticsSPtr->metricProperty_ = plbDiagnosticsSPtr->ServiceDomainMetricsString(domainId_, true);
     plbDiagnosticsSPtr->SchedulersDiagnostics->AddStageDiagnostics(domainId_, stageDiagnosticsSPtr);
 
-    return DomainData(DomainId(domainId_), (movePlanExists ? action : scheduler_.CurrentAction), move(systemState), FailoverUnitMovementTable());
+    return DomainData(DomainId(domainId_), (movePlanExists ? action : scheduler_.CurrentAction), std::move(systemState), FailoverUnitMovementTable());
 }
 
 BalanceCheckerUPtr ServiceDomain::GetBalanceChecker(PartitionClosureUPtr const& partitionClosure) const
@@ -1581,16 +1580,16 @@ BalanceCheckerUPtr ServiceDomain::GetBalanceChecker(PartitionClosureUPtr const& 
 }
 
 PlacementUPtr ServiceDomain::GetPlacement(PartitionClosureUPtr const& partitionClosure,
-    BalanceCheckerUPtr && balanceChecker, set<Guid> && throttledPartitions) const
+    BalanceCheckerUPtr && balanceChecker, std::set<Guid> && throttledPartitions) const
 {
-    PlacementCreator creator(plb_, *this, move(balanceChecker), move(throttledPartitions), partitionClosure);
+    PlacementCreator creator(plb_, *this, std::move(balanceChecker), std::move(throttledPartitions), partitionClosure);
 
     return creator.Create(plb_.randomSeed_);
 }
 
-void ServiceDomain::UpdateContraintCheckClosure(set<Guid> && partitions)
+void ServiceDomain::UpdateContraintCheckClosure(std::set<Guid> && partitions)
 {
-    constraintCheckClosure_ = move(partitions);
+    constraintCheckClosure_ = std::move(partitions);
     fullConstraintCheck_ = false;
 }
 
@@ -1601,7 +1600,7 @@ void ServiceDomain::UpdateContraintCheckClosure(set<Guid> && partitions)
 void ServiceDomain::UpdateReservationsServicesNoMetric(
     std::uint64_t appId,
     std::set<std::wstring> &checkedMetrics,
-    vector<ReplicaDescription> const& replicas,
+    std::vector<ReplicaDescription> const& replicas,
     bool isAdd,
     bool decrementNodeCounts)
 {
@@ -1609,7 +1608,7 @@ void ServiceDomain::UpdateReservationsServicesNoMetric(
     for (auto itCapacity = appCapacities.begin(); itCapacity != appCapacities.end(); itCapacity++)
     {
         // for metrics which aren't checked
-        wstring metricName = itCapacity->first;
+        std::wstring metricName = itCapacity->first;
         if (checkedMetrics.find(metricName) == checkedMetrics.end())
         {
             std::int64_t reservationCapacity = 0;
@@ -1625,7 +1624,7 @@ void ServiceDomain::UpdateReservationsServicesNoMetric(
                     itReplica->CouldCarryReservationOrScaleout())
                 {
                     ApplicationLoad& appLoad = GetApplicationLoad(appId);
-                    size_t numReplicasOnNode = 0;
+                    std::size_t numReplicasOnNode = 0;
                     auto itNumReplicas = appLoad.NodeCounts.find(itReplica->NodeId);
                     if (itNumReplicas != appLoad.NodeCounts.end())
                     {
@@ -1660,9 +1659,9 @@ void ServiceDomain::UpdateReservationsServicesNoMetric(
     }
 }
 
-inline void ServiceDomain::AddNodeLoad(Service const& service, FailoverUnit const& failoverUnit, vector<ReplicaDescription> const& replicas, bool isLoadOrMoveCostChange)
+inline void ServiceDomain::AddNodeLoad(Service const& service, FailoverUnit const& failoverUnit, std::vector<ReplicaDescription> const& replicas, bool isLoadOrMoveCostChange)
 {
-    vector<ServiceMetric> const& metrics = service.ServiceDesc.Metrics;
+    std::vector<ServiceMetric> const& metrics = service.ServiceDesc.Metrics;
     ASSERT_IFNOT(metrics.size() == failoverUnit.PrimaryEntries.size() && metrics.size() ==
         failoverUnit.SecondaryEntries.size(), "Metric sizes don't match");
 
@@ -1677,10 +1676,10 @@ inline void ServiceDomain::AddNodeLoad(Service const& service, FailoverUnit cons
     {
         hasApplication = true;
     }
-    for (size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
     {
         auto & metric = metrics[metricIndex];
-        wstring const& metricName = metric.Name;
+        std::wstring const& metricName = metric.Name;
         auto itServiceDomainMetric = metricTable_.find(metricName);
         ASSERT_IF(itServiceDomainMetric == metricTable_.end(),
             "Metric {0} doesn't exist in a domain", service.ServiceDesc.Metrics[metricIndex].Name);
@@ -1820,7 +1819,7 @@ inline void ServiceDomain::AddNodeLoad(Service const& service, FailoverUnit cons
                         if (prevNodeLoad == 0)
                         {
                             // find number of replicas on that node
-                            size_t numReplicasOnNode = 0;
+                            std::size_t numReplicasOnNode = 0;
                             auto itNumReplicas = appLoad.NodeCounts.find(itReplica->NodeId);
                             if (itNumReplicas != appLoad.NodeCounts.end())
                             {
@@ -1890,19 +1889,19 @@ inline void ServiceDomain::AddNodeLoad(Service const& service, FailoverUnit cons
 }
 
 inline void ServiceDomain::DeleteNodeLoad(Service const& service, FailoverUnit const& failoverUnit,
-    vector<ReplicaDescription> const& replicas)
+    std::vector<ReplicaDescription> const& replicas)
 {
-    vector<ServiceMetric> const& metrics = service.ServiceDesc.Metrics;
+    std::vector<ServiceMetric> const& metrics = service.ServiceDesc.Metrics;
     ASSERT_IFNOT(metrics.size() == failoverUnit.PrimaryEntries.size() && metrics.size() ==
         failoverUnit.SecondaryEntries.size(), "Metric sizes don't match");
 
     std::uint64_t appId = service.ServiceDesc.ApplicationId;
     std::set<std::wstring> checkedMetrics;
 
-    for (size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < metrics.size(); ++metricIndex)
     {
         auto & metric = metrics[metricIndex];
-        wstring const& metricName = metric.Name;
+        std::wstring const& metricName = metric.Name;
         auto itServiceDomainMetric = metricTable_.find(metricName);
         ASSERT_IF(itServiceDomainMetric == metricTable_.end(),
             "Metric {0} doesn't exist in a domain", service.ServiceDesc.Metrics[metricIndex].Name);
@@ -2035,7 +2034,7 @@ inline void ServiceDomain::DeleteNodeLoad(Service const& service, FailoverUnit c
                         reservationCapacity = appCapacityIt->second.ReservationCapacity;
                     }
 
-                    size_t numReplicasOnNode = 0;
+                    std::size_t numReplicasOnNode = 0;
                     auto itNumReplicas = appLoad.NodeCounts.find(itReplica->NodeId);
                     if (itNumReplicas != appLoad.NodeCounts.end())
                     {
@@ -2130,10 +2129,10 @@ void ServiceDomain::UpdateNodeToFailoverUnitMapping(FailoverUnit const& failover
             auto itNode = partitionsPerNode_.find(itReplica->NodeId);
             if (itNode == partitionsPerNode_.end())
             {
-                itNode = partitionsPerNode_.insert(make_pair(itReplica->NodeId, map<Guid, bool>())).first;
+                itNode = partitionsPerNode_.insert(std::make_pair(itReplica->NodeId, std::map<Guid, bool>())).first;
             }
 
-            itNode->second.insert(make_pair(fuId, itReplica->UsePrimaryLoad()));
+            itNode->second.insert(std::make_pair(fuId, itReplica->UsePrimaryLoad()));
         }
         if (itReplica->IsInBuild && isStateful && itReplica->CurrentRole != ReplicaRole::Primary)
         {
@@ -2144,7 +2143,7 @@ void ServiceDomain::UpdateNodeToFailoverUnitMapping(FailoverUnit const& failover
             auto itNode = inBuildCountPerNode_.find(nodeIndex);
             if (itNode == inBuildCountPerNode_.end())
             {
-                itNode = inBuildCountPerNode_.insert(make_pair(nodeIndex, 1)).first;
+                itNode = inBuildCountPerNode_.insert(std::make_pair(nodeIndex, 1)).first;
             }
             else
             {
@@ -2183,11 +2182,11 @@ inline void ServiceDomain::ComputeServiceBlockList(Service & service) const
     DynamicBitSet blockList;
     DynamicBitSet primaryReplicaBlockList;
 
-    wstring const& placementConstraints = service.ServiceDesc.PlacementConstraints;
+    std::wstring const& placementConstraints = service.ServiceDesc.PlacementConstraints;
     if (placementConstraints.empty())
     {
-        service.UpdateServiceBlockList(move(blockList));
-        service.UpdatePrimaryReplicaBlockList(move(primaryReplicaBlockList));
+        service.UpdateServiceBlockList(std::move(blockList));
+        service.UpdatePrimaryReplicaBlockList(std::move(primaryReplicaBlockList));
         return;
     }
 
@@ -2198,8 +2197,8 @@ inline void ServiceDomain::ComputeServiceBlockList(Service & service) const
     if (compiledExpression == nullptr)
     {
         plb_.Trace.PlacementConstraintParsingError(placementConstraints);
-        service.UpdateServiceBlockList(move(blockList));
-        service.UpdatePrimaryReplicaBlockList(move(primaryReplicaBlockList));
+        service.UpdateServiceBlockList(std::move(blockList));
+        service.UpdatePrimaryReplicaBlockList(std::move(primaryReplicaBlockList));
 
         return;
     }
@@ -2263,28 +2262,28 @@ inline void ServiceDomain::ComputeServiceBlockList(Service & service) const
         }
     }
 
-    service.UpdateServiceBlockList(move(blockList));
+    service.UpdateServiceBlockList(std::move(blockList));
 
     if (primaryReplicaBlockList.Count == plb_.upNodeCount_)
     {
         // primaryReplicaBlockList include all activated nodes
         primaryReplicaBlockList.Clear();
     }
-    service.UpdatePrimaryReplicaBlockList(move(primaryReplicaBlockList));
+    service.UpdatePrimaryReplicaBlockList(std::move(primaryReplicaBlockList));
 }
 
 bool ServiceDomain::IsPrimaryReplicaBlockNode(NodeDescription const& nodeDescription, Expression & constraintExpression,
-    wstring const& placementConstraints) const
+    std::wstring const& placementConstraints) const
 {
     return IsServiceBlockNode(nodeDescription, constraintExpression, placementConstraints, true);
 }
 
 inline bool ServiceDomain::IsServiceBlockNode(NodeDescription const& nodeDescription, Expression & constraintExpression,
-    wstring const& placementConstraints, bool forPrimary, bool traceDetail) const
+    std::wstring const& placementConstraints, bool forPrimary, bool traceDetail) const
 {
     ASSERT_IFNOT(nodeDescription.IsUp, "Node {0} is down when computing service block list", nodeDescription);
 
-    wstring error;
+    std::wstring error;
     bool result = constraintExpression.Evaluate(nodeDescription.NodeProperties, error, forPrimary);
 
     if (traceDetail && !error.empty())
@@ -2298,17 +2297,17 @@ inline bool ServiceDomain::IsServiceBlockNode(NodeDescription const& nodeDescrip
 
 PartitionClosureUPtr ServiceDomain::GetPartitionClosure(PartitionClosureType::Enum closureType) const
 {
-    vector<Service const*> services;
-    vector<FailoverUnit const*> partitions;
-    vector<Application const*> applications;
-    vector<ServicePackage const*> servicePackages;
+    std::vector<Service const*> services;
+    std::vector<FailoverUnit const*> partitions;
+    std::vector<Application const*> applications;
+    std::vector<ServicePackage const*> servicePackages;
 
-    set<std::uint64_t> relatedServices;
+    std::set<std::uint64_t> relatedServices;
     // used for NewReplicaPlacementWithMove
-    set<Common::Guid> partialClosureFailoverUnits;
-    set<Guid> relatedPartitions;
-    set<std::uint64_t> relatedApplications;
-    set<std::uint64_t> relatedApplicationsInSingletonReplicaUpgrade;
+    std::set<Common::Guid> partialClosureFailoverUnits;
+    std::set<Guid> relatedPartitions;
+    std::set<std::uint64_t> relatedApplications;
+    std::set<std::uint64_t> relatedApplicationsInSingletonReplicaUpgrade;
     // If move existing replica config is true, we need to include all replica for placement
     bool forCreation = (closureType == PartitionClosureType::NewReplicaPlacement);
     bool forCreationWithMove = (closureType == PartitionClosureType::NewReplicaPlacementWithMove);
@@ -2323,7 +2322,7 @@ PartitionClosureUPtr ServiceDomain::GetPartitionClosure(PartitionClosureType::En
                 (!partitionsWithInUpgradeReplicas_.empty() && PLBConfig::GetConfig().CheckAlignedAffinityForUpgrade)) ||
                 (!partitionsWithNewReplicas_.empty() && PLBConfig::GetConfig().CheckAffinityForUpgradePlacement);
 
-            set<Guid> partitionsForCreation = partitionsWithNewReplicas_;
+            std::set<Guid> partitionsForCreation = partitionsWithNewReplicas_;
             partitionsForCreation.insert(partitionsWithInUpgradeReplicas_.begin(), partitionsWithInUpgradeReplicas_.end());
             partitionsForCreation.insert(partitionsWithExtraReplicas_.begin(), partitionsWithExtraReplicas_.end());
             // Related partitions set will include all partitionsForCreation
@@ -2386,7 +2385,7 @@ PartitionClosureUPtr ServiceDomain::GetPartitionClosure(PartitionClosureType::En
         // if that isn't successful, it will try with full closure
         if (forCreationWithMove)
         {
-            set<Guid> partitionsForCreation = partitionsWithNewReplicas_;
+            std::set<Guid> partitionsForCreation = partitionsWithNewReplicas_;
             ComputeTransitiveClosure(partitionsForCreation, true, relatedServices, relatedPartitions, relatedApplications);
             ComputeApplicationClosure(relatedPartitions, relatedServices, relatedApplications);
 
@@ -2430,7 +2429,7 @@ PartitionClosureUPtr ServiceDomain::GetPartitionClosure(PartitionClosureType::En
         }
     }
 
-    unordered_set<ServicePackage const*> addedSPs;
+    std::unordered_set<ServicePackage const*> addedSPs;
     // Add service packages
     for (auto service : services)
     {
@@ -2451,11 +2450,11 @@ PartitionClosureUPtr ServiceDomain::GetPartitionClosure(PartitionClosureType::En
         servicePackages.push_back(*itSP);
     }
 
-    return make_unique<PartitionClosure>(move(services),
-        move(partitions),
-        move(applications),
-        move(partialClosureFailoverUnits),
-        move(servicePackages),
+    return std::make_unique<PartitionClosure>(std::move(services),
+        std::move(partitions),
+        std::move(applications),
+        std::move(partialClosureFailoverUnits),
+        std::move(servicePackages),
         closureType);
 }
 
@@ -2499,7 +2498,7 @@ void ServiceDomain::UpdateConstraintCheckClosure() const
             continue;
         }
         auto const& capacities = node.NodeDescriptionObj.Capacities;
-        unordered_set<wstring> overCapacityMetrics;
+        std::unordered_set<std::wstring> overCapacityMetrics;
         for (auto itMetric = metricTable_.begin(); itMetric != metricTable_.end(); ++itMetric)
         {
             auto itCapacity = capacities.find(itMetric->first);
@@ -2528,7 +2527,7 @@ void ServiceDomain::UpdateConstraintCheckClosure() const
             continue;
         }
 
-        unordered_set<std::uint64_t> overCapacityApplications;
+        std::unordered_set<std::uint64_t> overCapacityApplications;
 
         // here we also include partitions with replicas which have unmatched node instance (plb.NodeExistAndMatch >= 2)
         auto itNodeToPartitions = partitionsPerNode_.find(node.NodeDescriptionObj.NodeId);
@@ -2547,7 +2546,7 @@ void ServiceDomain::UpdateConstraintCheckClosure() const
                 auto &metrics = service.ServiceDesc.Metrics;
                 bool addedToClosure = false;
 
-                for (size_t metricIndex = 0; metricIndex < metrics.size(); metricIndex++)
+                for (std::size_t metricIndex = 0; metricIndex < metrics.size(); metricIndex++)
                 {
                     // Use secondary load for any secondary or standBy replica and primary load for primary replicas.
                     if (overCapacityMetrics.find(metrics[metricIndex].Name) != overCapacityMetrics.end())
@@ -2601,15 +2600,15 @@ void ServiceDomain::UpdateConstraintCheckClosure() const
     }
 }
 
-void ServiceDomain::ComputeTransitiveClosure(set<Guid> const& initialPartitions, bool walkParentToChild,
-    set<std::uint64_t> & relatedServices, set<Guid> & relatedPartitions, std::set<std::uint64_t> & relatedApplications) const
+void ServiceDomain::ComputeTransitiveClosure(std::set<Guid> const& initialPartitions, bool walkParentToChild,
+    std::set<std::uint64_t> & relatedServices, std::set<Guid> & relatedPartitions, std::set<std::uint64_t> & relatedApplications) const
 {
     // the related set of services & partitions that are reachable from initialPartitions, and are connected by constraints
     // the code uses BFS thus is general enough to handle affinity chains
-    deque<Guid> theQueue(initialPartitions.begin(), initialPartitions.end());
+    std::deque<Guid> theQueue(initialPartitions.begin(), initialPartitions.end());
     relatedPartitions.insert(initialPartitions.begin(), initialPartitions.end());
 
-    auto expandClosure = [&](wstring const& serviceName)
+    auto expandClosure = [&](std::wstring const& serviceName)
     {
         auto const& itServiceId = plb_.ServiceIdMap.find(serviceName);
         if (itServiceId == plb_.ServiceIdMap.end())
@@ -2640,7 +2639,7 @@ void ServiceDomain::ComputeTransitiveClosure(set<Guid> const& initialPartitions,
         theQueue.pop_front();
 
         FailoverUnit const& ft = GetFailoverUnit(fuId);
-        wstring const& serviceName = ft.FuDescription.ServiceName;
+        std::wstring const& serviceName = ft.FuDescription.ServiceName;
 
         Service const& service = GetService(ft.FuDescription.ServiceId);
         relatedServices.insert(ft.FuDescription.ServiceId);
@@ -2674,9 +2673,9 @@ void ServiceDomain::ComputeTransitiveClosure(set<Guid> const& initialPartitions,
 }
 
 void ServiceDomain::ComputeApplicationClosure(
-    set<Common::Guid> & relatedPartitions,
-    set<std::uint64_t> & relatedServices,
-    set<std::uint64_t> & relatedApplications) const
+    std::set<Common::Guid> & relatedPartitions,
+    std::set<std::uint64_t> & relatedServices,
+    std::set<std::uint64_t> & relatedApplications) const
 {
     for (auto itAppId = relatedApplications.begin(); itAppId != relatedApplications.end(); ++itAppId)
     {
@@ -2706,7 +2705,7 @@ void ServiceDomain::ComputeApplicationClosure(
 
 void ServiceDomain::UpdateServiceBlockList(Service & service)
 {
-    wstring const& serviceTypeName = service.ServiceDesc.ServiceTypeName;
+    std::wstring const& serviceTypeName = service.ServiceDesc.ServiceTypeName;
 
     bool recomputeServiceBlockList = changedServices_.find(service.ServiceDesc.ServiceId) != changedServices_.end() || !changedNodes_.empty();
     if (recomputeServiceBlockList || changedServiceTypes_.find(serviceTypeName) != changedServiceTypes_.end())
@@ -2751,13 +2750,13 @@ void ServiceDomain::UpdateServiceBlockList(Service & service)
                 }
             }
 
-            service.UpdateOverallBlockList(move(blockList));
+            service.UpdateOverallBlockList(std::move(blockList));
         }
 
         if (IsServiceAffectingBalancing(service))
         {
             auto & newOverallBlockList = service.BlockList;
-            oldOverallBlockList.ForEach([&](size_t nodeId) -> void
+            oldOverallBlockList.ForEach([&](std::size_t nodeId) -> void
             {
                 if (!newOverallBlockList.Check(nodeId))
                 {
@@ -2766,7 +2765,7 @@ void ServiceDomain::UpdateServiceBlockList(Service & service)
                 }
             });
 
-            newOverallBlockList.ForEach([&](size_t nodeId) -> void
+            newOverallBlockList.ForEach([&](std::size_t nodeId) -> void
             {
                 if (!oldOverallBlockList.Check(nodeId))
                 {
@@ -2929,21 +2928,21 @@ FailoverUnit & ServiceDomain::GetFailoverUnit(Guid const& id)
 // verify dynamically maintained load info is consistent, only runs under test mode
 void ServiceDomain::VerifyNodeLoads(bool includeDisappearingReplicas) const
 {
-    map<wstring, map<wstring, ServiceDomainLocalMetric>> serviceMetrics;
-    set<wstring> rgMetrics;
+    std::map<std::wstring, std::map<std::wstring, ServiceDomainLocalMetric>> serviceMetrics;
+    std::set<std::wstring> rgMetrics;
 
     for (auto it = serviceTable_.begin(); it != serviceTable_.end(); ++it)
     {
-        map<wstring, ServiceDomainLocalMetric> domainMetrics;
+        std::map<std::wstring, ServiceDomainLocalMetric> domainMetrics;
         auto &metrics = it->second.ServiceDesc.Metrics;
         for (auto itMetric = metrics.begin(); itMetric != metrics.end(); ++itMetric)
         {
-            domainMetrics.insert(make_pair(itMetric->Name, ServiceDomainLocalMetric()));
+            domainMetrics.insert(std::make_pair(itMetric->Name, ServiceDomainLocalMetric()));
         }
-        serviceMetrics.insert(make_pair(it->second.ServiceDesc.Name, move(domainMetrics)));
+        serviceMetrics.insert(std::make_pair(it->second.ServiceDesc.Name, std::move(domainMetrics)));
     }
 
-    map<wstring, ServiceDomainLocalMetric> globalMetrics;
+    std::map<std::wstring, ServiceDomainLocalMetric> globalMetrics;
 
     for (auto itFU = failoverUnitTable_.begin(); itFU != failoverUnitTable_.end(); ++itFU)
     {
@@ -2961,7 +2960,7 @@ void ServiceDomain::VerifyNodeLoads(bool includeDisappearingReplicas) const
         ASSERT_IF(itServiceMetric == serviceMetrics.end(),
             "Service metrics not found for service {0} FailoverUnit",
             fuDesc.ServiceName);
-        LoadEntry primaryEntry(vector<std::int64_t>(itFU->second.PrimaryEntries.begin(), itFU->second.PrimaryEntries.end()));
+        LoadEntry primaryEntry(std::vector<std::int64_t>(itFU->second.PrimaryEntries.begin(), itFU->second.PrimaryEntries.end()));
 
         fuDesc.ForEachReplica([&](ReplicaDescription const & replica)
         {
@@ -2994,7 +2993,7 @@ void ServiceDomain::VerifyNodeLoads(bool includeDisappearingReplicas) const
                     auto itGlobalMetric = globalMetrics.find(itMetric->Name);
                     if (itGlobalMetric == globalMetrics.end())
                     {
-                        itGlobalMetric = globalMetrics.insert(make_pair(itMetric->Name, ServiceDomainLocalMetric())).first;
+                        itGlobalMetric = globalMetrics.insert(std::make_pair(itMetric->Name, ServiceDomainLocalMetric())).first;
                     }
                     itGlobalMetric->second.AddLoad(replica.NodeId, static_cast<unsigned int>(value));
                     ++metricIndex;
@@ -3034,7 +3033,7 @@ void ServiceDomain::VerifyNodeLoads(bool includeDisappearingReplicas) const
     }
 }
 
-std::int64_t ServiceDomain::GetTotalRemainingResource(wstring const& metricName, double nodeBufferPercentage) const
+std::int64_t ServiceDomain::GetTotalRemainingResource(std::wstring const& metricName, double nodeBufferPercentage) const
 {
     // Get the ServiceDomainMetric, which includes the node load
     auto itDomainMetric = metricTable_.find(metricName);
@@ -3072,13 +3071,13 @@ ReservationLoad & ServiceDomain::GetReservationLoad(std::wstring const& metricNa
     auto it = reservationLoadTable_.find(metricName);
     if (it == reservationLoadTable_.end())
     {
-        it = reservationLoadTable_.insert(make_pair(metricName, ReservationLoad())).first;
+        it = reservationLoadTable_.insert(std::make_pair(metricName, ReservationLoad())).first;
     }
 
     return it->second;
 }
 
-std::int64_t ServiceDomain::GetTotalReservedLoadUsed(wstring const& metricName) const
+std::int64_t ServiceDomain::GetTotalReservedLoadUsed(std::wstring const& metricName) const
 {
     auto it = reservationLoadTable_.find(metricName);
     if (it != reservationLoadTable_.end())
@@ -3088,7 +3087,7 @@ std::int64_t ServiceDomain::GetTotalReservedLoadUsed(wstring const& metricName) 
     return 0;
 }
 
-void ServiceDomain::UpdateTotalReservedLoadUsed(wstring const& metricName, std::int64_t loadChange)
+void ServiceDomain::UpdateTotalReservedLoadUsed(std::wstring const& metricName, std::int64_t loadChange)
 {
     auto it = reservationLoadTable_.find(metricName);
     if (it != reservationLoadTable_.end())
@@ -3101,7 +3100,7 @@ void ServiceDomain::UpdateTotalReservedLoadUsed(wstring const& metricName, std::
         ASSERT_IF(loadChange < 0, "There shouldn't be negative reserved load {0} when adding to total load for metric {1}", loadChange, metricName);
         ReservationLoad resLoad = ReservationLoad();
         resLoad.UpdateTotalReservedLoadUsed(loadChange);
-        reservationLoadTable_.insert(make_pair(metricName, move(resLoad)));
+        reservationLoadTable_.insert(std::make_pair(metricName, std::move(resLoad)));
     }
 }
 
@@ -3167,7 +3166,7 @@ void ServiceDomain::UpdateApplicationPartitions(std::uint64_t applicationId, Com
     auto itApp = applicationPartitions_.find(applicationId);
     if (itApp == applicationPartitions_.end())
     {
-        itApp = applicationPartitions_.insert(make_pair(applicationId, set<Common::Guid>())).first;
+        itApp = applicationPartitions_.insert(std::make_pair(applicationId, std::set<Common::Guid>())).first;
     }
 
     itApp->second.insert(partitionId);
@@ -3221,7 +3220,7 @@ ApplicationLoad & ServiceDomain::GetApplicationLoad(std::uint64_t applicationId)
     auto it = applicationLoadTable_.find(applicationId);
     if (it == applicationLoadTable_.end())
     {
-        it = applicationLoadTable_.insert(make_pair(applicationId, ApplicationLoad(applicationId))).first;
+        it = applicationLoadTable_.insert(std::make_pair(applicationId, ApplicationLoad(applicationId))).first;
     }
 
     return it->second;
@@ -3236,7 +3235,7 @@ ApplicationLoad const& ServiceDomain::GetApplicationLoad(std::uint64_t applicati
     return it->second;
 }
 
-void ServiceDomain::ApplicationUpdateLoad(std::uint64_t applicationId, wstring const& metricName, std::int64_t load, bool isAdd)
+void ServiceDomain::ApplicationUpdateLoad(std::uint64_t applicationId, std::wstring const& metricName, std::int64_t load, bool isAdd)
 {
     if (applicationId == 0)
     {
@@ -3277,7 +3276,7 @@ void ServiceDomain::UpdateApplicationReservedLoad(ApplicationDescription const& 
 
     for (auto applicationCapacity : applicationDescription.AppCapacities)
     {
-        wstring const& metricName = applicationCapacity.first;
+        std::wstring const& metricName = applicationCapacity.first;
         if (reservationLoadTable_.find(metricName) == reservationLoadTable_.end())
         {
             // If there is no reserved load skip the update (there should be 0 for each metric)!
@@ -3353,9 +3352,9 @@ void ServiceDomain::UpdateApplicationFailoverUnitsReservation(ApplicationDescrip
         {
             auto itFUnit = failoverUnitTable_.find(*itFailoverUnits);
             if (itFUnit != failoverUnitTable_.end()){
-                FailoverUnit const& failoverUnit = move(itFUnit->second);
+                FailoverUnit const& failoverUnit = std::move(itFUnit->second);
                 Service const& service = GetService(failoverUnit.FuDescription.ServiceId);
-                vector<ReplicaDescription> const& replicas = failoverUnit.FuDescription.Replicas;
+                std::vector<ReplicaDescription> const& replicas = failoverUnit.FuDescription.Replicas;
 
                 if (isAdd)
                 {
@@ -3482,7 +3481,7 @@ void ServiceDomain::UpdateServicePackagePlacement(
     }
 }
 
-pair<int, int> ServiceDomain::GetSharedServicePackageNodeCount(std::uint64_t servicePackageId, Federation::NodeId nodeId) const
+std::pair<int, int> ServiceDomain::GetSharedServicePackageNodeCount(std::uint64_t servicePackageId, Federation::NodeId nodeId) const
 {
     auto itServicePackageNode = servicePackageReplicaCountPerNode_.find(nodeId);
     if (itServicePackageNode != servicePackageReplicaCountPerNode_.end())
@@ -3492,10 +3491,10 @@ pair<int, int> ServiceDomain::GetSharedServicePackageNodeCount(std::uint64_t ser
         {
             int regularReplicasCnt = itServicePackage->second.SharedServiceRegularReplicaCount;
             int shouldDisappearReplicasCnt = itServicePackage->second.SharedServiceDisappearReplicaCount;
-            return pair<int, int>(regularReplicasCnt, shouldDisappearReplicasCnt);
+            return std::pair<int, int>(regularReplicasCnt, shouldDisappearReplicasCnt);
         }
     }
-    return pair<int, int> (0, 0);
+    return std::pair<int, int> (0, 0);
 }
 
 bool ServiceDomain::IsSafeToUpgradeSP(std::uint64_t servicePackageId, ServicePackageDescription const & servicePackage)
@@ -3598,17 +3597,17 @@ std::wstring ServiceDomain::GetDomainIdSuffix(ServiceDomain::DomainId const doma
     return domainId.substr(pivot+1);
 }
 
-size_t ServiceDomain::BalancingMovementCount() const
+std::size_t ServiceDomain::BalancingMovementCount() const
 {
     return plb_.GlobalBalancingMovementCounter.GetCount();
 }
 
-size_t ServiceDomain::PlacementMovementCount() const
+std::size_t ServiceDomain::PlacementMovementCount() const
 {
     return plb_.GlobalPlacementMovementCounter.GetCount();
 }
 
-unsigned int ServiceDomain::GetServicePackageRgReservation(std::uint64_t servicePackageId, wstring const & metricName) const
+unsigned int ServiceDomain::GetServicePackageRgReservation(std::uint64_t servicePackageId, std::wstring const & metricName) const
 {
     auto itServicePackage = plb_.servicePackageTable_.find(servicePackageId);
     if (itServicePackage != plb_.servicePackageTable_.end())

@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ LogCollectionPolicyDescription::LogCollectionPolicyDescription(LogCollectionPoli
 }
 
 LogCollectionPolicyDescription::LogCollectionPolicyDescription(LogCollectionPolicyDescription && other)
-    : Path(move(other.Path))
+    : Path(std::move(other.Path))
 {
 }
 
@@ -43,7 +42,7 @@ LogCollectionPolicyDescription const & LogCollectionPolicyDescription::operator 
 {
     if (this != &other)
     {
-        this->Path = move(other.Path);
+        this->Path = std::move(other.Path);
     }
 
     return *this;

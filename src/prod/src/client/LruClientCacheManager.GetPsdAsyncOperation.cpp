@@ -13,7 +13,6 @@ using namespace Common;
 using namespace Client;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 using namespace ClientServerTransport;
 
@@ -39,7 +38,7 @@ ErrorCode LruClientCacheManager::GetPsdAsyncOperation::End(
 
     if (casted->Error.IsSuccess())
     {
-        result = move(casted->psd_);
+        result = std::move(casted->psd_);
     }
 
     return casted->Error;

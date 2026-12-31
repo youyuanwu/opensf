@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::RepairManager;
 
 StringLiteral const TraceComponent("RepairTaskContext");
@@ -33,8 +32,8 @@ RepairTaskContext::RepairTaskContext(RepairTask const & task)
 }
 
 RepairTaskContext::RepairTaskContext(RepairTaskContext && other)
-    : StoreData(move(other))
-    , task_(move(other.task_))
+    : StoreData(std::move(other))
+    , task_(std::move(other.task_))
     , lock_()
     , needsRefresh_(other.needsRefresh_)
     , getStatusOnly_(other.getStatusOnly_)
@@ -68,7 +67,7 @@ std::wstring RepairTaskContext::ConstructKey() const
 
 std::wstring RepairTaskContext::ConstructDeactivationBatchId() const
 {
-    wstring batchId(ServiceModel::Constants::NodeDeactivationTaskIdPrefixRM.cbegin());
+    std::wstring batchId(ServiceModel::Constants::NodeDeactivationTaskIdPrefixRM.cbegin());
     batchId.append(task_.TaskId);
     return batchId;
 }

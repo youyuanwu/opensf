@@ -1,9 +1,6 @@
 #include <cstdint>
-#include <algorithm>
-#include <barrier>
-#include <chrono>
 #include <cstring>
-#include <thread>
+#include <type_traits>
 #include <unistd.h>
 #include <KtlAbi.h>
 #ifdef __IID_DEFINED__
@@ -25,6 +22,8 @@ extern "C" const IID IID_IUnknown;
 #include <ktl.h>
 #include <ktrace.h>
 #include <kPriorityQueue.h>
+
+import std;
 
 #if defined(STATUS_SUCCESS) || defined(STATUS_PENDING) || defined(K_STATUS_NOT_STARTED)
 #error Native KTL must not export status macros

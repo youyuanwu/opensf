@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,22 +18,22 @@ PartitionEntry::PartitionEntry(
     bool isInTransition,
     bool movable,
     ServiceEntry const* service,
-    vector<PlacementReplica *> && replicas,
+    std::vector<PlacementReplica *> && replicas,
     LoadEntry && primary,
     LoadEntry && secondary,
     unsigned int primaryMoveCost,
     unsigned int secondaryMoveCost,
-    vector<NodeEntry const*> && standByLocations,
+    std::vector<NodeEntry const*> && standByLocations,
     NodeEntry const* primarySwapOutLocation,
     NodeEntry const* primaryUpgradeLocation,
-    vector<NodeEntry const*> && secondaryUpgradeLocation,
+    std::vector<NodeEntry const*> && secondaryUpgradeLocation,
     bool inUpgrade,
     bool isFUInUpgrade,
     bool isInSingleReplicaUpgrade,
     SingletonReplicaUpgradeOptimizationType upgradeOptimization,
     int order,
     int extraReplicas,
-    map<Federation::NodeId, std::vector<unsigned int>> const& ftSecondaryMap,
+    std::map<Federation::NodeId, std::vector<unsigned int>> const& ftSecondaryMap,
     std::vector<PlacementReplica *> && standbyReplicas,
     SearcherSettings const & settings,
     int targetReplicaSetSize)
@@ -43,8 +42,8 @@ PartitionEntry::PartitionEntry(
     isInTransition_(isInTransition),
     movable_(movable),
     service_(service),
-    primary_(move(primary)),
-    secondary_(move(secondary)),
+    primary_(std::move(primary)),
+    secondary_(std::move(secondary)),
     primaryMoveCost_(primaryMoveCost),
     secondaryMoveCost_(secondaryMoveCost),
     order_(order),
@@ -52,10 +51,10 @@ PartitionEntry::PartitionEntry(
     primaryReplica_(nullptr),
     secondaryReplicas_(),
     newReplicas_(),
-    standByLocations_(move(standByLocations)),
+    standByLocations_(std::move(standByLocations)),
     primarySwapOutLocation_(primarySwapOutLocation),
     primaryUpgradeLocation_(primaryUpgradeLocation),
-    secondaryUpgradeLocations_(move(secondaryUpgradeLocation)),
+    secondaryUpgradeLocations_(std::move(secondaryUpgradeLocation)),
     inUpgrade_(inUpgrade),
     isFUInUpgrade_(isFUInUpgrade),
     isInSingleReplicaUpgrade_(isInSingleReplicaUpgrade),
@@ -63,7 +62,7 @@ PartitionEntry::PartitionEntry(
     upgradeIndex_(SIZE_MAX),
     numberOfExtraReplicas_(extraReplicas),
     secondaryAverage_(secondary_),
-    standbyReplicas_(move(standbyReplicas)),
+    standbyReplicas_(std::move(standbyReplicas)),
     settings_(settings),
     targetReplicaSetSize_(targetReplicaSetSize)
 {
@@ -108,8 +107,8 @@ PartitionEntry::PartitionEntry(
     {
         // Calculate average load entry
 
-        size_t numMetrics = secondary_.Length;
-        vector<std::uint64_t> loadSum(numMetrics, 0);
+        std::size_t numMetrics = secondary_.Length;
+        std::vector<std::uint64_t> loadSum(numMetrics, 0);
         for (auto itMap = secondaryMap_.begin(); itMap != secondaryMap_.end(); ++itMap)
         {
             for (int i = 0; i < numMetrics; ++i)
@@ -124,7 +123,7 @@ PartitionEntry::PartitionEntry(
             averageLoads.Set(i, static_cast<std::int64_t>(floor(static_cast<double>(loadSum[i]) / ftSecondaryMap.size() + 0.5)));
         }
 
-        secondaryAverage_ = move(averageLoads);
+        secondaryAverage_ = std::move(averageLoads);
     }
 
 }
@@ -134,29 +133,29 @@ PartitionEntry::PartitionEntry(PartitionEntry && other)
     version_(other.version_),
     isInTransition_(other.isInTransition_),
     movable_(other.movable_),
-    service_(move(other.service_)),
-    primary_(move(other.primary_)),
-    secondary_(move(other.secondary_)),
+    service_(std::move(other.service_)),
+    primary_(std::move(other.primary_)),
+    secondary_(std::move(other.secondary_)),
     primaryMoveCost_(other.primaryMoveCost_),
     secondaryMoveCost_(other.secondaryMoveCost_),
     order_(other.order_),
-    existingReplicas_(move(other.existingReplicas_)),
+    existingReplicas_(std::move(other.existingReplicas_)),
     primaryReplica_(other.primaryReplica_),
-    secondaryReplicas_(move(other.secondaryReplicas_)),
-    newReplicas_(move(other.newReplicas_)),
-    standByLocations_(move(other.standByLocations_)),
+    secondaryReplicas_(std::move(other.secondaryReplicas_)),
+    newReplicas_(std::move(other.newReplicas_)),
+    standByLocations_(std::move(other.standByLocations_)),
     primarySwapOutLocation_(other.primarySwapOutLocation_),
     primaryUpgradeLocation_(other.primaryUpgradeLocation_),
-    secondaryUpgradeLocations_(move(other.secondaryUpgradeLocations_)),
+    secondaryUpgradeLocations_(std::move(other.secondaryUpgradeLocations_)),
     inUpgrade_(other.inUpgrade_),
     isFUInUpgrade_(other.isFUInUpgrade_),
     isInSingleReplicaUpgrade_(other.isInSingleReplicaUpgrade_),
     singletonReplicaUpgradeOptimization_(other.singletonReplicaUpgradeOptimization_),
     upgradeIndex_(other.upgradeIndex_),
     numberOfExtraReplicas_(other.numberOfExtraReplicas_),
-    secondaryMap_(move(other.secondaryMap_)),
-    secondaryAverage_(move(other.secondaryAverage_)),
-    standbyReplicas_(move(other.standbyReplicas_)),
+    secondaryMap_(std::move(other.secondaryMap_)),
+    secondaryAverage_(std::move(other.secondaryAverage_)),
+    standbyReplicas_(std::move(other.standbyReplicas_)),
     settings_(other.settings_),
     targetReplicaSetSize_(other.targetReplicaSetSize_)
 {
@@ -178,29 +177,29 @@ PartitionEntry & PartitionEntry::operator = (PartitionEntry && other)
         version_ = other.version_;
         isInTransition_ = other.isInTransition_;
         movable_ = other.movable_;
-        service_ = move(other.service_);
-        primary_ = move(other.primary_);
-        secondary_ = move(other.secondary_);
+        service_ = std::move(other.service_);
+        primary_ = std::move(other.primary_);
+        secondary_ = std::move(other.secondary_);
         primaryMoveCost_ = other.primaryMoveCost_;
         secondaryMoveCost_ = other.secondaryMoveCost_;
         order_ = other.order_;
-        existingReplicas_ = move(other.existingReplicas_);
+        existingReplicas_ = std::move(other.existingReplicas_);
         primaryReplica_ = other.primaryReplica_;
-        secondaryReplicas_ = move(other.secondaryReplicas_);
-        newReplicas_ = move(other.newReplicas_);
-        standByLocations_ = move(other.standByLocations_);
+        secondaryReplicas_ = std::move(other.secondaryReplicas_);
+        newReplicas_ = std::move(other.newReplicas_);
+        standByLocations_ = std::move(other.standByLocations_);
         primarySwapOutLocation_ = other.primarySwapOutLocation_;
         primaryUpgradeLocation_ = other.primaryUpgradeLocation_;
-        secondaryUpgradeLocations_ = move(other.secondaryUpgradeLocations_);
+        secondaryUpgradeLocations_ = std::move(other.secondaryUpgradeLocations_);
         inUpgrade_ = other.inUpgrade_;
         isFUInUpgrade_ = other.isFUInUpgrade_;
         isInSingleReplicaUpgrade_ = other.isInSingleReplicaUpgrade_;
         singletonReplicaUpgradeOptimization_ = other.singletonReplicaUpgradeOptimization_;
         upgradeIndex_ = other.upgradeIndex_;
         numberOfExtraReplicas_ = other.numberOfExtraReplicas_;
-        secondaryMap_ = move(other.secondaryMap_);
-        secondaryAverage_ = move(other.secondaryAverage_);
-        standbyReplicas_ = move(other.standbyReplicas_);
+        secondaryMap_ = std::move(other.secondaryMap_);
+        secondaryAverage_ = std::move(other.secondaryAverage_);
+        standbyReplicas_ = std::move(other.standbyReplicas_);
         targetReplicaSetSize_ = other.targetReplicaSetSize_;
 
         ForEachReplica([&](PlacementReplica * replica)
@@ -252,12 +251,12 @@ PlacementReplica const* PartitionEntry::GetReplica(NodeEntry const* node) const
 PlacementReplica const* PartitionEntry::SelectSecondary(Random & rand) const
 {
     ASSERT_IF(secondaryReplicas_.empty(), "No secondary replicas to select");
-    size_t replicaSize = secondaryReplicas_.size();
-    size_t index = replicaSize > 1 ? rand.Next(static_cast<int>(replicaSize)) : 0;
+    std::size_t replicaSize = secondaryReplicas_.size();
+    std::size_t index = replicaSize > 1 ? rand.Next(static_cast<int>(replicaSize)) : 0;
     return secondaryReplicas_[index];
 }
 
-PlacementReplica const* PartitionEntry::SelectNewReplica(size_t id) const
+PlacementReplica const* PartitionEntry::SelectNewReplica(std::size_t id) const
 {
     if (newReplicas_.empty() || id >= newReplicas_.size())
     {
@@ -267,7 +266,7 @@ PlacementReplica const* PartitionEntry::SelectNewReplica(size_t id) const
     return newReplicas_[id];
 }
 
-PlacementReplica * PartitionEntry::NewReplica(size_t index) const
+PlacementReplica * PartitionEntry::NewReplica(std::size_t index) const
 {
     if(newReplicas_.empty() || index > newReplicas_.size() - 1)
     {
@@ -277,7 +276,7 @@ PlacementReplica * PartitionEntry::NewReplica(size_t index) const
     return newReplicas_[index];
 }
 
-PlacementReplica const* PartitionEntry::SelectExistingReplica(size_t id) const
+PlacementReplica const* PartitionEntry::SelectExistingReplica(std::size_t id) const
 {
     if (existingReplicas_.empty() || id >= existingReplicas_.size())
     {
@@ -322,7 +321,7 @@ void PartitionEntry::ForEachExistingReplica(
     bool includeNone,
     bool includeDisappearingReplicas)
 {
-    for_each(existingReplicas_.begin(), existingReplicas_.end(), [&](PlacementReplica * r)
+    std::for_each(existingReplicas_.begin(), existingReplicas_.end(), [&](PlacementReplica * r)
     {
         if (!includeNone && r->Role == ReplicaRole::None)
         {
@@ -343,7 +342,7 @@ void PartitionEntry::ForEachExistingReplica(
     bool includeNone,
     bool includeDisappearingReplicas) const
 {
-    for_each(existingReplicas_.begin(), existingReplicas_.end(), [&](PlacementReplica const* r)
+    std::for_each(existingReplicas_.begin(), existingReplicas_.end(), [&](PlacementReplica const* r)
     {
         if (!includeNone && r->Role == ReplicaRole::None)
         {
@@ -361,22 +360,22 @@ void PartitionEntry::ForEachExistingReplica(
 
 void PartitionEntry::ForEachNewReplica(std::function<void(PlacementReplica *)> processor)
 {
-    for_each(newReplicas_.begin(), newReplicas_.end(), processor);
+    std::for_each(newReplicas_.begin(), newReplicas_.end(), processor);
 }
 
 void PartitionEntry::ForEachNewReplica(std::function<void(PlacementReplica const*)> processor) const
 {
-    for_each(newReplicas_.begin(), newReplicas_.end(), processor);
+    std::for_each(newReplicas_.begin(), newReplicas_.end(), processor);
 }
 
 void PartitionEntry::ForEachStandbyReplica(std::function<void(PlacementReplica *)> processor)
 {
-    for_each(standbyReplicas_.begin(), standbyReplicas_.end(), processor);
+    std::for_each(standbyReplicas_.begin(), standbyReplicas_.end(), processor);
 }
 
 void PartitionEntry::ForEachStandbyReplica(std::function<void(PlacementReplica const*)> processor) const
 {
-    for_each(standbyReplicas_.begin(), standbyReplicas_.end(), processor);
+    std::for_each(standbyReplicas_.begin(), standbyReplicas_.end(), processor);
 }
 
 LoadEntry const& PartitionEntry::GetReplicaEntry(ReplicaRole::Enum role, bool useNodeId, Federation::NodeId const & nodeId) const
@@ -439,7 +438,7 @@ unsigned int PartitionEntry::GetMoveCost(ReplicaRole::Enum role) const
     }
 }
 
-void PartitionEntry::SetUpgradeIndex(size_t upgradeIndex)
+void PartitionEntry::SetUpgradeIndex(std::size_t upgradeIndex)
 {
     upgradeIndex_ = upgradeIndex;
 }
@@ -544,10 +543,10 @@ bool PartitionEntry::IsInSingletonReplicaUpgradeOptimization() const
     }
 }
 
-size_t PartitionEntry::GetExistingSecondaryCount() const
+std::size_t PartitionEntry::GetExistingSecondaryCount() const
 {
-    size_t count(0);
-    for (size_t i = 0; i < secondaryReplicas_.size(); ++i)
+    std::size_t count(0);
+    for (std::size_t i = 0; i < secondaryReplicas_.size(); ++i)
     {
         if (secondaryReplicas_[i] && !secondaryReplicas_[i]->IsNew)
         {
@@ -557,17 +556,17 @@ size_t PartitionEntry::GetExistingSecondaryCount() const
     return count;
 }
 
-void PartitionEntry::SetSecondaryLoadMap(map<Federation::NodeId, std::vector<unsigned int>> const& inputMap, Federation::NodeId const& node)
+void PartitionEntry::SetSecondaryLoadMap(std::map<Federation::NodeId, std::vector<unsigned int>> const& inputMap, Federation::NodeId const& node)
 {
     auto secondary = inputMap.find(node);
     if (secondary != inputMap.end())
     {
-        vector<std::int64_t> secondaryEntry(secondary->second.begin(), secondary->second.end());
-        secondaryMap_.insert(make_pair(node, LoadEntry(move(secondaryEntry))));
+        std::vector<std::int64_t> secondaryEntry(secondary->second.begin(), secondary->second.end());
+        secondaryMap_.insert(std::make_pair(node, LoadEntry(std::move(secondaryEntry))));
     }
 }
 
-GlobalWString const PartitionEntry::TraceDescription = make_global<wstring>(L"[Partitions]\r\n#partitionId serviceName version isInTransition movable primaryLoad secondaryLoad targetReplicaSetSize existingReplicas newReplicas standByLocations primarySwapOutLocation primaryUpgradeLocation secondaryUpgradeLocation inUpgrade upgradeIndex");
+GlobalWString const PartitionEntry::TraceDescription = make_global<std::wstring>(L"[Partitions]\r\n#partitionId serviceName version isInTransition movable primaryLoad secondaryLoad targetReplicaSetSize existingReplicas newReplicas standByLocations primarySwapOutLocation primaryUpgradeLocation secondaryUpgradeLocation inUpgrade upgradeIndex");
 
 void PartitionEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
 {

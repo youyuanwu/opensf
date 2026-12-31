@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -27,8 +26,8 @@ ETWDescription::ETWDescription(
 }
 
 ETWDescription::ETWDescription(ETWDescription && other) 
-    : ProviderGuids(move(other.ProviderGuids)),
-    ManifestDataPackages(move(other.ManifestDataPackages))
+    : ProviderGuids(std::move(other.ProviderGuids)),
+    ManifestDataPackages(std::move(other.ManifestDataPackages))
 {
 }
 
@@ -46,8 +45,8 @@ ETWDescription const & ETWDescription::operator = (ETWDescription && other)
 {
     if (this != &other)
     {
-        this->ProviderGuids = move(other.ProviderGuids);
-        this->ManifestDataPackages = move(other.ManifestDataPackages);
+        this->ProviderGuids = std::move(other.ProviderGuids);
+        this->ManifestDataPackages = std::move(other.ManifestDataPackages);
     }
     return *this;
 }
@@ -59,7 +58,7 @@ bool ETWDescription::operator == (ETWDescription const & other) const
     equals = this->ProviderGuids.size() == other.ProviderGuids.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->ProviderGuids.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ProviderGuids.size(); ++ix)
     {
         equals = this->ProviderGuids[ix] == other.ProviderGuids[ix];
         if (!equals) { return equals; }
@@ -68,7 +67,7 @@ bool ETWDescription::operator == (ETWDescription const & other) const
     equals = this->ManifestDataPackages.size() == other.ManifestDataPackages.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->ManifestDataPackages.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ManifestDataPackages.size(); ++ix)
     {
         equals = this->ManifestDataPackages[ix] == other.ManifestDataPackages[ix];
         if (!equals) { return equals; }
@@ -87,14 +86,14 @@ void ETWDescription::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write("ETWDescription { ");
 
     w.Write("ProviderGuids = {");
-    for (size_t ix = 0; ix < this->ProviderGuids.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ProviderGuids.size(); ++ix)
     {
         w.Write(this->ProviderGuids[ix]);
     }
     w.Write("}, ");
 
     w.Write("ManifestDataPackages = {");
-    for (size_t ix = 0; ix < this->ManifestDataPackages.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ManifestDataPackages.size(); ++ix)
     {
         w.Write(this->ManifestDataPackages[ix]);
     }
@@ -155,7 +154,7 @@ void ETWDescription::ReadFromXml(
                         if (xmlReader->HasAttribute(*SchemaNames::Attribute_Value))
                         {
                             std::wstring providerGuid = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Value);
-                            this->ProviderGuids.push_back(move(providerGuid));
+                            this->ProviderGuids.push_back(std::move(providerGuid));
                         }
                         xmlReader->ReadElement();
                     }
@@ -207,7 +206,7 @@ void ETWDescription::ReadFromXml(
                         dataPackage.Version = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Version);
                         xmlReader->ReadElement();
 
-                        this->ManifestDataPackages.push_back(move(dataPackage));
+                        this->ManifestDataPackages.push_back(std::move(dataPackage));
                     }
                     else
                     {

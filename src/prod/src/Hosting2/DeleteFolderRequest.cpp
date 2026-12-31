@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -19,8 +18,8 @@ DeleteFolderRequest::DeleteFolderRequest()
 }
 
 DeleteFolderRequest::DeleteFolderRequest(
-    wstring const & nodeId,
-    vector<wstring> const & appInstanceFolders)
+    std::wstring const & nodeId,
+    std::vector<std::wstring> const & appInstanceFolders)
     : nodeId_(nodeId),
     appFolders_(appInstanceFolders)
 {

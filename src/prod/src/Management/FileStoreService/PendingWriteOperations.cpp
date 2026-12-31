@@ -9,17 +9,16 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace FileStoreService;
 
-ErrorCode PendingWriteOperations::TryAdd(wstring const & key, bool const isFolder)
+ErrorCode PendingWriteOperations::TryAdd(std::wstring const & key, bool const isFolder)
 {
     Common::AcquireWriteLock lock(this->setLock_);
     if (closed_) return ErrorCodeValue::ObjectClosed;
     
-    wstring path = key;
+    std::wstring path = key;
     while(!path.empty())
     {
         auto iter = this->set_.find(path);
@@ -36,7 +35,7 @@ ErrorCode PendingWriteOperations::TryAdd(wstring const & key, bool const isFolde
         bool pendingWrite = std::any_of(
             set_.cbegin(),
             set_.cend(),
-            [&key](wstring const & path) { return StringUtility::StartsWithCaseInsensitive<wstring>(path, key); });
+            [&key](std::wstring const & path) { return StringUtility::StartsWithCaseInsensitive<std::wstring>(path, key); });
 
         if(pendingWrite)
         {
@@ -49,7 +48,7 @@ ErrorCode PendingWriteOperations::TryAdd(wstring const & key, bool const isFolde
     return ErrorCodeValue::Success;
 }
 
-ErrorCode PendingWriteOperations::Contains(wstring const & key, /* [out] */ bool & contains)
+ErrorCode PendingWriteOperations::Contains(std::wstring const & key, /* [out] */ bool & contains)
 {
     Common::AcquireReadLock lock(this->setLock_);
     if (closed_) return ErrorCodeValue::ObjectClosed;
@@ -61,7 +60,7 @@ ErrorCode PendingWriteOperations::Contains(wstring const & key, /* [out] */ bool
     return ErrorCodeValue::Success;
 }
 
-bool PendingWriteOperations::Remove(wstring const & key)
+bool PendingWriteOperations::Remove(std::wstring const & key)
 {
     Common::AcquireWriteLock lock(this->setLock_);
     if (closed_) { return false; }
@@ -77,7 +76,7 @@ bool PendingWriteOperations::Remove(wstring const & key)
     return false;
 }
 
-size_t PendingWriteOperations::Count()
+std::size_t PendingWriteOperations::Count()
 {
     Common::AcquireReadLock lock(this->setLock_);
     return this->set_.size();
@@ -89,7 +88,7 @@ void PendingWriteOperations::Clear()
     this->set_.clear();
 }
 
-std::set<wstring, IsLessCaseInsensitiveComparer<wstring>> PendingWriteOperations::Close()
+std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> PendingWriteOperations::Close()
 {
     Common::AcquireWriteLock lock(this->setLock_);
 

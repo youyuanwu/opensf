@@ -16,7 +16,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 

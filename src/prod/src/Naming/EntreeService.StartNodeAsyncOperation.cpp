@@ -35,7 +35,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Client;
     using namespace Transport;
@@ -53,7 +52,7 @@ namespace Naming
         Common::TimeSpan timeout,
         Common::AsyncCallback const & callback, 
         Common::AsyncOperationSPtr const & parent)
-      : RequestAsyncOperationBase(properties, move(receivedMessage), timeout, callback, parent)
+      : RequestAsyncOperationBase(properties, std::move(receivedMessage), timeout, callback, parent)
       , clusterManagementClientPtr_()
     {
     }
@@ -297,11 +296,11 @@ namespace Naming
     }
 
     Common::ErrorCode EntreeService::StartNodeAsyncOperation::InitializeClient(
-        wstring const &ipAddressOrFQDN,
+        std::wstring const &ipAddressOrFQDN,
         std::uint32_t port)
     {
         // Format the address and port together into a string   
-        wstring addressTemp = TcpTransportUtility::ConstructAddressString(ipAddressOrFQDN, port);
+        std::wstring addressTemp = TcpTransportUtility::ConstructAddressString(ipAddressOrFQDN, port);
         
         auto address = addressTemp.c_str();
         Api::IClientFactoryPtr clientFactoryPtr;
@@ -330,7 +329,7 @@ namespace Naming
         }
     
         auto securitySettingsCopy = Properties.ZombieModeFabricClientSecuritySettings;
-        error = clientSettingsPtr->SetSecurity(move(securitySettingsCopy));
+        error = clientSettingsPtr->SetSecurity(std::move(securitySettingsCopy));
         if (!error.IsSuccess()) 
         {   
             WriteWarning(
@@ -394,7 +393,7 @@ namespace Naming
             return;
         }
 
-        vector<NodeQueryResult> nodeResult;
+        std::vector<NodeQueryResult> nodeResult;
         PagingStatusUPtr pagingStatus;
         auto error = queryClientPtr_->EndGetNodeList(asyncOperation, nodeResult, pagingStatus);
         if (!error.IsSuccess())
@@ -509,7 +508,7 @@ namespace Naming
 
     ErrorCode EntreeService::StartNodeAsyncOperation::IncomingInstanceIdMatchesFile(StartNodeRequestMessageBody const & body)
     {
-        wstring lockFile = wformatString("{0}.lock", Properties.AbsolutePathToStartStopFile);        
+        std::wstring lockFile = wformatString("{0}.lock", Properties.AbsolutePathToStartStopFile);
         std::uint64_t instanceIdFromFile = 0;
         {
             ExclusiveFile fileLock(lockFile);

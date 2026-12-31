@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
@@ -13,7 +12,6 @@ import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Query;

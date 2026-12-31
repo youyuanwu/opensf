@@ -11,19 +11,18 @@ import opensf.servicemodel.management;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace ClientServerTransport;
 
-GlobalWString InfrastructureServiceTcpMessage::RunCommandAction = make_global<wstring>(L"RunCommandAction");
-GlobalWString InfrastructureServiceTcpMessage::InvokeInfrastructureCommandAction = make_global<wstring>(L"InvokeInfrastructureCommandAction");
-GlobalWString InfrastructureServiceTcpMessage::InvokeInfrastructureQueryAction = make_global<wstring>(L"InvokeInfrastructureQueryAction");
-GlobalWString InfrastructureServiceTcpMessage::ReportStartTaskSuccessAction = make_global<wstring>(L"ReportStartTaskSuccessAction");
-GlobalWString InfrastructureServiceTcpMessage::ReportFinishTaskSuccessAction = make_global<wstring>(L"ReportFinishTaskSuccessAction");
-GlobalWString InfrastructureServiceTcpMessage::ReportTaskFailureAction = make_global<wstring>(L"ReportTaskFailureAction");
+GlobalWString InfrastructureServiceTcpMessage::RunCommandAction = make_global<std::wstring>(L"RunCommandAction");
+GlobalWString InfrastructureServiceTcpMessage::InvokeInfrastructureCommandAction = make_global<std::wstring>(L"InvokeInfrastructureCommandAction");
+GlobalWString InfrastructureServiceTcpMessage::InvokeInfrastructureQueryAction = make_global<std::wstring>(L"InvokeInfrastructureQueryAction");
+GlobalWString InfrastructureServiceTcpMessage::ReportStartTaskSuccessAction = make_global<std::wstring>(L"ReportStartTaskSuccessAction");
+GlobalWString InfrastructureServiceTcpMessage::ReportFinishTaskSuccessAction = make_global<std::wstring>(L"ReportFinishTaskSuccessAction");
+GlobalWString InfrastructureServiceTcpMessage::ReportTaskFailureAction = make_global<std::wstring>(L"ReportTaskFailureAction");
 
 void InfrastructureServiceTcpMessage::WrapForInfrastructureService()
 {

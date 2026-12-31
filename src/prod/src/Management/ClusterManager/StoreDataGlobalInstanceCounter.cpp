@@ -11,8 +11,6 @@ import opensf.clustermanager.rollout;
 using namespace Common;
 using namespace Store;
 
-using namespace std;
-
 using namespace Management::ClusterManager;
 
 
@@ -22,12 +20,12 @@ StoreDataGlobalInstanceCounter::StoreDataGlobalInstanceCounter()
 {
 }
 
-wstring const & StoreDataGlobalInstanceCounter::get_Type() const
+std::wstring const & StoreDataGlobalInstanceCounter::get_Type() const
 {
     return Constants::StoreType_GlobalApplicationInstanceCounter;
 }
 
-wstring StoreDataGlobalInstanceCounter::ConstructKey() const
+std::wstring StoreDataGlobalInstanceCounter::ConstructKey() const
 {
     return Constants::StoreKey_GlobalApplicationInstanceCounter;
 }
@@ -57,7 +55,7 @@ ErrorCode StoreDataGlobalInstanceCounter::GetNextApplicationId(
 
     if (error.IsSuccess())
     {
-        wstring temp;
+        std::wstring temp;
         StringWriter writer(temp);
         writer.Write("{0}_App{1}",
             typeName,

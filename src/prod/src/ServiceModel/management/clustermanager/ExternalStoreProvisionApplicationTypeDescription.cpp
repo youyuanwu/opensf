@@ -19,7 +19,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 

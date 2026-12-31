@@ -13,7 +13,6 @@ import opensf.transport.messages;
 
 namespace Transport
 {
-    using namespace std;
     using namespace Common;
 
     TimeoutHeader::TimeoutHeader() 
@@ -72,9 +71,9 @@ namespace Transport
         timeout_.WriteTo(w, f);
     }
 
-    wstring TimeoutHeader::ToString() const
+    std::wstring TimeoutHeader::ToString() const
     {
-        wstring result;
+        std::wstring result;
         StringWriter writer(result);
         writer.Write("{0}", timeout_);
         return result;

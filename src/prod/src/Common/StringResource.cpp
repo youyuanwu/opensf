@@ -13,14 +13,13 @@ import std;
 import opensf.os.error;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral TraceComponent = "StringResource";
 
-wstring StringResource::Get(unsigned int id)
+std::wstring StringResource::Get(unsigned int id)
 {
-    wstring buffer;
+    std::wstring buffer;
     buffer.resize(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars);
 
     for (;;)
@@ -33,7 +32,7 @@ wstring StringResource::Get(unsigned int id)
         // Null termination takes up a character in buffer, but is not included in
         // the returned count.
         //
-        size_t count = LoadStringResource(id, &buffer[0], static_cast<int>(buffer.size()));
+        std::size_t count = LoadStringResource(id, &buffer[0], static_cast<int>(buffer.size()));
 
         if (count > 0)
         {
@@ -45,7 +44,7 @@ wstring StringResource::Get(unsigned int id)
             }
             else
             {
-                size_t nextSize = buffer.size() * 2;
+                std::size_t nextSize = buffer.size() * 2;
                 if (static_cast<int>(nextSize) <= CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)
                 {
                     // buffer is full (possible truncation)

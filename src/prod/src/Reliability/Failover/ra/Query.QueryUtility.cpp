@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Query;
@@ -25,22 +24,22 @@ QueryUtility::QueryUtility()
 {
 }
 
-vector<EntityEntryBaseSPtr> QueryUtility::GetAllEntityEntries(
+std::vector<EntityEntryBaseSPtr> QueryUtility::GetAllEntityEntries(
     ReconfigurationAgent & ra) const
 {
     return ra.LocalFailoverUnitMapObj.GetAllFailoverUnitEntries(false);
 }
 
-vector<EntityEntryBaseSPtr> QueryUtility::GetEntityEntriesByFailoverUnitId(
+std::vector<EntityEntryBaseSPtr> QueryUtility::GetEntityEntriesByFailoverUnitId(
     ReconfigurationAgent & ra,
     FailoverUnitId const & ftId) const
 {
-    vector<EntityEntryBaseSPtr> entities;
+    std::vector<EntityEntryBaseSPtr> entities;
     auto entry = ra.LocalFailoverUnitMapObj.GetEntry(ftId);
 
     if (entry != nullptr)
     {
-        entities.push_back(move(entry));
+        entities.push_back(std::move(entry));
     }
 
     return entities;
@@ -48,27 +47,27 @@ vector<EntityEntryBaseSPtr> QueryUtility::GetEntityEntriesByFailoverUnitId(
 
 void QueryUtility::SendErrorResponseForQuery(
     ReconfigurationAgent & ra,
-    wstring const & activityId,
+    std::wstring const & activityId,
     Common::ErrorCode const & error,
     Federation::RequestReceiverContext & context)
 {
     QueryResult result(error);
     auto msg = RSMessage::GetQueryReply().CreateMessage(result);
-    ra.Federation.CompleteRequestReceiverContext(context, (move(msg)));
+    ra.Federation.CompleteRequestReceiverContext(context, (std::move(msg)));
 
     RAEventSource::Events->QueryResponse(ra.NodeInstanceIdStr, activityId, error, 0);
 }
 
 void QueryUtility::SendResponseForGetServiceReplicaListDeployedOnNodeQuery(
     ReconfigurationAgent & ra,
-    wstring const & activityId,
-    vector<DeployedServiceReplicaQueryResult> && items,
+    std::wstring const & activityId,
+    std::vector<DeployedServiceReplicaQueryResult> && items,
     RequestReceiverContext & context)
 {
     auto count = items.size();
-    QueryResult result(move(items));
+    QueryResult result(std::move(items));
     auto message = RSMessage::GetQueryReply().CreateMessage(result);
-    ra.Federation.CompleteRequestReceiverContext(context, (move(message)));
+    ra.Federation.CompleteRequestReceiverContext(context, (std::move(message)));
 
     RAEventSource::Events->QueryResponse(ra.NodeInstanceIdStr, activityId, ErrorCodeValue::Success, static_cast<std::uint64_t>(count));
 }
@@ -80,5 +79,5 @@ void QueryUtility::SendResponseForGetDeployedServiceReplicaDetailQuery(
 {
     auto queryResult = ServiceModel::QueryResult(std::make_unique<DeployedServiceReplicaDetailQueryResult>(deployedServiceReplicaDetailQueryResult));
     auto message = RSMessage::GetQueryReply().CreateMessage(queryResult);
-    ra.Federation.CompleteRequestReceiverContext(context, (move(message)));
+    ra.Federation.CompleteRequestReceiverContext(context, (std::move(message)));
 }

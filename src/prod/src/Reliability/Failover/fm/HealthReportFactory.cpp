@@ -18,14 +18,13 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace ServiceModel;
 using namespace Federation;
 
-const wstring HealthReportFactory::documentationUrl_ = L"http://aka.ms/sfhealth";
+const std::wstring HealthReportFactory::documentationUrl_ = L"http://aka.ms/sfhealth";
 
 HealthReportFactory::HealthReportFactory(const std::wstring & nodeId, bool isFMM, const Common::ConfigEntry<Common::TimeSpan> & stateTraceIntervalEntry):
     nodeId_(nodeId),
@@ -34,7 +33,7 @@ HealthReportFactory::HealthReportFactory(const std::wstring & nodeId, bool isFMM
 {
 }
 
-HealthReport HealthReportFactory::GenerateRebuildStuckHealthReport(const wstring & description)
+HealthReport HealthReportFactory::GenerateRebuildStuckHealthReport(const std::wstring & description)
 {
     auto healthReportCode = isFMM_ ? SystemHealthReportCode::FMM_RebuildStuck : SystemHealthReportCode::FM_RebuildStuck;
 
@@ -52,7 +51,7 @@ HealthReport HealthReportFactory::GenerateRebuildStuckHealthReport(Common::TimeS
     return GenerateRebuildStuckHealthReport(GenerateRebuildBroadcastStuckDescription(elapsedTime, expectedTime));
 }
 
-HealthReport HealthReportFactory::GenerateRebuildStuckHealthReport(vector<NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime)
+HealthReport HealthReportFactory::GenerateRebuildStuckHealthReport(std::vector<NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime)
 {
     return GenerateRebuildStuckHealthReport(GenerateRebuildWaitingForNodesDescription(stuckNodes, elapsedTime, expectedTime));
 }
@@ -80,7 +79,7 @@ HealthReport HealthReportFactory::GenerateNodeInfoHealthReport(NodeInfoSPtr node
     {
         return HealthReport::CreateSystemDeleteEntityHealthReport(
             SystemHealthReportCode::FM_DeleteNode,
-            move(nodeEntityInfo),
+            std::move(nodeEntityInfo),
             nodeInfo->HealthSequence);
     }
 
@@ -94,12 +93,12 @@ HealthReport HealthReportFactory::GenerateNodeInfoHealthReport(NodeInfoSPtr node
             isSeedNode ? SystemHealthReportCode::FM_SeedNodeDown : SystemHealthReportCode::FM_NodeDown);
     return HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(nodeEntityInfo),
+        std::move(nodeEntityInfo),
         ShouldIncludeDocumentationUrl(reportCode) ?
           documentationUrl_ :
           L"" /*extraDescription*/,
         nodeInfo->HealthSequence,
-        move(attributeList));
+        std::move(attributeList));
 }
 
 HealthReport HealthReportFactory::GenerateNodeDeactivationHealthReport(NodeInfoSPtr nodeInfo, bool isSeedNode, bool isDeactivationComplete)
@@ -120,8 +119,8 @@ HealthReport HealthReportFactory::GenerateNodeDeactivationHealthReport(NodeInfoS
         {
             return HealthReport::CreateSystemRemoveHealthReport(
                 SystemHealthReportCode::FMM_NodeDeactivateStuck,
-                move(nodeEntityInfo),
-                wstring(),
+                std::move(nodeEntityInfo),
+                std::wstring(),
                 sequence);
         }
 
@@ -139,19 +138,19 @@ HealthReport HealthReportFactory::GenerateNodeDeactivationHealthReport(NodeInfoS
 
     return HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(nodeEntityInfo),
+        std::move(nodeEntityInfo),
         ShouldIncludeDocumentationUrl(reportCode) ?
           documentationUrl_ :
           L"" /*extraDescription*/,
         sequence,
         ttl,
-        move(attributeList));
+        std::move(attributeList));
 }
 
 HealthReport HealthReportFactory::GenerateServiceInfoHealthReport(ServiceInfoSPtr serviceInfo)
 {
-    wstring publicName = SystemServiceApplicationNameHelper::GetPublicServiceName(serviceInfo->Name);
-    wstring appName = StringUtility::StartsWith<wstring>(publicName, *SystemServiceApplicationNameHelper::SystemServiceApplicationName) ? SystemServiceApplicationNameHelper::SystemServiceApplicationName : serviceInfo->ServiceDescription.ApplicationName;
+    std::wstring publicName = SystemServiceApplicationNameHelper::GetPublicServiceName(serviceInfo->Name);
+    std::wstring appName = StringUtility::StartsWith<std::wstring>(publicName, *SystemServiceApplicationNameHelper::SystemServiceApplicationName) ? SystemServiceApplicationNameHelper::SystemServiceApplicationName : serviceInfo->ServiceDescription.ApplicationName;
     FABRIC_SEQUENCE_NUMBER sequence = serviceInfo->HealthSequence;
     auto serviceEntityInfo = EntityHealthInformation::CreateServiceEntityHealthInformation(publicName, serviceInfo->Instance);
 
@@ -159,7 +158,7 @@ HealthReport HealthReportFactory::GenerateServiceInfoHealthReport(ServiceInfoSPt
     {
         return HealthReport::CreateSystemDeleteEntityHealthReport(
             SystemHealthReportCode::FM_DeleteService,
-            move(serviceEntityInfo),
+            std::move(serviceEntityInfo),
             sequence);
     }
 
@@ -169,10 +168,10 @@ HealthReport HealthReportFactory::GenerateServiceInfoHealthReport(ServiceInfoSPt
 
     return HealthReport::CreateSystemHealthReport(
         SystemHealthReportCode::FM_ServiceCreated,
-        move(serviceEntityInfo),
+        std::move(serviceEntityInfo),
         L"" /*extraDescription*/,
         sequence,
-        move(attributes));
+        std::move(attributes));
 }
 
 HealthReport HealthReportFactory::GenerateInBuildFailoverUnitHealthReport(InBuildFailoverUnit const & inBuildFailoverUnit, bool isDeleted)
@@ -185,7 +184,7 @@ HealthReport HealthReportFactory::GenerateInBuildFailoverUnitHealthReport(InBuil
     {
         return HealthReport::CreateSystemDeleteEntityHealthReport(
             isFMM_ ? SystemHealthReportCode::FMM_DeletePartition : SystemHealthReportCode::FM_DeletePartition,
-            move(partitionInfo),
+            std::move(partitionInfo),
             sequence);
     }
 
@@ -196,11 +195,11 @@ HealthReport HealthReportFactory::GenerateInBuildFailoverUnitHealthReport(InBuil
 
     return HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(partitionInfo),
-        wstring(),
+        std::move(partitionInfo),
+        std::wstring(),
         sequence,
         ttl,
-        move(attributes));
+        std::move(attributes));
 }
 
 HealthReport HealthReportFactory::GenerateFailoverUnitHealthReport(FailoverUnit const & failoverUnit)
@@ -213,7 +212,7 @@ HealthReport HealthReportFactory::GenerateFailoverUnitHealthReport(FailoverUnit 
     {
         return HealthReport::CreateSystemDeleteEntityHealthReport(
             isFMM_ ? SystemHealthReportCode::FMM_DeletePartition : SystemHealthReportCode::FM_DeletePartition,
-            move(partitionInfo),
+            std::move(partitionInfo),
             sequence);
     }
 
@@ -254,17 +253,17 @@ HealthReport HealthReportFactory::GenerateFailoverUnitHealthReport(FailoverUnit 
 
     return HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(partitionInfo),
+        std::move(partitionInfo),
         failoverUnit.ExtraDescription,
         sequence,
         ttl,
-        move(attributes));
+        std::move(attributes));
 }
 
 
-wstring HealthReportFactory::GenerateRebuildBroadcastStuckDescription(Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime)
+std::wstring HealthReportFactory::GenerateRebuildBroadcastStuckDescription(Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime)
 {
-    wstring description;
+    std::wstring description;
     StringWriter writer(description);
 
     writer.Write(wformatString(Common::StringResource::Get(IDS_FM_Rebuild_Stuck_Broadcast), nodeId_));
@@ -274,9 +273,9 @@ wstring HealthReportFactory::GenerateRebuildBroadcastStuckDescription(Common::Ti
     return description;
 }
 
-wstring HealthReportFactory::GenerateRebuildWaitingForNodesDescription(vector<Federation::NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime)
+std::wstring HealthReportFactory::GenerateRebuildWaitingForNodesDescription(std::vector<Federation::NodeInstance> & stuckNodes, Common::TimeSpan elapsedTime, Common::TimeSpan expectedTime)
 {
-    wstring description;    
+    std::wstring description;
     StringWriter writer(description);
     
     writer.Write(wformatString(Common::StringResource::Get(IDS_FM_Rebuild_Stuck_Nodes), nodeId_));

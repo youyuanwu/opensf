@@ -9,7 +9,6 @@ import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace ServiceModel::ModelV2;
@@ -23,7 +22,7 @@ ApplicationDescriptionQueryResult::ApplicationProperties::ApplicationProperties(
     std::wstring const &statusDetails,
     ServiceModel::SingleInstanceDeploymentStatus::Enum status)
     : description_(description)
-    , serviceNames_(move(serviceNames))
+    , serviceNames_(std::move(serviceNames))
     , statusDetails_(statusDetails)
     , status_(status)
     , UnhealthyEvaluation()
@@ -33,20 +32,20 @@ ApplicationDescriptionQueryResult::ApplicationProperties::ApplicationProperties(
 
 ApplicationDescriptionQueryResult::ApplicationDescriptionQueryResult(
     SingleInstanceDeploymentQueryResult &&deploymentResult,
-    wstring const &description,
-    vector<std::wstring> &&serviceNames)
+    std::wstring const &description,
+    std::vector<std::wstring> &&serviceNames)
     : applicationUri_(deploymentResult.ApplicationUri)
     , deploymentName_(deploymentResult.DeploymentName)
     , properties_(
         description,
-        move(serviceNames),
+        std::move(serviceNames),
         deploymentResult.StatusDetails,
         deploymentResult.Status)
 {
     NamingUri::FabricNameToId(deploymentResult.ApplicationUri.ToString(), applicationName_);
 }
 
-wstring ApplicationDescriptionQueryResult::CreateContinuationToken() const
+std::wstring ApplicationDescriptionQueryResult::CreateContinuationToken() const
 {
     return deploymentName_;
 }

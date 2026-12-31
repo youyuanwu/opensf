@@ -9,7 +9,6 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -19,14 +18,14 @@ using namespace Hosting2;
 class LogCollectionProviderFactory::DummyLogCollectionProvider : public ILogCollectionProvider
 {
 public:
-    DummyLogCollectionProvider(ComponentRoot const & root, wstring const & nodePath)
+    DummyLogCollectionProvider(ComponentRoot const & root, std::wstring const & nodePath)
         : ILogCollectionProvider(root, nodePath)
     {
     }
 
     AsyncOperationSPtr BeginAddLogPaths(
-        wstring const & applicationId,
-        vector<wstring> const & paths,
+        std::wstring const & applicationId,
+        std::vector<std::wstring> const & paths,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -48,7 +47,7 @@ public:
     // Remove log collection from the specified folder 
     // and all inner folders.
     AsyncOperationSPtr BeginRemoveLogPaths(
-        wstring const & path,
+        std::wstring const & path,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -66,7 +65,7 @@ public:
         return CompletedAsyncOperation::End(asyncOperation);
     }
 
-    void CleanupLogPaths(wstring const & path)
+    void CleanupLogPaths(std::wstring const & path)
     {
         (void)path;
     }
@@ -113,12 +112,12 @@ public:
 
 ErrorCode LogCollectionProviderFactory::CreateLogCollectionProvider(
     ComponentRoot const & root,
-    wstring const &,
-    wstring const & nodePath,
-    /* [out] */ unique_ptr<ILogCollectionProvider> & provider)
+    std::wstring const &,
+    std::wstring const & nodePath,
+    /* [out] */ std::unique_ptr<ILogCollectionProvider> & provider)
 {
     // TODO: create correct provider based on the infrastructure
-    provider = make_unique<DummyLogCollectionProvider>(root, nodePath);
+    provider = std::make_unique<DummyLogCollectionProvider>(root, nodePath);
 
     return ErrorCode(ErrorCodeValue::Success);
 }

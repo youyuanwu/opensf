@@ -17,7 +17,6 @@ module opensf.api.transactions;
 import std;
 import opensf.fabrictypes;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 

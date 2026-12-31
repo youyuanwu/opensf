@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -25,7 +24,7 @@ ProcessUploadRequestAsyncOperation::ProcessUploadRequestAsyncOperation(
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent) 
-    : ProcessRequestAsyncOperation(requestManager, uploadRequest.StoreRelativePath, OperationKind::Upload, move(receiverContext), activityId, timeout, callback, parent),
+    : ProcessRequestAsyncOperation(requestManager, uploadRequest.StoreRelativePath, OperationKind::Upload, std::move(receiverContext), activityId, timeout, callback, parent),
     stagingFullPath_(Path::Combine(requestManager.LocalStagingLocation, uploadRequest.StagingRelativePath)),
     shouldOverwrite_(uploadRequest.ShouldOverwrite),
     uploadRequestId_(Guid::NewGuid())

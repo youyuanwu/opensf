@@ -12,61 +12,60 @@ import opensf.common.formatting;
 using namespace Federation;
 using namespace Transport;
 using namespace Common;
-using namespace std;
 using namespace FederationUnitTests;
 
-wstring SiteNodeHelper::GetLoopbackAddress()
+std::wstring SiteNodeHelper::GetLoopbackAddress()
 {
     return L"127.0.0.1";
 }
 
-wstring SiteNodeHelper::GetFederationPort()
+std::wstring SiteNodeHelper::GetFederationPort()
 {
     std::uint16_t basePort = 0;
     TestPortHelper::GetPorts(1, basePort);
 
-    wstring portString;
+    std::wstring portString;
     StringWriter(portString).Write(basePort);
     return portString;
 }
 
-wstring SiteNodeHelper::GetLeaseAgentPort()
+std::wstring SiteNodeHelper::GetLeaseAgentPort()
 {
     std::uint16_t basePort = 0;
     TestPortHelper::GetPorts(1, basePort);
 
-    wstring portString;
+    std::wstring portString;
     StringWriter(portString).Write(basePort);
     return portString;
 }
 
-wstring SiteNodeHelper::BuildAddress(wstring hostname, wstring port)
+std::wstring SiteNodeHelper::BuildAddress(std::wstring hostname, std::wstring port)
 {
-    wstring addr = hostname;
+    std::wstring addr = hostname;
     addr.append(L":");
     addr.append(port);
 
     return addr;
 }
 
-SiteNodeSPtr SiteNodeHelper::CreateSiteNode(NodeId nodeId, wstring host, wstring port)
+SiteNodeSPtr SiteNodeHelper::CreateSiteNode(NodeId nodeId, std::wstring host, std::wstring port)
 {
-    wstring addr = BuildAddress(host, port);
-    wstring laAddr = BuildAddress(host, GetLeaseAgentPort());
+    std::wstring addr = BuildAddress(host, port);
+    std::wstring laAddr = BuildAddress(host, GetLeaseAgentPort());
     NodeConfig config = NodeConfig(nodeId, addr, laAddr, GetWorkingDir());
     return SiteNode::Create(config, *FabricCodeVersion::Default, nullptr);
 }
 
 SiteNodeSPtr SiteNodeHelper::CreateSiteNode(NodeId nodeId)
 {
-    wstring  port = GetFederationPort();
-    wstring host = GetLoopbackAddress();
+    std::wstring  port = GetFederationPort();
+    std::wstring host = GetLoopbackAddress();
     return SiteNodeHelper::CreateSiteNode(nodeId, host, port);
 }
 
-wstring SiteNodeHelper::GetWorkingDir()
+std::wstring SiteNodeHelper::GetWorkingDir()
 {
-    wstring workingDir = L".\\Federation.Test\\Data";
+    std::wstring workingDir = L".\\Federation.Test\\Data";
     if(!Directory::Exists(workingDir))
     {
         Directory::Create(workingDir);
@@ -75,7 +74,7 @@ wstring SiteNodeHelper::GetWorkingDir()
     return workingDir;
 }
 
-wstring SiteNodeHelper::GetTicketFilePath(Federation::NodeId nodeId)
+std::wstring SiteNodeHelper::GetTicketFilePath(Federation::NodeId nodeId)
 {
     return Path::Combine(GetWorkingDir(), nodeId.ToString() + L".tkt");
 }

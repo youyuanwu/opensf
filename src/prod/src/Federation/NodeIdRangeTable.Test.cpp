@@ -6,6 +6,7 @@
 #include "Federation/ComponentImports.h"
 #include "Federation/NodeIdRange.h"
 
+import std;
 import boost.ut;
 import opensf.federation.ranges;
 import opensf.common.tracing;
@@ -15,7 +16,6 @@ using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
 
@@ -183,23 +183,23 @@ namespace FederationUnitTests
     {
         NodeIdRangeTable table;
 
-        vector<pair<wstring, wstring>> nodeIdRanges;
-        nodeIdRanges.push_back(make_pair(L"80000000000000000000000000002801", L"8"));
-        nodeIdRanges.push_back(make_pair(L"9", L"18"));
-        nodeIdRanges.push_back(make_pair(L"39", L"48"));
-        nodeIdRanges.push_back(make_pair(L"49", L"58"));
-        nodeIdRanges.push_back(make_pair(L"19", L"28"));
-        nodeIdRanges.push_back(make_pair(L"29", L"38"));
-        nodeIdRanges.push_back(make_pair(L"881", L"3000"));
-        nodeIdRanges.push_back(make_pair(L"89", L"c8"));
-        nodeIdRanges.push_back(make_pair(L"79", L"88"));
-        nodeIdRanges.push_back(make_pair(L"69", L"78"));
-        nodeIdRanges.push_back(make_pair(L"59", L"68"));
-        nodeIdRanges.push_back(make_pair(L"c9", L"880"));
-        nodeIdRanges.push_back(make_pair(L"3001", L"80000000000000000000000000002800"));
+        std::vector<std::pair<std::wstring, std::wstring>> nodeIdRanges;
+        nodeIdRanges.push_back(std::make_pair(L"80000000000000000000000000002801", L"8"));
+        nodeIdRanges.push_back(std::make_pair(L"9", L"18"));
+        nodeIdRanges.push_back(std::make_pair(L"39", L"48"));
+        nodeIdRanges.push_back(std::make_pair(L"49", L"58"));
+        nodeIdRanges.push_back(std::make_pair(L"19", L"28"));
+        nodeIdRanges.push_back(std::make_pair(L"29", L"38"));
+        nodeIdRanges.push_back(std::make_pair(L"881", L"3000"));
+        nodeIdRanges.push_back(std::make_pair(L"89", L"c8"));
+        nodeIdRanges.push_back(std::make_pair(L"79", L"88"));
+        nodeIdRanges.push_back(std::make_pair(L"69", L"78"));
+        nodeIdRanges.push_back(std::make_pair(L"59", L"68"));
+        nodeIdRanges.push_back(std::make_pair(L"c9", L"880"));
+        nodeIdRanges.push_back(std::make_pair(L"3001", L"80000000000000000000000000002800"));
 
-        size_t size = nodeIdRanges.size();
-        size_t current = 0;
+        std::size_t size = nodeIdRanges.size();
+        std::size_t current = 0;
 
         for (auto pair : nodeIdRanges)
         {

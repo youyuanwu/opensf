@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,9 +33,9 @@ DeployedApplicationHealthQueryDescription::DeployedApplicationHealthQueryDescrip
     Common::NamingUri && applicationName,
     std::wstring && nodeName,
     std::unique_ptr<ApplicationHealthPolicy> && healthPolicy)
-    : applicationName_(move(applicationName))
-    , nodeName_(move(nodeName))
-    , healthPolicy_(move(healthPolicy))
+    : applicationName_(std::move(applicationName))
+    , nodeName_(std::move(nodeName))
+    , healthPolicy_(std::move(healthPolicy))
     , eventsFilter_()
     , deployedServicePackagesFilter_()
     , healthStatsFilter_()
@@ -82,7 +81,7 @@ ErrorCode DeployedApplicationHealthQueryDescription::FromPublicApi(FABRIC_DEPLOY
             return error;
         }
 
-        healthPolicy_ = make_unique<ApplicationHealthPolicy>(move(appPolicy));
+        healthPolicy_ = std::make_unique<ApplicationHealthPolicy>(std::move(appPolicy));
     }
 
     // EventsFilter
@@ -96,7 +95,7 @@ ErrorCode DeployedApplicationHealthQueryDescription::FromPublicApi(FABRIC_DEPLOY
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     // DeployedServicePackagesFilter
@@ -110,7 +109,7 @@ ErrorCode DeployedApplicationHealthQueryDescription::FromPublicApi(FABRIC_DEPLOY
             return error;
         }
 
-        deployedServicePackagesFilter_ = make_unique<DeployedServicePackageHealthStatesFilter>(move(deployedServicePackagesFilter));
+        deployedServicePackagesFilter_ = std::make_unique<DeployedServicePackageHealthStatesFilter>(std::move(deployedServicePackagesFilter));
     }
 
     if (publicDeployedApplicationHealthQueryDescription.Reserved != nullptr)
@@ -120,7 +119,7 @@ ErrorCode DeployedApplicationHealthQueryDescription::FromPublicApi(FABRIC_DEPLOY
         // DeployedApplicationHealthStatisticsFilter
         if (ex1->HealthStatisticsFilter != nullptr)
         {
-            healthStatsFilter_ = make_unique<DeployedApplicationHealthStatisticsFilter>();
+            healthStatsFilter_ = std::make_unique<DeployedApplicationHealthStatisticsFilter>();
             auto error = healthStatsFilter_->FromPublicApi(*ex1->HealthStatisticsFilter);
             if (!error.IsSuccess())
             {

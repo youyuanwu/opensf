@@ -20,7 +20,6 @@ import std;
 import opensf.common.tracing;
 import opensf.common.xml;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Naming;
@@ -78,7 +77,7 @@ public:
     FinishAcceptRequestAsyncOperation(
         /* [in] */ ClusterManagerReplica &,
         StoreTransaction &&,
-        shared_ptr<RolloutContext> &&,
+        std::shared_ptr<RolloutContext> &&,
         ErrorCode &&,
         bool shouldCommit,
         bool shouldCompleteClient,
@@ -99,7 +98,7 @@ private:
 
     ClusterManagerReplica & owner_;
     StoreTransaction storeTx_;
-    shared_ptr<RolloutContext> context_;
+    std::shared_ptr<RolloutContext> context_;
     ErrorCode error_;
 
     // Don't commit - just enqueue
@@ -123,7 +122,7 @@ ClusterManagerReplica::ClusterManagerReplica(
     /* [in] */ ServiceResolver & resolver,
     /* [in] */ IImageBuilder & imageBuilder,
     Api::IClientFactoryPtr const & clientFactory,
-    wstring const & workingDir,
+    std::wstring const & workingDir,
     std::wstring const & nodeName,
     ComponentRoot const & fabricRoot)
     : KeyValueStoreReplica(
@@ -163,7 +162,7 @@ ClusterManagerReplica::ClusterManagerReplica(
         this->TraceId,
         federation_.Instance,
         static_cast<void*>(this));
-    volumeManagerUPtr_ = make_unique<VolumeManager>(*this);
+    volumeManagerUPtr_ = std::make_unique<VolumeManager>(*this);
     this->Initialize();
 }
 
@@ -193,7 +192,7 @@ Common::ErrorCode ClusterManagerReplica::GetHealthAggregator(/* [in][out] */ Hea
         return ErrorCodeValue::NotPrimary;
     }
 
-    healthAggregator = static_pointer_cast<IHealthAggregator>(hm);
+    healthAggregator = std::static_pointer_cast<IHealthAggregator>(hm);
     return ErrorCode::Success();
 }
 
@@ -217,7 +216,7 @@ bool ClusterManagerReplica::TryAcceptRequestByString(
 
     if (!accepted)
     {
-        clientRequest->SetReply(move(failureReply));
+        clientRequest->SetReply(std::move(failureReply));
 
         clientRequest->CompleteRequest(ErrorCodeValue::Success);
     }
@@ -241,7 +240,7 @@ bool ClusterManagerReplica::TryAcceptRequestByName(
 
     if (!accepted)
     {
-        clientRequest->SetReply(move(failureReply));
+        clientRequest->SetReply(std::move(failureReply));
 
         clientRequest->CompleteRequest(ErrorCodeValue::Success);
     }
@@ -259,13 +258,13 @@ Common::ErrorCode ClusterManagerReplica::CheckApplicationTypeNameAndVersion(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion) const
 {
-    if (typeName.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxApplicationTypeNameLength))
+    if (typeName.size() > static_cast<std::size_t>(ManagementConfig::GetConfig().MaxApplicationTypeNameLength))
     {
         return this->TraceAndGetErrorDetails(ErrorCodeValue::EntryTooLarge, wformatString("{0} ({1}, {2})", GET_RC(AppTypeName_Too_Long),
             typeName,
             ManagementConfig::GetConfig().MaxApplicationTypeNameLength));
     }
-    else if (typeVersion.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxApplicationTypeVersionLength))
+    else if (typeVersion.size() > static_cast<std::size_t>(ManagementConfig::GetConfig().MaxApplicationTypeVersionLength))
     {
         return this->TraceAndGetErrorDetails(ErrorCodeValue::EntryTooLarge, wformatString("{0} ({1}, {2})", GET_RC(AppTypeVersion_Too_Long),
             typeVersion,
@@ -323,7 +322,7 @@ bool Management::ClusterManager::ClusterManagerReplica::QueueAutomaticCleanupApp
         }
     });
 
-    bool ret = cleanupAppTypejobQueue_->Enqueue(move(jobItem));
+    bool ret = cleanupAppTypejobQueue_->Enqueue(std::move(jobItem));
     if (!ret)
     {
         WriteWarning(
@@ -338,9 +337,9 @@ bool Management::ClusterManager::ClusterManagerReplica::QueueAutomaticCleanupApp
 }
 
 void ClusterManagerReplica::MarkUsedAppTypeVersions(
-    vector<ApplicationTypeContext> const & tempAppTypeContexts,
+    std::vector<ApplicationTypeContext> const & tempAppTypeContexts,
     std::wstring const &targetVersion, 
-    /* [out] */ vector<bool> &usedApplicationVersions)
+    /* [out] */ std::vector<bool> &usedApplicationVersions)
 {
     auto it = std::find_if(tempAppTypeContexts.begin(), tempAppTypeContexts.end(),
         [&targetVersion](const ApplicationTypeContext & v) { return v.TypeVersion.Value == targetVersion; });
@@ -353,10 +352,10 @@ void ClusterManagerReplica::MarkUsedAppTypeVersions(
 }
 
 Common::ErrorCode ClusterManagerReplica::FindUsedAppTypeVersionVersion(
-    vector<ApplicationTypeContext> const & tempAppTypeContexts,
-    vector<ApplicationContext> const & appContexts,
-    wstring const &appTypeName,
-    /* [out] */ vector<bool> &usedApplicationVersions)
+    std::vector<ApplicationTypeContext> const & tempAppTypeContexts,
+    std::vector<ApplicationContext> const & appContexts,
+    std::wstring const &appTypeName,
+    /* [out] */ std::vector<bool> &usedApplicationVersions)
 {
     ErrorCode error(ErrorCodeValue::Success);
     for (auto const & appContext : appContexts)
@@ -367,7 +366,7 @@ Common::ErrorCode ClusterManagerReplica::FindUsedAppTypeVersionVersion(
         // check for active application upgrades against this target version
         if (appContext.IsUpgrading)
         {
-            auto upgradeContext = make_unique<ApplicationUpgradeContext>(appContext.ApplicationName);
+            auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appContext.ApplicationName);
             error = ReadExact<ApplicationUpgradeContext>(*upgradeContext);
             if (error.IsSuccess() && !upgradeContext->IsComplete)
             {
@@ -392,14 +391,14 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
         this->TraceId,
         activityId);
 
-    vector<ApplicationTypeContext> appTypeContexts;
+    std::vector<ApplicationTypeContext> appTypeContexts;
     auto error = ReadPrefix<ApplicationTypeContext>(Constants::StoreType_ApplicationTypeContext, appTypeContexts);
     if (!error.IsSuccess())
     {
         return error;
     }
 
-    set<wstring> uniqueAppTypeNames;
+    std::set<std::wstring> uniqueAppTypeNames;
     for (auto const &appTypeContext : appTypeContexts)
     {
         uniqueAppTypeNames.insert(appTypeContext.TypeName.Value);
@@ -433,7 +432,7 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
     return error;
 }
 
-Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDeleteUnusedApplicationTypes(wstring const & appTypeName, Common::ActivityId const & activityId)
+Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDeleteUnusedApplicationTypes(std::wstring const & appTypeName, Common::ActivityId const & activityId)
 {
     // Ignore compose deployment
     if (StringUtility::StartsWith(appTypeName, *Constants::ComposeDeploymentTypePrefix))
@@ -441,7 +440,7 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
         return ErrorCodeValue::Success;
     }
 
-    vector<ApplicationTypeContext> appTypeContexts;
+    std::vector<ApplicationTypeContext> appTypeContexts;
     auto error = ReadPrefix<ApplicationTypeContext>(Constants::StoreType_ApplicationTypeContext, appTypeName, appTypeContexts);
     if (!error.IsSuccess())
     {
@@ -454,7 +453,7 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
         return ErrorCodeValue::Success;
     }
 
-    vector<ApplicationContext> appContexts;
+    std::vector<ApplicationContext> appContexts;
     error = ReadPrefix<ApplicationContext>(Constants::StoreType_ApplicationContext, appContexts);
     if (!error.IsSuccess())
     {
@@ -471,7 +470,7 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
         activityId);
 
     // Consider applicationtype that are in Completed state only
-    vector<ApplicationTypeContext> tempAppTypeContexts;
+    std::vector<ApplicationTypeContext> tempAppTypeContexts;
     std::copy_if(appTypeContexts.begin(), appTypeContexts.end(), std::back_inserter(tempAppTypeContexts),
         [&appTypeName](const ApplicationTypeContext& item)
     {
@@ -479,12 +478,12 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
     });
 
     // To sort by latest version
-    sort(tempAppTypeContexts.begin(), tempAppTypeContexts.end(), [](const ApplicationTypeContext& lhs, const ApplicationTypeContext& rhs)
+    std::sort(tempAppTypeContexts.begin(), tempAppTypeContexts.end(), [](const ApplicationTypeContext& lhs, const ApplicationTypeContext& rhs)
     {
         return lhs.SequenceNumber > rhs.SequenceNumber;
     });
 
-    vector<bool> usedApplicationVersion(tempAppTypeContexts.size(), false);
+    std::vector<bool> usedApplicationVersion(tempAppTypeContexts.size(), false);
     error = FindUsedAppTypeVersionVersion(tempAppTypeContexts, appContexts, appTypeName, usedApplicationVersion);
     if (!error.IsSuccess())
     {
@@ -498,7 +497,7 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
         return error;
     }
 
-    vector<ApplicationTypeContext> versionsToRemove;
+    std::vector<ApplicationTypeContext> versionsToRemove;
     int numVersionsSkipped = 0;
     for (int i = 0; i < usedApplicationVersion.size(); ++i)
     {
@@ -517,7 +516,7 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
 
     for (auto &v : versionsToRemove)
     {
-        auto descriptionSPtr = make_shared<UnprovisionApplicationTypeDescription>(
+        auto descriptionSPtr = std::make_shared<UnprovisionApplicationTypeDescription>(
             v.TypeName.Value,
             v.TypeVersion.Value,
             true);
@@ -587,17 +586,17 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
     auto error = body.CheckIsValid();
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    wstring trimmedBuildPath;
+    std::wstring trimmedBuildPath;
 
 #ifdef SF_NATIVE_IMAGE_BUILDER
     if (body.NeedsDownload() || body.IsAsync ||
         body.ApplicationPackageCleanupPolicy == ApplicationPackageCleanupPolicy::Automatic ||
         ManagementConfig::GetConfig().CleanupApplicationPackageOnProvisionSuccess)
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
     }
 #endif
 
@@ -612,12 +611,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
     else
     {
         trimmedBuildPath = body.ApplicationTypeBuildPath;
-        StringUtility::TrimTrailing<wstring>(trimmedBuildPath, L"\\");
+        StringUtility::TrimTrailing<std::wstring>(trimmedBuildPath, L"\\");
 
         // Get the application type info
         if (isGettingApplicationTypeInfo_.exchange(true))
         {
-            return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
         }
 
         error = imageBuilder_.GetApplicationTypeInfo(
@@ -630,17 +629,17 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
 
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
     error = CheckApplicationTypeNameAndVersion(typeName, typeVersion);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    auto context = make_shared<ApplicationTypeContext>(
+    auto context = std::make_shared<ApplicationTypeContext>(
         *this,
         clientRequest,
         trimmedBuildPath,
@@ -652,12 +651,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
 
     if (!this->TryAcceptRequestByString(context->Key, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, context->ActivityId);
 
-    auto existingContext = make_unique<ApplicationTypeContext>(typeName, typeVersion);
+    auto existingContext = std::make_unique<ApplicationTypeContext>(typeName, typeVersion);
 
     // Case-insensitive checks are performed inside ProcessApplicationTypeContextAsyncOperation
     //
@@ -672,7 +671,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (existingContext->IsFailed)
     {
@@ -689,7 +688,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
     else if (!existingContext->IsComplete)
     {
         // Could have read a previous deleting context
-        return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
     }
     else
     {
@@ -700,13 +699,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
             typeName,
             typeVersion);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -714,41 +713,41 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionApplicationType(
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
-    wstring const & deploymentNameArg,
-    wstring const & appNameString,
-    vector<ByteBuffer> && composeFiles,
-    vector<ByteBuffer> && sfSettingsFiles,
-    wstring const & registryUserName,
-    wstring const & registryPassword,
+    std::wstring const & deploymentNameArg,
+    std::wstring const & appNameString,
+    std::vector<ByteBuffer> && composeFiles,
+    std::vector<ByteBuffer> && sfSettingsFiles,
+    std::wstring const & registryUserName,
+    std::wstring const & registryPassword,
     bool isPasswordEncrypted,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    unique_ptr<NamingUri> applicationNamePtr;
+    std::unique_ptr<NamingUri> applicationNamePtr;
     ErrorCode error = ErrorCode::Success();
 
-    wstring deploymentName = deploymentNameArg;
+    std::wstring deploymentName = deploymentNameArg;
     if (deploymentName.empty())
     {
         NamingUri applicationName;
         error = ValidateAndGetComposeDeploymentName(appNameString, applicationName);
-        applicationNamePtr = make_unique<NamingUri>(applicationName);
+        applicationNamePtr = std::make_unique<NamingUri>(applicationName);
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
         deploymentName = ClusterManagerReplica::GetDeploymentNameFromAppName(appNameString);
     }
     else
     {
-        applicationNamePtr = make_unique<NamingUri>(deploymentName);
+        applicationNamePtr = std::make_unique<NamingUri>(deploymentName);
     }
 
     if (!this->TryAcceptRequestByString(deploymentName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     // Generate type name and version. These will be needed for ImageBuilder
@@ -769,7 +768,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
             error.Message,
             error);
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     WriteInfo(
@@ -784,7 +783,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
 
     if (isGettingApplicationTypeInfo_.exchange(true))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
     }
 
     // ImageBuilder.ValidateYml
@@ -799,7 +798,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Check ApplicationContext exists, if yes return error
@@ -809,11 +808,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
     error = instanceCounter.GetNextApplicationId(storeTx, applicationTypeName, applicationTypeVersion, applicationId);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Check if application already exists
-    auto applicationContext = make_shared<ApplicationContext>(*applicationNamePtr);
+    auto applicationContext = std::make_shared<ApplicationContext>(*applicationNamePtr);
 
     error = this->GetApplicationContext(storeTx, *applicationContext);
     if (error.IsError(ErrorCodeValue::ApplicationNotFound))
@@ -835,11 +834,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Check and persist ComposeDeploymentContext
-    auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(
+    auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(
         *this,
         clientRequest,
         deploymentName,
@@ -854,7 +853,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     //
@@ -872,7 +871,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
                 "{0} compose deployment {1} already exists",
                 this->TraceId,
                 deploymentName);
-            return RejectRequest(move(clientRequest), ErrorCodeValue::ComposeDeploymentAlreadyExists, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::ComposeDeploymentAlreadyExists, callback, root);
         }
         else if (composeDeploymentContext->IsFailed)
         {
@@ -881,7 +880,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
                 "{0} recreate failed compose deployment {1}",
                 this->TraceId,
                 deploymentName);
-            composeDeploymentContext = make_unique<ComposeDeploymentContext>(
+            composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(
                 *this,
                 clientRequest,
                 deploymentName,
@@ -893,7 +892,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
             error = storeTx.Update(*composeDeploymentContext);
             if (!error.IsSuccess())
             {
-                return RejectRequest(move(clientRequest), move(error), callback, root);
+                return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
             }
         }
         else
@@ -904,7 +903,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
                 this->TraceId,
                 deploymentName,
                 composeDeploymentContext->Status);
-            return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
         }
     }
 
@@ -917,11 +916,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
         error = instanceCounter.UpdateNextApplicationId(storeTx);
     }
 
-    auto storeDataComposeDeploymentInstance = make_unique<StoreDataComposeDeploymentInstance>(
+    auto storeDataComposeDeploymentInstance = std::make_unique<StoreDataComposeDeploymentInstance>(
         deploymentName,
         applicationTypeVersion,
-        move(composeFiles),
-        move(sfSettingsFiles),
+        std::move(composeFiles),
+        std::move(sfSettingsFiles),
         registryUserName,
         registryPassword,
         isPasswordEncrypted);
@@ -932,9 +931,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateComposeDeployment(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(composeDeploymentContext),
-        move(error),
+        std::move(storeTx),
+        std::move(composeDeploymentContext),
+        std::move(error),
         true, //shouldCommit
         true, //shouldCompleteClient
         timeout,
@@ -949,11 +948,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    wstring deploymentName = description.Name;
+    std::wstring deploymentName = description.Name;
 
     if (!this->TryAcceptRequestByString(deploymentName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     // Generate application name, type name ,and version.
@@ -974,7 +973,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
             this->TraceId,
             error,
             error.Message);
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     ServiceModelApplicationId applicationId;
@@ -982,12 +981,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
     error = instanceCounter.GetNextApplicationId(storeTx, applicationTypeName, applicationVersion, applicationId);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // TODO: Consider remove validation for speed. Commiting all the contexts in one transaction would fail in the end anyway.
     {
-        auto composeDeploymentContext = make_shared<ComposeDeploymentContext>(deploymentName);
+        auto composeDeploymentContext = std::make_shared<ComposeDeploymentContext>(deploymentName);
         error = this->GetComposeDeploymentContext(storeTx, *composeDeploymentContext);
 
         if (error.IsError(ErrorCodeValue::ComposeDeploymentNotFound))
@@ -1001,12 +1000,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
 
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
     // Insert context
-    auto context = make_shared<SingleInstanceDeploymentContext>(
+    auto context = std::make_shared<SingleInstanceDeploymentContext>(
         *this,
         clientRequest,
         deploymentName,
@@ -1029,7 +1028,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
      // Look up volume refs and return early if not found.
@@ -1039,7 +1038,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
         {
             for (auto & containerVolumeRef : codePackage.VolumeRefs)
             {
-                wstring const & volumeName = containerVolumeRef.Name;
+                std::wstring const & volumeName = containerVolumeRef.Name;
                 StoreDataVolume storeDataVolume(volumeName);
                 error = storeTx.ReadExact(storeDataVolume);
 
@@ -1051,7 +1050,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
                         this->TraceId,
                         volumeName);
 
-                    return this->RejectRequest(move(clientRequest), ErrorCode(ErrorCodeValue::VolumeNotFound, wformatString(GET_RC(Volume_Not_Found), volumeName)), callback, root);
+                    return this->RejectRequest(std::move(clientRequest), ErrorCode(ErrorCodeValue::VolumeNotFound, wformatString(GET_RC(Volume_Not_Found), volumeName)), callback, root);
                 }
             }
         }
@@ -1065,7 +1064,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
             this->TraceId,
             deploymentName);
 
-        auto storeDataSingleInstanceApplicationInstance = make_shared<StoreDataSingleInstanceApplicationInstance>(
+        auto storeDataSingleInstanceApplicationInstance = std::make_shared<StoreDataSingleInstanceApplicationInstance>(
             deploymentName,
             context->TypeVersion);
 
@@ -1077,13 +1076,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
         {
             if (dupRequest)
             {
-                return RejectRequest(move(clientRequest), ErrorCodeValue::SingleInstanceApplicationAlreadyExists, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::SingleInstanceApplicationAlreadyExists, callback, root);
             }
             else if (context->IsComplete && storeDataExists &&
                      storeDataSingleInstanceApplicationInstance->ApplicationDescription.CanUpgrade(description))
             {
                 SingleInstanceApplicationUpgradeDescription upgradeDescription(
-                    move(deploymentName),
+                    std::move(deploymentName),
                     applicationName.ToString(),
                     UpgradeType::Enum::Rolling,
                     RollingUpgradeMode::Enum::Monitored,
@@ -1101,10 +1100,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
                     description);
 
                  return this->BeginProcessUpgradeSingleInstanceApplication(
-                     move(context),
+                     std::move(context),
                      upgradeDescription,
-                     move(storeTx),
-                     move(clientRequest),
+                     std::move(storeTx),
+                     std::move(clientRequest),
                      timeout,
                      callback,
                      root);
@@ -1112,10 +1111,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
             else
             {
                 return this->BeginReplaceSingleInstanceApplication(
-                    move(context),
+                    std::move(context),
                     description,
-                    move(storeTx),
-                    move(clientRequest),
+                    std::move(storeTx),
+                    std::move(clientRequest),
                     timeout,
                     callback,
                     root);
@@ -1126,11 +1125,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
             // Httpgateway return same as new PUT
             if (dupRequest)
             {
-                return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationDeploymentInProgress, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationDeploymentInProgress, callback, root);
             }
             else
             {
-                return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
             }
         }
     }
@@ -1144,7 +1143,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
         applicationVersion);
 
     // ApplicationContext and ApplicationTypeContext are created before hand to avoid future conflicts with SFApplicationPackage deployment.
-    auto applicationContext = make_shared<ApplicationContext>(
+    auto applicationContext = std::make_shared<ApplicationContext>(
         context->ReplicaActivityId,
         context->ApplicationName,
         context->ApplicationId,
@@ -1152,7 +1151,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
         context->TypeName,
         context->TypeVersion,
         L"",
-        map<wstring, wstring>(),
+        std::map<std::wstring, std::wstring>(),
         ApplicationDefinitionKind::Enum::MeshApplicationDescription);
 
     if (error.IsSuccess())
@@ -1162,7 +1161,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (readExisting)
@@ -1172,10 +1171,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
             "{0} application context {1} already exists",
             this->TraceId,
             context->ApplicationName);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationAlreadyExists, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationAlreadyExists, callback, root);
     }
 
-    auto applicationTypeContext = make_shared<ApplicationTypeContext>(
+    auto applicationTypeContext = std::make_shared<ApplicationTypeContext>(
         context->ReplicaActivityId,
         context->TypeName,
         context->TypeVersion,
@@ -1186,7 +1185,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
     error = storeTx.TryReadOrInsertIfNotFound(*applicationTypeContext, readExisting);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (readExisting)
@@ -1197,10 +1196,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
             this->TraceId,
             context->TypeName,
             context->TypeVersion);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
     }
 
-    auto storeDataSingleInstanceApplicationInstance = make_unique<StoreDataSingleInstanceApplicationInstance>(
+    auto storeDataSingleInstanceApplicationInstance = std::make_unique<StoreDataSingleInstanceApplicationInstance>(
         deploymentName,
         context->TypeVersion,
         description);
@@ -1209,9 +1208,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
     // Call IB only once in the context process for sake of performance.
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         true, //shouldCommit
         true, //shouldCompleteClient
         timeout,
@@ -1220,7 +1219,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateSingleInstanceApplica
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginReplaceSingleInstanceApplication(
-    shared_ptr<SingleInstanceDeploymentContext> && context,
+    std::shared_ptr<SingleInstanceDeploymentContext> && context,
     ModelV2::ApplicationDescription const & description,
     StoreTransaction && storeTx,
     ClientRequestSPtr && clientRequest,
@@ -1242,7 +1241,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginReplaceSingleInstanceApplication(
             this->TraceId,
             error,
             error.Message);
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     WriteInfo(
@@ -1260,10 +1259,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginReplaceSingleInstanceApplication(
     error = context->StartReplacing(storeTx);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    auto applicationTypeContext = make_shared<ApplicationTypeContext>(
+    auto applicationTypeContext = std::make_shared<ApplicationTypeContext>(
         context->ReplicaActivityId,
         context->TypeName,
         context->NewTypeVersion,
@@ -1275,7 +1274,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginReplaceSingleInstanceApplication(
     error = storeTx.TryReadOrInsertIfNotFound(*applicationTypeContext, readExisting);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (readExisting)
@@ -1286,19 +1285,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginReplaceSingleInstanceApplication(
             this->TraceId,
             context->TypeName,
             context->NewTypeVersion);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
     }
 
-    auto storeDataSingleInstanceApplicationInstance = make_unique<StoreDataSingleInstanceApplicationInstance>(
+    auto storeDataSingleInstanceApplicationInstance = std::make_unique<StoreDataSingleInstanceApplicationInstance>(
         context->DeploymentName,
         newVersion,
         description);
     error = storeTx.Insert(*storeDataSingleInstanceApplicationInstance);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         true,
         true,
         timeout,
@@ -1308,7 +1307,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginReplaceSingleInstanceApplication(
 
 // Assuming context is completed.
 AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceApplication(
-    shared_ptr<SingleInstanceDeploymentContext> && context,
+    std::shared_ptr<SingleInstanceDeploymentContext> && context,
     SingleInstanceApplicationUpgradeDescription const & upgradeDescription,
     StoreTransaction && storeTx,
     ClientRequestSPtr && clientRequest,
@@ -1322,7 +1321,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
             GET_RC(Invalid_Upgrade_Mode2),
             upgradeDescription.UpgradeMode));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // 1. Generate new version
@@ -1341,7 +1340,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
             error,
             error.Message);
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     WriteInfo(
@@ -1354,7 +1353,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
         newVersion.Value);
 
     // 2. Insert target application type
-    auto applicationTypeContext = make_shared<ApplicationTypeContext>(
+    auto applicationTypeContext = std::make_shared<ApplicationTypeContext>(
         context->ReplicaActivityId,
         context->TypeName,
         newVersion,
@@ -1366,7 +1365,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
     error = storeTx.TryReadOrInsertIfNotFound(*applicationTypeContext, readExistingTargetApplicationType);
     if (!error.IsSuccess())
     {
-        return this->RejectRequest(move(clientRequest), move(error), callback, root);
+        return this->RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (readExistingTargetApplicationType)
     {
@@ -1376,19 +1375,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
             this->TraceId,
             applicationTypeContext->TypeName,
             applicationTypeContext->TypeVersion);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationTypeAlreadyExists, callback, root);
     }
 
     // 3. Insert single instance deployment upgrade context
     bool readExistingUpgradeContext = false;
-    map<wstring, wstring> applicationParameters;
-    auto singleInstanceDeploymentUpgradeContext = make_unique<SingleInstanceDeploymentUpgradeContext>(
+    std::map<std::wstring, std::wstring> applicationParameters;
+    auto singleInstanceDeploymentUpgradeContext = std::make_unique<SingleInstanceDeploymentUpgradeContext>(
         *this,
         clientRequest,
         context->DeploymentName,
         context->DeploymentType,
         context->ApplicationName,
-        make_shared<ApplicationUpgradeDescription>(
+        std::make_shared<ApplicationUpgradeDescription>(
             context->ApplicationName,
             newVersion.Value,
             applicationParameters,
@@ -1405,7 +1404,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
     error = storeTx.TryReadOrInsertIfNotFound(*singleInstanceDeploymentUpgradeContext, readExistingUpgradeContext);
     if (!error.IsSuccess())
     {
-        return this->RejectRequest(move(clientRequest), move(error), callback, root);
+        return this->RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (readExistingUpgradeContext)
@@ -1420,18 +1419,18 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
 				break;
 
             default:
-                return this->RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+                return this->RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
         }
 
         auto seqNumber = singleInstanceDeploymentUpgradeContext->SequenceNumber;
 
-        singleInstanceDeploymentUpgradeContext = make_unique<SingleInstanceDeploymentUpgradeContext>(
+        singleInstanceDeploymentUpgradeContext = std::make_unique<SingleInstanceDeploymentUpgradeContext>(
             *this,
             clientRequest,
             context->DeploymentName,
             context->DeploymentType,
             context->ApplicationName,
-            make_shared<ApplicationUpgradeDescription>(
+            std::make_shared<ApplicationUpgradeDescription>(
                 context->ApplicationName,
                 newVersion.Value,
                 applicationParameters,
@@ -1449,17 +1448,17 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
         error = storeTx.Update(*singleInstanceDeploymentUpgradeContext);
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
     // 4. Insert application upgrade context
-    auto applicationContext = make_unique<ApplicationContext>(context->ApplicationName);
+    auto applicationContext = std::make_unique<ApplicationContext>(context->ApplicationName);
     error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *applicationContext);
 
     if (!error.IsSuccess())
     {
-        return this->RejectRequest(move(clientRequest), move(error), callback, root);
+        return this->RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (!applicationContext->IsUpgrading)
@@ -1467,14 +1466,14 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
         error = applicationContext->SetUpgradePending(storeTx);
         if (!error.IsSuccess())
         {
-            return this->RejectRequest(move(clientRequest), move(error), callback, root);
+            return this->RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
     std::uint64_t upgradeInstance = ApplicationUpgradeContext::GetNextUpgradeInstance(applicationContext->PackageInstance);
 
     bool readExistingApplicationUpgradeContext(false);
-    auto applicationUpgradeContext = make_unique<ApplicationUpgradeContext>(
+    auto applicationUpgradeContext = std::make_unique<ApplicationUpgradeContext>(
         singleInstanceDeploymentUpgradeContext->ReplicaActivityId,
         singleInstanceDeploymentUpgradeContext->UpgradeDescription,
         singleInstanceDeploymentUpgradeContext->CurrentTypeVersion,
@@ -1485,7 +1484,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
     error = storeTx.TryReadOrInsertIfNotFound(*applicationUpgradeContext, readExistingApplicationUpgradeContext);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (readExistingApplicationUpgradeContext)
@@ -1500,7 +1499,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
         }
 
         auto seqNumber = applicationUpgradeContext->SequenceNumber;
-        applicationUpgradeContext = make_unique<ApplicationUpgradeContext>(
+        applicationUpgradeContext = std::make_unique<ApplicationUpgradeContext>(
             singleInstanceDeploymentUpgradeContext->ReplicaActivityId,
             singleInstanceDeploymentUpgradeContext->UpgradeDescription,
             singleInstanceDeploymentUpgradeContext->CurrentTypeVersion,
@@ -1512,12 +1511,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
         error = storeTx.Update(*applicationUpgradeContext);
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
     // 5. Insert store data
-    auto storeDataSingleInstanceApplicationInstance = make_unique<StoreDataSingleInstanceApplicationInstance>(
+    auto storeDataSingleInstanceApplicationInstance = std::make_unique<StoreDataSingleInstanceApplicationInstance>(
         context->DeploymentName,
         newVersion,
         upgradeDescription.TargetApplicationDescription);
@@ -1525,15 +1524,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     error = context->StartUpgrading(storeTx);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(singleInstanceDeploymentUpgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(singleInstanceDeploymentUpgradeContext),
+        std::move(error),
         true, //shouldCommit
         true, //shouldCompleteClient
         timeout,
@@ -1545,7 +1544,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
     NamingUri const & appName,
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
-    std::map<wstring, wstring> const & parameters,
+    std::map<std::wstring, std::wstring> const & parameters,
     Reliability::ApplicationCapacityDescription const & applicationCapacity,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
@@ -1554,7 +1553,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
 {
     if (!this->TryAcceptRequestByName(appName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     // Validate the name before processing the request.
@@ -1567,22 +1566,22 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
             this->TraceId,
             error,
             error.Message);
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto appTypeContext = make_unique<ApplicationTypeContext>(typeName, typeVersion);
+    auto appTypeContext = std::make_unique<ApplicationTypeContext>(typeName, typeVersion);
     error = this->GetCompletedApplicationTypeContext(storeTx, *appTypeContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (appTypeContext->ApplicationTypeDefinitionKind != ApplicationTypeDefinitionKind::Enum::ServiceFabricApplicationPackage)
     {
-        return RejectRequest(move(clientRequest), ErrorCode(ErrorCodeValue::ApplicationTypeInUse, GET_RC( Not_SF_Application_Type)), callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCode(ErrorCodeValue::ApplicationTypeInUse, GET_RC( Not_SF_Application_Type)), callback, root);
     }
 
     // Get application ID
@@ -1593,25 +1592,25 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
 #ifdef SF_NATIVE_IMAGE_BUILDER
     // Reject unsupported packages before persisting a rollout or creating Naming properties.
     if (geteuid() == 0 || !getenv("FabricActivatorAddress"))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
     }
     OpenSF::NativeImageBuilder builder;
     error = builder.PrepareInstance(appTypeContext->TypeName.Value, appTypeContext->TypeVersion.Value, appId.Value, appName, parameters);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 #endif
 
     {
-        auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(appName);
+        auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(appName);
         error = this->GetComposeDeploymentContext(storeTx, *composeDeploymentContext);
 
         if (error.IsError(ErrorCodeValue::ComposeDeploymentNotFound))
@@ -1625,13 +1624,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
 
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
     // Check for pre-existing application instance
     //
-    auto appContext = make_shared<ApplicationContext>(
+    auto appContext = std::make_shared<ApplicationContext>(
         *this,
         clientRequest,
         appName,
@@ -1645,7 +1644,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     bool readExisting;
@@ -1653,7 +1652,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     bool shouldCommit(true);
@@ -1689,7 +1688,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
             }
             else
             {
-                return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
             }
         }
     }
@@ -1709,9 +1708,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateApplication(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(appContext),
-        move(error),
+        std::move(storeTx),
+        std::move(appContext),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -1733,38 +1732,38 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplication(
             "{0} could not parse '{1}' as an application name ",
             this->TraceId,
             updateDescription.ApplicationName);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::InvalidNameUri, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::InvalidNameUri, callback, root);
     }
 
     if (!this->TryAcceptRequestByName(appName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
     ErrorCode error;
 
-    wstring errorDetails;
+    std::wstring errorDetails;
     if (!updateDescription.TryValidate(errorDetails))
     {
-        error = this->TraceAndGetErrorDetails(ErrorCodeValue::InvalidArgument, move(errorDetails));
+        error = this->TraceAndGetErrorDetails(ErrorCodeValue::InvalidArgument, std::move(errorDetails));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Try to get context and fail if it does not exist
-    auto appContext = make_shared<ApplicationContext>(appName);
+    auto appContext = std::make_shared<ApplicationContext>(appName);
 
     error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (appContext->ApplicationDefinitionKind != ApplicationDefinitionKind::Enum::ServiceFabricApplicationDescription)
     {
-        return RejectRequest(move(clientRequest),
+        return RejectRequest(std::move(clientRequest),
             ErrorCode(
                 ErrorCodeValue::OperationFailed,
                 wformatString(GET_RC(Invalid_Application_Definition_Kind_Operation), appContext->ApplicationDefinitionKind)),
@@ -1795,13 +1794,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplication(
 
         if (!newCapacityDescription.TryValidate(errorDetails))
         {
-            error = this->TraceAndGetErrorDetails(ErrorCodeValue::InvalidArgument, move(errorDetails));
+            error = this->TraceAndGetErrorDetails(ErrorCodeValue::InvalidArgument, std::move(errorDetails));
 
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
-    auto applicationUpdateContext = make_shared<ApplicationUpdateContext>(
+    auto applicationUpdateContext = std::make_shared<ApplicationUpdateContext>(
         *this,
         clientRequest,
         appName,
@@ -1814,19 +1813,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplication(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (readExisting)
     {
         // There is another update in progress. Reject this one
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationUpdateInProgress, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationUpdateInProgress, callback, root);
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(applicationUpdateContext),
-        move(error),
+        std::move(storeTx),
+        std::move(applicationUpdateContext),
+        std::move(error),
         true,
         timeout,
         callback,
@@ -1850,7 +1849,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             "{0} could not parse '{1}' as an application name ",
             this->TraceId,
             psd.Service.ApplicationName);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::InvalidNameUri, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::InvalidNameUri, callback, root);
     }
 
     //TODO: ban creating under compose application
@@ -1864,12 +1863,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             "{0} could not parse '{1}' as a service name",
             this->TraceId,
             psd.Service.Name);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::InvalidNameUri, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::InvalidNameUri, callback, root);
     }
 
     if (!this->TryAcceptRequestByName(absoluteServiceName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     if (!applicationName.IsPrefixOf(absoluteServiceName))
@@ -1878,7 +1877,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
                 applicationName,
                 absoluteServiceName));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (absoluteServiceName == applicationName)
@@ -1886,30 +1885,30 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
         auto error = this->TraceAndGetErrorDetails( ErrorCodeValue::InvalidNameUri, wformatString("{0} {1}", GET_RC( Invalid_Service_Name ),
                 absoluteServiceName));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Get application ID
     //
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto appContext = make_unique<ApplicationContext>(applicationName);
+    auto appContext = std::make_unique<ApplicationContext>(applicationName);
     ErrorCode error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (appContext->ApplicationDefinitionKind != ApplicationDefinitionKind::Enum::ServiceFabricApplicationDescription)
     {
-        return RejectRequest(move(clientRequest), ErrorCode(ErrorCodeValue::OperationFailed, GET_RC( INVALID_COMPOSE_DEPLOYMENT_OPERATION)), callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCode(ErrorCodeValue::OperationFailed, GET_RC( INVALID_COMPOSE_DEPLOYMENT_OPERATION)), callback, root);
     }
 
     auto serviceTypeName = ServiceModelTypeName(psd.Service.Type.ServiceTypeName);
 
     // Get package name
     //
-    auto servicePackage = make_unique<StoreDataServicePackage>(appContext->ApplicationId, serviceTypeName);
+    auto servicePackage = std::make_unique<StoreDataServicePackage>(appContext->ApplicationId, serviceTypeName);
 
     error = storeTx.ReadExact(*servicePackage);
 
@@ -1928,7 +1927,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             error = ErrorCodeValue::ServiceTypeNotFound;
         }
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Validate against additional restrictions imposed by a pending upgrade
@@ -1937,7 +1936,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Validate client request service type-level parameters against those defined in the manifest
@@ -1952,7 +1951,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             psd.Service.IsStateful,
             servicePackage->TypeDescription.IsStateful);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ServiceTypeMismatch, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ServiceTypeMismatch, callback, root);
     }
 
     if (psd.Service.HasPersistedState != servicePackage->TypeDescription.HasPersistedState)
@@ -1965,7 +1964,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             psd.Service.HasPersistedState,
             servicePackage->TypeDescription.HasPersistedState);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ServiceTypeMismatch, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ServiceTypeMismatch, callback, root);
     }
 
     if (!psd.Service.ServiceDnsName.empty())
@@ -1978,7 +1977,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
                 this->TraceId,
                 psd.Service.ServiceDnsName);
 
-            return RejectRequest(move(clientRequest), ErrorCodeValue::DnsServiceNotFound, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::DnsServiceNotFound, callback, root);
         }
 
         error = ValidateServiceDnsName(psd.Service.ServiceDnsName);
@@ -1991,7 +1990,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
                 psd.Service.ServiceDnsName,
                 error);
 
-            return RejectRequest(move(clientRequest), ErrorCodeValue::InvalidDnsName, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::InvalidDnsName, callback, root);
         }
     }
 
@@ -2004,7 +2003,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             psd.Service.Type,
             servicePackage->TypeDescription.PlacementConstraints);
 
-        psd.SetPlacementConstraints(move(servicePackage->MutableTypeDescription.PlacementConstraints));
+        psd.SetPlacementConstraints(std::move(servicePackage->MutableTypeDescription.PlacementConstraints));
     }
 
     if (!psd.IsPlacementPolicyValid)
@@ -2016,7 +2015,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             psd.Service.Type,
             servicePackage->TypeDescription.ServicePlacementPolicies);
 
-        psd.SetPlacementPolicies(move(servicePackage->MutableTypeDescription.ServicePlacementPolicies));
+        psd.SetPlacementPolicies(std::move(servicePackage->MutableTypeDescription.ServicePlacementPolicies));
     }
 
     if (psd.Service.Metrics.empty())
@@ -2035,7 +2034,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             psd.Service.Type,
             servicePackage->TypeDescription.LoadMetrics);
 
-        psd.SetLoadMetrics(move(newLoadMetrics));
+        psd.SetLoadMetrics(std::move(newLoadMetrics));
     }
 
     auto targetPackageName = servicePackage->PackageName;
@@ -2044,12 +2043,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
 
     if (appContext->IsUpgrading)
     {
-        auto upgradeContext = make_unique<ApplicationUpgradeContext>(appContext->ApplicationName);
+        auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appContext->ApplicationName);
         error = storeTx.ReadExact(*upgradeContext);
 
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
 
         switch (upgradeContext->UpgradeState)
@@ -2061,8 +2060,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
 
                 if (upgradeContext->TryGetTargetServicePackage(serviceTypeName, packageName, packageVersion))
                 {
-                    targetPackageName = move(packageName);
-                    targetPackageVersion = move(packageVersion);
+                    targetPackageName = std::move(packageName);
+                    targetPackageVersion = std::move(packageVersion);
                 }
                 else
                 {
@@ -2084,7 +2083,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
         }
     }
 
-    auto serviceContext = make_shared<ServiceContext>(
+    auto serviceContext = std::make_shared<ServiceContext>(
         *this,
         clientRequest,
         appContext->ApplicationId,
@@ -2100,7 +2099,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     bool shouldCommit(true);
@@ -2138,15 +2137,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
             }
             else
             {
-                return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
             }
         }
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(serviceContext),
-        move(error),
+        std::move(storeTx),
+        std::move(serviceContext),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -2156,7 +2155,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateServiceFromTemplate(
     NamingUri const & applicationName,
     NamingUri const & absoluteServiceName,
-    wstring const & serviceDnsName,
+    std::wstring const & serviceDnsName,
     ServiceModelTypeName const & typeName,
     ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
     std::vector<::byte> && initializationData,
@@ -2167,24 +2166,24 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateServiceFromTemplate(
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto appContext = make_unique<ApplicationContext>(applicationName);
+    auto appContext = std::make_unique<ApplicationContext>(applicationName);
     ErrorCode error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    auto serviceTemplate = make_unique<StoreDataServiceTemplate>(appContext->ApplicationId, typeName);
+    auto serviceTemplate = std::make_unique<StoreDataServiceTemplate>(appContext->ApplicationId, typeName);
     error = storeTx.ReadExact(*serviceTemplate);
 
     if (error.IsError(ErrorCodeValue::NotFound))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ServiceTypeTemplateNotFound, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ServiceTypeTemplateNotFound, callback, root);
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     storeTx.CommitReadOnly();
@@ -2200,12 +2199,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateServiceFromTemplate(
         error = ProcessServiceGroupFromTemplate(*serviceTemplate, absoluteServiceName, initializationData);
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
     else
     {
-        serviceTemplate->MutablePartitionedServiceDescriptor.MutableService.InitializationData = move(initializationData);
+        serviceTemplate->MutablePartitionedServiceDescriptor.MutableService.InitializationData = std::move(initializationData);
     }
 
     // Generate new CUID's for each create service call.
@@ -2213,7 +2212,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateServiceFromTemplate(
 
     return this->BeginAcceptCreateService(
         serviceTemplate->MutablePartitionedServiceDescriptor,
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);
@@ -2229,24 +2228,24 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
 #ifdef SF_NATIVE_IMAGE_BUILDER
     if (description.IsAsync)
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
     }
 #endif
     if (StringUtility::StartsWith(description.ApplicationTypeName, *Constants::ComposeDeploymentTypePrefix))
     {
-        return RejectRequest(move(clientRequest), ErrorCode(ErrorCodeValue::ApplicationTypeInUse, GET_RC( Not_SF_Application_Type)) , callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCode(ErrorCodeValue::ApplicationTypeInUse, GET_RC( Not_SF_Application_Type)) , callback, root);
     }
 
     ServiceModelTypeName appTypeName(description.ApplicationTypeName);
     ServiceModelVersion appTypeVersion(description.ApplicationTypeVersion);
 
-    auto appTypeContext = make_unique<ApplicationTypeContext>(
+    auto appTypeContext = std::make_unique<ApplicationTypeContext>(
         appTypeName,
         appTypeVersion);
 
     if (!this->TryAcceptRequestByString(appTypeContext->Key, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, appTypeContext->ActivityId);
@@ -2255,15 +2254,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    vector<ApplicationContext> appContexts;
+    std::vector<ApplicationContext> appContexts;
     error = storeTx.ReadPrefix<ApplicationContext>(Constants::StoreType_ApplicationContext, L"", appContexts);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     for (auto const & appContext : appContexts)
@@ -2274,7 +2273,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
         // check for active application upgrades against this target version
         if (appContext.IsUpgrading)
         {
-            auto upgradeContext = make_unique<ApplicationUpgradeContext>(appContext.ApplicationName);
+            auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appContext.ApplicationName);
             error = storeTx.ReadExact(*upgradeContext);
 
             if (error.IsSuccess() && !upgradeContext->IsComplete)
@@ -2289,12 +2288,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
                         appTypeVersion,
                         appContext,
                         *upgradeContext);
-                    return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationTypeInUse, callback, root);
+                    return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationTypeInUse, callback, root);
                 }
             }
             else if (!error.IsError(ErrorCodeValue::NotFound))
             {
-                return RejectRequest(move(clientRequest), move(error), callback, root);
+                return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
             }
         }
 
@@ -2308,16 +2307,16 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
                 appTypeName,
                 appTypeVersion,
                 appContext);
-            return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationTypeInUse, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationTypeInUse, callback, root);
         }
     }
 
     appTypeContext->UpdateIsAsync(description.IsAsync);
 
     return FinishAcceptDeleteContext(
-        move(storeTx),
-        move(clientRequest),
-        move(appTypeContext),
+        std::move(storeTx),
+        std::move(clientRequest),
+        std::move(appTypeContext),
         timeout,
         callback,
         root);
@@ -2330,7 +2329,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptStartInfrastructureTask(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    auto context = make_unique<InfrastructureTaskContext>(*this, clientRequest, taskDescription);
+    auto context = std::make_unique<InfrastructureTaskContext>(*this, clientRequest, taskDescription);
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
@@ -2339,7 +2338,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptStartInfrastructureTask(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     WriteInfo(
@@ -2379,9 +2378,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptStartInfrastructureTask(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -2395,7 +2394,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptFinishInfrastructureTask(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    auto context = make_unique<InfrastructureTaskContext>(taskInstance);
+    auto context = std::make_unique<InfrastructureTaskContext>(taskInstance);
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
@@ -2403,11 +2402,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptFinishInfrastructureTask(
 
     if (error.IsError(ErrorCodeValue::NotFound))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::InfrastructureTaskNotFound, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::InfrastructureTaskNotFound, callback, root);
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     WriteInfo(
@@ -2438,9 +2437,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptFinishInfrastructureTask(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -2448,14 +2447,14 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptFinishInfrastructureTask(
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteComposeDeployment(
-    wstring const &deploymentNameArg,
+    std::wstring const &deploymentNameArg,
     NamingUri const & appName,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    wstring deploymentName = deploymentNameArg;
+    std::wstring deploymentName = deploymentNameArg;
     if (deploymentName.empty())
     {
         deploymentName = ClusterManagerReplica::GetDeploymentNameFromAppName(appName.ToString());
@@ -2463,12 +2462,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteComposeDeployment(
 
     if (!this->TryAcceptRequestByString(deploymentName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(deploymentName);
+    auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(deploymentName);
     auto error = this->GetDeletableComposeDeploymentContext(storeTx, *composeDeploymentContext);
 
     if (error.IsError(ErrorCodeValue::SingleInstanceApplicationUpgradeInProgress))
@@ -2485,7 +2484,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteComposeDeployment(
                 deploymentName);
             rolloutManagerUPtr_->ExternallyFailUpgrade(upgradeContext);
 
-            return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
         }
         else if (error.IsError(ErrorCodeValue::NotFound))
         {
@@ -2509,7 +2508,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteComposeDeployment(
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     //
@@ -2518,15 +2517,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteComposeDeployment(
     error = composeDeploymentContext->StartDeleting(storeTx);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     composeDeploymentContext->ReInitializeContext(*this, clientRequest);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(composeDeploymentContext),
-        move(error),
+        std::move(storeTx),
+        std::move(composeDeploymentContext),
+        std::move(error),
         true, // commit
         true, // Delete is async, so reply to client
         timeout,
@@ -2541,37 +2540,37 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteSingleInstanceDeploym
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    wstring const & deploymentName = description.DeploymentName;
+    std::wstring const & deploymentName = description.DeploymentName;
     if (!this->TryAcceptRequestByString(deploymentName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto context = make_unique<SingleInstanceDeploymentContext>(deploymentName);
+    auto context = std::make_unique<SingleInstanceDeploymentContext>(deploymentName);
     ErrorCode error = this->GetDeletableSingleInstanceDeploymentContext(storeTx, *context);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (context->IsDeleting)
     {
-        return RejectRequest(move(clientRequest), move(ErrorCodeValue::CMRequestAlreadyProcessing), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(ErrorCodeValue::CMRequestAlreadyProcessing), callback, root);
     }
 
     error = context->StartDeleting(storeTx);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     context->ReInitializeContext(*this, clientRequest);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         true,
         true,
         timeout,
@@ -2589,13 +2588,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteApplication(
     NamingUri const & appName = body.Description.ApplicationName;
     if (!this->TryAcceptRequestByName(appName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
     bool const isForce = body.Description.IsForce;
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto appContext = make_shared<ApplicationContext>(appName, isForce);
+    auto appContext = std::make_shared<ApplicationContext>(appName, isForce);
     ErrorCode error = this->GetDeletableApplicationContext(storeTx, *appContext);
     if (appContext->IsDeleting)
     {
@@ -2606,7 +2605,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteApplication(
 
     if (appContext->ApplicationDefinitionKind != ApplicationDefinitionKind::Enum::ServiceFabricApplicationDescription)
     {
-        return RejectRequest(move(clientRequest),
+        return RejectRequest(std::move(clientRequest),
             ErrorCode(
                 ErrorCodeValue::OperationFailed,
                 wformatString(GET_RC(Invalid_Application_Definition_Kind_Operation), appContext->ApplicationDefinitionKind)),
@@ -2614,7 +2613,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteApplication(
     }
     else if (error.IsError(ErrorCodeValue::ApplicationUpgradeInProgress))
     {
-        auto upgradeContext = make_unique<ApplicationUpgradeContext>(appName);
+        auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appName);
         error = storeTx.ReadExact(*upgradeContext);
 
         if (error.IsSuccess())
@@ -2630,7 +2629,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteApplication(
             // Retry until failed upgrade shows up in persisted state,
             // at which point, the delete will be allowed to proceed.
             //
-            return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
         }
         else if (error.IsError(ErrorCodeValue::NotFound))
         {
@@ -2647,13 +2646,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteApplication(
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     return FinishAcceptDeleteContext(
-        move(storeTx),
-        move(clientRequest),
-        move(appContext),
+        std::move(storeTx),
+        std::move(clientRequest),
+        std::move(appContext),
         timeout,
         callback,
         root);
@@ -2670,7 +2669,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteService(
 {
     if (!this->TryAcceptRequestByName(absoluteServiceName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     // For compatibility reasons, we must be able to delete a service created before path prefix check was introduced.
@@ -2680,26 +2679,26 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteService(
         auto error = this->TraceAndGetErrorDetails(ErrorCodeValue::InvalidNameUri, wformatString("{0} ({1}, {2})", GET_RC(Invalid_Service_Prefix),
             appName,
             absoluteServiceName));
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Get application ID
     //
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto appContext = make_unique<ApplicationContext>(appName);
+    auto appContext = std::make_unique<ApplicationContext>(appName);
     ErrorCode error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (appContext->ApplicationDefinitionKind != ApplicationDefinitionKind::Enum::ServiceFabricApplicationDescription)
     {
-        return RejectRequest(move(clientRequest), ErrorCode(ErrorCodeValue::OperationFailed, GET_RC( INVALID_COMPOSE_DEPLOYMENT_OPERATION)), callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCode(ErrorCodeValue::OperationFailed, GET_RC( INVALID_COMPOSE_DEPLOYMENT_OPERATION)), callback, root);
     }
 
-    auto serviceContext = make_shared<ServiceContext>(
+    auto serviceContext = std::make_shared<ServiceContext>(
         appContext->ApplicationId,
         appName,
         absoluteServiceName,
@@ -2709,15 +2708,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteService(
 
     if (error.IsError(ErrorCodeValue::NotFound))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::UserServiceNotFound, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::UserServiceNotFound, callback, root);
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (!serviceContext->IsDeleting && !serviceContext->IsComplete)
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
     }
 
     if (serviceContext->IsDeleting)
@@ -2729,9 +2728,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteService(
     serviceContext->IsForceDelete = isForce;
 
     return FinishAcceptDeleteContext(
-        move(storeTx),
-        move(clientRequest),
-        move(serviceContext),
+        std::move(storeTx),
+        std::move(clientRequest),
+        std::move(serviceContext),
         timeout,
         callback,
         root);
@@ -2746,7 +2745,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
 {
     if (!this->TryAcceptRequestByString(composeUpgradeDescription.DeploymentName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, parent);
     }
 
     if (composeUpgradeDescription.UpgradeMode == RollingUpgradeMode::Invalid)
@@ -2755,7 +2754,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
             GET_RC( Invalid_Upgrade_Mode2 ),
             composeUpgradeDescription.UpgradeMode));
 
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
@@ -2764,11 +2763,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
     // Check the compose deployment db to confirm that this deployment is compose and is in ready state. We dont need to
     // check the application context here since compose deployment being ready is sufficient.
     //
-    auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(composeUpgradeDescription.DeploymentName);
+    auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(composeUpgradeDescription.DeploymentName);
     auto error = this->GetCompletedOrUpgradingComposeDeploymentContext(storeTx, *composeDeploymentContext);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     if (composeDeploymentContext->IsUpgrading)
@@ -2780,7 +2779,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
         error = this->TraceAndGetErrorDetails( ErrorCodeValue::CMRequestAlreadyProcessing,
             wformatString(GET_RC( Compose_Deployment_Upgrade_In_Progress ), composeUpgradeDescription.DeploymentName));
 
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     //
@@ -2801,7 +2800,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
             error,
             error.Message);
 
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     WriteInfo(
@@ -2815,7 +2814,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
 
     if (isGettingApplicationTypeInfo_.exchange(true))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, parent);
     }
 
     // ImageBuilder.ValidateYml
@@ -2830,17 +2829,17 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     bool readExistingUpgradeContext = false;
-    map<wstring, wstring> applicationParameters;
-    shared_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = make_shared<ComposeDeploymentUpgradeContext>(
+    std::map<std::wstring, std::wstring> applicationParameters;
+    std::shared_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = std::make_shared<ComposeDeploymentUpgradeContext>(
         *this,
         clientRequest,
         composeUpgradeDescription.DeploymentName,
         composeDeploymentContext->ApplicationName,
-        make_shared<ApplicationUpgradeDescription>(
+        std::make_shared<ApplicationUpgradeDescription>(
             composeDeploymentContext->ApplicationName,
             applicationTypeVersion.Value,
             applicationParameters,
@@ -2858,10 +2857,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
-    auto storeDataComposeDeploymentInstance = make_unique<StoreDataComposeDeploymentInstance>(
+    auto storeDataComposeDeploymentInstance = std::make_unique<StoreDataComposeDeploymentInstance>(
         composeUpgradeDescription.DeploymentName,
         applicationTypeVersion,
         composeUpgradeDescription.TakeComposeFiles(),
@@ -2877,18 +2876,18 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     if (readExistingUpgradeContext)
     {
         auto seqNumber = composeUpgradeContext->SequenceNumber;
-        composeUpgradeContext = make_shared<ComposeDeploymentUpgradeContext>(
+        composeUpgradeContext = std::make_shared<ComposeDeploymentUpgradeContext>(
             *this,
             clientRequest,
             composeUpgradeDescription.DeploymentName,
             composeDeploymentContext->ApplicationName,
-            make_shared<ApplicationUpgradeDescription>(
+            std::make_shared<ApplicationUpgradeDescription>(
                 composeDeploymentContext->ApplicationName,
                 applicationTypeVersion.Value,
                 applicationParameters,
@@ -2906,16 +2905,16 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
         error = storeTx.Update(*composeUpgradeContext);
         if (!error.IsSuccess())
         {
-            return RejectRequest(move(clientRequest), move(error), callback, parent);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
         }
     }
 
     error = composeDeploymentContext->StartUpgrading(storeTx);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(composeUpgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(composeUpgradeContext),
+        std::move(error),
         true, //shouldCommit
         true, //shouldCompleteClient
         timeout,
@@ -2924,7 +2923,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeComposeDeployment(
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackComposeDeployment(
-    wstring const &deploymentName,
+    std::wstring const &deploymentName,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -2932,19 +2931,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackComposeDeployment(
 {
     if (!this->TryAcceptRequestByString(deploymentName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto composeDeploymentContext = make_unique<ComposeDeploymentContext>(deploymentName);
+    auto composeDeploymentContext = std::make_unique<ComposeDeploymentContext>(deploymentName);
     auto error = this->GetComposeDeploymentContext(storeTx, *composeDeploymentContext);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    auto composeUpgradeContext = make_unique<ComposeDeploymentUpgradeContext>(deploymentName);
+    auto composeUpgradeContext = std::make_unique<ComposeDeploymentUpgradeContext>(deploymentName);
     error = storeTx.ReadExact(*composeUpgradeContext);
 
     bool shouldCommit = false;
@@ -2958,7 +2957,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackComposeDeployment(
                 this->TraceId,
                 deploymentName);
 
-            return RejectRequest(move(clientRequest), ErrorCodeValue::ComposeDeploymentNotUpgrading, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::ComposeDeploymentNotUpgrading, callback, root);
         } 
 
         error = composeUpgradeContext->TryInterrupt(storeTx);
@@ -2993,9 +2992,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackComposeDeployment(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(composeUpgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(composeUpgradeContext),
+        std::move(error),
         shouldCommit,
         true,
         timeout,
@@ -3016,7 +3015,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
 
     if (!this->TryAcceptRequestByName(appName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     if (upgradeDescription.RollingUpgradeMode == RollingUpgradeMode::Invalid)
@@ -3025,13 +3024,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
             GET_RC( Invalid_Upgrade_Mode2 ),
             upgradeDescription.RollingUpgradeMode));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    auto appContext = make_unique<ApplicationContext>(appName);
+    auto appContext = std::make_unique<ApplicationContext>(appName);
     ErrorCode error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *appContext);
 
-    shared_ptr<ApplicationUpgradeContext> upgradeContext;
+    std::shared_ptr<ApplicationUpgradeContext> upgradeContext;
     bool readExistingUpgradeContext(false);
 
     std::uint64_t upgradeInstance = 0;
@@ -3040,7 +3039,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
     {
         if (appContext->ApplicationDefinitionKind != ApplicationDefinitionKind::Enum::ServiceFabricApplicationDescription)
         {
-            return RejectRequest(move(clientRequest),
+            return RejectRequest(std::move(clientRequest),
                 ErrorCode(
                     ErrorCodeValue::OperationFailed,
                     wformatString(GET_RC(Invalid_Application_Definition_Kind_Operation), appContext->ApplicationDefinitionKind)),
@@ -3049,7 +3048,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
 
         upgradeInstance = ApplicationUpgradeContext::GetNextUpgradeInstance(appContext->PackageInstance);
 
-        upgradeContext = make_shared<ApplicationUpgradeContext>(
+        upgradeContext = std::make_shared<ApplicationUpgradeContext>(
             *this,
             clientRequest,
             upgradeDescription,
@@ -3062,16 +3061,16 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Check availability of target type version
     //
-    auto appTypeContext = make_unique<ApplicationTypeContext>(appContext->TypeName, ServiceModelVersion(upgradeDescription.TargetApplicationTypeVersion));
+    auto appTypeContext = std::make_unique<ApplicationTypeContext>(appContext->TypeName, ServiceModelVersion(upgradeDescription.TargetApplicationTypeVersion));
     error = this->GetCompletedApplicationTypeContext(storeTx, *appTypeContext);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Prevent duplicate upgrade request calls only if the previous upgrade completed
@@ -3104,7 +3103,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
 
             default:
                 this->TestAssertAndTransientFault(wformatString("unrecognized application upgrade state '{0}' ({1})", appName, upgradeContext->UpgradeState));
-                return RejectRequest(move(clientRequest), ErrorCodeValue::OperationFailed, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::OperationFailed, callback, root);
         }
     }
     else
@@ -3127,7 +3126,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
                 this->TraceId,
                 appContext->TypeName,
                 appContext->TypeVersion);
-            return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationTypeNotFound, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationTypeNotFound, callback, root);
         }
 
         if (!appContext->CanAcceptUpgrade(upgradeDescription, currentManifest))
@@ -3143,7 +3142,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
                 rollbackDescription.SetUpgradeMode(RollingUpgradeMode::UnmonitoredAuto);
                 rollbackDescription.SetApplicationParameters(appContext->Parameters);
 
-                upgradeContext = make_shared<ApplicationUpgradeContext>(
+                upgradeContext = std::make_shared<ApplicationUpgradeContext>(
                     *this,
                     clientRequest,
                     rollbackDescription,
@@ -3154,8 +3153,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
                 upgradeContext->CompleteRollforward(storeTx);
 
                 return FinishAcceptRequest(
-                    move(storeTx),
-                    move(upgradeContext),
+                    std::move(storeTx),
+                    std::move(upgradeContext),
                     ErrorCodeValue::Success,
                     true, // commit
                     true, // complete client request
@@ -3172,17 +3171,17 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
                     appContext->ApplicationName,
                     upgradeDescription.TargetApplicationTypeVersion);
 
-                return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationAlreadyInTargetVersion, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationAlreadyInTargetVersion, callback, root);
             }
         }
     }
 
-    wstring errorDetails;
+    std::wstring errorDetails;
     if (upgradeDescription.RollingUpgradeMode == RollingUpgradeMode::Monitored && !upgradeDescription.TryValidate(errorDetails))
     {
-        error = this->TraceAndGetErrorDetails( ErrorCodeValue::ApplicationUpgradeValidationError, move(errorDetails));
+        error = this->TraceAndGetErrorDetails( ErrorCodeValue::ApplicationUpgradeValidationError, std::move(errorDetails));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // If the previous upgrade context has completed, then replace it with
@@ -3201,7 +3200,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
         {
             auto sequenceNumber = upgradeContext->SequenceNumber;
 
-            upgradeContext = make_shared<ApplicationUpgradeContext>(
+            upgradeContext = std::make_shared<ApplicationUpgradeContext>(
                 *this,
                 clientRequest,
                 upgradeDescription,
@@ -3217,14 +3216,14 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
             //
             if (error.IsSuccess())
             {
-                auto verifiedDomainsStoreData = make_unique<StoreDataVerifiedUpgradeDomains>(appContext->ApplicationId);
+                auto verifiedDomainsStoreData = std::make_unique<StoreDataVerifiedUpgradeDomains>(appContext->ApplicationId);
 
                 error = this->ClearVerifiedUpgradeDomains(storeTx, *verifiedDomainsStoreData);
             }
 
             if (error.IsSuccess())
             {
-                auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(upgradeContext->UpgradeDescription.ApplicationName);
+                auto goalStateContext = std::make_unique<GoalStateApplicationUpgradeContext>(upgradeContext->UpgradeDescription.ApplicationName);
 
                 error = storeTx.DeleteIfFound(*goalStateContext);
             }
@@ -3284,7 +3283,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
                         *upgradeContext);
                 }
 
-                auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(
+                auto goalStateContext = std::make_unique<GoalStateApplicationUpgradeContext>(
                     *this,
                     clientRequest,
                     upgradeDescription,
@@ -3328,9 +3327,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         shouldCommit,
         shouldCompleteClient,
         timeout,
@@ -3349,26 +3348,26 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackApplicationUpgrade(
 
     if (!this->TryAcceptRequestByName(appName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
-    auto appContext = make_unique<ApplicationContext>(appName);
+    auto appContext = std::make_unique<ApplicationContext>(appName);
     ErrorCode error = this->GetApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (appContext->ApplicationDefinitionKind != ApplicationDefinitionKind::Enum::ServiceFabricApplicationDescription)
     {
-        return RejectRequest(move(clientRequest),
+        return RejectRequest(std::move(clientRequest),
             ErrorCode(
                 ErrorCodeValue::OperationFailed,
                 wformatString(GET_RC(Invalid_Application_Definition_Kind_Operation), appContext->ApplicationDefinitionKind)),
             callback, root);
     }
 
-    auto upgradeContext = make_unique<ApplicationUpgradeContext>(appContext->ApplicationName);
+    auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appContext->ApplicationName);
     error = storeTx.ReadExact(*upgradeContext);
 
     bool shouldCommit = false;
@@ -3382,7 +3381,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackApplicationUpgrade(
                 this->TraceId,
                 appName);
 
-            return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
         }
 
         bool interrupted = upgradeContext->TryInterrupt();
@@ -3429,7 +3428,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackApplicationUpgrade(
 
         if (error.IsSuccess())
         {
-            auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(upgradeContext->UpgradeDescription.ApplicationName);
+            auto goalStateContext = std::make_unique<GoalStateApplicationUpgradeContext>(upgradeContext->UpgradeDescription.ApplicationName);
 
             error = storeTx.DeleteIfFound(*goalStateContext);
 
@@ -3460,9 +3459,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackApplicationUpgrade(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -3482,26 +3481,26 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplicationUpgrade(
 
     if (!this->TryAcceptRequestByName(appName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
-    auto appContext = make_unique<ApplicationContext>(appName);
+    auto appContext = std::make_unique<ApplicationContext>(appName);
     auto error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (appContext->ApplicationDefinitionKind != ApplicationDefinitionKind::Enum::ServiceFabricApplicationDescription)
     {
-        return RejectRequest(move(clientRequest),
+        return RejectRequest(std::move(clientRequest),
             ErrorCode(
                 ErrorCodeValue::OperationFailed,
                 wformatString(GET_RC(Invalid_Application_Definition_Kind_Operation), appContext->ApplicationDefinitionKind)),
             callback, root);
     }
 
-    auto upgradeContext = make_unique<ApplicationUpgradeContext>(appName);
+    auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appName);
     error = storeTx.ReadExact(*upgradeContext);
 
     if (error.IsError(ErrorCodeValue::NotFound))
@@ -3512,11 +3511,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplicationUpgrade(
             this->TraceId,
             appName);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     WriteInfo(
@@ -3525,12 +3524,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplicationUpgrade(
         this->TraceId,
         updateDescription);
 
-    wstring errorDetails;
+    std::wstring errorDetails;
     if (!upgradeContext->TryModifyUpgrade(updateDescription, errorDetails))
     {
-        error = this->TraceAndGetErrorDetails( ErrorCodeValue::ApplicationUpgradeValidationError, move(errorDetails));
+        error = this->TraceAndGetErrorDetails( ErrorCodeValue::ApplicationUpgradeValidationError, std::move(errorDetails));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     error = storeTx.Update(*upgradeContext);
@@ -3551,9 +3550,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplicationUpgrade(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         true,   // shouldCommit
         timeout,
         callback,
@@ -3567,7 +3566,7 @@ ErrorCode ClusterManagerReplica::GetApplicationUpgradeStatus(
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto appContext = make_unique<ApplicationContext>(applicationName);
+    auto appContext = std::make_unique<ApplicationContext>(applicationName);
     ErrorCode error = this->GetApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
@@ -3575,12 +3574,12 @@ ErrorCode ClusterManagerReplica::GetApplicationUpgradeStatus(
         return error;
     }
 
-    auto upgradeContext = make_unique<ApplicationUpgradeContext>(appContext->ApplicationName);
+    auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appContext->ApplicationName);
     error = storeTx.ReadExact(*upgradeContext);
 
     if (error.IsSuccess())
     {
-        auto upgradeDescription = make_shared<ApplicationUpgradeDescription>(upgradeContext->TakeUpgradeDescription());
+        auto upgradeDescription = std::make_shared<ApplicationUpgradeDescription>(upgradeContext->TakeUpgradeDescription());
         auto targetVersion = upgradeDescription->TargetApplicationTypeVersion;
         auto upgradeMode = upgradeDescription->RollingUpgradeMode;
         auto upgradeState = upgradeContext->UpgradeState;
@@ -3633,12 +3632,12 @@ ErrorCode ClusterManagerReplica::GetApplicationUpgradeStatus(
             appContext->TypeName.Value,
             targetVersion,
             upgradeState,
-            move(const_cast<wstring&>(upgradeContext->InProgressUpgradeDomain)),
-            move(const_cast<vector<wstring>&>(upgradeContext->CompletedUpgradeDomains)),
-            move(const_cast<vector<wstring>&>(upgradeContext->PendingUpgradeDomains)),
+            std::move(const_cast<std::wstring&>(upgradeContext->InProgressUpgradeDomain)),
+            std::move(const_cast<std::vector<std::wstring>&>(upgradeContext->CompletedUpgradeDomains)),
+            std::move(const_cast<std::vector<std::wstring>&>(upgradeContext->PendingUpgradeDomains)),
             upgradeContext->RollforwardInstance,
             upgradeMode,
-            move(upgradeDescription),
+            std::move(upgradeDescription),
             upgradeContext->OverallUpgradeElapsedTime,
             upgradeContext->UpgradeDomainElapsedTime,
             upgradeContext->TakeUnhealthyEvaluations(),
@@ -3654,15 +3653,15 @@ ErrorCode ClusterManagerReplica::GetApplicationUpgradeStatus(
                 appContext->TypeName.Value,
                 appContext->TypeVersion.Value,
                 ApplicationUpgradeState::CompletedRollforward,
-                wstring(),
-                vector<wstring>(),
-                vector<wstring>(),
+                std::wstring(),
+                std::vector<std::wstring>(),
+                std::vector<std::wstring>(),
                 0,
                 RollingUpgradeMode::Invalid,
-                shared_ptr<ApplicationUpgradeDescription>(),
+                std::shared_ptr<ApplicationUpgradeDescription>(),
                 TimeSpan::Zero,
                 TimeSpan::Zero,
-                vector<HealthEvaluation>(),
+                std::vector<HealthEvaluation>(),
                 Reliability::UpgradeDomainProgress(),
                 CommonUpgradeContextData());
 
@@ -3684,7 +3683,7 @@ ErrorCode ClusterManagerReplica::GetApplicationUpgradeStatus(
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
     NamingUri const & appName,
-    vector<wstring> && verifiedDomains,
+    std::vector<std::wstring> && verifiedDomains,
     std::uint64_t upgradeInstance,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
@@ -3693,17 +3692,17 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
 {
     if (!this->TryAcceptRequestByName(appName, clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto appContext = make_unique<ApplicationContext>(appName);
+    auto appContext = std::make_unique<ApplicationContext>(appName);
     ErrorCode error = this->GetCompletedOrUpgradingApplicationContext(storeTx, *appContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (!appContext->IsUpgrading)
     {
@@ -3714,15 +3713,15 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
             appContext->ApplicationId,
             verifiedDomains);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
     }
 
-    auto upgradeContext = make_unique<ApplicationUpgradeContext>(appName);
+    auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appName);
     error = storeTx.ReadExact(*upgradeContext);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (!upgradeContext->UpgradeDescription.IsUnmonitoredManual)
     {
@@ -3730,7 +3729,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
                 appContext->ApplicationId,
                 upgradeContext->UpgradeDescription.RollingUpgradeMode));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     // Allow 0 instances for old clients
     else if (upgradeInstance > 0 && upgradeInstance != upgradeContext->RollforwardInstance)
@@ -3740,10 +3739,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
                 upgradeInstance,
                 upgradeContext->RollforwardInstance));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    vector<wstring> const & completedDomains = upgradeContext->CompletedUpgradeDomains;
+    std::vector<std::wstring> const & completedDomains = upgradeContext->CompletedUpgradeDomains;
 
     // Filter out upgrade domain (UD) names that haven't actually completed yet.
     // This prevents the FM from progressing through UDs too soon
@@ -3752,9 +3751,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
     // verified UD name being reported.
     //
     verifiedDomains.erase(
-            remove_if(verifiedDomains.begin(), verifiedDomains.end(), [&completedDomains](wstring const & item)
+            std::remove_if(verifiedDomains.begin(), verifiedDomains.end(), [&completedDomains](std::wstring const & item)
                 {
-                    return (find(completedDomains.begin(), completedDomains.end(), item) == completedDomains.end());
+                    return (std::find(completedDomains.begin(), completedDomains.end(), item) == completedDomains.end());
                 }),
             verifiedDomains.end());
 
@@ -3765,19 +3764,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
         appContext->ApplicationId,
         verifiedDomains);
 
-    auto verifiedDomainsStoreData = make_unique<StoreDataVerifiedUpgradeDomains>(appContext->ApplicationId, move(verifiedDomains));
+    auto verifiedDomainsStoreData = std::make_unique<StoreDataVerifiedUpgradeDomains>(appContext->ApplicationId, std::move(verifiedDomains));
 
     error = storeTx.UpdateOrInsertIfNotFound(*verifiedDomainsStoreData);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         true,   // shouldCommit
         timeout,
         callback,
@@ -3786,7 +3785,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextUpgradeDomain(
     NamingUri const & appName,
-    wstring const & nextUpgradeDomain,
+    std::wstring const & nextUpgradeDomain,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -3797,7 +3796,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextUpgradeDomain(
     ErrorCode error = this->GetApplicationUpgradeStatus(appName, clientRequest, upgradeStatus);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     auto const & completedDomains = upgradeStatus.CompletedUpgradeDomains;
@@ -3814,11 +3813,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextUpgradeDomain(
             this->TraceId,
             upgradeStatus.UpgradeState);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ApplicationNotUpgrading, callback, root);
     }
-    else if (!completedDomains.empty() && find(completedDomains.begin(), completedDomains.end(), nextUpgradeDomain) != completedDomains.end())
+    else if (!completedDomains.empty() && std::find(completedDomains.begin(), completedDomains.end(), nextUpgradeDomain) != completedDomains.end())
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::UpgradeDomainAlreadyCompleted, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::UpgradeDomainAlreadyCompleted, callback, root);
     }
     else if (!upgradeStatus.InProgressUpgradeDomain.empty() || nextUpgradeDomain != upgradeStatus.NextUpgradeDomain)
     {
@@ -3827,14 +3826,14 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextUpgradeDomain(
                 upgradeStatus.NextUpgradeDomain,
                 upgradeStatus.InProgressUpgradeDomain));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     return this->BeginAcceptReportUpgradeHealth(
         appName,
-        move(const_cast<vector<wstring>&>(upgradeStatus.CompletedUpgradeDomains)),
+        std::move(const_cast<std::vector<std::wstring>&>(upgradeStatus.CompletedUpgradeDomains)),
         0,
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);
@@ -3845,8 +3844,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextUpgradeDomain(
 // *****************
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionFabric(
-    wstring const & codeFilepath,
-    wstring const & clusterManifestFilepath,
+    std::wstring const & codeFilepath,
+    std::wstring const & clusterManifestFilepath,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -3854,7 +3853,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionFabric(
 {
     if (!this->TryAcceptClusterOperationRequest(clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     FabricVersion provisionVersion;
@@ -3872,19 +3871,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionFabric(
             this->TraceId,
             error);
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (!provisionVersion.CodeVersion.IsValid && !provisionVersion.ConfigVersion.IsValid)
     {
         error = this->TraceAndGetErrorDetails( ErrorCodeValue::InvalidArgument, wformatString("{0} {1}", GET_RC( Invalid_Fabric_Version ),
                 provisionVersion));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto context = make_unique<FabricProvisionContext>(
+    auto context = std::make_unique<FabricProvisionContext>(
         *this,
         clientRequest,
         codeFilepath,
@@ -3905,7 +3904,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionFabric(
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else
     {
@@ -3919,7 +3918,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionFabric(
                 context->FormatProvisionedCodeVersions(),
                 context->FormatProvisionedConfigVersions());
 
-            return RejectRequest(move(clientRequest), ErrorCodeValue::FabricVersionAlreadyExists, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricVersionAlreadyExists, callback, root);
         }
         else
         {
@@ -3934,9 +3933,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptProvisionFabric(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -3952,7 +3951,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
 {
     if (!this->TryAcceptClusterOperationRequest(clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     if (upgradeDescription.RollingUpgradeMode == RollingUpgradeMode::Invalid)
@@ -3961,28 +3960,28 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
             GET_RC( Invalid_Upgrade_Mode2 ),
             upgradeDescription.RollingUpgradeMode));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
     // Check that target versions have been provisioned
     //
-    auto provisionContext = make_unique<FabricProvisionContext>();
+    auto provisionContext = std::make_unique<FabricProvisionContext>();
     bool containsVersion(false);
     ErrorCode error = this->GetProvisionedFabricContext(storeTx, upgradeDescription.Version, *provisionContext, containsVersion);
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (!containsVersion)
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::FabricVersionNotFound, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricVersionNotFound, callback, root);
     }
 
     // Current version is invalid for the first Fabric upgrade
     //
-    auto upgradeContext = make_shared<FabricUpgradeContext>(
+    auto upgradeContext = std::make_shared<FabricUpgradeContext>(
         *this,
         clientRequest,
         upgradeDescription,
@@ -3994,7 +3993,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // The first Fabric upgrade MUST establish both the initial code and config versions.
@@ -4007,7 +4006,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
             error = this->TraceAndGetErrorDetails( ErrorCodeValue::FabricUpgradeValidationError, wformatString("{0} {1}", GET_RC( Invalid_First_Upgrade ),
                     upgradeDescription.Version));
 
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
     else
@@ -4020,7 +4019,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
             error = this->TraceAndGetErrorDetails( ErrorCodeValue::InvalidArgument, wformatString("{0} {1}", GET_RC( Invalid_Fabric_Upgrade ),
                     upgradeDescription.Version));
 
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
 
         if (upgradeDescription.Version.CodeVersion.IsValid)
@@ -4034,7 +4033,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
                     ErrorCodeValue::FabricUpgradeValidationError,
                     wformatString(GET_RC(UnsupportedPreviewFeature_Upgrade_Failed), upgradeDescription.Version));
 
-                return RejectRequest(move(clientRequest), move(errorToReturn), callback, root);
+                return RejectRequest(std::move(clientRequest), std::move(errorToReturn), callback, root);
             }
         }
     }
@@ -4110,8 +4109,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
                         upgradeContext->CompleteRollforward(storeTx);
 
                         return FinishAcceptRequest(
-                            move(storeTx),
-                            move(upgradeContext),
+                            std::move(storeTx),
+                            std::move(upgradeContext),
                             ErrorCodeValue::Success,
                             true, // commit
                             true, // complete client request
@@ -4127,7 +4126,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
                             this->TraceId,
                             targetVersion);
 
-                        return RejectRequest(move(clientRequest), ErrorCodeValue::FabricAlreadyInTargetVersion, callback, root);
+                        return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricAlreadyInTargetVersion, callback, root);
                     }
                 }
                 break;
@@ -4143,7 +4142,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
                     upgradeContext->UpgradeDescription.Version,
                     upgradeContext->CurrentVersion);
 
-                return RejectRequest(move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::CMRequestAlreadyProcessing, callback, root);
 
             case FabricUpgradeState::RollingForward:
                 // No validation needed
@@ -4151,16 +4150,16 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
 
             default:
                 this->TestAssertAndTransientFault(wformatString("unrecognized Fabric upgrade state ({0})", upgradeContext->UpgradeState));
-                return RejectRequest(move(clientRequest), ErrorCodeValue::OperationFailed, callback, root);
+                return RejectRequest(std::move(clientRequest), ErrorCodeValue::OperationFailed, callback, root);
         }
     }
 
-    wstring errorDetails;
+    std::wstring errorDetails;
     if (upgradeDescription.RollingUpgradeMode == RollingUpgradeMode::Monitored && !upgradeDescription.TryValidate(errorDetails))
     {
-        error = this->TraceAndGetErrorDetails( ErrorCodeValue::FabricUpgradeValidationError, move(errorDetails));
+        error = this->TraceAndGetErrorDetails( ErrorCodeValue::FabricUpgradeValidationError, std::move(errorDetails));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     // Either start a new upgrade or interrupt the existing upgrade if it
@@ -4195,7 +4194,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
             //
             if (error.IsSuccess())
             {
-                auto verifiedDomainsStoreData = make_unique<StoreDataVerifiedFabricUpgradeDomains>();
+                auto verifiedDomainsStoreData = std::make_unique<StoreDataVerifiedFabricUpgradeDomains>();
 
                 error = this->ClearVerifiedUpgradeDomains(storeTx, *verifiedDomainsStoreData);
             }
@@ -4297,9 +4296,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeFabric(
     } // if readExistingUpgradeContext
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         shouldCommit,
         shouldCompleteClient,
         timeout,
@@ -4315,12 +4314,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackFabricUpgrade(
 {
     if (!this->TryAcceptClusterOperationRequest(clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto upgradeContext = make_unique<FabricUpgradeContext>();
+    auto upgradeContext = std::make_unique<FabricUpgradeContext>();
     ErrorCode error = storeTx.ReadExact(*upgradeContext);
 
     bool shouldCommit = false;
@@ -4334,7 +4333,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackFabricUpgrade(
                 "{0} Fabric not upgrading - cannot rollback",
                 this->TraceId);
 
-            return RejectRequest(move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
         }
 
         bool interrupted = upgradeContext->TryInterrupt();
@@ -4387,9 +4386,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptRollbackFabricUpgrade(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -4404,7 +4403,7 @@ void ClusterManagerReplica::CreateApplicationHealthReport(
     ApplicationDefinitionKind::Enum const applicationDefinitionKind,
     std::uint64_t instanceId,
     std::uint64_t sequenceNumber,
-    /* [in][out] */ vector<HealthReport> & reports) const
+    /* [in][out] */ std::vector<HealthReport> & reports) const
 {
     AttributeList attributes;
 
@@ -4416,7 +4415,7 @@ void ClusterManagerReplica::CreateApplicationHealthReport(
 
     if (!applicationPolicyString.empty())
     {
-        attributes.AddAttribute(HealthAttributeNames::ApplicationHealthPolicy, move(applicationPolicyString));
+        attributes.AddAttribute(HealthAttributeNames::ApplicationHealthPolicy, std::move(applicationPolicyString));
     }
 
     attributes.AddAttribute(HealthAttributeNames::ApplicationDefinitionKind, wformatString((int)applicationDefinitionKind));
@@ -4424,24 +4423,24 @@ void ClusterManagerReplica::CreateApplicationHealthReport(
     auto appInfo = EntityHealthInformation::CreateApplicationEntityHealthInformation(applicationName.ToString(), instanceId);
     auto healthReport = HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(appInfo),
+        std::move(appInfo),
         L"" /*extraDescription*/,
         sequenceNumber,
-        move(attributes));
+        std::move(attributes));
 
-    reports.push_back(move(healthReport));
+    reports.push_back(std::move(healthReport));
 }
 
 void ClusterManagerReplica::CreateApplicationHealthReport(
     ApplicationContext const & appContext,
     Common::SystemHealthReportCode::Enum reportCode,
     std::wstring && applicationPolicyString,
-    /* [in][out] */ vector<HealthReport> & reports) const
+    /* [in][out] */ std::vector<HealthReport> & reports) const
 {
     this->CreateApplicationHealthReport(
         appContext.ApplicationName,
         reportCode,
-        move(applicationPolicyString),
+        std::move(applicationPolicyString),
         appContext.TypeName.Value,
         appContext.ApplicationDefinitionKind,
         appContext.GlobalInstanceCount,
@@ -4453,21 +4452,21 @@ void ClusterManagerReplica::CreateDeleteApplicationHealthReport(
     std::wstring const & applicationName,
     std::uint64_t instanceId,
     std::uint64_t sequenceNumber,
-    /* [in][out] */ vector<HealthReport> & reports) const
+    /* [in][out] */ std::vector<HealthReport> & reports) const
 {
     auto appInfo = EntityHealthInformation::CreateApplicationEntityHealthInformation(applicationName, instanceId);
     auto healthReport = HealthReport::CreateSystemDeleteEntityHealthReport(
         SystemHealthReportCode::CM_DeleteApplication,
-        move(appInfo),
+        std::move(appInfo),
         sequenceNumber);
-    reports.push_back(move(healthReport));
+    reports.push_back(std::move(healthReport));
 }
 
 ErrorCode ClusterManagerReplica::ReportApplicationsType(
     StringLiteral const & traceComponent,
     Common::ActivityId const & activityId,
     AsyncOperationSPtr const & thisSPtr,
-    vector<wstring> const & appNames,
+    std::vector<std::wstring> const & appNames,
     TimeSpan const timeout) const
 {
     if (!Constants::ReportHealthEntityApplicationType)
@@ -4478,7 +4477,7 @@ ErrorCode ClusterManagerReplica::ReportApplicationsType(
 
     WriteInfo(TraceComponent, "{0}: {1}: Report application type for {2} apps", this->TraceId, activityId, appNames.size());
 
-    vector<ApplicationContext> contexts;
+    std::vector<ApplicationContext> contexts;
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, activityId);
     ErrorCode error(ErrorCodeValue::Success);
     for (auto it = appNames.begin(); it != appNames.end(); ++it)
@@ -4495,7 +4494,7 @@ ErrorCode ClusterManagerReplica::ReportApplicationsType(
 
         if (error.IsSuccess())
         {
-            contexts.push_back(move(context));
+            contexts.push_back(std::move(context));
         }
         else if (error.IsError(ErrorCodeValue::NotFound))
         {
@@ -4529,7 +4528,7 @@ ErrorCode ClusterManagerReplica::ReportApplicationsType(
             return error;
         }
 
-        vector<ServiceModel::HealthReport> reports;
+        std::vector<ServiceModel::HealthReport> reports;
         for (auto it = contexts.begin(); it != contexts.end(); ++it)
         {
             this->CreateApplicationHealthReport(
@@ -4541,7 +4540,7 @@ ErrorCode ClusterManagerReplica::ReportApplicationsType(
 
         auto operation = healthAggregator->BeginUpdateApplicationsHealth(
             activityId,
-            move(reports),
+            std::move(reports),
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnReportApplicationsTypeComplete(operation, false); },
             thisSPtr);
@@ -4575,21 +4574,21 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateFabricUpgrade(
 {
     if (!this->TryAcceptClusterOperationRequest(clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto upgradeContext = make_unique<FabricUpgradeContext>();
+    auto upgradeContext = std::make_unique<FabricUpgradeContext>();
     auto error = storeTx.ReadExact(*upgradeContext);
 
     if (error.IsError(ErrorCodeValue::NotFound))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     if (upgradeContext->IsFailed)
@@ -4599,7 +4598,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateFabricUpgrade(
             "{0}: {1}: Fabric upgrade suspended due to a failed initial upgrade",
             this->TraceId,
             clientRequest->ActivityId);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
     }
 
     WriteInfo(
@@ -4626,7 +4625,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateFabricUpgrade(
 
         if (error.IsSuccess())
         {
-            StoreDataClusterUpgradeStateSnapshot snapshotData(move(snapshot));
+            StoreDataClusterUpgradeStateSnapshot snapshotData(std::move(snapshot));
             error = storeTx.UpdateOrInsertIfNotFound(snapshotData);
 
             if (error.IsSuccess())
@@ -4649,16 +4648,16 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateFabricUpgrade(
                 "{0}: failed to reset cluster state snapshot: error={1}",
                 clientRequest->ActivityId,
                 error);
-            return RejectRequest(move(clientRequest), move(error), callback, root);
+            return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
         }
     }
 
-    wstring errorDetails;
+    std::wstring errorDetails;
     if (!upgradeContext->TryModifyUpgrade(updateDescription, errorDetails))
     {
-        error = this->TraceAndGetErrorDetails( ErrorCodeValue::FabricUpgradeValidationError, move(errorDetails));
+        error = this->TraceAndGetErrorDetails( ErrorCodeValue::FabricUpgradeValidationError, std::move(errorDetails));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     error = storeTx.Update(*upgradeContext);
@@ -4680,9 +4679,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateFabricUpgrade(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         true,   // shouldCommit
         timeout,
         callback,
@@ -4695,7 +4694,7 @@ ErrorCode ClusterManagerReplica::GetFabricUpgradeStatus(
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto upgradeContext = make_unique<FabricUpgradeContext>();
+    auto upgradeContext = std::make_unique<FabricUpgradeContext>();
     ErrorCode error = storeTx.ReadExact(*upgradeContext);
 
     if (error.IsSuccess())
@@ -4713,7 +4712,7 @@ ErrorCode ClusterManagerReplica::GetFabricUpgradeStatus(
             upgradeState = FabricUpgradeState::Failed;
         }
 
-        auto upgradeDescription = make_shared<FabricUpgradeDescription>(upgradeContext->TakeUpgradeDescription());
+        auto upgradeDescription = std::make_shared<FabricUpgradeDescription>(upgradeContext->TakeUpgradeDescription());
         auto targetVersion = upgradeDescription->Version;
         auto upgradeMode = upgradeDescription->RollingUpgradeMode;
 
@@ -4750,12 +4749,12 @@ ErrorCode ClusterManagerReplica::GetFabricUpgradeStatus(
         statusResult = FabricUpgradeStatusDescription(
             targetVersion,
             upgradeState,
-            move(const_cast<wstring&>(upgradeContext->InProgressUpgradeDomain)),
-            move(const_cast<vector<wstring>&>(upgradeContext->CompletedUpgradeDomains)),
-            move(const_cast<vector<wstring>&>(upgradeContext->PendingUpgradeDomains)),
+            std::move(const_cast<std::wstring&>(upgradeContext->InProgressUpgradeDomain)),
+            std::move(const_cast<std::vector<std::wstring>&>(upgradeContext->CompletedUpgradeDomains)),
+            std::move(const_cast<std::vector<std::wstring>&>(upgradeContext->PendingUpgradeDomains)),
             upgradeContext->RollforwardInstance,
             upgradeMode,
-            move(upgradeDescription),
+            std::move(upgradeDescription),
             upgradeContext->OverallUpgradeElapsedTime,
             upgradeContext->UpgradeDomainElapsedTime,
             upgradeContext->TakeUnhealthyEvaluations(),
@@ -4767,15 +4766,15 @@ ErrorCode ClusterManagerReplica::GetFabricUpgradeStatus(
         statusResult = FabricUpgradeStatusDescription(
             FabricVersion::Invalid,
             FabricUpgradeState::CompletedRollforward,
-            wstring(),
-            vector<wstring>(),
-            vector<wstring>(),
+            std::wstring(),
+            std::vector<std::wstring>(),
+            std::vector<std::wstring>(),
             0,
             RollingUpgradeMode::Invalid,
-            shared_ptr<FabricUpgradeDescription>(),
+            std::shared_ptr<FabricUpgradeDescription>(),
             TimeSpan::Zero,
             TimeSpan::Zero,
-            vector<HealthEvaluation>(),
+            std::vector<HealthEvaluation>(),
             Reliability::UpgradeDomainProgress(),
             CommonUpgradeContextData());
 
@@ -4791,7 +4790,7 @@ ErrorCode ClusterManagerReplica::GetFabricUpgradeStatus(
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
-    vector<wstring> && verifiedDomains,
+    std::vector<std::wstring> && verifiedDomains,
     std::uint64_t upgradeInstance,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
@@ -4800,12 +4799,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
 {
     if (!this->TryAcceptClusterOperationRequest(clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto upgradeContext = make_unique<FabricUpgradeContext>();
+    auto upgradeContext = std::make_unique<FabricUpgradeContext>();
     ErrorCode error = storeTx.ReadExact(*upgradeContext);
 
     if (error.IsError(ErrorCodeValue::NotFound) || (error.IsSuccess() && upgradeContext->IsComplete))
@@ -4816,18 +4815,18 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
             this->TraceId,
             verifiedDomains);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else if (!upgradeContext->UpgradeDescription.IsUnmonitoredManual)
     {
         error = this->TraceAndGetErrorDetails( ErrorCodeValue::InvalidArgument, wformatString("{0} {1}", GET_RC( Invalid_Upgrade_Mode ),
                 upgradeContext->UpgradeDescription.RollingUpgradeMode));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     // Allow 0 instances for internal MoveNext
     else if (upgradeInstance > 0 && upgradeInstance != upgradeContext->RollforwardInstance)
@@ -4836,10 +4835,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
                 upgradeInstance,
                 upgradeContext->RollforwardInstance));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    vector<wstring> const & completedDomains = upgradeContext->CompletedUpgradeDomains;
+    std::vector<std::wstring> const & completedDomains = upgradeContext->CompletedUpgradeDomains;
 
     // Filter out upgrade domain (UD) names that haven't actually completed yet.
     // This prevents the FM from progressing through UDs too soon
@@ -4848,9 +4847,9 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
     // verified UD name being reported.
     //
     verifiedDomains.erase(
-            remove_if(verifiedDomains.begin(), verifiedDomains.end(), [&completedDomains](wstring const & item)
+            std::remove_if(verifiedDomains.begin(), verifiedDomains.end(), [&completedDomains](std::wstring const & item)
                 {
-                    return (find(completedDomains.begin(), completedDomains.end(), item) == completedDomains.end());
+                    return (std::find(completedDomains.begin(), completedDomains.end(), item) == completedDomains.end());
                 }),
             verifiedDomains.end());
 
@@ -4860,19 +4859,19 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
         this->TraceId,
         verifiedDomains);
 
-    auto verifiedDomainsStoreData = make_unique<StoreDataVerifiedFabricUpgradeDomains>(move(verifiedDomains));
+    auto verifiedDomainsStoreData = std::make_unique<StoreDataVerifiedFabricUpgradeDomains>(std::move(verifiedDomains));
 
     error = storeTx.UpdateOrInsertIfNotFound(*verifiedDomainsStoreData);
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(upgradeContext),
-        move(error),
+        std::move(storeTx),
+        std::move(upgradeContext),
+        std::move(error),
         true,   // shouldCommit
         timeout,
         callback,
@@ -4880,7 +4879,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextFabricUpgradeDomain(
-    wstring const & nextUpgradeDomain,
+    std::wstring const & nextUpgradeDomain,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -4890,7 +4889,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextFabricUpgradeDomain
 
     ErrorCode error = this->GetFabricUpgradeStatus(clientRequest, upgradeStatus);
     if (!error.IsSuccess()) {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     auto const & completedDomains = upgradeStatus.CompletedUpgradeDomains;
@@ -4907,11 +4906,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextFabricUpgradeDomain
             this->TraceId,
             upgradeStatus.UpgradeState);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricNotUpgrading, callback, root);
     }
-    else if (!completedDomains.empty() && find(completedDomains.begin(), completedDomains.end(), nextUpgradeDomain) != completedDomains.end())
+    else if (!completedDomains.empty() && std::find(completedDomains.begin(), completedDomains.end(), nextUpgradeDomain) != completedDomains.end())
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::UpgradeDomainAlreadyCompleted, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::UpgradeDomainAlreadyCompleted, callback, root);
     }
     else if (!upgradeStatus.InProgressUpgradeDomain.empty() || nextUpgradeDomain != upgradeStatus.NextUpgradeDomain)
     {
@@ -4920,13 +4919,13 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptMoveNextFabricUpgradeDomain
                 upgradeStatus.NextUpgradeDomain,
                 upgradeStatus.InProgressUpgradeDomain));
 
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     return this->BeginAcceptReportFabricUpgradeHealth(
-        move(const_cast<vector<wstring>&>(upgradeStatus.CompletedUpgradeDomains)),
+        std::move(const_cast<std::vector<std::wstring>&>(upgradeStatus.CompletedUpgradeDomains)),
         0,
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);
@@ -4941,12 +4940,12 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionFabric(
 {
     if (!this->TryAcceptClusterOperationRequest(clientRequest))
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::Success, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::Success, callback, root);
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
-    auto upgradeContext = make_unique<FabricUpgradeContext>();
+    auto upgradeContext = std::make_unique<FabricUpgradeContext>();
     ErrorCode error = storeTx.ReadExact(*upgradeContext);
 
     if (error.IsError(ErrorCodeValue::NotFound))
@@ -4996,10 +4995,10 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionFabric(
 
     if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
-    auto context = make_unique<FabricProvisionContext>();
+    auto context = std::make_unique<FabricProvisionContext>();
     bool containsVersion(false);
     error = this->GetProvisionedFabricContext(storeTx, unprovisionVersion, *context, containsVersion);
 
@@ -5010,7 +5009,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionFabric(
     }
     else if (!error.IsSuccess())
     {
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     else
     {
@@ -5024,32 +5023,32 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionFabric(
         }
         else
         {
-            return RejectRequest(move(clientRequest), ErrorCodeValue::FabricVersionNotFound, callback, root);
+            return RejectRequest(std::move(clientRequest), ErrorCodeValue::FabricVersionNotFound, callback, root);
         }
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
         root);
 }
 
-ErrorCode ClusterManagerReplica::EnqueueRolloutContext(shared_ptr<RolloutContext> && context)
+ErrorCode ClusterManagerReplica::EnqueueRolloutContext(std::shared_ptr<RolloutContext> && context)
 {
     return rolloutManagerUPtr_->Enqueue(std::move(context));
 }
 
 ErrorCode ClusterManagerReplica::ProcessServiceGroupFromTemplate(
-    StoreDataServiceTemplate & storeDataServiceTemplate, NamingUri const & absoluteServiceName, vector<::byte> const & initializationData)
+    StoreDataServiceTemplate & storeDataServiceTemplate, NamingUri const & absoluteServiceName, std::vector<::byte> const & initializationData)
 {
     PartitionedServiceDescriptor & partitionedServiceDescriptor = storeDataServiceTemplate.MutablePartitionedServiceDescriptor;
 
     // Deserialize into original ServiceGroup object
-    vector<::byte> & serializedInitializationData = partitionedServiceDescriptor.get_MutableService().get_MutableInitializationData();
+    std::vector<::byte> & serializedInitializationData = partitionedServiceDescriptor.get_MutableService().get_MutableInitializationData();
     CServiceGroupDescription cServiceGroupDescription;
     ErrorCode errorCode = Common::FabricSerializer::Deserialize(cServiceGroupDescription, serializedInitializationData);
     if (!errorCode.IsSuccess())
@@ -5115,8 +5114,8 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
     }
 #endif
 
-    stringRequestTrackerUPtr_ = make_unique<StringRequestInstanceTracker>(this->Root, L"String", this->PartitionedReplicaId);
-    nameRequestTrackerUPtr_ = make_unique<NameRequestInstanceTracker>(this->Root, L"Name", this->PartitionedReplicaId);
+    stringRequestTrackerUPtr_ = std::make_unique<StringRequestInstanceTracker>(this->Root, L"String", this->PartitionedReplicaId);
+    nameRequestTrackerUPtr_ = std::make_unique<NameRequestInstanceTracker>(this->Root, L"Name", this->PartitionedReplicaId);
 
     // Cache service location since it will not change after open
     //
@@ -5126,18 +5125,18 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
         this->ReplicaId,
         DateTime::Now().Ticks);
 
-    messageFilterSPtr_ = make_shared<SystemServiceMessageFilter>(serviceLocation_);
+    messageFilterSPtr_ = std::make_shared<SystemServiceMessageFilter>(serviceLocation_);
 
     CMEvents::Trace->ReplicaOpen(
         this->PartitionedReplicaId,
         this->NodeInstance,
         serviceLocation_);
 
-    namingJobQueue_ = make_unique<AsyncOperationWorkJobQueue>(
+    namingJobQueue_ = std::make_unique<AsyncOperationWorkJobQueue>(
         L"CM.Naming.",
         this->TraceId,
         this->CreateComponentRoot(),
-        make_unique<NamingJobQueueConfigSettingsHolder>());
+        std::make_unique<NamingJobQueueConfigSettingsHolder>());
 
     auto error = clientProxy_.Initialize();
 
@@ -5158,7 +5157,7 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
     if (callback)
     {
         auto root = shared_from_this();
-        auto cmServiceSPtr = dynamic_pointer_cast<ClusterManagerReplica>(root);
+        auto cmServiceSPtr = std::dynamic_pointer_cast<ClusterManagerReplica>(root);
         ASSERT_IF(!cmServiceSPtr, "{0} failed to cast CM replica", this->TraceId);
         callback(cmServiceSPtr);
     }
@@ -5169,7 +5168,7 @@ ErrorCode ClusterManagerReplica::OnOpen(ComPointer<IFabricStatefulServicePartiti
 
 ErrorCode ClusterManagerReplica::OpenHealthManagerReplica()
 {
-    auto healthManagerReplica = make_shared<HealthManagerReplica>(
+    auto healthManagerReplica = std::make_shared<HealthManagerReplica>(
         *this,
         this->PartitionId,
         this->ReplicaId,
@@ -5206,7 +5205,7 @@ ErrorCode ClusterManagerReplica::CloseHealthManagerReplica()
     HealthManagerReplicaSPtr healthManagerReplica;
     { // lock
         AcquireWriteLock lock(lock_);
-        healthManagerReplica = move(healthManagerReplica_);
+        healthManagerReplica = std::move(healthManagerReplica_);
     } // endlock
 
     if (!healthManagerReplica)
@@ -5233,7 +5232,7 @@ ErrorCode ClusterManagerReplica::CloseHealthManagerReplica()
     return ErrorCode::Success();
 }
 
-ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
+ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation)
 {
     CMEvents::Trace->ReplicaChangeRole(
         this->PartitionedReplicaId,
@@ -5252,7 +5251,7 @@ ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* 
 
         if (!applicationTypeTrackerUPtr_)
         {
-            applicationTypeTrackerUPtr_ = make_unique<ApplicationTypeRequestTracker>(this->PartitionedReplicaId);
+            applicationTypeTrackerUPtr_ = std::make_unique<ApplicationTypeRequestTracker>(this->PartitionedReplicaId);
         }
 
         // Initialize RolloutManager only if we know Open() succeeded since
@@ -5261,7 +5260,7 @@ ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* 
         //
         if (!rolloutManagerUPtr_)
         {
-            rolloutManagerUPtr_ = make_unique<RolloutManager>(*this);
+            rolloutManagerUPtr_ = std::make_unique<RolloutManager>(*this);
         }
 
         error = rolloutManagerUPtr_->Start();
@@ -5280,11 +5279,11 @@ ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* 
 
         if (cleanupAppTypejobQueue_)
         {
-            auto cleanupAppTypejobQueue = move(cleanupAppTypejobQueue_);
+            auto cleanupAppTypejobQueue = std::move(cleanupAppTypejobQueue_);
             cleanupAppTypejobQueue->Close();
         }
 
-        cleanupAppTypejobQueue_ = make_unique<AppTypeCleanupJobQueue<ClusterManagerReplica>>(
+        cleanupAppTypejobQueue_ = std::make_unique<AppTypeCleanupJobQueue<ClusterManagerReplica>>(
             L"CM.AppTypeCleanupQueue",
             *this,
             false /* forceEnqueue*/,
@@ -5338,7 +5337,7 @@ ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* 
     if (callback)
     {
         auto root = shared_from_this();
-        auto cmServiceSPtr = dynamic_pointer_cast<ClusterManagerReplica>(root);
+        auto cmServiceSPtr = std::dynamic_pointer_cast<ClusterManagerReplica>(root);
         ASSERT_IF(!cmServiceSPtr, "{0} failed to cast CM replica", this->TraceId);
         callback(serviceLocation_, cmServiceSPtr);
     }
@@ -5421,22 +5420,22 @@ void ClusterManagerReplica::OnAbort()
 // private
 // *******
 
-GlobalWString ClusterManagerReplica::RejectReasonMissingActivityHeader = make_global<wstring>(L"Missing Activity Header");
-GlobalWString ClusterManagerReplica::RejectReasonMissingTimeoutHeader = make_global<wstring>(L"Missing Timeout Header");
-GlobalWString ClusterManagerReplica::RejectReasonMissingGatewayRetryHeader = make_global<wstring>(L"Missing Gateway Retry Header");
-GlobalWString ClusterManagerReplica::RejectReasonIncorrectActor = make_global<wstring>(L"Incorrect Actor");
-GlobalWString ClusterManagerReplica::RejectReasonInvalidAction = make_global<wstring>(L"Invalid Action");
+GlobalWString ClusterManagerReplica::RejectReasonMissingActivityHeader = make_global<std::wstring>(L"Missing Activity Header");
+GlobalWString ClusterManagerReplica::RejectReasonMissingTimeoutHeader = make_global<std::wstring>(L"Missing Timeout Header");
+GlobalWString ClusterManagerReplica::RejectReasonMissingGatewayRetryHeader = make_global<std::wstring>(L"Missing Gateway Retry Header");
+GlobalWString ClusterManagerReplica::RejectReasonIncorrectActor = make_global<std::wstring>(L"Incorrect Actor");
+GlobalWString ClusterManagerReplica::RejectReasonInvalidAction = make_global<std::wstring>(L"Invalid Action");
 
 void ClusterManagerReplica::Initialize()
 {
     if (ManagementConfig::GetConfig().TestComposeDeploymentTestMode)
     {
-        this->dockerComposeAppTypeVersionGenerator_ = make_shared<TestAppTypeNameVersionGenerator>();
+        this->dockerComposeAppTypeVersionGenerator_ = std::make_shared<TestAppTypeNameVersionGenerator>();
     }
     else
     {
-        this->dockerComposeAppTypeVersionGenerator_ = make_shared<DockerComposeAppTypeNameVersionGenerator>();
-        this->containerGroupAppTypeVersionGenerator_ = make_shared<ContainerGroupAppTypeNameVersionGenerator>();
+        this->dockerComposeAppTypeVersionGenerator_ = std::make_shared<DockerComposeAppTypeNameVersionGenerator>();
+        this->containerGroupAppTypeVersionGenerator_ = std::make_shared<ContainerGroupAppTypeNameVersionGenerator>();
     }
 
     this->InitializeRequestHandlers();
@@ -5444,7 +5443,7 @@ void ClusterManagerReplica::Initialize()
 
 void ClusterManagerReplica::InitializeRequestHandlers()
 {
-    map<wstring, ProcessRequestHandler> t;
+    std::map<std::wstring, ProcessRequestHandler> t;
 
     this->AddHandler(t, ClusterManagerTcpMessage::ProvisionApplicationTypeAction, CreateHandler<ProvisionApplicationTypeAsyncOperation>);
     this->AddHandler(t, ClusterManagerTcpMessage::CreateApplicationAction, CreateHandler<CreateApplicationAsyncOperation>);
@@ -5484,9 +5483,9 @@ void ClusterManagerReplica::InitializeRequestHandlers()
     requestHandlers_.swap(t);
 }
 
-void ClusterManagerReplica::AddHandler(map<wstring, ProcessRequestHandler> & temp, wstring const & action, ProcessRequestHandler const & handler)
+void ClusterManagerReplica::AddHandler(std::map<std::wstring, ProcessRequestHandler> & temp, std::wstring const & action, ProcessRequestHandler const & handler)
 {
-    temp.insert(make_pair(action, handler));
+    temp.insert(std::make_pair(action, handler));
 }
 
 template <class TAsyncOperation>
@@ -5500,14 +5499,14 @@ AsyncOperationSPtr ClusterManagerReplica::CreateHandler(
 {
     return AsyncOperation::CreateAndStart<TAsyncOperation>(
         replica,
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         timeout,
         callback,
         parent);
 }
 
-bool ClusterManagerReplica::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ wstring & rejectReason)
+bool ClusterManagerReplica::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ std::wstring & rejectReason)
 {
     bool success = true;
     {
@@ -5563,7 +5562,7 @@ void ClusterManagerReplica::InitializeMessageHandler()
     auto selfRoot = this->CreateComponentRoot();
 
      // Create and register the query handlers
-    queryMessageHandler_ = make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::CMAddressSegment);
+    queryMessageHandler_ = std::make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::CMAddressSegment);
     queryMessageHandler_->RegisterQueryHandler(
         [this](QueryNames::Enum queryName, QueryArgumentMap const & queryArgs, Common::ActivityId const & activityId, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
         {
@@ -5575,7 +5574,7 @@ void ClusterManagerReplica::InitializeMessageHandler()
         });
 
     queryMessageHandler_->RegisterQueryForwardHandler(
-            [this] (wstring const & childAddressSegment, wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
+            [this] (std::wstring const & childAddressSegment, std::wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
                 { return BeginForwardMessage(childAddressSegment, childAddressSegmentMetadata, message, timeout, callback, parent); },
             [this](AsyncOperationSPtr const & asyncOperation, /* [out] */ MessageUPtr & reply)
                 { return EndForwardMessage(asyncOperation, reply); });
@@ -5605,10 +5604,10 @@ void ClusterManagerReplica::InitializeMessageHandler()
         },
         [this, selfRoot](MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext)
         {
-            this->RequestMessageHandler(move(message), move(requestReceiverContext));
+            this->RequestMessageHandler(std::move(message), std::move(requestReceiverContext));
         },
         false/*dispatchOnTransportThread*/,
-        move(filter));
+        std::move(filter));
 }
 
 Common::AsyncOperationSPtr ClusterManagerReplica::BeginProcessQuery(
@@ -5718,13 +5717,13 @@ ErrorCode ClusterManagerReplica::ProcessQuery(
     }
 
     auto error = queryResult.QueryProcessingError;
-    reply = ClusterManagerMessage::GetQueryReply(move(queryResult));
+    reply = ClusterManagerMessage::GetQueryReply(std::move(queryResult));
     return error;
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginForwardMessage(
-    wstring const & childAddressSegment,
-    wstring const & childAddressSegmentMetadata,
+    std::wstring const & childAddressSegment,
+    std::wstring const & childAddressSegmentMetadata,
     MessageUPtr & message,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -5732,11 +5731,11 @@ AsyncOperationSPtr ClusterManagerReplica::BeginForwardMessage(
 {
     if (childAddressSegment != Query::QueryAddresses::HMAddressSegment)
     {
-        unique_ptr<Store::ReplicaActivityId> replicaActivityId;
+        std::unique_ptr<Store::ReplicaActivityId> replicaActivityId;
         FabricActivityHeader activityHeader;
         if (message && message->Headers.TryReadFirst(activityHeader))
         {
-             replicaActivityId = make_unique<Store::ReplicaActivityId>(this->PartitionedReplicaId, activityHeader.ActivityId);
+             replicaActivityId = std::make_unique<Store::ReplicaActivityId>(this->PartitionedReplicaId, activityHeader.ActivityId);
         }
 
         WriteWarning(
@@ -5769,7 +5768,7 @@ ErrorCode ClusterManagerReplica::EndForwardMessage(
 {
     reply = nullptr;
 
-    auto operation = dynamic_pointer_cast<CompletedAsyncOperation>(asyncOperation);
+    auto operation = std::dynamic_pointer_cast<CompletedAsyncOperation>(asyncOperation);
     if (operation)
     {
         return CompletedAsyncOperation::End(asyncOperation);
@@ -5786,9 +5785,9 @@ ErrorCode ClusterManagerReplica::EndForwardMessage(
 }
 
 ErrorCode ClusterManagerReplica::GetApplicationContextForQuery(
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     Store::ReplicaActivityId const & replicaActivityId,
-    /* [out] */ unique_ptr<ApplicationContext> & applicationContext)
+    /* [out] */ std::unique_ptr<ApplicationContext> & applicationContext)
 {
     Common::NamingUri applicationNameUri;
     if (!Common::NamingUri::TryParse(applicationName, applicationNameUri))
@@ -5803,7 +5802,7 @@ ErrorCode ClusterManagerReplica::GetApplicationContextForQuery(
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
     // Search for application name
-    auto tempApplicationContext = make_unique<ApplicationContext>(applicationNameUri);
+    auto tempApplicationContext = std::make_unique<ApplicationContext>(applicationNameUri);
     auto error = this->GetApplicationContext(storeTx, *tempApplicationContext);
     if (!error.IsSuccess())
     {
@@ -5815,7 +5814,7 @@ ErrorCode ClusterManagerReplica::GetApplicationContextForQuery(
         return error;
     }
 
-    applicationContext = move(tempApplicationContext);
+    applicationContext = std::move(tempApplicationContext);
     storeTx.CommitReadOnly();
     return error;
 }
@@ -5827,7 +5826,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplications(QueryArgumentMa
 
     if (!error.IsSuccess())
     {
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     ListPager<ApplicationQueryResult> applicationList;
@@ -5835,7 +5834,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplications(QueryArgumentMa
 
     bool hasContinuationToken = !queryDescription.PagingDescription->ContinuationToken.empty();
 
-    wstring appName(L"");
+    std::wstring appName(L"");
     queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, appName);
 
     // If applicationNameArg isn't empty, then we expect only one result. Or none.
@@ -5845,10 +5844,10 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplications(QueryArgumentMa
         if (hasContinuationToken && (appName <= queryDescription.PagingDescription->ContinuationToken))
         {
             // Application name doesn't respect continuation token
-            return QueryResult(move(applicationList));
+            return QueryResult(std::move(applicationList));
         }
 
-        unique_ptr<ApplicationContext> applicationContextPtr;
+        std::unique_ptr<ApplicationContext> applicationContextPtr;
         error = GetApplicationContextForQuery(appName, replicaActivityId, applicationContextPtr);
         if (!error.IsSuccess())
         {
@@ -5861,10 +5860,10 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplications(QueryArgumentMa
 
             if (error.IsError(ErrorCodeValue::ApplicationNotFound) || error.IsError(ErrorCodeValue::NotFound))
             {
-                return QueryResult(move(applicationList));
+                return QueryResult(std::move(applicationList));
             }
 
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
         error = applicationList.TryAdd(applicationContextPtr->ToQueryResult(queryDescription.ExcludeApplicationParameters));
@@ -5877,14 +5876,14 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplications(QueryArgumentMa
                 applicationContextPtr->ApplicationName,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
-        return QueryResult(move(applicationList));
+        return QueryResult(std::move(applicationList));
     }
 
     // If there is no argument to filter the applicationName, get all application contexts.
-    vector<ApplicationContext> applicationContexts;
+    std::vector<ApplicationContext> applicationContexts;
     error = GetCompletedOrUpgradingApplicationContexts(applicationContexts, true); // isQuery
     if (!error.IsSuccess())
     {
@@ -5896,16 +5895,16 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplications(QueryArgumentMa
 
         if(error.IsError(ErrorCodeValue::ApplicationNotFound) || error.IsError(ErrorCodeValue::NotFound))
         {
-            return QueryResult(move(applicationList));
+            return QueryResult(std::move(applicationList));
         }
 
-        return ServiceModel::QueryResult(move(error));
+        return ServiceModel::QueryResult(std::move(error));
     }
 
     // The store key for ApplicationContext is application name (as string), so the results are ordered by application name string.
     for (auto itApplicationContext = applicationContexts.begin(); itApplicationContext != applicationContexts.end(); ++itApplicationContext)
     {
-        wstring applicationName = itApplicationContext->ApplicationName.ToString();
+        std::wstring applicationName = itApplicationContext->ApplicationName.ToString();
         if (hasContinuationToken && applicationName <= queryDescription.PagingDescription->ContinuationToken)
         {
             // Item doesn't respect continuation token
@@ -5944,19 +5943,19 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplications(QueryArgumentMa
                 applicationName,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
     }
 
-    return ServiceModel::QueryResult(move(applicationList));
+    return ServiceModel::QueryResult(std::move(applicationList));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypes(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    vector<pair<ApplicationTypeContext, shared_ptr<StoreDataApplicationManifest>>> appTypeData;
+    std::vector<std::pair<ApplicationTypeContext, std::shared_ptr<StoreDataApplicationManifest>>> appTypeData;
 
     ErrorCode error;
-    wstring appTypeName;
+    std::wstring appTypeName;
     if (queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, appTypeName))
     {
         // Query is for a specific application type name
@@ -5978,22 +5977,22 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypes(QueryArgume
             replicaActivityId.TraceId,
             error);
 
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
-    vector<ApplicationTypeQueryResult> resultList;
+    std::vector<ApplicationTypeQueryResult> resultList;
     for (auto const & it : appTypeData)
     {
         resultList.push_back(ApplicationTypeQueryResult(
             it.first.TypeName.Value,
             it.first.TypeVersion.Value,
-            it.second.get() ? it.second->DefaultParameters : map<wstring, wstring>(),
+            it.second.get() ? it.second->DefaultParameters : std::map<std::wstring, std::wstring>(),
             it.first.QueryStatus,
             it.first.QueryStatusDetails,
             ApplicationTypeDefinitionKind::ToPublicApi(it.first.ApplicationTypeDefinitionKind)));
     }
 
-    return QueryResult(move(resultList));
+    return QueryResult(std::move(resultList));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
@@ -6005,13 +6004,13 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
     // Used later to check for errors.
     ErrorCode error;
 
-    wstring continuationToken;
+    std::wstring continuationToken;
 
     // Check if the continuation token should be used (check if it's passed in).
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
-    wstring continationTokenAppType;
-    wstring continationTokenAppVersion;
+    std::wstring continationTokenAppType;
+    std::wstring continationTokenAppVersion;
     if (checkContinuationToken)
     {
         ApplicationTypeQueryContinuationToken continuationTokenObj;
@@ -6035,10 +6034,10 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
         continuationTokenObj.TakeContinuationTokenComponents(continationTokenAppType, continationTokenAppVersion);
     }
 
-    wstring appTypeNameOuter;
+    std::wstring appTypeNameOuter;
     bool checkAppTypeName = queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, appTypeNameOuter);
 
-    wstring appTypeVersionString;
+    std::wstring appTypeVersionString;
     bool checkAppTypeVersion = queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeVersion, appTypeVersionString);
 
     // If you have app type version without a name, throw an error
@@ -6056,7 +6055,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
         return QueryResult(error);
     }
 
-    wstring applicationTypeDefinitionKindFilterArg;
+    std::wstring applicationTypeDefinitionKindFilterArg;
     std::uint32_t applicationTypeDefinitionKindFilter = FABRIC_APPLICATION_TYPE_DEFINITION_KIND_FILTER_DEFAULT;
     bool checkDefinitionKindFilter = false;
 
@@ -6092,7 +6091,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
     }
 
     bool excludeApplicationParameters = false;
-    wstring excludeApplicationParametersString;
+    std::wstring excludeApplicationParametersString;
     bool checkExcludeApplicationParameters = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ExcludeApplicationParameters, excludeApplicationParametersString);
 
     if (checkExcludeApplicationParameters)
@@ -6116,7 +6115,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
 
     // sets the default value of maxResults
     std::int64_t maxResults = ServiceModel::QueryPagingDescription::MaxResultsDefaultValue;
-    wstring maxResultsString;
+    std::wstring maxResultsString;
 
     // See if maxResults exists at all in queryArgs. If it does this function puts the value in maxResultsString and returns true.
     // If not, it returns false.
@@ -6144,7 +6143,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
     }
 
     // Create list of store all contexts (all of the return results ...  as a pair of applicationType data and the manifest, contains the application parameters)
-    vector<pair<ApplicationTypeContext, shared_ptr<StoreDataApplicationManifest>>> appTypeData;
+    std::vector<std::pair<ApplicationTypeContext, std::shared_ptr<StoreDataApplicationManifest>>> appTypeData;
 
     // Create list to store only the results we want to return
     ListPager<ApplicationTypeQueryResult> applicationTypeResultList;
@@ -6170,12 +6169,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
             // If no versions match, return empty array.
             // For linux: 'auto' not allowed in lambda parameter,
             // so we are doing pair<ApplicationTypeContext, shared_ptr<StoreDataApplicationManifest>> & item for the lambda
-            auto valuesEnd = move(std::remove_if(
+            auto valuesEnd = std::move(std::remove_if(
                 appTypeData.begin(),
                 appTypeData.end(),
-                [appTypeVersionString](pair<ApplicationTypeContext, shared_ptr<StoreDataApplicationManifest>> & item)
+                [appTypeVersionString](std::pair<ApplicationTypeContext, std::shared_ptr<StoreDataApplicationManifest>> & item)
                     { return item.first.TypeVersion.Value != appTypeVersionString; }));
-            appTypeData.erase(move(valuesEnd), move(appTypeData.end()));
+            appTypeData.erase(std::move(valuesEnd), std::move(appTypeData.end()));
         }
     }
     else
@@ -6185,7 +6184,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
         if (error.IsSuccess() && checkDefinitionKindFilter)
         {
             appTypeData.erase(
-                remove_if(
+                std::remove_if(
                     appTypeData.begin(),
                     appTypeData.end(),
                     [applicationTypeDefinitionKindFilter](auto const & item) { return !ApplicationTypeDefinitionKind::IsMatch(applicationTypeDefinitionKindFilter, item.first.ApplicationTypeDefinitionKind); }),
@@ -6202,7 +6201,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
             replicaActivityId.TraceId,
             error);
 
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -6244,7 +6243,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
         error = applicationTypeResultList.TryAdd(ApplicationTypeQueryResult(
             appTypeName,
             it.first.TypeVersion.Value,
-            it.second.get() ? it.second->DefaultParameters : map<wstring, wstring>(),
+            it.second.get() ? it.second->DefaultParameters : std::map<std::wstring, std::wstring>(),
             it.first.QueryStatus,
             it.first.QueryStatusDetails,
             ApplicationTypeDefinitionKind::ToPublicApi(it.first.ApplicationTypeDefinitionKind)));
@@ -6274,17 +6273,17 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
         }
     }
 
-    return QueryResult(move(applicationTypeResultList));
+    return QueryResult(std::move(applicationTypeResultList));
 }
 
 ErrorCode ClusterManagerReplica::GetComposeDeploymentContextForQuery(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     Store::ReplicaActivityId const & replicaActivityId,
-    /* [out] */ unique_ptr<ComposeDeploymentContext> & composeDeploymentContext)
+    /* [out] */ std::unique_ptr<ComposeDeploymentContext> & composeDeploymentContext)
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
     // Search for deployment name
-    auto tempComposeDeploymentContext = make_unique<ComposeDeploymentContext>(deploymentName);
+    auto tempComposeDeploymentContext = std::make_unique<ComposeDeploymentContext>(deploymentName);
     auto error = this->GetComposeDeploymentContext(storeTx, *tempComposeDeploymentContext);
     if (!error.IsSuccess())
     {
@@ -6296,7 +6295,7 @@ ErrorCode ClusterManagerReplica::GetComposeDeploymentContextForQuery(
         return error;
     }
 
-    composeDeploymentContext = move(tempComposeDeploymentContext);
+    composeDeploymentContext = std::move(tempComposeDeploymentContext);
     storeTx.CommitReadOnly();
     return error;
 }
@@ -6307,18 +6306,18 @@ QueryResult ClusterManagerReplica::GetApplicationResources(QueryArgumentMap cons
     auto error = queryDescription.GetDescriptionFromQueryArgumentMap(queryArgs);
     if (!error.IsSuccess())
     {
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     // For the simplified model(modelV2), the application name is the unqualified name(without fabric:/). Application Uri is the term used to indicate the full fabric uri.
     // TODO: Consistency: Make the name to uri translation happen only on the server side. Client side should be passing the name without fabric:
-    wstring appUri = queryDescription.GetApplicationNameString();
+    std::wstring appUri = queryDescription.GetApplicationNameString();
     ListPager<ModelV2::ApplicationDescriptionQueryResult> applicationResourceList;
     applicationResourceList.SetMaxResults(queryDescription.PagingDescription->MaxResults);
 
     bool hasContinuationToken = !queryDescription.PagingDescription->ContinuationToken.empty();
 
-    wstring deploymentName(L"");
+    std::wstring deploymentName(L"");
     if (!appUri.empty())
     {
        deploymentName = GetDeploymentNameFromAppName(appUri);
@@ -6329,21 +6328,21 @@ QueryResult ClusterManagerReplica::GetApplicationResources(QueryArgumentMap cons
         if (hasContinuationToken && (deploymentName <= queryDescription.PagingDescription->ContinuationToken))
         {
             // Application name doesn't respect continuation token
-            return QueryResult(move(applicationResourceList));
+            return QueryResult(std::move(applicationResourceList));
         }
 
         auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
-        unique_ptr<SingleInstanceDeploymentContext> singleInstanceDeploymentContextPtr = make_unique<SingleInstanceDeploymentContext>(deploymentName);
+        std::unique_ptr<SingleInstanceDeploymentContext> singleInstanceDeploymentContextPtr = std::make_unique<SingleInstanceDeploymentContext>(deploymentName);
 
         error = this->GetSingleInstanceDeploymentContext(storeTx, *singleInstanceDeploymentContextPtr);
 
         if (error.IsError(ErrorCodeValue::NotFound))
         {
-            return QueryResult(move(applicationResourceList));
+            return QueryResult(std::move(applicationResourceList));
         }
         else if (!error.IsSuccess())
         {
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
         ModelV2::ApplicationDescriptionQueryResult queryResult;
@@ -6352,10 +6351,10 @@ QueryResult ClusterManagerReplica::GetApplicationResources(QueryArgumentMap cons
 
         if (!error.IsSuccess())
         {
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
-        error = applicationResourceList.TryAdd(move(queryResult));
+        error = applicationResourceList.TryAdd(std::move(queryResult));
         if (!error.IsSuccess())
         {
             WriteInfo(
@@ -6365,22 +6364,22 @@ QueryResult ClusterManagerReplica::GetApplicationResources(QueryArgumentMap cons
                 deploymentName,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
         else
         {
-            return QueryResult(move(applicationResourceList));
+            return QueryResult(std::move(applicationResourceList));
         }
     }
     else
     {
         // We are here if Application name not specified, so return all application resources.
 
-        vector<SingleInstanceDeploymentContext> singleInstanceDeploymentContexts;
+        std::vector<SingleInstanceDeploymentContext> singleInstanceDeploymentContexts;
         error = ReadPrefix<SingleInstanceDeploymentContext>(Constants::StoreType_SingleInstanceDeploymentContext, singleInstanceDeploymentContexts);
         if (error.IsError(ErrorCodeValue::NotFound))
         {
-            return QueryResult(move(applicationResourceList));
+            return QueryResult(std::move(applicationResourceList));
         }
         else if (!error.IsSuccess())
         {
@@ -6389,7 +6388,7 @@ QueryResult ClusterManagerReplica::GetApplicationResources(QueryArgumentMap cons
                     "{0} ReadPrefix failed with error: {1} while reading single instance contexts",
                     this->TraceId,
                     error);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
         auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
@@ -6406,10 +6405,10 @@ QueryResult ClusterManagerReplica::GetApplicationResources(QueryArgumentMap cons
             error = this->GetApplicationResourceQueryResult(storeTx, context, replicaActivityId, queryResult);
             if (!error.IsSuccess())
             {
-                return QueryResult(move(error));
+                return QueryResult(std::move(error));
             }
 
-            error = applicationResourceList.TryAdd(move(queryResult));
+            error = applicationResourceList.TryAdd(std::move(queryResult));
             if (error.IsError(ErrorCodeValue::EntryTooLarge))
             {
                 WriteInfo(
@@ -6424,14 +6423,14 @@ QueryResult ClusterManagerReplica::GetApplicationResources(QueryArgumentMap cons
         }
         storeTx.CommitReadOnly();
 
-        return QueryResult(move(applicationResourceList));
+        return QueryResult(std::move(applicationResourceList));
     }
 }
 
 QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
     // TODO: consistency. in passing Uri or name from client - it should be either name or uri.
-    wstring applicationNameUriString;
+    std::wstring applicationNameUriString;
     if (!queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameUriString))
     {
         return ServiceModel::QueryResult(ErrorCodeValue::InvalidArgument);
@@ -6448,11 +6447,11 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
         return QueryResult(ErrorCodeValue::InvalidNameUri);
     }
 
-    wstring serviceNameUri;
+    std::wstring serviceNameUri;
     queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, serviceNameUri);
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
-    unique_ptr<SingleInstanceDeploymentContext> deploymentContextPtr = make_unique<SingleInstanceDeploymentContext>(GetDeploymentNameFromAppName(applicationNameUriString));
+    std::unique_ptr<SingleInstanceDeploymentContext> deploymentContextPtr = std::make_unique<SingleInstanceDeploymentContext>(GetDeploymentNameFromAppName(applicationNameUriString));
 
     auto error = this->GetSingleInstanceDeploymentContext(storeTx, *deploymentContextPtr);
     if (!error.IsSuccess())
@@ -6466,7 +6465,7 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
         return QueryResult(error);
     }
 
-    auto deploymentStoreData = make_shared<StoreDataSingleInstanceApplicationInstance>(
+    auto deploymentStoreData = std::make_shared<StoreDataSingleInstanceApplicationInstance>(
         deploymentContextPtr->DeploymentName,
         deploymentContextPtr->TypeVersion);
 
@@ -6482,7 +6481,7 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
         return QueryResult(error);
     }
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     ListPager<ModelV2::ContainerServiceQueryResult> serviceResourceList;
@@ -6491,7 +6490,7 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
         if (checkContinuationToken && serviceNameUri <= continuationToken)
         {
             // Doesn't respect the continuation token, nothing to do
-            return QueryResult(move(serviceResourceList));
+            return QueryResult(std::move(serviceResourceList));
         }
 
         Common::NamingUri uri;
@@ -6528,7 +6527,7 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
         {
             if (StringUtility::Compare(serviceDescription.ServiceName, ServiceContext::GetRelativeServiceName(applicationNameUriString, serviceNameUri).Value) == 0)
             {
-                serviceResourceList.TryAdd(move(ModelV2::ContainerServiceQueryResult(
+                serviceResourceList.TryAdd(std::move(ModelV2::ContainerServiceQueryResult(
                     serviceNameUri,
                     applicationNameUriString,
                     serviceDescription,
@@ -6540,7 +6539,7 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
     }
     else
     {
-        vector<ServiceContext> serviceContexts;
+        std::vector<ServiceContext> serviceContexts;
         error = ServiceContext::ReadApplicationServices(
             storeTx,
             deploymentContextPtr->ApplicationId,
@@ -6572,7 +6571,7 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
                 }
             }
 
-            error = serviceResourceList.TryAdd(move(ModelV2::ContainerServiceQueryResult(
+            error = serviceResourceList.TryAdd(std::move(ModelV2::ContainerServiceQueryResult(
                         serviceNameUri,
                         applicationNameUriString,
                         serviceDescription,
@@ -6592,7 +6591,7 @@ QueryResult ClusterManagerReplica::GetServiceResources(QueryArgumentMap const & 
     }
 
     storeTx.CommitReadOnly();
-    return QueryResult(move(serviceResourceList));
+    return QueryResult(std::move(serviceResourceList));
 }
 
 QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
@@ -6601,10 +6600,10 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
     auto error = queryDescription.GetDescriptionFromQueryArgumentMap(queryArgs);
     if (!error.IsSuccess())
     {
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
-    wstring volumeName = queryDescription.VolumeNameFilter;
+    std::wstring volumeName = queryDescription.VolumeNameFilter;
     ListPager<VolumeQueryResult> volumeResourceList;
     volumeResourceList.SetMaxResults(queryDescription.QueryPagingDescriptionUPtr->MaxResults);
 
@@ -6614,7 +6613,7 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
         if (hasContinuationToken && (volumeName <= queryDescription.QueryPagingDescriptionUPtr->ContinuationToken))
         {
             // Volume name doesn't respect continuation token
-            return QueryResult(move(volumeResourceList));
+            return QueryResult(std::move(volumeResourceList));
         }
 
         auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
@@ -6627,7 +6626,7 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
                 "{0} Volume {1} does not exist",
                 replicaActivityId.TraceId,
                 volumeName);
-            return QueryResult(move(volumeResourceList));
+            return QueryResult(std::move(volumeResourceList));
         }
         else if (!error.IsSuccess())
         {
@@ -6638,7 +6637,7 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
                 volumeName,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
         storeTx.CommitReadOnly();
 
@@ -6647,7 +6646,7 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
             storeDataVolume.VolumeDescription->RemoveSensitiveInformation();
         }
         VolumeQueryResult queryResult(storeDataVolume.VolumeDescription);
-        error = volumeResourceList.TryAdd(move(queryResult));
+        error = volumeResourceList.TryAdd(std::move(queryResult));
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -6657,17 +6656,17 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
                 volumeName,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
         else
         {
-            return QueryResult(move(volumeResourceList));
+            return QueryResult(std::move(volumeResourceList));
         }
     }
     else
     {
         // We are here if volume name not specified, so return all volume resources.
-        vector<StoreDataVolume> volumes;
+        std::vector<StoreDataVolume> volumes;
         error = ReadPrefix<StoreDataVolume>(Constants::StoreType_Volume, volumes);
         if (error.IsError(ErrorCodeValue::NotFound))
         {
@@ -6675,7 +6674,7 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
                 TraceComponent,
                 "{0} No volumes found.",
                 replicaActivityId.TraceId);
-            return QueryResult(move(volumeResourceList));
+            return QueryResult(std::move(volumeResourceList));
         }
         else if (!error.IsSuccess())
         {
@@ -6685,7 +6684,7 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
                 replicaActivityId.TraceId,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
         for (auto const & volume : volumes)
@@ -6700,7 +6699,7 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
                 volume.VolumeDescription->RemoveSensitiveInformation();
             }
             VolumeQueryResult queryResult(volume.VolumeDescription);
-            error = volumeResourceList.TryAdd(move(queryResult));
+            error = volumeResourceList.TryAdd(std::move(queryResult));
             if (error.IsError(ErrorCodeValue::EntryTooLarge) || error.IsError(ErrorCodeValue::MaxResultsReached))
             {
                 WriteInfo(
@@ -6721,32 +6720,32 @@ QueryResult ClusterManagerReplica::GetVolumeResources(QueryArgumentMap const & q
                     volumeName,
                     error,
                     error.Message);
-                return QueryResult(move(error));
+                return QueryResult(std::move(error));
             }
         }
 
-        return QueryResult(move(volumeResourceList));
+        return QueryResult(std::move(volumeResourceList));
     }
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetComposeDeploymentStatus(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    wstring deploymentNameArg(L"");
+    std::wstring deploymentNameArg(L"");
     queryArgs.TryGetValue(QueryResourceProperties::Deployment::DeploymentName, deploymentNameArg);
 
     if (deploymentNameArg.empty())
     {
         // For backward compatibility
-        wstring applicationNameArg(L"");
+        std::wstring applicationNameArg(L"");
         queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArg);
         deploymentNameArg = GetDeploymentNameFromAppName(applicationNameArg);
     }
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     std::int64_t maxResults = ServiceModel::QueryPagingDescription::MaxResultsDefaultValue;
-    wstring maxResultsString;
+    std::wstring maxResultsString;
     if (queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::MaxResults, maxResultsString))
     {
         auto int64Parser = StringUtility::ParseIntegralString<std::int64_t, true>();
@@ -6772,16 +6771,16 @@ ServiceModel::QueryResult ClusterManagerReplica::GetComposeDeploymentStatus(Quer
     {
         if (checkContinuationToken && deploymentNameArg <= continuationToken)
         {
-            return QueryResult(move(composeDeploymentList));
+            return QueryResult(std::move(composeDeploymentList));
         }
 
-        unique_ptr<ComposeDeploymentContext> composeDeploymentContextPtr;
+        std::unique_ptr<ComposeDeploymentContext> composeDeploymentContextPtr;
 
         ErrorCode error = GetComposeDeploymentContextForQuery(deploymentNameArg, replicaActivityId, composeDeploymentContextPtr);
 
         if (error.IsError(ErrorCodeValue::NotFound) || error.IsError(ErrorCodeValue::ComposeDeploymentNotFound))
         {
-            return QueryResult(move(composeDeploymentList));
+            return QueryResult(std::move(composeDeploymentList));
         }
         else if (!error.IsSuccess())
         {
@@ -6798,13 +6797,13 @@ ServiceModel::QueryResult ClusterManagerReplica::GetComposeDeploymentStatus(Quer
                 composeDeploymentContextPtr->DeploymentName,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
-        return QueryResult(move(composeDeploymentList));
+        return QueryResult(std::move(composeDeploymentList));
     }
 
-    vector<ComposeDeploymentContext> composeDeploymentContexts;
+    std::vector<ComposeDeploymentContext> composeDeploymentContexts;
     ErrorCode error = GetComposeDeploymentContexts(composeDeploymentContexts);
 
     if (!error.IsSuccess())
@@ -6817,15 +6816,15 @@ ServiceModel::QueryResult ClusterManagerReplica::GetComposeDeploymentStatus(Quer
 
         if (error.IsError(ErrorCodeValue::NotFound))
         {
-            return QueryResult(move(composeDeploymentList));
+            return QueryResult(std::move(composeDeploymentList));
         }
 
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     for (auto const & composeDeploymentContext : composeDeploymentContexts)
     {
-        wstring deploymentName = composeDeploymentContext.DeploymentName;
+        std::wstring deploymentName = composeDeploymentContext.DeploymentName;
         if (checkContinuationToken && deploymentName <= continuationToken)
         {
             // Item doesn't respect continuation token
@@ -6846,12 +6845,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetComposeDeploymentStatus(Quer
         }
     }
 
-    return QueryResult(move(composeDeploymentList));
+    return QueryResult(std::move(composeDeploymentList));
 }
 
 QueryResult ClusterManagerReplica::GetComposeDeploymentUpgradeProgress(QueryArgumentMap const & queryArgs, ReplicaActivityId const & replicaActivityId)
 {
-    wstring deploymentNameArg;
+    std::wstring deploymentNameArg;
     if (!queryArgs.TryGetValue(QueryResourceProperties::Deployment::DeploymentName, deploymentNameArg))
     {
         return QueryResult(ErrorCode(ErrorCodeValue::InvalidArgument, wformatString(GET_RC(MissingQueryParameter), "DeploymentName")));
@@ -6872,7 +6871,7 @@ QueryResult ClusterManagerReplica::GetComposeDeploymentUpgradeProgress(QueryArgu
         return error;
     }
 
-    unique_ptr<ComposeDeploymentUpgradeProgress> result;
+    std::unique_ptr<ComposeDeploymentUpgradeProgress> result;
 
     NamingUri applicationName = composeDeploymentContext.ApplicationName;
     ComposeDeploymentUpgradeContext upgradeContext = ComposeDeploymentUpgradeContext(composeDeploymentContext.DeploymentName);
@@ -6882,18 +6881,18 @@ QueryResult ClusterManagerReplica::GetComposeDeploymentUpgradeProgress(QueryArgu
     {
         if (composeDeploymentContext.IsComplete || composeDeploymentContext.IsFailed)
         {
-            result = make_unique<ComposeDeploymentUpgradeProgress>(
+            result = std::make_unique<ComposeDeploymentUpgradeProgress>(
                 composeDeploymentContext.DeploymentName,
-                move(applicationName),
+                std::move(applicationName),
                 RollingUpgradeMode::Invalid,
                 0,
                 RollingUpgradeMonitoringPolicy(),
                 nullptr, // ApplicationHealthPolicy
                 composeDeploymentContext.TypeVersion.Value,
                 ComposeDeploymentUpgradeState::Enum::CompletedRollforward,
-                wstring());
+                std::wstring());
             error = ErrorCodeValue::Success;
-            return QueryResult(move(result));
+            return QueryResult(std::move(result));
         }
         else
         {
@@ -6914,22 +6913,22 @@ QueryResult ClusterManagerReplica::GetComposeDeploymentUpgradeProgress(QueryArgu
 
     auto targetVersion = upgradeContext.TargetTypeVersion;
     auto upgradeState = upgradeContext.CurrentStatus;
-    wstring statusDetails = upgradeContext.StatusDetails;
+    std::wstring statusDetails = upgradeContext.StatusDetails;
 
     if (upgradeState == ComposeDeploymentUpgradeState::Enum::ProvisioningTarget
         || upgradeState == ComposeDeploymentUpgradeState::Enum::Failed)
     {
         ApplicationUpgradeDescription upgradeDescription = upgradeContext.TakeUpgradeDescription();
-        result = make_unique<ComposeDeploymentUpgradeProgress>(
+        result = std::make_unique<ComposeDeploymentUpgradeProgress>(
             composeDeploymentContext.DeploymentName,
-            move(applicationName),
+            std::move(applicationName),
             upgradeDescription.RollingUpgradeMode,
             UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(upgradeDescription.ReplicaSetCheckTimeout),
             upgradeDescription.MonitoringPolicy,
-            upgradeDescription.IsHealthPolicyValid ? make_shared<ApplicationHealthPolicy>(upgradeDescription.HealthPolicy) : nullptr,
+            upgradeDescription.IsHealthPolicyValid ? std::make_shared<ApplicationHealthPolicy>(upgradeDescription.HealthPolicy) : nullptr,
             targetVersion.Value,
             upgradeState,
-            move(statusDetails));
+            std::move(statusDetails));
     }
     else if (upgradeState == ComposeDeploymentUpgradeState::Enum::Invalid)
     {
@@ -7001,25 +7000,25 @@ QueryResult ClusterManagerReplica::GetComposeDeploymentUpgradeProgress(QueryArgu
                 return ErrorCodeValue::OperationFailed;
         }
 
-        result = make_unique<ComposeDeploymentUpgradeProgress>(
+        result = std::make_unique<ComposeDeploymentUpgradeProgress>(
             composeDeploymentContext.DeploymentName,
-            move(applicationName),
+            std::move(applicationName),
             upgradeDescription.UpgradeType,
             upgradeDescription.RollingUpgradeMode,
             UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(upgradeDescription.ReplicaSetCheckTimeout),
             upgradeDescription.MonitoringPolicy,
-            upgradeDescription.IsHealthPolicyValid ? make_shared<ApplicationHealthPolicy>(upgradeDescription.HealthPolicy) : nullptr,
+            upgradeDescription.IsHealthPolicyValid ? std::make_shared<ApplicationHealthPolicy>(upgradeDescription.HealthPolicy) : nullptr,
             targetVersion.Value,
             upgradeState,
-            move(const_cast<wstring&>(applicationUpgradeContext.InProgressUpgradeDomain)),
-            move(const_cast<vector<wstring>&>(applicationUpgradeContext.CompletedUpgradeDomains)),
-            move(const_cast<vector<wstring>&>(applicationUpgradeContext.PendingUpgradeDomains)),
+            std::move(const_cast<std::wstring&>(applicationUpgradeContext.InProgressUpgradeDomain)),
+            std::move(const_cast<std::vector<std::wstring>&>(applicationUpgradeContext.CompletedUpgradeDomains)),
+            std::move(const_cast<std::vector<std::wstring>&>(applicationUpgradeContext.PendingUpgradeDomains)),
             applicationUpgradeContext.RollforwardInstance,
             applicationUpgradeContext.OverallUpgradeElapsedTime,
             applicationUpgradeContext.UpgradeDomainElapsedTime,
             applicationUpgradeContext.TakeUnhealthyEvaluations(),
             applicationUpgradeContext.TakeCurrentUpgradeDomainProgress(),
-            move(statusDetails),
+            std::move(statusDetails),
             applicationUpgradeContext.TakeCommonUpgradeContextData());
     }
 
@@ -7028,7 +7027,7 @@ QueryResult ClusterManagerReplica::GetComposeDeploymentUpgradeProgress(QueryArgu
         storeTx.CommitReadOnly();
     }
 
-    return QueryResult(move(result));
+    return QueryResult(std::move(result));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
@@ -7037,14 +7036,14 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap co
     auto error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, replicaActivityId.TraceId, L"ClusterManagerReplica::GetNodes");
     if (!error.IsSuccess())
     {
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     ListPager<ServiceQueryResult> serviceResultList;
     serviceResultList.SetMaxResults(maxResults);
 
     // Find the ApplicationName argument. We expect this to be available as it is mandatory argument.
-    wstring applicationNameArgument;
+    std::wstring applicationNameArgument;
     if (!queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
     {
         return ServiceModel::QueryResult(ErrorCodeValue::InvalidArgument);
@@ -7062,10 +7061,10 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap co
         return QueryResult(ErrorCodeValue::InvalidNameUri);
     }
 
-    wstring serviceNameArgument;
+    std::wstring serviceNameArgument;
     queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, serviceNameArgument);
 
-    wstring serviceTypeNameArgument;
+    std::wstring serviceTypeNameArgument;
     queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceTypeName, serviceTypeNameArgument);
 
     // Filtering by both service name and service type name is not allowed
@@ -7099,17 +7098,17 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap co
         return ServiceModel::QueryResult(error);
     }
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     // Check if the service name has been specified as query argument. If so, filter by service name
-    vector<ServiceContext> serviceContexts;
+    std::vector<ServiceContext> serviceContexts;
     if (!serviceNameArgument.empty())
     {
         if (checkContinuationToken && serviceNameArgument <= continuationToken)
         {
             // Doesn't respect the continuation token, nothing to do
-            return QueryResult(move(serviceResultList));
+            return QueryResult(std::move(serviceResultList));
         }
 
         Common::NamingUri serviceNameUri;
@@ -7123,7 +7122,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap co
             error = storeTx.ReadExact(serviceContext);
             if (error.IsSuccess())
             {
-                serviceContexts.push_back(move(serviceContext));
+                serviceContexts.push_back(std::move(serviceContext));
             }
             else
             {
@@ -7172,7 +7171,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap co
         // In case of error NotFound, we should return an empty list.
         if(error.IsError(ErrorCodeValue::ServiceNotFound) || error.IsError(ErrorCodeValue::NotFound))
         {
-            return ServiceModel::QueryResult(move(serviceResultList));
+            return ServiceModel::QueryResult(std::move(serviceResultList));
         }
 
         return ServiceModel::QueryResult(error);
@@ -7191,7 +7190,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap co
     storeTx.CommitReadOnly();
 
     // Add services to the result.
-    wstring serviceTypeManifestVersion;
+    std::wstring serviceTypeManifestVersion;
     for (auto serviceContext = serviceContexts.begin(); serviceContext != serviceContexts.end(); ++serviceContext)
     {
         if (checkContinuationToken && serviceContext->ServiceDescriptor.Service.Name <= continuationToken)
@@ -7243,14 +7242,14 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap co
         }
     }
 
-    return ServiceModel::QueryResult(move(serviceResultList));
+    return ServiceModel::QueryResult(std::move(serviceResultList));
 }
 
 ErrorCode ClusterManagerReplica::GetServiceTypesFromStore(
-    wstring applicationTypeName,
-    wstring applicationTypeVersion,
+    std::wstring applicationTypeName,
+    std::wstring applicationTypeVersion,
     Store::ReplicaActivityId const & replicaActivityId,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests)
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests)
 {
        // Read the application types using the prefix
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
@@ -7278,15 +7277,15 @@ ErrorCode ClusterManagerReplica::GetServiceTypesFromStore(
 
     storeTx.CommitReadOnly();
 
-    serviceManifests = move(storedData.ServiceManifests);
+    serviceManifests = std::move(storedData.ServiceManifests);
     return ErrorCode::Success();
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetServiceTypes(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
     // Validate that the arguments contain both "ApplicationTypeName" and "ApplicationTypeVersion"
-    wstring applicationTypeNameArgument;
-    wstring applicationTypeVersionArgument;
+    std::wstring applicationTypeNameArgument;
+    std::wstring applicationTypeVersionArgument;
     if (!queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeNameArgument)
         || !queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeVersion, applicationTypeVersionArgument)
         )
@@ -7294,7 +7293,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceTypes(QueryArgumentMa
         return ServiceModel::QueryResult(ErrorCodeValue::InvalidArgument);
     }
 
-    vector<ServiceModelServiceManifestDescription> serviceManifests;
+    std::vector<ServiceModelServiceManifestDescription> serviceManifests;
     ErrorCode error = GetServiceTypesFromStore(
         applicationTypeNameArgument,
         applicationTypeVersionArgument,
@@ -7305,13 +7304,13 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceTypes(QueryArgumentMa
         return QueryResult(error);
     }
 
-    wstring serviceTypeNameArgument;
+    std::wstring serviceTypeNameArgument;
     bool filterServiceType = queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceTypeName, serviceTypeNameArgument);
-    vector<ServiceTypeQueryResult> resultList;
+    std::vector<ServiceTypeQueryResult> resultList;
     // Query from services
     for(auto it1 = serviceManifests.begin(); it1 != serviceManifests.end(); ++it1)
     {
-        vector<ServiceTypeDescription> serviceTypeDescriptions = it1->ServiceTypeNames;
+        std::vector<ServiceTypeDescription> serviceTypeDescriptions = it1->ServiceTypeNames;
         for(auto it2 = serviceTypeDescriptions.begin(); it2 != serviceTypeDescriptions.end(); ++it2)
         {
             if (!filterServiceType || it2->ServiceTypeName == serviceTypeNameArgument)
@@ -7324,7 +7323,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceTypes(QueryArgumentMa
     // Query from service groups
     for (auto it1 = serviceManifests.begin(); it1 != serviceManifests.end(); ++it1)
     {
-        vector<ServiceGroupTypeDescription> serviceGroupTypeDescriptions = it1->ServiceGroupTypeNames;
+        std::vector<ServiceGroupTypeDescription> serviceGroupTypeDescriptions = it1->ServiceGroupTypeNames;
         for (auto it2 = serviceGroupTypeDescriptions.begin(); it2 != serviceGroupTypeDescriptions.end(); ++it2)
         {
             if (!filterServiceType || it2->Description.ServiceTypeName == serviceTypeNameArgument)
@@ -7346,14 +7345,14 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceTypes(QueryArgumentMa
         serviceTypeNameArgument);
     }
 
-    return ServiceModel::QueryResult(move(resultList));
+    return ServiceModel::QueryResult(std::move(resultList));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetServiceGroupMemberTypes(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
     // Validate that the arguments contain both "ApplicationTypeName" and "ApplicationTypeVersion"
-    wstring applicationTypeNameArgument;
-    wstring applicationTypeVersionArgument;
+    std::wstring applicationTypeNameArgument;
+    std::wstring applicationTypeVersionArgument;
     if (!queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeNameArgument)
         || !queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeVersion, applicationTypeVersionArgument)
         )
@@ -7361,7 +7360,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceGroupMemberTypes(Quer
         return ServiceModel::QueryResult(ErrorCodeValue::InvalidArgument);
     }
 
-    vector<ServiceModelServiceManifestDescription> serviceManifests;
+    std::vector<ServiceModelServiceManifestDescription> serviceManifests;
     ErrorCode error = GetServiceTypesFromStore(
         applicationTypeNameArgument,
         applicationTypeVersionArgument,
@@ -7372,12 +7371,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceGroupMemberTypes(Quer
         return QueryResult(error);
     }
 
-    wstring serviceGroupTypeNameArgument;
+    std::wstring serviceGroupTypeNameArgument;
     bool filterServiceGroupType = queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceGroupTypeName, serviceGroupTypeNameArgument);
-    vector<ServiceGroupMemberTypeQueryResult> resultList;
+    std::vector<ServiceGroupMemberTypeQueryResult> resultList;
     for (auto it1 = serviceManifests.begin(); it1 != serviceManifests.end(); ++it1)
     {
-        vector<ServiceGroupTypeDescription> serviceGroupTypeDescriptions = it1->ServiceGroupTypeNames;
+        std::vector<ServiceGroupTypeDescription> serviceGroupTypeDescriptions = it1->ServiceGroupTypeNames;
         for (auto it2 = serviceGroupTypeDescriptions.begin(); it2 != serviceGroupTypeDescriptions.end(); ++it2)
         {
             if (!filterServiceGroupType || it2->Description.ServiceTypeName == serviceGroupTypeNameArgument)
@@ -7397,12 +7396,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceGroupMemberTypes(Quer
             serviceGroupTypeNameArgument);
     }
 
-    return ServiceModel::QueryResult(move(resultList));
+    return ServiceModel::QueryResult(std::move(resultList));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetApplicationManifest(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    wstring applicationTypeName, applicationTypeVersion;
+    std::wstring applicationTypeName, applicationTypeVersion;
     if (!queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeName) ||
         !queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeVersion, applicationTypeVersion))
     {
@@ -7429,12 +7428,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationManifest(QueryArg
     storeTx.CommitReadOnly();
 
     // column is not used anywhere. Hence empty string.
-    return ServiceModel::QueryResult(make_unique<wstring>(applicationManifest.ApplicationManifest));
+    return ServiceModel::QueryResult(std::make_unique<std::wstring>(applicationManifest.ApplicationManifest));
 }
 
 void ClusterManagerReplica::InitializeCachedFilePtrs()
 {
-    wstring dataRoot;
+    std::wstring dataRoot;
     auto error = FabricEnvironment::GetFabricDataRoot(dataRoot);
     if (!error.IsSuccess())
     {
@@ -7448,7 +7447,7 @@ void ClusterManagerReplica::InitializeCachedFilePtrs()
     }
 
     ImageModel::FabricDeploymentSpecification deploymentSpecification(dataRoot);
-    wstring clusterManifestFilePath;
+    std::wstring clusterManifestFilePath;
     clusterManifestFilePath = deploymentSpecification.GetCurrentClusterManifestFile(nodeName_);
     if (!File::Exists(clusterManifestFilePath))
     {
@@ -7463,7 +7462,7 @@ void ClusterManagerReplica::InitializeCachedFilePtrs()
 
     error = CachedFile::Create(
         clusterManifestFilePath,
-        [](/* [in] */ wstring const & filePath, /* [out] */ wstring & content)
+        [](/* [in] */ std::wstring const & filePath, /* [out] */ std::wstring & content)
         {
             return XmlReader::ReadXmlFile(
                 filePath,
@@ -7485,7 +7484,7 @@ void ClusterManagerReplica::InitializeCachedFilePtrs()
 ServiceModel::QueryResult ClusterManagerReplica::GetClusterVersion()
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
-    auto upgradeContext = make_unique<FabricUpgradeContext>();
+    auto upgradeContext = std::make_unique<FabricUpgradeContext>();
     ErrorCode error = storeTx.ReadExact(*upgradeContext);
 
     // An item should be found any time after a cluster has been upgraded - either code or config.
@@ -7507,17 +7506,17 @@ ServiceModel::QueryResult ClusterManagerReplica::GetClusterVersion()
             // Type FabricCodeVersion has a overridden to string method
             if ((currentVersion < targetVersion || upgradeCompleted))
             {
-                return QueryResult(make_unique<wstring>(currentVersion.CodeVersion.ToString()));
+                return QueryResult(std::make_unique<std::wstring>(currentVersion.CodeVersion.ToString()));
             }
             else
             {
-                return QueryResult(make_unique<wstring>(targetVersion.CodeVersion.ToString()));
+                return QueryResult(std::make_unique<std::wstring>(targetVersion.CodeVersion.ToString()));
             }
         }        
     }
     else if (!error.IsError(ErrorCodeValue::NotFound))
     {
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     // If code reaches here, it means that error code was NotFound
@@ -7526,14 +7525,14 @@ ServiceModel::QueryResult ClusterManagerReplica::GetClusterVersion()
     // the cluster version is 0.0.0.0 according to CM.
     // In this case, return NotFound. Only dev clusters should reach this path, and fabric upgrades are not supported.
     // Since it will be a config only upgrade, all nodes will have the same version.
-    wstring currentVersion;
+    std::wstring currentVersion;
     error = FabricEnvironment::GetFabricVersion(currentVersion);
 
     if (error.IsSuccess())
     {
-        return QueryResult(make_unique<wstring>(currentVersion));
+        return QueryResult(std::make_unique<std::wstring>(currentVersion));
     }
-    return QueryResult(move(error));
+    return QueryResult(std::move(error));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetClusterManifest(
@@ -7541,7 +7540,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetClusterManifest(
     Store::ReplicaActivityId const & replicaActivityId,
     TimeSpan const timeout)
 {
-    wstring versionString;
+    std::wstring versionString;
     if (queryArgs.TryGetValue(QueryResourceProperties::Cluster::ConfigVersionFilter, versionString))
     {
         FabricConfigVersion targetConfigVersion;
@@ -7554,7 +7553,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetClusterManifest(
         // Verify that requested version is provisioned before attempting to read from image store.
         //
         auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
-        auto provisionContext = make_unique<FabricProvisionContext>();
+        auto provisionContext = std::make_unique<FabricProvisionContext>();
         error = storeTx.ReadExact(*provisionContext);
 
         if (error.IsError(ErrorCodeValue::NotFound))
@@ -7605,7 +7604,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetClusterManifest(
 
         storeTx.CommitReadOnly();
 
-        wstring clusterManifestContents;
+        std::wstring clusterManifestContents;
         error = imageBuilder_.GetClusterManifestContents(
             targetConfigVersion,
             timeout,
@@ -7613,7 +7612,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetClusterManifest(
 
         if (error.IsSuccess())
         {
-            return QueryResult(make_unique<wstring>(clusterManifestContents));
+            return QueryResult(std::make_unique<std::wstring>(clusterManifestContents));
         }
         else
         {
@@ -7638,11 +7637,11 @@ ServiceModel::QueryResult ClusterManagerReplica::GetClusterManifest(
     }
     else
     {
-        wstring clusterManifestContents;
+        std::wstring clusterManifestContents;
         auto error = currentClusterManifest_->ReadFileContent(clusterManifestContents);
         if (error.IsSuccess())
         {
-            return QueryResult(make_unique<wstring>(clusterManifestContents));
+            return QueryResult(std::make_unique<std::wstring>(clusterManifestContents));
         }
         else
         {
@@ -7674,10 +7673,10 @@ bool ClusterManagerReplica::IsExclusiveFilterHelper(bool const isValid, bool & h
 
 ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    wstring infrastructureManifestPath;
+    std::wstring infrastructureManifestPath;
     ErrorCode error;
 
-    wstring dataRoot;
+    std::wstring dataRoot;
     error = FabricEnvironment::GetFabricDataRoot(dataRoot);
     if (!error.IsSuccess())
     {
@@ -7687,7 +7686,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
             replicaActivityId.TraceId,
             error);
 
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     ImageModel::FabricDeploymentSpecification deploymentSpecification(dataRoot);
@@ -7705,10 +7704,10 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
             infrastructureManifestPath,
             error);
 
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
-    wstring continuationTokenString;
+    std::wstring continuationTokenString;
     NodeId lastNodeId;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationTokenString);
     if (checkContinuationToken)
@@ -7723,7 +7722,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
                 continuationTokenString,
                 error,
                 error.Message);
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
 
         WriteInfo(
@@ -7738,12 +7737,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
     error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, replicaActivityId.TraceId, L"ClusterManagerReplica::GetNodes");
     if (!error.IsSuccess())
     {
-        return QueryResult(move(error));
+        return QueryResult(std::move(error));
     }
 
     ListPager<NodeQueryResult> nodeQueryResultList;
     nodeQueryResultList.SetMaxResults(maxResults);
-    wstring nodeStatusFilterString;
+    std::wstring nodeStatusFilterString;
     std::uint32_t nodeStatusFilter = FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT;
     if (queryArgs.TryGetValue(QueryResourceProperties::Node::NodeStatusFilter, nodeStatusFilterString))
     {
@@ -7758,11 +7757,11 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
         if (nodeStatusFilter != FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT &&
             nodeStatusFilter != FABRIC_QUERY_NODE_STATUS_FILTER_ALL)
         {
-            return QueryResult(move(nodeQueryResultList));
+            return QueryResult(std::move(nodeQueryResultList));
         }
     }
 
-    wstring desiredNodeName;
+    std::wstring desiredNodeName;
     if (queryArgs.TryGetValue(QueryResourceProperties::Node::Name, desiredNodeName))
     {
         for (auto iter = infrastructureDescription.NodeList.begin(); iter < infrastructureDescription.NodeList.end(); iter++)
@@ -7793,7 +7792,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
                         nodeId));
                     if (!error.IsSuccess())
                     {
-                        return QueryResult(move(error));
+                        return QueryResult(std::move(error));
                     }
 
                     // We found the desired node name, return
@@ -7802,12 +7801,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
             }
         }
 
-        return QueryResult(move(nodeQueryResultList));
+        return QueryResult(std::move(nodeQueryResultList));
     }
 
     // Query merging expects the nodes to be sorted ASC and continuation token to be the highest NodeId.
     // Sort the nodes by node id and select only the ones that respect the token.
-    map<NodeId, InfrastructureNodeDescription> sortedNodes;
+    std::map<NodeId, InfrastructureNodeDescription> sortedNodes;
     for (auto iter = infrastructureDescription.NodeList.begin(); iter < infrastructureDescription.NodeList.end(); iter++)
     {
         NodeId nodeId;
@@ -7831,18 +7830,18 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
             continue;
         }
 
-        sortedNodes.insert(make_pair(move(nodeId), *iter));
+        sortedNodes.insert(std::make_pair(std::move(nodeId), *iter));
     }
 
     for (auto iter = sortedNodes.begin(); iter != sortedNodes.end(); ++iter)
     {
         error = nodeQueryResultList.TryAdd(NodeQueryResult(
-            move(iter->second.NodeName),
-            move(iter->second.IPAddressOrFQDN),
-            move(iter->second.NodeTypeRef),
+            std::move(iter->second.NodeName),
+            std::move(iter->second.IPAddressOrFQDN),
+            std::move(iter->second.NodeTypeRef),
             iter->second.IsSeedNode,
-            move(iter->second.UpgradeDomain),
-            move(iter->second.FaultDomain),
+            std::move(iter->second.UpgradeDomain),
+            std::move(iter->second.FaultDomain),
             iter->first));
 
         if (!error.IsSuccess() && nodeQueryResultList.IsBenignError(error))
@@ -7852,16 +7851,16 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
         }
         else if (!error.IsSuccess())
         {
-            return QueryResult(move(error));
+            return QueryResult(std::move(error));
         }
     }
 
-    return QueryResult(move(nodeQueryResultList));
+    return QueryResult(std::move(nodeQueryResultList));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetServiceManifest(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    wstring applicationTypeName, applicationTypeVersion, serviceManifestName;
+    std::wstring applicationTypeName, applicationTypeVersion, serviceManifestName;
     if (!queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeName) ||
         !queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeVersion, applicationTypeVersion) ||
         !queryArgs.TryGetValue(QueryResourceProperties::ServiceManifest::ServiceManifestName, serviceManifestName))
@@ -7909,15 +7908,15 @@ ServiceModel::QueryResult ClusterManagerReplica::GetServiceManifest(QueryArgumen
     }
 
     // column is not used anywhere. Hence empty string.
-    return ServiceModel::QueryResult(make_unique<wstring>(result->Content));
+    return ServiceModel::QueryResult(std::make_unique<std::wstring>(result->Content));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetInfrastructureTask(QueryArgumentMap const &, Store::ReplicaActivityId const & replicaActivityId)
 {
-    vector<InfrastructureTaskContext> contexts;
+    std::vector<InfrastructureTaskContext> contexts;
     auto error = this->ReadPrefix<InfrastructureTaskContext>(Constants::StoreType_InfrastructureTaskContext, contexts);
 
-    vector<InfrastructureTaskQueryResult> resultList;
+    std::vector<InfrastructureTaskQueryResult> resultList;
     for (auto it = contexts.begin(); it != contexts.end(); ++it)
     {
         WriteNoise(
@@ -7928,17 +7927,17 @@ ServiceModel::QueryResult ClusterManagerReplica::GetInfrastructureTask(QueryArgu
             it->State);
 
         resultList.push_back(InfrastructureTaskQueryResult(
-            make_shared<InfrastructureTaskDescription>(it->Description),
+            std::make_shared<InfrastructureTaskDescription>(it->Description),
             it->State));
     }
 
-    return ServiceModel::QueryResult(move(resultList));
+    return ServiceModel::QueryResult(std::move(resultList));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedFabricCodeVersions(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
-    auto provisionContext = make_unique<FabricProvisionContext>();
+    auto provisionContext = std::make_unique<FabricProvisionContext>();
     auto error = storeTx.ReadExact(*provisionContext);
     if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NotFound))
     {
@@ -7956,8 +7955,8 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedFabricCodeVersion
         storeTx.CommitReadOnly();
     }
 
-    wstring codeVersionFilter;
-    vector<ProvisionedFabricCodeVersionQueryResultItem> resultList;
+    std::wstring codeVersionFilter;
+    std::vector<ProvisionedFabricCodeVersionQueryResultItem> resultList;
     if (!error.IsError(ErrorCodeValue::NotFound))
     {
         if (queryArgs.TryGetValue(QueryResourceProperties::Cluster::CodeVersionFilter, codeVersionFilter))
@@ -7984,14 +7983,14 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedFabricCodeVersion
         }
     }
 
-    return ServiceModel::QueryResult(move(resultList));
+    return ServiceModel::QueryResult(std::move(resultList));
 }
 
 
 ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedFabricConfigVersions(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
-    auto provisionContext = make_unique<FabricProvisionContext>();
+    auto provisionContext = std::make_unique<FabricProvisionContext>();
     auto error = storeTx.ReadExact(*provisionContext);
     if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NotFound))
     {
@@ -8009,8 +8008,8 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedFabricConfigVersi
         storeTx.CommitReadOnly();
     }
 
-    vector<ProvisionedFabricConfigVersionQueryResultItem> resultList;
-    wstring configVersionFilter;
+    std::vector<ProvisionedFabricConfigVersionQueryResultItem> resultList;
+    std::wstring configVersionFilter;
 
     if (!error.IsError(ErrorCodeValue::NotFound))
     {
@@ -8038,7 +8037,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedFabricConfigVersi
         }
     }
 
-    return ServiceModel::QueryResult(move(resultList));
+    return ServiceModel::QueryResult(std::move(resultList));
 }
 
 
@@ -8046,7 +8045,7 @@ void ClusterManagerReplica::RequestMessageHandler(
     MessageUPtr && request,
     RequestReceiverContextUPtr && requestContext)
 {
-    wstring rejectReason;
+    std::wstring rejectReason;
     if (!ValidateClientMessage(request, rejectReason))
     {
         CMEvents::Trace->RequestValidationFailed(
@@ -8073,8 +8072,8 @@ void ClusterManagerReplica::RequestMessageHandler(
     auto selfRoot = this->CreateComponentRoot();
 
     BeginProcessRequest(
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         activityId,
         timeout,
         [this, selfRoot, activityId, messageId](AsyncOperationSPtr const & asyncOperation) mutable
@@ -8094,8 +8093,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
     auto activityId = FabricActivityHeader::FromMessage(*request).ActivityId;
 
     return BeginProcessRequest(
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         activityId,
         timeout,
         callback,
@@ -8160,8 +8159,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
             return AsyncOperation::CreateAndStart<ClusterManagerQueryMessageHandler>(
                 *this,
                 queryMessageHandler_,
-                move(request),
-                move(requestContext),
+                std::move(request),
+                std::move(requestContext),
                 timeout,
                 callback,
                 parent);
@@ -8181,8 +8180,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
     return AsyncOperation::CreateAndStart<ClientRequestAsyncOperation>(
         *this,
         error,
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         timeout,
         callback,
         parent);
@@ -8270,7 +8269,7 @@ ErrorCode ClusterManagerReplica::Test_GetApplicationId(NamingUri const & appName
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
 
-    auto appContext = make_unique<ApplicationContext>(appName);
+    auto appContext = std::make_unique<ApplicationContext>(appName);
     ErrorCode error = this->GetCompletedApplicationContext(storeTx, *appContext);
 
     if (error.IsSuccess())
@@ -8287,11 +8286,11 @@ ErrorCode ClusterManagerReplica::Test_GetApplicationId(NamingUri const & appName
     return error;
 }
 
-ErrorCode ClusterManagerReplica::Test_GetComposeDeployment(wstring const & deploymentName, /* [out] */ ServiceModelApplicationId & appId, /* [out] */ wstring & typeName, /* [out] */ wstring & typeVersion) const
+ErrorCode ClusterManagerReplica::Test_GetComposeDeployment(std::wstring const & deploymentName, /* [out] */ ServiceModelApplicationId & appId, /* [out] */ std::wstring & typeName, /* [out] */ std::wstring & typeVersion) const
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
 
-    auto composeContext = make_unique<ComposeDeploymentContext>(deploymentName);
+    auto composeContext = std::make_unique<ComposeDeploymentContext>(deploymentName);
     ErrorCode error = this->GetCompletedComposeDeploymentContext(storeTx, *composeContext);
 
     if (error.IsSuccess())
@@ -8313,7 +8312,7 @@ ErrorCode ClusterManagerReplica::Test_GetComposeDeployment(wstring const & deplo
 }
 
 ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentUpgradeState(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     /* [out] */ ComposeDeploymentUpgradeState::Enum & state) const
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
@@ -8368,7 +8367,7 @@ ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingApplicationContexts(
 }
 
 ErrorCode ClusterManagerReplica::GetComposeDeploymentContexts(
-    /* [out] */ vector<ComposeDeploymentContext> & contexts) const
+    /* [out] */ std::vector<ComposeDeploymentContext> & contexts) const
 {
     ErrorCode error = ReadPrefix<ComposeDeploymentContext>(Constants::StoreType_ComposeDeploymentContext, contexts);
 
@@ -8387,13 +8386,13 @@ ErrorCode ClusterManagerReplica::GetComposeDeploymentContexts(
 // This method has an option to leave the StoreDataApplicationManifest value as null in the returned result.
 // Set StoreDataApplicationManifest to null using parameter excludeManifest.
 ErrorCode ClusterManagerReplica::GetApplicationManifestContexts(
-    wstring const & keyPrefix,
+    std::wstring const & keyPrefix,
     bool excludeManifest,
-    /* [out] */ vector<pair<ApplicationTypeContext, shared_ptr<StoreDataApplicationManifest>>> & result) const
+    /* [out] */ std::vector<std::pair<ApplicationTypeContext, std::shared_ptr<StoreDataApplicationManifest>>> & result) const
 {
     result.clear();
 
-    vector<ApplicationTypeContext> appTypeContexts;
+    std::vector<ApplicationTypeContext> appTypeContexts;
     auto error = ReadPrefix<ApplicationTypeContext>(Constants::StoreType_ApplicationTypeContext, keyPrefix, appTypeContexts);
 
     if (!error.IsSuccess())
@@ -8413,7 +8412,7 @@ ErrorCode ClusterManagerReplica::GetApplicationManifestContexts(
     {
         for (auto & typeContext : appTypeContexts)
         {
-            result.push_back(make_pair(move(typeContext), nullptr));
+            result.push_back(std::make_pair(std::move(typeContext), nullptr));
         }
 
         return ErrorCode::Success();
@@ -8422,7 +8421,7 @@ ErrorCode ClusterManagerReplica::GetApplicationManifestContexts(
     // return with the manifest
     else
     {
-        vector<StoreDataApplicationManifest> appManifests;
+        std::vector<StoreDataApplicationManifest> appManifests;
         error = ReadPrefix<StoreDataApplicationManifest>(Constants::StoreType_ApplicationManifest, keyPrefix, appManifests);
         if (!error.IsSuccess())
         {
@@ -8438,7 +8437,7 @@ ErrorCode ClusterManagerReplica::GetApplicationManifestContexts(
 
         for (auto & typeContext : appTypeContexts)
         {
-            auto findIt = find_if(appManifests.begin(), appManifests.end(),
+            auto findIt = std::find_if(appManifests.begin(), appManifests.end(),
                 [&typeContext](StoreDataApplicationManifest const & manifest)
             {
                 return (typeContext.TypeName == manifest.TypeName && typeContext.TypeVersion == manifest.TypeVersion);
@@ -8446,12 +8445,12 @@ ErrorCode ClusterManagerReplica::GetApplicationManifestContexts(
 
             if (findIt != appManifests.end())
             {
-                result.push_back(make_pair(move(typeContext), make_shared<StoreDataApplicationManifest>(move(*findIt))));
+                result.push_back(std::make_pair(std::move(typeContext), std::make_shared<StoreDataApplicationManifest>(std::move(*findIt))));
             }
             else
             {
                 // There will be no persisted manifest data if provisioning fails
-                result.push_back(make_pair(move(typeContext), nullptr));
+                result.push_back(std::make_pair(std::move(typeContext), nullptr));
             }
         }
         return error;
@@ -8460,9 +8459,9 @@ ErrorCode ClusterManagerReplica::GetApplicationManifestContexts(
 
 ServiceModel::QueryResult ClusterManagerReplica::GetDeletedApplicationsList(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    vector<wstring> deletedAppIds;
+    std::vector<std::wstring> deletedAppIds;
     // Find the ApplicationId argument if it exists.
-    wstring deletedAppsQueryObjString;
+    std::wstring deletedAppsQueryObjString;
 
     if (queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationIds, deletedAppsQueryObjString))
     {
@@ -8483,7 +8482,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetDeletedApplicationsList(Quer
             for(auto iter = queryArg.ApplicationIds.begin(); iter != queryArg.ApplicationIds.end(); ++iter)
             {
                 ServiceModelApplicationId appId(*iter);
-                unique_ptr<StoreDataApplicationIdMap> appIdUPtr = make_unique<StoreDataApplicationIdMap>(appId);
+                std::unique_ptr<StoreDataApplicationIdMap> appIdUPtr = std::make_unique<StoreDataApplicationIdMap>(appId);
 
                 error = storeTx.ReadExact(*appIdUPtr);
                 if(error.IsSuccess())
@@ -8521,15 +8520,15 @@ ServiceModel::QueryResult ClusterManagerReplica::GetDeletedApplicationsList(Quer
 
     InternalDeletedApplicationsQueryObject queryResult(deletedAppIds);
 
-    return QueryResult(make_unique<InternalDeletedApplicationsQueryObject>(move(queryResult)));
+    return QueryResult(std::make_unique<InternalDeletedApplicationsQueryObject>(std::move(queryResult)));
 }
 
 ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedApplicationTypePackages(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    wstring appTypeNameString;
+    std::wstring appTypeNameString;
     if (queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, appTypeNameString))
     {
-        vector<StoreDataServiceManifest> serviceManifestStoreData;
+        std::vector<StoreDataServiceManifest> serviceManifestStoreData;
 
         // Windows filesystem is case-insensitive. We do not allow provisioning multiple
         // versions of the same application type/version with different casing concurrently,
@@ -8544,12 +8543,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedApplicationTypePa
         }
 
         // With one application type there could be multiple versions.
-        vector<wstring> codepackages;
-        vector<wstring> configpackages;
-        vector<wstring> datapackages;
-        set<wstring> serviceManifestMap;
-        set<wstring> packagesMap;
-        vector<wstring> serviceManifests;
+        std::vector<std::wstring> codepackages;
+        std::vector<std::wstring> configpackages;
+        std::vector<std::wstring> datapackages;
+        std::set<std::wstring> serviceManifestMap;
+        std::set<std::wstring> packagesMap;
+        std::vector<std::wstring> serviceManifests;
 
         ServiceModelTypeName appTypeName(appTypeNameString);
 
@@ -8564,7 +8563,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedApplicationTypePa
 
             for (auto const & manifest : storeData.ServiceManifests)
             {
-                wstring smKey = wformatString("{0}:{1}", manifest.Name, manifest.Version);
+                std::wstring smKey = wformatString("{0}:{1}", manifest.Name, manifest.Version);
 
                 auto iter = serviceManifestMap.find(smKey);
                 if(iter == serviceManifestMap.end())
@@ -8579,7 +8578,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedApplicationTypePa
         }
 
         InternalProvisionedApplicationTypeQueryResult appTypeResources(appTypeNameString, serviceManifests, codepackages, configpackages, datapackages);
-        return QueryResult(make_unique<InternalProvisionedApplicationTypeQueryResult>(move(appTypeResources)));
+        return QueryResult(std::make_unique<InternalProvisionedApplicationTypeQueryResult>(std::move(appTypeResources)));
     }
     else
     {
@@ -8597,8 +8596,8 @@ ErrorCode ClusterManagerReplica::Test_GetServiceContexts(/* [out] */ std::vector
 }
 
 ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentContexts(
-    /* [out] */ vector<ComposeDeploymentContext> &composeApplicationContexts,
-    /* [out] */ vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
+    /* [out] */ std::vector<ComposeDeploymentContext> &composeApplicationContexts,
+    /* [out] */ std::vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
 {
     auto error = ReadPrefix<ComposeDeploymentContext>(Constants::StoreType_ComposeDeploymentContext, composeApplicationContexts);
     if (error.IsSuccess())
@@ -8610,8 +8609,8 @@ ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentContexts(
 }
 
 ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentInstanceData(
-    wstring const & deploymentName,
-    /* [out] */ vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
+    std::wstring const & deploymentName,
+    /* [out] */ std::vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
 {
     StoreDataComposeDeploymentInstance instance(deploymentName, ServiceModelVersion());
 
@@ -8638,27 +8637,27 @@ HealthManagerReplicaSPtr ClusterManagerReplica::Test_GetHealthManagerReplica() c
 }
 
 bool ClusterManagerReplica::SetMockImageBuilderParameter(
-    wstring const & appName,
-    wstring && mockAppBuildPath,
-    wstring && mockTypeName,
-    wstring && mockTypeVersion)
+    std::wstring const & appName,
+    std::wstring && mockAppBuildPath,
+    std::wstring && mockTypeName,
+    std::wstring && mockTypeVersion)
 {
-    shared_ptr<TestAppTypeNameVersionGenerator> testGenerator = dynamic_pointer_cast<TestAppTypeNameVersionGenerator>(this->dockerComposeAppTypeVersionGenerator_);
+    std::shared_ptr<TestAppTypeNameVersionGenerator> testGenerator = std::dynamic_pointer_cast<TestAppTypeNameVersionGenerator>(this->dockerComposeAppTypeVersionGenerator_);
 
     if (testGenerator == nullptr)
     {
         return false;
     }
 
-    if (!testGenerator->SetMockType(appName, ServiceModelTypeName(move(mockTypeName)), ServiceModelVersion(move(mockTypeVersion)))) { return false; }
+    if (!testGenerator->SetMockType(appName, ServiceModelTypeName(std::move(mockTypeName)), ServiceModelVersion(std::move(mockTypeVersion)))) { return false; }
 
     TestDockerComposeImageBuilderProxy & testImageBuilder = static_cast<TestDockerComposeImageBuilderProxy &>(imageBuilder_);
-    return testImageBuilder.SetMockAppBuildPath(appName, move(mockAppBuildPath));
+    return testImageBuilder.SetMockAppBuildPath(appName, std::move(mockAppBuildPath));
 }
 
-void ClusterManagerReplica::EraseMockImageBuilderParameter(wstring const & appName)
+void ClusterManagerReplica::EraseMockImageBuilderParameter(std::wstring const & appName)
 {
-    shared_ptr<TestAppTypeNameVersionGenerator> testGenerator = dynamic_pointer_cast<TestAppTypeNameVersionGenerator>(this->dockerComposeAppTypeVersionGenerator_);
+    std::shared_ptr<TestAppTypeNameVersionGenerator> testGenerator = std::dynamic_pointer_cast<TestAppTypeNameVersionGenerator>(this->dockerComposeAppTypeVersionGenerator_);
 
     if (testGenerator == nullptr)
     {
@@ -9032,7 +9031,7 @@ ErrorCode ClusterManagerReplica::ValidateServiceTypeDuringUpgrade(
     {
         // Verify that the service type is still supported after upgrade completes
         //
-        auto upgradeContext = make_unique<ApplicationUpgradeContext>(appContext.ApplicationName);
+        auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(appContext.ApplicationName);
         ErrorCode error = storeTx.ReadExact(*upgradeContext);
 
         if (!error.IsSuccess())
@@ -9074,16 +9073,16 @@ ErrorCode ClusterManagerReplica::ValidateServiceTypeDuringUpgrade(
 ErrorCode ClusterManagerReplica::GetStoreData(
     StoreTransaction const & storeTx,
     DeploymentType::Enum deploymentType,
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     ServiceModelVersion const & version,
-    shared_ptr<StoreData> & storeData) const
+    std::shared_ptr<StoreData> & storeData) const
 {
     ErrorCode error = ErrorCode::Success();
 
     switch (deploymentType)
     {
     case DeploymentType::Enum::V2Application:
-        storeData = make_shared<StoreDataSingleInstanceApplicationInstance>(
+        storeData = std::make_shared<StoreDataSingleInstanceApplicationInstance>(
             deploymentName,
             version);
         error = storeTx.ReadExact(*storeData);
@@ -9096,7 +9095,7 @@ ErrorCode ClusterManagerReplica::GetStoreData(
             Assert::CodingError("Unknown single instance store data instance {0}", static_cast<int>(deploymentType));
     }
 
-    return move(error);
+    return std::move(error);
 }
 
 template
@@ -9323,8 +9322,8 @@ ErrorCode ClusterManagerReplica::GetDeletableSingleInstanceDeploymentContext(
 }
 
 ErrorCode ClusterManagerReplica::GetFabricVersionInfo(
-    wstring const & codeFilepath,
-    wstring const & clusterManifestFilepath,
+    std::wstring const & codeFilepath,
+    std::wstring const & clusterManifestFilepath,
     TimeSpan const timeout,
     /* [out] */ FabricVersion & version) const
 {
@@ -9408,7 +9407,7 @@ ErrorCode ClusterManagerReplica::TraceAndGetErrorDetails(
     std::wstring && msg,
     std::wstring const & level) const
 {
-    return this->TraceAndGetErrorDetails(TraceComponent, error, move(msg), level);
+    return this->TraceAndGetErrorDetails(TraceComponent, error, std::move(msg), level);
 }
 
 ErrorCode ClusterManagerReplica::TraceAndGetErrorDetails(
@@ -9445,10 +9444,10 @@ ErrorCode ClusterManagerReplica::TraceAndGetErrorDetails(
             error);
     }
 
-    return ErrorCode(error, move(msg));
+    return ErrorCode(error, std::move(msg));
 }
 
-wstring ClusterManagerReplica::ToWString(FABRIC_REPLICA_ROLE role)
+std::wstring ClusterManagerReplica::ToWString(FABRIC_REPLICA_ROLE role)
 {
     switch (role)
     {
@@ -9472,7 +9471,7 @@ wstring ClusterManagerReplica::ToWString(FABRIC_REPLICA_ROLE role)
 AsyncOperationSPtr ClusterManagerReplica::FinishAcceptDeleteContext(
     StoreTransaction && storeTx,
     ClientRequestSPtr && clientRequest,
-    shared_ptr<RolloutContext> && context,
+    std::shared_ptr<RolloutContext> && context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -9492,9 +9491,9 @@ AsyncOperationSPtr ClusterManagerReplica::FinishAcceptDeleteContext(
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         timeout,
         callback,
@@ -9503,7 +9502,7 @@ AsyncOperationSPtr ClusterManagerReplica::FinishAcceptDeleteContext(
 
 AsyncOperationSPtr ClusterManagerReplica::FinishAcceptRequest(
     StoreTransaction && storeTx,
-    shared_ptr<RolloutContext> && context,
+    std::shared_ptr<RolloutContext> && context,
     ErrorCode && error,
     bool shouldCommit,
     TimeSpan const timeout,
@@ -9511,9 +9510,9 @@ AsyncOperationSPtr ClusterManagerReplica::FinishAcceptRequest(
     AsyncOperationSPtr const & root)
 {
     return this->FinishAcceptRequest(
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         false,  // shouldCompleteClient
         timeout,
@@ -9523,7 +9522,7 @@ AsyncOperationSPtr ClusterManagerReplica::FinishAcceptRequest(
 
 AsyncOperationSPtr ClusterManagerReplica::FinishAcceptRequest(
     StoreTransaction && storeTx,
-    shared_ptr<RolloutContext> && context,
+    std::shared_ptr<RolloutContext> && context,
     ErrorCode && error,
     bool shouldCommit,
     bool shouldCompleteClient,
@@ -9533,9 +9532,9 @@ AsyncOperationSPtr ClusterManagerReplica::FinishAcceptRequest(
 {
     return AsyncOperation::CreateAndStart<FinishAcceptRequestAsyncOperation>(
         *this,
-        move(storeTx),
-        move(context),
-        move(error),
+        std::move(storeTx),
+        std::move(context),
+        std::move(error),
         shouldCommit,
         shouldCompleteClient,
         timeout,
@@ -9587,7 +9586,7 @@ AsyncOperationSPtr ClusterManagerReplica::RejectRequest(
 
     return AsyncOperation::CreateAndStart<FinishAcceptRequestAsyncOperation>(
         *this,
-        move(error),
+        std::move(error),
         callback,
         root);
 }
@@ -9612,7 +9611,7 @@ AsyncOperationSPtr ClusterManagerReplica::RejectInvalidMessage(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    return this->RejectRequest(move(clientRequest), ErrorCodeValue::InvalidMessage, callback, root);
+    return this->RejectRequest(std::move(clientRequest), ErrorCodeValue::InvalidMessage, callback, root);
 }
 
 // Allow a request retry from the client to update the operation timeout, but
@@ -9655,7 +9654,7 @@ ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsy
     , owner_(owner)
     , storeTx_(StoreTransaction::CreateInvalid(owner.ReplicatedStore, owner.PartitionedReplicaId))
     , context_()
-    , error_(move(error))
+    , error_(std::move(error))
     , shouldCommit_(false)
     , shouldCompleteClient_(false)
     , timeoutHelper_(TimeSpan::Zero)
@@ -9666,7 +9665,7 @@ ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsy
 ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsyncOperation(
     /* [in] */ ClusterManagerReplica & owner,
     StoreTransaction && storeTx,
-    shared_ptr<RolloutContext> && context,
+    std::shared_ptr<RolloutContext> && context,
     ErrorCode && error,
     bool shouldCommit,
     bool shouldCompleteClient,
@@ -9675,9 +9674,9 @@ ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsy
     AsyncOperationSPtr const & root)
     : AsyncOperation(callback, root)
     , owner_(owner)
-    , storeTx_(move(storeTx))
-    , context_(move(context))
-    , error_(move(error))
+    , storeTx_(std::move(storeTx))
+    , context_(std::move(context))
+    , error_(std::move(error))
     , shouldCommit_(shouldCommit)
     , shouldCompleteClient_(shouldCompleteClient)
     , timeoutHelper_(timeout)
@@ -9695,7 +9694,7 @@ void ClusterManagerReplica::FinishAcceptRequestAsyncOperation::OnStart(AsyncOper
     if (this->ShouldCommit())
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx_),
+            std::move(storeTx_),
             *context_,
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
@@ -9735,7 +9734,7 @@ void ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptReque
 {
     if (this->ShouldEnqueue())
     {
-        ErrorCode innerError = owner_.EnqueueRolloutContext(move(context_));
+        ErrorCode innerError = owner_.EnqueueRolloutContext(std::move(context_));
 
         // The RolloutManager will detect duplicate contexts.
         // CMRequestAlreadyProcessing is expected and indicates the context
@@ -9790,14 +9789,14 @@ bool ClusterManagerReplica::FinishAcceptRequestAsyncOperation::ShouldEnqueue()
 }
 
 void ClusterManagerReplica::CheckAddUniquePackages(
-    wstring const & serviceManifestName,
-    map<wstring, wstring> const & packages,
-    /* [in][out] */ set<wstring> & packageMap,
-    /* [in][out] */ vector<wstring> & uniquePackages)
+    std::wstring const & serviceManifestName,
+    std::map<std::wstring, std::wstring> const & packages,
+    /* [in][out] */ std::set<std::wstring> & packageMap,
+    /* [in][out] */ std::vector<std::wstring> & uniquePackages)
 {
     for(auto itPkg = packages.begin(); itPkg != packages.end(); itPkg++)
     {
-        wstring pkgKey = wformatString("{0}:{1}:{2}", serviceManifestName, itPkg->first, itPkg->second);
+        std::wstring pkgKey = wformatString("{0}:{1}:{2}", serviceManifestName, itPkg->first, itPkg->second);
         auto pkIt = packageMap.find(pkgKey);
         if(pkIt == packageMap.end())
         {
@@ -9845,21 +9844,21 @@ Common::ErrorCode ClusterManagerReplica::ValidateServiceDnsNameForPartitionedQue
         return ErrorCodeValue::Success;
     }
 
-    wstring const & prefix = DNS::DnsServiceConfig::GetConfig().PartitionPrefix;
-    wstring const & suffix = DNS::DnsServiceConfig::GetConfig().PartitionSuffix;
+    std::wstring const & prefix = DNS::DnsServiceConfig::GetConfig().PartitionPrefix;
+    std::wstring const & suffix = DNS::DnsServiceConfig::GetConfig().PartitionSuffix;
 
     if (prefix.empty())
     {
         return ErrorCodeValue::Success;
     }
 
-    wstring dnsName;
-    wstring labelDelimiter(L".");
+    std::wstring dnsName;
+    std::wstring labelDelimiter(L".");
 
     // Locate first Label
-    if (StringUtility::Contains<wstring>(serviceDnsName, labelDelimiter))
+    if (StringUtility::Contains<std::wstring>(serviceDnsName, labelDelimiter))
     {
-        std::vector<wstring> labels;
+        std::vector<std::wstring> labels;
         StringUtility::SplitOnString(serviceDnsName, labels, labelDelimiter);
         dnsName = labels[0]; //Starting with dot is taken care off by ValidDnsName check
     }
@@ -9869,35 +9868,35 @@ Common::ErrorCode ClusterManagerReplica::ValidateServiceDnsNameForPartitionedQue
     }
 
     // First label has to end with suffix, if suffix is non-empty.
-    size_t suffixPos = dnsName.length();
+    std::size_t suffixPos = dnsName.length();
     if (!suffix.empty())
     {
         suffixPos = dnsName.rfind(suffix);
-        if ((suffixPos == wstring::npos) || ((suffixPos + suffix.length()) != dnsName.length()))
+        if ((suffixPos == std::wstring::npos) || ((suffixPos + suffix.length()) != dnsName.length()))
         {
             return ErrorCodeValue::Success;
         }
     }
  
-    size_t prefixPos = dnsName.rfind(prefix);
-    if (prefixPos != wstring::npos)
+    std::size_t prefixPos = dnsName.rfind(prefix);
+    if (prefixPos != std::wstring::npos)
     {
         // check for partition name of non-zero length.
         if ((prefixPos != 0) && (suffixPos > (prefixPos + prefix.length())))
         {
             auto msg = wformatString(GET_CM_RC(InvalidDnsName_PatitionedQueryFormatInCompliance), serviceDnsName);
-            return ErrorCode(ErrorCodeValue::InvalidDnsName, move(msg));
+            return ErrorCode(ErrorCodeValue::InvalidDnsName, std::move(msg));
         }
     }
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ClusterManagerReplica::ValidateAndGetComposeDeploymentName(wstring const &applicationName, /* [out] */ NamingUri &appNameUri)
+ErrorCode ClusterManagerReplica::ValidateAndGetComposeDeploymentName(std::wstring const &applicationName, /* [out] */ NamingUri &appNameUri)
 {
-    wstring applicationNameAuthority;
+    std::wstring applicationNameAuthority;
     NamingUri::FabricNameToId(applicationName, applicationNameAuthority);
-    if (StringUtility::Contains<wstring>(applicationNameAuthority, L"/"))
+    if (StringUtility::Contains<std::wstring>(applicationNameAuthority, L"/"))
     {
         return this->TraceAndGetErrorDetails(
                 ErrorCodeValue::InvalidNameUri,
@@ -9912,9 +9911,9 @@ ErrorCode ClusterManagerReplica::ValidateAndGetComposeDeploymentName(wstring con
     return ErrorCodeValue::Success;
 }
 
-wstring ClusterManagerReplica::GetDeploymentNameFromAppName(wstring const &applicationName)
+std::wstring ClusterManagerReplica::GetDeploymentNameFromAppName(std::wstring const &applicationName)
 {
-    wstring applicationNameAuthority;
+    std::wstring applicationNameAuthority;
     NamingUri::FabricNameToId(applicationName, applicationNameAuthority);
     return applicationNameAuthority;
 }
@@ -9927,7 +9926,7 @@ ErrorCode ClusterManagerReplica::GetApplicationResourceQueryResult(
     Store::ReplicaActivityId const & replicaActivityId,
     ModelV2::ApplicationDescriptionQueryResult &result)
 {
-    auto storeData = make_shared<StoreDataSingleInstanceApplicationInstance>(
+    auto storeData = std::make_shared<StoreDataSingleInstanceApplicationInstance>(
         deploymentContext.DeploymentName,
         deploymentContext.TypeVersion);
 
@@ -9943,7 +9942,7 @@ ErrorCode ClusterManagerReplica::GetApplicationResourceQueryResult(
         return error;
     }
 
-    vector<ServiceContext> serviceContexts;
+    std::vector<ServiceContext> serviceContexts;
     error = ServiceContext::ReadApplicationServices(
         storeTx,
         deploymentContext.ApplicationId,
@@ -9959,7 +9958,7 @@ ErrorCode ClusterManagerReplica::GetApplicationResourceQueryResult(
             error);
     }
 
-    vector<wstring> serviceNames;
+    std::vector<std::wstring> serviceNames;
     for (auto const & service : serviceContexts)
     {
         serviceNames.push_back(service.ServiceName.Value);
@@ -9968,9 +9967,9 @@ ErrorCode ClusterManagerReplica::GetApplicationResourceQueryResult(
     SingleInstanceDeploymentQueryResult baseResult = deploymentContext.ToQueryResult();
 
     result = ModelV2::ApplicationDescriptionQueryResult(
-        move(baseResult),
+        std::move(baseResult),
         storeData->ApplicationDescription.Description,
-        move(serviceNames));
+        std::move(serviceNames));
 
     return ErrorCodeValue::Success;
 }

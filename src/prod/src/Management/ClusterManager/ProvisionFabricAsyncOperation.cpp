@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "ProvisionFabricAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -28,7 +27,7 @@ AsyncOperationSPtr ProvisionFabricAsyncOperation::BeginAcceptRequest(
         return this->Replica.BeginAcceptProvisionFabric(
             body.CodeFilepath,
             body.ClusterManifestFilepath,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -36,7 +35,7 @@ AsyncOperationSPtr ProvisionFabricAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

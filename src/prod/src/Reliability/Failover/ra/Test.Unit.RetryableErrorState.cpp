@@ -7,6 +7,7 @@
 #include "RetryableErrorStateName.h"
 #include "RetryableErrorAction.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.config;
@@ -19,7 +20,6 @@ using boost::ut::fatal;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Common;
-using namespace std;
 using namespace ReliabilityUnitTest;
 
 class TestRetryableErrorState
@@ -81,7 +81,7 @@ protected:
         Verify::AreEqual(expected, actual);
     }
 
-    void TestGetTraceState(string expected)
+    void TestGetTraceState(std::string expected)
     {
         auto actual = state.GetTraceState(FailoverConfig::GetConfig());
         Verify::AreEqual(expected, actual);

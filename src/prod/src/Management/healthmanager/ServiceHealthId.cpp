@@ -15,7 +15,6 @@ import opensf.common.formatting;
 import opensf.healthmanager.ids;
 
 using namespace Common;
-using namespace std;
 using namespace Management::HealthManager;
 
 ServiceHealthId::ServiceHealthId()
@@ -31,7 +30,7 @@ ServiceHealthId::ServiceHealthId(
 
 ServiceHealthId::ServiceHealthId(
     std::wstring && serviceName)
-    : serviceName_(move(serviceName))
+    : serviceName_(std::move(serviceName))
 {
 }
 
@@ -51,7 +50,7 @@ ServiceHealthId & ServiceHealthId::operator = (ServiceHealthId const & other)
 }
 
 ServiceHealthId::ServiceHealthId(ServiceHealthId && other)
-    : serviceName_(move(other.serviceName_))
+    : serviceName_(std::move(other.serviceName_))
 {
 }
 
@@ -59,7 +58,7 @@ ServiceHealthId & ServiceHealthId::operator = (ServiceHealthId && other)
 {
     if (this != &other)
     {
-        serviceName_ = move(other.serviceName_);
+        serviceName_ = std::move(other.serviceName_);
      }
 
     return *this;

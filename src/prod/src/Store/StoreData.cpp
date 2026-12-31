@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.store.records;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -63,9 +62,9 @@ namespace Store
     }
 
     StoreData::StoreData(StoreData && other)
-        : ReplicaActivityTraceComponent(move(other))
-        , cachedKey_(move(other.cachedKey_))
-        , sequenceNumber_(move(other.sequenceNumber_))
+        : ReplicaActivityTraceComponent(std::move(other))
+        , cachedKey_(std::move(other.cachedKey_))
+        , sequenceNumber_(std::move(other.sequenceNumber_))
     {
     }
 
@@ -73,11 +72,11 @@ namespace Store
     {
         if (this != &other)
         {
-            cachedKey_ = move(other.cachedKey_);
-            sequenceNumber_ = move(other.sequenceNumber_);
+            cachedKey_ = std::move(other.cachedKey_);
+            sequenceNumber_ = std::move(other.sequenceNumber_);
         }
 
-        ReplicaActivityTraceComponent::operator=(move(other));
+        ReplicaActivityTraceComponent::operator=(std::move(other));
         return *this;
     }
 

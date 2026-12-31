@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <set>
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
@@ -14,14 +12,13 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 StringLiteral const TraceSource("PortCertRef");
 
 PortCertRef::PortCertRef(
-    wstring const & principalSid,
+    std::wstring const & principalSid,
     unsigned int port,
     std::wstring const & x509FindValue,
     std::wstring const & x509StoreName,
@@ -43,8 +40,8 @@ PortCertRef::~PortCertRef()
 }
 
 ErrorCode PortCertRef::ConfigurePortCertIfNeeded(
-    wstring const & nodeId,
-    wstring const & servicePackageId,
+    std::wstring const & nodeId,
+    std::wstring const & servicePackageId,
     PortCertificateBindingCallback const & callback)
 {
     ErrorCode error(ErrorCodeValue::Success);
@@ -72,9 +69,9 @@ ErrorCode PortCertRef::ConfigurePortCertIfNeeded(
         auto it = ownerIds_.find(nodeId);
         if (it == ownerIds_.end())
         {
-            set<wstring> packageIds;
+            std::set<std::wstring> packageIds;
             packageIds.insert(servicePackageId);
-            ownerIds_.insert(make_pair(nodeId, packageIds));
+            ownerIds_.insert(std::make_pair(nodeId, packageIds));
         }
         else
         {
@@ -99,8 +96,8 @@ ErrorCode PortCertRef::ConfigurePortCertIfNeeded(
 }
 
 ErrorCode PortCertRef::RemovePortCertIfNeeded(
-    wstring const & nodeId,
-    wstring const & servicePackageId,
+    std::wstring const & nodeId,
+    std::wstring const & servicePackageId,
     PortCertificateBindingCallback const & callback)
 {
     ErrorCode error(ErrorCodeValue::Success);
@@ -152,7 +149,7 @@ ErrorCode PortCertRef::RemovePortCertIfNeeded(
 }
 
 ErrorCode PortCertRef::RemoveAllForNode(
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     PortCertificateBindingCallback const & certCallback)
 {
     ErrorCode error(ErrorCodeValue::Success);

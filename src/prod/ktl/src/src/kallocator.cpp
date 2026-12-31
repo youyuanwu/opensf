@@ -15,6 +15,8 @@
 #include <cstdint>
 #include <ktl.h>
 
+import std;
+
 std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
 alignas(16) std::atomic<std::int32_t> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 

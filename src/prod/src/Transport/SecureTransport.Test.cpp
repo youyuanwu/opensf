@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <thread>
 #include "Transport/ComponentImports.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
@@ -19,6 +18,7 @@
 #include "TestCommon.h"
 #include "Common/CryptoTest.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -27,7 +27,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
 namespace Transport
 {
@@ -65,7 +64,7 @@ namespace Transport
             std::wstring const & receiverAddress,
             SecuritySettings const & receiverSecSettings);
 
-        void SignTestWithDeletedHeaders(size_t outgoingHeaderChunkSize, bool deleteHeader = true);
+        void SignTestWithDeletedHeaders(std::size_t outgoingHeaderChunkSize, bool deleteHeader = true);
         // Added for SQL Server: Defect 1169842: Transport security: 
         // signature only protection is broken when there are deleted message headers
 
@@ -114,13 +113,13 @@ namespace Transport
         {
         }
 
-        DummyServerResponse(wstring const &response) : response_(response)
+        DummyServerResponse(std::wstring const &response) : response_(response)
         {
         }
 
         FABRIC_FIELDS_01(response_);
 
-        wstring response_;
+        std::wstring response_;
     };
 
     struct ClientIsAdmin: public Serialization::FabricSerializable
@@ -241,12 +240,12 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test with self-signed certs, with chain validation enabled, failure expected" << endl;
+        std::cout << "test with self-signed certs, with chain validation enabled, failure expected" << std::endl;
 
-        wstring server = L"server"+Guid::NewGuid().ToString();
+        std::wstring server = L"server"+Guid::NewGuid().ToString();
         InstallTestCertInScope serverCert(L"CN="+server); 
         auto serverCertThumbprint = serverCert.Thumbprint()->PrimaryToString(); 
-        wstring client = L"client"+Guid::NewGuid().ToString();
+        std::wstring client = L"client"+Guid::NewGuid().ToString();
         InstallTestCertInScope clientCert(L"CN="+client); 
         auto clientCertThumbprint = clientCert.Thumbprint()->PrimaryToString(); 
 
@@ -271,11 +270,11 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test with self-signed certs, chain validation required, failure expected" << endl;
+        std::cout << "test with self-signed certs, chain validation required, failure expected" << std::endl;
 
-        wstring server = L"server"+Guid::NewGuid().ToString();
+        std::wstring server = L"server"+Guid::NewGuid().ToString();
         InstallTestCertInScope serverCert(L"CN="+server); 
-        wstring client = L"client"+Guid::NewGuid().ToString();
+        std::wstring client = L"client"+Guid::NewGuid().ToString();
         InstallTestCertInScope clientCert(L"CN="+client); 
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509Settings(
@@ -299,7 +298,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test with expired certs, failure expected" << endl;
+        std::cout << "test with expired certs, failure expected" << std::endl;
 
         auto saved = SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking;
         SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = true;
@@ -369,11 +368,11 @@ namespace Transport
 
         expect(receiver->Start().IsSuccess()) << fatal;
 
-        wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
+        std::wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
         expect(target) << fatal;
 
-        auto oneway = make_unique<Message>();
+        auto oneway = std::make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
 
@@ -392,7 +391,7 @@ namespace Transport
         Trace.WriteInfo(TraceType, "close existing connection");
         target->Reset();
 
-        oneway = make_unique<Message>();
+        oneway = std::make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
 
@@ -408,7 +407,7 @@ namespace Transport
         expect(sender->SetSecurity(secSettings2).IsSuccess()) << fatal;
         expect(receiver->SetSecurity(secSettings2).IsSuccess()) << fatal;
 
-        oneway = make_unique<Message>();
+        oneway = std::make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
 
@@ -451,7 +450,7 @@ namespace Transport
 
         expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
-            [](wstring const & claims, SecurityContextSPtr const & context)
+            [](std::wstring const & claims, SecurityContextSPtr const & context)
         {
             SecuritySettings::RoleClaims clientClaims;
             auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
@@ -474,10 +473,10 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        auto request(make_unique<Message>());
+        auto request(std::make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
         request->Headers.Add(ActionHeader(testAction));
-        expect(sender->SendOneWay(target, move(request)).IsSuccess()) << fatal;
+        expect(sender->SendOneWay(target, std::move(request)).IsSuccess()) << fatal;
         expect(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         // Set an incorrect server certificate thumbprint
@@ -488,10 +487,10 @@ namespace Transport
         target->Reset();
         expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
 
-        request = make_unique<Message>();
+        request = std::make_unique<Message>();
         request->Headers.Add(MessageIdHeader());
         request->Headers.Add(ActionHeader(testAction));
-        sender->SendOneWay(target, move(request));
+        sender->SendOneWay(target, std::move(request));
         expect(!(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
@@ -529,7 +528,7 @@ namespace Transport
 
         expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
-            [](wstring const & claims, SecurityContextSPtr const & context)
+            [](std::wstring const & claims, SecurityContextSPtr const & context)
             {
                 SecuritySettings::RoleClaims clientClaims;
                 auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
@@ -552,10 +551,10 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        auto request(make_unique<Message>());
+        auto request(std::make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
         request->Headers.Add(ActionHeader(testAction));
-        sender->SendOneWay(target, move(request));
+        sender->SendOneWay(target, std::move(request));
         expect(!(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
@@ -576,7 +575,7 @@ namespace Transport
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
         expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
-            [](wstring const & claims, SecurityContextSPtr const & context)
+            [](std::wstring const & claims, SecurityContextSPtr const & context)
         {
             Trace.WriteInfo(TraceType, "fail client auth '{0}'", claims);
             context->CompleteClientAuth(ErrorCodeValue::InvalidCredentials, SecuritySettings::RoleClaims(), TimeSpan::MaxValue);
@@ -605,10 +604,10 @@ namespace Transport
             connectionFaultReported.Set();
         });
 
-        auto request(make_unique<Message>());
+        auto request(std::make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
 
-        sender->SendOneWay(target, move(request));
+        sender->SendOneWay(target, std::move(request));
 
         expect(connectionFaultReported.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
@@ -655,7 +654,7 @@ namespace Transport
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
         expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
-        [](wstring const & claims, SecurityContextSPtr const & context)
+        [](std::wstring const & claims, SecurityContextSPtr const & context)
         {
             static bool firstCall = true;
             if (firstCall)
@@ -672,7 +671,7 @@ namespace Transport
             context->CompleteClientAuth(ErrorCodeValue::InvalidCredentials, SecuritySettings::RoleClaims(), TimeSpan::MaxValue);
         });
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         AutoResetEvent receiverReceivedMessage(false);
         TTestUtil::SetMessageHandler(
             receiver,
@@ -723,12 +722,12 @@ namespace Transport
             expect(false) << fatal;
         });
 
-        auto request(make_unique<Message>());
+        auto request(std::make_unique<Message>());
         request->Headers.Add(ActionHeader(testAction));
         request->Headers.Add(MessageIdHeader());
 
         Trace.WriteInfo(TraceType, "sending message to trigger connection fault");
-        expect(sender->SendOneWay(target, move(request)).IsSuccess()) << fatal;
+        expect(sender->SendOneWay(target, std::move(request)).IsSuccess()) << fatal;
         expect(receiverReceivedMessage.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
 
         // Wait for session expiration
@@ -738,12 +737,12 @@ namespace Transport
         expect(TTestUtil::WaitUntil([&] { return target->ConnectionCount() == 0; }, TimeSpan::FromSeconds(30))) << fatal;
         Trace.WriteInfo(TraceType, "connection cleanup completed");
 
-        auto request2(make_unique<Message>());
+        auto request2(std::make_unique<Message>());
         request2->Headers.Add(ActionHeader(testAction));
         request2->Headers.Add(MessageIdHeader());
 
         Trace.WriteInfo(TraceType, "sending another message to trigger reconnect");
-        sender->SendOneWay(target, move(request2));
+        sender->SendOneWay(target, std::move(request2));
 
         // Wait for connection fault caused by invalid token
         expect(faultedWithInvalidCredential.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
@@ -779,7 +778,7 @@ namespace Transport
         expect(node2->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             node2,
             testAction,
@@ -794,7 +793,7 @@ namespace Transport
         ISendTarget::SPtr target = node1->ResolveTarget(node2->ListenAddress());
         expect(target) << fatal;
 
-        auto message1 = make_unique<Message>();
+        auto message1 = std::make_unique<Message>();
         message1->Headers.Add(ActionHeader(testAction));
         message1->Headers.Add(MessageIdHeader());
 
@@ -831,7 +830,7 @@ namespace Transport
         expect(node2->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             node2,
             testAction,
@@ -846,7 +845,7 @@ namespace Transport
         ISendTarget::SPtr target = node1->ResolveTarget(node2->ListenAddress());
         expect(target) << fatal;
 
-        auto message1 = make_unique<Message>();
+        auto message1 = std::make_unique<Message>();
         message1->Headers.Add(ActionHeader(testAction));
         message1->Headers.Add(MessageIdHeader());
 
@@ -877,7 +876,7 @@ namespace Transport
         expect(node2->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             node2,
             testAction,
@@ -892,7 +891,7 @@ namespace Transport
         ISendTarget::SPtr target = node1->ResolveTarget(node2->ListenAddress());
         expect(target) << fatal;
 
-        auto message1 = make_unique<Message>();
+        auto message1 = std::make_unique<Message>();
         message1->Headers.Add(ActionHeader(testAction));
         message1->Headers.Add(MessageIdHeader());
 
@@ -916,10 +915,10 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring server = L"server"+Guid::NewGuid().ToString();
+        std::wstring server = L"server"+Guid::NewGuid().ToString();
         InstallTestCertInScope serverCert(L"CN="+server); 
         auto serverCertThumbprint = serverCert.Thumbprint()->PrimaryToString(); 
-        wstring client = L"client"+Guid::NewGuid().ToString();
+        std::wstring client = L"client"+Guid::NewGuid().ToString();
         InstallTestCertInScope clientCert(L"CN="+client); 
         auto clientCertThumbprint = clientCert.Thumbprint()->PrimaryToString(); 
 
@@ -937,25 +936,25 @@ namespace Transport
 
         auto sender = TcpDatagramTransport::Create(L"127.0.0.1:0");
         sender->DisableListenInstanceMessage();
-        sender->SetBufferFactory(make_unique<LTBufferFactory>());
+        sender->SetBufferFactory(std::make_unique<LTBufferFactory>());
         auto receiver = TcpDatagramTransport::Create(L"127.0.0.1:0");
         receiver->DisableListenInstanceMessage();
-        receiver->SetBufferFactory(make_unique<LTBufferFactory>());
+        receiver->SetBufferFactory(std::make_unique<LTBufferFactory>());
 
         expect(sender->SetSecurity(senderSecSettings).ReadValue() == ErrorCodeValue::Success) << fatal;
         expect(receiver->SetSecurity(receiverSecSettings).ReadValue() == ErrorCodeValue::Success) << fatal;
 
-        const std::uint64_t replyId = numeric_limits<std::uint64_t>::max() / 11;
+        const std::uint64_t replyId = std::numeric_limits<std::uint64_t>::max() / 11;
         AutoResetEvent replyReceived;
         sender->SetMessageHandler(
             [&replyReceived](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
             {
                 Trace.WriteInfo(TraceType, "[sender] got reply from {0}", st->Address());
 
-                vector<const_buffer> buffers;
+                std::vector<const_buffer> buffers;
                 Invariant(msg->GetBody(buffers));
 
-                size_t totalBytes = 0;
+                std::size_t totalBytes = 0;
                 for(auto const & buffer : buffers)
                 {
                     totalBytes += buffer.size();
@@ -978,17 +977,17 @@ namespace Transport
                 replyReceived.Set();
             });
 
-        const std::uint64_t requestId = numeric_limits<std::uint64_t>::max() / 7;
+        const std::uint64_t requestId = std::numeric_limits<std::uint64_t>::max() / 7;
         AutoResetEvent messageReceived;
         receiver->SetMessageHandler(
             [&receiver, &messageReceived, &sender](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
             {
                 Trace.WriteInfo(TraceType, "[receiver] got request from {0}", st->Address());
 
-                vector<const_buffer> buffers;
+                std::vector<const_buffer> buffers;
                 Invariant(msg->GetBody(buffers));
 
-                size_t totalBytes = 0;
+                std::size_t totalBytes = 0;
                 for(auto const & buffer : buffers)
                 {
                     totalBytes += buffer.size();
@@ -1012,8 +1011,8 @@ namespace Transport
 
                 auto replyBody = new TestLeaseMessage(replyId);
                 TestLeaseMessage testReply(replyId);
-                vector<const_buffer> replyBufferList(1, const_buffer(replyBody, sizeof(TestLeaseMessage)));
-                auto reply = make_unique<Message>(
+                std::vector<const_buffer> replyBufferList(1, const_buffer(replyBody, sizeof(TestLeaseMessage)));
+                auto reply = std::make_unique<Message>(
                     replyBufferList,
                     [] (std::vector<Common::const_buffer> const &, void* bodyBuffer) { delete bodyBuffer; },
                     replyBody);
@@ -1031,8 +1030,8 @@ namespace Transport
         expect(target) << fatal;
 
         TestLeaseMessage testLeaseMessage(requestId);
-        vector<const_buffer> bufferList(1, const_buffer(&testLeaseMessage, sizeof(testLeaseMessage)));
-        auto oneway = make_unique<Message>(
+        std::vector<const_buffer> bufferList(1, const_buffer(&testLeaseMessage, sizeof(testLeaseMessage)));
+        auto oneway = std::make_unique<Message>(
             bufferList,
             [] (std::vector<Common::const_buffer> const &, void*) {},
             nullptr);
@@ -1081,14 +1080,14 @@ namespace Transport
             Trace.WriteInfo(TraceType, "[receiver] got a message {0} {1}", message->TraceId(), st->Address());
 
             // reply with client role information so that test client can verify
-            auto reply(make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
+            auto reply(std::make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
             reply->Headers.Add(RelatesToHeader(message->MessageId));
-            expect(receiver->SendOneWay(st, move(reply)).IsSuccess()) << fatal;
+            expect(receiver->SendOneWay(st, std::move(reply)).IsSuccess()) << fatal;
         });
 
         expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
-            [] (wstring const & claims, SecurityContextSPtr const & context)
+            [] (std::wstring const & claims, SecurityContextSPtr const & context)
             {
                 SecuritySettings::RoleClaims clientClaims;
                 auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
@@ -1146,14 +1145,14 @@ namespace Transport
             Trace.WriteInfo(TraceType, "[receiver] got a message {0} {1}", message->TraceId(), st->Address());
 
             // reply with client role information so that test client can verify
-            auto reply(make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
+            auto reply(std::make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
             reply->Headers.Add(RelatesToHeader(message->MessageId));
-            expect(receiver->SendOneWay(st, move(reply)).IsSuccess()) << fatal;
+            expect(receiver->SendOneWay(st, std::move(reply)).IsSuccess()) << fatal;
         });
 
         expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
         receiver->SetClaimsHandler(
-            [] (wstring const & claims, SecurityContextSPtr const & context)
+            [] (std::wstring const & claims, SecurityContextSPtr const & context)
             {
                 SecuritySettings::RoleClaims clientClaims;
                 auto error = SecuritySettings::StringToRoleClaims(claims, clientClaims);
@@ -1187,7 +1186,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring certIssuerName = L"WinFabric-Test-TA-CA";
+        std::wstring certIssuerName = L"WinFabric-Test-TA-CA";
         SecurityConfig::IssuerStoreKeyValueMap issuerMap;
         issuerMap.Add(certIssuerName, L"Root");
 
@@ -1205,9 +1204,9 @@ namespace Transport
             Trace.WriteInfo(TraceType, "[receiver] got a message {0} {1}", message->TraceId(), st->Address());
 
             // reply with client role information so that test client can verify
-            auto reply(make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
+            auto reply(std::make_unique<Message>(ClientIsAdmin(message->IsInRole(RoleMask::Admin))));
             reply->Headers.Add(RelatesToHeader(message->MessageId));
-            expect(receiver->SendOneWay(st, move(reply)).IsSuccess()) << fatal;
+            expect(receiver->SendOneWay(st, std::move(reply)).IsSuccess()) << fatal;
         });
 
         expect(receiver->SetSecurity(serverSecurity).IsSuccess()) << fatal;
@@ -1264,11 +1263,11 @@ namespace Transport
 
         expect(receiver->Start().IsSuccess()) << fatal;
 
-        wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
+        std::wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
         expect(target) << fatal;
 
-        auto oneway = make_unique<Message>();
+        auto oneway = std::make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
 
@@ -1287,7 +1286,7 @@ namespace Transport
         Trace.WriteInfo(TraceType, "close existing connection");
         target->Reset();
 
-        oneway = make_unique<Message>();
+        oneway = std::make_unique<Message>();
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
 
@@ -1308,8 +1307,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring server = L"WinFabric-Test-SAN1-Alice";
-        wstring client= L"WinFabric-Test-User@microsoft.com";
+        std::wstring server = L"WinFabric-Test-SAN1-Alice";
+        std::wstring client= L"WinFabric-Test-User@microsoft.com";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509Settings(
             client,
@@ -1349,8 +1348,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        const wstring senderCn = L"sender.test.com";
-        const wstring receiverCn = L"receiver.test.com";
+        const std::wstring senderCn = L"sender.test.com";
+        const std::wstring receiverCn = L"receiver.test.com";
         InstallTestCertInScope senderCert(L"CN=" + senderCn);
         InstallTestCertInScope receiverCert(L"CN=" + receiverCn);
 
@@ -1377,8 +1376,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        const wstring senderCn = L"sender.test.com";
-        const wstring receiverCn = L"receiver.test.com";
+        const std::wstring senderCn = L"sender.test.com";
+        const std::wstring receiverCn = L"receiver.test.com";
         InstallTestCertInScope senderCert(L"CN=" + senderCn);
         InstallTestCertInScope receiverCert(L"CN=" + receiverCn);
 
@@ -1597,7 +1596,7 @@ namespace Transport
         expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived(false);
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             receiver,
             testAction,
@@ -1614,11 +1613,11 @@ namespace Transport
 
         for (int i = 0; i < 10; ++ i)
         {
-            auto message = make_unique<Message>();
+            auto message = std::make_unique<Message>();
             message->Headers.Add(ActionHeader(testAction));
             message->Headers.Add(MessageIdHeader());
 
-            sender->SendOneWay(target, move(message));
+            sender->SendOneWay(target, std::move(message));
         }
 
         expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(3)))) << fatal;
@@ -1630,8 +1629,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        const wstring senderCn = L"sender.test.com";
-        const wstring receiverCn = L"receiver.test.com";
+        const std::wstring senderCn = L"sender.test.com";
+        const std::wstring receiverCn = L"receiver.test.com";
         InstallTestCertInScope senderCert(L"CN=" + senderCn);
         InstallTestCertInScope receiverCert(L"CN=" + receiverCn);
 
@@ -1668,7 +1667,7 @@ namespace Transport
             connectionFaulted.Set();
         });
 
-        auto msg = make_unique<Message>();
+        auto msg = std::make_unique<Message>();
         msg->Headers.Add(MessageIdHeader());
 
         AutoResetEvent sendFailed(false);
@@ -1680,7 +1679,7 @@ namespace Transport
         });
 
         Trace.WriteInfo(TraceType, "sending test message {0}", msg->TraceId());
-        auto error = sender->SendOneWay(target, move(msg));
+        auto error = sender->SendOneWay(target, std::move(msg));
         expect(error.IsSuccess()) << fatal;
 
         expect(sendFailed.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
@@ -1717,7 +1716,7 @@ namespace Transport
         AutoResetEvent connectionFaulted(false);
     
 
-        auto msg = make_unique<Message>();
+        auto msg = std::make_unique<Message>();
         msg->Headers.Add(MessageIdHeader());
 
         AutoResetEvent sendFailed(false);
@@ -1729,7 +1728,7 @@ namespace Transport
         });
 
         Trace.WriteInfo(TraceType, "sending test message {0}", msg->TraceId());
-        auto error = sender->SendOneWay(target, move(msg));
+        auto error = sender->SendOneWay(target, std::move(msg));
         expect(error.IsSuccess()) << fatal;
 
         expect(sendFailed.WaitOne(TimeSpan::FromSeconds(15))) << fatal;
@@ -1772,9 +1771,9 @@ namespace Transport
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         Assert::DisableTestAssertInThisScope disableTestAssertInThisScope;
 
-        const wstring clientCn = L"client.test.com";
-        const wstring adminClinetCn = L"adminclient.test.com";
-        const wstring serverCn = L"server.test.com";
+        const std::wstring clientCn = L"client.test.com";
+        const std::wstring adminClinetCn = L"adminclient.test.com";
+        const std::wstring serverCn = L"server.test.com";
         InstallTestCertInScope clientCert(L"CN=" + clientCn);
         InstallTestCertInScope adminClientCert(L"CN=" + adminClinetCn);
         InstallTestCertInScope serverCert(L"CN=" + serverCn);
@@ -1800,7 +1799,7 @@ namespace Transport
         serverSecSettings.EnableAdminRole(
             adminClientCert.Thumbprint()->PrimaryToString(),
             SecurityConfig::X509NameMap(),
-            wstring());
+            std::wstring());
 
         auto client = DatagramTransportFactory::CreateTcpClient();
         auto adminClient = DatagramTransportFactory::CreateTcpClient();
@@ -1826,7 +1825,7 @@ namespace Transport
         TcpTestMessage requestBody(requestBodyString);
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         ISendTarget::SPtr clientTargetOnServer;
         TTestUtil::SetMessageHandler(
             server,
@@ -1840,7 +1839,7 @@ namespace Transport
                 {
                     //ping from clients
                     Trace.WriteInfo(TraceType, "server replies to ping {0}", message->TraceId());
-                    server->SendOneWay(st, move(message));
+                    server->SendOneWay(st, std::move(message));
                 }
                 else
                 {
@@ -1886,7 +1885,7 @@ namespace Transport
             ISendTarget::SPtr target = adminClient->ResolveTarget(server->ListenAddress(), L"");
             expect(target) << fatal;
 
-            auto ping = make_unique<Message>();
+            auto ping = std::make_unique<Message>();
             ping->Headers.Add(ActionHeader(testAction));
             ping->Headers.Add(ActorHeader(Actor::GenericTestActor));
             ping->Headers.Add(MessageIdHeader());
@@ -1898,7 +1897,7 @@ namespace Transport
             //oversized outgoing messages from admin clients should not be dropped either before or after
             //the connection is confirmed
 
-            auto oversizedFromAdminClient = make_unique<Message>(requestBody);
+            auto oversizedFromAdminClient = std::make_unique<Message>(requestBody);
             oversizedFromAdminClient->Headers.Add(ActionHeader(testAction));
             oversizedFromAdminClient->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "sending oversized message {0} from admin client", oversizedFromAdminClient->TraceId());
@@ -1908,11 +1907,11 @@ namespace Transport
             Trace.WriteInfo(TraceType, "Oversized message from admin client should not be dropped");
             expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
-            auto largeMessageFromServerToAdminClient = make_unique<Message>(requestBody);
+            auto largeMessageFromServerToAdminClient = std::make_unique<Message>(requestBody);
             largeMessageFromServerToAdminClient->Headers.Add(ActionHeader(testAction));
             largeMessageFromServerToAdminClient->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "server sending oversized message {0} to adminClient", largeMessageFromServerToAdminClient->TraceId());
-            error = server->SendOneWay(clientTargetOnServer, move(largeMessageFromServerToAdminClient));
+            error = server->SendOneWay(clientTargetOnServer, std::move(largeMessageFromServerToAdminClient));
             Trace.WriteInfo(TraceType, "server send returned {0}, server should be able to send oversized message to client", error);
             expect(error.IsSuccess()) << fatal;
             expect(adminClientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
@@ -1943,7 +1942,7 @@ namespace Transport
             ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress(), L"");
             expect(target) << fatal;
 
-            auto ping = make_unique<Message>();
+            auto ping = std::make_unique<Message>();
             ping->Headers.Add(ActionHeader(testAction));
             ping->Headers.Add(ActorHeader(Actor::GenericTestActor));
             ping->Headers.Add(MessageIdHeader());
@@ -1958,20 +1957,20 @@ namespace Transport
             Trace.WriteInfo(TraceType, "client waiting for ping reply to make sure security negotiation is completed on client side");
             expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
-            auto oneway = make_unique<Message>(requestBody);
+            auto oneway = std::make_unique<Message>(requestBody);
             oneway->Headers.Add(ActionHeader(testAction));
             oneway->Headers.Add(MessageIdHeader());
-            size_t messageSize = oneway->SerializedSize();
+            std::size_t messageSize = oneway->SerializedSize();
 
             error = client->SendOneWay(target, std::move(oneway));
             Trace.WriteInfo(TraceType, "Message should be dropped due to size limit on the sender");
             expect(error.IsError(ErrorCodeValue::MessageTooLarge)) << fatal;
             expect(!(messageReceived.WaitOne(TimeSpan::FromMilliseconds(100)))) << fatal;
 
-            auto largeMessageFromServerToClient = make_unique<Message>(requestBody);
+            auto largeMessageFromServerToClient = std::make_unique<Message>(requestBody);
             largeMessageFromServerToClient->Headers.Add(ActionHeader(testAction));
             largeMessageFromServerToClient->Headers.Add(MessageIdHeader());
-            error = server->SendOneWay(clientTargetOnServer, move(largeMessageFromServerToClient));
+            error = server->SendOneWay(clientTargetOnServer, std::move(largeMessageFromServerToClient));
             Trace.WriteInfo(TraceType, "server send returned {0}, server should be able to send oversized message to client", error);
             expect(error.IsSuccess()) << fatal;
             expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
@@ -1979,7 +1978,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "Increase message size limit on sender: {0} -> {1}", lowMessageSizeLimit, messageSize);
             client->SetMaxOutgoingFrameSize(static_cast<std::uint32_t>(messageSize));
 
-            auto oneway1 = make_unique<Message>(requestBody);
+            auto oneway1 = std::make_unique<Message>(requestBody);
             oneway1->Headers.Add(ActionHeader(testAction));
             oneway1->Headers.Add(MessageIdHeader());
             error = client->SendOneWay(target, std::move(oneway1));
@@ -1994,7 +1993,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "wait for old connection cleanup to complete so that new messages will not be dropped due to cleanup");
             TTestUtil::WaitUntil([&] { return target->ConnectionCount() == 0; }, TimeSpan::FromSeconds(3));
 
-            auto oneway2 = make_unique<Message>(requestBody);
+            auto oneway2 = std::make_unique<Message>(requestBody);
             oneway2->Headers.Add(ActionHeader(testAction));
             oneway2->Headers.Add(MessageIdHeader());
             Trace.WriteInfo(TraceType, "sending after fixing size limits");
@@ -2007,7 +2006,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "Reduce message size limit on receiver: {0} -> {1}", messageSize, lowMessageSizeLimit);
             server->SetMaxIncomingFrameSize(lowMessageSizeLimit);
 
-            auto oneway3 = make_unique<Message>(requestBody);
+            auto oneway3 = std::make_unique<Message>(requestBody);
             oneway3->Headers.Add(ActionHeader(testAction));
             oneway3->Headers.Add(MessageIdHeader());
             error = client->SendOneWay(target, std::move(oneway3));
@@ -2022,7 +2021,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "Reduce message size limit on sender: {0} -> {1}", messageSize, lowMessageSizeLimit);
             client->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
 
-            ping = make_unique<Message>();
+            ping = std::make_unique<Message>();
             ping->Headers.Add(ActionHeader(testAction));
             ping->Headers.Add(ActorHeader(Actor::GenericTestActor));
             ping->Headers.Add(MessageIdHeader());
@@ -2035,7 +2034,7 @@ namespace Transport
             Trace.WriteInfo(TraceType, "client waiting for ping reply to make sure security negotiation is completed on client side");
             expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
-            auto oneway4 = make_unique<Message>(requestBody);
+            auto oneway4 = std::make_unique<Message>(requestBody);
             oneway4->Headers.Add(ActionHeader(testAction));
             oneway4->Headers.Add(MessageIdHeader());
             error = client->SendOneWay(target, std::move(oneway4));
@@ -2057,8 +2056,8 @@ namespace Transport
 
         Assert::DisableTestAssertInThisScope disableTestAssertInThisScope;
 
-        const wstring clientCn = L"client.test.com";
-        const wstring serverCn = L"server.test.com";
+        const std::wstring clientCn = L"client.test.com";
+        const std::wstring serverCn = L"server.test.com";
         InstallTestCertInScope clientCert(L"CN=" + clientCn);
         InstallTestCertInScope serverCert(L"CN=" + serverCn);
 
@@ -2074,14 +2073,14 @@ namespace Transport
             clientCert.Thumbprint()->PrimaryToString(),
             L"");
 
-        auto clientRootSPtr = make_shared<ComponentRoot>();
+        auto clientRootSPtr = std::make_shared<ComponentRoot>();
 
         auto client = TcpDatagramTransport::CreateClient();
         expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
         auto size = 10000;
         client->SetMaxIncomingFrameSize(static_cast<std::uint32_t>(size));
 
-        auto clientDemuxer = make_shared<Demuxer>(*clientRootSPtr, client);
+        auto clientDemuxer = std::make_shared<Demuxer>(*clientRootSPtr, client);
 
         auto rrw = RequestReplyWrapper::Create(client);
         auto requestReply = rrw->InitRequestReply();
@@ -2091,18 +2090,18 @@ namespace Transport
         expect(clientDemuxer->Open().IsSuccess()) << fatal;
         expect(client->Start().IsSuccess()) << fatal;
 
-        auto serverRoot = make_shared<ComponentRoot>();
+        auto serverRoot = std::make_shared<ComponentRoot>();
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
-        auto serverDemuxer = make_shared<Demuxer>(*serverRoot, server);
+        auto serverDemuxer = std::make_shared<Demuxer>(*serverRoot, server);
 
         serverDemuxer->RegisterMessageHandler(
             Actor::GenericTestActor,
             [&](MessageUPtr &, ReceiverContextUPtr & receiverContext)
             {
-                auto reply = (make_unique<Message>(TestMessageBody(size * 100)));
-                auto replyError = receiverContext->Reply(move(reply));
+                auto reply = (std::make_unique<Message>(TestMessageBody(size * 100)));
+                auto replyError = receiverContext->Reply(std::move(reply));
                 Trace.WriteInfo(TraceType, "replyError : {0}", replyError);
                 expect(replyError.IsError(ErrorCodeValue::MessageTooLarge)) << fatal;
             }, false);
@@ -2114,13 +2113,13 @@ namespace Transport
         ManualResetEvent requestCompleted(false);
         TimeSpan timeout = TimeSpan::FromSeconds(20);
 
-        auto request = (make_unique<Message>(TestMessageBody()));
+        auto request = (std::make_unique<Message>(TestMessageBody()));
         request->Headers.Add(ActorHeader(Actor::GenericTestActor));
         request->Headers.Add(MessageIdHeader());
 
         ErrorCode error;
         requestReply->BeginRequest(
-            move(request),
+            std::move(request),
             address,
             timeout,
             [requestReply, &requestCompleted, &error](AsyncOperationSPtr const & operation)
@@ -2150,8 +2149,8 @@ namespace Transport
 
         Assert::DisableTestAssertInThisScope disableTestAssertInThisScope;
 
-        const wstring clientCn = L"client.test.com";
-        const wstring serverCn = L"server.test.com";
+        const std::wstring clientCn = L"client.test.com";
+        const std::wstring serverCn = L"server.test.com";
         InstallTestCertInScope clientCert(L"CN=" + clientCn);
         InstallTestCertInScope serverCert(L"CN=" + serverCn);
 
@@ -2167,12 +2166,12 @@ namespace Transport
             clientCert.Thumbprint()->PrimaryToString(),
             L"");
 
-        auto clientRootSPtr = make_shared<ComponentRoot>();
+        auto clientRootSPtr = std::make_shared<ComponentRoot>();
 
         auto client = TcpDatagramTransport::CreateClient();
         expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
 
-        auto clientDemuxer = make_shared<Demuxer>(*clientRootSPtr, client);
+        auto clientDemuxer = std::make_shared<Demuxer>(*clientRootSPtr, client);
 
         auto rrw = RequestReplyWrapper::Create(client);
         auto requestReply = rrw->InitRequestReply();
@@ -2182,22 +2181,22 @@ namespace Transport
         expect(clientDemuxer->Open().IsSuccess()) << fatal;
         expect(client->Start().IsSuccess()) << fatal;
 
-        auto serverRoot = make_shared<ComponentRoot>();
+        auto serverRoot = std::make_shared<ComponentRoot>();
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
         std::uint32_t serverOutgoingLimit = 10000;
         server->SetMaxOutgoingFrameSize(serverOutgoingLimit);
 
-        auto serverDemuxer = make_shared<Demuxer>(*serverRoot, server);
+        auto serverDemuxer = std::make_shared<Demuxer>(*serverRoot, server);
 
         serverDemuxer->RegisterMessageHandler(
             Actor::GenericTestActor,
             [&](MessageUPtr &, ReceiverContextUPtr & receiverContext)
             {
-                auto reply = (make_unique<Message>(TestMessageBody(serverOutgoingLimit * 100)));
+                auto reply = (std::make_unique<Message>(TestMessageBody(serverOutgoingLimit * 100)));
                 expect(receiverContext->ReplyTarget->MaxOutgoingMessageSize() > TransportSecurity::Test_GetInternalMaxFrameSize(serverOutgoingLimit)) << fatal;
-                auto replyError = receiverContext->Reply(move(reply));
+                auto replyError = receiverContext->Reply(std::move(reply));
                 Trace.WriteInfo(TraceType, "reply error: {0}", replyError);
                 expect(replyError.IsSuccess()) << fatal;
             },
@@ -2210,13 +2209,13 @@ namespace Transport
         ManualResetEvent requestCompleted(false);
         TimeSpan timeout = TimeSpan::FromSeconds(3);
 
-        auto request = (make_unique<Message>(TestMessageBody()));
+        auto request = (std::make_unique<Message>(TestMessageBody()));
         request->Headers.Add(ActorHeader(Actor::GenericTestActor));
         request->Headers.Add(MessageIdHeader());
 
         ErrorCode error;
         requestReply->BeginRequest(
-            move(request),
+            std::move(request),
             address,
             timeout,
             [requestReply, &requestCompleted, &error](AsyncOperationSPtr const & operation)
@@ -2407,7 +2406,7 @@ namespace Transport
         {
             Trace.WriteInfo(TraceType, "delete header = {0}", deleteHeaderFlags[f]);
 
-            for (size_t i = 1; i < 100; ++ i)
+            for (std::size_t i = 1; i < 100; ++ i)
             {
                 SignTestWithDeletedHeaders(i, deleteHeaderFlags[f]);
             }
@@ -2502,7 +2501,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test with certs validated by subject + issuer, chained to untrusted root, success expected" << endl;
+        std::cout << "test with certs validated by subject + issuer, chained to untrusted root, success expected" << std::endl;
 
         auto subjectName = L"untrusted-root.cert-issuer-match.test.servicefabric";
         auto subject = wformatString("CN={0}", subjectName);
@@ -2522,7 +2521,7 @@ namespace Transport
 
         // 1. verify a matching cert (subject + issuer) with an untrusted root is accepted
         subjectIssuerMap.clear();
-        subjectIssuerMap.insert(std::pair<wstring, wstring>(subjectName, cert.Thumbprint()->PrimaryToString()));
+        subjectIssuerMap.insert(std::pair<std::wstring, std::wstring>(subjectName, cert.Thumbprint()->PrimaryToString()));
         auto names = SecurityConfig::X509NameMap::Parse(subjectIssuerMap);
         ThumbprintSet emptyX5tSet = {};
         auto result = SecurityContextSsl::VerifyCertificate(
@@ -2538,7 +2537,7 @@ namespace Transport
 
         // 2. Verify a subject-matching cert is not accepted if the issuer is missing
         subjectIssuerMap.clear();
-        subjectIssuerMap.insert(std::pair<wstring, wstring>(subjectName, L""));
+        subjectIssuerMap.insert(std::pair<std::wstring, std::wstring>(subjectName, L""));
         names = SecurityConfig::X509NameMap::Parse(subjectIssuerMap);
         result = SecurityContextSsl::VerifyCertificate(
             L"untrusted root cert test.2 - no issuer",  // trace id
@@ -2553,7 +2552,7 @@ namespace Transport
 
         // 3. Verify a subject-matching cert is not accepted if the issuer does not match
         subjectIssuerMap.clear();
-        subjectIssuerMap.insert(std::pair<wstring, wstring>(subjectName, L"deadbeef00deadbeef00deadbeef00deadbeef00"));
+        subjectIssuerMap.insert(std::pair<std::wstring, std::wstring>(subjectName, L"deadbeef00deadbeef00deadbeef00deadbeef00"));
         names = SecurityConfig::X509NameMap::Parse(subjectIssuerMap);
         result = SecurityContextSsl::VerifyCertificate(
             L"untrusted root cert test.3 - mismatching issuer", // trace id
@@ -2568,7 +2567,7 @@ namespace Transport
 
         // 4. verify a non-matching cert is not accepted
         subjectIssuerMap.clear();
-        subjectIssuerMap.insert(std::pair<wstring, wstring>(L"unexpected.match", cert.Thumbprint()->PrimaryToString()));
+        subjectIssuerMap.insert(std::pair<std::wstring, std::wstring>(L"unexpected.match", cert.Thumbprint()->PrimaryToString()));
         names = SecurityConfig::X509NameMap::Parse(subjectIssuerMap);
         result = SecurityContextSsl::VerifyCertificate(
             L"untrusted root cert test.4 - mismatching subject",// trace id
@@ -2604,7 +2603,7 @@ namespace Transport
         expect(client->SetSecurity(clientSecurity).IsSuccess()) << fatal;
         expect(client->Start().IsSuccess()) << fatal;
 
-        auto msg(make_unique<Message>());
+        auto msg(std::make_unique<Message>());
         msg->Headers.Add(MessageIdHeader());
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
@@ -2619,7 +2618,7 @@ namespace Transport
             connectionFaulted.Set();
         });
 
-        client->SendOneWay(target, move(msg));
+        client->SendOneWay(target, std::move(msg));
 
         expect(connectionFaulted.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
         Trace.WriteInfo(TraceType, "connetion fault = {0}", error);
@@ -2635,7 +2634,7 @@ namespace Transport
 
         InstallTestCertInScope cert;
 
-        vector<SecurityCredentialsSPtr> cred;
+        std::vector<SecurityCredentialsSPtr> cred;
         auto err = SecurityCredentials::AcquireSsl(
             cert.StoreLocation(),
             cert.StoreName(),
@@ -2644,7 +2643,7 @@ namespace Transport
             nullptr);
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
-        vector<SecurityCredentialsSPtr> cred2;
+        std::vector<SecurityCredentialsSPtr> cred2;
         err = SecurityCredentials::AcquireSsl(
             cert.StoreLocation(),
             cert.StoreName(),
@@ -2674,7 +2673,7 @@ namespace Transport
         InstallTestCertInScope testCert2_3(L"CN=" + cn2, nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(70));
 
         auto securitySettings  = TTestUtil::CreateX509Settings(cn1, cn2, L"DoesNotMatterForThisTest", L"");
-        vector<SecurityCredentialsSPtr> credentials, svrCredentials;
+        std::vector<SecurityCredentialsSPtr> credentials, svrCredentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2692,7 +2691,7 @@ namespace Transport
         expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
-        vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
+        std::vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
         error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2726,7 +2725,7 @@ namespace Transport
         InstallTestCertInScope testCert2_3(L"CN=" + cn2, nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(72));
 
         auto securitySettings = TTestUtil::CreateX509Settings(cn2, cn1, L"DoesNotMatterForThisTest", L"");
-        vector<SecurityCredentialsSPtr> credentials;
+        std::vector<SecurityCredentialsSPtr> credentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2762,7 +2761,7 @@ namespace Transport
         InstallTestCertInScope testCert2_3(L"CN=" + cn2, nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(70));
 
         auto securitySettings = TTestUtil::CreateX509Settings(cn1, cn2, L"DoesNotMatterForThisTest", L"");
-        vector<SecurityCredentialsSPtr> svrCredentials;
+        std::vector<SecurityCredentialsSPtr> svrCredentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2778,7 +2777,7 @@ namespace Transport
         expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
-        vector<SecurityCredentialsSPtr> svrCredentials2;
+        std::vector<SecurityCredentialsSPtr> svrCredentials2;
         error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2806,7 +2805,7 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "findValue has both cn1 and cn2, but testCert2 is not installed");
         auto securitySettings = TTestUtil::CreateX509Settings(cn1, cn2, L"DoesNotMatterForThisTest", L"");
-        vector<SecurityCredentialsSPtr> credentials, svrCredentials;
+        std::vector<SecurityCredentialsSPtr> credentials, svrCredentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2844,7 +2843,7 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "findValue has both cn1 and cn2, but testCert1 is not installed");
         auto securitySettings = TTestUtil::CreateX509Settings(cn1, cn2, L"DoesNotMatterForThisTest", L"");
-        vector<SecurityCredentialsSPtr> credentials, svrCredentials;
+        std::vector<SecurityCredentialsSPtr> credentials, svrCredentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2862,7 +2861,7 @@ namespace Transport
         expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2_2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
-        vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
+        std::vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
         error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2893,7 +2892,7 @@ namespace Transport
             L"DoesNotMatterForThisTest",
             L"");
 
-        vector<SecurityCredentialsSPtr> credentials, svrCredentials;
+        std::vector<SecurityCredentialsSPtr> credentials, svrCredentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2911,7 +2910,7 @@ namespace Transport
         expect(svrCredentials.front()->X509CertThumbprint() == *(testCert2.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
-        vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
+        std::vector<SecurityCredentialsSPtr> credentials2, svrCredentials2;
         error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2942,7 +2941,7 @@ namespace Transport
             L"DoesNotMatterForThisTest",
             L"");
 
-        vector<SecurityCredentialsSPtr> credentials;
+        std::vector<SecurityCredentialsSPtr> credentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2958,7 +2957,7 @@ namespace Transport
         expect(credentials.front()->X509CertThumbprint() == *(testCert1.Thumbprint())) << fatal;
 
         Trace.WriteInfo(TraceType, "reload should get the same result");
-        vector<SecurityCredentialsSPtr> credentials2;
+        std::vector<SecurityCredentialsSPtr> credentials2;
         error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -2988,7 +2987,7 @@ namespace Transport
             L"DoesNotMatterForThisTest",
             L"");
 
-        vector<SecurityCredentialsSPtr> svrCredentials;
+        std::vector<SecurityCredentialsSPtr> svrCredentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -3022,7 +3021,7 @@ namespace Transport
             L"DoesNotMatterForThisTest",
             L"");
 
-        vector<SecurityCredentialsSPtr> credentials;
+        std::vector<SecurityCredentialsSPtr> credentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -3056,7 +3055,7 @@ namespace Transport
             L"DoesNotMatterForThisTest",
             L"");
 
-        vector<SecurityCredentialsSPtr> svrCredentials;
+        std::vector<SecurityCredentialsSPtr> svrCredentials;
         auto error = SecurityCredentials::AcquireSsl(
             securitySettings.X509StoreLocation(),
             securitySettings.X509StoreName(),
@@ -3169,7 +3168,7 @@ namespace Transport
 
     struct TestMessageHeader : MessageHeader<MessageHeaderId::Example>, public Serialization::FabricSerializable
     {
-        TestMessageHeader(size_t size)
+        TestMessageHeader(std::size_t size)
         {
             data_.reserve(size);
             for (std::uint32_t i = 0; i < size; ++ i)
@@ -3274,11 +3273,11 @@ namespace Transport
             MessageUPtr message;
             if (bodySizes[i] == 0)
             {
-                message = make_unique<Message>();
+                message = std::make_unique<Message>();
             }
             else
             {
-                message = make_unique<Message>(TestMessageBody(bodySizes[i]));
+                message = std::make_unique<Message>(TestMessageBody(bodySizes[i]));
             }
 
             if (headerSizes[i] > 0)
@@ -3298,7 +3297,7 @@ namespace Transport
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    void SecureTransportTests::SignTestWithDeletedHeaders(size_t outgoingHeaderChunkSize, bool deleteHeader)
+    void SecureTransportTests::SignTestWithDeletedHeaders(std::size_t outgoingHeaderChunkSize, bool deleteHeader)
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
@@ -3322,7 +3321,7 @@ namespace Transport
         });
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             receiver,
             testAction,
@@ -3331,7 +3330,7 @@ namespace Transport
                 Trace.WriteInfo(TraceType, "[receiver] got a message {0} from {1}", message->MessageId, st->Address());
                 messageReceived.Set();
 
-                for (size_t i = 16; i < 48; ++i)
+                for (std::size_t i = 16; i < 48; ++i)
                 {
                     message->Headers.Add(TestMessageHeader(i));
                 }
@@ -3339,7 +3338,7 @@ namespace Transport
                 if (deleteHeader)
                 {
                     // Delete some headers to verify deleted-header-skipping when generating signature
-                    size_t i = 0;
+                    std::size_t i = 0;
                     for(auto header = message->Headers.Begin(); header != message->Headers.End(); ++i)
                     {
                         if (((outgoingHeaderChunkSize % 2) == 0) && ((i % 2) == 0))
@@ -3363,13 +3362,13 @@ namespace Transport
         expect(sender->Start().IsSuccess()) << fatal;
         expect(receiver->Start().IsSuccess()) << fatal;
 
-        wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
+        std::wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
         expect(target) << fatal;
 
-        auto message = make_unique<Message>();
-        for (size_t i = 0; i < 32; ++i)
+        auto message = std::make_unique<Message>();
+        for (std::size_t i = 0; i < 32; ++i)
         {
             message->Headers.Add(TestMessageHeader(i));
         }
@@ -3377,7 +3376,7 @@ namespace Transport
         if (deleteHeader)
         {
             // Delete some headers to verify deleted-header-skipping when generating signature
-            size_t i = 0;
+            std::size_t i = 0;
             for(auto header = message->Headers.Begin(); header != message->Headers.End(); ++i)
             {
                 if (((outgoingHeaderChunkSize % 2) == 0) && ((i % 2) == 0))
@@ -3455,7 +3454,7 @@ namespace Transport
                     else
                     {
                         Trace.WriteInfo(TraceType, "enable admin role with client cert commonName");
-                        wstring certCommonName;
+                        std::wstring certCommonName;
                         error = CryptoUtility::GetCertificateCommonName(
                             securitySettings.X509StoreLocation(),
                             securitySettings.X509StoreName(),
@@ -3496,7 +3495,7 @@ namespace Transport
         expect(error.IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
             server,
             testAction,
@@ -3535,14 +3534,14 @@ namespace Transport
         error = client->Start();
         expect(error.IsSuccess()) << fatal;
 
-        auto message = make_unique<Message>();
+        auto message = std::make_unique<Message>();
         message->Headers.Add(ActionHeader(testAction));
         message->Headers.Add(MessageIdHeader());
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress(), L"", TransportSecurity().LocalWindowsIdentity());
         expect(target) << fatal;
 
-        error = client->SendOneWay(target, move(message));
+        error = client->SendOneWay(target, std::move(message));
         expect(error.IsSuccess()) << fatal;
 
         messageReceived.WaitOne(TimeSpan::FromSeconds(30));
@@ -3554,7 +3553,7 @@ namespace Transport
         TransportConfig::GetConfig().ConnectionOpenTimeout = TimeSpan::FromSeconds(3);
         auto restore = Common::OnScopeExit([savedConnectionOpenTimeout] { TransportConfig::GetConfig().ConnectionOpenTimeout = savedConnectionOpenTimeout; });
 
-        const wstring listenerCn = L"NegotiationTimeoutTest";
+        const std::wstring listenerCn = L"NegotiationTimeoutTest";
         InstallTestCertInScope listenerCert(L"CN=" + listenerCn);
 
         SecuritySettings securitySettings;
@@ -3645,7 +3644,7 @@ namespace Transport
         expect(server->SetSecurity(serverSecurity).IsSuccess()) << fatal;
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetListenAddress();
+        std::wstring testAction = TTestUtil::GetListenAddress();
         TTestUtil::SetMessageHandler(
             server,
             testAction,
@@ -3667,14 +3666,14 @@ namespace Transport
         expect(client->Start().IsSuccess()) << fatal;
 
 
-        auto msg(make_unique<Message>());
+        auto msg(std::make_unique<Message>());
         msg->Headers.Add(ActionHeader(testAction));
         msg->Headers.Add(MessageIdHeader());
 
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress());
         expect(target) << fatal;
 
-        client->SendOneWay(target, move(msg));
+        client->SendOneWay(target, std::move(msg));
         if (shouldPass)
         {
             expect(messageReceived.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
@@ -3703,8 +3702,8 @@ namespace Transport
         std::wstring const & senderAddress,
         std::wstring const & receiverAddress)
     {
-        const wstring senderCn = L"sender.test.com";
-        const wstring receiverCn = L"receiver.test.com";
+        const std::wstring senderCn = L"sender.test.com";
+        const std::wstring receiverCn = L"receiver.test.com";
         InstallTestCertInScope senderCert(L"CN=" + senderCn);
         InstallTestCertInScope receiverCert(L"CN=" + receiverCn);
 
@@ -3727,8 +3726,8 @@ namespace Transport
         std::wstring const & senderAddress,
         std::wstring const & receiverAddress)
     {
-        const wstring senderCn = L"sender.test.com";
-        const wstring receiverCn = L"receiver.test.com";
+        const std::wstring senderCn = L"sender.test.com";
+        const std::wstring receiverCn = L"receiver.test.com";
         InstallTestCertInScope senderCert(L"CN=" + senderCn);
         InstallTestCertInScope receiverCert(L"CN=" + receiverCn);
 
@@ -3751,8 +3750,8 @@ namespace Transport
         std::wstring const & senderAddress,
         std::wstring const & receiverAddress)
     {
-        const wstring senderCn = L"sender.test.com";
-        const wstring receiverCn = L"receiver.test.com";
+        const std::wstring senderCn = L"sender.test.com";
+        const std::wstring receiverCn = L"receiver.test.com";
         InstallTestCertInScope senderCert(L"CN=" + senderCn);
         InstallTestCertInScope receiverCert(L"CN=" + receiverCn);
 
@@ -3790,7 +3789,7 @@ namespace Transport
 
         // Make sure message body span more than one chunk on the incoming side
         std::wstring requestBodyString;
-        size_t targetMessageBodySize = 2 * TransportConfig::GetConfig().SslReceiveChunkSize + 1;
+        std::size_t targetMessageBodySize = 2 * TransportConfig::GetConfig().SslReceiveChunkSize + 1;
         while((requestBodyString.size() * sizeof(wchar_t)) < targetMessageBodySize)
         {
             requestBodyString += L"Message ";
@@ -3844,7 +3843,7 @@ namespace Transport
 
                 messageReceived.Set();
 
-                auto reply = make_unique<Message>(replyBody);
+                auto reply = std::make_unique<Message>(replyBody);
                 reply->Headers.Add(ActionHeader(replyAction));
                 reply->Headers.Add(replyIdHeader);
 
@@ -3857,11 +3856,11 @@ namespace Transport
 
         expect(receiver->Start().IsSuccess()) << fatal;
 
-        wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
+        std::wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
         expect(target) << fatal;
 
-        auto oneway = make_unique<Message>(requestBody);
+        auto oneway = std::make_unique<Message>(requestBody);
         oneway->Headers.Add(ActionHeader(requestAction));
         oneway->Headers.Add(requestIdHeader);
 
@@ -3923,14 +3922,14 @@ namespace Transport
         expect(sender->Start().IsSuccess()) << fatal;
 
         auto wsme = SecurityConfig::GetConfig().WindowsSecurityMaxEncryptSize;
-        auto bb0 = make_shared<ByteBuffer>(1024);
-        auto bb1 = make_shared<ByteBuffer>(wsme + 1024);
-        auto bb2 = make_shared<ByteBuffer>(wsme * 3 + 1024);
-        auto bb3 = make_shared<ByteBuffer>(wsme * 5 + 1024);
-        auto bb4 = make_shared<ByteBuffer>(wsme * 7 + 1024);
-        auto bb5 = make_shared<ByteBuffer>(wsme * 8);
+        auto bb0 = std::make_shared<ByteBuffer>(1024);
+        auto bb1 = std::make_shared<ByteBuffer>(wsme + 1024);
+        auto bb2 = std::make_shared<ByteBuffer>(wsme * 3 + 1024);
+        auto bb3 = std::make_shared<ByteBuffer>(wsme * 5 + 1024);
+        auto bb4 = std::make_shared<ByteBuffer>(wsme * 7 + 1024);
+        auto bb5 = std::make_shared<ByteBuffer>(wsme * 8);
 
-        vector<const_buffer> bufferList = {
+        std::vector<const_buffer> bufferList = {
             const_buffer(bb0->data(), bb0->size()),
             const_buffer(bb1->data(), bb1->size()),
             const_buffer(bb2->data(), bb2->size()),
@@ -3938,7 +3937,7 @@ namespace Transport
             const_buffer(bb4->data(), bb4->size()),
             const_buffer(bb5->data(), bb5->size()) };
 
-        auto msgWithLargeBufferChunk = make_unique<Message>(
+        auto msgWithLargeBufferChunk = std::make_unique<Message>(
             bufferList,
             [bb0, bb1, bb2, bb3, bb4, bb5](std::vector<Common::const_buffer> const &, void*) {},
             nullptr);
@@ -3988,7 +3987,7 @@ namespace Transport
                     expect(incomingSize == expectedSize) << fatal;
                     messageReceived.Set();
 
-                    auto reply = make_unique<Message>(TestMessageBody(replyBodySize));
+                    auto reply = std::make_unique<Message>(TestMessageBody(replyBodySize));
                     reply->Headers.Add(ActionHeader(action));
                     reply->Headers.Add(MessageIdHeader());
 
@@ -3999,7 +3998,7 @@ namespace Transport
 
         expect(receiver->Start().IsSuccess()) << fatal;
 
-        wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
+        std::wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"", localListenerIdentity);
         expect(target) << fatal;
 
@@ -4008,13 +4007,13 @@ namespace Transport
         {
             TestMessageBody requestBody(maxRequestSize * i / requestTotal + i);
 
-            auto oneway = make_unique<Message>(requestBody);
+            auto oneway = std::make_unique<Message>(requestBody);
             oneway->Headers.Add(ActionHeader(action));
             oneway->Headers.Add(MessageIdHeader());
 
             Trace.WriteInfo(TraceType, "sending message {0} ...");
             sender->SendOneWay(target, std::move(oneway));
-            this_thread::yield();
+            std::this_thread::yield();
         }
 
         // send message with large chunks to test that SecurityContextWin properly breaks up large buffer chunks to fit when framing protection is enabled
@@ -4096,7 +4095,7 @@ namespace Transport
 
         expect(node2->Start().IsSuccess()) << fatal;
 
-        wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
+        std::wstring localListenerIdentity = TransportSecurity().LocalWindowsIdentity();
 
         Threadpool::Post([&]
         {
@@ -4107,7 +4106,7 @@ namespace Transport
             {
                 TestMessageBody requestBody(requestBodySize);
 
-                auto oneway = make_unique<Message>(requestBody);
+                auto oneway = std::make_unique<Message>(requestBody);
                 oneway->Headers.Add(ActionHeader(action));
                 oneway->Headers.Add(MessageIdHeader());
 
@@ -4125,7 +4124,7 @@ namespace Transport
 
             for (int i = 1; i <= messageToSend; ++i)
             {
-                auto oneway = make_unique<Message>();
+                auto oneway = std::make_unique<Message>();
                 oneway->Headers.Add(ActionHeader(action));
                 oneway->Headers.Add(MessageIdHeader());
 
@@ -4169,8 +4168,8 @@ namespace Transport
 #endif
 
     void SecureTransportTests::ClaimAuthTestClientSend(
-        wstring const & receiverAddress,
-        wstring const & clientClaims,
+        std::wstring const & receiverAddress,
+        std::wstring const & clientClaims,
         bool expectFailure,
         bool clientIsAdmin,
         std::wstring const clientCertFindValue,
@@ -4197,7 +4196,7 @@ namespace Transport
         auto sender = DatagramTransportFactory::CreateTcpClient();
         expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
 
-        auto request(make_unique<Message>());
+        auto request(std::make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
 
         AutoResetEvent replyReceived;
@@ -4217,7 +4216,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiverAddress);
         expect(target) << fatal;
 
-        sender->SendOneWay(target, move(request));
+        sender->SendOneWay(target, std::move(request));
         if (expectFailure)
         {
             expect(!(replyReceived.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
@@ -4229,9 +4228,9 @@ namespace Transport
     }
 
     void SecureTransportTests::ClaimAuthTestClientSend2(
-        wstring const & receiverAddress,
-        wstring const & svrCertThumbprint,
-        wstring const & clientClaims,
+        std::wstring const & receiverAddress,
+        std::wstring const & svrCertThumbprint,
+        std::wstring const & clientClaims,
         bool expectFailure,
         bool clientIsAdmin,
         std::wstring const clientCertFindValue)
@@ -4258,7 +4257,7 @@ namespace Transport
         auto sender = DatagramTransportFactory::CreateTcpClient();
         expect(sender->SetSecurity(clientSecurity).IsSuccess()) << fatal;
 
-        auto request(make_unique<Message>());
+        auto request(std::make_unique<Message>());
         request->Headers.Add(MessageIdHeader());
 
         AutoResetEvent replyReceived;
@@ -4278,7 +4277,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiverAddress);
         expect(target) << fatal;
 
-        sender->SendOneWay(target, move(request));
+        sender->SendOneWay(target, std::move(request));
         if (expectFailure)
         {
             expect(!(replyReceived.WaitOne(TimeSpan::FromSeconds(1)))) << fatal;
@@ -4349,13 +4348,13 @@ namespace Transport
                 {
                     TestMessageBody requestBody(maxMessageSize * i / requestTotal + i);
 
-                    auto oneway = make_unique<Message>(requestBody);
+                    auto oneway = std::make_unique<Message>(requestBody);
                     oneway->Headers.Add(ActionHeader(msgAction));
                     oneway->Headers.Add(MessageIdHeader());
 
                     Trace.WriteInfo(TraceType, "sending message {0} ...");
                     sender->SendOneWay(target, std::move(oneway));
-                    this_thread::yield();
+                    std::this_thread::yield();
                 }
 
                 auto waitTime = TimeSpan::FromSeconds(60);
@@ -4405,7 +4404,7 @@ namespace Transport
 
                     if (++receiveCount == requestTotal)
                     {
-                        auto reply = make_unique<Message>(TestMessageBody(replyBodySize));
+                        auto reply = std::make_unique<Message>(TestMessageBody(replyBodySize));
                         reply->Headers.Add(ActionHeader(msgAction));
                         reply->Headers.Add(MessageIdHeader());
 
@@ -4418,15 +4417,15 @@ namespace Transport
 
                 expect(receiver->Start().IsSuccess()) << fatal;
 
-                cout << "server started listening on " << StringUtility::Utf16ToUtf8(receiver->ListenAddress()) << endl;
+                std::cout << "server started listening on " << StringUtility::Utf16ToUtf8(receiver->ListenAddress()) << std::endl;
 
 #ifdef PLATFORM_UNIX
-                cout << "run the following command to start client on Windows:" << endl;
-                cout << StringUtility::Utf16ToUtf8(wformatString("    set {0}={1} & Transport.Test.exe --run_test=X509Compat/Client", svrAddressEnv, receiver->ListenAddress())) << endl;
-                cout << StringUtility::Utf16ToUtf8(wformatString("    set {0}={1} & Transport.Test.exe --run_test=X509Compat/Client2", svrAddressEnv, receiver->ListenAddress())) << endl;
+                std::cout << "run the following command to start client on Windows:" << std::endl;
+                std::cout << StringUtility::Utf16ToUtf8(wformatString("    set {0}={1} & Transport.Test.exe --run_test=X509Compat/Client", svrAddressEnv, receiver->ListenAddress())) << std::endl;
+                std::cout << StringUtility::Utf16ToUtf8(wformatString("    set {0}={1} & Transport.Test.exe --run_test=X509Compat/Client2", svrAddressEnv, receiver->ListenAddress())) << std::endl;
 #else
-                cout << "run the following command to start client on Linux:" << endl;
-                cout << StringUtility::Utf16ToUtf8(wformatString("    {0}={1} ./Transport.Test.exe --run_test=X509Compat/Client", svrAddressEnv, receiver->ListenAddress())) << endl;
+                std::cout << "run the following command to start client on Linux:" << std::endl;
+                std::cout << StringUtility::Utf16ToUtf8(wformatString("    {0}={1} ./Transport.Test.exe --run_test=X509Compat/Client", svrAddressEnv, receiver->ListenAddress())) << std::endl;
 #endif
 
                 auto waitTime = TimeSpan::FromSeconds(300);
@@ -4533,8 +4532,8 @@ namespace Transport
         bool disableIncomingMessageSizeLimitOnClient,
         bool disableOutgoingMessageSizeLimitOnServer)
     {
-        const wstring clientCn = L"client.test.com";
-        const wstring serverCn = L"server.test.com";
+        const std::wstring clientCn = L"client.test.com";
+        const std::wstring serverCn = L"server.test.com";
         InstallTestCertInScope clientCert(L"CN=" + clientCn);
         InstallTestCertInScope serverCert(L"CN=" + serverCn);
 
@@ -4585,7 +4584,7 @@ namespace Transport
         TcpTestMessage requestBody(requestBodyString);
 
         AutoResetEvent messageReceived;
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
         ISendTarget::SPtr clientTargetOnServer;
         TTestUtil::SetMessageHandler(
             server,
@@ -4631,7 +4630,7 @@ namespace Transport
         ISendTarget::SPtr target = client->ResolveTarget(server->ListenAddress(), L"");
         expect(target) << fatal;
 
-        auto ping = make_unique<Message>();
+        auto ping = std::make_unique<Message>();
         ping->Headers.Add(ActionHeader(testAction));
         ping->Headers.Add(ActorHeader(Actor::GenericTestActor));
         ping->Headers.Add(MessageIdHeader());
@@ -4646,7 +4645,7 @@ namespace Transport
         //are admin clients, oversized outgoing messages from admin clients should not be dropped either before
         //or after the connection is confirmed
 
-        auto oneway = make_unique<Message>(requestBody);
+        auto oneway = std::make_unique<Message>(requestBody);
         oneway->Headers.Add(ActionHeader(testAction));
         oneway->Headers.Add(MessageIdHeader());
 
@@ -4655,10 +4654,10 @@ namespace Transport
         expect(error.IsSuccess()) << fatal;
         expect(messageReceived.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
-        auto largeMessageFromServerToClient = make_unique<Message>(requestBody);
+        auto largeMessageFromServerToClient = std::make_unique<Message>(requestBody);
         largeMessageFromServerToClient->Headers.Add(ActionHeader(testAction));
         largeMessageFromServerToClient->Headers.Add(MessageIdHeader());
-        error = server->SendOneWay(clientTargetOnServer, move(largeMessageFromServerToClient));
+        error = server->SendOneWay(clientTargetOnServer, std::move(largeMessageFromServerToClient));
         Trace.WriteInfo(TraceType, "server send returned {0}", error);
 
         if (disableIncomingMessageSizeLimitOnClient)
@@ -4705,8 +4704,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring serverCertThumbprint = L"93CDFEA6416084BF700A49DC656B2778718C65AF";
-        wstring clientCertThumbprint = L"EDFF522AD07C5E1760E685A4F3AF5C67A4CA96BB";
+        std::wstring serverCertThumbprint = L"93CDFEA6416084BF700A49DC656B2778718C65AF";
+        std::wstring clientCertThumbprint = L"EDFF522AD07C5E1760E685A4F3AF5C67A4CA96BB";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509SettingsTp(
             clientCertThumbprint,
@@ -4729,8 +4728,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring server = L"server";
-        wstring client = L"client";
+        std::wstring server = L"server";
+        std::wstring client = L"client";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509Settings(
             client,
@@ -4753,12 +4752,12 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test should pass as crl checking is disabled in Transport.Test.exe.cfg" << endl;
+        std::cout << "test should pass as crl checking is disabled in Transport.Test.exe.cfg" << std::endl;
 
-        wstring certToLoad = L"*.eastus.cloudapp.azure.com";
-        wstring server = L"server.eastus.cloudapp.azure.com";
-        wstring client = L"client.eastus.cloudapp.azure.com";
-        wstring issuerCertThumbprint = L"97EFF3028677894BDD4F9AC53F789BEE5DF4AD86";
+        std::wstring certToLoad = L"*.eastus.cloudapp.azure.com";
+        std::wstring server = L"server.eastus.cloudapp.azure.com";
+        std::wstring client = L"client.eastus.cloudapp.azure.com";
+        std::wstring issuerCertThumbprint = L"97EFF3028677894BDD4F9AC53F789BEE5DF4AD86";
 
         SecurityConfig::X509NameMap serverMap;
         serverMap.Add(server, issuerCertThumbprint);
@@ -4783,7 +4782,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test should pass as crl retrieval failure is ignored" << endl;
+        std::cout << "test should pass as crl retrieval failure is ignored" << std::endl;
         auto savedValue = SecurityConfig::GetConfig().CrlCheckingFlag;
         SecurityConfig::GetConfig().CrlCheckingFlag = 0x40000000;
         auto savedValue2 = SecurityConfig::GetConfig().IgnoreCrlOfflineError;
@@ -4797,9 +4796,9 @@ namespace Transport
             SecurityConfig::GetConfig().IgnoreSvrCrlOfflineError = savedValue3;
         });
 
-        wstring certToLoad = L"*.eastus.cloudapp.azure.com";
-        wstring server = L"server.eastus.cloudapp.azure.com";
-        wstring client = L"client.eastus.cloudapp.azure.com";
+        std::wstring certToLoad = L"*.eastus.cloudapp.azure.com";
+        std::wstring server = L"server.eastus.cloudapp.azure.com";
+        std::wstring client = L"client.eastus.cloudapp.azure.com";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509Settings(
             certToLoad,
@@ -4822,7 +4821,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "failure expected as crl is not available from Linux machines" << endl;
+        std::cout << "failure expected as crl is not available from Linux machines" << std::endl;
         auto savedValue = SecurityConfig::GetConfig().CrlCheckingFlag;
         SecurityConfig::GetConfig().CrlCheckingFlag = 0x40000000;
         auto restore = Common::OnScopeExit([=]
@@ -4830,9 +4829,9 @@ namespace Transport
             SecurityConfig::GetConfig().CrlCheckingFlag = savedValue;
         });
 
-        wstring certToLoad = L"*.eastus.cloudapp.azure.com";
-        wstring server = L"server.eastus.cloudapp.azure.com";
-        wstring client = L"client.eastus.cloudapp.azure.com";
+        std::wstring certToLoad = L"*.eastus.cloudapp.azure.com";
+        std::wstring server = L"server.eastus.cloudapp.azure.com";
+        std::wstring client = L"client.eastus.cloudapp.azure.com";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509Settings(
             certToLoad,
@@ -4855,14 +4854,14 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test with revoked certs, failure expected" << endl;
+        std::cout << "test with revoked certs, failure expected" << std::endl;
 
         int savedValue = SecurityConfig::GetConfig().CrlCheckingFlag;
         SecurityConfig::GetConfig().CrlCheckingFlag = 0x40000000;
         auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().CrlCheckingFlag = savedValue; });
 
-        wstring server = L"revoked";
-        wstring client = L"revoked";
+        std::wstring server = L"revoked";
+        std::wstring client = L"revoked";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509Settings(
             client,
@@ -4885,10 +4884,10 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test with certs chained to untrusted root, failure expected" << endl;
+        std::cout << "test with certs chained to untrusted root, failure expected" << std::endl;
 
-        wstring server = L"WinFabric-Test-SAN1-Alice";
-        wstring client= L"WinFabric-Test-SAN1-Alice";
+        std::wstring server = L"WinFabric-Test-SAN1-Alice";
+        std::wstring client= L"WinFabric-Test-SAN1-Alice";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509Settings(
             client,
@@ -4911,12 +4910,12 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        cout << "test with certs chained to untrusted root, test should pass since auth is done by cert thumbprint matching" << endl;
+        std::cout << "test with certs chained to untrusted root, test should pass since auth is done by cert thumbprint matching" << std::endl;
 
-        wstring server = L"WinFabric-Test-SAN1-Alice";
-        wstring client= L"WinFabric-Test-SAN1-Alice";
-        wstring serverCertThumbprint = L"7812205A39D22376DAA037F05AEDE3601A7E64BF";
-        wstring clientCertThumbprint = L"7812205A39D22376DAA037F05AEDE3601A7E64BF";
+        std::wstring server = L"WinFabric-Test-SAN1-Alice";
+        std::wstring client= L"WinFabric-Test-SAN1-Alice";
+        std::wstring serverCertThumbprint = L"7812205A39D22376DAA037F05AEDE3601A7E64BF";
+        std::wstring clientCertThumbprint = L"7812205A39D22376DAA037F05AEDE3601A7E64BF";
 
         SecuritySettings senderSecSettings = TTestUtil::CreateX509SettingsTp(
             clientCertThumbprint,

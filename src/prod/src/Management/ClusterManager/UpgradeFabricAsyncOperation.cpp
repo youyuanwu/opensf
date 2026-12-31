@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "UpgradeFabricAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -27,7 +26,7 @@ AsyncOperationSPtr UpgradeFabricAsyncOperation::BeginAcceptRequest(
     {
         return this->Replica.BeginAcceptUpgradeFabric(
             body,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -35,7 +34,7 @@ AsyncOperationSPtr UpgradeFabricAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

@@ -9,14 +9,13 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const Node::FormatHeader = make_global<wstring>(L"NodeId NodeName");
+GlobalWString const Node::FormatHeader = make_global<std::wstring>(L"NodeId NodeName");
 
 Node::Node(NodeDescription && nodeDescription)
-    : nodeDescription_(move(nodeDescription)),
+    : nodeDescription_(std::move(nodeDescription)),
     nodeImages_()
 {
 }
@@ -28,19 +27,19 @@ Node::Node(Node const& other)
 }
 
 Node::Node(Node && other)
-    : nodeDescription_(move(other.nodeDescription_)),
-    nodeImages_(move(other.nodeImages_))
+    : nodeDescription_(std::move(other.nodeDescription_)),
+    nodeImages_(std::move(other.nodeImages_))
 {
 }
 
 void Node::UpdateDescription(NodeDescription && description)
 {
-    nodeDescription_ = move(description);
+    nodeDescription_ = std::move(description);
 }
 
 void Node::UpdateNodeImages(std::vector<std::wstring>&& images)
 {
-    nodeImages_ = move(images);
+    nodeImages_ = std::move(images);
 }
 
 void Node::WriteTo(TextWriter& writer, FormatOptions const&) const

@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 using namespace Management::ImageModel;
@@ -105,7 +104,7 @@ void RolloutManager::SchedulePendingContextCheck(TimeSpan const delay)
 
 void RolloutManager::PendingContextCheckCallback()
 {
-    size_t pendingContextCount = 0;
+    std::size_t pendingContextCount = 0;
     {
         AcquireExclusiveLock lock(contextsLock_);
 
@@ -193,23 +192,23 @@ void RolloutManager::RecoveryCallback()
         }   // end switch (state)
     }   // end state lock
 
-    size_t appTypeCount = 0; 
-    size_t appCount = 0; 
-    size_t serviceCount = 0;
-    size_t applicationUpgradeCount = 0;
-    size_t fabricProvisionCount = 0;
-    size_t fabricUpgradeCount = 0;
-    size_t infraTaskCount = 0;
-    size_t composeDeploymentCount = 0;
-    size_t composeUpgradeCount = 0;
-    size_t singleInstanceDeploymentCount = 0;
-    size_t singleInstanceDeploymentUpgradeCount = 0;
+    std::size_t appTypeCount = 0;
+    std::size_t appCount = 0;
+    std::size_t serviceCount = 0;
+    std::size_t applicationUpgradeCount = 0;
+    std::size_t fabricProvisionCount = 0;
+    std::size_t fabricUpgradeCount = 0;
+    std::size_t infraTaskCount = 0;
+    std::size_t composeDeploymentCount = 0;
+    std::size_t composeUpgradeCount = 0;
+    std::size_t singleInstanceDeploymentCount = 0;
+    std::size_t singleInstanceDeploymentUpgradeCount = 0;
 
     auto storeTx = StoreTransaction::Create(replica_.ReplicatedStore, replica_.PartitionedReplicaId);
 
     auto activityId = storeTx.ActivityId.GetNestedActivity();
 
-    vector<ApplicationTypeContext> allAppTypeContexts;
+    std::vector<ApplicationTypeContext> allAppTypeContexts;
     ErrorCode error = this->RecoverRolloutContexts<ApplicationTypeContext>(
         storeTx,
         Constants::StoreType_ApplicationTypeContext,
@@ -217,7 +216,7 @@ void RolloutManager::RecoveryCallback()
         appTypeCount,
         allAppTypeContexts);
 
-    vector<ApplicationContext> allApplicationContexts;
+    std::vector<ApplicationContext> allApplicationContexts;
     if (error.IsSuccess())
     {
         error = this->RecoverRolloutContexts<ApplicationContext>(
@@ -230,7 +229,7 @@ void RolloutManager::RecoveryCallback()
     
     if (error.IsSuccess())
     {
-        vector<ServiceContext> allServiceContexts;
+        std::vector<ServiceContext> allServiceContexts;
 
         error = this->RecoverRolloutContexts<ServiceContext>(
             storeTx, 
@@ -337,8 +336,8 @@ void RolloutManager::RecoveryCallback()
         auto operation = AsyncOperation::CreateAndStart<MigrateDataAsyncOperation>(
             *this,
             nextActivityId,
-            move(allAppTypeContexts),
-            move(allApplicationContexts),
+            std::move(allAppTypeContexts),
+            std::move(allApplicationContexts),
             ManagementConfig::GetConfig().MaxCommunicationTimeout,
             [this, nextActivityId](AsyncOperationSPtr const & operation) { this->OnMigrateDataComplete(nextActivityId, operation, false); },
             replica_.CreateAsyncOperationRoot());
@@ -454,7 +453,7 @@ void RolloutManager::Close()
 
 ErrorCode RolloutManager::Enqueue(std::shared_ptr<RolloutContext> && context)
 {
-    shared_ptr<RolloutContext> activeContext;
+    std::shared_ptr<RolloutContext> activeContext;
     {
         AcquireExclusiveLock lock(contextsLock_);
 
@@ -481,7 +480,7 @@ ErrorCode RolloutManager::Enqueue(std::shared_ptr<RolloutContext> && context)
 
     if (context->IsConvertToForceDelete)
     {
-        activeContext->ClientRequest = move(context->ClientRequest);
+        activeContext->ClientRequest = std::move(context->ClientRequest);
     }
 
     // Allow unprovision to interrupt and cancel a pending provision (if any)
@@ -1288,7 +1287,7 @@ void RolloutManager::ProcessFailed(/* [in] */ RolloutContext & context, RolloutS
             context);
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context,
             [this, &context, status](AsyncOperationSPtr const & operation) { this->OnProcessFailedCommitComplete(context, status, operation, false); },
             replica_.CreateAsyncOperationRoot());
@@ -1393,7 +1392,7 @@ void RolloutManager::OnProcessingError(/* [in] */ RolloutContext & context, Erro
         if(innerError.IsSuccess())
         {
             auto operation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 context,
                 [this, &context] (AsyncOperationSPtr const & operation) { this->OnRetryTimeoutCommitComplete(context, operation, false); },
                 replica_.CreateAsyncOperationRoot());
@@ -1632,8 +1631,8 @@ bool RolloutManager::IsRetryable(ErrorCode const & error)
 }
 
 bool RolloutManager::TryAddActiveContextCallerHoldsLock(
-    shared_ptr<RolloutContext> const & context,
-    /* [out] */ shared_ptr<RolloutContext> & activeContext)
+    std::shared_ptr<RolloutContext> const & context,
+    /* [out] */ std::shared_ptr<RolloutContext> & activeContext)
 {
     auto const & mapKey = context->MapKey;
 
@@ -1644,7 +1643,7 @@ bool RolloutManager::TryAddActiveContextCallerHoldsLock(
     {
         activeContext = context;
 
-        activeContexts_.insert(make_pair(mapKey, context));
+        activeContexts_.insert(std::make_pair(mapKey, context));
 
         return true;
     }
@@ -1671,26 +1670,26 @@ void RolloutManager::RemoveActiveContext(/* [in] */ RolloutContext & context)
 // Template functions
 // ******************
 
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationUpgradeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<FabricProvisionContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<FabricUpgradeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<InfrastructureTaskContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationUpgradeContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<FabricProvisionContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<FabricUpgradeContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<InfrastructureTaskContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &);
 
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &, /* [out] */ vector<ApplicationTypeContext> &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &, /* [out] */ vector<ApplicationContext> &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &, /* [out] */ vector<ServiceContext> &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &, /* [out] */ std::vector<ApplicationTypeContext> &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &, /* [out] */ std::vector<ApplicationContext> &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, std::wstring const &, /* [in][out] */ ActivityId &, /* [out] */ std::size_t &, /* [out] */ std::vector<ServiceContext> &);
 
 template <class T>
 ErrorCode RolloutManager::RecoverRolloutContexts(
     StoreTransaction const & storeTx, 
     std::wstring const & type, 
     /* [in][out] */ ActivityId & activityId,
-    /* [out] */ size_t & recoveryCount)
+    /* [out] */ std::size_t & recoveryCount)
 {
-    vector<T> unused;
+    std::vector<T> unused;
     return RecoverRolloutContexts(storeTx, type, activityId, recoveryCount, unused);
 }
 
@@ -1699,11 +1698,11 @@ ErrorCode RolloutManager::RecoverRolloutContexts(
     StoreTransaction const & storeTx, 
     std::wstring const & type, 
     /* [in][out] */ ActivityId & activityId,
-    /* [out] */ size_t & recoveryCount,
-    /* [out] */ vector<T> & allContexts)
+    /* [out] */ std::size_t & recoveryCount,
+    /* [out] */ std::vector<T> & allContexts)
 {
-    size_t count = 0;
-    vector<T> typedContexts;
+    std::size_t count = 0;
+    std::vector<T> typedContexts;
     ErrorCode error = storeTx.ReadPrefix(type, L"", typedContexts);
 
     if (error.IsSuccess())
@@ -1717,7 +1716,7 @@ ErrorCode RolloutManager::RecoverRolloutContexts(
         {
             if (!typedContext.IsComplete && !typedContext.IsFailed)
             {
-                shared_ptr<T> context(new T(move(typedContext)));
+                std::shared_ptr<T> context(new T(std::move(typedContext)));
                 context->ReInitializeContext(*replicaSPtr_);
 
                 // Give each recovered context a different activityId - correlated
@@ -1726,7 +1725,7 @@ ErrorCode RolloutManager::RecoverRolloutContexts(
                 activityId = activityId.GetNestedActivity();
                 context->ReInitializeTracing(Store::ReplicaActivityId(storeTx.ReplicaActivityId.PartitionedReplicaId, activityId));
 
-                shared_ptr<RolloutContext> activeContext;
+                std::shared_ptr<RolloutContext> activeContext;
                 if (this->TryAddActiveContextCallerHoldsLock(context, activeContext))
                 {
                     ++count;

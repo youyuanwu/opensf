@@ -13,8 +13,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.health;
 
-using namespace std;
-
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -31,11 +29,11 @@ ReconfigurationStuckHealthReportDescriptor::ReconfigurationStuckHealthReportDesc
 
 ReconfigurationStuckHealthReportDescriptor::ReconfigurationStuckHealthReportDescriptor(
     ReconfigurationProgressStages::Enum reconfigurationStuckReason,
-    vector<HealthReportReplica>&& replicas,
+    std::vector<HealthReportReplica>&& replicas,
     Common::StopwatchTime const & reconfigurationStartTime,
     Common::StopwatchTime const & reconfigurationPhaseStartTime) :
         reconfigurationStuckReason_(reconfigurationStuckReason),
-        replicas_(move(replicas)),
+        replicas_(std::move(replicas)),
         isClearWarningDescriptor_(false),
         reconfigurationStartTime_(reconfigurationStartTime),
         reconfigurationPhaseStartTime_(reconfigurationPhaseStartTime)
@@ -76,7 +74,7 @@ std::wstring ReconfigurationStuckHealthReportDescriptor::GenerateReportDescripti
 {
     if (!isClearWarningDescriptor_)
     {
-        wstring description;
+        std::wstring description;
         StringWriter writer(description);
 
         writer.WriteLine(GetReasonDescription(replicas_.size()));
@@ -93,7 +91,7 @@ std::wstring ReconfigurationStuckHealthReportDescriptor::GenerateReportDescripti
     }
 }
 
-std::wstring ReconfigurationStuckHealthReportDescriptor::GetReasonDescription(size_t replicas) const
+std::wstring ReconfigurationStuckHealthReportDescriptor::GetReasonDescription(std::size_t replicas) const
 {
     switch (reconfigurationStuckReason_)
     {
@@ -119,7 +117,7 @@ std::wstring ReconfigurationStuckHealthReportDescriptor::GetReasonDescription(si
     }
 }
 
-void ReconfigurationStuckHealthReportDescriptor::TestAndWriteReplicaVector(const vector<HealthReportReplica> & v, Common::StringWriter & writer, wstring vectorName) const
+void ReconfigurationStuckHealthReportDescriptor::TestAndWriteReplicaVector(const std::vector<HealthReportReplica> & v, Common::StringWriter & writer, std::wstring vectorName) const
 {
     if (v.size() > 0)
     {
@@ -133,7 +131,7 @@ void ReconfigurationStuckHealthReportDescriptor::TestAndWriteReplicaVector(const
     }
 }
 
-bool ReconfigurationStuckHealthReportDescriptor::CompareHealthReportReplicaVectors(vector<HealthReportReplica> const & lhs, vector<HealthReportReplica> const & rhs)
+bool ReconfigurationStuckHealthReportDescriptor::CompareHealthReportReplicaVectors(std::vector<HealthReportReplica> const & lhs, std::vector<HealthReportReplica> const & rhs)
 {
     if (lhs.size() != rhs.size())
     {

@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -18,8 +17,8 @@ StringLiteral const TraceContext("ReplicasResourceQueryDescription");
 ReplicasResourceQueryDescription::ReplicasResourceQueryDescription(
     NamingUri && applicationUri,
     NamingUri && serviceName)
-    : applicationUri_(move(applicationUri))
-    , serviceName_(move(serviceName))
+    : applicationUri_(std::move(applicationUri))
+    , serviceName_(std::move(serviceName))
     , replicaId_(-1)
     , queryPagingDescription_()
 {
@@ -29,8 +28,8 @@ ReplicasResourceQueryDescription::ReplicasResourceQueryDescription(
     NamingUri && applicationUri,
     NamingUri && serviceName,
     std::int64_t replicaId)
-    : applicationUri_(move(applicationUri))
-    , serviceName_(move(serviceName))
+    : applicationUri_(std::move(applicationUri))
+    , serviceName_(std::move(serviceName))
     , replicaId_(replicaId)
     , queryPagingDescription_()
 {

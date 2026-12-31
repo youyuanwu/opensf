@@ -13,7 +13,6 @@ import opensf.win32.errors;
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
-#include <limits>
 #include <ktl.h>
 #include <openssl/types.h>
 #include <openssl/x509_vfy.h>
@@ -64,7 +63,6 @@ import opensf.common.tracing;
 #define RANDOM_STRING_LENGTH 25
 
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -76,7 +74,7 @@ namespace
         StringLiteral Trace = "CrlOfflineErrCache";
     }
 
-    using CertContextMap = multimap<DateTime, CertContextUPtr>;
+    using CertContextMap = std::multimap<DateTime, CertContextUPtr>;
 
     void CertContextMapToList(CertContextMap && contextMap, CertContexts & contextList) // list is sorted by cert expiration in descending order
     {
@@ -84,7 +82,7 @@ namespace
 
         for (auto iter = contextMap.rbegin(); iter != contextMap.rend(); ++iter)
         {
-            contextList.emplace_back(move(iter->second));
+            contextList.emplace_back(std::move(iter->second));
         }
 
         contextMap.clear();
@@ -112,7 +110,7 @@ CrlOfflineErrCache::ErrorRecord::ErrorRecord(CertContext const * cert, unsigned 
 
 CrlOfflineErrCache& CrlOfflineErrCache::GetDefault()
 {
-    static auto defaultCache = make_global<shared_ptr<CrlOfflineErrCache>>(make_shared<CrlOfflineErrCache>());
+    static auto defaultCache = make_global<std::shared_ptr<CrlOfflineErrCache>>(std::make_shared<CrlOfflineErrCache>());
     return **defaultCache;
 }
 
@@ -157,7 +155,7 @@ void CrlOfflineErrCache::SetHealthReportCallback(HealthReportCallback const & ca
     Trace.WriteInfo(CrlOffline::Trace, "healthReportCallback_ set");
 }
 
-void CrlOfflineErrCache::ReportHealth_LockHeld(size_t errCount, std::wstring const & description)
+void CrlOfflineErrCache::ReportHealth_LockHeld(std::size_t errCount, std::wstring const & description)
 {
     if (!healthReportCallback_)
     {
@@ -172,7 +170,7 @@ void CrlOfflineErrCache::ReportHealth_LockHeld(size_t errCount, std::wstring con
     Threadpool::Post([callback = healthReportCallback_, errCount, description] { callback(errCount, description); });
 }
 
-void CrlOfflineErrCache::GetHealthReport_LockHeld(size_t & cacheSize, std::wstring & description)
+void CrlOfflineErrCache::GetHealthReport_LockHeld(std::size_t & cacheSize, std::wstring & description)
 {
     cacheSize = cache_.size();
     description.clear();
@@ -217,7 +215,7 @@ void CrlOfflineErrCache::TryRemoveError(Thumbprint const & cert, unsigned int ce
 
     if (cache_.erase(cert) && cache_.empty())
     {
-        ReportHealth_LockHeld(0, wstring());
+        ReportHealth_LockHeld(0, std::wstring());
     }
 }
 
@@ -255,8 +253,8 @@ void CrlOfflineErrCache::AddError(Thumbprint const & cert, CertContext const* ce
 
     Invariant(enabled);
 
-    size_t cacheSize = 0;
-    wstring report;
+    std::size_t cacheSize = 0;
+    std::wstring report;
     bool shouldReport = true;
     bool shouldScheduleCleanup = false;
     auto& config = SecurityConfig::GetConfig();
@@ -268,14 +266,14 @@ void CrlOfflineErrCache::AddError(Thumbprint const & cert, CertContext const* ce
             auto iter = cache_.find(cert);
             if (iter == cache_.end())
             {
-                cache_.emplace(make_pair(cert, ErrorRecord(certContext, certChainFlagsUsed, now))); 
+                cache_.emplace(std::make_pair(cert, ErrorRecord(certContext, certChainFlagsUsed, now)));
             }
             else
             {
                 iter->second.certChainFlagsUsed_ = certChainFlagsUsed;
                 Invariant(now >= iter->second.failureTime_);
                 //throttle reporting?
-                shouldReport = (now - iter->second.failureTime_) >= min(config.CrlOfflineReportThreshold, config.CrlDisablePeriod);
+                shouldReport = (now - iter->second.failureTime_) >= std::min(config.CrlOfflineReportThreshold, config.CrlDisablePeriod);
                 iter->second.failureTime_ = now; 
             }
         }
@@ -330,7 +328,7 @@ void CrlOfflineErrCache::ScheduleCleanup()
         SecurityConfig::GetConfig().CrlDisablePeriod.TotalPositiveMilliseconds() * 2.0 / 3.0);
 
     Trace.WriteInfo(CrlOffline::Trace, "schedule cleanup in {0}", delay);
-    weak_ptr<CrlOfflineErrCache> thisWPtr = shared_from_this();
+    std::weak_ptr<CrlOfflineErrCache> thisWPtr = shared_from_this();
     Threadpool::Post(
         [thisWPtr]
         {
@@ -364,7 +362,7 @@ void CrlOfflineErrCache::CleanUp()
         if (cache_.empty())
         {
             cleanupActive_ = false;
-            ReportHealth_LockHeld(0, wstring());
+            ReportHealth_LockHeld(0, std::wstring());
             return;
         }
 
@@ -530,29 +528,29 @@ void CrlOfflineErrCache::Test_Reset()
 
 #ifdef PLATFORM_UNIX
 
-wstring const & X509Default::StoreName()
+std::wstring const & X509Default::StoreName()
 {
-    static auto defaultStoreName = make_global<wstring>(L""); // SecurityConfig::X509Folder will be used
+    static auto defaultStoreName = make_global<std::wstring>(L""); // SecurityConfig::X509Folder will be used
     return *defaultStoreName;
 }
 
 #else
 
-wstring const & X509Default::StoreName()
+std::wstring const & X509Default::StoreName()
 {
-    static auto defaultStoreName = make_global<wstring>(L"My");
+    static auto defaultStoreName = make_global<std::wstring>(L"My");
     return *defaultStoreName;
 }
 
 #endif
 
-const string CryptoUtility::BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-const string TestSignedSubstring = "testsigningYes";
-const string BcdeditCommand = "bcdedit.exe";
-const string AccessDeniedString = "Accessisdenied";
+const std::string CryptoUtility::BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const std::string TestSignedSubstring = "testsigningYes";
+const std::string BcdeditCommand = "bcdedit.exe";
+const std::string AccessDeniedString = "Accessisdenied";
 
 Common::ErrorCode CryptoUtility::SignMessage(
-    wstring const & message,
+    std::wstring const & message,
     CertContextUPtr const & certContext,
     /* [out] */ ByteBuffer & signedMessage)
 {
@@ -566,7 +564,7 @@ Common::ErrorCode CryptoUtility::SignMessage(
 
 ErrorCode CryptoUtility::SignMessage(
     BYTE const* inputBuffer,
-    size_t inputSize,
+    std::size_t inputSize,
     char const* algOID,
     CertContextUPtr const & certContext,
     ByteBuffer & signedMessage)
@@ -659,9 +657,9 @@ ErrorCode CryptoUtility::SignMessage(
 
 ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
-    shared_ptr<X509FindValue> const & findValue,
-    wstring & privateKeyFileName)
+    std::wstring const & certificateStoreName,
+    std::shared_ptr<X509FindValue> const & findValue,
+    std::wstring & privateKeyFileName)
 {
     PLATFORM_VALIDATE(certificateStoreLocation)
 
@@ -709,7 +707,7 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(
 	{
 		for (auto certContextIter = certContexts.begin(); certContextIter != certContexts.end(); ++certContextIter)
 		{
-			wstring  privateKeyFileName;
+			std::wstring  privateKeyFileName;
 			error = CryptoUtility::GetCertificatePrivateKeyFileName(*certContextIter, privateKeyFileName);
 			if (!error.IsSuccess())
 			{
@@ -738,7 +736,7 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(
 	return succeeded ? error.Success() : ErrorCode::FromHResult(E_FAIL);
 }
 
-ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const & certContext, /* [out] */ wstring & privateKeyFileName)
+ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const & certContext, /* [out] */ std::wstring & privateKeyFileName)
 {
     ErrorCode error = ErrorCode::Success();
 
@@ -801,8 +799,8 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const 
     }
 
     //fileNameSize counts null terminator
-    vector<wchar_t> fileNameStringBuffer(fileNameSize);
-    size_t converted = 0;
+    std::vector<wchar_t> fileNameStringBuffer(fileNameSize);
+    std::size_t converted = 0;
     auto retval = mbstowcs_s(&converted, fileNameStringBuffer.data(), fileNameSize, (char *)fileNameByteBuffer.data(), fileNameSize);
     TextTraceComponent<TraceTaskCodes::Common>::WriteTrace(
         retval ? LogLevel::Error : LogLevel::Noise,
@@ -819,11 +817,11 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const 
         return error;
     }
 
-    wstring fileName = fileNameStringBuffer.data();
+    std::wstring fileName = fileNameStringBuffer.data();
 
-    vector<wstring> matchingFiles;
+    std::vector<std::wstring> matchingFiles;
 
-    wstring commonAppDataKeyStore;
+    std::wstring commonAppDataKeyStore;
     error = GetKnownFolderName(CSIDL_COMMON_APPDATA, L"Microsoft\\Crypto\\RSA\\MachineKeys", commonAppDataKeyStore);
     if (error.IsSuccess())
     {
@@ -832,7 +830,7 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const 
 
     if (matchingFiles.empty())
     {
-        wstring appDataKeyStore;
+        std::wstring appDataKeyStore;
         error = GetKnownFolderName(CSIDL_APPDATA, L"Microsoft\\Crypto\\RSA", appDataKeyStore);
         if (error.IsSuccess())
         {
@@ -860,9 +858,9 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const 
 
 ErrorCode CryptoUtility::GetCertificateExpiration(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
-    wstring const & findType,
-    wstring const & findValue,
+    std::wstring const & certificateStoreName,
+    std::wstring const & findType,
+    std::wstring const & findValue,
     DateTime & expiration)
 {
     expiration = DateTime::Zero;
@@ -898,8 +896,8 @@ ErrorCode CryptoUtility::GetCertificateExpiration(
 
 ErrorCode CryptoUtility::GetCertificateExpiration(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
-    shared_ptr<X509FindValue> const & findValue,
+    std::wstring const & certificateStoreName,
+    std::shared_ptr<X509FindValue> const & findValue,
     DateTime & expiration)
 {
     expiration = DateTime::Zero;
@@ -920,9 +918,9 @@ ErrorCode CryptoUtility::GetCertificateExpiration(
 
 ErrorCode CryptoUtility::GetCertificate(
 X509StoreLocation::Enum certificateStoreLocation,
-wstring const & certificateStoreName,
-wstring const & findType,
-wstring const & findValue,
+std::wstring const & certificateStoreName,
+std::wstring const & findType,
+std::wstring const & findValue,
 CertContextUPtr & certContext)
 {
     TraceInfo(
@@ -953,9 +951,9 @@ CertContextUPtr & certContext)
 
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
-    wstring const & findType,
-    wstring const & findValue,
+    std::wstring const & certificateStoreName,
+    std::wstring const & findType,
+    std::wstring const & findValue,
     CertContexts & certContexts)
 {
     TraceInfo(
@@ -984,8 +982,8 @@ ErrorCode CryptoUtility::GetCertificate(
 
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
-    shared_ptr<X509FindValue> const & findValue,
+    std::wstring const & certificateStoreName,
+    std::shared_ptr<X509FindValue> const & findValue,
     CertContextUPtr & certContext)
 {
     return GetCertificate(
@@ -998,8 +996,8 @@ ErrorCode CryptoUtility::GetCertificate(
 
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
-    shared_ptr<X509FindValue> const & findValue,
+    std::wstring const & certificateStoreName,
+    std::shared_ptr<X509FindValue> const & findValue,
     CertContexts & certContexts)
 {
     return GetCertificate(
@@ -1012,9 +1010,9 @@ ErrorCode CryptoUtility::GetCertificate(
 
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
+    std::wstring const & certificateStoreName,
     DWORD storeOpenFlag,
-    shared_ptr<X509FindValue> const & findValue,
+    std::shared_ptr<X509FindValue> const & findValue,
     CertContextUPtr & certContext)
 {
     CertContexts certContexts;
@@ -1025,7 +1023,7 @@ ErrorCode CryptoUtility::GetCertificate(
         findValue,
         certContexts);
 
-    certContext = certContexts.empty() ? nullptr : move(certContexts.front());
+    certContext = certContexts.empty() ? nullptr : std::move(certContexts.front());
     return error;
 }
 
@@ -1034,9 +1032,9 @@ ErrorCode CryptoUtility::GetCertificate(
 
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
+    std::wstring const & certificateStoreName,
     DWORD storeOpenFlag,
-    shared_ptr<X509FindValue> const & findValue,
+    std::shared_ptr<X509FindValue> const & findValue,
     CertContexts & certContexts)
 {
     certContexts.clear();
@@ -1076,11 +1074,11 @@ ErrorCode CryptoUtility::GetCertificate(
             DateTime expirationDate;
             cryptUtil.GetCertificateNotAfterDate(x, expirationDate);
 
-            contextMap.emplace(pair<DateTime, CertContextUPtr>(expirationDate, move(nextCert)));
+            contextMap.emplace(std::pair<DateTime, CertContextUPtr>(expirationDate, std::move(nextCert)));
         }
     }
 
-    CertContextMapToList(move(contextMap), certContexts);
+    CertContextMapToList(std::move(contextMap), certContexts);
 
     if (certContexts.empty()) { return ErrorCodeValue::CertificateNotFound; }
     return ErrorCodeValue::Success;
@@ -1088,7 +1086,7 @@ ErrorCode CryptoUtility::GetCertificate(
 
 ErrorCode CryptoUtility::GetAllCertificates(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certStorePath,
+    std::wstring const & certStorePath,
     DWORD storeOpenFlag,
     std::vector<std::string> & certFiles)
 {
@@ -1109,7 +1107,7 @@ ErrorCode CryptoUtility::GetAllCertificates(
 
 bool CryptoUtility::IsMatch(
     PCCertContext pcertContext,
-    shared_ptr<X509FindValue> const & findValue)
+    std::shared_ptr<X509FindValue> const & findValue)
 {
     if(pcertContext == NULL) {return false;}
 
@@ -1134,7 +1132,7 @@ bool CryptoUtility::IsMatch(
             SubjectName const & querySubjectName = (SubjectName const &)(*findValue);
 
             std::string sn = LinuxCryptUtil().GetSubjectName(pcertContext);
-            wstring wsn;
+            std::wstring wsn;
             StringUtility::Utf8ToUtf16(sn, wsn);
             SubjectName newMatchSubjectName(wsn);
             auto error = newMatchSubjectName.Initialize();
@@ -1165,9 +1163,9 @@ bool CryptoUtility::IsMatch(
             {
                 return false;
             }
-            vector<string> names = LinuxCryptUtil().GetSubjectAltName(pcertContext);
+            std::vector<std::string> names = LinuxCryptUtil().GetSubjectAltName(pcertContext);
             for (int i = 0; i < names.size(); ++i) {
-                wstring wname;
+                std::wstring wname;
                 StringUtility::Utf8ToUtf16(names[i], wname);
                 LPWSTR dnsName = ((CERT_ALT_NAME_ENTRY*)subjectAltName->Value())->pwszDNSName;
                 if(StringUtility::AreEqualCaseInsensitive(wname, dnsName)) {
@@ -1193,9 +1191,9 @@ bool CryptoUtility::IsMatch(
 #else
 _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
+    std::wstring const & certificateStoreName,
     DWORD storeOpenFlag,
-    shared_ptr<X509FindValue> const & findValue,
+    std::shared_ptr<X509FindValue> const & findValue,
     CertContexts & certContexts)
 {
     certContexts.clear();
@@ -1256,7 +1254,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
         }
 
         CertContextMap contextMap;
-        contextMap.emplace(pair<DateTime, CertContextUPtr>(matchExpiration, move(certContext)));
+        contextMap.emplace(std::pair<DateTime, CertContextUPtr>(matchExpiration, std::move(certContext)));
 
         if (findValue == NULL || findValue->Type() != X509FindType::FindByThumbprint)
         {
@@ -1267,7 +1265,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
             while ((contextPtr = GetCertificateFromStore(certStore.get(), findValue, contextPtr)) != nullptr)
             {
                 DateTime newMatchExpiration = DateTimeInterop::FromFileTime(contextPtr->pCertInfo->NotAfter);
-                shared_ptr<Thumbprint> newMatchThumbprint = make_shared<Thumbprint>();
+                std::shared_ptr<Thumbprint> newMatchThumbprint = std::make_shared<Thumbprint>();
                 error = newMatchThumbprint->Initialize(contextPtr);
                 if (!error.IsSuccess())
                 {
@@ -1282,11 +1280,11 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
                     newMatchExpiration);
 
                 CertContextUPtr newMatch = CertContextUPtr(::CertDuplicateCertificateContext(contextPtr));
-                contextMap.emplace(pair<DateTime, CertContextUPtr>(newMatchExpiration, move(newMatch)));
+                contextMap.emplace(std::pair<DateTime, CertContextUPtr>(newMatchExpiration, std::move(newMatch)));
             }
         }
 
-        CertContextMapToList(move(contextMap), certContexts);
+        CertContextMapToList(std::move(contextMap), certContexts);
     }
     else
     {        
@@ -1329,13 +1327,13 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
 }
 #endif
 
-ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, SecureString & decryptedText)
+ErrorCode CryptoUtility::DecryptText(std::wstring const & encryptedText, SecureString & decryptedText)
 {
     return DecryptText(encryptedText, X509Default::StoreLocation(), decryptedText);
 }
 
 #if defined(PLATFORM_UNIX)
-ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, X509StoreLocation::Enum certStoreLocation, SecureString & decryptedText)
+ErrorCode CryptoUtility::DecryptText(std::wstring const & encryptedText, X509StoreLocation::Enum certStoreLocation, SecureString & decryptedText)
 {
     PLATFORM_VALIDATE(certStoreLocation)
 
@@ -1346,14 +1344,14 @@ ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, X509StoreLoc
         decryptedTextBuffer);
     if (!error.IsSuccess()) return error;
 
-    vector<WCHAR> alignedBuffer(decryptedTextBuffer.size()/sizeof(WCHAR) + 1);
+    std::vector<WCHAR> alignedBuffer(decryptedTextBuffer.size()/sizeof(WCHAR) + 1);
     memcpy(alignedBuffer.data(), decryptedTextBuffer.data(), decryptedTextBuffer.size());
     decryptedText = SecureString(alignedBuffer.data()); 
     return error;
 }
 #else
 _Use_decl_annotations_
-ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, X509StoreLocation::Enum certStoreLocation, SecureString & decryptedText)
+ErrorCode CryptoUtility::DecryptText(std::wstring const & encryptedText, X509StoreLocation::Enum certStoreLocation, SecureString & decryptedText)
 {
     PLATFORM_VALIDATE(certStoreLocation)
 
@@ -1365,7 +1363,7 @@ ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, X509StoreLoc
         "DecryptText called with encryptedText:{0}",
         encryptedText);
 
-    wstring storeName = SecurityConfig::GetConfig().SettingsX509StoreName;
+    std::wstring storeName = SecurityConfig::GetConfig().SettingsX509StoreName;
     CertStoreUPtr certStore(CertOpenStore(
         CERT_STORE_PROV_SYSTEM,
         X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
@@ -1448,10 +1446,10 @@ ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, X509StoreLoc
 #if defined(PLATFORM_UNIX)
 
 ErrorCode CryptoUtility::EncryptText(
-wstring const & plainText,
+std::wstring const & plainText,
 PCCertContext certContext,
 LPCSTR algorithmOid, // algorithmOid is ignored. //LINUXTODO implement other algorithms.
-wstring & encryptedText)
+std::wstring & encryptedText)
 {
   std::vector<PCCertContext> recipientCertificates;
   recipientCertificates.push_back(certContext);
@@ -1464,10 +1462,10 @@ wstring & encryptedText)
 #else
 _Use_decl_annotations_
 ErrorCode CryptoUtility::EncryptText(
-wstring const & plainText,
+std::wstring const & plainText,
 PCCertContext certContext,
 LPCSTR algorithmOid,
-wstring & encryptedText)
+std::wstring & encryptedText)
 {
     PCCertContext recipientCertificateArray[] = { certContext };
 
@@ -1531,12 +1529,12 @@ wstring & encryptedText)
 #endif
 
 ErrorCode CryptoUtility::EncryptText(
-    wstring const & plainText,
-    wstring const & certThumbPrint,
-    wstring const & certStoreName,
+    std::wstring const & plainText,
+    std::wstring const & certThumbPrint,
+    std::wstring const & certStoreName,
     X509StoreLocation::Enum certStoreLocation,
     LPCSTR algorithmOid,
-    wstring & encryptedText)
+    std::wstring & encryptedText)
 {
     TraceNoise(
         TraceTaskCodes::Common,
@@ -1574,10 +1572,10 @@ ErrorCode CryptoUtility::EncryptText(
 }
 
 ErrorCode CryptoUtility::EncryptText(
-wstring const & plainText,
-wstring const & certFilePath,
+std::wstring const & plainText,
+std::wstring const & certFilePath,
 LPCSTR algorithmOid,
-wstring & encryptedText)
+std::wstring & encryptedText)
 {
     TraceNoise(
         TraceTaskCodes::Common,
@@ -1600,9 +1598,9 @@ wstring & encryptedText)
 #if defined(PLATFORM_UNIX)
 //LINUXTODO
 #else
-ErrorCode CryptoUtility::GetKnownFolderName(int csidl, wstring const & relativePath, wstring & folderName)
+ErrorCode CryptoUtility::GetKnownFolderName(int csidl, std::wstring const & relativePath, std::wstring & folderName)
 {
-    vector<wchar_t> folderNameBuffer(MAX_PATH);
+    std::vector<wchar_t> folderNameBuffer(MAX_PATH);
 
     HRESULT result = SHGetFolderPathW(NULL, csidl, NULL, 0, folderNameBuffer.data());
 
@@ -1625,10 +1623,10 @@ bool CryptoUtility::IsBase64(WCHAR c)
     return (isalnum(c) || (c == L'+') || (c == L'/'));
 }
 
-void CryptoUtility::Base64StringToBytes(wstring const& encodedString, ByteBuffer & decodedBytes)
+void CryptoUtility::Base64StringToBytes(std::wstring const& encodedString, ByteBuffer & decodedBytes)
 {
-    size_t indexLength = encodedString.size();
-    size_t i = 0, j = 0;
+    std::size_t indexLength = encodedString.size();
+    std::size_t i = 0, j = 0;
     int index = 0;
     BYTE array_4[4], array_3[3];
 
@@ -1678,8 +1676,8 @@ void CryptoUtility::Base64StringToBytes(wstring const& encodedString, ByteBuffer
     }
 }
 
-wstring CryptoUtility::BytesToBase64String(BYTE const* bytesToEncode, unsigned int length) {
-    wstring encodedString;
+std::wstring CryptoUtility::BytesToBase64String(BYTE const* bytesToEncode, unsigned int length) {
+    std::wstring encodedString;
     int i = 0, j = 0;
     BYTE array_3[3];
     BYTE array_4[4];
@@ -1729,7 +1727,7 @@ wstring CryptoUtility::BytesToBase64String(BYTE const* bytesToEncode, unsigned i
 #else
 ErrorCode CryptoUtility::GetCertificateByExtension(
     HCERTSTORE certStore,
-    shared_ptr<X509FindValue> const & findValue,
+    std::shared_ptr<X509FindValue> const & findValue,
     PCCertContext pPrevCertContext,
     PCCertContext & pCertContext)
 {
@@ -1891,7 +1889,7 @@ PCCertContext CryptoUtility::GetCertificateFromStore(
 #endif
 
 #if defined(PLATFORM_UNIX)
-ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContextUPtr & certContext)
+ErrorCode CryptoUtility::GetCertificate(std::wstring const & certFilePath, CertContextUPtr & certContext)
 {
     certContext.reset();
     std::string certFilePath2;
@@ -1905,7 +1903,7 @@ ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContex
     return ErrorCodeValue::Success;
 }
 #else
-ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContextUPtr & certContext)
+ErrorCode CryptoUtility::GetCertificate(std::wstring const & certFilePath, CertContextUPtr & certContext)
 {
     certContext.reset();
 
@@ -1991,10 +1989,10 @@ ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContex
 
 ErrorCode CryptoUtility::GetCertificateCommonName(
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName,
-    wstring const & findType,
-    wstring const & findValue,
-    wstring & commonName)
+    std::wstring const & certificateStoreName,
+    std::wstring const & findType,
+    std::wstring const & findValue,
+    std::wstring & commonName)
 {
     commonName.clear();
 
@@ -2011,7 +2009,7 @@ ErrorCode CryptoUtility::GetCertificateCommonName(
     return GetCertificateCommonName(certContext.get(), commonName);
 }
 
-ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, wstring & commonName)
+ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, std::wstring & commonName)
 {
 #if defined(PLATFORM_UNIX)
     if(certContext == NULL)
@@ -2045,7 +2043,7 @@ ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, wst
         return error;
     }
 
-    vector<WCHAR> nameBuffer(length);
+    std::vector<WCHAR> nameBuffer(length);
     if (!CertGetNameString(
         certContext,
         CERT_NAME_ATTR_TYPE,
@@ -2066,9 +2064,9 @@ ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, wst
 
 ErrorCode CryptoUtility::GetCertificateCommonName(
 X509StoreLocation::Enum certificateStoreLocation,
-wstring const & certificateStoreName,
-shared_ptr<X509FindValue> const & findValue,
-wstring & commonName)
+std::wstring const & certificateStoreName,
+std::shared_ptr<X509FindValue> const & findValue,
+std::wstring & commonName)
 {
     commonName.clear();
 
@@ -2088,7 +2086,7 @@ wstring & commonName)
 }
 
 ErrorCode CryptoUtility::CreateSelfSignedCertificate(
-    wstring const & subjectName,
+    std::wstring const & subjectName,
     CertContextUPtr & cert)
 {
     return CreateSelfSignedCertificate(
@@ -2098,8 +2096,8 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 }
 
 ErrorCode CryptoUtility::CreateSelfSignedCertificate(
-    wstring const & subjectName,
-    wstring const & keyContainerName,
+    std::wstring const & subjectName,
+    std::wstring const & keyContainerName,
     CertContextUPtr & cert)
 {
     return CreateSelfSignedCertificate(
@@ -2110,8 +2108,8 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 }
 
 ErrorCode CryptoUtility::CreateSelfSignedCertificate(
-    wstring const & subjectName,
-    wstring const & keyContainerName,
+    std::wstring const & subjectName,
+    std::wstring const & keyContainerName,
     bool fMachineKeyset,
     CertContextUPtr & cert)
 {
@@ -2125,7 +2123,7 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 }
 
 ErrorCode CryptoUtility::CreateSelfSignedCertificate(
-    wstring const & subjectName,
+    std::wstring const & subjectName,
     DateTime expiration,
     CertContextUPtr & cert)
 {
@@ -2137,9 +2135,9 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 }
 
 ErrorCode CryptoUtility::CreateSelfSignedCertificate(
-    wstring const & subjectName,
+    std::wstring const & subjectName,
     DateTime expiration,
-    wstring const & keyContainerName,
+    std::wstring const & keyContainerName,
     CertContextUPtr & cert)
 {
     return CreateSelfSignedCertificate(
@@ -2151,10 +2149,10 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 }
 
 ErrorCode CryptoUtility::CreateSelfSignedCertificate(
-    wstring const & subjectName,
-    const vector<wstring> * subjectAltNames,
+    std::wstring const & subjectName,
+    const std::vector<std::wstring> * subjectAltNames,
     DateTime expiration,
-    wstring const & keyContainerName,
+    std::wstring const & keyContainerName,
     CertContextUPtr & cert)
 {
     return CreateSelfSignedCertificate(
@@ -2167,10 +2165,10 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 }
 
 ErrorCode CryptoUtility::CreateSelfSignedCertificate(
-    wstring const & subjectName,
-    const vector<wstring> * subjectAltNames,
+    std::wstring const & subjectName,
+    const std::vector<std::wstring> * subjectAltNames,
     DateTime expiration,
-    wstring const & keyContainerName,
+    std::wstring const & keyContainerName,
     bool fMachineKeyset,
     CertContextUPtr & cert)
 {
@@ -2306,7 +2304,7 @@ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
 ErrorCode CryptoUtility::InstallCertificate(
     CertContextUPtr & certContext,
     X509StoreLocation::Enum certificateStoreLocation,
-    wstring const & certificateStoreName)
+    std::wstring const & certificateStoreName)
 {
     TraceInfo(
         TraceTaskCodes::Common,
@@ -2387,9 +2385,9 @@ ErrorCode CryptoUtility::InstallCertificate(
 
 ErrorCode CryptoUtility::UninstallCertificate(
     X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<X509FindValue> const & findValue,
-    wstring const & keyContainerFilePath)
+    std::wstring const & certStoreName,
+    std::shared_ptr<X509FindValue> const & findValue,
+    std::wstring const & keyContainerFilePath)
 {
     TraceInfo(
         TraceTaskCodes::Common,
@@ -2469,11 +2467,11 @@ ErrorCode CryptoUtility::UninstallCertificate(
 }
 
 InstallTestCertInScope::InstallTestCertInScope(
-    wstring const & subjectName,
-    const vector<wstring> *subjectAltNames,
+    std::wstring const & subjectName,
+    const std::vector<std::wstring> *subjectAltNames,
     TimeSpan expiration,
-    wstring const & storeName,
-    wstring const & keyContainerName,
+    std::wstring const & storeName,
+    std::wstring const & keyContainerName,
     X509StoreLocation::Enum storeLocation)
     : InstallTestCertInScope(true, subjectName, subjectAltNames, expiration, storeName, keyContainerName, storeLocation)
 {
@@ -2482,11 +2480,11 @@ InstallTestCertInScope::InstallTestCertInScope(
 
 InstallTestCertInScope::InstallTestCertInScope(
     bool install,
-    wstring const & subjectName,
-    const vector<wstring> *subjectAltNames,
+    std::wstring const & subjectName,
+    const std::vector<std::wstring> *subjectAltNames,
     TimeSpan expiration,
-    wstring const & storeName,
-    wstring const & keyContainerName,
+    std::wstring const & storeName,
+    std::wstring const & keyContainerName,
     X509StoreLocation::Enum storeLocation)
     : subjectName_(subjectName.empty() ? (L"CN=" + Guid::NewGuid().ToString()) : subjectName)
     , storeName_(storeName)
@@ -2633,7 +2631,7 @@ CertContextUPtr const & InstallTestCertInScope::GetCertContextUPtr() const
 
 CertContextUPtr InstallTestCertInScope::DetachCertContext()
 {
-    return move(certContext_);
+    return std::move(certContext_);
 }
 
 Thumbprint::SPtr const & InstallTestCertInScope::Thumbprint() const
@@ -2641,12 +2639,12 @@ Thumbprint::SPtr const & InstallTestCertInScope::Thumbprint() const
     return thumbprint_;
 }
 
-wstring const & InstallTestCertInScope::SubjectName() const
+std::wstring const & InstallTestCertInScope::SubjectName() const
 {
     return subjectName_;
 }
 
-wstring const & InstallTestCertInScope::StoreName() const
+std::wstring const & InstallTestCertInScope::StoreName() const
 {
     return storeName_;
 }
@@ -2675,13 +2673,13 @@ const char CryptoUtility::alphanum[] = "0123456789"
 
 ErrorCode CryptoUtility::GenerateRandomString(/* [out] */ SecureString & password)
 {    
-    wstring pass;
+    std::wstring pass;
     for (auto i = 0; i < RANDOM_STRING_LENGTH; ++i)
     {
         pass += alphanum[rand() % (sizeof(alphanum) - 1)];
     }
 
-    password = SecureString(move(pass));
+    password = SecureString(std::move(pass));
     return ErrorCodeValue::Success;
 }
 
@@ -2744,7 +2742,7 @@ ErrorCode CryptoUtility::GetCertificateIssuerPubKey(
         return err;
     }
 
-    issuerPubKey = make_shared<X509PubKey>(issuerCert);
+    issuerPubKey = std::make_shared<X509PubKey>(issuerCert);
     return err;
 }
 
@@ -2753,7 +2751,7 @@ bool CryptoUtility::IsCertificateSelfSigned(PCCERT_CHAIN_CONTEXT certChain)
     return (certChain->rgpChain[0]->rgpElement[0]->TrustStatus.dwInfoStatus & CERT_TRUST_IS_SELF_SIGNED) == CERT_TRUST_IS_SELF_SIGNED;
 }
 
-bool CryptoUtility::GetCertificateIssuerChainIndex(PCCERT_CHAIN_CONTEXT certChain, size_t & issuerCertIndex)
+bool CryptoUtility::GetCertificateIssuerChainIndex(PCCERT_CHAIN_CONTEXT certChain, std::size_t & issuerCertIndex)
 {
     if (IsCertificateSelfSigned(certChain))
     {
@@ -2767,7 +2765,7 @@ bool CryptoUtility::GetCertificateIssuerChainIndex(PCCERT_CHAIN_CONTEXT certChai
         return true;
     }
 
-    issuerCertIndex = numeric_limits<size_t>::max();
+    issuerCertIndex = std::numeric_limits<std::size_t>::max();
     WriteWarning(
         TraceType_CryptoUtility,
         "partial chain? certChain->rgpChain[0]->cElement = {0}, certChain->rgpChain[0]->rgpElement[0]->TrustStatus.dwInfoStatus = {1:x}",
@@ -2779,7 +2777,7 @@ bool CryptoUtility::GetCertificateIssuerChainIndex(PCCERT_CHAIN_CONTEXT certChai
 
 PCCertContext CryptoUtility::GetCertificateIssuer(PCCERT_CHAIN_CONTEXT certChain)
 {
-    size_t issuerCertIndex = 0;
+    std::size_t issuerCertIndex = 0;
     if (!GetCertificateIssuerChainIndex(certChain, issuerCertIndex))
     {
         return nullptr;
@@ -2815,11 +2813,11 @@ ErrorCode CryptoUtility::GetCertificateIssuerThumbprint(
     return error;
 }
 
-string Execute(const char* cmd) 
+std::string Execute(const char* cmd)
 {
     char buffer[BUFFER_SIZE];
-    string result = "";
-    shared_ptr<FILE> pipe(_popen(cmd, "r"), _pclose);
+    std::string result = "";
+    std::shared_ptr<FILE> pipe(_popen(cmd, "r"), _pclose);
     if (!pipe)
     {
         TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "popen() failed. Command cannot be executed");
@@ -2839,9 +2837,9 @@ string Execute(const char* cmd)
 
 bool CheckMachineModeAndRegKeys()
 {
-    string result = Execute(BcdeditCommand.c_str());
-    result.erase(remove_if(result.begin(), result.end(), isspace), result.end());
-    if (result.find(TestSignedSubstring) == string::npos && result.find(AccessDeniedString) == string::npos)
+    std::string result = Execute(BcdeditCommand.c_str());
+    result.erase(std::remove_if(result.begin(), result.end(), isspace), result.end());
+    if (result.find(TestSignedSubstring) == std::string::npos && result.find(AccessDeniedString) == std::string::npos)
     {
         TraceError(TraceTaskCodes::Common, TraceType_CryptoUtility, "Test signing is not enabled on machine.");
         return false;
@@ -2857,7 +2855,7 @@ bool CheckMachineModeAndRegKeys()
     return true;
 }
 
-ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
+ErrorCode CryptoUtility::VerifyEmbeddedSignature(std::wstring const & fileName)
 {
     LONG lStatus;
 
@@ -3040,14 +3038,14 @@ ErrorCode CryptoUtility::GenerateRandomString(/* [out] */ SecureString & passwor
         return ErrorCode::FromWin32Error(error);
     }
 
-    wstring pass;
+    std::wstring pass;
     StringWriter writer(pass);
     for (DWORD i = 0; i < RANDOM_STRING_LENGTH; ++i)
     {
         writer.Write("{0:x}", pwdByte[i]);
     }
 
-    password = SecureString(move(pass));
+    password = SecureString(std::move(pass));
     return ErrorCodeValue::Success;
 }
 
@@ -3055,7 +3053,7 @@ ErrorCode CryptoUtility::GenerateRandomString(/* [out] */ SecureString & passwor
 
 ErrorCode CryptoUtility::CreateCertFromKey(
     ByteBuffer const & buffer,
-    wstring const & certKey,
+    std::wstring const & certKey,
     CertContextUPtr & certContext)
 {
 #ifdef PLATFORM_UNIX
@@ -3109,7 +3107,7 @@ ErrorCode CryptoUtility::CreateCertFromKey(
 #endif
 }
 
-ErrorCode CryptoUtility::ImportCertKey(wstring const& keyContainerName, wstring const& key)
+ErrorCode CryptoUtility::ImportCertKey(std::wstring const& keyContainerName, std::wstring const& key)
 {
 #ifdef PLATFORM_UNIX
     return ErrorCodeValue::NotImplemented; // LINUXTODO implement create cert from key.
@@ -3161,12 +3159,12 @@ ErrorCode CryptoUtility::ImportCertKey(wstring const& keyContainerName, wstring 
 #endif
 }
 
-ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, /* [out] */ SecureString & key)
+ErrorCode CryptoUtility::GenerateExportableKey(std::wstring const& keyContainerName, /* [out] */ SecureString & key)
 {
     return GenerateExportableKey(keyContainerName, true, key);
 }
 
-ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, bool fMachineKeyset, /* [out] */ SecureString & key)
+ErrorCode CryptoUtility::GenerateExportableKey(std::wstring const& keyContainerName, bool fMachineKeyset, /* [out] */ SecureString & key)
 {
 #ifdef PLATFORM_UNIX
         return ErrorCodeValue::NotImplemented; // LINUXTODO implement create cert from key.
@@ -3261,13 +3259,13 @@ ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, 
         CryptDestroyKey(hKey);
     }
 
-    key = SecureString(move(encodedKey));
+    key = SecureString(std::move(encodedKey));
     return ErrorCodeValue::Success;
 
 #endif
 }
 
-wstring CryptoUtility::CertToBase64String(CertContextUPtr const & cert)
+std::wstring CryptoUtility::CertToBase64String(CertContextUPtr const & cert)
 {
 #ifdef PLATFORM_UNIX
         return L""; // LINUXTODO implement create cert from key.
@@ -3278,7 +3276,7 @@ wstring CryptoUtility::CertToBase64String(CertContextUPtr const & cert)
 #endif
 }
 
-ErrorCode CryptoUtility::CreateAndACLPasswordFile(wstring const & passwordFilePath, SecureString & password, vector<wstring> const & machineAccountNamesForACL)
+ErrorCode CryptoUtility::CreateAndACLPasswordFile(std::wstring const & passwordFilePath, SecureString & password, std::vector<std::wstring> const & machineAccountNamesForACL)
 {
     FileWriter passwordFile;
     auto error = passwordFile.TryOpen(passwordFilePath);
@@ -3297,7 +3295,7 @@ ErrorCode CryptoUtility::CreateAndACLPasswordFile(wstring const & passwordFilePa
     passwordFile.WriteUnicodeBuffer(password.GetPlaintext());
     passwordFile.Close();
 
-    vector<SidSPtr> sidVector;
+    std::vector<SidSPtr> sidVector;
     for (auto machineAccountNameForACL : machineAccountNamesForACL)
     {
         Common::SidSPtr sid;

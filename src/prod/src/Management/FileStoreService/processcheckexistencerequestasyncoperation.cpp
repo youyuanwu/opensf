@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -19,7 +18,7 @@ using namespace Management::FileStoreService;
 
 
 StringLiteral const TraceComponent("ProcessCheckExistenceRequestAsyncOperation");
-GlobalWString ProcessCheckExistenceRequestAsyncOperation::DirectoryMarkerFileName = make_global<wstring>(L"_.dir");
+GlobalWString ProcessCheckExistenceRequestAsyncOperation::DirectoryMarkerFileName = make_global<std::wstring>(L"_.dir");
 
 ProcessCheckExistenceRequestAsyncOperation::ProcessCheckExistenceRequestAsyncOperation(
     /* [in] */ RequestManager & requestManager,
@@ -29,7 +28,7 @@ ProcessCheckExistenceRequestAsyncOperation::ProcessCheckExistenceRequestAsyncOpe
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, checkExistenceRequest.StoreRelativePath, OperationKind::CheckExistence, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, checkExistenceRequest.StoreRelativePath, OperationKind::CheckExistence, std::move(receiverContext), activityId, timeout, callback, parent)
     , exists_(false)
 {
 }

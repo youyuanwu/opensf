@@ -3,6 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <algorithm>
+#include <iterator>
+#include <memory>
+#include <string>
+#include <vector>
 #include "Common/Config.h"
 #include "Common/SystemHealthReportCode.h"
 #include "IReplicatorHealthClient.h"
@@ -10,7 +15,6 @@
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     class HealthClient;
@@ -20,8 +24,8 @@ namespace ReplicationUnitTest
     public:
         TestHealthClientReportEntry(
             SystemHealthReportCode::Enum reportCode,
-            wstring const & dynamicProperty,
-            wstring const & extraDescription,
+            std::wstring const & dynamicProperty,
+            std::wstring const & extraDescription,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             TimeSpan const & timeToLive)
             : reportCode_(reportCode),
@@ -39,8 +43,8 @@ namespace ReplicationUnitTest
 
     private:
         SystemHealthReportCode::Enum reportCode_;
-        wstring dynamicProperty_;
-        wstring extraDescription_;
+        std::wstring dynamicProperty_;
+        std::wstring extraDescription_;
         FABRIC_SEQUENCE_NUMBER sequenceNumber_;
         TimeSpan const & timeToLive_;
     };
@@ -56,8 +60,8 @@ namespace ReplicationUnitTest
 
         ErrorCode ReportReplicatorHealth(
             SystemHealthReportCode::Enum reportCode,
-            wstring const & dynamicProperty,
-            wstring const & extraDescription,
+            std::wstring const & dynamicProperty,
+            std::wstring const & extraDescription,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             TimeSpan const & timeToLive) override;
 
@@ -69,7 +73,7 @@ namespace ReplicationUnitTest
 
         static HealthClientSPtr Create(bool expectReports)
         {
-            return make_shared<HealthClient>(expectReports);
+            return std::make_shared<HealthClient>(expectReports);
         }
 
         bool IsReported(const TestHealthClientReportEntry & reportEntry)

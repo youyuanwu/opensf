@@ -9,7 +9,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -39,20 +38,20 @@ ErrorCode PartitionHealthStatesFilter::FromPublicApi(FABRIC_PARTITION_HEALTH_STA
     return ErrorCode::Success();
 }
 
-wstring PartitionHealthStatesFilter::ToString() const
+std::wstring PartitionHealthStatesFilter::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<PartitionHealthStatesFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
 ErrorCode PartitionHealthStatesFilter::FromString(
-    wstring const & str,
+    std::wstring const & str,
     /* [out] */ PartitionHealthStatesFilter & filter)
 {
     return opensf::deserialize_json(filter, str);

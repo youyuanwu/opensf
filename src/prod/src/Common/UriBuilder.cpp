@@ -6,10 +6,7 @@
 #include "Common/UriBuilder.h"
 #include "Common/Uri.h"
 
-#include <string>
-#include <sstream>
-
-using namespace std;
+import std;
 
 namespace Common
 {
@@ -46,7 +43,7 @@ namespace Common
         }
         else
         {
-            wstringstream portString;
+            std::wstringstream portString;
             portString << port_;
             
             uri = Uri(

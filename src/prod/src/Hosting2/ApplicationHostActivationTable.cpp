@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeSpan.h"
 #include "Common/ComponentRoot.h"
 #include "Common/AsyncOperation.h"
@@ -15,7 +14,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.proxies;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management::ResourceMonitor;
@@ -54,16 +52,16 @@ ErrorCode ApplicationHostActivationTable::Add(
             return ErrorCode(ErrorCodeValue::AlreadyExists);
         }
 
-        map_.insert(iter, make_pair(hostProxy->AppHostIsolationContext, hostProxy));
+        map_.insert(iter, std::make_pair(hostProxy->AppHostIsolationContext, hostProxy));
 
         try
         {
-            hostIdIndex_.insert(make_pair(hostProxy->HostId, hostProxy));
+            hostIdIndex_.insert(std::make_pair(hostProxy->HostId, hostProxy));
 
             if (hostProxy->HostType == ApplicationHostType::Enum::Activated_SingleCodePackage)
             {
                 auto singlePkgAppHostProxy = static_cast<SingleCodePackageApplicationHostProxy*> (hostProxy.get());
-                codePackageInstanceIdIndexMap_.insert(make_pair(singlePkgAppHostProxy->CodePackageInstanceId.ToString(), hostProxy));
+                codePackageInstanceIdIndexMap_.insert(std::make_pair(singlePkgAppHostProxy->CodePackageInstanceId.ToString(), hostProxy));
             }
         }
         catch(...)
@@ -80,7 +78,7 @@ ErrorCode ApplicationHostActivationTable::Add(
 }
 
 ErrorCode ApplicationHostActivationTable::Remove(
-    wstring const & hostId, 
+    std::wstring const & hostId,
     /* [out] */ ApplicationHostProxySPtr & hostProxy)
 {
     {
@@ -114,7 +112,7 @@ ErrorCode ApplicationHostActivationTable::Remove(
 }
 
 ErrorCode ApplicationHostActivationTable::FindApplicationHostByCodePackageInstanceId(
-    wstring const & codePackageInstanceId,
+    std::wstring const & codePackageInstanceId,
     /* [out] */ ApplicationHostProxySPtr & hostProxy)
 {
     {
@@ -134,7 +132,7 @@ ErrorCode ApplicationHostActivationTable::FindApplicationHostByCodePackageInstan
 }
 
 ErrorCode ApplicationHostActivationTable::Find(
-    wstring const & hostId,
+    std::wstring const & hostId,
     /* [out] */ ApplicationHostProxySPtr & hostProxy)
 {
     {
@@ -173,9 +171,9 @@ ErrorCode ApplicationHostActivationTable::Find(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<ApplicationHostProxySPtr> ApplicationHostActivationTable::Close()
+std::vector<ApplicationHostProxySPtr> ApplicationHostActivationTable::Close()
 {
-    vector<ApplicationHostProxySPtr> removed;
+    std::vector<ApplicationHostProxySPtr> removed;
 
     {
         AcquireWriteLock lock(lock_);
@@ -285,7 +283,7 @@ void ApplicationHostActivationTable::TimerCallbackRM(TimerSPtr const & timer)
             //we want to append the pending updates to the ongoing updates as there could be ongoing ones if last send failed
             for (auto & pending : pendingRMUpdates_)
             {
-                ongoingRMUpdates_.push_back(move(pending));
+                ongoingRMUpdates_.push_back(std::move(pending));
             }
 
             //clear pending updates as all are moved to ongoing
@@ -298,10 +296,10 @@ void ApplicationHostActivationTable::TimerCallbackRM(TimerSPtr const & timer)
     {
         WriteInfo(TraceType, "Sending {0} host events to RM", allHostEvents.size());
 
-        auto request = CreateApplicationHostEventMessage(move(allHostEvents));
+        auto request = CreateApplicationHostEventMessage(std::move(allHostEvents));
 
         auto operation = hosting_.IpcServerObj.BeginRequest(
-            move(request),
+            std::move(request),
             hostIdRM_,
             Common::TimeSpan::FromSeconds(5),
             [this, timer](AsyncOperationSPtr const & operation) { this->OnRequestSentToRM(operation, false, timer); },
@@ -344,13 +342,13 @@ void ApplicationHostActivationTable::OnRequestSentToRM(AsyncOperationSPtr operat
 
 Transport::MessageUPtr ApplicationHostActivationTable::CreateApplicationHostEventMessage(std::vector<ApplicationHostEvent> && allHostEvents)
 {
-    HostUpdateRM requestBody(move(allHostEvents));
+    HostUpdateRM requestBody(std::move(allHostEvents));
 
-    Transport::MessageUPtr request = make_unique<Transport::Message>(requestBody);
+    Transport::MessageUPtr request = std::make_unique<Transport::Message>(requestBody);
     request->Headers.Add(Transport::ActorHeader(Transport::Actor::ResourceMonitor));
     request->Headers.Add(Transport::ActionHeader(HostUpdateRM::HostUpdateRMAction));
 
-    return move(request);
+    return std::move(request);
 }
 
 void ApplicationHostActivationTable::Test_GetAllRMReports(std::vector<ApplicationHostEvent> & pending, std::vector<ApplicationHostEvent> & ongoing)

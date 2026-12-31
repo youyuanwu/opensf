@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/DeploymentTypes.h"
-#include <set>
 #include "Hosting2/ConfigureCrashDumpRequest.h"
 #include "Hosting2/ConfigureCrashDumpReply.h"
 #include "Hosting2/CrashDumpConfigurationManager.h"
@@ -13,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.win32.errors;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -42,11 +40,11 @@ CrashDumpConfigurationManager::~CrashDumpConfigurationManager()
 }
 
 ErrorCode CrashDumpConfigurationManager::SetupServiceCrashDumpCollection(
-    wstring const & nodeId,
-    wstring const & servicePackageId,
-    vector<wstring> const & exeNames)
+    std::wstring const & nodeId,
+    std::wstring const & servicePackageId,
+    std::vector<std::wstring> const & exeNames)
 {
-    wstring servicePackageKey = nodeId;
+    std::wstring servicePackageKey = nodeId;
     servicePackageKey.append(servicePackageId);
     {
         AcquireWriteLock writeLock(mapLock_);
@@ -66,11 +64,11 @@ ErrorCode CrashDumpConfigurationManager::SetupServiceCrashDumpCollection(
                     return error;
                 }
 
-                set<wstring> servicePackages;
+                std::set<std::wstring> servicePackages;
                 servicePackages.insert(servicePackageKey);
-                pair<wstring, set<wstring>> exeToServicePackage;
+                std::pair<std::wstring, std::set<std::wstring>> exeToServicePackage;
                 exeToServicePackage.first = *iter;
-                exeToServicePackage.second = move(servicePackages);
+                exeToServicePackage.second = std::move(servicePackages);
                 exeToServicePackages_.insert(exeToServicePackage);
             }
             else
@@ -81,11 +79,11 @@ ErrorCode CrashDumpConfigurationManager::SetupServiceCrashDumpCollection(
             auto servicePkgFindResult = servicePackageToExes_.find(servicePackageKey);
             if (servicePkgFindResult == servicePackageToExes_.end())
             {
-                set<wstring, IsLessCaseInsensitiveComparer<wstring>> exeNamesPerServicePackage;
+                std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> exeNamesPerServicePackage;
                 exeNamesPerServicePackage.insert(*iter);
-                pair<wstring, set<wstring, IsLessCaseInsensitiveComparer<wstring>>> servicePackageToExe;
+                std::pair<std::wstring, std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>>> servicePackageToExe;
                 servicePackageToExe.first = servicePackageKey;
-                servicePackageToExe.second = move(exeNamesPerServicePackage);
+                servicePackageToExe.second = std::move(exeNamesPerServicePackage);
                 servicePackageToExes_.insert(servicePackageToExe);
             }
             else
@@ -96,11 +94,11 @@ ErrorCode CrashDumpConfigurationManager::SetupServiceCrashDumpCollection(
             auto nodeFindResult = nodeToServicePackages_.find(nodeId);
             if (nodeFindResult == nodeToServicePackages_.end())
             {
-                set<wstring> servicePackages;
+                std::set<std::wstring> servicePackages;
                 servicePackages.insert(servicePackageId);
-                pair<wstring, set<wstring>> nodeToServicePackage;
+                std::pair<std::wstring, std::set<std::wstring>> nodeToServicePackage;
                 nodeToServicePackage.first = nodeId;
-                nodeToServicePackage.second = move(servicePackages);
+                nodeToServicePackage.second = std::move(servicePackages);
                 nodeToServicePackages_.insert(nodeToServicePackage);
             }
             else
@@ -119,9 +117,9 @@ ErrorCode CrashDumpConfigurationManager::SetupServiceCrashDumpCollection(
 }
 
 ErrorCode CrashDumpConfigurationManager::CleanupServiceCrashDumpCollectionLocked(
-    wstring const & nodeId,
-    wstring const & servicePackageId,
-    wstring const & servicePackageKey,
+    std::wstring const & nodeId,
+    std::wstring const & servicePackageId,
+    std::wstring const & servicePackageKey,
     bool modifyNodeToServicePackagesMap)
 {
     ErrorCode finalError(ErrorCodeValue::Success);
@@ -134,7 +132,7 @@ ErrorCode CrashDumpConfigurationManager::CleanupServiceCrashDumpCollectionLocked
     auto servicePkgFindResult = servicePackageToExes_.find(servicePackageKey);
     if (servicePkgFindResult != servicePackageToExes_.end())
     {
-        set<wstring, IsLessCaseInsensitiveComparer<wstring>> const & exeNames = servicePkgFindResult->second;
+        std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> const & exeNames = servicePkgFindResult->second;
         for(auto iter = exeNames.begin(); iter != exeNames.end(); ++iter)
         {
             auto exeFindResult = exeToServicePackages_.find(*iter);
@@ -180,10 +178,10 @@ ErrorCode CrashDumpConfigurationManager::CleanupServiceCrashDumpCollectionLocked
 }
 
 ErrorCode CrashDumpConfigurationManager::CleanupServiceCrashDumpCollection(
-    wstring const & nodeId,
-    wstring const & servicePackageId)
+    std::wstring const & nodeId,
+    std::wstring const & servicePackageId)
 {
-    wstring servicePackageKey = nodeId;
+    std::wstring servicePackageKey = nodeId;
     servicePackageKey.append(servicePackageId);
 
     ErrorCode error;
@@ -195,17 +193,17 @@ ErrorCode CrashDumpConfigurationManager::CleanupServiceCrashDumpCollection(
 }
 
 ErrorCode CrashDumpConfigurationManager::CleanupNodeCrashDumpCollectionLocked(
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     bool modifyNodeToServicePackagesMap)
 {
     ErrorCode error(ErrorCodeValue::Success);
     auto nodeFindResult = nodeToServicePackages_.find(nodeId);
     if (nodeFindResult != nodeToServicePackages_.end())
     {
-        set<wstring> const & servicePackages = nodeFindResult->second;
+        std::set<std::wstring> const & servicePackages = nodeFindResult->second;
         for(auto iter = servicePackages.begin(); iter != servicePackages.end(); ++iter)
         {
-            wstring servicePackageKey = nodeId;
+            std::wstring servicePackageKey = nodeId;
             servicePackageKey.append(*iter);
             ErrorCode currentError = CleanupServiceCrashDumpCollectionLocked(nodeId, *iter, servicePackageKey, false);
             if (!currentError.IsSuccess())
@@ -223,7 +221,7 @@ ErrorCode CrashDumpConfigurationManager::CleanupNodeCrashDumpCollectionLocked(
 }
 
 ErrorCode CrashDumpConfigurationManager::CleanupNodeCrashDumpCollection(
-    wstring const & nodeId)
+    std::wstring const & nodeId)
 {
     ErrorCode error;
     {
@@ -282,7 +280,7 @@ ErrorCode CrashDumpConfigurationManager::CreateCrashDumpsBaseFolder()
             return ErrorCode::FromWin32Error(key.Error);
         }
     }
-    wstring fabricCrashDumpsPath;
+    std::wstring fabricCrashDumpsPath;
     if (!key.GetValue(DumpFolderValueName, fabricCrashDumpsPath, true))
     {
         WriteError(
@@ -294,7 +292,7 @@ ErrorCode CrashDumpConfigurationManager::CreateCrashDumpsBaseFolder()
         return ErrorCode::FromWin32Error(key.Error);
     }
 
-    wstring logFolder = Path::GetDirectoryName(fabricCrashDumpsPath);
+    std::wstring logFolder = Path::GetDirectoryName(fabricCrashDumpsPath);
     crashDumpsBaseFolder_ = Path::Combine(logFolder, ApplicationCrashDumpsFolderName);
 #else
     crashDumpsBaseFolder_ = L".";
@@ -323,9 +321,9 @@ ErrorCode CrashDumpConfigurationManager::CreateCrashDumpsBaseFolder()
 }
 
 ErrorCode CrashDumpConfigurationManager::EnableCrashDumpCollection(
-    wstring const & exeName)
+    std::wstring const & exeName)
 {
-    wstring crashDumpFolder = Path::Combine(crashDumpsBaseFolder_, exeName);
+    std::wstring crashDumpFolder = Path::Combine(crashDumpsBaseFolder_, exeName);
     if (!Directory::Exists(crashDumpFolder))
     {
         ErrorCode error = Directory::Create2(crashDumpFolder);
@@ -340,7 +338,7 @@ ErrorCode CrashDumpConfigurationManager::EnableCrashDumpCollection(
         }
     }
 
-    wstring keyName = Path::Combine(CrashDumpsKeyName, exeName);
+    std::wstring keyName = Path::Combine(CrashDumpsKeyName, exeName);
     RegistryKey key(keyName, false);
     if (!key.IsValid)
     {
@@ -392,9 +390,9 @@ ErrorCode CrashDumpConfigurationManager::EnableCrashDumpCollection(
 }
 
 ErrorCode CrashDumpConfigurationManager::DisableCrashDumpCollection(
-    wstring const & exeName)
+    std::wstring const & exeName)
 {
-    wstring keyName = Path::Combine(CrashDumpsKeyName, exeName);
+    std::wstring keyName = Path::Combine(CrashDumpsKeyName, exeName);
     RegistryKey key(keyName, false);
     if (!key.IsValid)
     {
@@ -476,14 +474,14 @@ void CrashDumpConfigurationManager::SendConfigureCrashDumpReply(
     ErrorCode const & error,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    auto replyBody = make_unique<ConfigureCrashDumpReply>(error);
-    Transport::MessageUPtr reply = make_unique<Transport::Message>(*replyBody);
+    auto replyBody = std::make_unique<ConfigureCrashDumpReply>(error);
+    Transport::MessageUPtr reply = std::make_unique<Transport::Message>(*replyBody);
     WriteNoise(
         TraceCrashDumpConfigurationManager,
         Root.TraceId,
         "Sending ConfigureCrashDumpReply: ReplyBody={0}",
         *reply);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 ErrorCode CrashDumpConfigurationManager::OnOpen()
@@ -515,9 +513,9 @@ void CrashDumpConfigurationManager::OnAbort()
 }
 
 bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
-        wstring const & exeName)
+        std::wstring const & exeName)
 {
-    wstring keyName = Path::Combine(CrashDumpsKeyName, exeName);
+    std::wstring keyName = Path::Combine(CrashDumpsKeyName, exeName);
     RegistryKey key(keyName, true, true);
     if (!key.IsValid)
     {
@@ -531,7 +529,7 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
         }
         return false;
     }
-    wstring exeCrashDumpPath;
+    std::wstring exeCrashDumpPath;
     if (!key.GetValue(DumpFolderValueName, exeCrashDumpPath))
     {
         if ((key.Error != opensf::win32::PathNotFound) && (key.Error != opensf::win32::FileNotFound))

@@ -80,7 +80,7 @@ void ProcessApplicationContextUpdateAsyncOperation::OnStart(AsyncOperationSPtr c
             WriteNoise(TraceComponent, "{0} sending request to FM for application {1}: {2}", this->TraceId, context_.ApplicationName, body);
 
             auto operation = this->Router.BeginRequestToFM(
-                move(request),
+                std::move(request),
                 TimeSpan::MaxValue,
                 this->RemainingTimeout,
                 [this](AsyncOperationSPtr const & operation) { this->OnRequestToFMComplete(operation, false); },
@@ -196,7 +196,7 @@ void ProcessApplicationContextUpdateAsyncOperation::CommitContexts(Common::Async
 {
     auto storeTx = this->CreateTransaction();
 
-    auto appContextUPtr = make_unique<ApplicationContext>(std::move(applicationContext_));
+    auto appContextUPtr = std::make_unique<ApplicationContext>(std::move(applicationContext_));
     auto error = storeTx.Update(*appContextUPtr);
 
     if (error.IsSuccess())

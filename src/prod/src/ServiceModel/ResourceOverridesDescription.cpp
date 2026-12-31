@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ ResourceOverridesDescription::ResourceOverridesDescription(
 }
 
 ResourceOverridesDescription::ResourceOverridesDescription(ResourceOverridesDescription && other) 
-    : Endpoints(move(other.Endpoints))
+    : Endpoints(std::move(other.Endpoints))
 {
 }
 
@@ -43,7 +42,7 @@ ResourceOverridesDescription & ResourceOverridesDescription::operator = (Resourc
 {
     if (this != &other)
     {
-        this->Endpoints = move(other.Endpoints);
+        this->Endpoints = std::move(other.Endpoints);
     }
 
     return *this;
@@ -58,7 +57,7 @@ bool ResourceOverridesDescription::operator == (ResourceOverridesDescription con
 
     for (auto const& endpoint: Endpoints)
     {
-        auto it = find(other.Endpoints.begin(), other.Endpoints.end(), endpoint);
+        auto it = std::find(other.Endpoints.begin(), other.Endpoints.end(), endpoint);
         equals = it != other.Endpoints.end();
         if (!equals) { return equals; }
     }
@@ -186,7 +185,7 @@ void ResourceOverridesDescription::ParseEndpoints(XmlReaderUPtr const & xmlReade
             {
                 EndpointOverrideDescription endpoint;
                 endpoint.ReadFromXml(xmlReader);
-                this->Endpoints.push_back(move(endpoint));
+                this->Endpoints.push_back(std::move(endpoint));
                 done = false;
             }
         }

@@ -9,6 +9,7 @@ module;
 #include "Common/TraceEventWriter.h"
 
 export module opensf.lease.events;
+import std;
 
 export namespace LeaseWrapper
 {

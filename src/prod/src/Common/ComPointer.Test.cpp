@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <utility>
 #include <stddef.h>
 #include "Common/ComBaseImports.h"
 
+import std;
 import boost.ut;
 namespace Common
 {

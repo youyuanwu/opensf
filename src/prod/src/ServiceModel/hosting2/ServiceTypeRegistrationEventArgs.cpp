@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -25,7 +23,7 @@ ServiceTypeRegistrationEventArgs::ServiceTypeRegistrationEventArgs(ServiceTypeRe
 }
 
 ServiceTypeRegistrationEventArgs::ServiceTypeRegistrationEventArgs(ServiceTypeRegistrationEventArgs && other)
-    : sequenceNumber_(other.sequenceNumber_), registration_(move(other.registration_))
+    : sequenceNumber_(other.sequenceNumber_), registration_(std::move(other.registration_))
 {
 }
 
@@ -45,7 +43,7 @@ ServiceTypeRegistrationEventArgs const & ServiceTypeRegistrationEventArgs::opera
     if (this != &other)
     {
         this->sequenceNumber_ = other.sequenceNumber_;
-        this->registration_ = move(other.registration_);
+        this->registration_ = std::move(other.registration_);
     }
 
     return *this;

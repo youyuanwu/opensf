@@ -13,7 +13,6 @@ import opensf.failover.fm.state;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 
 LockedFailoverUnitPtr::LockedFailoverUnitPtr()
     : entry_(nullptr)
@@ -38,7 +37,7 @@ LockedFailoverUnitPtr::LockedFailoverUnitPtr(FailoverUnitCacheEntrySPtr const & 
 
 LockedFailoverUnitPtr::LockedFailoverUnitPtr(LockedFailoverUnitPtr && other)
     : entry_(std::move(other.entry_))
-    , old_(move(other.old_))
+    , old_(std::move(other.old_))
     , isUpdating_(other.isUpdating_)
     , skipPersistence_(other.skipPersistence_)
 {
@@ -46,7 +45,7 @@ LockedFailoverUnitPtr::LockedFailoverUnitPtr(LockedFailoverUnitPtr && other)
 
 LockedFailoverUnitPtr::LockedFailoverUnitPtr(LockedFailoverUnitPtr const & other)
     : entry_(std::move(other.entry_))
-    , old_(move(other.old_))
+    , old_(std::move(other.old_))
     , isUpdating_(other.isUpdating_)
     , skipPersistence_(other.skipPersistence_)
 {
@@ -56,8 +55,8 @@ LockedFailoverUnitPtr & LockedFailoverUnitPtr::operator=(LockedFailoverUnitPtr &
 {
     if (this != &other)
     {
-        entry_ = move(other.entry_);
-        old_ = move(other.old_);
+        entry_ = std::move(other.entry_);
+        old_ = std::move(other.old_);
         isUpdating_ = other.isUpdating_;
         skipPersistence_ = other.skipPersistence_;
     }
@@ -97,7 +96,7 @@ void LockedFailoverUnitPtr::EnableUpdate(bool skipPersistence)
         ASSERT_IFNOT(entry_->FailoverUnit->PersistenceState == PersistenceState::NoChange, 
             "FailoverUnit already changed before old copy is created");
 
-        old_ = make_unique<FailoverUnit>(*(entry_->FailoverUnit));
+        old_ = std::make_unique<FailoverUnit>(*(entry_->FailoverUnit));
         isUpdating_ = true;
         skipPersistence_ = skipPersistence;
     }
@@ -111,7 +110,7 @@ void LockedFailoverUnitPtr::Revert()
 {
     ASSERT_IFNOT(isUpdating_, "FailoverUnit doesn't change when calling revert");
     old_->ReplicaDifference = 0;
-    entry_->FailoverUnit = move(old_);
+    entry_->FailoverUnit = std::move(old_);
     old_ = nullptr;
     isUpdating_ = false;
 }

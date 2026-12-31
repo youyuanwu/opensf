@@ -8,7 +8,6 @@
 
 import opensf.api.store;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 

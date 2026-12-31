@@ -13,7 +13,6 @@ import opensf.healthmanager.entities;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -46,8 +45,8 @@ Common::ErrorCode ClusterCache::GetClusterHealthPolicy(
 
 void ClusterCache::CreateDefaultEntities()
 {
-    auto entity = make_shared<ClusterEntity>(
-        make_shared<ClusterAttributesStoreData>(),
+    auto entity = std::make_shared<ClusterEntity>(
+        std::make_shared<ClusterAttributesStoreData>(),
         this->HealthManagerReplicaObj,
         HealthEntityState::PendingFirstReport);
     

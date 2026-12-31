@@ -6,6 +6,7 @@
 #include "Node.ServiceTypeUpdateTypes.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 
@@ -17,7 +18,6 @@ using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::Node;
 using namespace ServiceModel;
 using namespace Common;
-using namespace std;
 
 class TestServiceTypeUpdatePendingLists
 {
@@ -35,7 +35,7 @@ protected:
         ServiceTypeUpdateKind::Enum updateEvent,
         ServiceTypeIdentifier& serviceTypeId);
 
-    void UpdateSequence(wstring events);
+    void UpdateSequence(std::wstring events);
 
     ServiceTypeUpdatePendingLists::ProcessReplyResult TryProcessReply(
         ServiceTypeUpdateKind::Enum updateEvent,
@@ -46,18 +46,18 @@ protected:
     void TestServiceTypeUpdatePendingLists::VerifyNextMessage(
         bool expectedHasNext,
         ServiceTypeUpdateKind::Enum updateEvent,
-        size_t pendingItemsCount,
+        std::size_t pendingItemsCount,
         std::uint64_t sequenceNumber);
     void VerifyNoNextMessage();
 
     void VerifyHasPendingUpdates(bool expected) const;
 
-    unique_ptr<ServiceTypeUpdatePendingLists> pendingLists_;
+    std::unique_ptr<ServiceTypeUpdatePendingLists> pendingLists_;
 
     ServiceTypeIdentifier SP1;
     ServiceTypeIdentifier SL1;
     ServiceTypeIdentifier SV1;
-    map<ServiceTypeIdentifier, PartitionId> FUIDs;
+    std::map<ServiceTypeIdentifier, PartitionId> FUIDs;
 };
 
 bool TestServiceTypeUpdatePendingLists::TestSetup()
@@ -71,7 +71,7 @@ bool TestServiceTypeUpdatePendingLists::TestSetup()
     FUIDs.try_emplace(SV1);
 
     // Initialize
-    pendingLists_ = make_unique<ServiceTypeUpdatePendingLists>();
+    pendingLists_ = std::make_unique<ServiceTypeUpdatePendingLists>();
 
     return true;
 }
@@ -88,7 +88,7 @@ bool TestServiceTypeUpdatePendingLists::TryUpdateLists(
     return pendingLists_->TryUpdateServiceTypeLists(updateEvent, serviceTypeId);
 }
 
-void TestServiceTypeUpdatePendingLists::UpdateSequence(wstring events)
+void TestServiceTypeUpdatePendingLists::UpdateSequence(std::wstring events)
 {
     // Usage:    Takes a string consisting of tokens separated by spaces.
     //           Tokens should be in the format [Action][ServiceType], 
@@ -98,8 +98,8 @@ void TestServiceTypeUpdatePendingLists::UpdateSequence(wstring events)
     //           to a different ServiceType.
     //
     // Example:  UpdateSequence("E1 D2 D1 PD3")
-    std::vector<wstring> tokens;
-    wstring delimiter(L" ");
+    std::vector<std::wstring> tokens;
+    std::wstring delimiter(L" ");
     StringUtility::SplitOnString(events, tokens, delimiter);
 
     for (auto it = tokens.cbegin(); it != tokens.cend(); it++)
@@ -170,7 +170,7 @@ bool TestServiceTypeUpdatePendingLists::TryGetMessage(/* [out] */ MessageDescrip
 void TestServiceTypeUpdatePendingLists::VerifyNextMessage(
     bool expectedHasNext,
     ServiceTypeUpdateKind::Enum updateEvent,
-    size_t pendingItemsCount,
+    std::size_t pendingItemsCount,
     std::uint64_t sequenceNumber)
 {
     MessageDescription description;

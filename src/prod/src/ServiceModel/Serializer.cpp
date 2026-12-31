@@ -11,14 +11,13 @@ import opensf.common.tracing;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 StringLiteral const TraceType_Serializer("Serializer");
 
 ErrorCode Serializer::WriteServicePackage(
-	wstring const & fileName,
+	std::wstring const & fileName,
 	ServicePackageDescription & servicePackage)
 {
 	return WriteElement<ServicePackageDescription>(
@@ -28,7 +27,7 @@ ErrorCode Serializer::WriteServicePackage(
 }
 
 ErrorCode Serializer::WriteServiceManifest(
-	wstring const & fileName,
+	std::wstring const & fileName,
 	ServiceManifestDescription & serviceManifest)
 {
 	return WriteElement<ServiceManifestDescription>(
@@ -79,8 +78,8 @@ ErrorCode Serializer::WriteApplicationInstance(
 
 template <typename ElementType>
 ErrorCode Serializer::WriteElement(
-	wstring const & fileName,
-	wstring const & elementTypeName,
+	std::wstring const & fileName,
+	std::wstring const & elementTypeName,
 	ElementType & element)
 {
 	auto error = ErrorCode(ErrorCodeValue::Success);

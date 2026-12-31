@@ -8,7 +8,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -29,21 +28,21 @@ StoreDataVerifiedUpgradeDomains::StoreDataVerifiedUpgradeDomains(
 
 StoreDataVerifiedUpgradeDomains::StoreDataVerifiedUpgradeDomains(
     ServiceModelApplicationId const & appId,
-    vector<wstring> && verifiedDomains)
+    std::vector<std::wstring> && verifiedDomains)
     : StoreData()
     , applicationId_(appId)
-    , upgradeDomains_(move(verifiedDomains))
+    , upgradeDomains_(std::move(verifiedDomains))
 {
 }
 
-wstring const & StoreDataVerifiedUpgradeDomains::get_Type() const
+std::wstring const & StoreDataVerifiedUpgradeDomains::get_Type() const
 {
     return Constants::StoreType_VerifiedUpgradeDomains;
 }
 
-wstring StoreDataVerifiedUpgradeDomains::ConstructKey() const
+std::wstring StoreDataVerifiedUpgradeDomains::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter(temp).Write("{0}", applicationId_);
     return temp;
 }

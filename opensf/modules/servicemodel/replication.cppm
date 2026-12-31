@@ -31,6 +31,7 @@ import opensf.fabricruntime.internal;
 #include "api/wrappers/ComSharedLogSettingsResult.h"
 
 export module opensf.servicemodel.replication;
+import std;
 
 // Keep COM construction in the provider where the interfaces and their UUIDs are visible.
 template Common::ComPointer<IFabricConfigurationPackage>::ComPointer(

@@ -16,6 +16,8 @@
 
 #include "ktrace.h"
 
+import std;
+
 // BUG, richhas, xxxxx, todo: fix buffer management around record formation and split writes at EOF
 // BUG, richhas, 308, consider: creating a common base class and then four derivations: user, phy cp, log cp, truncate, log stream cp, force cp...
 // BUG, richhas, xxxxx, add detection for STATUS_DELETE_PENDING

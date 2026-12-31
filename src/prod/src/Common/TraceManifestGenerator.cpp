@@ -15,8 +15,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
-
 namespace Common
 {
     TraceManifestGenerator::TraceManifestGenerator()
@@ -35,18 +33,18 @@ namespace Common
 
     std::string TraceManifestGenerator::StringResource(StringLiteral original)
     {
-        return StringResource(string(original.begin(), original.end()));
+        return StringResource(std::string(original.begin(), original.end()));
     }
 
     std::string TraceManifestGenerator::StringResource(std::string const & original)
     {
         std::wstring originalWide(original.begin(), original.end());
-        size_t hashValue = StringUtility::GetHash(originalWide);
-        size_t differentiator;
+        std::size_t hashValue = StringUtility::GetHash(originalWide);
+        std::size_t differentiator;
         auto it = stringTable_.find(hashValue);
         if (it != stringTable_.end())
         {
-            std::map<std::string, size_t> & sameHashStrings = it->second;
+            std::map<std::string, std::size_t> & sameHashStrings = it->second;
             auto innerIt = sameHashStrings.find(original);
             if (innerIt != sameHashStrings.end())
             {
@@ -61,7 +59,7 @@ namespace Common
         else
         {
             differentiator = 0;
-            std::map<std::string, size_t> sameHashStrings;
+            std::map<std::string, std::size_t> sameHashStrings;
             sameHashStrings[original] = differentiator;
             stringTable_[hashValue] = sameHashStrings;
         }
@@ -168,7 +166,7 @@ namespace Common
         bool isForLease)
     {
         writer << "        <channels>\r\n";
-        string name;
+        std::string name;
         if (isForLease)
         {
             name = "Microsoft-ServiceFabric-Lease";
@@ -178,8 +176,8 @@ namespace Common
             name = "Microsoft-ServiceFabric";
         }
 
-        string provider_name = name;
-        while (provider_name.find("-") != string::npos)
+        std::string provider_name = name;
+        while (provider_name.find("-") != std::string::npos)
             provider_name.replace(provider_name.find("-"), 1, "_");
 
         for (TraceChannelType::Enum chnl = TraceChannelType::Admin; chnl < TraceChannelType::DeprecatedOperational; chnl = static_cast<TraceChannelType::Enum>(chnl + 1))
@@ -221,12 +219,12 @@ namespace Common
 
         for (auto iter = stringTable_.begin(); iter != stringTable_.end(); ++iter)
         {
-            size_t hashValue = iter->first;
-            std::map<std::string, size_t> & sameHashStrings = iter->second;
+            std::size_t hashValue = iter->first;
+            std::map<std::string, std::size_t> & sameHashStrings = iter->second;
             for (auto iter1 = sameHashStrings.begin(); iter1 != sameHashStrings.end(); ++iter1)
             {
                 std::string str = iter1->first;
-                size_t differentiator = iter1->second;
+                std::size_t differentiator = iter1->second;
                 writer << "        <string" << "\r\n";
                 writer << "            id=\"ns" << hashValue << "." << differentiator << "\"" << "\r\n";
                 writer << "            value=\"" << str <<"\"" << "\r\n";

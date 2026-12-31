@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -65,7 +64,7 @@ ProcessDescription::ProcessDescription(
     ServicePackageResourceGovernanceDescription const & spResourceGovernance,
     std::wstring const & cgroupOrJobObjectName,
     bool isHostedServiceProcess,
-    map<wstring, wstring> const& encryptedEnvironmentVariables)
+    std::map<std::wstring, std::wstring> const& encryptedEnvironmentVariables)
     : exePath_(exePath),
     arguments_(arguments),
     startInDirectory_(startInDirectory),
@@ -107,7 +106,7 @@ ProcessDescription::ProcessDescription(ProcessDescription const & other)
     redirectConsole_(other.redirectConsole_),
     allowChildProcessDetach_(other.allowChildProcessDetach_),
     notAttachedToJob_(other.notAttachedToJob_),
-    redirectedConsoleFileNamePrefix_(move(other.redirectedConsoleFileNamePrefix_)),
+    redirectedConsoleFileNamePrefix_(std::move(other.redirectedConsoleFileNamePrefix_)),
     consoleRedirectionFileRetentionCount_(other.consoleRedirectionFileRetentionCount_),
     consoleRedirectionFileMaxSizeInKb_(other.consoleRedirectionFileMaxSizeInKb_),
     showNoWindow_(other.showNoWindow_),
@@ -121,27 +120,27 @@ ProcessDescription::ProcessDescription(ProcessDescription const & other)
 }
 
 ProcessDescription::ProcessDescription(ProcessDescription && other)
-    : exePath_(move(other.exePath_)),
-    arguments_(move(other.arguments_)),
-    startInDirectory_(move(other.startInDirectory_)),
-    environmentBlock_(move(other.environmentBlock_)),
-    appDirectory_(move(other.appDirectory_)),
-    tempDirectory_(move(other.tempDirectory_)),
-    workDirectory_(move(other.workDirectory_)),
-    logDirectory_(move(other.logDirectory_)),
+    : exePath_(std::move(other.exePath_)),
+    arguments_(std::move(other.arguments_)),
+    startInDirectory_(std::move(other.startInDirectory_)),
+    environmentBlock_(std::move(other.environmentBlock_)),
+    appDirectory_(std::move(other.appDirectory_)),
+    tempDirectory_(std::move(other.tempDirectory_)),
+    workDirectory_(std::move(other.workDirectory_)),
+    logDirectory_(std::move(other.logDirectory_)),
     redirectConsole_(other.redirectConsole_),
     allowChildProcessDetach_(other.allowChildProcessDetach_),
     notAttachedToJob_(other.notAttachedToJob_),
-    redirectedConsoleFileNamePrefix_(move(other.redirectedConsoleFileNamePrefix_)),    
+    redirectedConsoleFileNamePrefix_(std::move(other.redirectedConsoleFileNamePrefix_)),
     consoleRedirectionFileRetentionCount_(other.consoleRedirectionFileRetentionCount_),
     consoleRedirectionFileMaxSizeInKb_(other.consoleRedirectionFileMaxSizeInKb_),
     showNoWindow_(other.showNoWindow_),
-    debugParameters_(move(other.debugParameters_)),
-    resourceGovernancePolicy_(move(other.resourceGovernancePolicy_)),
-    spResourceGovernance_(move(other.spResourceGovernance_)),
-    cgroupOrJobObjectName_(move(other.cgroupOrJobObjectName_)),
+    debugParameters_(std::move(other.debugParameters_)),
+    resourceGovernancePolicy_(std::move(other.resourceGovernancePolicy_)),
+    spResourceGovernance_(std::move(other.spResourceGovernance_)),
+    cgroupOrJobObjectName_(std::move(other.cgroupOrJobObjectName_)),
     isHostedServiceProcess_(other.isHostedServiceProcess_),
-    encryptedEnvironmentVariables_(move(other.encryptedEnvironmentVariables_))
+    encryptedEnvironmentVariables_(std::move(other.encryptedEnvironmentVariables_))
 {
 }
 

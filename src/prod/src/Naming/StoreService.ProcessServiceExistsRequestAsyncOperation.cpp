@@ -16,7 +16,6 @@ namespace Naming
     using namespace Federation;
     using namespace Reliability;
     using namespace Store;
-    using namespace std;
 
     StringLiteral const TraceComponent("ProcessServiceExists");
 
@@ -132,12 +131,12 @@ namespace Naming
                     psd,
                     state);
 
-                auto body = ServiceCheckReplyBody(move(psd));
+                auto body = ServiceCheckReplyBody(std::move(psd));
                 Reply = NamingMessage::GetServiceCheckReply(body);
 
                 if (this->PsdCache.IsCacheLimitEnabled)
                 {
-                    auto cacheEntry = make_shared<StoreServicePsdCacheEntry>(body.TakePsd());
+                    auto cacheEntry = std::make_shared<StoreServicePsdCacheEntry>(body.TakePsd());
                     this->PsdCache.UpdateCacheEntry(cacheEntry);
                 }
 
@@ -180,7 +179,7 @@ namespace Naming
 
         if (!error.IsSuccess() || serviceState != UserServiceState::Created)
         {
-            NamingStore::CommitReadOnly(move(txSPtr));
+            NamingStore::CommitReadOnly(std::move(txSPtr));
             return error;
         }
 
@@ -200,7 +199,7 @@ namespace Naming
         }
 
         psd.Version = psdSequenceNumber;
-        psdResult = move(psd);
+        psdResult = std::move(psd);
 
         return error;
     }

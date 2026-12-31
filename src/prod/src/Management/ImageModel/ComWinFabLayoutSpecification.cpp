@@ -63,7 +63,6 @@ namespace Management
     }
 }
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;

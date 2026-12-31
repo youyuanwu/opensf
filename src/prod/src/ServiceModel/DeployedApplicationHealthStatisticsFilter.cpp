@@ -9,7 +9,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,13 +24,13 @@ DeployedApplicationHealthStatisticsFilter::DeployedApplicationHealthStatisticsFi
 }
 
 DeployedApplicationHealthStatisticsFilter::DeployedApplicationHealthStatisticsFilter(DeployedApplicationHealthStatisticsFilter && other)
-    : HealthStatisticsFilter(move(other))
+    : HealthStatisticsFilter(std::move(other))
 {
 }
 
 DeployedApplicationHealthStatisticsFilter & DeployedApplicationHealthStatisticsFilter::operator =(DeployedApplicationHealthStatisticsFilter && other)
 {
-    HealthStatisticsFilter::operator=(move(other));
+    HealthStatisticsFilter::operator=(std::move(other));
     return *this;
 }
 
@@ -46,20 +45,20 @@ ErrorCode DeployedApplicationHealthStatisticsFilter::FromPublicApi(FABRIC_DEPLOY
     return ErrorCode::Success();
 }
 
-wstring DeployedApplicationHealthStatisticsFilter::ToString() const
+std::wstring DeployedApplicationHealthStatisticsFilter::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<DeployedApplicationHealthStatisticsFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
 ErrorCode DeployedApplicationHealthStatisticsFilter::FromString(
-    wstring const & str,
+    std::wstring const & str,
     /* [out] */ DeployedApplicationHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);

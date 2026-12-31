@@ -8,16 +8,15 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Management::HealthManager;
 
-GlobalWString HealthManagerMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
+GlobalWString HealthManagerMessage::OperationSuccessAction = make_global<std::wstring>(L"OperationSuccessAction");
 
 void HealthManagerMessage::SetHeaders(
     /* [in] */ Message & message,
-    wstring const & action,
+    std::wstring const & action,
     Common::ActivityId const & activityId)
 {
     message.Headers.Add(ActionHeader(action));

@@ -60,7 +60,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Transport;
@@ -72,7 +71,7 @@ class ComProxyServiceCommunicationMessageHandler::ProcessRequestAsyncOperation :
 public:
     ProcessRequestAsyncOperation(
         /* [in] */ IFabricCommunicationMessageHandler & comImpl,
-        wstring const & clientId,
+        std::wstring const & clientId,
         MessageUPtr && request,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -80,7 +79,7 @@ public:
         : ComProxyAsyncOperation(callback, parent)
         , comImpl_(comImpl)
         , clientId_(clientId)
-        , request_(move(request))
+        , request_(std::move(request))
         , timeout_(timeout)
     {
     }
@@ -92,7 +91,7 @@ public:
         auto thisPtr = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            reply = move(thisPtr->reply_);
+            reply = std::move(thisPtr->reply_);
         }
         return thisPtr->Error;
     }
@@ -131,7 +130,7 @@ protected:
     IFabricCommunicationMessageHandler & comImpl_;
     MessageUPtr request_;
     MessageUPtr reply_;
-    wstring clientId_;
+    std::wstring clientId_;
     TimeSpan const timeout_;
 };
 
@@ -151,7 +150,7 @@ ComProxyServiceCommunicationMessageHandler::~ComProxyServiceCommunicationMessage
 }
 
 AsyncOperationSPtr ComProxyServiceCommunicationMessageHandler::BeginProcessRequest(
-    wstring const & clientId,
+    std::wstring const & clientId,
     MessageUPtr && message,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
@@ -160,7 +159,7 @@ AsyncOperationSPtr ComProxyServiceCommunicationMessageHandler::BeginProcessReque
     auto operation = AsyncOperation::CreateAndStart<ProcessRequestAsyncOperation>(
         *comImpl_.GetRawPointer(),
         clientId,
-        move(message),
+        std::move(message),
         timeout,
         callback,
         parent);
@@ -176,7 +175,7 @@ ErrorCode ComProxyServiceCommunicationMessageHandler::EndProcessRequest(
 }
 
 ErrorCode ComProxyServiceCommunicationMessageHandler::HandleOneWay(
-    wstring const & clientId,
+    std::wstring const & clientId,
     MessageUPtr && message)
 {
     ComPointer<IFabricServiceCommunicationMessage> msgCPointer;

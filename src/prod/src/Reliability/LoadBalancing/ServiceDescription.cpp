@@ -13,21 +13,20 @@ import opensf.common.strings;
 import opensf.loadbalancing.config;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const ServiceDescription::FormatHeader = make_global<wstring>(L"Service descriptions");
+GlobalWString const ServiceDescription::FormatHeader = make_global<std::wstring>(L"Service descriptions");
 
 ServiceDescription::ServiceDescription(
-    wstring && serviceName, 
-    wstring && serviceTypeName,
-    wstring && applicationName,
+    std::wstring && serviceName,
+    std::wstring && serviceTypeName,
+    std::wstring && applicationName,
     bool isStateful,
-    wstring && placementConstraints,
-    wstring && affinitizedService,
+    std::wstring && placementConstraints,
+    std::wstring && affinitizedService,
     bool alignedAffinity,
-    vector<ServiceMetric> && metrics,
+    std::vector<ServiceMetric> && metrics,
     unsigned int defaultMoveCost,
     bool onEveryNode,
     int partitionCount,
@@ -36,15 +35,15 @@ ServiceDescription::ServiceDescription(
     ServiceModel::ServicePackageIdentifier && servicePackageIdentifier,
     ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
     std::uint64_t serviceInstance,
-    vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies)
-    : serviceName_(move(serviceName)),
-    serviceTypeName_(move(serviceTypeName)),
-    applicationName_(move(applicationName)),
+    std::vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies)
+    : serviceName_(std::move(serviceName)),
+    serviceTypeName_(std::move(serviceTypeName)),
+    applicationName_(std::move(applicationName)),
     isStateful_(isStateful),
-    placementConstraints_(move(placementConstraints)),
-    affinitizedService_(move(affinitizedService)),
+    placementConstraints_(std::move(placementConstraints)),
+    affinitizedService_(std::move(affinitizedService)),
     alignedAffinity_(alignedAffinity),
-    metrics_(move(metrics)),
+    metrics_(std::move(metrics)),
     defaultMoveCost_(defaultMoveCost),
     onEveryNode_(onEveryNode),
     partitionCount_(partitionCount),
@@ -53,10 +52,10 @@ ServiceDescription::ServiceDescription(
     serviceId_(0),
     applicationId_(0),
     servicePackageId_(0),
-    servicePackageIdentifier_(move(servicePackageIdentifier)),
+    servicePackageIdentifier_(std::move(servicePackageIdentifier)),
     servicePackageActivationMode_(servicePackageActivationMode),
     serviceInstance_(serviceInstance),
-    scalingPolicies_(move(scalingPolicies))
+    scalingPolicies_(std::move(scalingPolicies))
 {
 }
 
@@ -85,14 +84,14 @@ ServiceDescription::ServiceDescription(ServiceDescription const & other)
 }
 
 ServiceDescription::ServiceDescription(ServiceDescription && other)
-    : serviceName_(move(other.serviceName_)),
-    serviceTypeName_(move(other.serviceTypeName_)),
-    applicationName_(move(other.applicationName_)),
+    : serviceName_(std::move(other.serviceName_)),
+    serviceTypeName_(std::move(other.serviceTypeName_)),
+    applicationName_(std::move(other.applicationName_)),
     isStateful_(other.isStateful_),
-    placementConstraints_(move(other.placementConstraints_)),
-    affinitizedService_(move(other.affinitizedService_)),
+    placementConstraints_(std::move(other.placementConstraints_)),
+    affinitizedService_(std::move(other.affinitizedService_)),
     alignedAffinity_(other.alignedAffinity_),
-    metrics_(move(other.metrics_)),
+    metrics_(std::move(other.metrics_)),
     defaultMoveCost_(other.defaultMoveCost_),
     onEveryNode_(other.onEveryNode_),
     partitionCount_(other.partitionCount_),
@@ -101,10 +100,10 @@ ServiceDescription::ServiceDescription(ServiceDescription && other)
     serviceId_(other.serviceId_),
     applicationId_(other.applicationId_),
     servicePackageId_(other.servicePackageId_),
-    servicePackageIdentifier_(move(other.servicePackageIdentifier_)),
+    servicePackageIdentifier_(std::move(other.servicePackageIdentifier_)),
     servicePackageActivationMode_(other.servicePackageActivationMode_),
     serviceInstance_(other.serviceInstance_),
-    scalingPolicies_(move(other.scalingPolicies_))
+    scalingPolicies_(std::move(other.scalingPolicies_))
 {
 }
 
@@ -112,14 +111,14 @@ ServiceDescription & ServiceDescription::operator = (ServiceDescription && other
 {
     if (this != &other)
     {
-        serviceName_ = move(other.serviceName_);
-        serviceTypeName_ = move(other.serviceTypeName_);
-        applicationName_ = move(other.applicationName_);
+        serviceName_ = std::move(other.serviceName_);
+        serviceTypeName_ = std::move(other.serviceTypeName_);
+        applicationName_ = std::move(other.applicationName_);
         isStateful_ = other.isStateful_;
-        placementConstraints_ = move(other.placementConstraints_);
-        affinitizedService_ = move(other.affinitizedService_);
+        placementConstraints_ = std::move(other.placementConstraints_);
+        affinitizedService_ = std::move(other.affinitizedService_);
         alignedAffinity_ = other.alignedAffinity_;
-        metrics_ = move(other.metrics_);
+        metrics_ = std::move(other.metrics_);
         defaultMoveCost_ = other.defaultMoveCost_;
         onEveryNode_ = other.onEveryNode_;
         partitionCount_ = other.partitionCount_;
@@ -128,10 +127,10 @@ ServiceDescription & ServiceDescription::operator = (ServiceDescription && other
         serviceId_ = other.serviceId_;
         applicationId_ = other.applicationId_;
         servicePackageId_ = other.servicePackageId_;
-        servicePackageIdentifier_ = move(other.servicePackageIdentifier_);
+        servicePackageIdentifier_ = std::move(other.servicePackageIdentifier_);
         servicePackageActivationMode_ = other.servicePackageActivationMode_;
         serviceInstance_ = other.serviceInstance_;
-        scalingPolicies_ = move(other.scalingPolicies_);
+        scalingPolicies_ = std::move(other.scalingPolicies_);
     }
 
     return *this;
@@ -183,7 +182,7 @@ bool ServiceDescription::operator != (ServiceDescription const & other ) const
     return !(*this == other);
 }
 
-bool ServiceDescription::AddRGMetric(wstring metricName, double weight, unsigned int primaryLoad, unsigned int secondaryLoad)
+bool ServiceDescription::AddRGMetric(std::wstring metricName, double weight, unsigned int primaryLoad, unsigned int secondaryLoad)
 {
     for (auto & metric : metrics_)
     {
@@ -192,7 +191,7 @@ bool ServiceDescription::AddRGMetric(wstring metricName, double weight, unsigned
             return false;
         }
     }
-    metrics_.push_back(ServiceMetric(move(metricName), weight, primaryLoad, secondaryLoad, true));
+    metrics_.push_back(ServiceMetric(std::move(metricName), weight, primaryLoad, secondaryLoad, true));
     return true;
 }
 
@@ -210,7 +209,7 @@ bool ServiceDescription::HasRGMetric() const
 
 void ServiceDescription::UpdateRGMetrics(std::map<std::wstring, unsigned int> const & resources)
 {
-    vector<ServiceMetric> metrics;
+    std::vector<ServiceMetric> metrics;
     PLBConfig const& config = PLBConfig::GetConfig();
     for (auto itResource = resources.begin(); itResource != resources.end(); ++itResource)
     {
@@ -224,7 +223,7 @@ void ServiceDescription::UpdateRGMetrics(std::map<std::wstring, unsigned int> co
         double rgMetricWeight = (itResource->first == ServiceModel::Constants::SystemMetricNameCpuCores) ?
             config.CpuCoresMetricWeight :
             config.MemoryInMBMetricWeight;
-        metrics.push_back(ServiceMetric(wstring(itResource->first), rgMetricWeight, primaryLoad, secondaryLoad, true));
+        metrics.push_back(ServiceMetric(std::wstring(itResource->first), rgMetricWeight, primaryLoad, secondaryLoad, true));
     }
 
     //add the non-rg metrics
@@ -232,19 +231,19 @@ void ServiceDescription::UpdateRGMetrics(std::map<std::wstring, unsigned int> co
     {
         if (!itMetric->IsRGMetric)
         {
-            metrics.push_back(move(*itMetric));
+            metrics.push_back(std::move(*itMetric));
         }
     }
-    metrics_ = move(metrics);
+    metrics_ = std::move(metrics);
 }
 
 bool ServiceDescription::AddDefaultMetrics()
 {
     if (metrics_.empty())
     {
-        metrics_.push_back(ServiceMetric(wstring(ServiceMetric::PrimaryCountName), Constants::MetricWeightHigh, 0, 0));
-        metrics_.push_back(ServiceMetric(wstring(ServiceMetric::ReplicaCountName), Constants::MetricWeightMedium, 0, 0));
-        metrics_.push_back(ServiceMetric(wstring(ServiceMetric::CountName), Constants::MetricWeightLow, 0, 0));
+        metrics_.push_back(ServiceMetric(std::wstring(ServiceMetric::PrimaryCountName), Constants::MetricWeightHigh, 0, 0));
+        metrics_.push_back(ServiceMetric(std::wstring(ServiceMetric::ReplicaCountName), Constants::MetricWeightMedium, 0, 0));
+        metrics_.push_back(ServiceMetric(std::wstring(ServiceMetric::CountName), Constants::MetricWeightLow, 0, 0));
         return true;
     }
     return false;

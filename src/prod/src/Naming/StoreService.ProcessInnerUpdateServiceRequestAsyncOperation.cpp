@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -127,8 +126,8 @@ namespace Naming
 
         auto inner = this->Properties.AdminClient.BeginUpdateService(
             psd_.Service,
-            move(addedCuids_),
-            move(removedCuids_),
+            std::move(addedCuids_),
+            std::move(removedCuids_),
             this->ActivityHeader,
             this->GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { this->OnRequestToFMComplete(operation, false); },
@@ -205,7 +204,7 @@ namespace Naming
         {
             psd_.Version = lsn;
 
-            auto cacheEntry = make_shared<StoreServicePsdCacheEntry>(move(psd_));
+            auto cacheEntry = std::make_shared<StoreServicePsdCacheEntry>(std::move(psd_));
             this->PsdCache.UpdateCacheEntry(cacheEntry, lsn);
         }
 
@@ -260,7 +259,7 @@ namespace Naming
             return (error.IsError(ErrorCodeValue::NotFound) ? ErrorCodeValue::UserServiceNotFound : error);
         }
 
-        psdResult = move(psd);
+        psdResult = std::move(psd);
 
         return error;
     }

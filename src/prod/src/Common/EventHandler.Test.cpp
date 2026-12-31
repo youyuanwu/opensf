@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <atomic>
 #include "Common/AssertWF.h"
 #include "Common/EventArgs.h"
 #include "Common/StringLiteral.h"
@@ -11,13 +10,12 @@
 
 #include "Common/Event.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 Common::StringLiteral const TraceType("EventHandlerTest");
 

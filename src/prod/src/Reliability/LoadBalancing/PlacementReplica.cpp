@@ -10,11 +10,10 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-PlacementReplica::PlacementReplica(size_t index,
+PlacementReplica::PlacementReplica(std::size_t index,
     ReplicaRole::Enum role,
     bool canBeThrottled)
     : index_(index),
@@ -35,7 +34,7 @@ PlacementReplica::PlacementReplica(size_t index,
 
 // constructor for an existing replica
 PlacementReplica::PlacementReplica(
-    size_t index,
+    std::size_t index,
     ReplicaRole::Enum role,
     bool isMovable,
     bool isDropable,
@@ -79,23 +78,23 @@ void PlacementReplica::SetPartitionEntry(PartitionEntry const* partitionEntry)
     partitionEntry_ = partitionEntry;
 }
 
-void PlacementReplica::SetNewReplicaIndex(size_t newReplicaIndex)
+void PlacementReplica::SetNewReplicaIndex(std::size_t newReplicaIndex)
 {
     newReplicaIndex_ = newReplicaIndex;
 }
 
-void PlacementReplica::ForEachBeneficialMetric(function<bool(size_t, bool forDefrag)> processor) const
+void PlacementReplica::ForEachBeneficialMetric(std::function<bool(std::size_t, bool forDefrag)> processor) const
 {
-    size_t metricCount = partitionEntry_->Service->MetricCount;
+    std::size_t metricCount = partitionEntry_->Service->MetricCount;
     ASSERT_IFNOT(metricCount == ReplicaEntry->Values.size(), "Metric count not same");
     auto servicePackage = partitionEntry_->Service->ServicePackage;
 
     LoadBalancingDomainEntry const* lbDomain = partitionEntry_->Service->LBDomain;
     LoadBalancingDomainEntry const* globalDomain = partitionEntry_->Service->GlobalLBDomain;
 
-    for (size_t metricIndex = 0; metricIndex < metricCount; metricIndex++)
+    for (std::size_t metricIndex = 0; metricIndex < metricCount; metricIndex++)
     {
-        size_t totalMetricIndexInGlobalDomain = partitionEntry_->Service->GlobalMetricIndices[metricIndex];
+        std::size_t totalMetricIndexInGlobalDomain = partitionEntry_->Service->GlobalMetricIndices[metricIndex];
         std::int64_t load = ReplicaEntry->Values[metricIndex];
 
         //we will consider these replicas to carry load of their service package
@@ -115,7 +114,7 @@ void PlacementReplica::ForEachBeneficialMetric(function<bool(size_t, bool forDef
         
         if (lbDomain != nullptr)
         {
-            size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
+            std::size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
             auto& metric = lbDomain->Metrics[metricIndex];
             auto & loadStat = lbDomain->GetLoadStat(metricIndex);
             std::int64_t coefficient = metric.IsDefrag ? (metric.DefragmentationScopedAlgorithmEnabled ? 1 : -1) : 1;
@@ -164,7 +163,7 @@ void PlacementReplica::ForEachBeneficialMetric(function<bool(size_t, bool forDef
             }
         }
 
-        size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
+        std::size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
         auto& metric = globalDomain->Metrics[metricIndexInGlobalDomain];
         auto & loadStat = globalDomain->GetLoadStat(metricIndexInGlobalDomain);
         std::int64_t coefficient = metric.IsDefrag ? (metric.DefragmentationScopedAlgorithmEnabled ? 1 : -1) : 1;
@@ -212,28 +211,28 @@ void PlacementReplica::ForEachBeneficialMetric(function<bool(size_t, bool forDef
     }
 }
 
-void PlacementReplica::ForEachWeightedDefragMetric(std::function<bool(size_t)> processor, SearcherSettings const& settings) const
+void PlacementReplica::ForEachWeightedDefragMetric(std::function<bool(std::size_t)> processor, SearcherSettings const& settings) const
 {
-    size_t metricCount = partitionEntry_->Service->MetricCount;
+    std::size_t metricCount = partitionEntry_->Service->MetricCount;
     ASSERT_IFNOT(metricCount == ReplicaEntry->Values.size(), "Metric count not same");
 
     LoadBalancingDomainEntry const* lbDomain = partitionEntry_->Service->LBDomain;
     LoadBalancingDomainEntry const* globalDomain = partitionEntry_->Service->GlobalLBDomain;
     TESTASSERT_IF(globalDomain == nullptr, "Global domain shouldn't be null");
 
-    for (size_t metricIndex = 0; metricIndex < metricCount; metricIndex++)
+    for (std::size_t metricIndex = 0; metricIndex < metricCount; metricIndex++)
     {
         if (lbDomain != nullptr && settings.LocalDomainWeight > 0 && lbDomain->Metrics[metricIndex].Weight > 0)
         {
-            size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
+            std::size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
             if (!processor(totalMetricIndex))
             {
                 break;
             }
         }
 
-        size_t totalMetricIndexInGlobalDomain = partitionEntry_->Service->GlobalMetricIndices[metricIndex];
-        size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
+        std::size_t totalMetricIndexInGlobalDomain = partitionEntry_->Service->GlobalMetricIndices[metricIndex];
+        std::size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
         if (globalDomain != nullptr && globalDomain->Metrics[metricIndexInGlobalDomain].Weight > 0)
         {
             if (!processor(totalMetricIndexInGlobalDomain))
@@ -299,12 +298,12 @@ bool PlacementReplicaPointerCompare::operator() (PlacementReplica const * lhs, P
 std::int64_t PlacementReplica::GetReplicaLoadValue(
     PartitionEntry const* partition,
     LoadEntry const& replicaLocalLoad,
-    size_t globalMetricIndex,
-    size_t globalMetricIndexStart)
+    std::size_t globalMetricIndex,
+    std::size_t globalMetricIndexStart)
 {
-    for (size_t metricIndex = 0; metricIndex < partition->Service->MetricCount; ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < partition->Service->MetricCount; ++metricIndex)
     {
-        size_t curGlobalMetricIndex = partition->Service->GlobalMetricIndices[metricIndex] - globalMetricIndexStart;
+        std::size_t curGlobalMetricIndex = partition->Service->GlobalMetricIndices[metricIndex] - globalMetricIndexStart;
         if (curGlobalMetricIndex == globalMetricIndex)
         {
             return replicaLocalLoad.Values[metricIndex];

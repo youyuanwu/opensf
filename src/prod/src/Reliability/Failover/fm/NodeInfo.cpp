@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "ServiceModel/UpgradeType.h"
 #include "ServiceModel/reliability/failover/NodeDeactivationStatus.h"
 
@@ -11,7 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.fm.operations;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -52,7 +50,7 @@ NodeInfo::NodeInfo(
       isPendingDeactivateNode_(false),
       isPendingFabricUpgrade_(false),
       pendingApplicationUpgrades_(),
-      nodeDescription_(move(nodeDescription)),
+      nodeDescription_(std::move(nodeDescription)),
       actualUpgradeDomainId_(GetActualUpgradeDomain(nodeInstance.Id, nodeDescription_.NodeUpgradeDomainId)),
       sequenceNumber_(0),
       healthSequence_(FABRIC_INVALID_SEQUENCE_NUMBER),
@@ -83,7 +81,7 @@ NodeInfo::NodeInfo(
       isPendingDeactivateNode_(false),
       isPendingFabricUpgrade_(false),
       pendingApplicationUpgrades_(),
-      nodeDescription_(move(nodeDescription)),
+      nodeDescription_(std::move(nodeDescription)),
       actualUpgradeDomainId_(GetActualUpgradeDomain(nodeInstance.Id, nodeDescription_.NodeUpgradeDomainId)),
       sequenceNumber_(0),
       healthSequence_(FABRIC_INVALID_SEQUENCE_NUMBER),
@@ -127,21 +125,21 @@ NodeInfo::NodeInfo(NodeInfo && other)
       isReplicaUploaded_(other.isReplicaUploaded_),
       nodeUpTime_(other.nodeUpTime_),
       nodeDownTime_(other.nodeDownTime_),
-      deactivationInfo_(move(other.deactivationInfo_)),
+      deactivationInfo_(std::move(other.deactivationInfo_)),
       isNodeStateRemoved_(other.isNodeStateRemoved_),
       isPendingDeactivateNode_(other.isPendingDeactivateNode_),
       isPendingFabricUpgrade_(other.isPendingFabricUpgrade_),
-      pendingApplicationUpgrades_(move(other.pendingApplicationUpgrades_)),
+      pendingApplicationUpgrades_(std::move(other.pendingApplicationUpgrades_)),
       lastUpdated_(other.lastUpdated_),
-      nodeDescription_(move(other.nodeDescription_)),
-      actualUpgradeDomainId_(move(other.actualUpgradeDomainId_)),
+      nodeDescription_(std::move(other.nodeDescription_)),
+      actualUpgradeDomainId_(std::move(other.actualUpgradeDomainId_)),
       sequenceNumber_(other.sequenceNumber_),
       healthSequence_(other.healthSequence_),
       isNodeHealthReportedDuringUpgrade_(other.isNodeHealthReportedDuringUpgrade_),
       isNodeHealthReportedDuringDeactivate_(other.isNodeHealthReportedDuringDeactivate_),
-      disabledPartitions_(move(other.disabledPartitions_)),
+      disabledPartitions_(std::move(other.disabledPartitions_)),
       isStale_(other.isStale_),
-      idString_(move(other.idString_))
+      idString_(std::move(other.idString_))
 {
 }
 
@@ -152,26 +150,26 @@ NodeInfo & NodeInfo::operator=(NodeInfo && other)
         PostRead(other.OperationLSN);
         PersistenceState = other.PersistenceState;
 
-        nodeInstance_ = move(other.nodeInstance_);
+        nodeInstance_ = std::move(other.nodeInstance_);
         lastUpdated_ = other.lastUpdated_;
         isUp_ = other.isUp_;
         isReplicaUploaded_ = other.isReplicaUploaded_;
         nodeUpTime_ = other.nodeUpTime_;
         nodeDownTime_ = other.nodeDownTime_;
-        deactivationInfo_ = move(other.deactivationInfo_);
+        deactivationInfo_ = std::move(other.deactivationInfo_);
         isNodeStateRemoved_ = other.isNodeStateRemoved_;
         isPendingDeactivateNode_ = other.isPendingDeactivateNode_;
         isPendingFabricUpgrade_ = other.isPendingFabricUpgrade_;
-        pendingApplicationUpgrades_ = move(other.pendingApplicationUpgrades_);
-        nodeDescription_ = move(other.nodeDescription_);
-        actualUpgradeDomainId_ = move(other.actualUpgradeDomainId_);
+        pendingApplicationUpgrades_ = std::move(other.pendingApplicationUpgrades_);
+        nodeDescription_ = std::move(other.nodeDescription_);
+        actualUpgradeDomainId_ = std::move(other.actualUpgradeDomainId_);
         sequenceNumber_ = other.sequenceNumber_;
         healthSequence_ = other.healthSequence_;
         isNodeHealthReportedDuringUpgrade_ = other.isNodeHealthReportedDuringUpgrade_;
         isNodeHealthReportedDuringDeactivate_ = other.isNodeHealthReportedDuringDeactivate_;
-        disabledPartitions_ = move(other.disabledPartitions_);
+        disabledPartitions_ = std::move(other.disabledPartitions_);
         isStale_ = other.isStale_;
-        idString_ = move(other.idString_);
+        idString_ = std::move(other.idString_);
     }
 
     return *this;
@@ -182,17 +180,17 @@ void NodeInfo::InitializeNodeName()
     nodeDescription_.InitializeNodeName(nodeInstance_.Id);
 }
 
-wstring const& NodeInfo::GetStoreType()
+std::wstring const& NodeInfo::GetStoreType()
 {
     return FailoverManagerStore::NodeInfoType;
 }
 
-wstring const& NodeInfo::GetStoreKey() const
+std::wstring const& NodeInfo::GetStoreKey() const
 {
     return IdString;
 }
 
-wstring const& NodeInfo::get_IdString() const
+std::wstring const& NodeInfo::get_IdString() const
 {
     if (idString_.empty())
     {
@@ -273,38 +271,38 @@ bool NodeInfo::IsPendingClose(FailoverManager const& fm, ApplicationInfo const& 
     return isPendingClose;
 }
 
-wstring NodeInfo::GetActualUpgradeDomain(Federation::NodeId nodeId, wstring const& upgradeDomain)
+std::wstring NodeInfo::GetActualUpgradeDomain(Federation::NodeId nodeId, std::wstring const& upgradeDomain)
 {
     return (upgradeDomain.empty() ? nodeId.ToString() + L"_ud" : upgradeDomain);
 }
 
-wstring NodeInfo::get_FaultDomainId() const
+std::wstring NodeInfo::get_FaultDomainId() const
 {
     return (FaultDomainIds.size() > 0 ? FaultDomainIds[0].ToString() : L"");
 }
 
 LoadBalancingComponent::NodeDescription NodeInfo::GetPLBNodeDescription() const
 {
-    map<wstring, wstring> nodePropertiesForPLB(NodeProperties);
+    std::map<std::wstring, std::wstring> nodePropertiesForPLB(NodeProperties);
 
     //insert node properties only if user did not explictly add them
     if (nodePropertiesForPLB.find(*LoadBalancingComponent::Constants::ImplicitNodeType) == nodePropertiesForPLB.end())
     {
-        nodePropertiesForPLB.insert(make_pair(*LoadBalancingComponent::Constants::ImplicitNodeType, NodeType));
+        nodePropertiesForPLB.insert(std::make_pair(*LoadBalancingComponent::Constants::ImplicitNodeType, NodeType));
     }
     if (nodePropertiesForPLB.find(*LoadBalancingComponent::Constants::ImplicitNodeName) == nodePropertiesForPLB.end())
     {
-        nodePropertiesForPLB.insert(make_pair(*LoadBalancingComponent::Constants::ImplicitNodeName, NodeName));
+        nodePropertiesForPLB.insert(std::make_pair(*LoadBalancingComponent::Constants::ImplicitNodeName, NodeName));
     }
     if (!UpgradeDomainId.empty() && nodePropertiesForPLB.find(*LoadBalancingComponent::Constants::ImplicitUpgradeDomainId) == nodePropertiesForPLB.end())
     {
-        nodePropertiesForPLB.insert(make_pair(*LoadBalancingComponent::Constants::ImplicitUpgradeDomainId, UpgradeDomainId));
+        nodePropertiesForPLB.insert(std::make_pair(*LoadBalancingComponent::Constants::ImplicitUpgradeDomainId, UpgradeDomainId));
     }
 
-    wstring faultDomainId = FaultDomainId;
+    std::wstring faultDomainId = FaultDomainId;
     if (!faultDomainId.empty() && nodePropertiesForPLB.find(*LoadBalancingComponent::Constants::ImplicitFaultDomainId) == nodePropertiesForPLB.end())
     {
-        nodePropertiesForPLB.insert(make_pair(*LoadBalancingComponent::Constants::ImplicitFaultDomainId, move(faultDomainId)));
+        nodePropertiesForPLB.insert(std::make_pair(*LoadBalancingComponent::Constants::ImplicitFaultDomainId, std::move(faultDomainId)));
     }
 
     return LoadBalancingComponent::NodeDescription(
@@ -312,11 +310,11 @@ LoadBalancingComponent::NodeDescription NodeInfo::GetPLBNodeDescription() const
         IsUp,
         deactivationInfo_.Intent,
         deactivationInfo_.Status,
-        move(nodePropertiesForPLB),
+        std::move(nodePropertiesForPLB),
         FaultDomainIds.empty() ? LoadBalancingComponent::NodeDescription::DomainId() : LoadBalancingComponent::NodeDescription::DomainId(FaultDomainIds[0].Segments),
-        wstring(UpgradeDomainId),
-        map<wstring, unsigned int>(NodeCapacityRatios),
-        map<wstring, unsigned int>(NodeCapacities));
+        std::wstring(UpgradeDomainId),
+        std::map<std::wstring, unsigned int>(NodeCapacityRatios),
+        std::map<std::wstring, unsigned int>(NodeCapacities));
 }
 
 void NodeInfo::PostUpdate(DateTime updatedTime)

@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Query;
@@ -25,7 +24,7 @@ ApplicationEntity::ApplicationEntity(
     /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
-        move(attributes),
+        std::move(attributes),
         healthManagerReplica,
         false /*considerSystemErrorUnhealthy*/,
         true /*expectSystemReports*/,
@@ -77,7 +76,7 @@ void ApplicationEntity::AddDeployedApplication(
     deployedApplications_.AddChild(deployedApplication);
 }
 
-set<DeployedApplicationEntitySPtr> ApplicationEntity::GetDeployedApplications()
+std::set<DeployedApplicationEntitySPtr> ApplicationEntity::GetDeployedApplications()
 {
     return deployedApplications_.GetChildren();
 }
@@ -121,7 +120,7 @@ Common::ErrorCode ApplicationEntity::UpdateContextHealthPoliciesCallerHoldsLock(
         }
 
         // Save the app health policy set in attributes into the context, to be used for processing
-        context.ApplicationPolicy = move(appHealthPolicy);
+        context.ApplicationPolicy = std::move(appHealthPolicy);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -180,16 +179,16 @@ bool ApplicationEntity::NeedsApplicationTypeName() const
 Common::ErrorCode ApplicationEntity::IsApplicationHealthy(
     Common::ActivityId const & activityId,
     ApplicationHealthPolicy const * policy,
-    vector<wstring> const & upgradeDomains,
+    std::vector<std::wstring> const & upgradeDomains,
     /* [in][out] */ bool & healthy,
     /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations)
 {
     ErrorCode error(ErrorCodeValue::Success);
     healthy = false;
-    shared_ptr<ApplicationHealthPolicy> appHealthPolicy;
+    std::shared_ptr<ApplicationHealthPolicy> appHealthPolicy;
     if (policy)
     {
-        appHealthPolicy = make_shared<ApplicationHealthPolicy>(*policy);
+        appHealthPolicy = std::make_shared<ApplicationHealthPolicy>(*policy);
     }
 
     FABRIC_HEALTH_STATE aggregatedHealthState;
@@ -204,7 +203,7 @@ Common::ErrorCode ApplicationEntity::IsApplicationHealthy(
         TESTASSERT_IF(unhealthyEvaluations.empty(), "{0}:{1} app is not healthy but evaluation reasons are not set", this->PartitionedReplicaId.TraceId, activityId);
         healthy = false;
 
-        size_t currentSize = 0;
+        std::size_t currentSize = 0;
         error = HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
             unhealthyEvaluations,
             ManagementConfig::GetConfig().MaxUnhealthyEvaluationsSizeBytes,
@@ -249,7 +248,7 @@ Common::ErrorCode ApplicationEntity::IsApplicationHealthy(
 Common::ErrorCode ApplicationEntity::EvaluateHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicySPtr const & appHealthPolicy,
-    vector<wstring> const & upgradeDomains,
+    std::vector<std::wstring> const & upgradeDomains,
     HealthStatisticsUPtr const & healthStats,
     /* [out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
     /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
@@ -267,11 +266,11 @@ Common::ErrorCode ApplicationEntity::EvaluateHealth(
     auto error = GetEventsHealthState(activityId, healthPolicy->ConsiderWarningAsError, aggregatedHealthState, unhealthyEvaluations);
     if (!error.IsSuccess()) { return error; }
 
-    auto servicesFilter = make_unique<ServiceHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
+    auto servicesFilter = std::make_unique<ServiceHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
     std::vector<ServiceAggregatedHealthState> serviceHealthStates;
 
     std::vector<DeployedApplicationAggregatedHealthState> deployedApplicationHealthStates;
-    auto deployedApplicationsFilter = make_unique<DeployedApplicationHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
+    auto deployedApplicationsFilter = std::make_unique<DeployedApplicationHealthStatesFilter>(FABRIC_HEALTH_STATE_FILTER_NONE);
 
     if (isDeployedChildrenPrecedent)
     {
@@ -293,19 +292,19 @@ Common::ErrorCode ApplicationEntity::GetServicesAggregatedHealthStates(
 
     std::set<ServiceEntitySPtr> unsortedServices = GetServices();
 
-    wstring const & lastServiceName = context.ContinuationToken;
+    std::wstring const & lastServiceName = context.ContinuationToken;
     bool checkContinuationToken = !lastServiceName.empty();
 
     // Sort the services by the service name
-    map<wstring, ServiceEntitySPtr> services;
+    std::map<std::wstring, ServiceEntitySPtr> services;
     for (auto it = unsortedServices.begin(); it != unsortedServices.end(); ++it)
     {
         if (!checkContinuationToken || (*it)->EntityId.ServiceName > lastServiceName)
         {
             if ((*it)->Match(context.Filters))
             {
-                wstring serviceName = (*it)->EntityId.ServiceName;
-                services.insert(make_pair(move(serviceName), move(*it)));
+                std::wstring serviceName = (*it)->EntityId.ServiceName;
+                services.insert(std::make_pair(std::move(serviceName), std::move(*it)));
             }
         }
     }
@@ -320,11 +319,11 @@ Common::ErrorCode ApplicationEntity::GetServicesAggregatedHealthStates(
         auto & service = it->second;
 
         FABRIC_HEALTH_STATE serviceHealthState;
-        vector<HealthEvaluation> unhealthyEvaluations;
+        std::vector<HealthEvaluation> unhealthyEvaluations;
         auto error = service->EvaluateHealth(context.ActivityId, *context.ApplicationPolicy, nullptr, /*out*/serviceHealthState, /*out*/unhealthyEvaluations);
         if (error.IsSuccess())
         {
-            error = pager.TryAdd(ServiceAggregatedHealthState(move(it->first), serviceHealthState));
+            error = pager.TryAdd(ServiceAggregatedHealthState(std::move(it->first), serviceHealthState));
 
             bool benignError;
             bool hasError;
@@ -350,7 +349,7 @@ Common::ErrorCode ApplicationEntity::GetServicesAggregatedHealthStates(
         }
     }
 
-    context.AddQueryListResults<ServiceAggregatedHealthState>(move(pager));
+    context.AddQueryListResults<ServiceAggregatedHealthState>(std::move(pager));
     return ErrorCode::Success();
 }
 
@@ -391,7 +390,7 @@ void ApplicationEntity::EvaluateServiceChunks(
     /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
     /* [in][out] */ ServiceModel::ServiceHealthStateChunkList & childrenHealthStates)
 {
-    map<wstring, GroupHealthStateCount> servicesPerServiceType;
+    std::map<std::wstring, GroupHealthStateCount> servicesPerServiceType;
 
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
 
@@ -449,7 +448,7 @@ void ApplicationEntity::EvaluateServiceChunks(
             if (itServiceFilter != serviceFilters.cend() && itServiceFilter->IsRespected(healthState))
             {
                 ++totalCount;
-                childrenHealthStates.Add(ServiceHealthStateChunk(service->EntityId.ServiceName, healthState, move(partitions)));
+                childrenHealthStates.Add(ServiceHealthStateChunk(service->EntityId.ServiceName, healthState, std::move(partitions)));
             }
 
             if (canImpactAggregatedHealth)
@@ -458,7 +457,7 @@ void ApplicationEntity::EvaluateServiceChunks(
                 if (itServicePerServiceType == servicesPerServiceType.end())
                 {
                     auto maxUnhealthy = healthPolicy.GetServiceTypeHealthPolicy(castedServiceAttributes.ServiceTypeName).MaxPercentUnhealthyServices;
-                    itServicePerServiceType = (servicesPerServiceType.insert(pair<wstring, GroupHealthStateCount>(
+                    itServicePerServiceType = (servicesPerServiceType.insert(std::pair<std::wstring, GroupHealthStateCount>(
                         castedServiceAttributes.ServiceTypeName,
                         GroupHealthStateCount(maxUnhealthy)))).first;
                 }
@@ -513,7 +512,7 @@ void ApplicationEntity::EvaluateServices(
     /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
     /* [in][out] */ std::vector<ServiceModel::ServiceAggregatedHealthState> & childrenHealthStates)
 {
-    map<wstring, GroupHealthStateCount> servicesPerServiceType;
+    std::map<std::wstring, GroupHealthStateCount> servicesPerServiceType;
 
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
     std::vector<HealthEvaluation> childUnhealthyEvaluationsList;
@@ -555,7 +554,7 @@ void ApplicationEntity::EvaluateServices(
                 if (itServicePerServiceType == servicesPerServiceType.end())
                 {
                     auto maxUnhealthy = healthPolicy.GetServiceTypeHealthPolicy(castedServiceAttributes.ServiceTypeName).MaxPercentUnhealthyServices;
-                    itServicePerServiceType = (servicesPerServiceType.insert(pair<wstring, GroupHealthStateCount>(
+                    itServicePerServiceType = (servicesPerServiceType.insert(std::pair<std::wstring, GroupHealthStateCount>(
                         castedServiceAttributes.ServiceTypeName,
                         GroupHealthStateCount(maxUnhealthy)))).first;
                 }
@@ -563,15 +562,15 @@ void ApplicationEntity::EvaluateServices(
                 HealthEvaluationBaseSPtr childEvaluation;
                 if (!childUnhealthyEvaluations.empty())
                 {
-                    childEvaluation = make_shared<ServiceHealthEvaluation>(
+                    childEvaluation = std::make_shared<ServiceHealthEvaluation>(
                         service->EntityId.ServiceName,
                         healthState,
-                        move(childUnhealthyEvaluations));
+                        std::move(childUnhealthyEvaluations));
 
                     childUnhealthyEvaluationsList.push_back(HealthEvaluation(childEvaluation));
                 }
 
-                itServicePerServiceType->second.Add(healthState, move(childEvaluation));
+                itServicePerServiceType->second.Add(healthState, std::move(childEvaluation));
             }
         }
         else
@@ -589,7 +588,7 @@ void ApplicationEntity::EvaluateServices(
     // If not error, evaluate services health per service type - if any service type is unhealthy, consider error
     if (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR)
     {
-        map<wstring, GroupHealthStateCount>::const_iterator itServiceType = servicesPerServiceType.end();
+        std::map<std::wstring, GroupHealthStateCount>::const_iterator itServiceType = servicesPerServiceType.end();
 
         for (auto it = servicesPerServiceType.begin(); it != servicesPerServiceType.end(); ++it)
         {
@@ -616,7 +615,7 @@ void ApplicationEntity::EvaluateServices(
             auto const & serviceTypeHealthInfo = itServiceType->second;
             unhealthyEvaluations.clear();
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<ServicesHealthEvaluation>(
+                HealthEvaluation(std::make_shared<ServicesHealthEvaluation>(
                 aggregatedHealthState,
                 itServiceType->first,
                 serviceTypeHealthInfo.GetUnhealthy(),
@@ -645,19 +644,19 @@ Common::ErrorCode ApplicationEntity::GetDeployedApplicationsAggregatedHealthStat
 
     std::set<DeployedApplicationEntitySPtr> unsortedDeployedApplications = GetDeployedApplications();
 
-    wstring const & lastNodeName = context.ContinuationToken;
+    std::wstring const & lastNodeName = context.ContinuationToken;
     bool checkContinuationToken = !lastNodeName.empty();
 
     // Sort the deployedApplications by the node name
-    map<wstring, DeployedApplicationEntitySPtr> deployedApplications;
+    std::map<std::wstring, DeployedApplicationEntitySPtr> deployedApplications;
     for (auto it = unsortedDeployedApplications.begin(); it != unsortedDeployedApplications.end(); ++it)
     {
         auto attributes = (*it)->GetAttributesCopy();
         auto & castedAttributes = DeployedApplicationEntity::GetCastedAttributes(attributes);
-        wstring nodeName = castedAttributes.NodeName;
+        std::wstring nodeName = castedAttributes.NodeName;
         if (!checkContinuationToken || nodeName > lastNodeName)
         {
-            deployedApplications.insert(make_pair(move(nodeName), move(*it)));
+            deployedApplications.insert(std::make_pair(std::move(nodeName), std::move(*it)));
         }
     }
 
@@ -676,7 +675,7 @@ Common::ErrorCode ApplicationEntity::GetDeployedApplicationsAggregatedHealthStat
         }
 
         FABRIC_HEALTH_STATE deployedApplicationHealthState;
-        vector<HealthEvaluation> unhealthyEvaluations;
+        std::vector<HealthEvaluation> unhealthyEvaluations;
         auto error = deployedApplication->EvaluateHealth(context.ActivityId, *context.ApplicationPolicy, nullptr, /*out*/deployedApplicationHealthState, unhealthyEvaluations);
         if (error.IsSuccess())
         {
@@ -708,7 +707,7 @@ Common::ErrorCode ApplicationEntity::GetDeployedApplicationsAggregatedHealthStat
         }
     }
 
-    context.AddQueryListResults<DeployedApplicationAggregatedHealthState>(move(pager));
+    context.AddQueryListResults<DeployedApplicationAggregatedHealthState>(std::move(pager));
     return ErrorCode::Success();
 }
 
@@ -720,11 +719,11 @@ void ApplicationEntity::EvaluateDeployedApplicationChunks(
     /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
     /* [in][out] */ ServiceModel::DeployedApplicationHealthStateChunkList & childrenHealthStates)
 {
-    std::map<wstring, GroupHealthStateCount> deployedApplicationsPerUd;
+    std::map<std::wstring, GroupHealthStateCount> deployedApplicationsPerUd;
 
-    for (wstring const & domain : upgradeDomains)
+    for (std::wstring const & domain : upgradeDomains)
     {
-        deployedApplicationsPerUd.insert(make_pair(domain, GroupHealthStateCount(healthPolicy.MaxPercentUnhealthyDeployedApplications)));
+        deployedApplicationsPerUd.insert(std::make_pair(domain, GroupHealthStateCount(healthPolicy.MaxPercentUnhealthyDeployedApplications)));
     }
 
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
@@ -779,7 +778,7 @@ void ApplicationEntity::EvaluateDeployedApplicationChunks(
                 childrenHealthStates.Add(DeployedApplicationHealthStateChunk(
                     castedAttributes.NodeName,
                     healthState,
-                    move(deployedServicePackages)));
+                    std::move(deployedServicePackages)));
             }
 
             if (canImpactAggregatedHealth)
@@ -789,7 +788,7 @@ void ApplicationEntity::EvaluateDeployedApplicationChunks(
                 // Keep track of per-UD deployed applications, if needed
                 if (!upgradeDomains.empty())
                 {
-                    wstring upgradeDomain;
+                    std::wstring upgradeDomain;
                     error = deployedApplication->GetUpgradeDomain(activityId, upgradeDomain);
                     if (error.IsSuccess())
                     {
@@ -861,11 +860,11 @@ void ApplicationEntity::EvaluateDeployedApplications(
     /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
     /* [in][out] */ std::vector<ServiceModel::DeployedApplicationAggregatedHealthState> & childrenHealthStates)
 {
-    std::map<wstring, GroupHealthStateCount> deployedApplicationsPerUd;
+    std::map<std::wstring, GroupHealthStateCount> deployedApplicationsPerUd;
 
-    for (wstring const & domain : upgradeDomains)
+    for (std::wstring const & domain : upgradeDomains)
     {
-        deployedApplicationsPerUd.insert(make_pair(domain, GroupHealthStateCount(healthPolicy.MaxPercentUnhealthyDeployedApplications)));
+        deployedApplicationsPerUd.insert(std::make_pair(domain, GroupHealthStateCount(healthPolicy.MaxPercentUnhealthyDeployedApplications)));
     }
 
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
@@ -902,11 +901,11 @@ void ApplicationEntity::EvaluateDeployedApplications(
                 HealthEvaluationBaseSPtr childEvaluation;
                 if (!childUnhealthyEvaluations.empty())
                 {
-                    childEvaluation = make_shared<DeployedApplicationHealthEvaluation>(
+                    childEvaluation = std::make_shared<DeployedApplicationHealthEvaluation>(
                         deployedApplication->EntityId.ApplicationName,
                         castedAttributes.NodeName,
                         healthState,
-                        move(childUnhealthyEvaluations));
+                        std::move(childUnhealthyEvaluations));
 
                     childUnhealthyEvaluationsList.push_back(HealthEvaluation(childEvaluation));
                 }
@@ -914,14 +913,14 @@ void ApplicationEntity::EvaluateDeployedApplications(
                 // Keep track of per-UD deployed applications, if needed
                 if (!upgradeDomains.empty())
                 {
-                    wstring upgradeDomain;
+                    std::wstring upgradeDomain;
                     error = deployedApplication->GetUpgradeDomain(activityId, upgradeDomain);
                     if (error.IsSuccess())
                     {
                         auto itDeployedAppPerUd = deployedApplicationsPerUd.find(upgradeDomain);
                         if (itDeployedAppPerUd != deployedApplicationsPerUd.end())
                         {
-                            itDeployedAppPerUd->second.Add(healthState, move(childEvaluation));
+                            itDeployedAppPerUd->second.Add(healthState, std::move(childEvaluation));
                         }
                     }
                 }
@@ -931,7 +930,7 @@ void ApplicationEntity::EvaluateDeployedApplications(
 
     if (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR)
     {
-        map<wstring, GroupHealthStateCount>::const_iterator itDeployedApplicationsUd = deployedApplicationsPerUd.end();
+        std::map<std::wstring, GroupHealthStateCount>::const_iterator itDeployedApplicationsUd = deployedApplicationsPerUd.end();
         FABRIC_HEALTH_EVALUATION_KIND evaluationKind = FABRIC_HEALTH_EVALUATION_KIND_INVALID;
 
         // Deployed applications global health evaluation
@@ -994,7 +993,7 @@ void ApplicationEntity::EvaluateDeployedApplications(
         {
             unhealthyEvaluations.clear();
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<DeployedApplicationsHealthEvaluation>(
+                HealthEvaluation(std::make_shared<DeployedApplicationsHealthEvaluation>(
                 aggregatedHealthState,
                 HealthCount::FilterUnhealthy(childUnhealthyEvaluationsList, aggregatedHealthState),
                 deployedApplicationHealthCount.TotalCount,
@@ -1005,7 +1004,7 @@ void ApplicationEntity::EvaluateDeployedApplications(
             auto const & perUdHealthInfo = itDeployedApplicationsUd->second;
             unhealthyEvaluations.clear();
             unhealthyEvaluations.push_back(
-                HealthEvaluation(make_shared<UDDeployedApplicationsHealthEvaluation>(
+                HealthEvaluation(std::make_shared<UDDeployedApplicationsHealthEvaluation>(
                 aggregatedHealthState,
                 itDeployedApplicationsUd->first /*UD*/,
                 perUdHealthInfo.GetUnhealthy(),
@@ -1084,7 +1083,7 @@ Common::ErrorCode ApplicationEntity::SetDetailQueryResult(
     if (!healthStatsFilter || !healthStatsFilter->ExcludeHealthStatistics)
     {
         // Include healthStats
-        healthStats = make_unique<HealthStatistics>();
+        healthStats = std::make_unique<HealthStatistics>();
     }
 
     std::vector<ServiceAggregatedHealthState> serviceHealthStates;
@@ -1097,14 +1096,14 @@ Common::ErrorCode ApplicationEntity::SetDetailQueryResult(
 
     EvaluateDeployedApplications(context.ActivityId, *context.ApplicationPolicy, upgradeDomains, deployedApplicationsFilter, healthStats, aggregatedHealthState, unhealthyEvaluations, deployedApplicationHealthStates);
 
-    auto health = make_unique<ApplicationHealth>(
+    auto health = std::make_unique<ApplicationHealth>(
         this->EntityId.ApplicationName,
-        move(queryEvents),
+        std::move(queryEvents),
         aggregatedHealthState,
-        move(unhealthyEvaluations),
-        move(serviceHealthStates),
-        move(deployedApplicationHealthStates),
-        move(healthStats));
+        std::move(unhealthyEvaluations),
+        std::move(serviceHealthStates),
+        std::move(deployedApplicationHealthStates),
+        std::move(healthStats));
 
     error = health->UpdateUnhealthyEvalautionsPerMaxAllowedSize(QueryRequestContext::GetMaxAllowedSize());
     if (!error.IsSuccess())

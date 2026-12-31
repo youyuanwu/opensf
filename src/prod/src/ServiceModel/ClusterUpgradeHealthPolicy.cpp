@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -63,12 +62,12 @@ bool ClusterUpgradeHealthPolicy::operator != (ClusterUpgradeHealthPolicy const &
 
 std::wstring ClusterUpgradeHealthPolicy::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ClusterUpgradeHealthPolicy&>(*this), objectString);
     if (!error.IsSuccess())
     {
         Trace.WriteInfo(TraceSource, "Error serializing ClusterUpgradeHealthPolicy to JSON: {0}", error);
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

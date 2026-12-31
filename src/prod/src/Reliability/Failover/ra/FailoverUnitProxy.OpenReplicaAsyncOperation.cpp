@@ -17,7 +17,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.contracts;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -26,7 +25,7 @@ void FailoverUnitProxy::OpenReplicaAsyncOperation::OnStart(AsyncOperationSPtr co
 {
     FABRIC_REPLICA_ID replicaId;
     Reliability::ServiceDescription serviceDesc;
-    wstring runtimeId;
+    std::wstring runtimeId;
 
     {
         AcquireExclusiveLock grab(owner_.lock_);
@@ -51,7 +50,7 @@ void FailoverUnitProxy::OpenReplicaAsyncOperation::OnStart(AsyncOperationSPtr co
 
         if (!owner_.serviceOperationManager_)
         {
-            owner_.serviceOperationManager_ = make_unique<ServiceOperationManager>(true/*isStateful*/, owner_);
+            owner_.serviceOperationManager_ = std::make_unique<ServiceOperationManager>(true/*isStateful*/, owner_);
         }
 
         ASSERT_IF(owner_.serviceOperationManager_ == nullptr, "Service operation manager expected but not available.");
@@ -100,7 +99,7 @@ void FailoverUnitProxy::OpenReplicaAsyncOperation::OnGetFactoryAndCreateReplicaC
         return;
     }
 
-    statefulService_ = make_unique<ComProxyStatefulService>(comService);
+    statefulService_ = std::make_unique<ComProxyStatefulService>(comService);
 
     ReplicaOpenMode::Enum openMode;
 

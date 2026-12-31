@@ -9,6 +9,8 @@
 #include "data/utilities/TraceUtilities.h"
 #include <ktrace.h>
 
+import std;
+
 using namespace ktl;
 using namespace ktl::io;
 using namespace Data::Log;

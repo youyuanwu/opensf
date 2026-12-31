@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 namespace Common
 {
-    using namespace std;
 
     ActivityDescription ActivityDescription::Empty(ActivityId::Empty, ActivityType::Enum::Unknown);
 
@@ -29,8 +28,8 @@ namespace Common
     }
 
     ActivityDescription::ActivityDescription(Common::ActivityId && activityId, Common::ActivityType::Enum && activityType)
-        : activityId_(move(activityId))
-        , activityType_(move(activityType))
+        : activityId_(std::move(activityId))
+        , activityType_(std::move(activityType))
     {
     }
 
@@ -41,8 +40,8 @@ namespace Common
     }
 
     ActivityDescription::ActivityDescription(ActivityDescription && other)
-        : activityId_(move(other.activityId_))
-        , activityType_(move(other.activityType_))
+        : activityId_(std::move(other.activityId_))
+        , activityType_(std::move(other.activityType_))
     {
     }
 
@@ -51,16 +50,16 @@ namespace Common
         w.Write("{0}:{1}", activityId_, activityType_);
     }
 
-    wstring ActivityDescription::ToString() const
+    std::wstring ActivityDescription::ToString() const
     {
         return wformatString("{0}:{1}", activityId_, activityType_);
     }
 
-    string ActivityDescription::AddField(TraceEvent & traceEvent, std::string const & name)
+    std::string ActivityDescription::AddField(TraceEvent & traceEvent, std::string const & name)
     {
         std::string format = "{0}:{1}";
 
-        size_t index = 0;
+        std::size_t index = 0;
         traceEvent.AddEventField<Common::ActivityId>(format, name+".activityId", index);
         traceEvent.AddEventField<Common::ActivityType::Trace>(format, name+".activityType", index);
 

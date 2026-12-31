@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -26,11 +25,11 @@ ContainerApiExecutionArgs::ContainerApiExecutionArgs()
 }
 
 ContainerApiExecutionArgs::ContainerApiExecutionArgs(
-    wstring const & containerName,
-    wstring const & httpVerb,
-    wstring const & uriPath,
-    wstring const & contentType,
-    wstring const & requestBody)
+    std::wstring const & containerName,
+    std::wstring const & httpVerb,
+    std::wstring const & uriPath,
+    std::wstring const & contentType,
+    std::wstring const & requestBody)
     : ContainerName(containerName)
     , HttpVerb(httpVerb)
     , UriPath(uriPath)

@@ -5,6 +5,8 @@
 
 #include "LogicalLogKIoBufferStream.h"
 
+import std;
+
 using namespace Data::Log;
 
 LogicalLogKIoBufferStream::LogicalLogKIoBufferStream() {}

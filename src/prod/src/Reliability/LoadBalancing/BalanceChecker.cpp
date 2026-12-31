@@ -11,15 +11,14 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 BalanceChecker::BalanceChecker(
     DomainTree && faultDomainStructure,
     DomainTree && upgradeDomainStructure,
-    vector<LoadBalancingDomainEntry> && lbDomainEntries,
-    vector<NodeEntry> && nodeEntries,
+    std::vector<LoadBalancingDomainEntry> && lbDomainEntries,
+    std::vector<NodeEntry> && nodeEntries,
     std::vector<int> && deactivatedNodes,
     std::vector<int> && deactivatingNodesAllowPlacement,
     std::vector<int> && deactivatingNodesAllowServiceOnEveryNode,
@@ -29,8 +28,8 @@ BalanceChecker::BalanceChecker(
     BalancingDiagnosticsDataSPtr balancingDiagnosticsDataSPtr,
     std::set<Common::TreeNodeIndex> && UDsIndex,
     std::map<std::uint64_t, std::set<Common::TreeNodeIndex>> && appUDs,
-    std::map<Common::TreeNodeIndex, std::vector<wstring>> && faultDomainMappings,
-    std::map<Common::TreeNodeIndex, wstring> && upgradeDomainMappings,
+    std::map<Common::TreeNodeIndex, std::vector<std::wstring>> && faultDomainMappings,
+    std::map<Common::TreeNodeIndex, std::wstring> && upgradeDomainMappings,
     SearcherSettings const & settings,
     PartitionClosureType::Enum closureType,
     std::set<std::wstring> && metricsWithNodeCapacity,
@@ -38,13 +37,13 @@ BalanceChecker::BalanceChecker(
     std::map<Common::TreeNodeIndex, NodeSet> && upgradeDomainNodeSet
 )
     :
-faultDomainStructure_(move(faultDomainStructure)),
-upgradeDomainStructure_(move(upgradeDomainStructure)),
-lbDomainEntries_(move(lbDomainEntries)),
-nodeEntries_(move(nodeEntries)),
-deactivatedNodes_(move(deactivatedNodes)),
-deactivatingNodesAllowPlacement_(move(deactivatingNodesAllowPlacement)),
-deactivatingNodesAllowServiceOnEveryNode_(move(deactivatingNodesAllowServiceOnEveryNode)),
+faultDomainStructure_(std::move(faultDomainStructure)),
+upgradeDomainStructure_(std::move(upgradeDomainStructure)),
+lbDomainEntries_(std::move(lbDomainEntries)),
+nodeEntries_(std::move(nodeEntries)),
+deactivatedNodes_(std::move(deactivatedNodes)),
+deactivatingNodesAllowPlacement_(std::move(deactivatingNodesAllowPlacement)),
+deactivatingNodesAllowServiceOnEveryNode_(std::move(deactivatingNodesAllowServiceOnEveryNode)),
 downNodes_(downNodes),
 totalMetricCount_(0),
 isBalanced_(true),
@@ -55,15 +54,15 @@ dynamicNodeLoads_(nodeEntries_, lbDomainEntries_, settings.NodesWithReservedLoad
 existDefragMetric_(existDefragMetric),
 existScopedDefragMetric_(existScopedDefragMetric),
 balancingDiagnosticsDataSPtr_(balancingDiagnosticsDataSPtr),
-upgradeCompletedUDsIndex_(move(UDsIndex)),
-applicationUpgradedUDs_(move(appUDs)),
-faultDomainMappings_(move(faultDomainMappings)),
-upgradeDomainMappings_(move(upgradeDomainMappings)),
+upgradeCompletedUDsIndex_(std::move(UDsIndex)),
+applicationUpgradedUDs_(std::move(appUDs)),
+faultDomainMappings_(std::move(faultDomainMappings)),
+upgradeDomainMappings_(std::move(upgradeDomainMappings)),
 settings_(settings),
 closureType_(closureType),
-metricsWithNodeCapacity_(move(metricsWithNodeCapacity)),
-faultDomainNodeSet_(move(faultDomainNodeSet)),
-upgradeDomainNodeSet_(move(upgradeDomainNodeSet))
+metricsWithNodeCapacity_(std::move(metricsWithNodeCapacity)),
+faultDomainNodeSet_(std::move(faultDomainNodeSet)),
+upgradeDomainNodeSet_(std::move(upgradeDomainNodeSet))
 {
 
     //all the nodes that are filtered here should NOT be filtered in PlacementCreator::GetFilteredDomainTree
@@ -98,23 +97,23 @@ void BalanceChecker::FilterDomainTree(BalanceChecker::DomainTree & tree, std::ve
 
 void BalanceChecker::CreateGlobalMetricIndicesList()
 {
-    std::map<std::wstring, size_t> metricNameToGlobalIndex;
+    std::map<std::wstring, std::size_t> metricNameToGlobalIndex;
     auto& globalLBDomainEntry = lbDomainEntries_.back();
-    for (size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
+    for (std::size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
     {
         metricNameToGlobalIndex.insert(
-            make_pair(globalLBDomainEntry.Metrics[i].Name,
+            std::make_pair(globalLBDomainEntry.Metrics[i].Name,
                 i + globalLBDomainEntry.MetricStartIndex));
     }
 
     globalMetricIndicesList_.resize(lbDomainEntries_.size() - 1);
-    for (size_t i = 0; i < lbDomainEntries_.size() - 1; i++)
+    for (std::size_t i = 0; i < lbDomainEntries_.size() - 1; i++)
     {
         auto &metrics = lbDomainEntries_[i].Metrics;
-        size_t metricCount = lbDomainEntries_[i].MetricCount;
+        std::size_t metricCount = lbDomainEntries_[i].MetricCount;
         totalMetricCount_ += metricCount;
         globalMetricIndicesList_[i].resize(metricCount);
-        for (size_t j = 0; j < metricCount; j++)
+        for (std::size_t j = 0; j < metricCount; j++)
         {
             auto it = metricNameToGlobalIndex.find(metrics[j].Name);
             ASSERT_IF(it == metricNameToGlobalIndex.end(),
@@ -129,13 +128,13 @@ void BalanceChecker::CreateGlobalMetricIndicesList()
 }
 
 void BalanceChecker::InitializeEmptyDomainAccMinMaxTree(
-    size_t totalMetricCount,
+    std::size_t totalMetricCount,
     DomainTree const & sourceTree,
     LoadBalancingDomainEntry::DomainAccMinMaxTree & targetTree)
 {
     if (!sourceTree.IsEmpty)
     {
-        targetTree.SetRoot(make_unique<LoadBalancingDomainEntry::DomainAccMinMaxTree::Node>(
+        targetTree.SetRoot(std::make_unique<LoadBalancingDomainEntry::DomainAccMinMaxTree::Node>(
             LoadBalancingDomainEntry::DomainAccMinMaxTree::Node::CreateEmpty<DomainData>(
                 sourceTree.Root,
                 [totalMetricCount]() -> LoadBalancingDomainEntry::DomainMetricAccsWithMinMax
@@ -156,7 +155,7 @@ void BalanceChecker::RefreshIsBalanced()
         {
             dynamicNodeLoads_.AdvanceVersion();
 
-            size_t totalMetricIndex = 0;
+            std::size_t totalMetricIndex = 0;
             for (auto itDomain = lbDomainEntries_.begin(); itDomain != lbDomainEntries_.end(); ++itDomain)
             {
                 for (auto itMetric = itDomain->Metrics.begin(); itMetric != itDomain->Metrics.end(); ++itMetric, ++totalMetricIndex)
@@ -177,24 +176,24 @@ void BalanceChecker::RefreshIsBalanced()
         if (!faultDomainLoads_.IsEmpty || !upgradeDomainLoads_.IsEmpty)
         {
             // accumulate node loads per FD/UD
-            for (size_t k = 0; k < nodeEntries_.size(); k++)
+            for (std::size_t k = 0; k < nodeEntries_.size(); k++)
             {
                 if (nodeEntries_[k].IsDeactivated || !nodeEntries_[k].IsUp)
                 {
                     continue;
                 }
 
-                size_t totalMetricIndex = 0;
-                size_t domainId = 0;
+                std::size_t totalMetricIndex = 0;
+                std::size_t domainId = 0;
                 for (auto itDomain = lbDomainEntries_.begin(); itDomain != lbDomainEntries_.end(); ++itDomain, ++domainId)
                 {
-                    size_t metricId = 0;
+                    std::size_t metricId = 0;
                     for (auto itMetric = itDomain->Metrics.begin(); itMetric != itDomain->Metrics.end(); ++itMetric, ++metricId)
                     {
                         if (itMetric->IsValidNode(nodeEntries_[k].NodeIndex))
                         {
                             auto globalMetricIndexStart = lbDomainEntries_.back().MetricStartIndex;
-                            size_t globalMetricIndex = 0;
+                            std::size_t globalMetricIndex = 0;
                             if (itDomain->IsGlobal)
                             {
                                 globalMetricIndex = metricId;
@@ -204,11 +203,11 @@ void BalanceChecker::RefreshIsBalanced()
                                 // globalMetricIndices are saved for each local domain
                                 globalMetricIndex = globalMetricIndicesList_[domainId][metricId] - globalMetricIndexStart;
                             }
-                            size_t loadLevel = nodeEntries_[k].GetLoadLevel(totalMetricIndex);
+                            std::size_t loadLevel = nodeEntries_[k].GetLoadLevel(totalMetricIndex);
                             std::int64_t nodeCapacity = nodeEntries_[k].GetNodeCapacity(globalMetricIndex);
 
                             // Max load to be able to store reservation load
-                            size_t loadThreshold = 0;
+                            std::size_t loadThreshold = 0;
                             bool nodeWithEnoughCapacity = true;
                             if (itMetric->DefragmentationScopedAlgorithmEnabled)
                             {
@@ -257,8 +256,8 @@ void BalanceChecker::RefreshIsBalanced()
             for (int i = static_cast<int>(lbDomainEntries_.size()) - 1; i >= 0; i--)
             {
                 LoadBalancingDomainEntry & lbDomain = lbDomainEntries_[i];
-                size_t metricCount = lbDomain.MetricCount;
-                for (size_t j = 0; j < metricCount; j++)
+                std::size_t metricCount = lbDomain.MetricCount;
+                for (std::size_t j = 0; j < metricCount; j++)
                 {
                     if (!faultDomainLoads_.IsEmpty)
                     {
@@ -292,16 +291,16 @@ void BalanceChecker::RefreshIsBalanced()
     for (int i = static_cast<int>(lbDomainEntries_.size()) - 1; i >= 0; i--)
     {
         LoadBalancingDomainEntry & lbDomain = lbDomainEntries_[i];
-        size_t metricCount = lbDomain.MetricCount;
-        for (size_t j = 0; j < metricCount; j++)
+        std::size_t metricCount = lbDomain.MetricCount;
+        for (std::size_t j = 0; j < metricCount; j++)
         {
             Metric const& metric = lbDomain.Metrics[j];
             AccumulatorWithMinMax & loadStat = lbDomain.GetLoadStat(j);
-            for (size_t k = 0; k < nodeEntries_.size(); k++)
+            for (std::size_t k = 0; k < nodeEntries_.size(); k++)
             {
                 if (!nodeEntries_[k].IsDeactivated && nodeEntries_[k].IsUp && metric.IsValidNode(nodeEntries_[k].NodeIndex))
                 {
-                    size_t totalMetricIndex = lbDomain.MetricStartIndex + j;
+                    std::size_t totalMetricIndex = lbDomain.MetricStartIndex + j;
                     std::int64_t load = nodeEntries_[k].GetLoadLevel(totalMetricIndex);
                     std::int64_t capacity = nodeEntries_[k].GetNodeCapacity(j);
                     loadStat.AddOneValue(load, capacity, nodeEntries_[k].NodeId);
@@ -357,18 +356,18 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
     InitializeEmptyDomainAccMinMaxTree(totalMetricCount_, UpgradeDomainStructure, upgradeDomainLoads);
 
     LoadBalancingDomainEntry & globalDomain = lbDomainEntries_.back();
-    size_t totalMetricIndex = totalMetricCount_ - globalDomain.MetricCount;
+    std::size_t totalMetricIndex = totalMetricCount_ - globalDomain.MetricCount;
     TraceAllBalancingMetricInfo balancingMetricInfo;
 
     for (auto itMetric = globalDomain.Metrics.begin(); itMetric != globalDomain.Metrics.end(); ++itMetric)
     {
         if (itMetric->IsDefrag)
         {
-            size_t totalEmptyNodeCnt = 0;
-            size_t totalNonEmptyNodeCnt = 0;
+            std::size_t totalEmptyNodeCnt = 0;
+            std::size_t totalNonEmptyNodeCnt = 0;
             std::int64_t totalNonEmptyNodeLoad = 0;
 
-            for (size_t k = 0; k < nodeEntries_.size(); k++)
+            for (std::size_t k = 0; k < nodeEntries_.size(); k++)
             {
                 if (nodeEntries_[k].IsDeactivated || !nodeEntries_[k].IsUp)
                 {
@@ -377,7 +376,7 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
 
                 if (itMetric->IsValidNode(nodeEntries_[k].NodeIndex))
                 {
-                    size_t loadLevel;
+                    std::size_t loadLevel;
                     if (isBegin)
                     {
                         loadLevel = nodeEntries_[k].GetLoadLevel(totalMetricIndex);
@@ -389,7 +388,7 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
                     std::int64_t nodeCapacity = nodeEntries_[k].GetNodeCapacity(totalMetricIndex - globalDomain.MetricStartIndex);
                     
                     // Max load to be able to store reservation load
-                    size_t loadThreshold = 0;
+                    std::size_t loadThreshold = 0;
                     bool nodeWithEnoughCapacity = true;
                     if (itMetric->DefragmentationScopedAlgorithmEnabled)
                     {
@@ -450,12 +449,12 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
             for (auto itFaultDomain = faultDomainMappings_.begin(); itFaultDomain != faultDomainMappings_.end(); ++itFaultDomain)
             {
                 AccumulatorWithMinMax&  faultDomainLoadsAcc = faultDomainLoads.GetNodeByIndex(itFaultDomain->first).DataRef.AccMinMaxEntries[totalMetricIndex];
-                defragMetricInfo.faultDomainItems_[itFaultDomain->second] = std::make_pair<size_t, double>(faultDomainLoadsAcc.EmptyNodeCount, faultDomainLoadsAcc.NonEmptyAverageLoad);
+                defragMetricInfo.faultDomainItems_[itFaultDomain->second] = std::make_pair<std::size_t, double>(faultDomainLoadsAcc.EmptyNodeCount, faultDomainLoadsAcc.NonEmptyAverageLoad);
             }
             for (auto itUpgradeDomain = upgradeDomainMappings_.begin(); itUpgradeDomain != upgradeDomainMappings_.end(); ++itUpgradeDomain)
             {
                 AccumulatorWithMinMax&  upgradeDomainLoadsAcc = upgradeDomainLoads.GetNodeByIndex(itUpgradeDomain->first).DataRef.AccMinMaxEntries[totalMetricIndex];
-                defragMetricInfo.upgradeDomainItems_[itUpgradeDomain->second] = std::make_pair<size_t, double>(upgradeDomainLoadsAcc.EmptyNodeCount, upgradeDomainLoadsAcc.NonEmptyAverageLoad);
+                defragMetricInfo.upgradeDomainItems_[itUpgradeDomain->second] = std::make_pair<std::size_t, double>(upgradeDomainLoadsAcc.EmptyNodeCount, upgradeDomainLoadsAcc.NonEmptyAverageLoad);
             }
             if (score.FaultDomainScores[totalMetricIndex].Count > 0)
             {

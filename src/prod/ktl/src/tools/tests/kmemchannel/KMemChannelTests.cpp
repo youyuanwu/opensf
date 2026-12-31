@@ -21,11 +21,12 @@ Abstract:
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <vector>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KMemChannelTests.h"
 #include <CommandLineParser.h>
+
+import std;
 
 #define RETURN_ON_FAIL(x)  if (!ktl::status::succeeded(x)) { return x; }
 

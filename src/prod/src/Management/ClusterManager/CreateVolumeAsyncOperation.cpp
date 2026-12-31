@@ -10,7 +10,6 @@ import opensf.clustermanager.requests;
 #include "CreateVolumeAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::ClusterManager;
 
@@ -25,7 +24,7 @@ AsyncOperationSPtr CreateVolumeAsyncOperation::BeginAcceptRequest(
     {
         return this->Replica.VolMgr->BeginCreateVolume(
             body.VolumeDescription,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -33,7 +32,7 @@ AsyncOperationSPtr CreateVolumeAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

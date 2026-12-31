@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -52,7 +51,7 @@ ErrorCode SeedNodeProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
         return ErrorCodeValue::OwnerExists;
     }
 
-    wstring filePath = Path::Combine(ownerConfig.WorkingDir, VoteId.ToString() + L".tkt");
+    std::wstring filePath = Path::Combine(ownerConfig.WorkingDir, VoteId.ToString() + L".tkt");
 
     auto error = store_.TryOpen(filePath, FileMode::OpenOrCreate, FileAccess::ReadWrite);
 
@@ -146,7 +145,7 @@ Common::ErrorCode SeedNodeProxy::WriteData(int offset, void const* buffer, int s
         store_.Flush();
         return ErrorCodeValue::Success;
     }
-    catch(system_error const & e)
+    catch(std::system_error const & e)
     {
         WriteError(TraceTicketFile,
             "{0} failed to update the vote store: {1}",
@@ -192,7 +191,7 @@ void SeedNodeProxy::Cleanup()
         {
             store_.Close();
         }
-        catch(system_error const & e)
+        catch(std::system_error const & e)
         {
             WriteError(TraceTicketFile,
                 "{0} failed to close the vote store: {1}",
@@ -232,13 +231,13 @@ AsyncOperationSPtr SeedNodeProxy::BeginArbitrate(
         message = FederationMessage::GetExtendedArbitrateRequest().CreateMessage(request);
     }
 
-    PartnerNodeSPtr seedNode = make_shared<PartnerNode>(this->GetConfig(), siteNode);
+    PartnerNodeSPtr seedNode = std::make_shared<PartnerNode>(this->GetConfig(), siteNode);
 
     // TODO: use one-way & extend request for RevertToReject after arbitrators all move to new version
     if (request.Type == ArbitrationType::RevertToNeutral ||
         request.Type == ArbitrationType::KeepAlive)
     {
-        siteNode.Send(move(message), seedNode);
+        siteNode.Send(std::move(message), seedNode);
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
             ErrorCode::Success(),
             OperationContextCallback<bool>(callback, true), 
@@ -246,7 +245,7 @@ AsyncOperationSPtr SeedNodeProxy::BeginArbitrate(
     }
     else
     {
-        return siteNode.BeginSendRequest(move(message), seedNode, timeout, callback, parent);
+        return siteNode.BeginSendRequest(std::move(message), seedNode, timeout, callback, parent);
     }
 }
 

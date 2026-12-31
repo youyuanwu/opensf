@@ -14,7 +14,6 @@ import opensf.failover.operations;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 StringLiteral const TraceFMRequest("FMRequest");
 StringLiteral const TraceFMMRequest("FMMRequest");
@@ -79,7 +78,7 @@ void SendReceiveToFMOperation::Send()
 }
 
 void SendReceiveToFMOperation::RouteRequestCallback(
-    shared_ptr<SendReceiveToFMOperation> const& sendReceiveToFMOperation,
+    std::shared_ptr<SendReceiveToFMOperation> const& sendReceiveToFMOperation,
     AsyncOperationSPtr const& routeRequestOperation)
 {
     ErrorCode error;

@@ -13,7 +13,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -51,7 +50,7 @@ void QueryMetadataQueryResult::ToPublicApi(
 
 ErrorCode QueryMetadataQueryResult::FromPublicApi(/* [in] */ FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult)
 {
-    queryName_ = wstring(publicApplicationQueryResult.QueryName);
+    queryName_ = std::wstring(publicApplicationQueryResult.QueryName);
     auto error = StringList::FromPublicApi(*publicApplicationQueryResult.RequiredArguments, requiredArguments_);
     if (error.IsSuccess())
     {

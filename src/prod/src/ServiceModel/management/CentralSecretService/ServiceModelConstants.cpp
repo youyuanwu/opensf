@@ -6,10 +6,9 @@
 import std;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 
 using namespace Management::CentralSecretService;
 
-wstring const ServiceModelConstants::SecretResourceNameSeparator(L"::");
-wstring const ServiceModelConstants::SecretResourceNameFormat(L"{0}" + ServiceModelConstants::SecretResourceNameSeparator + L"{1}");
+std::wstring const ServiceModelConstants::SecretResourceNameSeparator(L"::");
+std::wstring const ServiceModelConstants::SecretResourceNameFormat(L"{0}" + ServiceModelConstants::SecretResourceNameSeparator + L"{1}");

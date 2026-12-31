@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -125,7 +124,7 @@ EntityEntryBaseSPtr EntityTraits<FailoverUnit>::Create(
     IdType const & id,
     ReconfigurationAgent & ra)
 {
-    return make_shared<EntityEntry<FailoverUnit>>(id, ra.LfumStore);
+    return std::make_shared<EntityEntry<FailoverUnit>>(id, ra.LfumStore);
 }
 
 EntityEntryBaseSPtr EntityTraits<FailoverUnit>::Create(
@@ -133,7 +132,7 @@ EntityEntryBaseSPtr EntityTraits<FailoverUnit>::Create(
     std::shared_ptr<DataType> && data,
     ReconfigurationAgent & ra)
 {
-    return make_shared<EntityEntry<FailoverUnit>>(id, ra.LfumStore, move(data));
+    return std::make_shared<EntityEntry<FailoverUnit>>(id, ra.LfumStore, std::move(data));
 }
 
 bool EntityTraits<FailoverUnit>::CheckStaleness(

@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Naming;
@@ -28,7 +27,7 @@ AsyncOperationSPtr Result(ErrorCode const & error, AsyncCallback const & callbac
 ResourceManagerCore::ResourceManagerCore(
     Store::PartitionedReplicaId const & partitionedReplicaId,
     IReplicatedStore * replicatedStore,
-    wstring const & resourceTypeName)
+    std::wstring const & resourceTypeName)
     : ComponentRoot(StoreConfig::GetConfig().EnableReferenceTracking)
     , PartitionedReplicaTraceComponent(partitionedReplicaId)
     , partitionReplicaId_(partitionedReplicaId)
@@ -43,7 +42,7 @@ StoreTransaction ResourceManagerCore::CreateStoreTransaction(ActivityId const & 
 }
 
 AsyncOperationSPtr ResourceManagerCore::RegisterResources(
-    /* [in] */ vector<wstring> const & resourceNames,
+    /* [in] */ std::vector<std::wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -52,10 +51,10 @@ AsyncOperationSPtr ResourceManagerCore::RegisterResources(
     ErrorCode error;
 
     if (resourceNames.empty()
-        || (resourceNames.end() != find_if(
+        || (resourceNames.end() != std::find_if(
             resourceNames.begin(),
             resourceNames.end(),
-            [](wstring const & resourceName) -> bool {  return resourceName.empty(); })))
+            [](std::wstring const & resourceName) -> bool {  return resourceName.empty(); })))
     {
         error = ErrorCode(
             ErrorCodeValue::InvalidArgument,
@@ -66,7 +65,7 @@ AsyncOperationSPtr ResourceManagerCore::RegisterResources(
 
     auto storeTx = this->CreateStoreTransaction(activityId);
 
-    for (wstring const & resourceName : resourceNames)
+    for (std::wstring const & resourceName : resourceNames)
     {
         ResourceDataItem resource(resourceName);
 
@@ -78,11 +77,11 @@ AsyncOperationSPtr ResourceManagerCore::RegisterResources(
         }
     }
 
-    return StoreTransaction::BeginCommit(move(storeTx), timeout, callback, parent);
+    return StoreTransaction::BeginCommit(std::move(storeTx), timeout, callback, parent);
 }
 
 AsyncOperationSPtr ResourceManagerCore::RegisterResource(
-    /* [in] */ wstring const & resourceName,
+    /* [in] */ std::wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -107,12 +106,12 @@ AsyncOperationSPtr ResourceManagerCore::RegisterResource(
         return Result(error, callback, parent);
     }
 
-    return StoreTransaction::BeginCommit(move(storeTx), timeout, callback, parent);
+    return StoreTransaction::BeginCommit(std::move(storeTx), timeout, callback, parent);
 }
 
 ErrorCode ResourceManagerCore::InternalUnregisterResource(
     StoreTransaction & storeTx,
-    wstring const & resourceName)
+    std::wstring const & resourceName)
 {
     ResourceDataItem resource(resourceName);
 
@@ -140,7 +139,7 @@ ErrorCode ResourceManagerCore::InternalUnregisterResource(
 }
 
 AsyncOperationSPtr ResourceManagerCore::UnregisterResource(
-    /* [in] */ wstring const & resourceName,
+    /* [in] */ std::wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -164,11 +163,11 @@ AsyncOperationSPtr ResourceManagerCore::UnregisterResource(
         return Result(error, callback, parent);
     }
 
-    return StoreTransaction::BeginCommit(move(storeTx), timeout, callback, parent);
+    return StoreTransaction::BeginCommit(std::move(storeTx), timeout, callback, parent);
 }
 
 AsyncOperationSPtr ResourceManagerCore::UnregisterResources(
-    /* [in] */ vector<wstring> const & resourceNames,
+    /* [in] */ std::vector<std::wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -177,10 +176,10 @@ AsyncOperationSPtr ResourceManagerCore::UnregisterResources(
     ErrorCode error = ErrorCode::Success();
 
     if (resourceNames.empty()
-        || (resourceNames.end() != find_if(
+        || (resourceNames.end() != std::find_if(
             resourceNames.begin(),
             resourceNames.end(),
-            [](wstring const & resourceName) -> bool {  return resourceName.empty(); })))
+            [](std::wstring const & resourceName) -> bool {  return resourceName.empty(); })))
     {
         error = ErrorCode(
             ErrorCodeValue::InvalidArgument,
@@ -191,7 +190,7 @@ AsyncOperationSPtr ResourceManagerCore::UnregisterResources(
 
     auto storeTx = this->CreateStoreTransaction(activityId);
 
-    for (wstring const & resourceName : resourceNames)
+    for (std::wstring const & resourceName : resourceNames)
     {
         error = this->InternalUnregisterResource(storeTx, resourceName);
 
@@ -201,7 +200,7 @@ AsyncOperationSPtr ResourceManagerCore::UnregisterResources(
         }
     }
 
-    return StoreTransaction::BeginCommit(move(storeTx), timeout, callback, parent);
+    return StoreTransaction::BeginCommit(std::move(storeTx), timeout, callback, parent);
 }
 
 AsyncOperationSPtr ResourceManagerCore::ClaimResource(
@@ -244,7 +243,7 @@ AsyncOperationSPtr ResourceManagerCore::ClaimResource(
         return Result(error, callback, parent);
     }
 
-    return StoreTransaction::BeginCommit(move(storeTx), timeout, callback, parent);
+    return StoreTransaction::BeginCommit(std::move(storeTx), timeout, callback, parent);
 }
 
 AsyncOperationSPtr ResourceManagerCore::ReleaseResource(
@@ -285,5 +284,5 @@ AsyncOperationSPtr ResourceManagerCore::ReleaseResource(
         return Result(error, callback, parent);
     }
 
-    return StoreTransaction::BeginCommit(move(storeTx), timeout, callback, parent);
+    return StoreTransaction::BeginCommit(std::move(storeTx), timeout, callback, parent);
 }

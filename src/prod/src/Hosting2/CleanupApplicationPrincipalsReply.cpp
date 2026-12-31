@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -20,7 +19,7 @@ CleanupApplicationPrincipalsReply::CleanupApplicationPrincipalsReply()
 
 CleanupApplicationPrincipalsReply::CleanupApplicationPrincipalsReply(
     ErrorCode const & error,
-    vector<wstring> const & deletedAppIds)
+    std::vector<std::wstring> const & deletedAppIds)
     : error_(error),
     deletedAppIds_(deletedAppIds)
 {

@@ -15,7 +15,6 @@ import opensf.failover.fm.nodes;
 import opensf.failover.fm.state;
 
 using namespace Common;
-using namespace std;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
@@ -25,7 +24,7 @@ PlacementTask::PlacementTask(FailoverManager const& fm)
 }
 
 // only for stateful services
-void PlacementTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, vector<StateMachineActionUPtr> &)
+void PlacementTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, std::vector<StateMachineActionUPtr> &)
 {
     FailoverUnit & failoverUnit = *lockedFailoverUnit;
     ASSERT_IFNOT(failoverUnit.IsStateful, "Placement task should only process stateful FailoverUnit");
@@ -34,7 +33,7 @@ void PlacementTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit
     if (failoverUnit.IsChangingConfiguration || 
         failoverUnit.IsToBeDeleted ||
         (failoverUnit.CurrentConfiguration.AvailableCount != failoverUnit.CurrentConfiguration.ReplicaCount &&
-         failoverUnit.CurrentConfiguration.ReplicaCount > static_cast<size_t>(failoverUnit.MinReplicaSetSize)))
+         failoverUnit.CurrentConfiguration.ReplicaCount > static_cast<std::size_t>(failoverUnit.MinReplicaSetSize)))
     {
         return;
     }
@@ -110,11 +109,11 @@ void PlacementTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit
             targetReplicaSetSize++;
         }
 
-        count = targetReplicaSetSize - existingCount - max(inBuildCount, movingCount);
+        count = targetReplicaSetSize - existingCount - std::max(inBuildCount, movingCount);
 
         if (count > 0)
         {
-            count = max(count - downWaitingCount, 0);
+            count = std::max(count - downWaitingCount, 0);
         }
     }
 

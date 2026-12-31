@@ -5,10 +5,6 @@
 
 #include "Common/PerformanceCounterSet.h"
 
-#include <iterator>
-#include <memory>
-#include <string>
-#include <vector>
 #include "Common/AssertWF.h"
 #include "Common/Guid.h"
 #include "Common/PerformanceCounter.h"
@@ -18,8 +14,9 @@
 #include "Common/PerformanceProviderCollection.h"
 #include "Common/RwLock.h"
 
+import std;
+
 using namespace Common;
-using namespace std;
 
 PerformanceCounterSet::PerformanceCounterSet(Guid const & providerId, Guid const & counterSetId, PerformanceCounterSetInstanceType::Enum instanceType) :
     instanceType_(instanceType),
@@ -37,7 +34,7 @@ PerformanceCounterSet::~PerformanceCounterSet(void)
 
 void PerformanceCounterSet::AddCounter(PerformanceCounterId counterId, PerformanceCounterType::Enum counterType)
 {
-    ASSERT_IF(end(counterTypes_) != counterTypes_.find(counterId), "Counter already exisits.");
+    ASSERT_IF(std::end(counterTypes_) != counterTypes_.find(counterId), "Counter already exisits.");
 
     counterTypes_[counterId] = counterType;
 }
@@ -73,7 +70,7 @@ SfResult PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
             std::vector<BYTE> counterSetTemplate;
 
             counterSetTemplate.insert(
-                begin(counterSetTemplate),
+                std::begin(counterSetTemplate),
                 sizeof(::PERF_COUNTERSET_INFO) +                        // counter set header
                 counterTypes_.size() * sizeof(::PERF_COUNTERSET_INFO),  // counter infos for each counter
                 0);
@@ -89,7 +86,7 @@ SfResult PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
 
             ULONG offset = 0;
 
-            for (auto it = begin(counterTypes_); end(counterTypes_) != it; ++it)
+            for (auto it = std::begin(counterTypes_); std::end(counterTypes_) != it; ++it)
             {
                 counterInfo->CounterId = it->first;
                 counterInfo->Type = it->second;

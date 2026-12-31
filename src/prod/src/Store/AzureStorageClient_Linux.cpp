@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include <memory>
 #include "Common/ErrorCode.h"
 
 namespace Store { class PartitionedReplicaId; }
@@ -11,7 +10,6 @@ namespace Store { class PartitionedReplicaId; }
 import std;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 class AzureStorageClient::Impl
@@ -20,9 +18,9 @@ class AzureStorageClient::Impl
 
 AzureStorageClient::AzureStorageClient(PartitionedReplicaId const &, std::wstring &&) : impl_() { }
 
-shared_ptr<AzureStorageClient> AzureStorageClient::Create(PartitionedReplicaId const & id, std::wstring && rawConnection)
+std::shared_ptr<AzureStorageClient> AzureStorageClient::Create(PartitionedReplicaId const & id, std::wstring && rawConnection)
 {
-    return shared_ptr<AzureStorageClient>(new AzureStorageClient(id, move(rawConnection)));
+    return std::shared_ptr<AzureStorageClient>(new AzureStorageClient(id, std::move(rawConnection)));
 }
 
 ErrorCode AzureStorageClient::Upload(

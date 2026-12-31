@@ -21,7 +21,6 @@ import opensf.hosting.com;
 import opensf.hosting.hosts;
 import opensf.transport.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -1574,7 +1573,7 @@ ApplicationHostSPtr ApplicationHostContainer::GetApplicationHost()
     }
 }
 
-bool ApplicationHostContainer::ClearApplicationHost(wstring const & hostId)
+bool ApplicationHostContainer::ClearApplicationHost(std::wstring const & hostId)
 {
     bool success = false;
     {
@@ -1604,9 +1603,9 @@ bool ApplicationHostContainer::ClearApplicationHost(wstring const & hostId)
 ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
     EnvironmentMap const & envMap,
     ApplicationHostContext const & hostContext,
-    wstring & runtimeServiceAddress,
+    std::wstring & runtimeServiceAddress,
     PCCertContext & certContextPtr,
-    wstring & thumbprint)
+    std::wstring & thumbprint)
 {
     ErrorCode error = ErrorCodeValue::Success;
     if (hostContext.HostType == ApplicationHostType::NonActivated)
@@ -1625,7 +1624,7 @@ ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
         auto iter = envMap.find(Constants::EnvironmentVariable::RuntimeConnectionUseSsl);
         if(iter != envMap.end())
         {
-            wstring runtimeConnectionUseSsl = iter->second;
+            std::wstring runtimeConnectionUseSsl = iter->second;
             if (StringUtility::AreEqualCaseInsensitive(runtimeConnectionUseSsl, L"true"))
             {
                 useSslService = true;
@@ -1650,7 +1649,7 @@ ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
     if (useSslService)
     {
 #ifndef PLATFORM_UNIX
-        wstring certKey;
+        std::wstring certKey;
         iter = envMap.find(Constants::EnvironmentVariable::RuntimeSslConnectionCertKey);
         if(iter == envMap.end())
         {
@@ -1728,7 +1727,7 @@ ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
 
         if (!NetworkType::IsMultiNetwork(ContainerEnvironment::GetContainerNetworkingMode()))
         {
-            map<wstring, vector<wstring>> gatewayAddressPerAdapter;
+            std::map<std::wstring, std::vector<std::wstring>> gatewayAddressPerAdapter;
             error = IpUtility::GetGatewaysPerAdapter(gatewayAddressPerAdapter);
 
             ASSERT_IF(!error.IsSuccess(), "Getting HOST IP failed - {0}", error);
@@ -1770,9 +1769,9 @@ ErrorCode ApplicationHostContainer::CreateApplicationHost(
         }
     }
 
-    wstring runtimeServiceAddress;
+    std::wstring runtimeServiceAddress;
     PCCertContext certContextPtr = nullptr;
-    wstring thumbprint;
+    std::wstring thumbprint;
 
     error = GetRuntimeInformationFromEnv(envMap, hostContext, runtimeServiceAddress, certContextPtr, thumbprint);
 
@@ -1782,7 +1781,7 @@ ErrorCode ApplicationHostContainer::CreateApplicationHost(
     {
         case ApplicationHostType::NonActivated:
         {
-            FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();
+            FabricNodeConfigSPtr config = std::make_shared<FabricNodeConfig>();
 
             error = NonActivatedApplicationHost::Create(nullptr, config->RuntimeServiceAddress, host);
             host->RegisterNodeHostProcessClosedEventHandler(
@@ -1972,7 +1971,7 @@ SfResult ApplicationHostContainer::FabricBeginCreateRuntime(
         callback);
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ApplicationHostContainer::FabricEndCreateRuntime(
@@ -1992,7 +1991,7 @@ SfResult ApplicationHostContainer::FabricCreateRuntime(
 {
     if (fabricRuntime == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    auto waiter = make_shared<ComAsyncOperationWaiter>();
+    auto waiter = std::make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
     SfResult hr = ApplicationHostContainer::FabricBeginCreateRuntime(
@@ -2038,7 +2037,7 @@ SfResult ApplicationHostContainer::FabricBeginGetActivationContext(
         callback);
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ApplicationHostContainer::FabricEndGetActivationContext(
@@ -2057,7 +2056,7 @@ SfResult ApplicationHostContainer::FabricGetActivationContext(
 {
     if (activationContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    auto waiter = make_shared<ComAsyncOperationWaiter>();
+    auto waiter = std::make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
     SfResult hr = ApplicationHostContainer::FabricBeginGetActivationContext(
@@ -2106,7 +2105,7 @@ SfResult ApplicationHostContainer::FabricBeginGetCodePackageActivator(
         return ComUtility::OnPublicApiReturn(hr); 
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ApplicationHostContainer::FabricEndGetCodePackageActivator(
@@ -2127,7 +2126,7 @@ SfResult ApplicationHostContainer::FabricGetCodePackageActivator(
 {
     if (activator == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    auto waiter = make_shared<ComAsyncOperationWaiter>();
+    auto waiter = std::make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
     auto hr = ApplicationHostContainer::FabricBeginGetCodePackageActivator(
@@ -2168,7 +2167,7 @@ SfResult ApplicationHostContainer::FabricBeginGetNodeContext(
         callback);
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ApplicationHostContainer::FabricEndGetNodeContext(
@@ -2190,7 +2189,7 @@ SfResult ApplicationHostContainer::FabricGetNodeContext(
 {
     if (nodeContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    auto waiter = make_shared<ComAsyncOperationWaiter>();
+    auto waiter = std::make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
     SfResult hr = ApplicationHostContainer::FabricBeginGetNodeContext(
@@ -2234,7 +2233,7 @@ SfResult ApplicationHostContainer::FabricRegisterCodePackageHost(
     }
 
     ApplicationHostContainer & appHostContainer = ApplicationHostContainer::GetApplicationHostContainer();
-    auto waiter = make_shared<AsyncOperationWaiter>();
+    auto waiter = std::make_shared<AsyncOperationWaiter>();
     
     appHostContainer.BeginRegisterCodePackageHost(
         codePackageHostCPtr,
@@ -2263,7 +2262,7 @@ ErrorCode ApplicationHostContainer::GetNodeContext(/* [out] */ FabricNodeContext
 
         if(error.IsSuccess())
         {
-            result = make_shared<FabricNodeContextResult>(
+            result = std::make_shared<FabricNodeContextResult>(
                 nodeContext->NodeId,
                 nodeContext->NodeInstanceId,
                 nodeContext->NodeName,

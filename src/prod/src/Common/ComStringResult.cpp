@@ -5,17 +5,17 @@
 
 #include "Common/ComBaseImports.h"
 import opensf.fabriccommon;
-#include <string>
 #include <stddef.h>
 #include "Common/SecureString.h"
 #include "Common/StringCollection.h"
 
+import std;
+
 namespace Common 
 {
-    using namespace std;
     
     /******************** ComStringResult implementation ****************************/
-    ComStringResult::ComStringResult(wstring const & value)
+    ComStringResult::ComStringResult(std::wstring const & value)
         : value_(value)
     {
     }
@@ -78,7 +78,7 @@ namespace Common
         if (count > 0)
         {
             stringCollection_ = heap_.AddArray<LPCWSTR>(count);
-            for (size_t i = 0; i < count; ++i)
+            for (std::size_t i = 0; i < count; ++i)
             {
                 stringCollection_[i] = heap_.AddString(collection[i]);
             }
@@ -113,7 +113,7 @@ namespace Common
 
     HRESULT ComStringCollectionResult::ReturnStringCollectionResult(StringCollection && result, IFabricStringListResult ** value)
     {
-        ComPointer<IFabricStringListResult> stringCollectionResult = make_com<ComStringCollectionResult, IFabricStringListResult>(move(result));
+        ComPointer<IFabricStringListResult> stringCollectionResult = make_com<ComStringCollectionResult, IFabricStringListResult>(std::move(result));
         *value = stringCollectionResult.DetachNoRelease();
         return ComUtility::OnPublicApiReturn(S_OK);
     }

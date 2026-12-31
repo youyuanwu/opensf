@@ -36,7 +36,7 @@ void EntreeService::ProcessGatewayMessageAsyncOperation::OnStart(AsyncOperationS
         endFunction_ = owner_.registeredHandlersMap_[actor].second;
     }
 
-    MessageUPtr msg = move(requestMessage_);
+    MessageUPtr msg = std::move(requestMessage_);
     beginFunction_(
         msg,
         timeout_,
@@ -58,7 +58,7 @@ ErrorCode EntreeService::ProcessGatewayMessageAsyncOperation::End(AsyncOperation
     auto thisPtr = AsyncOperation::End<ProcessGatewayMessageAsyncOperation>(operation);
     if (thisPtr->Error.IsSuccess())
     {
-        message = move(thisPtr->replyMessage_);
+        message = std::move(thisPtr->replyMessage_);
     }
 
     return thisPtr->Error;

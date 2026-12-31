@@ -10,7 +10,6 @@
 import std;
 import opensf.api.conversion;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::RepairManager;
@@ -18,7 +17,7 @@ using namespace Management::RepairManager;
 namespace Api
 {
     ComGetRepairTaskListResult::ComGetRepairTaskListResult(
-        vector<RepairTask> && repairList)
+        std::vector<RepairTask> && repairList)
         : repairList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_REPAIR_TASK,
             FABRIC_REPAIR_TASK_LIST>(
                 heap_, 
-                move(repairList), 
+                std::move(repairList),
                 *repairList_);
     }
 

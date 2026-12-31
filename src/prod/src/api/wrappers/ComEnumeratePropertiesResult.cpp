@@ -12,7 +12,6 @@ import opensf.servicemodel.naming;
 #include "api/wrappers/ComEnumeratePropertiesResult.h"
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 
 namespace Api
@@ -27,7 +26,7 @@ namespace Api
             NamePropertyResult & propertyResult = const_cast<NamePropertyResult &>(*iter);
             auto comProperty = make_com<ComNamedProperty>(std::move(propertyResult));
 
-            comProperties_.push_back(move(comProperty));
+            comProperties_.push_back(std::move(comProperty));
         }
     }
 
@@ -55,7 +54,7 @@ namespace Api
             return ComUtility::OnPublicApiReturn(E_POINTER);
         }
 
-        if (static_cast<size_t>(index) >= comProperties_.size())
+        if (static_cast<std::size_t>(index) >= comProperties_.size())
         {
             return ComUtility::OnPublicApiReturn(E_INVALIDARG);
         }

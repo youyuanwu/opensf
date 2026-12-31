@@ -3,19 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <utility>
 #include "Common/OperationResult.h"
 
 #include "Expression.h"
 #include "Operators.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 namespace Common
 {
@@ -35,9 +32,9 @@ namespace Common
 
     void Cases::EmptyString()
     {
-        wstring error;
-        map<wstring, wstring> params;
-        params.insert(make_pair<wstring, wstring>(L"A", L"5"));
+        std::wstring error;
+        std::map<std::wstring, std::wstring> params;
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"A", L"5"));
 
         ExpressionSPtr compiledExpression = Expression::Build(L"");
         bool result = compiledExpression->Evaluate(params, error);
@@ -48,21 +45,21 @@ namespace Common
     void Cases::ComparisonOperatorTest()
     {
         ExpressionSPtr compiledExpression = Expression::Build(L"a == 5");
-        map<wstring, wstring> params;
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        std::map<std::wstring, std::wstring> params;
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         OperationResult result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"3"));
-        wstring error;
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"3"));
+        std::wstring error;
         bool boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
         expect(!(boolResult)) << fatal;
@@ -76,19 +73,19 @@ namespace Common
         compiledExpression = Expression::Build(L"a == alpha");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"alpha"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"alpha"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"beta"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"beta"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -97,19 +94,19 @@ namespace Common
         compiledExpression = Expression::Build(L"a != 5");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"3"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -118,19 +115,19 @@ namespace Common
         compiledExpression = Expression::Build(L"a != alpha");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"alpha"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"alpha"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"beta"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"beta"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -139,19 +136,19 @@ namespace Common
         compiledExpression = Expression::Build(L"a >= 5");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"4"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"4"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"3"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -160,19 +157,19 @@ namespace Common
         compiledExpression = Expression::Build(L"a > 5");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"3"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -181,19 +178,19 @@ namespace Common
         compiledExpression = Expression::Build(L"a < 5");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"4"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"4"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"3"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -202,19 +199,19 @@ namespace Common
         compiledExpression = Expression::Build(L"a <= 5");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"3"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -223,19 +220,19 @@ namespace Common
         compiledExpression = Expression::Build(L"!(a > 5)");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"3"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"3"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -245,25 +242,25 @@ namespace Common
         compiledExpression = Expression::Build(L"a ^ Str");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"String"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"String"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"Str"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"Str"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"tring"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"tring"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"Str"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"Str"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -273,25 +270,25 @@ namespace Common
         compiledExpression = Expression::Build(L"FaultDomain ^ fd:/DC0");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0/Shelf0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC0/Rack0/Shelf0"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC0"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC00/Rack0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC00/Rack0"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
@@ -300,19 +297,19 @@ namespace Common
         compiledExpression = Expression::Build(L"FaultDomain !^ fd:/DC0");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC0"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC1"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC1"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
@@ -321,13 +318,13 @@ namespace Common
         compiledExpression = Expression::Build(L"FaultDomain ^P fd:/DC0");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC0/Rack0"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"fd:/DC00/Rack0"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"fd:/DC00/Rack0"));
         result = compiledExpression->Evaluate(params);
         // the result is true because ^P is skipped when evaluate for regular (non-primary) value
         expect(result.IsNonLiteral()) << fatal;
@@ -342,7 +339,7 @@ namespace Common
         compiledExpression = Expression::Build(L"FaultDomain ^ 5");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"FaultDomain", L"55"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"FaultDomain", L"55"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -359,7 +356,7 @@ namespace Common
         expect(compiledExpression->PlacePolicy == L"NonPartially") << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params, error);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
@@ -368,22 +365,22 @@ namespace Common
     void Cases::BooleanOperatorTest()
     {
         ExpressionSPtr compiledExpression = Expression::Build(L"a == 5 && b != 6");
-        map<wstring, wstring> params;
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
-        params.insert(make_pair<wstring, wstring>(L"b", L"5"));
+        std::map<std::wstring, std::wstring> params;
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"5"));
         OperationResult result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
-        params.insert(make_pair<wstring, wstring>(L"b", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
 
         params.clear();
-        wstring error;
+        std::wstring error;
         bool boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
         expect(!(boolResult)) << fatal;
@@ -391,15 +388,15 @@ namespace Common
         compiledExpression = Expression::Build(L"a == 5 || b != 6");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
-        params.insert(make_pair<wstring, wstring>(L"b", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
-        params.insert(make_pair<wstring, wstring>(L"b", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;
@@ -411,14 +408,14 @@ namespace Common
         expect(!(boolResult)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
         expect(!(boolResult)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"6"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -427,14 +424,14 @@ namespace Common
         compiledExpression = Expression::Build(L"(a == 5) == (b == 5)");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
         expect(!(boolResult)) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"b", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"b", L"5"));
         error = L"";
         boolResult = compiledExpression->Evaluate(params, error);
         expect(L"" != error) << fatal;
@@ -443,13 +440,13 @@ namespace Common
         compiledExpression = Expression::Build(L"! (a == 5)");
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"6"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"6"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(result.NonLiteral) << fatal;
 
         params.clear();
-        params.insert(make_pair<wstring, wstring>(L"a", L"5"));
+        params.insert(std::make_pair<std::wstring, std::wstring>(L"a", L"5"));
         result = compiledExpression->Evaluate(params);
         expect(result.IsNonLiteral()) << fatal;
         expect(!(result.NonLiteral)) << fatal;

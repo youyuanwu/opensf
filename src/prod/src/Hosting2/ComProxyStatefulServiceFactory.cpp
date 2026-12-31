@@ -12,14 +12,13 @@ import opensf.common.error;
 import opensf.fabrictypes;
 import opensf.hosting.com;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 ErrorCode ComProxyStatefulServiceFactory::CreateReplica(
-    wstring const & serviceType, 
-    wstring const & serviceName, 
-    vector<std::uint8_t> const & initParams,
+    std::wstring const & serviceType,
+    std::wstring const & serviceName,
+    std::vector<std::uint8_t> const & initParams,
     Guid const & partitionId,
     const FABRIC_REPLICA_ID replicaId, 
     Common::ComPointer<IFabricStatefulServiceReplica> & service)

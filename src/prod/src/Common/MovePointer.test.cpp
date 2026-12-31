@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComBaseImports.h"
-#include <utility>
 #include "Common/macro.h"
 #include "Common/MoveCPtr.h"
 #include "Common/MoveUPtr.h"
@@ -12,6 +11,7 @@
 #include "Common/Utility.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -19,7 +19,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     class TestMovePointer
     {
@@ -35,7 +34,7 @@ namespace Common
 
     void Cases::UPtr()
     {
-        auto ptr = make_unique<int>(5);
+        auto ptr = std::make_unique<int>(5);
 
         expect(static_cast<bool>(ptr)) << fatal;
         MoveUPtr<int> mover(std::move(ptr));

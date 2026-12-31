@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 

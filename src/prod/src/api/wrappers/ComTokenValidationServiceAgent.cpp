@@ -55,7 +55,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -86,7 +85,7 @@ HRESULT STDMETHODCALLTYPE ComTokenValidationServiceAgent::RegisterTokenValidatio
 {
     if (serviceAddress == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
-    wstring serviceAddressResult;
+    std::wstring serviceAddressResult;
 
     impl_->RegisterTokenValidationService(
         partitionId, 

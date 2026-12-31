@@ -13,7 +13,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -39,7 +38,7 @@ bool ModifyUpgradeHelper::TryModifyUpgrade(
     TUpdateDescription const & update,
     /* [out] */ std::wstring & validationErrorMessage)
 {
-    shared_ptr<RollingUpgradeUpdateDescription> updateDescription = update.UpdateDescription;
+    std::shared_ptr<RollingUpgradeUpdateDescription> updateDescription = update.UpdateDescription;
 
     if (updateDescription)
     {
@@ -194,7 +193,7 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
 
     if (RollingUpgradeUpdateDescription::HasRollingUpgradeUpdateDescriptionFlags(flags))
     {
-        auto description = make_shared<RollingUpgradeUpdateDescription>();
+        auto description = std::make_shared<RollingUpgradeUpdateDescription>();
         
         auto error = description->FromPublicApi(
             static_cast<FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS>(flags),
@@ -222,7 +221,7 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
 
             auto healthPtr = reinterpret_cast<TPublicHealthPolicy*>(ex1Ptr->HealthPolicy);
 
-            auto policy = make_shared<TInternalHealthPolicy>();
+            auto policy = std::make_shared<TInternalHealthPolicy>();
 
             auto error = policy->FromPublicApi(*healthPtr);
             
@@ -249,16 +248,16 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
                     
                     if (ex3Ptr->ApplicationHealthPolicyMap == nullptr) { return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull); }
                     
-                    auto policies = make_shared<ApplicationHealthPolicyMap>();
+                    auto policies = std::make_shared<ApplicationHealthPolicyMap>();
                     auto error = policies->FromPublicApi(*ex3Ptr->ApplicationHealthPolicyMap);
                     if (!error.IsSuccess()) { return error; }
 
-                    internalDescription.applicationHealthPolicies_ = move(policies);
+                    internalDescription.applicationHealthPolicies_ = std::move(policies);
                 }
 
                 if (enableDeltasFlagSet)
                 {
-                    internalDescription.enableDeltaHealthEvaluation_ = make_shared<bool>(ex2Ptr->EnableDeltaHealthEvaluation == 1);
+                    internalDescription.enableDeltaHealthEvaluation_ = std::make_shared<bool>(ex2Ptr->EnableDeltaHealthEvaluation == 1);
                 }
 
                 if (upgradeHealthPolicyFlagSet)
@@ -267,7 +266,7 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
 
                     auto upgradeHealthPtr = reinterpret_cast<FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY*>(ex2Ptr->UpgradeHealthPolicy);
 
-                    auto upgradeHealthPolicy = make_shared<ClusterUpgradeHealthPolicy>();
+                    auto upgradeHealthPolicy = std::make_shared<ClusterUpgradeHealthPolicy>();
 
                     auto error = upgradeHealthPolicy->FromPublicApi(*upgradeHealthPtr);
 

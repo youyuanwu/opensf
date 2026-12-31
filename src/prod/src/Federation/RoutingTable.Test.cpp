@@ -10,6 +10,7 @@
 #include "Federation/Neighborhood.h"
 #include "Federation/SiteNodeHelper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -27,19 +27,19 @@ namespace FederationUnitTests
     {
     };
 
-    const wstring prefix = L"addr_";
+    const std::wstring prefix = L"addr_";
     int basePort_ = 10500;
 
-    wstring AddressOfNode(size_t node)
+    std::wstring AddressOfNode(std::size_t node)
     {
         CODING_ERROR_ASSERT(basePort_ + node < 65536);
         return wformatString("127.0.0.1:{0}", basePort_ + node);
     }
 
-    SiteNodeSPtr CreateSiteNode(size_t low, bool initializeAsSeedNode = true)
+    SiteNodeSPtr CreateSiteNode(std::size_t low, bool initializeAsSeedNode = true)
     {
-        wstring host = SiteNodeHelper::GetLoopbackAddress();
-        wstring port = SiteNodeHelper::GetFederationPort();
+        std::wstring host = SiteNodeHelper::GetLoopbackAddress();
+        std::wstring port = SiteNodeHelper::GetFederationPort();
         NodeId nodeId(LargeInteger(0, low));
 
         // override seednode config
@@ -56,20 +56,20 @@ namespace FederationUnitTests
         return sitePtr;
     }
 
-    FederationPartnerNodeHeader CreateNodeHeader(size_t low, NodePhase::Enum phase, int nodeInstance, int tokenVersion)
+    FederationPartnerNodeHeader CreateNodeHeader(std::size_t low, NodePhase::Enum phase, int nodeInstance, int tokenVersion)
     {
         NodeId id(LargeInteger(0, low));
         return FederationPartnerNodeHeader(NodeInstance(id, nodeInstance), phase, AddressOfNode(low), L"", 0, RoutingToken(NodeIdRange(), tokenVersion), Common::Uri(), false, L"", 1);
     }
 
-    FederationPartnerNodeHeader CreateNodeHeader(size_t low, NodePhase::Enum phase)
+    FederationPartnerNodeHeader CreateNodeHeader(std::size_t low, NodePhase::Enum phase)
     {
         return CreateNodeHeader(low, phase, 1, 0);
     }
 
-    PartnerNodeSPtr CreatePtr(size_t low, NodePhase::Enum phase, SiteNodeSPtr const & siteNode)
+    PartnerNodeSPtr CreatePtr(std::size_t low, NodePhase::Enum phase, SiteNodeSPtr const & siteNode)
     {
-        return make_shared<PartnerNode>(CreateNodeHeader(low, phase), *(siteNode.get()));
+        return std::make_shared<PartnerNode>(CreateNodeHeader(low, phase), *(siteNode.get()));
     }
 
     void OpenSiteNode(SiteNodeSPtr & sitePtr)
@@ -84,20 +84,20 @@ namespace FederationUnitTests
 		sitePtr->DeInitialize();
     }
 
-    void FillTable(RoutingTable & table, size_t tableNodes[], int size)
+    void FillTable(RoutingTable & table, std::size_t tableNodes[], int size)
     {
         for (int i = 0; i < size; i++)
         {
-            size_t tableNode = tableNodes[i];
+            std::size_t tableNode = tableNodes[i];
 
             table.Consider(CreateNodeHeader(tableNode, NodePhase::Inserting), true);
             table.Consider(CreateNodeHeader(tableNode, NodePhase::Routing));
         }
     }
 
-    bool ContainsExactlyOne(vector<PartnerNodeSPtr> const& partnerNodes, NodeId nodeId)
+    bool ContainsExactlyOne(std::vector<PartnerNodeSPtr> const& partnerNodes, NodeId nodeId)
     {
-        size_t count = count_if(
+        std::size_t count = std::count_if(
             partnerNodes.begin(),
             partnerNodes.end(),
             [nodeId](PartnerNodeSPtr p) -> bool { return p->Id == nodeId; });
@@ -106,9 +106,9 @@ namespace FederationUnitTests
     }
 
 
-    vector<RoutingToken> FindRoutingTokens(MessageHeaders & headers)
+    std::vector<RoutingToken> FindRoutingTokens(MessageHeaders & headers)
     {
-        vector<RoutingToken> tokens;
+        std::vector<RoutingToken> tokens;
 
 		for (auto iter = headers.begin(); iter != headers.end(); ++iter)
 		{
@@ -156,7 +156,7 @@ namespace FederationUnitTests
 
         expect(ring.Size == 21) << fatal;
 
-        for (size_t i = 0; i < 21; i++)
+        for (std::size_t i = 0; i < 21; i++)
         {
             LargeInteger value(0, i * 10);
             NodeId id = ring.GetNode(i)->Instance.Id;
@@ -221,7 +221,7 @@ namespace FederationUnitTests
 
         // Release the sitePtr
         PartnerNodeSPtr const& ptr = ring.ThisNodePtr;
-        PartnerNodeSPtr newPtr = make_shared<PartnerNode>(*ptr);
+        PartnerNodeSPtr newPtr = std::make_shared<PartnerNode>(*ptr);
         ring.ReplaceNode(ring.ThisNode, newPtr);
 
         CloseSiteNode(sitePtr);
@@ -238,7 +238,7 @@ namespace FederationUnitTests
 
 		RoutingTable table(sitePtr, FederationConfig::GetConfig().NeighborhoodSize);
 
-        size_t tableNodes[] = {90, 110, 120};
+        std::size_t tableNodes[] = {90, 110, 120};
         FillTable(table, tableNodes, 3);
 
         PartnerNodeSPtr partnerNode;
@@ -307,7 +307,7 @@ namespace FederationUnitTests
         partnerNode = table.Get(node100);
         expect(partnerNode->Phase == NodePhase::Routing) << fatal;
 
-        size_t tableNodes[] = {90, 110, 120, 150};
+        std::size_t tableNodes[] = {90, 110, 120, 150};
         FillTable(table, tableNodes, 4);
 
         // Considers with previous/same/future Phase information
@@ -373,7 +373,7 @@ namespace FederationUnitTests
 
         RoutingTable & table = sitePtr->Table;
 
-        size_t tableNodes[] = {90, 110, 120};
+        std::size_t tableNodes[] = {90, 110, 120};
         FillTable(table, tableNodes, 3);
 
         PartnerNodeSPtr partnerNode;
@@ -450,7 +450,7 @@ namespace FederationUnitTests
 
         RoutingTable & table = sitePtr->Table;
 
-        size_t tableNodes[] = {60, 70, 80, 90, 110, 120, 130, 140, 150, 160};
+        std::size_t tableNodes[] = {60, 70, 80, 90, 110, 120, 130, 140, 150, 160};
         FillTable(table, tableNodes, 10);
 
         PartnerNodeSPtr node;
@@ -525,7 +525,7 @@ namespace FederationUnitTests
 
         RoutingTable & table = sitePtr->Table;
 
-        size_t tableNodes[] = {90, 110, 120, 130, 140, 150};
+        std::size_t tableNodes[] = {90, 110, 120, 130, 140, 150};
         FillTable(table, tableNodes, 6);
 
         PartnerNodeSPtr node;
@@ -585,8 +585,8 @@ namespace FederationUnitTests
         NodeId node120(LargeInteger(0, 120));
         NodeId node140(LargeInteger(0, 140));
         NodeId node150(LargeInteger(0, 150));
-        vector<PartnerNodeSPtr> hoodNodes;
-        vector<PartnerNodeSPtr> extHoodNodes;
+        std::vector<PartnerNodeSPtr> hoodNodes;
+        std::vector<PartnerNodeSPtr> extHoodNodes;
 
         // Try an empty table (0 table nodes)
         table.GetExtendedHood(extHoodNodes);
@@ -599,7 +599,7 @@ namespace FederationUnitTests
         expect(!IsMissingFromNeighborhood(table, sitePtr->Instance));
 
         // Test wrap around + size == 1 (1 table node)
-        size_t tableNodes[] = {90};
+        std::size_t tableNodes[] = {90};
         FillTable(table, tableNodes, 1);
 
         hoodNodes.clear();
@@ -615,7 +615,7 @@ namespace FederationUnitTests
         expect(ContainsExactlyOne(extHoodNodes, node90)) << fatal;
 
         // Test wrap around + size < full neighborhood (3 table nodes)
-        size_t tableNodes1[] = {110, 120};
+        std::size_t tableNodes1[] = {110, 120};
         FillTable(table, tableNodes1, 2);
 
         hoodNodes.clear();
@@ -635,7 +635,7 @@ namespace FederationUnitTests
         expect(ContainsExactlyOne(extHoodNodes, node120)) << fatal;
 
         // Test wrap around + size > full neighborhood (6 table nodes)
-        size_t tableNodes2[] = {130, 140, 150 };
+        std::size_t tableNodes2[] = {130, 140, 150 };
         FillTable(table, tableNodes2, 3);
 
         hoodNodes.clear();
@@ -704,9 +704,9 @@ namespace FederationUnitTests
         NodeIdRange nodeIdRange;
         NodeId node80(LargeInteger(0, 80));
         NodeId node120(LargeInteger(0, 120));
-        vector<PartnerNodeSPtr> hoodNodes;
+        std::vector<PartnerNodeSPtr> hoodNodes;
 
-        size_t tableNodes[] = {70, 80, 90, 110, 120, 130};
+        std::size_t tableNodes[] = {70, 80, 90, 110, 120, 130};
         FillTable(table, tableNodes, 6);
         table.SetShutdown(NodeInstance(node120, 1), L"");
 
@@ -739,7 +739,7 @@ namespace FederationUnitTests
         NodeId node110(LargeInteger(0, 110));
         NodeId node120(LargeInteger(0, 120));
         NodeId node150(LargeInteger(0, 150));
-        vector<PartnerNodeSPtr> pingTargets;
+        std::vector<PartnerNodeSPtr> pingTargets;
 
         // Try an empty table (0 table nodes)
         table.GetPingTargets(pingTargets);
@@ -747,7 +747,7 @@ namespace FederationUnitTests
         expect(pingTargets.size() == 0) << fatal;
 
         // 1 ping target
-        size_t tableNodes[] = {90};
+        std::size_t tableNodes[] = {90};
         FillTable(table, tableNodes, 1);
 
         pingTargets.clear();
@@ -757,7 +757,7 @@ namespace FederationUnitTests
         expect(ContainsExactlyOne(pingTargets, node90)) << fatal;
 
         // Returns the immediate pred+succ but not the edge node 120?
-        size_t tableNodes1[] = {110, 120};
+        std::size_t tableNodes1[] = {110, 120};
         FillTable(table, tableNodes1, 2);
 
         pingTargets.clear();
@@ -768,7 +768,7 @@ namespace FederationUnitTests
         expect(ContainsExactlyOne(pingTargets, node110)) << fatal;
 
         // Return the immediate pred+succ and both edges
-        size_t tableNodes2[] = {130, 140, 150};
+        std::size_t tableNodes2[] = {130, 140, 150};
         FillTable(table, tableNodes2, 3);
 
         pingTargets.clear();
@@ -802,7 +802,7 @@ namespace FederationUnitTests
 
         RoutingTable & newTable = sitePtr->Table;
 
-        size_t tableNodes3[] = {290, 280, 270, 260, 250, 310, 320, 330, 340, 350};
+        std::size_t tableNodes3[] = {290, 280, 270, 260, 250, 310, 320, 330, 340, 350};
         FillTable(newTable, tableNodes3, 10);
 
         NodeId node260(LargeInteger(0, 260));
@@ -835,7 +835,7 @@ namespace FederationUnitTests
 
         PartnerNodeSPtr partnerNodePred = CreatePtr(128, NodePhase::Routing, sitePtr);
         PartnerNodeSPtr partnerNodeSucc = CreatePtr(384, NodePhase::Routing, sitePtr);
-        vector<FederationRoutingTokenHeader> tokens;
+        std::vector<FederationRoutingTokenHeader> tokens;
 
         // Token should start as Full and with a version of 1
         expect(sitePtr->Token.Version == 1) << fatal;
@@ -874,7 +874,7 @@ namespace FederationUnitTests
                 NodeInstance from(NodeId::MinNodeId, 0);
                 routingTable.ProcessNeighborHeaders(*message, from, L"", true);
             }
-            catch (system_error error)
+            catch (std::system_error error)
             {
                 exceptionThrown = true;
             }

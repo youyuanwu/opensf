@@ -12,7 +12,6 @@ import std;
 import opensf.common.error;
 import opensf.hosting.principals;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -28,16 +27,16 @@ PrincipalsProviderContext::~PrincipalsProviderContext()
 {
 }
 
-void PrincipalsProviderContext::AddSecurityPrincipals(vector<SecurityPrincipalInformation> const & principalsInfo)
+void PrincipalsProviderContext::AddSecurityPrincipals(std::vector<SecurityPrincipalInformation> const & principalsInfo)
 {
     for(auto iter = principalsInfo.begin(); iter != principalsInfo.end(); ++iter)
     {
-        auto principal = make_shared<SecurityPrincipalInformation>((*iter).Name, (*iter).SecurityPrincipalId, (*iter).SidString, (*iter).IsLocalUser);
-        securityPrincipalInformation_.push_back(move(principal));
+        auto principal = std::make_shared<SecurityPrincipalInformation>((*iter).Name, (*iter).SecurityPrincipalId, (*iter).SidString, (*iter).IsLocalUser);
+        securityPrincipalInformation_.push_back(std::move(principal));
     }
 }
 
-ErrorCode PrincipalsProviderContext::TryGetPrincipalId(wstring const & name, /* [out] */ wstring & userId) const
+ErrorCode PrincipalsProviderContext::TryGetPrincipalId(std::wstring const & name, /* [out] */ std::wstring & userId) const
 {
     AcquireReadLock lock(lock_);
     for (auto it = securityPrincipalInformation_.begin(); it != securityPrincipalInformation_.end(); ++it)
@@ -51,7 +50,7 @@ ErrorCode PrincipalsProviderContext::TryGetPrincipalId(wstring const & name, /* 
     return ErrorCode(ErrorCodeValue::ApplicationPrincipalDoesNotExist);
 }
 
-vector<SidSPtr> const & PrincipalsProviderContext::GetPrincipalSids()
+std::vector<SidSPtr> const & PrincipalsProviderContext::GetPrincipalSids()
 {
     ASSERT_IF(principalSids_.size() != securityPrincipalInformation_.size(), "InitializaeSecurityPrincipalSids must be called before GetPrincipalSids");
     return principalSids_;
@@ -73,7 +72,7 @@ ErrorCode PrincipalsProviderContext::InitializeSecurityPrincipalSids()
                     principalSids_.clear();
                     return error;
                 }
-                principalSids_.push_back(move(userSid));
+                principalSids_.push_back(std::move(userSid));
             }
         }
     }
@@ -81,7 +80,7 @@ ErrorCode PrincipalsProviderContext::InitializeSecurityPrincipalSids()
 }
 
 ErrorCode PrincipalsProviderContext::TryGetPrincipalInfo(
-    wstring const & name,
+    std::wstring const & name,
     /* [out] */ SecurityPrincipalInformationSPtr & principalInfo)
 {
     for (auto it = securityPrincipalInformation_.begin(); it != securityPrincipalInformation_.end(); ++it)

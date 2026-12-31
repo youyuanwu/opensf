@@ -14,30 +14,29 @@
 import std;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 
-using ColorMap = map<std::uint32_t, string>;
+using ColorMap = std::map<std::uint32_t, std::string>;
 
 static ColorMap* CreateColorMap()
 {
     ColorMap* result = new ColorMap();
-    result->insert(make_pair(Color::fgBlue,    "34"));
-    result->insert(make_pair(Color::fgYellow,  "33"));
-    result->insert(make_pair(Color::fgGreen,   "32"));
-    result->insert(make_pair(Color::fgRed,     "31"));
-    result->insert(make_pair(Color::fgIntense, "1"));
-    result->insert(make_pair(Color::bgBlue,    "44"));
-    result->insert(make_pair(Color::bgYellow,  "43"));
-    result->insert(make_pair(Color::bgGreen,   "42"));
-    result->insert(make_pair(Color::bgRed,     "41"));
-    result->insert(make_pair(Color::bgIntense, "1"));
+    result->insert(std::make_pair(Color::fgBlue,    "34"));
+    result->insert(std::make_pair(Color::fgYellow,  "33"));
+    result->insert(std::make_pair(Color::fgGreen,   "32"));
+    result->insert(std::make_pair(Color::fgRed,     "31"));
+    result->insert(std::make_pair(Color::fgIntense, "1"));
+    result->insert(std::make_pair(Color::bgBlue,    "44"));
+    result->insert(std::make_pair(Color::bgYellow,  "43"));
+    result->insert(std::make_pair(Color::bgGreen,   "42"));
+    result->insert(std::make_pair(Color::bgRed,     "41"));
+    result->insert(std::make_pair(Color::bgIntense, "1"));
     
     return result;
 }
 
 static Global<ColorMap> colorMap(CreateColorMap());
-static const GlobalString escSequence = make_global<string>("\033[");
+static const GlobalString escSequence = make_global<std::string>("\033[");
 
 RealConsole::RealConsole() :
     inHandle_(reinterpret_cast<HANDLE>(STDIN_FILENO)),
@@ -49,7 +48,7 @@ RealConsole::RealConsole() :
 void RealConsole::SetColor(std::uint32_t color)
 {
     currentColor_ = color;
-    string seq = *escSequence;
+    std::string seq = *escSequence;
 
     // intense
     if (color & Color::fgIntense || color & Color::bgIntense)
@@ -72,9 +71,9 @@ int RealConsole::Read() const
     return count == 0 ? -1 : ch;
 }
 
-bool RealConsole::ReadLine(wstring& buffer) const
+bool RealConsole::ReadLine(std::wstring& buffer) const
 {
-    string ansiBuffer;
+    std::string ansiBuffer;
     while (true)
     {
         char ch;

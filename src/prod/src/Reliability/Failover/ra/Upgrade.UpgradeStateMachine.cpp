@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -29,7 +28,7 @@ namespace
 };
 
 UpgradeStateMachine::UpgradeStateMachine(IUpgradeUPtr && upgrade, ReconfigurationAgent & ra)
-: upgrade_(move(upgrade)),
+: upgrade_(std::move(upgrade)),
   ra_(ra),
   currentState_(UpgradeStateName::None),
   lifeCycleState_(LifeCycleState::Open)
@@ -50,7 +49,7 @@ void UpgradeStateMachine::Start(RollbackSnapshotUPtr && rollbackSnapshot)
 
     upgrade_->TraceLifeCycle(UpgradeLifeCycle::Started);
 
-    auto startState = upgrade_->GetStartState(move(rollbackSnapshot));    
+    auto startState = upgrade_->GetStartState(std::move(rollbackSnapshot));
     ASSERT_IF(startState == UpgradeStateName::None || startState == UpgradeStateName::Completed, "Invalid start state");
 
     ProcessNextState(startState);
@@ -75,7 +74,7 @@ void UpgradeStateMachine::Close()
         MarkClosed();
         callback_ = nullptr;
         state = currentState_;
-        swap(asyncOpToCancel, asyncOp_);
+        std::swap(asyncOpToCancel, asyncOp_);
     }
 
     CancelOperationIfNotNull(state, asyncOpToCancel);

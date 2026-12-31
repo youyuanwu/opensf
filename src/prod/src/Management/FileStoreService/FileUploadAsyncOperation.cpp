@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::FileStoreService;
@@ -20,8 +19,8 @@ class FileUploadAsyncOperation::MoveAsyncOperation : public AsyncOperation
 public:
     MoveAsyncOperation(
         FileUploadAsyncOperation & owner,
-        wstring const & stagingFullPath, 
-        wstring const & storeFullPath, 
+        std::wstring const & stagingFullPath,
+        std::wstring const & storeFullPath,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -43,7 +42,7 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring directory = Path::GetDirectoryName(storeFullPath_);
+        std::wstring directory = Path::GetDirectoryName(storeFullPath_);
         if (!Directory::Exists(directory))
         {
             auto error = Directory::Create2(directory);
@@ -60,7 +59,7 @@ protected:
             }
         }
 
-        auto jobItem = make_unique<DefaultTimedJobItem<RequestManager>>(
+        auto jobItem = std::make_unique<DefaultTimedJobItem<RequestManager>>(
             owner_.TimeoutHelperObj.GetRemainingTime(),
             [this, thisSPtr](RequestManager &)
             {
@@ -75,7 +74,7 @@ protected:
                 this->TryComplete(thisSPtr, ErrorCodeValue::Timeout);
             });
 
-        bool success = owner_.RequestManagerObj.fileOperationProcessingJobQueue_->Enqueue(move(jobItem));
+        bool success = owner_.RequestManagerObj.fileOperationProcessingJobQueue_->Enqueue(std::move(jobItem));
         if (!success)
         {
             WriteWarning(
@@ -93,7 +92,7 @@ private:
     {
 
 #if defined(PLATFORM_UNIX)
-        wstring stagingPath(stagingFullPath_), storePath(storeFullPath_);
+        std::wstring stagingPath(stagingFullPath_), storePath(storeFullPath_);
         std::replace(stagingPath.begin(),stagingPath.end(), '\\', '/');
         std::replace(storePath.begin(),storePath.end(), '\\', '/');
         auto error = File::MoveTransacted(stagingPath, storePath, true);
@@ -144,14 +143,14 @@ private:
     FileUploadAsyncOperation & owner_;
     unsigned int retryCount_;
 
-    wstring const stagingFullPath_;
-    wstring const storeFullPath_;
+    std::wstring const stagingFullPath_;
+    std::wstring const storeFullPath_;
 };
 
 FileUploadAsyncOperation::FileUploadAsyncOperation(
     /* [in] */ RequestManager & requestManager,
-    wstring const & stagingFullPath,
-    wstring const & storeRelativePath,
+    std::wstring const & stagingFullPath,
+    std::wstring const & storeRelativePath,
     bool shouldOverwrite,
     Guid const & uploadRequestId,
     StoreFileVersion const & fileVersion,
@@ -302,7 +301,7 @@ ErrorCode FileUploadAsyncOperation::TransitionToReplicatingState(StoreTransactio
 
     if(metadata.PreviousVersion != StoreFileVersion::Default)
     {
-        wstring previousFilePath = Utility::GetVersionedFileFullPath(
+        std::wstring previousFilePath = Utility::GetVersionedFileFullPath(
             this->RequestManagerObj.ReplicaObj.StoreRoot, 
             metadata.StoreRelativeLocation, 
             metadata.PreviousVersion);

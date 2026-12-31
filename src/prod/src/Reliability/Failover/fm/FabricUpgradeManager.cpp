@@ -14,7 +14,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace ServiceModel;
-using namespace std;
 using namespace Transport;
 
 FabricUpgradeManager::FabricUpgradeManager(
@@ -22,8 +21,8 @@ FabricUpgradeManager::FabricUpgradeManager(
     FabricVersionInstance && currentVersionInstance,
     FabricUpgradeUPtr && upgrade)
     : fm_(fm)
-    , currentVersionInstance_(move(currentVersionInstance))
-    , upgrade_(move(upgrade))
+    , currentVersionInstance_(std::move(currentVersionInstance))
+    , upgrade_(std::move(upgrade))
 {
 }
 
@@ -58,17 +57,17 @@ ErrorCode FabricUpgradeManager::ProcessFabricUpgrade(UpgradeFabricRequestMessage
     // If an upgrade is already in progress, check if the request is a duplicate.
     if (upgrade_ && requestBody.Specification.InstanceId == upgrade_->Description.InstanceId)
     {
-        FabricUpgradeUPtr newUpgrade = make_unique<FabricUpgrade>(*upgrade_);
+        FabricUpgradeUPtr newUpgrade = std::make_unique<FabricUpgrade>(*upgrade_);
 
         if (newUpgrade->UpdateUpgrade(
             fm_,
-            move(const_cast<FabricUpgradeSpecification &>(requestBody.Specification)),
+            std::move(const_cast<FabricUpgradeSpecification &>(requestBody.Specification)),
             requestBody.UpgradeReplicaSetCheckTimeout,
-            move(const_cast<vector<wstring> &>(requestBody.VerifiedUpgradeDomains)),
+            std::move(const_cast<std::vector<std::wstring> &>(requestBody.VerifiedUpgradeDomains)),
             requestBody.SequenceNumber))
         {
             newUpgrade->PersistenceState = PersistenceState::ToBeUpdated;
-            error = PersistUpgradeUpdateCallerHoldsWriteLock(move(newUpgrade));
+            error = PersistUpgradeUpdateCallerHoldsWriteLock(std::move(newUpgrade));
         }
 
         if (error.IsSuccess())
@@ -87,8 +86,8 @@ ErrorCode FabricUpgradeManager::ProcessFabricUpgrade(UpgradeFabricRequestMessage
     // Check if the requested upgrade has already completed.
     if (requestBody.Specification.InstanceId == currentVersionInstance_.InstanceId)
     {
-        vector<wstring> uds = upgradeDomains->UDs;
-        replyBody.SetCompletedUpgradeDomains(move(uds));
+        std::vector<std::wstring> uds = upgradeDomains->UDs;
+        replyBody.SetCompletedUpgradeDomains(std::move(uds));
         fm_.WriteInfo(FailoverManager::TraceFabricUpgrade, "Upgrade request is already completed: {0}", requestBody);
 
         return ErrorCode::Success();
@@ -98,8 +97,8 @@ ErrorCode FabricUpgradeManager::ProcessFabricUpgrade(UpgradeFabricRequestMessage
     // This is a new upgrade request. Create and persist the corresponding FabricUpgrade object.
     //
 
-    FabricUpgradeUPtr upgrade = make_unique<FabricUpgrade>(
-        move(const_cast<FabricUpgradeSpecification &>(requestBody.Specification)),
+    FabricUpgradeUPtr upgrade = std::make_unique<FabricUpgrade>(
+        std::move(const_cast<FabricUpgradeSpecification &>(requestBody.Specification)),
         requestBody.UpgradeReplicaSetCheckTimeout,
         upgradeDomains,
         requestBody.SequenceNumber,
@@ -111,7 +110,7 @@ ErrorCode FabricUpgradeManager::ProcessFabricUpgrade(UpgradeFabricRequestMessage
     }
 
     // Persist the FabricUpgrade object.
-    error = PersistUpgradeUpdateCallerHoldsWriteLock(move(upgrade));
+    error = PersistUpgradeUpdateCallerHoldsWriteLock(std::move(upgrade));
     if (error.IsSuccess())
     {
         upgrade_->GetProgress(replyBody);
@@ -188,16 +187,16 @@ void FabricUpgradeManager::ProcessCancelFabricUpgradeReply(NodeFabricUpgradeRepl
 
 void FabricUpgradeManager::UpdateFabricUpgradeProgress(
     FabricUpgrade const& upgrade,
-    map<NodeId, NodeUpgradeProgress> && pendingNodes,
-    map<NodeId, pair<NodeUpgradeProgress, NodeInfoSPtr>> && readyNodes,
-    map<NodeId, NodeUpgradeProgress> && waitingNodes,
+    std::map<NodeId, NodeUpgradeProgress> && pendingNodes,
+    std::map<NodeId, std::pair<NodeUpgradeProgress, NodeInfoSPtr>> && readyNodes,
+    std::map<NodeId, NodeUpgradeProgress> && waitingNodes,
     bool isCurrentDomainComplete)
 {
     AcquireWriteLock grab(lockObject_);
 
     if (upgrade.Description.InstanceId == upgrade_->Description.InstanceId)
     {
-        FabricUpgradeUPtr newUpgrade = make_unique<FabricUpgrade>(*upgrade_);
+        FabricUpgradeUPtr newUpgrade = std::make_unique<FabricUpgrade>(*upgrade_);
         bool isUpdated = newUpgrade->UpdateProgress(fm_, readyNodes, true, isCurrentDomainComplete);
         bool isUpgradeComplete = newUpgrade->IsCompleted();
 
@@ -205,10 +204,10 @@ void FabricUpgradeManager::UpdateFabricUpgradeProgress(
         if (!isUpgradeComplete && (isCurrentDomainComplete || isUpdated))
         {
             newUpgrade->PersistenceState = PersistenceState::ToBeUpdated;
-            error = PersistUpgradeUpdateCallerHoldsWriteLock(move(newUpgrade));
+            error = PersistUpgradeUpdateCallerHoldsWriteLock(std::move(newUpgrade));
         }
 
-        upgrade_->UpdateProgressDetails(move(pendingNodes), move(readyNodes), move(waitingNodes), isCurrentDomainComplete);
+        upgrade_->UpdateProgressDetails(std::move(pendingNodes), std::move(readyNodes), std::move(waitingNodes), isCurrentDomainComplete);
 
         if (error.IsSuccess() && isUpgradeComplete)
         {
@@ -222,7 +221,7 @@ Common::ErrorCode FabricUpgradeManager::PersistUpgradeUpdateCallerHoldsWriteLock
     ErrorCode error = fm_.Store.UpdateFabricUpgrade(*newUpgrade);
     if (error.IsSuccess())
     {
-        upgrade_ = move(newUpgrade);
+        upgrade_ = std::move(newUpgrade);
 
         if (upgrade_)
         {
@@ -232,7 +231,7 @@ Common::ErrorCode FabricUpgradeManager::PersistUpgradeUpdateCallerHoldsWriteLock
         }
         else
         {
-            fm_.PLB.UpdateClusterUpgrade(false, set<wstring>());
+            fm_.PLB.UpdateClusterUpgrade(false, std::set<std::wstring>());
         }
     }
     else
@@ -269,7 +268,7 @@ void FabricUpgradeManager::CompleteFabricUpgradeCallerHoldsWriteLock()
         {
             upgrade_ = nullptr;
 
-            fm_.PLB.UpdateClusterUpgrade(false, set<wstring>());
+            fm_.PLB.UpdateClusterUpgrade(false, std::set<std::wstring>());
         }
     }
 
@@ -285,7 +284,7 @@ void FabricUpgradeManager::CompleteFabricUpgradeCallerHoldsWriteLock()
 
 bool FabricUpgradeManager::IsFabricUpgradeNeeded(
     FabricVersionInstance const& incomingVersionInstance,
-    wstring const& upgradeDomain,
+    std::wstring const& upgradeDomain,
     /* [out] */ FabricVersionInstance & targetVersionInstance)
 {
     if (fm_.IsMaster || !FailoverConfig::GetConfig().IsFabricUpgradeGatekeepingEnabled)
@@ -350,9 +349,9 @@ ErrorCode FabricUpgradeManager::UpdateCurrentVersionInstanceCallerHoldsWriteLock
     return error;
 }
 
-void FabricUpgradeManager::AddFabricUpgradeContext(vector<BackgroundThreadContextUPtr> & contexts) const
+void FabricUpgradeManager::AddFabricUpgradeContext(std::vector<BackgroundThreadContextUPtr> & contexts) const
 {
-    unique_ptr<FabricUpgradeContext> context = nullptr;
+    std::unique_ptr<FabricUpgradeContext> context = nullptr;
 
     {
         AcquireWriteLock grab(lockObject_);
@@ -372,7 +371,7 @@ void FabricUpgradeManager::AddFabricUpgradeContext(vector<BackgroundThreadContex
     {
         if (context->Initialize(fm_))
         {
-            contexts.push_back(move(context));
+            contexts.push_back(std::move(context));
         }
     }
 }

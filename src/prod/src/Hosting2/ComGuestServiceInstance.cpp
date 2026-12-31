@@ -16,7 +16,6 @@ import opensf.hosting.com;
 import opensf.hosting.guest;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -25,8 +24,8 @@ StringLiteral const TraceType("ComGuestServiceInstance");
 
 ComGuestServiceInstance::ComGuestServiceInstance(
     IGuestServiceTypeHost & typeHost,
-    wstring const & serviceName,
-    wstring const & serviceTypeName,
+    std::wstring const & serviceName,
+    std::wstring const & serviceTypeName,
     Guid const & partitionId,
     FABRIC_INSTANCE_ID instanceId)
     : IGuestServiceInstance()
@@ -210,9 +209,9 @@ void ComGuestServiceInstance::OnActivatedCodePackageTerminated(
     partition_->ReportFault(FABRIC_FAULT_TYPE_TRANSIENT);
 }
 
-wstring ComGuestServiceInstance::BuildTraceInfo(
-    wstring const & serviceName,
-    wstring const & serviceTypeName,
+std::wstring ComGuestServiceInstance::BuildTraceInfo(
+    std::wstring const & serviceName,
+    std::wstring const & serviceTypeName,
     Guid const & partitionId,
     FABRIC_INSTANCE_ID instanceId)
 {
@@ -223,7 +222,7 @@ wstring ComGuestServiceInstance::BuildTraceInfo(
         partitionId,
         instanceId);
 
-    return move(traceInfo);
+    return std::move(traceInfo);
 }
 
 void ComGuestServiceInstance::RegisterForEvents()

@@ -12,12 +12,12 @@
 
 --*/
 
-#include <unordered_set>
 #include "InternalKtlLogger.h"
 #include "KtlLogRecovery.h"
 
 #include "ktrace.h"
 
+import std;
 
 //*** RvdLogStreamRecovery implementation
 RvdLogStreamRecovery::RvdLogStreamRecovery()

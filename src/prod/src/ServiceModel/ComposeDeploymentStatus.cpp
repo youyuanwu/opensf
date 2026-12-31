@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
-
 import std;
 import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 
 namespace ServiceModel
@@ -19,7 +16,7 @@ namespace ServiceModel
     {
         std::wstring ToString(Enum const & val)
         {
-            wstring composeApplicationStatus;
+            std::wstring composeApplicationStatus;
             StringWriter(composeApplicationStatus).Write(val);
             return composeApplicationStatus;
         }

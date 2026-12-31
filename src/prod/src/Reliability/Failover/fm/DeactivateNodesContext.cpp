@@ -17,11 +17,10 @@ using namespace Common;
 using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 
 DeactivateNodesContext::DeactivateNodesContext(
-    map<NodeId, NodeDeactivationIntent::Enum> const& nodesToDeactivate,
-    wstring const& batchId)
+    std::map<NodeId, NodeDeactivationIntent::Enum> const& nodesToDeactivate,
+    std::wstring const& batchId)
     : nodesToDeactivate_(nodesToDeactivate),
       batchId_(batchId),
       nodesWithUpReplicas_(),
@@ -32,7 +31,7 @@ DeactivateNodesContext::DeactivateNodesContext(
 
 BackgroundThreadContextUPtr DeactivateNodesContext::CreateNewContext() const
 {
-    return make_unique<DeactivateNodesContext>(nodesToDeactivate_, batchId_);
+    return std::make_unique<DeactivateNodesContext>(nodesToDeactivate_, batchId_);
 }
 
 void DeactivateNodesContext::Merge(BackgroundThreadContext const& context)
@@ -203,13 +202,13 @@ void DeactivateNodesContext::CheckSeedNodes(FailoverManager & fm)
     FederationConfig const & federationConfig = FederationConfig::GetConfig();
     TimeSpan seedNodeWaitInterval = TimeSpan::FromTicks((federationConfig.LeaseDuration + federationConfig.ArbitrationTimeout).Ticks * FailoverConfig::GetConfig().SeedNodeWaitSafetyFactor);
 
-    vector<NodeId> seedNodeIds;
+    std::vector<NodeId> seedNodeIds;
     int voterCount = fm.Federation.GetSeedNodes(seedNodeIds);
 
     int upCount = voterCount - static_cast<int>(seedNodeIds.size());
     int minRequired = voterCount / 2 + 1;
-    vector<NodeInfoSPtr> candidates;
-	wstring nodes = L"(";
+    std::vector<NodeInfoSPtr> candidates;
+	std::wstring nodes = L"(";
 
     for (NodeId const& seedNodeId : seedNodeIds)
     {
@@ -251,7 +250,7 @@ void DeactivateNodesContext::CheckSeedNodes(FailoverManager & fm)
 		nodes.pop_back();
 		nodes += L")";
 
-        sort(candidates.begin(), candidates.end(), [](NodeInfoSPtr const& left, NodeInfoSPtr const& right) { return left->Id < right->Id; });
+        std::sort(candidates.begin(), candidates.end(), [](NodeInfoSPtr const& left, NodeInfoSPtr const& right) { return left->Id < right->Id; });
 
         int readyCount = upCount - minRequired;
 
@@ -263,7 +262,7 @@ void DeactivateNodesContext::CheckSeedNodes(FailoverManager & fm)
                 batchId_, candidates, nodes, voterCount, upCount);
         }
 
-        for (size_t i = 0; i < candidates.size(); i++)
+        for (std::size_t i = 0; i < candidates.size(); i++)
         {
             if (static_cast<int>(i) >= readyCount)
             {
@@ -346,9 +345,9 @@ void DeactivateNodesContext::Complete(FailoverManager & fm, bool isContextComple
             nodeToDeactivate.first,
             nodeToDeactivate.second,
             deactivationStatus,
-            move(pendingNodes_),
-            move(readyNodes_),
-            move(waitingNodes_));
+            std::move(pendingNodes_),
+            std::move(readyNodes_),
+            std::move(waitingNodes_));
 
         if (!error.IsSuccess())
         {
@@ -379,9 +378,9 @@ void DeactivateNodesContext::SendNodeDeactivateMessage(FailoverManager & fm, Nod
 
     // Send NodeDeactivateRequest message to RA
     NodeDeactivateRequestMessageBody body(nodeInfo.DeactivationInfo.SequenceNumber, fm.IsMaster);
-    Transport::MessageUPtr request = RSMessage::GetNodeDeactivateRequest().CreateMessage(move(body));
+    Transport::MessageUPtr request = RSMessage::GetNodeDeactivateRequest().CreateMessage(std::move(body));
     GenerationHeader header(fm.Generation, fm.IsMaster);
     request->Headers.Add(header);
 
-    fm.SendToNodeAsync(move(request), nodeInfo.NodeInstance);
+    fm.SendToNodeAsync(std::move(request), nodeInfo.NodeInstance);
 }

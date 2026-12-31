@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -21,8 +20,8 @@ FabricHostOperationReply::FabricHostOperationReply()
 
 FabricHostOperationReply::FabricHostOperationReply(
     ErrorCode const & error,
-    wstring const & errorMessage,
-    wstring const & data)
+    std::wstring const & errorMessage,
+    std::wstring const & data)
     : error_(error),
     errorMessage_(errorMessage),
     data_(data)

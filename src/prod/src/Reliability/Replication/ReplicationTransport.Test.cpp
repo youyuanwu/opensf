@@ -13,6 +13,7 @@
 #include "ComTestOperation.h"
 
  
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,7 +23,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
     using namespace Transport;
 
@@ -36,7 +36,7 @@ namespace ReplicationUnitTest
         TestReplicationTransport() { expect(Setup()) << fatal; }
         bool Setup();
 
-        wstring CreateEndpoint(int port, ReplicationEndpointId const & uniqueId);
+        std::wstring CreateEndpoint(int port, ReplicationEndpointId const & uniqueId);
 
         ReplicationTransportSPtr CreateTransport(int port);
 
@@ -45,14 +45,14 @@ namespace ReplicationUnitTest
             ReplicationEndpointId const & endpointUniqueId,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             /* [in] */ MessageProcessor & from,
-            wstring const & toAddress);
+            std::wstring const & toAddress);
 
         static void SendCopyContextMessage(
             FABRIC_SEQUENCE_NUMBER sequenceNumber, 
             ReplicationEndpointId const & toDemuxerAddress, 
             bool isLast, 
             /* [in] */ MessageProcessor & from,
-            wstring const & toAddress,
+            std::wstring const & toAddress,
             /* [out] */ ComOperationCPtr & operation);
 
         static void SendCopyMessage(
@@ -60,15 +60,15 @@ namespace ReplicationUnitTest
             ReplicationEndpointId const & endpointUniqueId,
             bool isLast,
             /* [in] */ MessageProcessor & from,
-            wstring const & toAddress,
+            std::wstring const & toAddress,
             /* [out] */ ComOperationCPtr & operation);
 
         static void SendReplicationMessage(
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             LONGLONG configurationNumber,
             /* [in] */ MessageProcessor & from,
-            vector<ReplicationEndpointId> const & toActor,
-            vector<wstring> const & toAddress,
+            std::vector<ReplicationEndpointId> const & toActor,
+            std::vector<std::wstring> const & toAddress,
             /* [out] */ ComOperationCPtr & operation);
 
         static int GetNextPort()
@@ -94,7 +94,7 @@ namespace ReplicationUnitTest
     {
     public:
         MessageProcessor(
-            wstring const & endpoint,
+            std::wstring const & endpoint,
             ReplicationEndpointId const & endpointUniqueId,
             ReplicationTransportSPtr transport) 
             :
@@ -119,8 +119,8 @@ namespace ReplicationUnitTest
             transport_->UnregisterMessageProcessor(*this);
         }
 
-        __declspec(property(get=get_ReplicationEndpoint)) wstring const & ReplicationEndpoint;
-        wstring const & get_ReplicationEndpoint() const { return endpoint_;}
+        __declspec(property(get=get_ReplicationEndpoint)) std::wstring const & ReplicationEndpoint;
+        std::wstring const & get_ReplicationEndpoint() const { return endpoint_;}
 
         __declspec(property(get=get_EndpointUniqueId)) ReplicationEndpointId const & EndpointUniqueId;
         ReplicationEndpointId const & get_EndpointUniqueId() const { return endpointUniqueId_; }
@@ -129,7 +129,7 @@ namespace ReplicationUnitTest
 
         void ProcessMessage(Transport::Message & message, Transport::ReceiverContextUPtr &)
         {
-            wstring const & action = message.Action;
+            std::wstring const & action = message.Action;
 
             ReplicationFromHeader fromHeader;
             if (!message.Headers.TryReadFirst(fromHeader))
@@ -168,7 +168,7 @@ namespace ReplicationUnitTest
             }
         }
 
-        void AddExpectedMessage(wstring const & message)
+        void AddExpectedMessage(std::wstring const & message)
         {
             Common::AcquireExclusiveLock lock(this->lock_);
             expectedMessages_.push_back(message);
@@ -192,8 +192,8 @@ namespace ReplicationUnitTest
                 --tryCount;
             }
 
-            wstring expected;
-            wstring received;
+            std::wstring expected;
+            std::wstring received;
                 
             {
                 Common::AcquireExclusiveLock lock(this->lock_);
@@ -201,13 +201,13 @@ namespace ReplicationUnitTest
                 std::sort(receivedMessages_.begin(), receivedMessages_.end());
 
                 StringWriter writer(expected);
-                for (wstring s : expectedMessages_)
+                for (std::wstring s : expectedMessages_)
                 {
                     writer << s << L";";
                 }
             
                 StringWriter writer2(received);
-                for (wstring s : receivedMessages_)
+                for (std::wstring s : receivedMessages_)
                 {
                     writer2 << s << L";";
                 }
@@ -225,17 +225,17 @@ namespace ReplicationUnitTest
             }
         }
         
-        void SendMessage(ReplicationEndpointId const & toActor, wstring const & toAddress, MessageUPtr && message, wstring const & action)
+        void SendMessage(ReplicationEndpointId const & toActor, std::wstring const & toAddress, MessageUPtr && message, std::wstring const & action)
         {
             auto headers = transport_->CreateSharedHeaders(endpointUniqueId_, toActor, action);
-            transport_->SendMessage(*headers, endpointUniqueId_.PartitionId, transport_->ResolveTarget(toAddress), move(message), TimeSpan::MaxValue);
+            transport_->SendMessage(*headers, endpointUniqueId_.PartitionId, transport_->ResolveTarget(toAddress), std::move(message), TimeSpan::MaxValue);
         }
 
     private:
 
         void ProcessReplicationMessage(Transport::Message & message, ReplicationFromHeader const & header)
         {
-            wstring address = header.Address;
+            std::wstring address = header.Address;
             ReplicationEndpointId fromUniqueAddress = header.DemuxerActor;
                 
             std::vector<ComOperationCPtr> batchOperation;
@@ -260,13 +260,13 @@ namespace ReplicationUnitTest
                     -1,
                     -1);
 
-                wstring op;
+                std::wstring op;
                 StringWriter writer(op);
                 writer.Write("{0}:R:{1}", fromUniqueAddress.ReplicaId, operation->SequenceNumber);
 
                 {
                     Common::AcquireExclusiveLock lock(this->lock_);
-                    receivedMessages_.push_back(move(op));
+                    receivedMessages_.push_back(std::move(op));
                 }
             }
             else
@@ -275,12 +275,12 @@ namespace ReplicationUnitTest
             }
 
             Trace.WriteInfo(TransportTestSource, "{0}: Send reply to {1}.", endpointUniqueId_, fromUniqueAddress);
-            SendMessage(fromUniqueAddress, address, move(reply), ReplicationTransport::ReplicationAckAction);
+            SendMessage(fromUniqueAddress, address, std::move(reply), ReplicationTransport::ReplicationAckAction);
         }
 
         void ProcessStartCopyMessage(Transport::Message & message, ReplicationFromHeader const & header)
         {
-            wstring address = header.Address;
+            std::wstring address = header.Address;
             ReplicationEndpointId fromUniqueAddress = header.DemuxerActor;
             FABRIC_EPOCH epoch;
             FABRIC_REPLICA_ID replicaId;
@@ -293,21 +293,21 @@ namespace ReplicationUnitTest
 
             reply = ReplicationTransport::CreateAckMessage(firstReplicationSequenceNumber - 1, 0, -1, -1);
 
-            wstring op;
+            std::wstring op;
             StringWriter writer(op);
             writer.Write("{0}:SC:{1}", fromUniqueAddress.ReplicaId, firstReplicationSequenceNumber);
             {
                 Common::AcquireExclusiveLock lock(this->lock_);
-                receivedMessages_.push_back(move(op));
+                receivedMessages_.push_back(std::move(op));
             }
         
             Trace.WriteInfo(TransportTestSource, "{0}: Send ACK reply to {1}.", endpointUniqueId_, fromUniqueAddress);
-            SendMessage(fromUniqueAddress, address, move(reply), ReplicationTransport::ReplicationAckAction);
+            SendMessage(fromUniqueAddress, address, std::move(reply), ReplicationTransport::ReplicationAckAction);
         }
 
         void ProcessCopyMessage(Transport::Message & message, ReplicationFromHeader const & header)
         {
-            wstring address = header.Address;
+            std::wstring address = header.Address;
             ReplicationEndpointId fromUniqueAddress = header.DemuxerActor;
             
             ComOperationCPtr operation;
@@ -327,12 +327,12 @@ namespace ReplicationUnitTest
                     operation->SequenceNumber,
                     operation->SequenceNumber);
 
-                wstring op;
+                std::wstring op;
                 StringWriter writer(op);
                 writer.Write("{0}:C:{1}", fromUniqueAddress.ReplicaId, operation->SequenceNumber);
                 {
                     Common::AcquireExclusiveLock lock(this->lock_);
-                    receivedMessages_.push_back(move(op));
+                    receivedMessages_.push_back(std::move(op));
                 }
             }
             else
@@ -341,12 +341,12 @@ namespace ReplicationUnitTest
             }
 
             Trace.WriteInfo(TransportTestSource, "{0}: Send ACK reply to {1}.", endpointUniqueId_, fromUniqueAddress);
-            SendMessage(fromUniqueAddress, address, move(reply), ReplicationTransport::ReplicationAckAction);
+            SendMessage(fromUniqueAddress, address, std::move(reply), ReplicationTransport::ReplicationAckAction);
         }
         
         void ProcessAckMessage(Transport::Message & message, ReplicationFromHeader const & header)
         {
-            wstring address = header.Address;
+            std::wstring address = header.Address;
             ReplicationEndpointId fromUniqueAddress = header.DemuxerActor;
 
             FABRIC_SEQUENCE_NUMBER replicationRLSN;
@@ -357,19 +357,19 @@ namespace ReplicationUnitTest
             ReplicationTransport::GetAckFromMessage(message, replicationRLSN, replicationQLSN, copyRLSN, copyQLSN, errorCodeValue);
             expect(errorCodeValue == 0) << "Error code value = 0" << fatal;
 
-            wstring op;
+            std::wstring op;
             StringWriter writer(op);
             writer.Write("{0}:ACK:{1}:{2}", fromUniqueAddress.ReplicaId, replicationRLSN, copyRLSN);
             Trace.WriteInfo(TransportTestSource, "{0}: ACK processed", op);
             {
                 Common::AcquireExclusiveLock lock(this->lock_);
-                receivedMessages_.push_back(move(op));
+                receivedMessages_.push_back(std::move(op));
             }
         }
 
         void ProcessCopyContextMessage(Transport::Message & message, ReplicationFromHeader const & header)
         {
-            wstring address = header.Address;
+            std::wstring address = header.Address;
             ReplicationEndpointId fromUniqueAddress = header.DemuxerActor;
 
             ComOperationCPtr operation;
@@ -383,12 +383,12 @@ namespace ReplicationUnitTest
 
                 reply = ReplicationTransport::CreateCopyContextAckMessage(operation->SequenceNumber, 0);
 
-                wstring op;
+                std::wstring op;
                 StringWriter writer(op);
                 writer.Write("{0}:CC:{1}", fromUniqueAddress.ReplicaId, operation->SequenceNumber);
                 {
                     Common::AcquireExclusiveLock lock(this->lock_);
-                    receivedMessages_.push_back(move(op));
+                    receivedMessages_.push_back(std::move(op));
                 }
             }
             else
@@ -397,12 +397,12 @@ namespace ReplicationUnitTest
             }
 
             Trace.WriteInfo(TransportTestSource, "{0}: Send ACK reply to {1}.", endpointUniqueId_, fromUniqueAddress);
-            SendMessage(fromUniqueAddress, address, move(reply), ReplicationTransport::CopyContextAckAction);
+            SendMessage(fromUniqueAddress, address, std::move(reply), ReplicationTransport::CopyContextAckAction);
         }
 
         void ProcessCopyContextAckMessage(Transport::Message & message, ReplicationFromHeader const & header)
         {
-            wstring address = header.Address;
+            std::wstring address = header.Address;
             ReplicationEndpointId fromUniqueAddress = header.DemuxerActor;
 
             FABRIC_SEQUENCE_NUMBER lsn;
@@ -410,20 +410,20 @@ namespace ReplicationUnitTest
             ReplicationTransport::GetCopyContextAckFromMessage(message, lsn, errorCodeValue);
             expect(errorCodeValue == 0) << "ProcessCopyContextAckMessage: ErrorCodeValue should be 0" << fatal;
 
-            wstring op;
+            std::wstring op;
             StringWriter writer(op);
             writer.Write("{0}:CCACK:{1}", fromUniqueAddress.ReplicaId, lsn);
             {
                 Common::AcquireExclusiveLock lock(this->lock_);
-                receivedMessages_.push_back(move(op));
+                receivedMessages_.push_back(std::move(op));
             }
         }
 
-        wstring endpoint_;
+        std::wstring endpoint_;
         ReplicationEndpointId endpointUniqueId_;
         ReplicationTransportSPtr transport_;
-        vector<wstring> expectedMessages_;
-        vector<wstring> receivedMessages_;
+        std::vector<std::wstring> expectedMessages_;
+        std::vector<std::wstring> receivedMessages_;
         Common::ExclusiveLock lock_;
     };
 
@@ -454,12 +454,12 @@ namespace ReplicationUnitTest
         // Share transport
         ReplicationEndpointId uniqueIdPrimary(Guid::NewGuid(), 0); // Primary
 
-        MessageProcessorSPtr primaryPtr = make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdPrimary), uniqueIdPrimary, transport);
+        MessageProcessorSPtr primaryPtr = std::make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdPrimary), uniqueIdPrimary, transport);
         primaryPtr->Open();
         MessageProcessor & primary = *(primaryPtr.get());
 
         ReplicationEndpointId uniqueIdSecondary1(Guid::NewGuid(), 1); // Secondary
-        MessageProcessorSPtr secondary1Ptr = make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary1), uniqueIdSecondary1, transport);
+        MessageProcessorSPtr secondary1Ptr = std::make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary1), uniqueIdSecondary1, transport);
 
         secondary1Ptr->Open();
         MessageProcessor & secondary1 = *(secondary1Ptr.get());
@@ -495,14 +495,14 @@ namespace ReplicationUnitTest
         ReplicationEndpointId uniqueIdPrimary(Guid::NewGuid(), 0); // Primary
 
         ReplicationTransportSPtr transportPrimary = CreateTransport(port);
-        MessageProcessorSPtr primaryPtr = make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdPrimary), uniqueIdPrimary, transportPrimary);
+        MessageProcessorSPtr primaryPtr = std::make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdPrimary), uniqueIdPrimary, transportPrimary);
         primaryPtr->Open();
         MessageProcessor & primary = *(primaryPtr.get());
 
         port = GetNextPort();
         ReplicationEndpointId uniqueIdSecondary1(Guid::NewGuid(), 1); // Secondary
         ReplicationTransportSPtr transportSecondary1 = CreateTransport(port);
-        MessageProcessorSPtr secondary1Ptr = make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary1), uniqueIdSecondary1, transportSecondary1);
+        MessageProcessorSPtr secondary1Ptr = std::make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary1), uniqueIdSecondary1, transportSecondary1);
 
         secondary1Ptr->Open();
         MessageProcessor & secondary1 = *(secondary1Ptr.get());
@@ -510,7 +510,7 @@ namespace ReplicationUnitTest
         port = GetNextPort();
         ReplicationEndpointId uniqueIdSecondary2(Guid::NewGuid(), 2); // Secondary
         ReplicationTransportSPtr transportSecondary2 = CreateTransport(port);
-        MessageProcessorSPtr secondary2Ptr = make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary2), uniqueIdSecondary2, transportSecondary2);
+        MessageProcessorSPtr secondary2Ptr = std::make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary2), uniqueIdSecondary2, transportSecondary2);
         secondary2Ptr->Open();
         MessageProcessor & secondary2 = *(secondary2Ptr.get());
 
@@ -544,10 +544,10 @@ namespace ReplicationUnitTest
 
         // Multicast replication message to S1 and S2
         Trace.WriteInfo(TransportTestSource, "Primary: Send replication operation to Secondary1 and Secondary2");
-        vector<wstring> toAddress;
+        std::vector<std::wstring> toAddress;
         toAddress.push_back(secondary1.ReplicationEndpoint);
         toAddress.push_back(secondary2.ReplicationEndpoint);
-        vector<ReplicationEndpointId> toActor;
+        std::vector<ReplicationEndpointId> toActor;
         toActor.push_back(uniqueIdSecondary1);
         toActor.push_back(uniqueIdSecondary2);
 
@@ -597,7 +597,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId wrongIdPrimary(partitionId, 0, Guid::NewGuid()); 
 
         ReplicationTransportSPtr transportPrimary = CreateTransport(port);
-        MessageProcessorSPtr primaryPtr = make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdPrimary), uniqueIdPrimary, transportPrimary);
+        MessageProcessorSPtr primaryPtr = std::make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdPrimary), uniqueIdPrimary, transportPrimary);
         primaryPtr->Open();
         MessageProcessor & primary = *(primaryPtr.get());
 
@@ -605,7 +605,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId uniqueIdSecondary1(partitionId, 1, Guid::NewGuid()); // Secondary
         ReplicationEndpointId wrongIdSecondary1(partitionId, 1, Guid::NewGuid());
         ReplicationTransportSPtr transportSecondary1 = CreateTransport(port);
-        MessageProcessorSPtr secondary1Ptr = make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary1), uniqueIdSecondary1, transportSecondary1);
+        MessageProcessorSPtr secondary1Ptr = std::make_shared<MessageProcessor>(CreateEndpoint(port, uniqueIdSecondary1), uniqueIdSecondary1, transportSecondary1);
 
         secondary1Ptr->Open();
         MessageProcessor & secondary1 = *(secondary1Ptr.get());
@@ -648,7 +648,7 @@ namespace ReplicationUnitTest
       
     ReplicationTransportSPtr TestReplicationTransport::CreateTransport(int port)
     {
-        wstring baseEndpoint;
+        std::wstring baseEndpoint;
         StringWriter writer(baseEndpoint);
         writer.Write("127.0.0.1:{0}", port);
         REConfigSPtr config = std::make_shared<REConfig>();
@@ -666,9 +666,9 @@ namespace ReplicationUnitTest
         return transport;
     }
 
-    wstring TestReplicationTransport::CreateEndpoint(int port, ReplicationEndpointId const & uniqueId)
+    std::wstring TestReplicationTransport::CreateEndpoint(int port, ReplicationEndpointId const & uniqueId)
     {
-        wstring endpoint;
+        std::wstring endpoint;
         StringWriter writer(endpoint);
         writer.Write("127.0.0.1:{0}/{1}", port, uniqueId);
         return endpoint;
@@ -679,7 +679,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId const & endpointUniqueId,
         FABRIC_SEQUENCE_NUMBER replicationStartSeq,
         /* [in] */ MessageProcessor & from,
-        wstring const & toAddress)
+        std::wstring const & toAddress)
     {
         FABRIC_EPOCH epoch;
         epoch.ConfigurationNumber = configurationNumber;
@@ -687,7 +687,7 @@ namespace ReplicationUnitTest
         epoch.Reserved = NULL;
         MessageUPtr message = ReplicationTransport::CreateStartCopyMessage(epoch, endpointUniqueId.ReplicaId, replicationStartSeq);
 
-        from.SendMessage(endpointUniqueId, toAddress, move(message), ReplicationTransport::StartCopyAction);
+        from.SendMessage(endpointUniqueId, toAddress, std::move(message), ReplicationTransport::StartCopyAction);
     }
 
     void TestReplicationTransport::SendCopyContextMessage(
@@ -695,10 +695,10 @@ namespace ReplicationUnitTest
         ReplicationEndpointId const & toDemuxerAddress,
         bool isLast,
         /* [in] */ MessageProcessor & from,
-        wstring const & toAddress,
+        std::wstring const & toAddress,
         /* [out] */ ComOperationCPtr & operation)
     {
-        static wstring const opContent = L"TransportTest Copy Context Operation";
+        static std::wstring const opContent = L"TransportTest Copy Context Operation";
         ComPointer<IFabricOperationData> opDataPointer;
         if (!isLast)
         {
@@ -710,12 +710,12 @@ namespace ReplicationUnitTest
         metadata.SequenceNumber = sequenceNumber;
         metadata.Reserved = NULL;
         operation = make_com<ComUserDataOperation,ComOperation>(
-            move(opDataPointer), 
+            std::move(opDataPointer),
             metadata);
 
         MessageUPtr message = ReplicationTransport::CreateCopyContextOperationMessage(operation, isLast);
 
-        from.SendMessage(toDemuxerAddress, toAddress, move(message), ReplicationTransport::CopyContextOperationAction);
+        from.SendMessage(toDemuxerAddress, toAddress, std::move(message), ReplicationTransport::CopyContextOperationAction);
     }
 
     void TestReplicationTransport::SendCopyMessage(
@@ -723,10 +723,10 @@ namespace ReplicationUnitTest
         ReplicationEndpointId const & replicaEndpoint,
         bool isLast,
         /* [in] */ MessageProcessor & from,
-        wstring const & toAddress,
+        std::wstring const & toAddress,
         /* [out] */ ComOperationCPtr & operation)
     {
-        static wstring const opContent = L"TransportTest Copy Operation";
+        static std::wstring const opContent = L"TransportTest Copy Operation";
         ComPointer<IFabricOperationData> opDataPointer;
         if (!isLast)
         {
@@ -738,7 +738,7 @@ namespace ReplicationUnitTest
         metadata.SequenceNumber = sequenceNumber;
         metadata.Reserved = NULL;
         operation = make_com<ComUserDataOperation,ComOperation>(
-            move(opDataPointer), 
+            std::move(opDataPointer),
             metadata);
 
         FABRIC_EPOCH epoch;
@@ -748,18 +748,18 @@ namespace ReplicationUnitTest
 
         MessageUPtr message = ReplicationTransport::CreateCopyOperationMessage(operation, replicaEndpoint.ReplicaId, epoch, isLast, true);
 
-        from.SendMessage(replicaEndpoint, toAddress, move(message), ReplicationTransport::CopyOperationAction);
+        from.SendMessage(replicaEndpoint, toAddress, std::move(message), ReplicationTransport::CopyOperationAction);
     }
 
     void TestReplicationTransport::SendReplicationMessage(
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         LONGLONG configurationVersion,
         /* [in] */ MessageProcessor & from,
-        vector<ReplicationEndpointId> const & toActor,
-        vector<wstring> const & toAddress,
+        std::vector<ReplicationEndpointId> const & toActor,
+        std::vector<std::wstring> const & toAddress,
         /* [out] */ ComOperationCPtr & operation)
     {
-        static wstring const opContent = L"TransportTest Replication Operation";
+        static std::wstring const opContent = L"TransportTest Replication Operation";
         FABRIC_OPERATION_METADATA metadata;
         metadata.Type = FABRIC_OPERATION_TYPE_NORMAL;
         metadata.SequenceNumber = sequenceNumber;
@@ -774,11 +774,11 @@ namespace ReplicationUnitTest
         epoch.DataLossNumber = 1;
         epoch.Reserved = NULL;
 
-        for(size_t i = 0; i < toActor.size(); ++i)
+        for(std::size_t i = 0; i < toActor.size(); ++i)
         {
             MessageUPtr message = ReplicationTransport::CreateReplicationOperationMessage(operation, operation->SequenceNumber, epoch, true, Reliability::ReplicationComponent::Constants::InvalidLSN);
 
-            from.SendMessage(toActor[i], toAddress[i], move(message), ReplicationTransport::ReplicationOperationAction);
+            from.SendMessage(toActor[i], toAddress[i], std::move(message), ReplicationTransport::ReplicationOperationAction);
         }
     }
 }

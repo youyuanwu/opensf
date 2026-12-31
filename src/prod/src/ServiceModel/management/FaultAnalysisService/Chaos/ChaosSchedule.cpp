@@ -19,7 +19,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -39,7 +38,7 @@ ErrorCode ChaosSchedule::FromPublicApi(
     startDate_ = Common::DateTimeInterop::FromFileTime(publicSchedule.StartDate);
     expiryDate_ = Common::DateTimeInterop::FromFileTime(publicSchedule.ExpiryDate);
     ErrorCode error = ErrorCodeValue::Success;
-    for (size_t i = 0; i < publicSchedule.ChaosParametersMap->Count; ++i)
+    for (std::size_t i = 0; i < publicSchedule.ChaosParametersMap->Count; ++i)
     {
         auto publicParametersMapItem = publicSchedule.ChaosParametersMap->Items[i];
 
@@ -49,7 +48,7 @@ ErrorCode ChaosSchedule::FromPublicApi(
         }
 
         // Key
-        wstring key;
+        std::wstring key;
         error = StringUtility::LpcwstrToWstring2(
             publicParametersMapItem.Name,
             true,
@@ -71,7 +70,7 @@ ErrorCode ChaosSchedule::FromPublicApi(
             return error;
         }
 
-        chaosParametersMap_.insert(make_pair(key, move(chaosParameters)));
+        chaosParametersMap_.insert(std::make_pair(key, std::move(chaosParameters)));
     }
 
     error = PublicApiHelper::FromPublicApiList<ChaosScheduleJob, FABRIC_CHAOS_SCHEDULE_JOB_LIST>(
@@ -100,7 +99,7 @@ ErrorCode ChaosSchedule::ToPublicApi(
     {
         auto publicParametersArray = heap.AddArray<FABRIC_CHAOS_SCHEDULE_CHAOS_PARAMETERS_MAP_ITEM>(chaosParametersMap_.size());
 
-        size_t i = 0;
+        std::size_t i = 0;
         for (auto itr = chaosParametersMap_.begin(); itr != chaosParametersMap_.end(); itr++)
         {
             publicParametersArray[i].Name = heap.AddString(itr->first);

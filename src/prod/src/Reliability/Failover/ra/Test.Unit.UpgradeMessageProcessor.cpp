@@ -7,13 +7,13 @@
 #include <cstdint>
 #include "Test.Utility.Upgrade.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -24,7 +24,7 @@ using namespace Reliability::ReconfigurationAgentComponent::Upgrade::Reliability
 
 namespace
 {
-    const wstring App1Name(L"foo");
+    const std::wstring App1Name(L"foo");
 }
 
 class CancelUpgradeStub : public ICancelUpgradeContext
@@ -90,9 +90,9 @@ protected:
     void VerifyUpgradeIsInExpectedStateAndClosed(UpgradeStateName::Enum state, UpgradeStateMachineSPtr const & upgrade);
     void VerifyUpgradeIsInExpectedStateAndOpen(UpgradeStateName::Enum state, UpgradeStateMachineSPtr const & upgrade);
 
-    void ProcessUpgradeAndAssertHelper(wstring const & appId, UpgradeStateMachineSPtr const & upgrade, bool expected);
-    void ProcessUpgradeAndAssertNotStarted(wstring const & appId, UpgradeStateMachineSPtr const & upgrade);
-    void ProcessUpgradeAndAssertStarted(wstring const & appId, UpgradeStateMachineSPtr const & upgrade);
+    void ProcessUpgradeAndAssertHelper(std::wstring const & appId, UpgradeStateMachineSPtr const & upgrade, bool expected);
+    void ProcessUpgradeAndAssertNotStarted(std::wstring const & appId, UpgradeStateMachineSPtr const & upgrade);
+    void ProcessUpgradeAndAssertStarted(std::wstring const & appId, UpgradeStateMachineSPtr const & upgrade);
 
     UpgradeStubBase & GetStub(UpgradeStateMachineSPtr const & sm)
     {
@@ -137,7 +137,7 @@ protected:
         VerifySendReplyNotExecuted(*context);
     }
 
-    void VerifyIsInProgress(wstring const & appName, bool expected)
+    void VerifyIsInProgress(std::wstring const & appName, bool expected)
     {
         Verify::AreEqual(expected, upgradeProcessor_->IsUpgrading(appName), L"IsUpgrading");
     }
@@ -147,7 +147,7 @@ protected:
         upgradeProcessor_->Close();
     }
 
-    ICancelUpgradeContextSPtr CreateAndProcessCancelUpgradeContext(wstring const & appId, std::uint64_t instanceId);
+    ICancelUpgradeContextSPtr CreateAndProcessCancelUpgradeContext(std::wstring const & appId, std::uint64_t instanceId);
 
     ScenarioTestUPtr scenarioTest_;
     UpgradeMessageProcessorUPtr upgradeProcessor_;
@@ -160,11 +160,11 @@ UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingl
     UpgradeStubBase::EnterStateFunctionPtr enterFunction,
     UpgradeStubBase::ResendReplyFunctionPtr resendReply)
 {
-    UpgradeStubBase * upgrade = new UpgradeStubBase(scenarioTest_->RA, instanceId, move(state));
+    UpgradeStubBase * upgrade = new UpgradeStubBase(scenarioTest_->RA, instanceId, std::move(state));
     upgrade->EnterStateFunction = enterFunction;
     upgrade->ResendReplyFunction = resendReply;
 
-    return make_shared<UpgradeStateMachine>(IUpgradeUPtr(upgrade), scenarioTest_->RA);
+    return std::make_shared<UpgradeStateMachine>(IUpgradeUPtr(upgrade), scenarioTest_->RA);
 }
 
 UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleAction(
@@ -182,7 +182,7 @@ UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingl
 bool TestUpgradeMessageProcessor::TestSetup()
 {
 	scenarioTest_ = ScenarioTest::Create();
-	upgradeProcessor_ = make_unique<UpgradeMessageProcessor>(scenarioTest_->RA);
+	upgradeProcessor_ = std::make_unique<UpgradeMessageProcessor>(scenarioTest_->RA);
 	return true;
 }
 
@@ -203,7 +203,7 @@ bool TestUpgradeMessageProcessor::TestCleanup()
 	return true;
 }
 
-ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateAndProcessCancelUpgradeContext(wstring const & appId, std::uint64_t instanceId)
+ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateAndProcessCancelUpgradeContext(std::wstring const & appId, std::uint64_t instanceId)
 {
 	auto ptr = CreateCancelUpgradeContext(instanceId);
 
@@ -212,19 +212,19 @@ ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateAndProcessCancelUpg
 	return ptr;
 }
 
-void TestUpgradeMessageProcessor::ProcessUpgradeAndAssertHelper(wstring const & appId, UpgradeStateMachineSPtr const & upgrade, bool expected)
+void TestUpgradeMessageProcessor::ProcessUpgradeAndAssertHelper(std::wstring const & appId, UpgradeStateMachineSPtr const & upgrade, bool expected)
 {
 	bool rv = upgradeProcessor_->ProcessUpgradeMessage(appId, upgrade);
 	Verify::AreEqual(expected, rv, L"UpgradeStarted");
 }
 
-void TestUpgradeMessageProcessor::ProcessUpgradeAndAssertNotStarted(wstring const & appId, UpgradeStateMachineSPtr const & upgrade)
+void TestUpgradeMessageProcessor::ProcessUpgradeAndAssertNotStarted(std::wstring const & appId, UpgradeStateMachineSPtr const & upgrade)
 {
 	ProcessUpgradeAndAssertHelper(appId, upgrade, false);
 	VerifyUpgradeWasNotStartedAndClosed(upgrade);
 }
 
-void TestUpgradeMessageProcessor::ProcessUpgradeAndAssertStarted(wstring const & appId, UpgradeStateMachineSPtr const & upgrade)
+void TestUpgradeMessageProcessor::ProcessUpgradeAndAssertStarted(std::wstring const & appId, UpgradeStateMachineSPtr const & upgrade)
 {
 	ProcessUpgradeAndAssertHelper(appId, upgrade, true);
 }
@@ -287,7 +287,7 @@ void TestUpgradeMessageProcessor::VerifyUpgradeWasCompletedAndClosed(UpgradeStat
 
 ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateCancelUpgradeContext(std::uint64_t instanceId)
 {
-	return make_shared<CancelUpgradeStub>(instanceId);
+	return std::make_shared<CancelUpgradeStub>(instanceId);
 }
 
 UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleSyncActionThatGoesToCompleted(std::uint64_t instanceId)
@@ -622,7 +622,7 @@ void Cases::UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeImmediatelyCance
     AsyncStateActionCompleteCallback callback;
     auto oldUpgrade = CreateStateMachineWithSingleAction(
         1, 
-        move(state),
+        std::move(state),
         [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
         {
             callback = inner;
@@ -659,7 +659,7 @@ void Cases::UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNonCancellableIs
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;
     auto state = CreateState(UpgradeStateName::Test1, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback);
-    auto oldUpgrade = CreateStateMachineWithSingleAction(1, move(state), [&] (UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
+    auto oldUpgrade = CreateStateMachineWithSingleAction(1, std::move(state), [&] (UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
                                                             {
                                                                 callback = inner;
                                                                 return UpgradeStateName::Invalid;
@@ -708,7 +708,7 @@ void Cases::UpgradeMessageWithGreaterInstanceIdAndWithOldUpgradeNoRollbackAllowe
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;
     auto state = CreateState(UpgradeStateName::Test1, UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback);
-    auto oldUpgrade = CreateStateMachineWithSingleAction(1, move(state), [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
+    auto oldUpgrade = CreateStateMachineWithSingleAction(1, std::move(state), [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
                                                             {
                                                                 callback = inner;
                                                                 return UpgradeStateName::Invalid;
@@ -1002,7 +1002,7 @@ void Cases::CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmed
     auto state = CreateState(UpgradeStateName::Test1, UpgradeStateCancelBehaviorType::CancellableWithImmediateRollback);
     auto initialUpgrade = CreateStateMachineWithSingleAction(
         upgradeInstance,
-        move(state),
+        std::move(state),
         [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner) 
         { 
             callback = inner;
@@ -1025,7 +1025,7 @@ void Cases::CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDropped()
     auto state = CreateState(UpgradeStateName::Test1, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback);
     auto initialUpgrade = CreateStateMachineWithSingleAction(
         upgradeInstance, 
-        move(state),
+        std::move(state),
         [&] (UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
         {
             callback = inner;

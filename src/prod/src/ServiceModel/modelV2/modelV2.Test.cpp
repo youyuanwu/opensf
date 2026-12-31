@@ -10,6 +10,7 @@
 #include "Common/Path.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel::ModelV2;
     using namespace ServiceModel;
@@ -45,13 +45,13 @@ namespace ServiceModelTests
     {
     public:
 
-        wstring GetTestFilesDirectory()
+        std::wstring GetTestFilesDirectory()
         {
             auto folder = Path::Combine(Directory::GetCurrentDirectory(), TestFilesDirectory);
 
             if (!Directory::Exists(folder))
             {
-                wstring unitTestsFolder;
+                std::wstring unitTestsFolder;
 #if !defined(PLATFORM_UNIX)
                 expect(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder)) << "ExpandEnvironmentStringsW" << fatal;
 #else
@@ -75,7 +75,7 @@ namespace ServiceModelTests
             error = testFile.GetSize(size);
             expect(error.IsSuccess()) << Common::formatString("GetSize {0} failed: {1}", fileName, error) << fatal;
 
-            bytes = make_unique<ByteBuffer>(size);
+            bytes = std::make_unique<ByteBuffer>(size);
 
             Win32ULong bytesRead;
             error = testFile.TryRead2(bytes->data(), static_cast<int>(size), bytesRead);
@@ -111,7 +111,7 @@ namespace ServiceModelTests
             expect(error.IsSuccess()) << fatal;
 
             error = application.applicationDescription.TryValidate(fileName);           
-            if (StringUtility::ContainsCaseInsensitive<wstring>(fileName, L"invalid"))
+            if (StringUtility::ContainsCaseInsensitive<std::wstring>(fileName, L"invalid"))
             {
                 expect(!(error.IsSuccess())) << Common::formatString(error.Message) << fatal;
             }
@@ -121,13 +121,13 @@ namespace ServiceModelTests
             }
 
             // Serialize and then deserialize to stream
-            vector<::byte> buffer;
+            std::vector<::byte> buffer;
             expect(FabricSerializer::Serialize(&application, buffer).IsSuccess()) << fatal;
 
             Application deserialized;
             expect(FabricSerializer::Deserialize(deserialized, buffer).IsSuccess()) << fatal;
             // AutoScalingPolicy equality compares pointer identities, not the serialized values.
-            vector<::byte> roundTrip;
+            std::vector<::byte> roundTrip;
             expect(FabricSerializer::Serialize(&deserialized, roundTrip).IsSuccess()) << fatal;
             expect(roundTrip == buffer) << fatal;
         }

@@ -9,12 +9,11 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-BackgroundThreadContext::BackgroundThreadContext(wstring const & contextId)
+BackgroundThreadContext::BackgroundThreadContext(std::wstring const & contextId)
     :   contextId_(contextId)
 {
 }
@@ -23,10 +22,10 @@ BackgroundThreadContext::~BackgroundThreadContext() = default;
 
 void BackgroundThreadContext::TransferUnprocessedFailoverUnits(BackgroundThreadContext & original)
 {
-    swap(unprocessedFailoverUnits_, original.unprocessedFailoverUnits_);
+    std::swap(unprocessedFailoverUnits_, original.unprocessedFailoverUnits_);
 }
 
-bool BackgroundThreadContext::MergeUnprocessedFailoverUnits(set<FailoverUnitId> const & failoverUnitIds)
+bool BackgroundThreadContext::MergeUnprocessedFailoverUnits(std::set<FailoverUnitId> const & failoverUnitIds)
 {
     if (unprocessedFailoverUnits_.size() == 0)
     {

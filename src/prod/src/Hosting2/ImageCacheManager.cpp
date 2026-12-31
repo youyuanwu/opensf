@@ -3,7 +3,6 @@
 //------------------------------------------------------------
 
 #include "Common/StringUtility.h"
-#include <map>
 #include "Common/AsyncOperation.h"
 #include "Common/Guid.h"
 #include "Common/LinkableAsyncOperation.h"
@@ -16,7 +15,6 @@ import opensf.hosting.subsystem;
 
 #include "Hosting2/ImageCacheManager.h"
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management;
@@ -35,11 +33,11 @@ class ImageCacheManager::DownloadLinkedAsyncOperation
 public:
     DownloadLinkedAsyncOperation(
         /* [in] */ ImageCacheManager & owner,
-        wstring const & remoteSourcePath,
-        wstring const & localDestinationPath,
+        std::wstring const & remoteSourcePath,
+        std::wstring const & localDestinationPath,
         TimeSpan const timeout,
-        wstring const & remoteChecksumObject,
-        wstring const & expectedChecksumValue,
+        std::wstring const & remoteChecksumObject,
+        std::wstring const & expectedChecksumValue,
         bool refreshCache,
         CopyFlag::Enum copyFlag,
         bool copyToLocalStoreLayoutOnly,
@@ -88,8 +86,8 @@ public:
     __declspec(property(get = get_ActivityId)) Common::ActivityId const & ActivityId;
     inline Common::ActivityId const & get_ActivityId() const { return activityId_; }
 
-    __declspec(property(get = get_LocalDestinationPath)) wstring const & LocalDestinationPath;
-    inline wstring const & get_LocalDestinationPath() const { return localDestinationPath_; }
+    __declspec(property(get = get_LocalDestinationPath)) std::wstring const & LocalDestinationPath;
+    inline std::wstring const & get_LocalDestinationPath() const { return localDestinationPath_; }
 
     static ErrorCode End(AsyncOperationSPtr const & operation)
     {
@@ -97,7 +95,7 @@ public:
         return thisSPtr->get_Error();
     }
 
-    bool IsCurrentRemotePath(wstring const & remotePath)
+    bool IsCurrentRemotePath(std::wstring const & remotePath)
     {
         return StringUtility::AreEqualCaseInsensitive(remotePath, this->remoteSourcePath_);
     }
@@ -117,7 +115,7 @@ protected:
             copyToLocalStoreLayoutOnly_,
             checkForArchive_);
 
-        TryComplete(thisSPtr, move(error));
+        TryComplete(thisSPtr, std::move(error));
     }
 
     void OnCompleted()
@@ -150,11 +148,11 @@ protected:
 
 private:
     ImageCacheManager & owner_;
-    wstring const remoteSourcePath_;
-    wstring const localDestinationPath_;
+    std::wstring const remoteSourcePath_;
+    std::wstring const localDestinationPath_;
     TimeSpan const timeout_;
-    wstring const remoteChecksumObject_;
-    wstring const expectedChecksumValue_;
+    std::wstring const remoteChecksumObject_;
+    std::wstring const expectedChecksumValue_;
     bool refreshCache_;
     CopyFlag::Enum copyFlag_;
     bool copyToLocalStoreLayoutOnly_;
@@ -171,7 +169,7 @@ class ImageCacheManager::GetChecksumLinkedAsyncOperation
 public:
     GetChecksumLinkedAsyncOperation(
         /* [in] */ ImageCacheManager & owner,
-        wstring const & storeManifestChechsumFilePath,
+        std::wstring const & storeManifestChechsumFilePath,
         Guid const & activityId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -202,7 +200,7 @@ public:
     __declspec(property(get = get_ActivityId)) Common::Guid const & ActivityId;
     inline Common::Guid const & get_ActivityId() const { return activityId_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ wstring & expectedChecksum)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & expectedChecksum)
     {
         auto thisSPtr = AsyncOperation::End<GetChecksumLinkedAsyncOperation>(operation);
         if (thisSPtr->get_Error().IsSuccess())
@@ -220,7 +218,7 @@ protected:
             this->storeManifestChechsumFilePath_,
             this->expectedChecksum_);
 
-        TryComplete(thisSPtr, move(error));
+        TryComplete(thisSPtr, std::move(error));
     }
 
     void OnCompleted()
@@ -248,8 +246,8 @@ protected:
 
 private:
     ImageCacheManager & owner_;
-    wstring const storeManifestChechsumFilePath_;
-    wstring expectedChecksum_;
+    std::wstring const storeManifestChechsumFilePath_;
+    std::wstring expectedChecksum_;
     Guid const activityId_;
 };
 
@@ -264,10 +262,10 @@ ImageCacheManager::ImageCacheManager(
 }
 
 AsyncOperationSPtr ImageCacheManager::BeginDownload(
-    wstring const & remoteSourcePath,
-    wstring const & localDestinationPath,
-    wstring const & remoteChecksumObject,
-    wstring const & expectedChecksumValue,
+    std::wstring const & remoteSourcePath,
+    std::wstring const & localDestinationPath,
+    std::wstring const & remoteChecksumObject,
+    std::wstring const & expectedChecksumValue,
     bool refreshCache,
     CopyFlag::Enum copyFlag,
     bool copyToLocalStoreLayoutOnly,
@@ -307,7 +305,7 @@ AsyncOperationSPtr ImageCacheManager::BeginDownload(
                 callback,
                 parent);
 
-            activeDownloads_.insert(make_pair(
+            activeDownloads_.insert(std::make_pair(
                 localDestinationPath,
                 linkedDownloadOperation));
         }
@@ -362,7 +360,7 @@ ErrorCode ImageCacheManager::EndDownload(AsyncOperationSPtr const & operation)
 }
 
 AsyncOperationSPtr ImageCacheManager::BeginGetChecksum(
-    wstring const & storeManifestChechsumFilePath,
+    std::wstring const & storeManifestChechsumFilePath,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -380,7 +378,7 @@ AsyncOperationSPtr ImageCacheManager::BeginGetChecksum(
                 callback,
                 parent);
 
-            activeGetChecksum_.insert(make_pair(storeManifestChechsumFilePath, linkedGetChecksumOperation));
+            activeGetChecksum_.insert(std::make_pair(storeManifestChechsumFilePath, linkedGetChecksumOperation));
         }
         else
         {
@@ -398,12 +396,12 @@ AsyncOperationSPtr ImageCacheManager::BeginGetChecksum(
     return linkedGetChecksumOperation;
 }
 
-ErrorCode ImageCacheManager::EndGetChecksum(AsyncOperationSPtr const & operation, /* [out] */ wstring & checksum)
+ErrorCode ImageCacheManager::EndGetChecksum(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & checksum)
 {
     return GetChecksumLinkedAsyncOperation::End(operation, checksum);
 }
 
-void ImageCacheManager::RemoveActiveDownload(wstring const & localDestinationPath)
+void ImageCacheManager::RemoveActiveDownload(std::wstring const & localDestinationPath)
 {
     AcquireWriteLock lock(downloadLock_);
     auto it = activeDownloads_.find(localDestinationPath);
@@ -417,7 +415,7 @@ void ImageCacheManager::RemoveActiveDownload(wstring const & localDestinationPat
         localDestinationPath);
 }
 
-void ImageCacheManager::RemoveActiveGetCheckSum(wstring const & storeManifestChechsumFilePath)
+void ImageCacheManager::RemoveActiveGetCheckSum(std::wstring const & storeManifestChechsumFilePath)
 {
     AcquireWriteLock lock(checksumLock_);
     auto it = activeGetChecksum_.find(storeManifestChechsumFilePath);
@@ -433,8 +431,8 @@ void ImageCacheManager::RemoveActiveGetCheckSum(wstring const & storeManifestChe
 
 
 ErrorCode ImageCacheManager::GetStoreChecksumValue(
-    wstring const & remoteObject,
-    /* [in][out] */ wstring & checksumValue) const
+    std::wstring const & remoteObject,
+    /* [in][out] */ std::wstring & checksumValue) const
 {
     return imageStore_->GetStoreChecksumValue(remoteObject, checksumValue);
 }

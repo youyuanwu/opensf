@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -25,14 +24,14 @@ namespace
     {
         ReliabilitySubsystemStub::UploadLfumInfo var;
         var.AnyReplicaFound = anyReplicaFound;
-        var.FailoverUnits = move(fts);
+        var.FailoverUnits = std::move(fts);
         var.GenerationNumber = genNum;
 
         vect.push_back(var);
     }
 }
 
-ReliabilitySubsystemStub::ReliabilitySubsystemStub(FabricNodeConfigSPtr const & nodeConfig, wstring const & workingDirectory)
+ReliabilitySubsystemStub::ReliabilitySubsystemStub(FabricNodeConfigSPtr const & nodeConfig, std::wstring const & workingDirectory)
 : nodeConfig_(nodeConfig),
   workingDirectory_(workingDirectory)
 {
@@ -118,7 +117,7 @@ void ReliabilitySubsystemStub::UploadLFUM(
     std::vector<Reliability::FailoverUnitInfo> && fts,
     bool anyReplicaFound)
 {
-    UploadLfumHandler(fmLfumUploads_, genNum, move(fts), anyReplicaFound);
+    UploadLfumHandler(fmLfumUploads_, genNum, std::move(fts), anyReplicaFound);
 }
 
 void ReliabilitySubsystemStub::UploadLFUMForFMReplicaSet(
@@ -126,7 +125,7 @@ void ReliabilitySubsystemStub::UploadLFUMForFMReplicaSet(
     std::vector<Reliability::FailoverUnitInfo> && fts,
     bool anyReplicaFound)
 {
-    UploadLfumHandler(fmmLfumUploads_, genNum, move(fts), anyReplicaFound);
+    UploadLfumHandler(fmmLfumUploads_, genNum, std::move(fts), anyReplicaFound);
 }
 
 void ReliabilitySubsystemStub::Reset()

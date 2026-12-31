@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Federation;
@@ -46,8 +45,8 @@ public:
         : TimedAsyncOperation(timeout, callback, parent)
         , NodeActivityTraceComponent(nodeInstance, FabricActivityHeader::FromMessage(*message).ActivityId)
         , service_(service)
-        , request_(move(message))
-        , receiverContext_(move(receiverContext))
+        , request_(std::move(message))
+        , receiverContext_(std::move(receiverContext))
     {
     }
     
@@ -65,11 +64,11 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         // Always return receiver context for caller to send IPC failure
-        receiverContext = move(casted->receiverContext_);
+        receiverContext = std::move(casted->receiverContext_);
 
         return casted->Error;
     }
@@ -107,7 +106,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
         , isAdminOperation_(isAdminOperation)
     {
     }
@@ -137,12 +136,12 @@ protected:
 
     ErrorCode EndDispatch(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
     {
-        wstring replyText;
+        std::wstring replyText;
         ErrorCode error = this->Service.EndRunCommand(operation, replyText);
 
         if (error.IsSuccess())
         {
-            RunCommandReplyMessageBody replyBody(move(replyText));
+            RunCommandReplyMessageBody replyBody(std::move(replyText));
             reply = InfrastructureServiceMessage::GetClientOperationSuccess(replyBody);
         }
 
@@ -163,7 +162,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent) 
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
     
@@ -171,7 +170,7 @@ public:
 
 protected:
     virtual AsyncOperationSPtr BeginDispatch(
-        wstring const & taskId, 
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const, 
         AsyncCallback const &, 
@@ -223,7 +222,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : ReportTaskAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent) 
+        : ReportTaskAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -231,7 +230,7 @@ public:
 
 protected:
     AsyncOperationSPtr BeginDispatch(
-        wstring const & taskId, 
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const timeout, 
         AsyncCallback const & callback, 
@@ -262,7 +261,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : ReportTaskAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent) 
+        : ReportTaskAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -270,7 +269,7 @@ public:
 
 protected:
     AsyncOperationSPtr BeginDispatch(
-        wstring const & taskId, 
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const timeout, 
         AsyncCallback const & callback, 
@@ -301,7 +300,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : ReportTaskAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent) 
+        : ReportTaskAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -309,7 +308,7 @@ public:
 
 protected:
     AsyncOperationSPtr BeginDispatch(
-        wstring const & taskId, 
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const timeout, 
         AsyncCallback const & callback, 
@@ -370,7 +369,7 @@ protected:
         if (error.IsSuccess())
         {
             auto operation = routingAgentProxy_.BeginSendRequest(
-                move(request),
+                std::move(request),
                 this->RemainingTime,
                 [this](AsyncOperationSPtr const & operation) { this->OnRequestComplete(operation, false); },
                 thisSPtr);
@@ -444,7 +443,7 @@ class InfrastructureServiceAgent::FinishInfrastructureTaskAsyncOperation : publi
 public:
     FinishInfrastructureTaskAsyncOperation(
         /* [in] */ ServiceRoutingAgentProxy & proxy,
-        wstring const & taskId,
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -491,7 +490,7 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            queryResult = move(casted->queryResult_);
+            queryResult = std::move(casted->queryResult_);
         }
 
         return casted->Error;
@@ -551,7 +550,7 @@ InfrastructureServiceAgent::~InfrastructureServiceAgent()
     WriteInfo(TraceComponent, "{0} ~dtor", this->TraceId);
 }
 
-ErrorCode InfrastructureServiceAgent::Create(/* [out] */ shared_ptr<InfrastructureServiceAgent> & result)
+ErrorCode InfrastructureServiceAgent::Create(/* [out] */ std::shared_ptr<InfrastructureServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -585,7 +584,7 @@ ErrorCode InfrastructureServiceAgent::Create(/* [out] */ shared_ptr<Infrastructu
     
     IpcClient & ipcClient = runtimeImpl->Host.Client;
 
-    shared_ptr<InfrastructureServiceAgent> agentSPtr(new InfrastructureServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
+    std::shared_ptr<InfrastructureServiceAgent> agentSPtr(new InfrastructureServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
     
     error = agentSPtr->Initialize();
 
@@ -621,7 +620,7 @@ void InfrastructureServiceAgent::RegisterInfrastructureService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     IInfrastructureServicePtr const & rootedService,
-    /* [out] */ wstring & serviceAddress)
+    /* [out] */ std::wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -654,7 +653,7 @@ void InfrastructureServiceAgent::UnregisterInfrastructureService(
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -682,7 +681,7 @@ void InfrastructureServiceAgent::ReplaceServiceLocation(SystemServiceLocation co
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -717,7 +716,7 @@ void InfrastructureServiceAgent::DispatchMessage(
             return;
         }
 
-        vector<ComponentRootSPtr> roots;
+        std::vector<ComponentRootSPtr> roots;
         roots.push_back(servicePtr.get_Root());
         roots.push_back(this->CreateComponentRoot());
 
@@ -728,11 +727,11 @@ void InfrastructureServiceAgent::DispatchMessage(
                 true, // isAdminOperation
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == InfrastructureServiceTcpMessage::InvokeInfrastructureQueryAction)
@@ -741,11 +740,11 @@ void InfrastructureServiceAgent::DispatchMessage(
                 false, // isAdminOperation
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == InfrastructureServiceTcpMessage::ReportStartTaskSuccessAction)
@@ -753,11 +752,11 @@ void InfrastructureServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<ReportStartTaskSuccessAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == InfrastructureServiceTcpMessage::ReportFinishTaskSuccessAction)
@@ -765,11 +764,11 @@ void InfrastructureServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<ReportFinishTaskSuccessAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == InfrastructureServiceTcpMessage::ReportTaskFailureAction)
@@ -777,11 +776,11 @@ void InfrastructureServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<ReportTaskFailureAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else
@@ -809,7 +808,7 @@ void InfrastructureServiceAgent::OnDispatchMessageComplete(
 
     if (error.IsSuccess())
     {
-        routingAgentProxyUPtr_->SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxyUPtr_->SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {
@@ -838,7 +837,7 @@ ErrorCode InfrastructureServiceAgent::EndStartInfrastructureTask(
 }
 
 AsyncOperationSPtr InfrastructureServiceAgent::BeginFinishInfrastructureTask(
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::uint64_t instance,
     TimeSpan const timeout,
     AsyncCallback const & callback, 

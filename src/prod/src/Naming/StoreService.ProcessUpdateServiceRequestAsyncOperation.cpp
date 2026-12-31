@@ -17,7 +17,6 @@ namespace Naming
     using namespace Transport;
     using namespace Federation;
     using namespace Reliability;
-    using namespace std;
     using namespace Store;
 
     StringLiteral const TraceComponent("ProcessUpdateService");
@@ -47,7 +46,7 @@ namespace Naming
         {
             this->SetName(this->RequestBody.ServiceName);
 
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -85,7 +84,7 @@ namespace Naming
         
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -127,12 +126,12 @@ namespace Naming
 
         if (this->IsLocalRetryable(error))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartUpdateService(thisSPtr); });
         }
         else if (!error.IsSuccess())
         {
-            this->CompleteOrRecoverPrimary(thisSPtr, move(error),
+            this->CompleteOrRecoverPrimary(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartUpdateService(thisSPtr); });
         }
         else
@@ -165,7 +164,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -229,14 +228,14 @@ namespace Naming
         {
             // Revert tentative changes
             //
-            validationError_ = move(error);
+            validationError_ = std::move(error);
 
             error = ErrorCodeValue::Success;
         }
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -274,11 +273,11 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(this->IsPrimaryRecovery ? error : validationError_));
+            this->TryComplete(thisSPtr, std::move(this->IsPrimaryRecovery ? error : validationError_));
         }
         else
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->FinishUpdateService(thisSPtr); });
         }
     }

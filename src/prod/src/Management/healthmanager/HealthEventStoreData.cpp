@@ -16,7 +16,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -118,25 +117,25 @@ HealthEventStoreData::HealthEventStoreData(
 }
 
 HealthEventStoreData::HealthEventStoreData(HealthEventStoreData && other)
-    : StoreData(move(other))
-    , sourceId_(move(other.sourceId_))
-    , property_(move(other.property_))
-    , state_(move(other.state_))
-    , lastModifiedUtc_(move(other.lastModifiedUtc_))
-    , sourceUtcTimestamp_(move(other.sourceUtcTimestamp_))
-    , timeToLive_(move(other.timeToLive_))
-    , description_(move(other.description_))
-    , reportSequenceNumber_(move(other.reportSequenceNumber_))
-    , removeWhenExpired_(move(other.removeWhenExpired_))
-    , persistedIsExpired_(move(other.persistedIsExpired_))
-    , cachedIsExpired_(move(other.cachedIsExpired_))
-    , isPendingUpdateToStore_(move(other.isPendingUpdateToStore_))
-    , lastOkTransitionAt_(move(other.lastOkTransitionAt_))
-    , lastWarningTransitionAt_(move(other.lastWarningTransitionAt_))
-    , lastErrorTransitionAt_(move(other.lastErrorTransitionAt_))
-    , isInStore_(move(other.isInStore_))
-    , diff_(move(other.diff_))
-    , priority_(move(other.priority_))
+    : StoreData(std::move(other))
+    , sourceId_(std::move(other.sourceId_))
+    , property_(std::move(other.property_))
+    , state_(std::move(other.state_))
+    , lastModifiedUtc_(std::move(other.lastModifiedUtc_))
+    , sourceUtcTimestamp_(std::move(other.sourceUtcTimestamp_))
+    , timeToLive_(std::move(other.timeToLive_))
+    , description_(std::move(other.description_))
+    , reportSequenceNumber_(std::move(other.reportSequenceNumber_))
+    , removeWhenExpired_(std::move(other.removeWhenExpired_))
+    , persistedIsExpired_(std::move(other.persistedIsExpired_))
+    , cachedIsExpired_(std::move(other.cachedIsExpired_))
+    , isPendingUpdateToStore_(std::move(other.isPendingUpdateToStore_))
+    , lastOkTransitionAt_(std::move(other.lastOkTransitionAt_))
+    , lastWarningTransitionAt_(std::move(other.lastWarningTransitionAt_))
+    , lastErrorTransitionAt_(std::move(other.lastErrorTransitionAt_))
+    , isInStore_(std::move(other.isInStore_))
+    , diff_(std::move(other.diff_))
+    , priority_(std::move(other.priority_))
 {
 }
 
@@ -144,27 +143,27 @@ HealthEventStoreData & HealthEventStoreData::operator = (HealthEventStoreData &&
 {
     if (this != &other)
     {
-        sourceId_ = move(other.sourceId_);
-        property_ = move(other.property_);
-        state_ = move(other.state_);
-        lastModifiedUtc_ = move(other.lastModifiedUtc_);
-        sourceUtcTimestamp_ = move(other.sourceUtcTimestamp_);
-        timeToLive_ = move(other.timeToLive_);
-        description_ = move(other.description_);
-        reportSequenceNumber_ = move(other.reportSequenceNumber_);
-        removeWhenExpired_ = move(other.removeWhenExpired_);
-        persistedIsExpired_ = move(other.persistedIsExpired_);
-        cachedIsExpired_ = move(other.cachedIsExpired_);
-        isPendingUpdateToStore_ = move(other.isPendingUpdateToStore_);
-        lastOkTransitionAt_ = move(other.lastOkTransitionAt_);
-        lastErrorTransitionAt_ = move(other.lastErrorTransitionAt_);
-        lastWarningTransitionAt_ = move(other.lastWarningTransitionAt_);
-        isInStore_ = move(other.isInStore_);
-        diff_ = move(other.diff_);
-        priority_ = move(other.priority_);
+        sourceId_ = std::move(other.sourceId_);
+        property_ = std::move(other.property_);
+        state_ = std::move(other.state_);
+        lastModifiedUtc_ = std::move(other.lastModifiedUtc_);
+        sourceUtcTimestamp_ = std::move(other.sourceUtcTimestamp_);
+        timeToLive_ = std::move(other.timeToLive_);
+        description_ = std::move(other.description_);
+        reportSequenceNumber_ = std::move(other.reportSequenceNumber_);
+        removeWhenExpired_ = std::move(other.removeWhenExpired_);
+        persistedIsExpired_ = std::move(other.persistedIsExpired_);
+        cachedIsExpired_ = std::move(other.cachedIsExpired_);
+        isPendingUpdateToStore_ = std::move(other.isPendingUpdateToStore_);
+        lastOkTransitionAt_ = std::move(other.lastOkTransitionAt_);
+        lastErrorTransitionAt_ = std::move(other.lastErrorTransitionAt_);
+        lastWarningTransitionAt_ = std::move(other.lastWarningTransitionAt_);
+        isInStore_ = std::move(other.isInStore_);
+        diff_ = std::move(other.diff_);
+        priority_ = std::move(other.priority_);
     }
 
-    StoreData::operator=(move(other));
+    StoreData::operator=(std::move(other));
     return *this;
 }
 
@@ -280,32 +279,32 @@ void HealthEventStoreData::Update(HealthEventStoreData && other)
         switch (other.state_)
         {
         case FABRIC_HEALTH_STATE_OK:
-            lastOkTransitionAt_ = move(other.lastOkTransitionAt_);
+            lastOkTransitionAt_ = std::move(other.lastOkTransitionAt_);
             break;
         case FABRIC_HEALTH_STATE_WARNING:
-            lastWarningTransitionAt_ = move(other.lastWarningTransitionAt_);
+            lastWarningTransitionAt_ = std::move(other.lastWarningTransitionAt_);
             break;
         case FABRIC_HEALTH_STATE_ERROR:
-            lastErrorTransitionAt_ = move(other.lastErrorTransitionAt_);
+            lastErrorTransitionAt_ = std::move(other.lastErrorTransitionAt_);
             break;
         default:
             Assert::CodingError("Unsupported health state for event {0}", other);
             break;
         }
 
-        state_ = move(other.state_);
+        state_ = std::move(other.state_);
     }
 
-    lastModifiedUtc_ = move(other.lastModifiedUtc_);
-    sourceUtcTimestamp_ = move(other.sourceUtcTimestamp_);
-    timeToLive_ = move(other.timeToLive_);
-    description_ = move(other.description_);
-    reportSequenceNumber_ = move(other.reportSequenceNumber_);
-    removeWhenExpired_ = move(other.removeWhenExpired_);
-    persistedIsExpired_ = move(other.persistedIsExpired_);
-    cachedIsExpired_ = move(other.cachedIsExpired_);
-    isPendingUpdateToStore_ = move(other.isPendingUpdateToStore_);
-    diff_ = move(other.diff_);
+    lastModifiedUtc_ = std::move(other.lastModifiedUtc_);
+    sourceUtcTimestamp_ = std::move(other.sourceUtcTimestamp_);
+    timeToLive_ = std::move(other.timeToLive_);
+    description_ = std::move(other.description_);
+    reportSequenceNumber_ = std::move(other.reportSequenceNumber_);
+    removeWhenExpired_ = std::move(other.removeWhenExpired_);
+    persistedIsExpired_ = std::move(other.persistedIsExpired_);
+    cachedIsExpired_ = std::move(other.cachedIsExpired_);
+    isPendingUpdateToStore_ = std::move(other.isPendingUpdateToStore_);
+    diff_ = std::move(other.diff_);
 }
 
 bool HealthEventStoreData::UpdateExpired()
@@ -330,7 +329,7 @@ void HealthEventStoreData::UpdateOnLoadFromStore(FABRIC_HEALTH_REPORT_KIND healt
     if (!persistedIsExpired_ && !removeWhenExpired_)
     {
         // Otherwise, ignore the persisted last modified time and use the load store time instead
-        diff_ = make_unique<HealthEventDiff>(sourceUtcTimestamp_, reportSequenceNumber_);
+        diff_ = std::make_unique<HealthEventDiff>(sourceUtcTimestamp_, reportSequenceNumber_);
     }
 
     cachedIsExpired_ = persistedIsExpired_;
@@ -379,7 +378,7 @@ void HealthEventStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 
 std::wstring HealthEventStoreData::GetTransitionHistory() const
 {
-    wstring history;
+    std::wstring history;
     StringWriter writer(history);
     if (lastOkTransitionAt_ != DateTime::Zero)
     {
@@ -447,7 +446,7 @@ bool HealthEventStoreData::TryUpdateDiff(ServiceModel::HealthReport const & repo
 
     if (!diff_)
     {
-        diff_ = make_unique<HealthEventDiff>(report.SourceUtcTimestamp, report.SequenceNumber);
+        diff_ = std::make_unique<HealthEventDiff>(report.SourceUtcTimestamp, report.SequenceNumber);
     }
     else
     {

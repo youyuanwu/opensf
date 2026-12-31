@@ -13,6 +13,7 @@
 #include "Common/Path.h"
 #include <sys/stat.h>
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -20,12 +21,11 @@ import opensf.common.tracing;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 
 #define FAIL_TEST( fmt, ...) \
     { \
-        wstring tmp; \
+        std::wstring tmp; \
         StringWriter writer(tmp); \
         writer.Write(fmt, __VA_ARGS__); \
         Trace.WriteError(TraceType, "{0}", tmp); \
@@ -37,21 +37,21 @@ class CertDirMonitorTest
 protected:
     bool SetupTestCase();
     bool CleanupTestCase();
-    void WriteToFile(wstring const & filepath, wstring const & filetext);
+    void WriteToFile(std::wstring const & filepath, std::wstring const & filetext);
 
-    wstring testCaseFolder_;
-    wstring testSrcPath_;
-    wstring testDestPath_;
+    std::wstring testCaseFolder_;
+    std::wstring testSrcPath_;
+    std::wstring testDestPath_;
 
-    static wstring TestDirectoryName;
-    static wstring TestSrcDirectoryName;
-    static wstring TestDestDirectoryName;
-    static wstring TestFileContents;
+    static std::wstring TestDirectoryName;
+    static std::wstring TestSrcDirectoryName;
+    static std::wstring TestDestDirectoryName;
+    static std::wstring TestFileContents;
 };
 
-wstring CertDirMonitorTest::TestDirectoryName = L"CertDirMonitorTest.Data";
-wstring CertDirMonitorTest::TestSrcDirectoryName = L"waagent";
-wstring CertDirMonitorTest::TestDestDirectoryName = L"waagent_mirror";
+std::wstring CertDirMonitorTest::TestDirectoryName = L"CertDirMonitorTest.Data";
+std::wstring CertDirMonitorTest::TestSrcDirectoryName = L"waagent";
+std::wstring CertDirMonitorTest::TestDestDirectoryName = L"waagent_mirror";
 
 Common::StringLiteral const TraceType("CertDirMonitorSuite");
 namespace CertDirMonitorSuite
@@ -72,11 +72,11 @@ void Cases::CertMonitorTest1()
     int i = 0;
 
     // prepare pre-existing files
-    wstring preExistsFileNameBase = L"preExists";
-    wstring preExistsFileContent = L"preExists Cert Content";
+    std::wstring preExistsFileNameBase = L"preExists";
+    std::wstring preExistsFileContent = L"preExists Cert Content";
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)
     {
-        wstring preFilePath = Path::Combine(testSrcPath_, preExistsFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
+        std::wstring preFilePath = Path::Combine(testSrcPath_, preExistsFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
         WriteToFile(preFilePath, preExistsFileContent);
     }
 
@@ -90,7 +90,7 @@ void Cases::CertMonitorTest1()
     // verify the copying of pre-existing files
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)
     {
-        wstring preFilePath = Path::Combine(testDestPath_, preExistsFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
+        std::wstring preFilePath = Path::Combine(testDestPath_, preExistsFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
         if (!File::Exists(preFilePath))
         {
             FAIL_TEST("verification failed: CertDirMonitor copying of pre-existing file {0}", preFilePath);
@@ -98,24 +98,24 @@ void Cases::CertMonitorTest1()
     }
 
     // put in some new files
-    wstring newFileNameBase = L"onWatch";
-    wstring newFileContent = L"onWatch Cert Content";
+    std::wstring newFileNameBase = L"onWatch";
+    std::wstring newFileContent = L"onWatch Cert Content";
 
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)
     {
-        wstring newFilePath = Path::Combine(testSrcPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
+        std::wstring newFilePath = Path::Combine(testSrcPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
         WriteToFile(newFilePath, newFileContent);
     }
 
     // add some noise on non-cert files, sub folders
-    wstring noiseFileNameBase = L"noise";
-    wstring noiseFileContent = L"noise Cert Content";
-    wstring noiseDirPath = Path::Combine(testSrcPath_, Guid::NewGuid().ToString());
-    wstring noiseFilePath = Path::Combine(noiseDirPath, noiseFileNameBase + L"." + CertDirMonitor::CertFileExtsW[0]);
+    std::wstring noiseFileNameBase = L"noise";
+    std::wstring noiseFileContent = L"noise Cert Content";
+    std::wstring noiseDirPath = Path::Combine(testSrcPath_, Guid::NewGuid().ToString());
+    std::wstring noiseFilePath = Path::Combine(noiseDirPath, noiseFileNameBase + L"." + CertDirMonitor::CertFileExtsW[0]);
     Directory::Create(noiseDirPath);
     WriteToFile(noiseFilePath, noiseFileContent);
 
-    wstring noiseDirectFilePath = Path::Combine(testSrcPath_, Guid::NewGuid().ToString() + L".noise");
+    std::wstring noiseDirectFilePath = Path::Combine(testSrcPath_, Guid::NewGuid().ToString() + L".noise");
     WriteToFile(noiseDirectFilePath, noiseFileContent);
 
     // give it some time
@@ -124,13 +124,13 @@ void Cases::CertMonitorTest1()
     // verify
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)
     {
-        wstring newFilePath = Path::Combine(testDestPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
+        std::wstring newFilePath = Path::Combine(testDestPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
         if (!File::Exists(newFilePath))
         {
             FAIL_TEST("verification failed: CertDirMonitor syncing of new file {0}", newFilePath);
         }
         struct stat newFileStat;
-        string newFilePathA = StringUtility::Utf16ToUtf8(newFilePath);
+        std::string newFilePathA = StringUtility::Utf16ToUtf8(newFilePath);
         if (stat(newFilePathA.c_str(), &newFileStat) || (newFileStat.st_mode & (S_IWOTH))) {
             FAIL_TEST("verification failed: CertDirMonitor syncing of new file with mode check of {0}", newFilePath);
         }
@@ -139,7 +139,7 @@ void Cases::CertMonitorTest1()
     // delete new files
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)
     {
-        wstring newFilePath = Path::Combine(testSrcPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
+        std::wstring newFilePath = Path::Combine(testSrcPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
         File::Delete(newFilePath);
     }
 
@@ -148,7 +148,7 @@ void Cases::CertMonitorTest1()
     // verify
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)
     {
-        wstring newFilePath = Path::Combine(testDestPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
+        std::wstring newFilePath = Path::Combine(testDestPath_, newFileNameBase + L"." + CertDirMonitor::CertFileExtsW[i]);
         if (File::Exists(newFilePath))
         {
             FAIL_TEST("verification failed: CertDirMonitor syncing of deleted file {0}", newFilePath);
@@ -191,11 +191,11 @@ bool CertDirMonitorTest::CleanupTestCase()
     return true;
 }
 
-void CertDirMonitorTest::WriteToFile(wstring const & filePath, wstring const & fileText)
+void CertDirMonitorTest::WriteToFile(std::wstring const & filePath, std::wstring const & fileText)
 {
-    wstring directoryName = Path::GetDirectoryName(filePath);
-    wstring tempFileName = Guid::NewGuid().ToString();
-    wstring tempFilePath = Path::Combine(directoryName, tempFileName);
+    std::wstring directoryName = Path::GetDirectoryName(filePath);
+    std::wstring tempFileName = Guid::NewGuid().ToString();
+    std::wstring tempFilePath = Path::Combine(directoryName, tempFileName);
 
     File file;
     auto error = file.TryOpen(tempFilePath, FileMode::Create, FileAccess::Write, FileShare::ReadWrite);

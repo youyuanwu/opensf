@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
@@ -49,7 +48,7 @@ ErrorCode VoteProxy::Acquire(SiteNode & siteNode, bool preempt)
     if (error.IsSuccess())
     {
         isAcquired_ = true;
-        owner_ = make_shared<PartnerNode>(ownerConfig, siteNode);
+        owner_ = std::make_shared<PartnerNode>(ownerConfig, siteNode);
 
         globalTicket_ = StopwatchTime::FromDateTime(state.GlobalTicket);
         superTicket_ = StopwatchTime::FromDateTime(state.SuperTicket);
@@ -64,7 +63,7 @@ ErrorCode VoteProxy::Acquire(SiteNode & siteNode, bool preempt)
             "{0} unable to acquire vote {1}, existing owner {2}",
             siteNode.Instance, voteId_, ownerConfig);
 
-        owner_ = make_shared<PartnerNode>(ownerConfig, siteNode);
+        owner_ = std::make_shared<PartnerNode>(ownerConfig, siteNode);
         isAcquired_ = false;
     }
     else

@@ -8,9 +8,6 @@ import opensf.win32.scalars;
 #include "Common/HResultImports.h"
 
 #include <climits>
-#include <iterator>
-#include <memory>
-#include <utility>
 #include "Common/Guid.h"
 #include "Common/ManagedPerformanceCounterSetWrapper.h"
 #include "Common/PerformanceCounter.h"
@@ -21,6 +18,8 @@ import opensf.win32.scalars;
 #include "Common/PerformanceCounterSetInstanceType.h"
 #include "Common/PerformanceCounterType.h"
 #include "Common/PerformanceProviderDefinition.h"
+
+import std;
 
 using namespace ManagedPerformanceCounter;
 using namespace Common;

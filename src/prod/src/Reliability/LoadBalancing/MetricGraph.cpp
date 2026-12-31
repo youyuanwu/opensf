@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -20,9 +19,9 @@ plb_(nullptr)
 
 MetricGraph::MetricGraph(MetricGraph && other)
 : 
-metricConnectionIds_(move(other.metricConnectionIds_)),
-metricConnections_(move(other.metricConnections_)),
-metrics_(move(other.metrics_)),
+metricConnectionIds_(std::move(other.metricConnectionIds_)),
+metricConnections_(std::move(other.metricConnections_)),
+metrics_(std::move(other.metrics_)),
 plb_(other.plb_)
 {
 }
@@ -40,9 +39,9 @@ MetricGraph & MetricGraph::operator = (MetricGraph && other)
 {
     if (this != &other) 
     {
-        metricConnectionIds_ = move(other.metricConnectionIds_);
-        metricConnections_ = move(other.metricConnections_);
-        metrics_ = move(other.metrics_);
+        metricConnectionIds_ = std::move(other.metricConnectionIds_);
+        metricConnections_ = std::move(other.metricConnections_);
+        metrics_ = std::move(other.metrics_);
     }
 
     return *this;
@@ -62,12 +61,12 @@ void MetricGraph::SetPLB(PlacementAndLoadBalancing * plb)
 /// </summary>
 /// <param name="metricName">Name of the metric.</param>
 /// <returns>the metric connection identifier</returns>
-int MetricGraph::GetMetricConnectionId(wstring const& metricName)
+int MetricGraph::GetMetricConnectionId(std::wstring const& metricName)
 {
     if (metricConnectionIds_.find(metricName) == metricConnectionIds_.end())
     {
-        metricConnectionIds_.insert(make_pair(metricName, static_cast<int>(metricConnectionIds_.size())));
-        metricConnections_.push_back(new unordered_map<int, unsigned int>());
+        metricConnectionIds_.insert(std::make_pair(metricName, static_cast<int>(metricConnectionIds_.size())));
+        metricConnections_.push_back(new std::unordered_map<int, unsigned int>());
         metrics_.push_back(metricName);
         DBGASSERT_IF(metricConnectionIds_.size() != metricConnections_.size() || metricConnections_.size() != metrics_.size(), "Improper insertion");
     }
@@ -81,7 +80,7 @@ int MetricGraph::GetMetricConnectionId(wstring const& metricName)
 /// <param name="metrics2">Metrics of first set.</param>
 /// <param name="add">If set to <c>true</c> [add]. If set to <c>false</c> [remove].</param>
 /// <returns>whether a domain merge/split was queued.</returns>
-bool MetricGraph::AddOrRemoveMetricAffinity(vector<ServiceMetric> const& metrics1, vector<ServiceMetric> const& metrics2, bool add)
+bool MetricGraph::AddOrRemoveMetricAffinity(std::vector<ServiceMetric> const& metrics1, std::vector<ServiceMetric> const& metrics2, bool add)
 {
     ASSERT_IF(plb_ == nullptr, "PLB not declared");
     if (metrics1.empty() || metrics2.empty()) return false;
@@ -122,7 +121,7 @@ bool MetricGraph::AddOrRemoveMetricAffinity(vector<ServiceMetric> const& metrics
 /// <param name="metrics2">Metrics of second set.</param>
 /// <param name="add">If set to <c>true</c> [add]. If set to <c>false</c> [remove].</param>
 /// <returns>whether a domain merge/split was queued.</returns>
-bool MetricGraph::AddOrRemoveMetricAffinity(vector<ServiceMetric> const& metrics1, vector<wstring> const& metrics2, bool add)
+bool MetricGraph::AddOrRemoveMetricAffinity(std::vector<ServiceMetric> const& metrics1, std::vector<std::wstring> const& metrics2, bool add)
 {
     ASSERT_IF(plb_ == nullptr, "PLB not declared");
     if (metrics1.empty() || metrics2.empty()) return false;
@@ -162,12 +161,12 @@ bool MetricGraph::AddOrRemoveMetricAffinity(vector<ServiceMetric> const& metrics
 /// <param name="metrics">The metrics.</param>
 /// <param name="add">if set to <c>true</c> [add]. If set to <c>false</c>, remove</param>
 /// <returns>whether a domain merge/split was queued.</returns>
-bool MetricGraph::AddOrRemoveMetricConnectionsForService(vector<ServiceMetric> const& metrics, bool add)
+bool MetricGraph::AddOrRemoveMetricConnectionsForService(std::vector<ServiceMetric> const& metrics, bool add)
 {
     ASSERT_IF(plb_ == nullptr, "PLB not declared");
     bool ret = false;
     if (metrics.size() <= 1) return ret;
-    vector<int> metricIds;
+    std::vector<int> metricIds;
     auto itMetric = metrics.begin();
     int minId = GetMetricConnectionId(itMetric->Name);
     itMetric++;
@@ -205,12 +204,12 @@ bool MetricGraph::AddOrRemoveMetricConnectionsForService(vector<ServiceMetric> c
 /// <param name="metrics">The metrics.</param>
 /// <param name="add">if set to <c>true</c> [add]. If set to <c>false</c>, remove</param>
 /// <returns>whether a domain merge/split was queued.</returns>
-bool MetricGraph::AddOrRemoveMetricConnection(vector<wstring> const& metrics, bool add)
+bool MetricGraph::AddOrRemoveMetricConnection(std::vector<std::wstring> const& metrics, bool add)
 {
     ASSERT_IF(plb_ == nullptr, "PLB not declared");
     bool ret = false;
     if (metrics.size() <= 1) return ret;
-    vector<int> metricIds;
+    std::vector<int> metricIds;
     auto itMetric = metrics.begin();
     int minId = GetMetricConnectionId(*itMetric);
     itMetric++;
@@ -248,7 +247,7 @@ bool MetricGraph::AddOrRemoveMetricConnection(vector<wstring> const& metrics, bo
 /// <param name="metric1">The metric1.</param>
 /// <param name="metric2">The metric2.</param>
 /// <returns>Returns whether a domain merge was queued</returns>
-bool MetricGraph::AddMetricConnection(wstring const& metric1, wstring const& metric2)
+bool MetricGraph::AddMetricConnection(std::wstring const& metric1, std::wstring const& metric2)
 {
     return AddMetricConnection(GetMetricConnectionId(metric1), GetMetricConnectionId(metric2));
 }
@@ -270,7 +269,7 @@ bool MetricGraph::AddMetricConnection(int metricId1, int metricId2)
     bool toMerge = false;
     if (metricId1 > metricId2)
     {
-        swap(metricId1, metricId2);
+        std::swap(metricId1, metricId2);
     }
     //pair<int, int> index = metricId1 < metricId2 ? make_pair(metricId1, metricId2) : make_pair(metricId2, metricId1);
 
@@ -296,7 +295,7 @@ bool MetricGraph::AddMetricConnection(int metricId1, int metricId2)
             plb_->AddMetricToDomain(metrics_[metricId1], itDomain2->second);
         }
 
-        row.insert(make_pair(column, 1));
+        row.insert(std::make_pair(column, 1));
     }
     else
     {
@@ -311,7 +310,7 @@ bool MetricGraph::AddMetricConnection(int metricId1, int metricId2)
 /// <param name="metric1">The metric1.</param>
 /// <param name="metric2">The metric2.</param>
 /// <returns>Returns whether a domain split was queued</returns>
-bool MetricGraph::RemoveMetricConnection(wstring const& metric1, wstring const& metric2)
+bool MetricGraph::RemoveMetricConnection(std::wstring const& metric1, std::wstring const& metric2)
 {
     return RemoveMetricConnection(GetMetricConnectionId(metric1), GetMetricConnectionId(metric2));
 }
@@ -333,7 +332,7 @@ bool MetricGraph::RemoveMetricConnection(int metricId1, int metricId2)
     bool toSplit = false;
     if (metricId1 > metricId2)
     {
-        swap(metricId1, metricId2);
+        std::swap(metricId1, metricId2);
     }
     //pair<int, int> index = metricId1 < metricId2 ? make_pair(metricId1, metricId2) : make_pair(metricId2, metricId1);
 
@@ -368,13 +367,13 @@ bool MetricGraph::RemoveMetricConnection(int metricId1, int metricId2)
 /// </summary>
 /// <param name="metricsVector">Vector of metrics.</param>
 /// <returns>Whether the metrics are all connected or not</returns>
-bool MetricGraph::AreMetricsConnected(map<wstring, ServiceDomainMetric> const& metrics)
+bool MetricGraph::AreMetricsConnected(std::map<std::wstring, ServiceDomainMetric> const& metrics)
 {
     ASSERT_IF(plb_ == nullptr, "PLB not declared");
     if (metrics.size() <= 1) return true;
-    set<int> discoveredGraph;
-    set<int> remainingGraph;
-    set<int> toTraverse;
+    std::set<int> discoveredGraph;
+    std::set<int> remainingGraph;
+    std::set<int> toTraverse;
     int minId = -1;
     for (auto it = metrics.begin(); it != metrics.end(); it++)
     {
@@ -466,17 +465,17 @@ void MetricGraph::Clean()
                 for (int i = 0; i < metricConnections_.size(); i++)
                 {
                     auto map = metricConnections_[i];
-                    unordered_map<int, unsigned int>* map2 = new unordered_map<int, unsigned int>();
+                    std::unordered_map<int, unsigned int>* map2 = new std::unordered_map<int, unsigned int>();
                     for (auto itMap = map->begin(); itMap != map->end(); itMap++)
                     {
                         //decrement all indices after this...
                         if (itMap->first > metric)
                         {
-                            map2->insert(make_pair(itMap->first - 1, itMap->second));
+                            map2->insert(std::make_pair(itMap->first - 1, itMap->second));
                         }
                         else
                         {
-                            map2->insert(make_pair(itMap->first, itMap->second));
+                            map2->insert(std::make_pair(itMap->first, itMap->second));
                         }
                     }
                     free(map);

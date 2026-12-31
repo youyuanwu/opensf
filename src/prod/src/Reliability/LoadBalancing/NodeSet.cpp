@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -54,7 +53,7 @@ NodeSet::NodeSet(NodeSet && other)
     : pl_(other.pl_),
       nodeCount_(other.nodeCount_),
       bitmapLength_(other.bitmapLength_),
-      bitmap_(move(other.bitmap_)),
+      bitmap_(std::move(other.bitmap_)),
       bitmapPtr_(other.bitmapPtr_),
     reCalculateNodeCount_(other.reCalculateNodeCount_)
 {
@@ -67,7 +66,7 @@ NodeSet & NodeSet::operator = (NodeSet && other)
         pl_ = other.pl_;
         nodeCount_ = other.nodeCount_;
         bitmapLength_ = other.bitmapLength_;
-        bitmap_ = move(other.bitmap_);
+        bitmap_ = std::move(other.bitmap_);
         bitmapPtr_ = other.bitmapPtr_;
         reCalculateNodeCount_ = other.reCalculateNodeCount_;
     }
@@ -115,7 +114,7 @@ void NodeSet::Delete(NodeEntry const* node)
 /// Deletes the entries from the set specified by vector parameter
 /// </summary>
 /// <param name="nodes">The vector of indexes to be removed from the set.</param>
-void NodeSet::DeleteNodeVecWithIndex(vector<int> const& nodes)
+void NodeSet::DeleteNodeVecWithIndex(std::vector<int> const& nodes)
 {
     for (auto it = nodes.begin(); it != nodes.end(); ++it)
     {
@@ -132,7 +131,7 @@ void NodeSet::DeleteNodeVecWithIndex(vector<int> const& nodes)
 /// <param name="nodesToDelete">DynamicBitSet of indexes to be removed from the set.</param>
 void NodeSet::DeleteNodes(DynamicBitSet const& nodesToDelete)
 {
-    nodesToDelete.ForEach([&](size_t nodeIndex) -> void
+    nodesToDelete.ForEach([&](std::size_t nodeIndex) -> void
     {
         if (Check(static_cast<int>(nodeIndex)))
         {
@@ -159,7 +158,7 @@ bool NodeSet::Check(NodeEntry const* node) const
 /// <returns>Return one randomly selected NodeEntry from the set </returns>
 NodeEntry const* NodeSet::SelectRandom(Common::Random & rand)
 {
-    vector<size_t> nodeCountVec(bitmapLength_);
+    std::vector<std::size_t> nodeCountVec(bitmapLength_);
     UpdateNodeCountVec(nodeCountVec);
 
     if (nodeCount_ == 0)
@@ -252,7 +251,7 @@ NodeEntry const* NodeSet::SelectHighestNodeID()
 /// Filter the contents of the current set and remove those elements for which predicate doesn't return true.
 /// </summary>
 /// <param name="predicate">The predicate function.</param>
-void NodeSet::Filter(function<bool(NodeEntry const *)> predicate)
+void NodeSet::Filter(std::function<bool(NodeEntry const *)> predicate)
 {
     int totalNodeCount = static_cast<int>(pl_->NodeCount);
     for (int i = 0; i < totalNodeCount; i++)
@@ -272,9 +271,9 @@ void NodeSet::Filter(function<bool(NodeEntry const *)> predicate)
 /// </summary>
 /// <param name="enumerateOtherSet">The other set.</param>
 /// <param name="otherSetSize">The size of the other set.</param>
-void NodeSet::Intersect(function<void (function<void (NodeEntry const *)>)> enumerateOtherSet, size_t otherSetSize)
+void NodeSet::Intersect(std::function<void (std::function<void (NodeEntry const *)>)> enumerateOtherSet, std::size_t otherSetSize)
 {
-    vector<NodeEntry const *> result;
+    std::vector<NodeEntry const *> result;
     result.reserve(otherSetSize);
     enumerateOtherSet([&](NodeEntry const *node)
     {
@@ -482,9 +481,9 @@ void NodeSet::UpdateNodeCount()
     reCalculateNodeCount_ = false;
 }
 
-void NodeSet::UpdateNodeCountVec(vector<size_t> & nodeCountVec)
+void NodeSet::UpdateNodeCountVec(std::vector<std::size_t> & nodeCountVec)
 {
-    size_t nodeCount = 0;
+    std::size_t nodeCount = 0;
     for (int i = 0; i < bitmapLength_; i++)
     {
         nodeCountVec[i] = GetOneCount(bitmapPtr_[i]);

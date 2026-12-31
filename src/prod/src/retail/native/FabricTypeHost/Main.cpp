@@ -16,15 +16,14 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace FabricTypeHost;
 
 
-GlobalWString HelpOption1 = make_global<wstring>(L"/?");
-GlobalWString HelpOption2 = make_global<wstring>(L"-?");
-GlobalWString TypeOption1 = make_global<wstring>(L"/type:");
-GlobalWString TypeOption2 = make_global<wstring>(L"-type:");
+GlobalWString HelpOption1 = make_global<std::wstring>(L"/?");
+GlobalWString HelpOption2 = make_global<std::wstring>(L"-?");
+GlobalWString TypeOption1 = make_global<std::wstring>(L"/type:");
+GlobalWString TypeOption2 = make_global<std::wstring>(L"-type:");
 
 std::shared_ptr<StatelessServiceTypeHost> host_;
 RealConsole console_;
@@ -71,7 +70,7 @@ bool CloseServiceHost()
 
 #if !defined(PLATFORM_UNIX)
 
-bool ParseArguments(/* [in] */ int argc, /* [in][size_is(argc)] */ wchar_t* argv[], /* [out] */ vector<wstring> & typesToHost)
+bool ParseArguments(/* [in] */ int argc, /* [in][size_is(argc)] */ wchar_t* argv[], /* [out] */ std::vector<std::wstring> & typesToHost)
 {
 	if (argc < 2)
 	{
@@ -79,7 +78,7 @@ bool ParseArguments(/* [in] */ int argc, /* [in][size_is(argc)] */ wchar_t* argv
 		return false;
 	}
 
-	wstring argument = wstring(argv[1]);
+	std::wstring argument = std::wstring(argv[1]);
 	if ((StringUtility::CompareCaseInsensitive(argument, *HelpOption1) == 0) ||
 		(StringUtility::CompareCaseInsensitive(argument, *HelpOption2) == 0))
 	{
@@ -89,11 +88,11 @@ bool ParseArguments(/* [in] */ int argc, /* [in][size_is(argc)] */ wchar_t* argv
 
 	for (int i = 1; i < argc; i++)
 	{
-		argument = wstring(argv[i]);
+		argument = std::wstring(argv[i]);
 		if (StringUtility::StartsWithCaseInsensitive(argument, *TypeOption1) ||
 			StringUtility::StartsWithCaseInsensitive(argument, *TypeOption2))
 		{
-			wstring value = argument.substr(TypeOption1->size());
+			std::wstring value = argument.substr(TypeOption1->size());
 			if (!value.empty())
 			{
 				typesToHost.push_back(value);
@@ -129,17 +128,17 @@ int __cdecl wmain(int argc, /* [in][size_is(argc)] */ wchar_t* argv[])
 
     ::FabricDisableIpcLeasing(); 
 
-    vector<wstring> typesToHost;
+    std::vector<std::wstring> typesToHost;
     auto success = ParseArguments(argc, argv, typesToHost);
     if (!success) return -1;
 
-    host_ = make_shared<StatelessServiceTypeHost>(move(typesToHost));
+    host_ = std::make_shared<StatelessServiceTypeHost>(std::move(typesToHost));
     success = OpenServiceHost();
     if (!success) return -1;
     SetConsoleCtrlHandler(CtrlHandler, true);
 
     wchar_t singleChar;
-    wcin.getline(&singleChar, 1);
+    std::wcin.getline(&singleChar, 1);
 
     success = CloseServiceHost();
     if (!success) return -1;
@@ -150,7 +149,7 @@ int __cdecl wmain(int argc, /* [in][size_is(argc)] */ wchar_t* argv[])
 
 #else
 
-bool ParseArguments(/* [in] */ int argc, char* argv[], /* [out] */ vector<wstring> & typesToHost)
+bool ParseArguments(/* [in] */ int argc, char* argv[], /* [out] */ std::vector<std::wstring> & typesToHost)
 {
     if (argc < 2)
     {
@@ -158,8 +157,8 @@ bool ParseArguments(/* [in] */ int argc, char* argv[], /* [out] */ vector<wstrin
         return false;
     }
 
-    string arg = argv[1];
-    wstring argument;
+    std::string arg = argv[1];
+    std::wstring argument;
     StringUtility::Utf8ToUtf16(arg, argument);
     if ((StringUtility::CompareCaseInsensitive(argument, *HelpOption1) == 0) ||
         (StringUtility::CompareCaseInsensitive(argument, *HelpOption2) == 0))
@@ -174,7 +173,7 @@ bool ParseArguments(/* [in] */ int argc, char* argv[], /* [out] */ vector<wstrin
         if (StringUtility::StartsWithCaseInsensitive(argument, *TypeOption1) ||
             StringUtility::StartsWithCaseInsensitive(argument, *TypeOption2))
         {
-            wstring value = argument.substr(TypeOption1->size());
+            std::wstring value = argument.substr(TypeOption1->size());
             if (!value.empty())
             {
                 typesToHost.push_back(value);
@@ -194,7 +193,7 @@ int main(int argc, char* argv[])
 {
     ::FabricDisableIpcLeasing(); 
 
-    vector<wstring> typesToHost;
+    std::vector<std::wstring> typesToHost;
     auto success = ParseArguments(argc, argv, typesToHost);
     if (!success) return -1;
 
@@ -206,7 +205,7 @@ int main(int argc, char* argv[])
 
     umask(0002);
 
-    host_ = make_shared<StatelessServiceTypeHost>(move(typesToHost));
+    host_ = std::make_shared<StatelessServiceTypeHost>(std::move(typesToHost));
     success = OpenServiceHost();
     if (!success) return -1;
         

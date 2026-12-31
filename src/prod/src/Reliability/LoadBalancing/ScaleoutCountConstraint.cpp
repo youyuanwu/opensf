@@ -9,11 +9,10 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.constraints;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-ScaleoutCountSubspace::ScaleoutCountSubspace(map<ApplicationEntry const*, set<NodeEntry const*> > && applicationNodes, bool relaxed)
+ScaleoutCountSubspace::ScaleoutCountSubspace(std::map<ApplicationEntry const*, std::set<NodeEntry const*> > && applicationNodes, bool relaxed)
 : applicationNodes_(std::move(applicationNodes)), relaxed_(relaxed)
 {
 }
@@ -39,8 +38,8 @@ void ScaleoutCountSubspace::GetTargetNodes(
     auto it = applicationNodes_.find(application);
     if (it == applicationNodes_.end())
     {
-        size_t scaleoutCount = application->ScaleoutCount;
-        size_t currentCount = applicationNodeCounts.size();
+        std::size_t scaleoutCount = application->ScaleoutCount;
+        std::size_t currentCount = applicationNodeCounts.size();
 
         if (currentCount < scaleoutCount)
         {
@@ -57,7 +56,7 @@ void ScaleoutCountSubspace::GetTargetNodes(
             }
             else
             {
-                candidateNodes.Intersect([&](function<void(NodeEntry const *)> add)
+                candidateNodes.Intersect([&](std::function<void(NodeEntry const *)> add)
                 {
                     for (auto it = applicationNodeCounts.begin(); it != applicationNodeCounts.end(); ++it)
                     {
@@ -71,9 +70,9 @@ void ScaleoutCountSubspace::GetTargetNodes(
     }
     else
     {
-        set<NodeEntry const *> const & invalidNodes = it->second;
-        set<NodeEntry const *> validNodes;
-        size_t baseSolutionScaleout = tempSolution.BaseSolution.ApplicationNodeCounts[application].size();
+        std::set<NodeEntry const *> const & invalidNodes = it->second;
+        std::set<NodeEntry const *> validNodes;
+        std::size_t baseSolutionScaleout = tempSolution.BaseSolution.ApplicationNodeCounts[application].size();
         bool isRelaxed = relaxed_ && baseSolutionScaleout >= applicationNodeCounts.size();
 
         for (auto nodeIt = applicationNodeCounts.begin(); nodeIt != applicationNodeCounts.end(); ++nodeIt)
@@ -101,7 +100,7 @@ IViolationUPtr ScaleoutCountConstraint::GetViolations(
     Random& random) const
 {
     (void)useNodeBufferCapacity;
-    map<ApplicationEntry const*, set<NodeEntry const *>> appNodes;
+    std::map<ApplicationEntry const*, std::set<NodeEntry const *>> appNodes;
     PlacementReplicaSet invalidReplicas  = GetInvalidReplicas(tempSolution, changedOnly, relaxed, random, appNodes);
 
     if (invalidReplicas.size() == 0 && appNodes.size() > 0)
@@ -111,7 +110,7 @@ IViolationUPtr ScaleoutCountConstraint::GetViolations(
             tempSolution.OriginalPlacement->Settings.IsTestMode, "Violation without invalid replicas should not exist.");
         appNodes.clear();
     }
-    return make_unique<ScaleoutCountViolation>(move(appNodes), move(invalidReplicas));
+    return std::make_unique<ScaleoutCountViolation>(std::move(appNodes), std::move(invalidReplicas));
 }
 
 ScaleoutCountConstraint::ScaleoutCountConstraint(int priority)
@@ -132,7 +131,7 @@ ConstraintCheckResult ScaleoutCountConstraint::CheckSolutionAndGenerateSubspace(
     std::map<ApplicationEntry const*, std::set<NodeEntry const *>> appNodes;
     PlacementReplicaSet invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed, random, appNodes, diagnosticsDataPtr);
 
-    return ConstraintCheckResult(make_unique<ScaleoutCountSubspace>(move(appNodes), relaxed), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<ScaleoutCountSubspace>(std::move(appNodes), relaxed), std::move(invalidReplicas));
 }
 
 PlacementReplicaSet ScaleoutCountConstraint::GetInvalidReplicas(
@@ -148,28 +147,28 @@ PlacementReplicaSet ScaleoutCountConstraint::GetInvalidReplicas(
     tempSolution.ForEachApplication(changedOnly, [&](ApplicationEntry const* application) -> bool
     {
         auto const& applicationNodeCounts = tempSolution.ApplicationNodeCounts[application];
-        size_t scaleoutCount = application->ScaleoutCount;
+        std::size_t scaleoutCount = application->ScaleoutCount;
 
         if (scaleoutCount == 0)
         {
             return true;
         }
 
-        size_t currentNodeCount = applicationNodeCounts.size();
+        std::size_t currentNodeCount = applicationNodeCounts.size();
         if (currentNodeCount > scaleoutCount)
         {
             auto const& replicasOnNode = tempSolution.ApplicationPlacements[application];
-            set<NodeEntry const *> nodes;
-            size_t invalidNodeCount = currentNodeCount - scaleoutCount;
+            std::set<NodeEntry const *> nodes;
+            std::size_t invalidNodeCount = currentNodeCount - scaleoutCount;
             if (relaxed)
             {
                 // When relaxed, don't always choose nodes with most replicas and this is for balancing
-                auto myFunc = [&random](size_t n) -> int
+                auto myFunc = [&random](std::size_t n) -> int
                 {
                     return random.Next(static_cast<int>(n));
                 };
 
-                vector<NodeEntry const *> nodesVec;
+                std::vector<NodeEntry const *> nodesVec;
                 nodesVec.reserve(currentNodeCount);
                 for (auto it = applicationNodeCounts.begin(); it != applicationNodeCounts.end(); ++it)
                 {
@@ -183,19 +182,19 @@ PlacementReplicaSet ScaleoutCountConstraint::GetInvalidReplicas(
                 random_shuffle(nodesVec.begin(), nodesVec.end(), myFunc);
                 //we might not have all the invalid nodes here during placement
                 //if we made a violation even worse than we will have that node here
-                invalidNodeCount = min(invalidNodeCount, nodesVec.size());
+                invalidNodeCount = std::min(invalidNodeCount, nodesVec.size());
                 nodes.insert(nodesVec.begin(), nodesVec.begin() + invalidNodeCount);
             }
             else
             {
                 // mapping of <replicaCountOnNode, node>
-                multimap<size_t, NodeEntry const *> replicaCount;
+                std::multimap<std::size_t, NodeEntry const *> replicaCount;
                 for (auto it = applicationNodeCounts.begin(); it != applicationNodeCounts.end(); ++it)
                 {
                     //only add nodes that have all the replicas in the closure
                     if (replicasOnNode[it->first].Data.size() == it->second)
                     {
-                        replicaCount.insert(make_pair(it->second, it->first));
+                        replicaCount.insert(std::make_pair(it->second, it->first));
                     }
                 }
 
@@ -232,7 +231,7 @@ PlacementReplicaSet ScaleoutCountConstraint::GetInvalidReplicas(
                             ? (*(diagnosticsDataPtr->plbNodesPtr_)).at(r->Node->NodeIndex).NodeDescriptionObj.NodeName
                             : L"");
 
-                        sca->AddBasicDiagnosticsInfo(move(info));
+                        sca->AddBasicDiagnosticsInfo(std::move(info));
                     }
                 }
             }

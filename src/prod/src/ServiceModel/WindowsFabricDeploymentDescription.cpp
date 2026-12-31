@@ -9,7 +9,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -46,17 +45,17 @@ WindowsFabricDeploymentDescription::WindowsFabricDeploymentDescription(WindowsFa
 }
 
 WindowsFabricDeploymentDescription::WindowsFabricDeploymentDescription(WindowsFabricDeploymentDescription && other)
-    : InstanceId(move(other.InstanceId)),
-    MSILocation(move(other.MSILocation)),
-    ClusterManifestLocation(move(other.ClusterManifestLocation)),
-    InfrastructureManifestLocation(move(other.InfrastructureManifestLocation)),
-    TargetVersion(move(other.TargetVersion)),
-    NodeName(move(other.NodeName)),
-    RemoveNodeState(move(other.RemoveNodeState)),
-    UpgradeEntryPointExe(move(other.UpgradeEntryPointExe)),
-    UpgradeEntryPointExeParameters(move(other.UpgradeEntryPointExeParameters)),
-    UndoUpgradeEntryPointExe(move(other.UndoUpgradeEntryPointExe)),
-    UndoUpgradeEntryPointExeParameters(move(other.UndoUpgradeEntryPointExeParameters)),
+    : InstanceId(std::move(other.InstanceId)),
+    MSILocation(std::move(other.MSILocation)),
+    ClusterManifestLocation(std::move(other.ClusterManifestLocation)),
+    InfrastructureManifestLocation(std::move(other.InfrastructureManifestLocation)),
+    TargetVersion(std::move(other.TargetVersion)),
+    NodeName(std::move(other.NodeName)),
+    RemoveNodeState(std::move(other.RemoveNodeState)),
+    UpgradeEntryPointExe(std::move(other.UpgradeEntryPointExe)),
+    UpgradeEntryPointExeParameters(std::move(other.UpgradeEntryPointExeParameters)),
+    UndoUpgradeEntryPointExe(std::move(other.UndoUpgradeEntryPointExe)),
+    UndoUpgradeEntryPointExeParameters(std::move(other.UndoUpgradeEntryPointExeParameters)),
     isValid_(other.isValid_)
 {
 }
@@ -86,17 +85,17 @@ WindowsFabricDeploymentDescription const & WindowsFabricDeploymentDescription::o
 {
     if (this != & other)
     {
-        this->InstanceId = move(other.InstanceId);
-        this->MSILocation = move(other.MSILocation);
-        this->ClusterManifestLocation = move(other.ClusterManifestLocation);
-        this->InfrastructureManifestLocation = move(other.InfrastructureManifestLocation);
-        this->TargetVersion = move(other.TargetVersion);
-        this->NodeName = move(other.NodeName);
-        this->RemoveNodeState = move(other.RemoveNodeState);
-        this->UpgradeEntryPointExe = move(other.UpgradeEntryPointExe);
-        this->UpgradeEntryPointExeParameters = move(other.UpgradeEntryPointExeParameters);
-        this->UndoUpgradeEntryPointExe = move(other.UndoUpgradeEntryPointExe);
-        this->UndoUpgradeEntryPointExeParameters = move(other.UndoUpgradeEntryPointExeParameters);
+        this->InstanceId = std::move(other.InstanceId);
+        this->MSILocation = std::move(other.MSILocation);
+        this->ClusterManifestLocation = std::move(other.ClusterManifestLocation);
+        this->InfrastructureManifestLocation = std::move(other.InfrastructureManifestLocation);
+        this->TargetVersion = std::move(other.TargetVersion);
+        this->NodeName = std::move(other.NodeName);
+        this->RemoveNodeState = std::move(other.RemoveNodeState);
+        this->UpgradeEntryPointExe = std::move(other.UpgradeEntryPointExe);
+        this->UpgradeEntryPointExeParameters = std::move(other.UpgradeEntryPointExeParameters);
+        this->UndoUpgradeEntryPointExe = std::move(other.UndoUpgradeEntryPointExe);
+        this->UndoUpgradeEntryPointExeParameters = std::move(other.UndoUpgradeEntryPointExeParameters);
         this->isValid_ = other.isValid_;
     }
 
@@ -177,7 +176,7 @@ void WindowsFabricDeploymentDescription::WriteTo(TextWriter & w, FormatOptions c
 
 void WindowsFabricDeploymentDescription::ReadFromXml(
     XmlReaderUPtr const & xmlReader,
-    wstring const & startElement)
+    std::wstring const & startElement)
 {
     clear();
     // If the current element is not "startElement", return
@@ -191,7 +190,7 @@ void WindowsFabricDeploymentDescription::ReadFromXml(
     this->ReadAttributeIfExists(xmlReader, *SchemaNames::Attribute_InstanceId, this->InstanceId, L"0");
     this->ReadAttributeIfExists(xmlReader, *SchemaNames::Attribute_MSILocation, this->MSILocation);
 
-    wstring removeNodeStateString;
+    std::wstring removeNodeStateString;
     this->ReadAttributeIfExists(xmlReader, *SchemaNames::Attribute_RemoveNodeState, removeNodeStateString);
     this->RemoveNodeState = StringUtility::AreEqualCaseInsensitive(removeNodeStateString, L"true");
 
@@ -207,7 +206,7 @@ void WindowsFabricDeploymentDescription::ReadFromXml(
     xmlReader->ReadElement();
 }
 
-void WindowsFabricDeploymentDescription::ReadAttributeIfExists(XmlReaderUPtr const & xmlReader, wstring const & attributeName, wstring & value, wstring const & defaultValue)
+void WindowsFabricDeploymentDescription::ReadAttributeIfExists(XmlReaderUPtr const & xmlReader, std::wstring const & attributeName, std::wstring & value, std::wstring const & defaultValue)
 {
     if (xmlReader->HasAttribute(attributeName))
     {
@@ -215,7 +214,7 @@ void WindowsFabricDeploymentDescription::ReadAttributeIfExists(XmlReaderUPtr con
     }
     else
     {
-        value = move(defaultValue);
+        value = std::move(defaultValue);
     }
 }
 

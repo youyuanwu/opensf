@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetDeployedCodePackageListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetDeployedCodePackageListResult::ComGetDeployedCodePackageListResult(
-        vector<DeployedCodePackageQueryResult> && deployedCodePackageList)
+        std::vector<DeployedCodePackageQueryResult> && deployedCodePackageList)
         : deployedCodePackageList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM,
             FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_LIST>(
                 heap_, 
-                move(deployedCodePackageList), 
+                std::move(deployedCodePackageList),
                 *deployedCodePackageList_);
     }
 

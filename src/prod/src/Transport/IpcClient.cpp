@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.transport.internal.events;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 
@@ -43,10 +42,10 @@ namespace
 
 IpcClient::IpcClient(
     ComponentRoot const & root,
-    wstring const & clientId,
-    wstring const & serverTransportAddress,
+    std::wstring const & clientId,
+    std::wstring const & serverTransportAddress,
     bool useUnreliableTransport,
-    wstring const & owner)
+    std::wstring const & owner)
     : clientId_(clientId),
     traceId_(clientId.empty()? wformatString("{0}", TextTraceThis) : wformatString("{0}-{1}", TextTraceThis, clientId)),
     processId_(ProcessUtility::GetProcessId()),
@@ -161,11 +160,11 @@ ErrorCode IpcClient::OnOpen()
 
 void IpcClient::Reconnect()
 {
-    auto message = make_unique<Message>();
+    auto message = std::make_unique<Message>();
     message->Headers.Add(MessageIdHeader());
     message->Headers.Add(ActorHeader(Actor::Enum::Ipc));
     ipcTrace.ClientReconnect(traceId_, message->TraceId());
-    SendOneWay(move(message));
+    SendOneWay(std::move(message));
 }
 
 ErrorCode IpcClient::OnClose()
@@ -211,7 +210,7 @@ AsyncOperationSPtr IpcClient::BeginRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    return BeginRequest(move(request), TransportPriority::Normal, timeout, callback, parent);
+    return BeginRequest(std::move(request), TransportPriority::Normal, timeout, callback, parent);
 }
 
 AsyncOperationSPtr IpcClient::BeginRequest(
@@ -222,7 +221,7 @@ AsyncOperationSPtr IpcClient::BeginRequest(
     AsyncOperationSPtr const & parent)
 {
     OnSending(request);
-    return this->requestReply_.BeginRequest(move(request), this->serverSendTarget_, priority, timeout, callback, parent);
+    return this->requestReply_.BeginRequest(std::move(request), this->serverSendTarget_, priority, timeout, callback, parent);
 }
 
 ErrorCode IpcClient::EndRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)
@@ -233,7 +232,7 @@ ErrorCode IpcClient::EndRequest(AsyncOperationSPtr const & operation, MessageUPt
 Common::ErrorCode IpcClient::SendOneWay(MessageUPtr && message, TimeSpan expiration, TransportPriority::Enum priority)
 {
     OnSending(message);
-    return this->transport_->SendOneWay(this->serverSendTarget_, move(message), expiration, priority);
+    return this->transport_->SendOneWay(this->serverSendTarget_, std::move(message), expiration, priority);
 }
 
 void IpcClient::OnSending(MessageUPtr & message)

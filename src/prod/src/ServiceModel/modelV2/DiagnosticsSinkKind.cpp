@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
-
 import std;
 import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 
 namespace ServiceModel
@@ -21,7 +18,7 @@ namespace ServiceModel
         {
             std::wstring ToString(Enum const & val)
             {
-                wstring sinkKind;
+                std::wstring sinkKind;
                 StringWriter(sinkKind).Write(val);
                 return sinkKind;
             }

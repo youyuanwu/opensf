@@ -15,6 +15,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -23,7 +24,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     class LockTestAsyncOperation : public AsyncOperation
     {
@@ -167,7 +167,7 @@ namespace Common
 
     static void StressTest()
     {
-        shared_ptr<TestRoot> root = make_shared<TestRoot>();
+        std::shared_ptr<TestRoot> root = std::make_shared<TestRoot>();
         int runs = 25;
         std::uint64_t number = 5;
         int count = 0;
@@ -199,7 +199,7 @@ namespace Common
 
     static void TimeoutAfterFirstOperationTest()
     {
-        shared_ptr<TestRoot> root = make_shared<TestRoot>();
+        std::shared_ptr<TestRoot> root = std::make_shared<TestRoot>();
         int attempts = 5;
         std::uint64_t number = 5;
         int count = 0;
@@ -255,7 +255,7 @@ namespace Common
 
     static void TryTimeoutFirstOperationTest()
     {
-        shared_ptr<TestRoot> root = make_shared<TestRoot>();
+        std::shared_ptr<TestRoot> root = std::make_shared<TestRoot>();
         std::uint64_t number = 5;
         int count = 0;
         AsyncExclusiveLock asyncLock;
@@ -291,7 +291,7 @@ namespace Common
 
     static void TimeoutLeakTest()
     {
-        auto root = make_shared<ComponentRoot>();
+        auto root = std::make_shared<ComponentRoot>();
         AsyncExclusiveLock asyncLock;
 
         expect(asyncLock.Test_GetListSize() == 0) << fatal;

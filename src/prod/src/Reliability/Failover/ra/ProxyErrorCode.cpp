@@ -12,7 +12,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.messages;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;
 
@@ -23,8 +22,8 @@ void ProxyErrorCode::WriteTo(Common::TextWriter & w, Common::FormatOptions const
 
 std::string ProxyErrorCode::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}:{1} '{2}'";
-    size_t index = 0;
+    std::string format = "{0}:{1} '{2}'";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Common::ErrorCode>(format, name + ".errorCode", index);
     traceEvent.AddEventField<ApiMonitoring::ApiNameDescription>(format, name + ".api", index);

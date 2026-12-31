@@ -7,6 +7,8 @@
 #include "ServiceGroup.Runtime.h"
 #include "ServiceGroup.InternalPublic.h"
 
+import std;
+
 using namespace ServiceGroup;
 
 HRESULT CreateServiceGroupFactoryBuilder(/* [in] */ IFabricCodePackageActivationContext * activationContext, /* [out] */ IFabricServiceGroupFactoryBuilder ** builder)

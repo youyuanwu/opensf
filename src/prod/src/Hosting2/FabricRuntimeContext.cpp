@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -31,9 +30,9 @@ FabricRuntimeContext::FabricRuntimeContext(
 
 FabricRuntimeContext::FabricRuntimeContext(
     FabricRuntimeContext && other)
-    : runtimeId_(move(other.runtimeId_)),
-    hostContext_(move(other.hostContext_)),
-    codeContext_(move(other.codeContext_))
+    : runtimeId_(std::move(other.runtimeId_)),
+    hostContext_(std::move(other.hostContext_)),
+    codeContext_(std::move(other.codeContext_))
 {
 }
 
@@ -47,7 +46,7 @@ FabricRuntimeContext::FabricRuntimeContext(
 }
 
 FabricRuntimeContext::FabricRuntimeContext(
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     ApplicationHostContext const & hostContext,
     CodePackageContext const & codeContext)
     : runtimeId_(runtimeId),
@@ -72,9 +71,9 @@ FabricRuntimeContext::FabricRuntimeContext(
  {
      if (this != &other)
      {
-         this->runtimeId_ = move(other.runtimeId_);
-         this->hostContext_ = move(other.hostContext_);
-         this->codeContext_ = move(other.codeContext_);
+         this->runtimeId_ = std::move(other.runtimeId_);
+         this->hostContext_ = std::move(other.hostContext_);
+         this->codeContext_ = std::move(other.codeContext_);
      }
 
      return *this;

@@ -27,7 +27,6 @@ import opensf.common.formatting;
 
 namespace Common 
 {
-    using namespace std;
 
     // SF compares and formats the IP independently of the IPv6 scope ID.
     static asio::ip::address IpAddress(Endpoint const & ep)
@@ -38,7 +37,7 @@ namespace Common
         }
 
         Invariant(ep.IsIPv6());
-        return asio::ip::address_v6(bit_cast<asio::ip::address_v6::bytes_type>(ep.as_sockaddr_in6()->sin6_addr));
+        return asio::ip::address_v6(std::bit_cast<asio::ip::address_v6::bytes_type>(ep.as_sockaddr_in6()->sin6_addr));
     }
 
     // 
@@ -50,7 +49,7 @@ namespace Common
         return static_cast<std::int32_t>(htonl(mask));
     }
 
-    size_t EndpointHash::operator()(Endpoint const & endpoint) const
+    std::size_t EndpointHash::operator()(Endpoint const & endpoint) const
     {
         auto sockAddrStorage = endpoint.as_sockaddr_storage();
         if (sockAddrStorage->ss_family == AF_INET)
@@ -88,7 +87,7 @@ namespace Common
         std::error_code error;
         auto ip = asio::ip::make_address(text, error);
         // Asio also accepts zone identifiers; SF takes only a bare address.
-        if (error || text.find('%') != string::npos)
+        if (error || text.find('%') != std::string::npos)
         {
             opensf::os::set_last_error(opensf::win32::SocketInvalidArgument);
             return ErrorCode::FromWin32Error(opensf::win32::SocketInvalidArgument);
@@ -189,7 +188,7 @@ namespace Common
             "Invalid address family");
 
 #pragma prefast(suppress: 24002, "IPv4 and IPv6 code paths provided")
-        size_t size = ( addr.lpSockaddr->sa_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof( sockaddr_in6 );
+        std::size_t size = ( addr.lpSockaddr->sa_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof( sockaddr_in6 );
         ASSERT_IFNOT(addr.iSockaddrLength >= static_cast<int>(size), "Truncated socket address");
         memcpy(&address, addr.lpSockaddr, size);
     }
@@ -247,7 +246,7 @@ namespace Common
 #ifdef PLATFORM_UNIX
     void Endpoint::GetIpString(wchar_t * ipString, socklen_t size) const
     {
-        wstring buffer;
+        std::wstring buffer;
         GetIpString(buffer);
         Invariant(size > buffer.size());
         memcpy(ipString, buffer.c_str(), (buffer.size() + 1) * sizeof(wchar_t));

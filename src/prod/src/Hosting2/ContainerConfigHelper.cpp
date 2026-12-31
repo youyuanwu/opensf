@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/FormatHandler.h"
 #include "Common/StringResource.h"
 #include "Common/TraceTaskCodes.h"
@@ -17,7 +16,6 @@ import opensf.hosting.subsystem;
 import opensf.common.components;
 import opensf.servicemodel.deployment;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -37,13 +35,13 @@ ErrorCode ContainerConfigHelper::DecryptValue(std::wstring const& encryptedValue
     return error;
 }
 
-ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDescription> const& driverOpts, /* [out] */ map<wstring, wstring> & logDriverOpts)
+ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDescription> const& driverOpts, /* [out] */ std::map<std::wstring, std::wstring> & logDriverOpts)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
     for (auto iter = driverOpts.begin(); iter != driverOpts.end(); ++iter)
     {
-        wstring decryptedValue = iter->Value;
+        std::wstring decryptedValue = iter->Value;
 
         if (StringUtility::AreEqualCaseInsensitive(iter->IsEncrypted, L"true"))
         {
@@ -61,7 +59,7 @@ ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDesc
                     wformatString(StringResource::Get(IDS_HOSTING_DecryptDriverOptionFailed), iter->Name, error.ErrorCodeValueToString()));
             }
         }
-        logDriverOpts[iter->Name] = move(decryptedValue);
+        logDriverOpts[iter->Name] = std::move(decryptedValue);
     }
 
     return error;

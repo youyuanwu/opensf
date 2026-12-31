@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.os.system;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management;
@@ -21,16 +20,16 @@ using namespace FileStoreService;
 
 StringLiteral TraceType_ImageStoreFactory = "ImageStoreFactory";
 
-GlobalWString ImageStoreFactory::AccountTypeKey = make_global<wstring>(L"AccountType=");
-GlobalWString ImageStoreFactory::AccountNameKey = make_global<wstring>(L"AccountName=");
-GlobalWString ImageStoreFactory::AccountPasswordKey = make_global<wstring>(L"AccountPassword=");
+GlobalWString ImageStoreFactory::AccountTypeKey = make_global<std::wstring>(L"AccountType=");
+GlobalWString ImageStoreFactory::AccountNameKey = make_global<std::wstring>(L"AccountName=");
+GlobalWString ImageStoreFactory::AccountPasswordKey = make_global<std::wstring>(L"AccountPassword=");
 
 ErrorCode ImageStoreFactory::CreateImageStore(
     /* [out] */ ImageStoreUPtr & imageStoreUPtr,
     SecureString const & storeUri,
     int minTransferBPS,
-    wstring const & localCachePath,
-    wstring const & localRoot)
+    std::wstring const & localCachePath,
+    std::wstring const & localRoot)
 {
     return CreateImageStore(imageStoreUPtr, storeUri, minTransferBPS, Api::IClientFactoryPtr(), false, L"", localCachePath, localRoot);
 }
@@ -41,9 +40,9 @@ ErrorCode ImageStoreFactory::CreateImageStore(
     int minTransferBPS,
     Api::IClientFactoryPtr const & clientFactory,
 	bool const isInternal,
-    wstring const & workingDirectory,
-    wstring const & localCachePath,
-    wstring const & localRoot)
+    std::wstring const & workingDirectory,
+    std::wstring const & localCachePath,
+    std::wstring const & localRoot)
 {
     if (!localCachePath.empty() && !Directory::Exists(localCachePath))
     {
@@ -54,10 +53,10 @@ ErrorCode ImageStoreFactory::CreateImageStore(
         }
     }
 
-    if (StringUtility::StartsWithCaseInsensitive<wstring>(storeUri.GetPlaintext(), FileImageStore::SchemaTag))
+    if (StringUtility::StartsWithCaseInsensitive<std::wstring>(storeUri.GetPlaintext(), FileImageStore::SchemaTag))
     {                        
-        wstring rootUri;
-        wstring accountName;
+        std::wstring rootUri;
+        std::wstring accountName;
         SecureString accountPassword;
         SecurityPrincipalAccountType::Enum accountType;
 
@@ -81,13 +80,13 @@ ErrorCode ImageStoreFactory::CreateImageStore(
             if(!error.IsSuccess()) { return error; }
         }
         
-        imageStoreUPtr = move(make_unique<FileImageStore>(rootUri, localCachePath, localRoot, move(accessDescription)));
+        imageStoreUPtr = std::move(std::make_unique<FileImageStore>(rootUri, localCachePath, localRoot, std::move(accessDescription)));
         
         return ErrorCodeValue::Success;
     }
-    else if (StringUtility::StartsWithCaseInsensitive<wstring>(storeUri.GetPlaintext(), AzureImageStore::SchemaTag))
+    else if (StringUtility::StartsWithCaseInsensitive<std::wstring>(storeUri.GetPlaintext(), AzureImageStore::SchemaTag))
     {        
-        imageStoreUPtr = move(make_unique<AzureImageStore>(localCachePath, localRoot, workingDirectory, minTransferBPS));
+        imageStoreUPtr = std::move(std::make_unique<AzureImageStore>(localCachePath, localRoot, workingDirectory, minTransferBPS));
         return ErrorCodeValue::Success;
     }
     else if (StringUtility::AreEqualCaseInsensitive(storeUri.GetPlaintext(), Management::ImageStore::Constants::NativeImageStoreSchemaTag))
@@ -119,12 +118,12 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
     if(!accountName.empty())
     {            
 #if defined(PLATFORM_UNIX)
-        imageStoreAccessToken = make_shared<AccessToken>();
+        imageStoreAccessToken = std::make_shared<AccessToken>();
 #else
         auto error = SecurityUtility::EnsurePrivilege(SE_IMPERSONATE_NAME);
         if(!error.IsSuccess()) { return error; }
 
-        wstring userName, domainName, dlnFormatName;                
+        std::wstring userName, domainName, dlnFormatName;
         if(accountType == SecurityPrincipalAccountType::ManagedServiceAccount)
         {
             error = AccountHelper::GetServiceAccountName(accountName, userName, domainName, dlnFormatName);
@@ -164,17 +163,17 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
 
 bool ImageStoreFactory::TryParseFileImageStoreConnectionString(
     SecureString const & imageStoreConnectionString,
-    /* [out] */ wstring & rootUri,
-    /* [out] */ wstring & accountName,
+    /* [out] */ std::wstring & rootUri,
+    /* [out] */ std::wstring & accountName,
     /* [out] */ SecureString & accountPassword,
     /* [out] */ SecurityPrincipalAccountType::Enum & accountType)
 {    
-    vector<wstring> tokens;
+    std::vector<std::wstring> tokens;
     auto cleanup = __MakeKFinally([&] {
         for (auto & token : tokens)
             opensf::os::secure_erase(std::as_writable_bytes(std::span(token)));
     });
-    StringUtility::Split<wstring>(imageStoreConnectionString.GetPlaintext(), tokens, L"|");
+    StringUtility::Split<std::wstring>(imageStoreConnectionString.GetPlaintext(), tokens, L"|");
     rootUri = tokens[0];
 
     if(tokens.size() == 1)
@@ -182,22 +181,22 @@ bool ImageStoreFactory::TryParseFileImageStoreConnectionString(
         return true;
     }
 
-    wstring accountTypeString;
+    std::wstring accountTypeString;
     for(auto iter = tokens.begin(); iter != tokens.end(); ++iter)
     {
-        if(StringUtility::StartsWithCaseInsensitive<wstring>(*iter, AccountTypeKey))
+        if(StringUtility::StartsWithCaseInsensitive<std::wstring>(*iter, AccountTypeKey))
         {
             accountTypeString = iter->substr(AccountTypeKey->size());
         } 
-        else if(StringUtility::StartsWithCaseInsensitive<wstring>(*iter, AccountNameKey))            
+        else if(StringUtility::StartsWithCaseInsensitive<std::wstring>(*iter, AccountNameKey))
         {
             accountName = iter->substr(AccountNameKey->size());
         }        
-        else if(StringUtility::StartsWithCaseInsensitive<wstring>(*iter, AccountPasswordKey))
+        else if(StringUtility::StartsWithCaseInsensitive<std::wstring>(*iter, AccountPasswordKey))
         {
-            accountPassword = SecureString(move(iter->substr(AccountPasswordKey->size())));
+            accountPassword = SecureString(std::move(iter->substr(AccountPasswordKey->size())));
         }
-        else if(StringUtility::StartsWithCaseInsensitive<wstring>(*iter, FileImageStore::SchemaTag))
+        else if(StringUtility::StartsWithCaseInsensitive<std::wstring>(*iter, FileImageStore::SchemaTag))
         {
             continue;
         }

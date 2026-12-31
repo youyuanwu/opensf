@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -60,13 +59,13 @@ void ServiceTypeHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) con
    w.Write("ServiceTypeHealthPolicy = {0}", ToString());
 }
 
-wstring ServiceTypeHealthPolicy::ToString() const
+std::wstring ServiceTypeHealthPolicy::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ServiceTypeHealthPolicy&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
@@ -99,7 +98,7 @@ void ServiceTypeHealthPolicy::ReadFromXml(XmlReaderUPtr const & xmlReader)
     }
 }
 
-ErrorCode ServiceTypeHealthPolicy::WriteToXml(XmlWriterUPtr const & xmlWriter, bool isDefault, wstring const & name)
+ErrorCode ServiceTypeHealthPolicy::WriteToXml(XmlWriterUPtr const & xmlWriter, bool isDefault, std::wstring const & name)
 {
 	//<HealthPolicy>
 	ErrorCode er;
@@ -152,7 +151,7 @@ void ServiceTypeHealthPolicy::clear()
     this->MaxPercentUnhealthyReplicasPerPartition = 0;
 }
 
-ErrorCode ServiceTypeHealthPolicy::FromString(wstring const & serviceTypeHealthPolicyStr, /* [out] */ ServiceTypeHealthPolicy & serviceTypeHealthPolicy)
+ErrorCode ServiceTypeHealthPolicy::FromString(std::wstring const & serviceTypeHealthPolicyStr, /* [out] */ ServiceTypeHealthPolicy & serviceTypeHealthPolicy)
 {
     return opensf::deserialize_json(serviceTypeHealthPolicy, serviceTypeHealthPolicyStr);
 }
@@ -186,7 +185,7 @@ void ServiceTypeHealthPolicy::ToPublicApi(
 
 ErrorCode ServiceTypeHealthPolicy::FromPublicApi(
     FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM const & publicServiceTypeHealthPolicyItem,
-    /* [out] */ wstring & serviceTypeName)
+    /* [out] */ std::wstring & serviceTypeName)
 {
     if ((publicServiceTypeHealthPolicyItem.ServiceTypeHealthPolicy == nullptr) || (publicServiceTypeHealthPolicyItem.ServiceTypeName == nullptr))
     {
@@ -199,13 +198,13 @@ ErrorCode ServiceTypeHealthPolicy::FromPublicApi(
         return error;
     }
 
-    serviceTypeName = wstring(publicServiceTypeHealthPolicyItem.ServiceTypeName);
+    serviceTypeName = std::wstring(publicServiceTypeHealthPolicyItem.ServiceTypeName);
     return this->FromPublicApi(*publicServiceTypeHealthPolicyItem.ServiceTypeHealthPolicy);
 }
 
 void ServiceTypeHealthPolicy::ToPublicApiMapItem(
     /* [in] */ ScopedHeap & heap,
-    wstring const & serviceTypeName,
+    std::wstring const & serviceTypeName,
     /* [out] */ FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const
 {
     auto serviceTypeHealthPolicy = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY>();
@@ -214,7 +213,7 @@ void ServiceTypeHealthPolicy::ToPublicApiMapItem(
     publicServiceTypeHealthPolicyItem.ServiceTypeName = heap.AddString(serviceTypeName);
 }
 
-bool ServiceTypeHealthPolicy::TryValidate(/* [out] */ wstring & validationErrorMessage) const
+bool ServiceTypeHealthPolicy::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyServices, Constants::MaxPercentUnhealthyServices);
     if (error.IsSuccess())

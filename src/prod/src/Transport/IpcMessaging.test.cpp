@@ -10,6 +10,7 @@
 #include "Transport/TransportSecurity.h"
 #include "TestCommon.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -20,7 +21,6 @@ using boost::ut::fatal;
 
 namespace Transport
 {
-    using namespace std;
     using namespace Common;
 
     typedef std::shared_ptr<IpcServer> IpcServerSPtr;
@@ -71,7 +71,7 @@ namespace Transport
 
             IpcServerSPtr server_;
             IpcClientSPtr client_;
-            vector<IpcClientSPtr> clients_;
+            std::vector<IpcClientSPtr> clients_;
         };
 
         std::shared_ptr<TestRoot> root_;
@@ -115,14 +115,14 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring serverName;
+        std::wstring serverName;
         auto error = TcpTransportUtility::GetLocalFqdn(serverName);
         expect(error.IsSuccess()) << fatal;
 
-        wstring localhost = L"localhost";
+        std::wstring localhost = L"localhost";
         expect(!(StringUtility::AreEqualCaseInsensitive(serverName, localhost))) << fatal;
 
-        wstring serverAddress = serverName + L":1234";
+        std::wstring serverAddress = serverName + L":1234";
         Trace.WriteInfo(TraceType, "test with invalid IPC address {0}", serverAddress);
         {
             auto server = std::make_shared<IpcServer>(
@@ -131,7 +131,7 @@ namespace Transport
         }
 
 #ifndef PLATFORM_UNIX
-        vector<Endpoint> addresses;
+        std::vector<Endpoint> addresses;
         expect(TcpTransportUtility::TryResolveHostNameAddress(serverAddress, ResolveOptions::Unspecified, addresses).IsSuccess()) << fatal;
         serverAddress = addresses[0].ToString();
         Trace.WriteInfo(TraceType, "test with invalid IPC address {0}", serverAddress);
@@ -227,7 +227,7 @@ namespace Transport
 
         std::wstring serverListenAddress = TTestUtil::GetListenAddress();
         server = OpenServer(serverListenAddress, true);
-        auto isMessageHandled = make_shared<AutoResetEvent>(false);
+        auto isMessageHandled = std::make_shared<AutoResetEvent>(false);
         server->RegisterMessageHandler(
             serverSideActor_,
             [=] (MessageUPtr & message, IpcReceiverContextUPtr & context)
@@ -242,12 +242,12 @@ namespace Transport
         client = OpenClient(clientStr, serverListenAddress, true);
 
         Trace.WriteInfo(TraceType, "ping first to make sure security negotiation is completed before testing request dropping on sending side");
-        auto ping = make_unique<Message>();
+        auto ping = std::make_unique<Message>();
         ping->Headers.Add(ActorHeader(serverSideActor_));
         ping->Headers.Add(MessageIdHeader());
         ping->Headers.Add(ExpectsReplyHeader(true));
         client->BeginRequest(
-            move(ping),
+            std::move(ping),
             Common::TimeSpan::MaxValue,
             [=](AsyncOperationSPtr const & operation)
             {
@@ -294,7 +294,7 @@ namespace Transport
         Endpoint ep;
         auto err = TcpTransportUtility::GetFirstLocalAddress(ep, ResolveOptions::IPv4);
         expect(err.IsSuccess()) << fatal;
-        vector<wstring> addresses = { TTestUtil::GetListenAddress(), wformatString("{0}", ep) };
+        std::vector<std::wstring> addresses = { TTestUtil::GetListenAddress(), wformatString("{0}", ep) };
 
         auto& server = root_->server_;
         auto& clients = root_->clients_;
@@ -303,7 +303,7 @@ namespace Transport
         std::int32_t const numberOfClients = sizeof(clientIdArray) / sizeof(std::wstring);
 
         server = OpenServer(addresses[0], addresses[1], false);
-        vector<wstring> serverListenAddresses = { server->TransportListenAddress, server->TransportListenAddressTls};
+        std::vector<std::wstring> serverListenAddresses = { server->TransportListenAddress, server->TransportListenAddressTls};
 
         Common::atomic_long serverRequestCounter;
         ManualResetEvent serverReceivedAllRequests(false);
@@ -337,7 +337,7 @@ namespace Transport
         Common::atomic_long clientRequestCounter;
         Common::atomic_long clientReplyCounter;
         ManualResetEvent clientReceivedAllReplies(false);
-        for (size_t i = 0; i < numberOfClients; ++i)
+        for (std::size_t i = 0; i < numberOfClients; ++i)
         {
             auto client = OpenClient(clientIdArray[i], serverListenAddresses[i], false);
             clients.push_back(client);
@@ -561,7 +561,7 @@ namespace Transport
         std::wstring serverListenAddress = TTestUtil::GetListenAddress();
         server = OpenServer(serverListenAddress, secureMode);
         Common::atomic_long serverRequestCounter;
-        auto serverReceivedClientRequest = make_shared<AutoResetEvent>(false);
+        auto serverReceivedClientRequest = std::make_shared<AutoResetEvent>(false);
 
         server->RegisterMessageHandler(
             serverSideActor_,
@@ -578,7 +578,7 @@ namespace Transport
             },
             true/*dispatchOnTransportThread*/);
 
-        auto clientReceivedServerMessage = make_shared<AutoResetEvent>(false);
+        auto clientReceivedServerMessage = std::make_shared<AutoResetEvent>(false);
         client = OpenClient(clientId, serverListenAddress, secureMode);
         client->RegisterMessageHandler(
             clientSideActor_,
@@ -693,7 +693,7 @@ namespace Transport
         Common::atomic_long clientRequestCounter;
         Common::atomic_long clientReplyCounter;
         Common::ManualResetEvent clientReceivedAllReplies(false);
-        for (size_t i = 0; i < numberOfClients; ++ i)
+        for (std::size_t i = 0; i < numberOfClients; ++ i)
         {
             auto client = OpenClient(clientIdArray[i], serverListenAddress, secureMode);
             clients.push_back(client);
@@ -784,7 +784,7 @@ namespace Transport
         return OpenServer(serverAddress, L"", secureMode);
     }
 
-    IpcServerSPtr IpcTestBase::OpenServer(wstring const & serverAddress, wstring const & serverAddress2, bool secureMode)
+    IpcServerSPtr IpcTestBase::OpenServer(std::wstring const & serverAddress, std::wstring const & serverAddress2, bool secureMode)
     {
         IpcServerSPtr server = std::make_shared<IpcServer>(
             *root_,
@@ -891,7 +891,7 @@ namespace Transport
         }
         requestBodyString += L"oh yeah now message too long";
         IpcTestMessage requestBody(requestBodyString); 
-        MessageUPtr message = make_unique<Message>(requestBody);
+        MessageUPtr message = std::make_unique<Message>(requestBody);
         
         //MessageUPtr message = Common::make_unique<Message>();
 

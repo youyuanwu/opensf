@@ -11,7 +11,6 @@ import opensf.clustermanager.operations;
 #include "ProcessFabricProvisionContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -75,7 +74,7 @@ void ProcessFabricProvisionContextAsyncOperation::OnStart(AsyncOperationSPtr con
         if (error.IsSuccess())
         {
             auto operation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 context_,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);

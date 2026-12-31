@@ -17,11 +17,10 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 namespace
 {
-    static const wstring Empty;
+    static const std::wstring Empty;
 }
 
 EntityJobItemTraceInformation::EntityJobItemTraceInformation(

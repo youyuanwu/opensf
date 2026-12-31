@@ -34,6 +34,7 @@ Revision History:
 #include <poll.h>
 #include <unistd.h>
 
+import std;
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcClientPipe::OpenAsync(
     /* [in] */ std::uint64_t SocketAddress,

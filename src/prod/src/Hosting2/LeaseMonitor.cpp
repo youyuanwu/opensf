@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <atomic>
 #include "Common/Stopwatch.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -14,7 +13,6 @@ import opensf.os.error;
 import opensf.common.tracing;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace LeaseWrapper;
 using namespace Hosting2;
@@ -35,7 +33,7 @@ void LeaseMonitor::DisableIpcLeasePolling()
 
 LeaseMonitor::LeaseMonitor(
     ComponentRoot & root,
-    wstring const & traceId,
+    std::wstring const & traceId,
     Transport::IpcClient & ipcClient,
     NodeLeaseHandle leaseHandle,
     std::int64_t initialLeaseExpirationInTicks,
@@ -181,7 +179,7 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
     WriteNoise(TraceType, traceId_, "lease will be valid for {0}ms", ttlInMilliseconds);
 
     StopwatchTime newExpiration;
-    if (numeric_limits<std::int32_t>::max() == ttlInMilliseconds)
+    if (std::numeric_limits<std::int32_t>::max() == ttlInMilliseconds)
     {
         auto leaseDuration = FederationConfig::GetConfig().LeaseDuration;
         WriteNoise(TraceType, traceId_, "Lease driver returned MAXLONG TTL, we will use lease timeout {0}", leaseDuration);
@@ -238,10 +236,10 @@ void LeaseMonitor::OnLeaseRequestComplete(AsyncOperationSPtr const & operation, 
 void LeaseMonitor::PollLeaseExpiration()
 {
     WriteInfo(TraceType, traceId_, "polling...");
-    auto request = make_unique<Message>();
+    auto request = std::make_unique<Message>();
     request->Headers.Add(ActorHeader(Actor::Hosting));
     ipcClient_.BeginRequest(
-        move(request),
+        std::move(request),
         FederationConfig::GetConfig().LeaseDuration,
         [this, requestTime = Stopwatch::Now()](AsyncOperationSPtr const & operation) { OnLeaseRequestComplete(operation, requestTime); },
         Root.CreateAsyncOperationRoot());

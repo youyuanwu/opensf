@@ -9,6 +9,7 @@
 #include "Test.Utility.StubUpdateContext.h"
 #include "Test.Utility.TestBase.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +18,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -52,10 +52,10 @@ void Cases::SanityTest()
 {    
     auto ftContext = Default::GetInstance().SP1_FTContext;
     ftContext.RA = &utContext_->RA;
-    auto store = make_shared<Storage::InMemoryKeyValueStore>();
+    auto store = std::make_shared<Storage::InMemoryKeyValueStore>();
     
     auto old = Reader::ReadHelper<FailoverUnitSPtr>(L"C None 000/000/411 1:1 -", ftContext);
-    auto entry = make_shared<EntityEntry<FailoverUnit>>(ftContext.FUID, store, move(old));
+    auto entry = std::make_shared<EntityEntry<FailoverUnit>>(ftContext.FUID, store, std::move(old));
 
     auto current = Reader::ReadHelper<FailoverUnitSPtr>(L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]", ftContext);
 

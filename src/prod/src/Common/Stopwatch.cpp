@@ -6,11 +6,11 @@
 #include "Common/Stopwatch.h"
 #include <cstdint>
 
-#include <chrono>
 #include "Common/DateTime.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 
+import std;
 import opensf.os.system;
 
 namespace Common

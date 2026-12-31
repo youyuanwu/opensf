@@ -19,7 +19,6 @@ import opensf.common.tracing;
 import opensf.os.error;
 import opensf.win32.errors;
 
-using namespace std;
 using namespace Common;
 
 static TextTraceWriter const WriteLeaseInfo(TraceTaskCodes::Lease, LogLevel::Info);
@@ -32,8 +31,8 @@ public:
     {
     }
 
-    wstring Name;
-    wstring Socket;
+    std::wstring Name;
+    std::wstring Socket;
     Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK AppFailureCallback;
     Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK AppEstablishCallback;
     Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteAppFailureCallback;
@@ -81,7 +80,7 @@ private:
     ManualResetEvent closeEvent_;
 };
 
-typedef shared_ptr<AppContext> AppContextSPtr;
+typedef std::shared_ptr<AppContext> AppContextSPtr;
 
 struct LeaseContext
 {
@@ -89,22 +88,22 @@ struct LeaseContext
     AppContextSPtr Monitor;
 };
 
-typedef shared_ptr<LeaseContext> LeaseContextSPtr;
+typedef std::shared_ptr<LeaseContext> LeaseContextSPtr;
 
 static AppContextSPtr NullApp(nullptr);
-static vector<AppContextSPtr> apps;
-static vector<LeaseContextSPtr> leases;
+static std::vector<AppContextSPtr> apps;
+static std::vector<LeaseContextSPtr> leases;
 static RwLock leaseLock;
 
-static vector<AppContextSPtr>::iterator FindApp(wstring const & name)
+static std::vector<AppContextSPtr>::iterator FindApp(std::wstring const & name)
 {
-    return find_if(apps.begin(), apps.end(), [name](AppContextSPtr const & x) -> bool
+    return std::find_if(apps.begin(), apps.end(), [name](AppContextSPtr const & x) -> bool
     {
         return (x->Name == name); 
     });
 }
 
-static AppContextSPtr const & GetApp(wstring const & name)
+static AppContextSPtr const & GetApp(std::wstring const & name)
 {
     auto it = FindApp(name);
     if (it == apps.end())
@@ -142,17 +141,17 @@ HANDLE __cdecl Dummy_RegisterLeasingApplication(
     )
 {
     AcquireExclusiveLock lock(leaseLock);
-    wstring socket(SocketAddress);
-    wstring name(LeasingApplicationIdentifier);
+    std::wstring socket(SocketAddress);
+    std::wstring name(LeasingApplicationIdentifier);
 
     if (GetApp(name))
     {
         return NULL;
     }
 
-    AppContextSPtr app = make_shared<AppContext>();
-    app->Name = move(name);
-    app->Socket = move(socket);
+    AppContextSPtr app = std::make_shared<AppContext>();
+    app->Name = std::move(name);
+    app->Socket = std::move(socket);
     app->AppEstablishCallback = LeasingApplicationLeaseEstablished;
     app->AppFailureCallback = LeasingApplicationExpired;
     app->RemoteAppFailureCallback = RemoteLeasingApplicationExpired;
@@ -162,7 +161,7 @@ HANDLE __cdecl Dummy_RegisterLeasingApplication(
 
     AppContext* result = app.get();
 
-    apps.push_back(move(app));
+    apps.push_back(std::move(app));
 
     WriteLeaseInfo("Register", "App {0} registered {1}", result->Name, result);
 
@@ -171,7 +170,7 @@ HANDLE __cdecl Dummy_RegisterLeasingApplication(
 
 BOOL __cdecl Dummy_UnregisterLeasingApplication(/* [in] */ HANDLE LeasingApplication)
 {
-    vector<LeaseContextSPtr> notificationList;
+    std::vector<LeaseContextSPtr> notificationList;
     AppContextSPtr app;
     bool closed;
 
@@ -183,7 +182,7 @@ BOOL __cdecl Dummy_UnregisterLeasingApplication(/* [in] */ HANDLE LeasingApplica
             return false;
         }
 
-        auto end = remove_if(apps.begin(), apps.end(), [app](AppContextSPtr const & x) { return (x == app); });
+        auto end = std::remove_if(apps.begin(), apps.end(), [app](AppContextSPtr const & x) { return (x == app); });
         apps.erase(end, apps.end());
 
         closed = app->Close();
@@ -199,7 +198,7 @@ BOOL __cdecl Dummy_UnregisterLeasingApplication(/* [in] */ HANDLE LeasingApplica
 
         for (LeaseContextSPtr const & lease : notificationList)
         {
-            leases.erase(find(leases.begin(), leases.end(), lease));
+            leases.erase(std::find(leases.begin(), leases.end(), lease));
 
             AppContextSPtr monitor = lease->Monitor;
 
@@ -207,7 +206,7 @@ BOOL __cdecl Dummy_UnregisterLeasingApplication(/* [in] */ HANDLE LeasingApplica
 
             if (monitor->StartCallback())
             {
-                wstring name = app->Name;
+                std::wstring name = app->Name;
                 Threadpool::Post([name, monitor]()
                 { 
                     monitor->RemoteAppFailureCallback(name.c_str(), monitor->Context);
@@ -240,7 +239,7 @@ HANDLE __cdecl Dummy_EstablishLease(
     AppContextSPtr const & subject = GetApp(LeasingApplication);
     ASSERT_IF(!subject, "subject {0} does not exist", (AppContext*) LeasingApplication);
 
-    AppContextSPtr const & monitor = GetApp(wstring(RemoteApplicationIdentifier));
+    AppContextSPtr const & monitor = GetApp(std::wstring(RemoteApplicationIdentifier));
     if (!monitor)
     {
         opensf::os::set_last_error(opensf::win32::Retry);
@@ -255,7 +254,7 @@ HANDLE __cdecl Dummy_EstablishLease(
             subject->Name, monitor->Name);
     }
 
-    LeaseContextSPtr lease = make_shared<LeaseContext>();
+    LeaseContextSPtr lease = std::make_shared<LeaseContext>();
     lease->Subject = subject;
     lease->Monitor = monitor;
 
@@ -327,10 +326,10 @@ BOOL __cdecl Dummy_CompleteArbitrationSuccessProcessing(/* [in] */ HANDLE, LONGL
 
 BOOL __cdecl Dummy_FaultLeaseAgent(/* [in] */ LPCWSTR SocketAddress)
 {
-    wstring socket(SocketAddress);
-    map<LeaseContextSPtr, wstring> monitorNotificationList;
-    map<LeaseContextSPtr, wstring> subjectNotificationList;
-    vector<AppContextSPtr> appNotificationList;
+    std::wstring socket(SocketAddress);
+    std::map<LeaseContextSPtr, std::wstring> monitorNotificationList;
+    std::map<LeaseContextSPtr, std::wstring> subjectNotificationList;
+    std::vector<AppContextSPtr> appNotificationList;
 
     bool foundLeaseAgent = false;
     for (auto it1 = apps.begin(); it1 != apps.end(); it1++)
@@ -365,7 +364,7 @@ BOOL __cdecl Dummy_FaultLeaseAgent(/* [in] */ LPCWSTR SocketAddress)
     for (auto it2 = monitorNotificationList.begin(); it2 != monitorNotificationList.end(); it2++)
     {
         LeaseContextSPtr const & leaseContext = (*it2).first;
-        wstring RemoteApplicationIdentifier = (*it2).second;
+        std::wstring RemoteApplicationIdentifier = (*it2).second;
         if (leaseContext->Subject != nullptr && leaseContext->Subject->StartCallback())
         {
             Threadpool::Post([leaseContext, RemoteApplicationIdentifier]()
@@ -382,7 +381,7 @@ BOOL __cdecl Dummy_FaultLeaseAgent(/* [in] */ LPCWSTR SocketAddress)
     for (auto it2 = subjectNotificationList.begin(); it2 != subjectNotificationList.end(); it2++)
     {
         LeaseContextSPtr const & leaseContext = (*it2).first;
-        wstring RemoteApplicationIdentifier = (*it2).second;
+        std::wstring RemoteApplicationIdentifier = (*it2).second;
         if (leaseContext->Monitor != nullptr && leaseContext->Monitor->StartCallback())
         {
             Threadpool::Post([leaseContext, RemoteApplicationIdentifier]()
@@ -413,11 +412,11 @@ BOOL __cdecl Dummy_FaultLeaseAgent(/* [in] */ LPCWSTR SocketAddress)
     return foundLeaseAgent;
 }
 
-wstring Dummy_DumpLeases()
+std::wstring Dummy_DumpLeases()
 {
     AcquireReadLock lock(leaseLock);
 
-    wstring result;
+    std::wstring result;
     StringWriter writer(result);
     for (auto it = leases.begin(); it != leases.end(); it++)
     {

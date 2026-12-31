@@ -11,14 +11,13 @@ import opensf.failover.requests;
 
 namespace Reliability
 {
-    using namespace std;
     using namespace Common;
 
     ServiceResolverCache::ServiceResolverCache(ComponentRoot const & root)
       : ServiceLookupTable(root)
       , generationNumber_()
       , knownVersions_()
-      , cacheIndex_(make_unique<NotificationCacheIndex>(root.TraceId))
+      , cacheIndex_(std::make_unique<NotificationCacheIndex>(root.TraceId))
       , handler_()
       , nextNotificationId_()
     {
@@ -49,7 +48,7 @@ namespace Reliability
     }
 
     bool ServiceResolverCache::StoreUpdate_CallerHoldsLock(
-        vector<ServiceTableEntry> const & newEntries,
+        std::vector<ServiceTableEntry> const & newEntries,
         GenerationNumber const & generationNumber,
         VersionRangeCollection const & coveredRanges,
         std::int64_t endVersion,
@@ -59,7 +58,7 @@ namespace Reliability
         updatedCuids.clear();
         removedCuids.clear();
 
-        vector<ServiceTableEntrySPtr> indexedCacheEntries;
+        std::vector<ServiceTableEntrySPtr> indexedCacheEntries;
         indexedCacheEntries.reserve(newEntries.size());
 
         if (this->generationNumber_ > generationNumber)
@@ -94,7 +93,7 @@ namespace Reliability
         {
             bool isUpdated = false;
 
-            auto tableEntry = make_shared<ServiceTableEntry>(iter);
+            auto tableEntry = std::make_shared<ServiceTableEntry>(iter);
             auto tableEntryPtr = tableEntry.get();
 
             if (acceptAll || this->GetVersionForEntryCallerHoldingLock(iter.ConsistencyUnitId) < iter.Version)
@@ -185,7 +184,7 @@ namespace Reliability
             }
             else
             {
-                if (TryUpdateEntryCallerHoldingLock(move(tableEntry)))
+                if (TryUpdateEntryCallerHoldingLock(std::move(tableEntry)))
                 {
                     WriteNoise(
                         Constants::ServiceResolverSource,
@@ -337,7 +336,7 @@ namespace Reliability
             (clientGeneration == generationNumber_ ? clientVersions : nullptr));
 
         cacheGeneration = generationNumber_;
-        cacheVersions = make_shared<VersionRangeCollection>(knownVersions_);
+        cacheVersions = std::make_shared<VersionRangeCollection>(knownVersions_);
 
         lastDeletedEmptyPartitionVersion = cacheIndex_->GetLastDeletedEmptyPartitionVersion();
 
@@ -370,7 +369,7 @@ namespace Reliability
         }
         else
         {
-            deletedVersions = vector<std::int64_t>();
+            deletedVersions = std::vector<std::int64_t>();
         }
     }
 
@@ -381,6 +380,6 @@ namespace Reliability
         AcquireReadLock lock(this->ServiceLookupTableLock);
 
         cacheGeneration = generationNumber_;
-        cacheVersions = make_shared<VersionRangeCollection>(knownVersions_);
+        cacheVersions = std::make_shared<VersionRangeCollection>(knownVersions_);
     }
 }

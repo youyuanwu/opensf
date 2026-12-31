@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -42,7 +41,7 @@ FabricClientInternalSettings::FabricClientInternalSettings(
     : useConfigValues_(false)
     , traceId_(traceId)
     , isStale_(false)
-    , clientFriendlyName_(move(settings.ClientFriendlyName))
+    , clientFriendlyName_(std::move(settings.ClientFriendlyName))
     , partitionLocationCacheLimit_(settings.PartitionLocationCacheLimit)
     , useKeepAliveConfigValue_(false)
     , keepAliveIntervalInSeconds_(settings.KeepAliveIntervalInSeconds)
@@ -57,7 +56,7 @@ FabricClientInternalSettings::FabricClientInternalSettings(
     , notificationCacheUpdateTimeout_(TimeSpan::FromSeconds(settings.NotificationCacheUpdateTimeoutInSeconds))
     , authTokenBufferSize_(settings.AuthTokenBufferSize)
 {
-    wstring temp(L"Client settings:\n\r");
+    std::wstring temp(L"Client settings:\n\r");
     temp.append(wformatString("ClientFriendlyName='{0}'\n\r", clientFriendlyName_));
     temp.append(wformatString("PartitionLocationCacheLimit={0}\n\r", partitionLocationCacheLimit_));
     temp.append(wformatString("ServiceChangePollInterval={0}\n\r", serviceChangePollInterval_));

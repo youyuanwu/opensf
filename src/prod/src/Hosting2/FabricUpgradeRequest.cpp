@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -21,9 +20,9 @@ FabricUpgradeRequest::FabricUpgradeRequest()
 
 FabricUpgradeRequest::FabricUpgradeRequest(
     bool const useFabricInstallerService,
-    wstring const & programToRun,
-    wstring const & arguments,
-    wstring const & downloadedFabricPackageLocation)
+    std::wstring const & programToRun,
+    std::wstring const & arguments,
+    std::wstring const & downloadedFabricPackageLocation)
     : useFabricInstallerService_(useFabricInstallerService),
     programToRun_(programToRun),
     arguments_(arguments),

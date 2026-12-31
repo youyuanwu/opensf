@@ -6,7 +6,7 @@
 #include "Federation/ComponentImports.h"
 #include "Federation/NodeIdRange.h"
 
-
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -15,7 +15,6 @@ using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
 
@@ -28,7 +27,7 @@ namespace FederationUnitTests
         LargeInteger GetOverlapSize(NodeIdRange const & range1, NodeIdRange const & range2);
         void TestMerge(NodeIdRange const & range1, NodeIdRange const & range2);
         void TestSubtract(NodeIdRange const & range, NodeIdRange const & exclude);
-        void TestSubtractRanges(NodeIdRange const & range, vector<NodeIdRange> const & excludes);
+        void TestSubtractRanges(NodeIdRange const & range, std::vector<NodeIdRange> const & excludes);
     };
 
     namespace NodeIdRangeTestsSuite
@@ -110,7 +109,7 @@ namespace FederationUnitTests
 
     void Cases::SubtractRangesTest()
     {
-        vector<NodeIdRange> excludes;
+        std::vector<NodeIdRange> excludes;
         excludes.push_back(NodeIdRange::Full);
 
         TestSubtractRanges(NodeIdRange::Full, excludes);
@@ -211,21 +210,21 @@ namespace FederationUnitTests
         expect(GetRangeSize(range) == GetOverlapSize(range, exclude) + GetRangeSize(range1) + GetRangeSize(range2)) << fatal;
     }
 
-    void NodeIdRangeTests::TestSubtractRanges(NodeIdRange const & range, vector<NodeIdRange> const & excludes)
+    void NodeIdRangeTests::TestSubtractRanges(NodeIdRange const & range, std::vector<NodeIdRange> const & excludes)
     {
-        vector<NodeIdRange> result;
+        std::vector<NodeIdRange> result;
 
         range.Subtract(excludes, result);
         Trace.WriteInfo(TraceRangeTest, "Range {0} exclude {1} returned {2}",
             range, excludes, result);
 
         LargeInteger overlapSize = LargeInteger::Zero;
-        for (size_t i = 0; i < result.size(); i++)
+        for (std::size_t i = 0; i < result.size(); i++)
         {
             expect(!result[i].IsEmpty) << fatal;
             expect(range.Contains(result[i])) << fatal;
 
-            for (size_t j = 0; j < excludes.size(); j++)
+            for (std::size_t j = 0; j < excludes.size(); j++)
             {
                 expect(result[i].Disjoint(excludes[j])) << fatal;
             }
@@ -233,15 +232,15 @@ namespace FederationUnitTests
             overlapSize = overlapSize + GetOverlapSize(range, result[i]);
         }
 
-        for (size_t i = 0; i + 1 < result.size(); i++)
+        for (std::size_t i = 0; i + 1 < result.size(); i++)
         {
-            for (size_t j = i + 1; j < result.size(); j++)
+            for (std::size_t j = i + 1; j < result.size(); j++)
             {
                 expect(result[i].Disjoint(result[j])) << fatal;
             }
         }
 
-        for (size_t i = 0; i < excludes.size(); i++)
+        for (std::size_t i = 0; i < excludes.size(); i++)
         {
             overlapSize = overlapSize + GetOverlapSize(range, excludes[i]);
         }

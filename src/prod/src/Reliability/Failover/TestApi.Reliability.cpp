@@ -17,7 +17,6 @@ import opensf.fabricruntime;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -42,7 +41,7 @@ FailoverManagerComponentTestApi::FailoverManagerTestHelperUPtr ReliabilityTestHe
         return FailoverManagerComponentTestApi::FailoverManagerTestHelperUPtr();
     }
 
-    return make_unique<FailoverManagerComponentTestApi::FailoverManagerTestHelper>(fm);
+    return std::make_unique<FailoverManagerComponentTestApi::FailoverManagerTestHelper>(fm);
 }
 
 FailoverManagerComponentTestApi::FailoverManagerTestHelperUPtr ReliabilityTestHelper::GetFailoverManagerMaster()
@@ -54,12 +53,12 @@ FailoverManagerComponentTestApi::FailoverManagerTestHelperUPtr ReliabilityTestHe
         return FailoverManagerComponentTestApi::FailoverManagerTestHelperUPtr();
     }
 
-    return make_unique<FailoverManagerComponentTestApi::FailoverManagerTestHelper>(fmm);
+    return std::make_unique<FailoverManagerComponentTestApi::FailoverManagerTestHelper>(fmm);
 }
 
 ReconfigurationAgentComponentTestApi::ReconfigurationAgentTestHelperUPtr ReliabilityTestHelper::GetRA()
 {
-    return make_unique<ReconfigurationAgentComponentTestApi::ReconfigurationAgentTestHelper>(reliability_.ReconfigurationAgent);
+    return std::make_unique<ReconfigurationAgentComponentTestApi::ReconfigurationAgentTestHelper>(reliability_.ReconfigurationAgent);
 }
 
 ErrorCode ReliabilityTestHelper::DeleteAllFMStoreData()

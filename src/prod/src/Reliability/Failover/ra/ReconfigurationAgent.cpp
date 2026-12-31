@@ -39,8 +39,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 using namespace Common;
 using namespace Hosting2;
 using namespace Transport;
@@ -53,7 +51,7 @@ using namespace ReconfigurationAgentComponent::Communication;
 using namespace MessageRetry;
 
 Federation::NodeInstance ReconfigurationAgent::InvalidNode = Federation::NodeInstance();
-wstring const DefaultActivityId(L"_DefaultActivityId_");
+std::wstring const DefaultActivityId(L"_DefaultActivityId_");
 
 namespace
 {
@@ -70,11 +68,11 @@ namespace
     StringLiteral const RANotOpenOnRequestResponseProcessDropTag("not open on Request/Response processing");
     StringLiteral const UnknownMessage("unknown message");
 
-    wstring const StateCleanupWorkManagerName(L"StateCleanup");
-    wstring const ReconfigurationMessageRetryWorkManagerName(L"MessageRetry");
-    wstring const ReplicaCloseMessageRetryWorkManagerName(L"ReplicaClose");
-    wstring const ReplicaOpenMessageRetryWorkManagerName(L"ReplicaOpen");
-    wstring const UpdateServiceDescriptionMessageRetryWorkManagerName(L"UpdateServiceDescription");
+    std::wstring const StateCleanupWorkManagerName(L"StateCleanup");
+    std::wstring const ReconfigurationMessageRetryWorkManagerName(L"MessageRetry");
+    std::wstring const ReplicaCloseMessageRetryWorkManagerName(L"ReplicaClose");
+    std::wstring const ReplicaOpenMessageRetryWorkManagerName(L"ReplicaOpen");
+    std::wstring const UpdateServiceDescriptionMessageRetryWorkManagerName(L"UpdateServiceDescription");
 
     StringLiteral const FMMSource("FMM");
     StringLiteral const FMSource("FM");
@@ -118,22 +116,22 @@ ReconfigurationAgent::ReconfigurationAgent(
     Common::RootedObject(*params.Root),
     reliability_(params.ReliabilityWrapper),
     federationWrapper_(params.FederationWrapper),
-    rapTransport_(move(rapTransport)),
+    rapTransport_(std::move(rapTransport)),
     hostingSubsystem_(*params.Hosting),
     state_(*this),
     upgradeTableClosed_(false), nodeInstanceIdStr_(params.FederationWrapper->InstanceIdStr),
     nodeInstance_(params.FederationWrapper->Instance),
     lfumStoreParameters_(lfumStoreParameters),
-    health_(move(health)),
+    health_(std::move(health)),
     generationStateManager_(*this),
     failoverConfig_(config),
-    clock_(move(params.Clock)),
+    clock_(std::move(params.Clock)),
     processTerminationService_(params.ProcessTerminationService),
     ftPreCommitNotificationSink_(ftPreCommitNotificationSink),
     fmTransport_(params.FederationWrapper),
     messageHandler_(*this),
     threadpoolFactory_(threadpoolFactory),
-    eventWriter_(move(eventWriter))
+    eventWriter_(std::move(eventWriter))
 {
     ASSERT_IF(clock_ == nullptr, "Clock cannot be null");
     ASSERT_IF(processTerminationService_ == nullptr, "processTerminationService_ can't be null");
@@ -146,21 +144,21 @@ ReconfigurationAgent::~ReconfigurationAgent()
 
 IReconfigurationAgentUPtr Reliability::ReconfigurationAgentComponent::ReconfigurationAgentFactory(ReconfigurationAgentConstructorParameters & parameters)
 {
-    auto rapTransportWrapper = make_unique<RaToRapTransport>(*parameters.IpcServer);
+    auto rapTransportWrapper = std::make_unique<RaToRapTransport>(*parameters.IpcServer);
     
     auto & config = FailoverConfig::GetConfig();
 
-    Health::HealthSubsystemWrapperUPtr health = make_unique<Health::HealthSubsystemWrapper>(
+    Health::HealthSubsystemWrapperUPtr health = std::make_unique<Health::HealthSubsystemWrapper>(
         parameters.ReliabilityWrapper,
         *parameters.FederationWrapper,
         config.IsHealthReportingEnabled,
         parameters.Hosting->NodeName);
 
-    Diagnostics::IEventWriterUPtr writer = make_unique<Diagnostics::EventWriterImpl>(parameters.ReliabilityWrapper->NodeConfig->InstanceName);
+    Diagnostics::IEventWriterUPtr writer = std::make_unique<Diagnostics::EventWriterImpl>(parameters.ReliabilityWrapper->NodeConfig->InstanceName);
 
     if (parameters.Clock.get() == nullptr)
     {
-        parameters.Clock = make_shared<Infrastructure::Clock>();
+        parameters.Clock = std::make_shared<Infrastructure::Clock>();
     }
 
     Storage::KeyValueStoreFactory::Parameters lfumStoreParameters;
@@ -171,15 +169,15 @@ IReconfigurationAgentUPtr Reliability::ReconfigurationAgentComponent::Reconfigur
     lfumStoreParameters.WorkingDirectory = parameters.ReliabilityWrapper->WorkingDirectory;
     lfumStoreParameters.KtlLoggerInstance = parameters.KtlLoggerNode;
 
-    return make_unique<ReconfigurationAgent>(
+    return std::make_unique<ReconfigurationAgent>(
         parameters,
-        move(rapTransportWrapper),
+        std::move(rapTransportWrapper),
         lfumStoreParameters,
-        move(health),
+        std::move(health),
         config,
-        make_shared<FailoverUnitPreCommitValidator>(),
+        std::make_shared<FailoverUnitPreCommitValidator>(),
         &Infrastructure::Threadpool::Factory,
-        move(writer));
+        std::move(writer));
 }
 
 #pragma region Open/Close
@@ -257,41 +255,41 @@ void ReconfigurationAgent::RegisterIpcMessageHandler()
         RAMessage::Actor, 
         [this, root] (MessageUPtr & message, IpcReceiverContextUPtr & receiverContext) 
         { 
-            this->ProcessTransportIpcRequest(message, move(receiverContext));
+            this->ProcessTransportIpcRequest(message, std::move(receiverContext));
         },
         true/*dispatchOnTransportThread*/);
 }
 
 void ReconfigurationAgent::CreateNodeUpAckProcessor()
 {
-    nodeUpAckProcessor_ = make_unique<NodeUpAckProcessor>(*this);
+    nodeUpAckProcessor_ = std::make_unique<NodeUpAckProcessor>(*this);
 }
 
 void ReconfigurationAgent::CreateHostingAdapter()
 {
-    hostingAdapter_ = make_unique<Hosting::HostingAdapter>(hostingSubsystem_, *this);
+    hostingAdapter_ = std::make_unique<Hosting::HostingAdapter>(hostingSubsystem_, *this);
 }
 
 void ReconfigurationAgent::CreateResourceMonitorComponent()
 {
-    resourceMonitorComponent_ = make_unique<ResourceMonitor::ResourceComponent>(*this);
+    resourceMonitorComponent_ = std::make_unique<ResourceMonitor::ResourceComponent>(*this);
 }
 
 void ReconfigurationAgent::CreateJobQueueManager()
 {
     threadpool_ = threadpoolFactory_(*this);
-    jobQueueManager_ = make_unique<RAJobQueueManager>(*this);
+    jobQueueManager_ = std::make_unique<RAJobQueueManager>(*this);
 }
 
 void ReconfigurationAgent::CreateNodeState()
 {
-    nodeState_ = make_unique<Node::NodeState>(*this, entitySets_, Config);
-    nodeDeactivationMessageProcessor_ = make_unique<Node::NodeDeactivationMessageProcessor>(*this);
+    nodeState_ = std::make_unique<Node::NodeState>(*this, entitySets_, Config);
+    nodeDeactivationMessageProcessor_ = std::make_unique<Node::NodeDeactivationMessageProcessor>(*this);
 }
 
 void ReconfigurationAgent::CreateServiceTypeUpdateProcessor()
 {
-    serviceTypeUpdateProcessor_ = make_unique<Node::ServiceTypeUpdateProcessor>(
+    serviceTypeUpdateProcessor_ = std::make_unique<Node::ServiceTypeUpdateProcessor>(
         *this,
         Config.ServiceTypeUpdateStalenessCleanupIntervalEntry,
         Config.ServiceTypeUpdateStalenessEntryKeepDurationEntry);
@@ -299,7 +297,7 @@ void ReconfigurationAgent::CreateServiceTypeUpdateProcessor()
 
 void ReconfigurationAgent::CreateUpgradeMessageProcessor()
 {
-    upgradeMessageProcessor_ = make_unique<Upgrade::UpgradeMessageProcessor>(*this);
+    upgradeMessageProcessor_ = std::make_unique<Upgrade::UpgradeMessageProcessor>(*this);
 }
 
 void ReconfigurationAgent::CreateFMMessageRetryComponent()
@@ -315,7 +313,7 @@ void ReconfigurationAgent::CreateFMMessageRetryComponent()
         parameters.DisplayName = nodeInstanceIdStr_ + L"_" + L"ReplicaUpFm";
         parameters.Throttle = NodeStateObj.GetMessageThrottle(parameters.Target).get();
         parameters.PendingReplicaUploadState = &NodeStateObj.GetPendingReplicaUploadStateProcessor(parameters.Target);
-        fmMessageRetryComponent_ = make_unique<FMMessageRetryComponent>(parameters);
+        fmMessageRetryComponent_ = std::make_unique<FMMessageRetryComponent>(parameters);
     }
 
     {
@@ -323,13 +321,13 @@ void ReconfigurationAgent::CreateFMMessageRetryComponent()
         parameters.DisplayName = nodeInstanceIdStr_ + L"_" + L"ReplicaUpFmm";
         parameters.Throttle = NodeStateObj.GetMessageThrottle(parameters.Target).get();
         parameters.PendingReplicaUploadState = &NodeStateObj.GetPendingReplicaUploadStateProcessor(parameters.Target);
-        fmmMessageRetryComponent_ = make_unique<FMMessageRetryComponent>(parameters);
+        fmmMessageRetryComponent_ = std::make_unique<FMMessageRetryComponent>(parameters);
     }
 }
 
 void ReconfigurationAgent::CreateQueryHelper()
 {
-    queryHelper_ = make_unique<QueryHelper>(
+    queryHelper_ = std::make_unique<QueryHelper>(
         *this);
 }
 
@@ -363,12 +361,12 @@ void ReconfigurationAgent::CreateStateCleanupWorkManager()
             handler,
             JobItemCheck::Default,
             *JobItemDescription::StateCleanup,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<StateCleanupJobItem>(move(jobItemParameters));
+        return std::make_shared<StateCleanupJobItem>(std::move(jobItemParameters));
     };
 
-    stateCleanupWorkManager_ = make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
+    stateCleanupWorkManager_ = std::make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
 }
 
 void ReconfigurationAgent::CreateReplicaOpenWorkManager()
@@ -396,13 +394,13 @@ void ReconfigurationAgent::CreateReplicaOpenWorkManager()
             handler,
             JobItemCheck::DefaultAndOpen,
             *JobItemDescription::ReplicaOpenMessageRetry,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<ReplicaOpenMessageRetryJobItem>(move(jobItemParameters));
+        return std::make_shared<ReplicaOpenMessageRetryJobItem>(std::move(jobItemParameters));
     };
     
         
-    replicaOpenWorkManager_ = make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
+    replicaOpenWorkManager_ = std::make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
 }
 
 void ReconfigurationAgent::CreateReplicaCloseMessageRetryWorkManager()
@@ -431,12 +429,12 @@ void ReconfigurationAgent::CreateReplicaCloseMessageRetryWorkManager()
             handler,
             static_cast<JobItemCheck::Enum>(JobItemCheck::FTIsNotNull | JobItemCheck::RAIsOpenOrClosing),
             *JobItemDescription::ReplicaCloseMessageRetry,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<ReplicaCloseMessageRetryJobItem>(move(jobItemParameters));
+        return std::make_shared<ReplicaCloseMessageRetryJobItem>(std::move(jobItemParameters));
     };
 
-    replicaCloseMessageRetryWorkManager_ = make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
+    replicaCloseMessageRetryWorkManager_ = std::make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
 }
 
 void ReconfigurationAgent::CreateReconfigurationMessageRetryWorkManager()
@@ -465,12 +463,12 @@ void ReconfigurationAgent::CreateReconfigurationMessageRetryWorkManager()
             handler,
             JobItemCheck::DefaultAndOpen,
             *JobItemDescription::ReconfigurationMessageRetry,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<ReconfigurationMessageRetryJobItem>(move(jobItemParameters));
+        return std::make_shared<ReconfigurationMessageRetryJobItem>(std::move(jobItemParameters));
     };
 
-    reconfigurationMessageRetryWorkManager_ = make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
+    reconfigurationMessageRetryWorkManager_ = std::make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
 }
 
 void ReconfigurationAgent::CreateUpdateServiceDescriptionMessageRetryWorkManager()
@@ -501,10 +499,10 @@ void ReconfigurationAgent::CreateUpdateServiceDescriptionMessageRetryWorkManager
             *JobItemDescription::UpdateServiceDescriptionMessageRetry,
             JobItemContextBase());
 
-        return make_shared<UpdateServiceDescriptionMessageRetryJobItem>(move(jobItemParameters));
+        return std::make_shared<UpdateServiceDescriptionMessageRetryJobItem>(std::move(jobItemParameters));
     };
 
-    updateServiceDescriptionMessageRetryWorkManager_ = make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
+    updateServiceDescriptionMessageRetryWorkManager_ = std::make_unique<MultipleEntityBackgroundWorkManager>(workParameters);
 }
 
 #pragma endregion
@@ -575,7 +573,7 @@ ErrorCode ReconfigurationAgent::InitializeLFUM(NodeUpOperationFactory & factory)
         return error;
     }
 
-    lfum_ = make_unique<LocalFailoverUnitMap>(*this, Clock, PerfCounters, ftPreCommitNotificationSink_);
+    lfum_ = std::make_unique<LocalFailoverUnitMap>(*this, Clock, PerfCounters, ftPreCommitNotificationSink_);
     LocalStorageInitializer storageInitializer(*this, factory);
     return storageInitializer.Open();
 }
@@ -602,12 +600,12 @@ void ReconfigurationAgent::CloseAllReplicas()
     MultipleReplicaCloseAsyncOperation::Parameters parameters;
     parameters.Clock = ClockSPtr;
     parameters.ActivityId = L"NodeShutdown";
-    parameters.Callback = [](wstring const & activityId, Infrastructure::EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
+    parameters.Callback = [](std::wstring const & activityId, Infrastructure::EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
     {
         RAEventSource::Events->LifeCycleCloseReplicaInProgress(ra.NodeInstanceIdStr, activityId, pendingCloseFT);
     };
     parameters.CloseMode = ReplicaCloseMode::Close;
-    parameters.FTsToClose = move(fts);
+    parameters.FTsToClose = std::move(fts);
     parameters.JobItemCheck = JobItemCheck::FTIsNotNull;
     parameters.MaxWaitBeforeTerminationEntry = &Config.GracefulReplicaShutdownMaxDurationEntry;
     parameters.MonitoringIntervalEntry = &Config.GracefulReplicaCloseCompletionCheckIntervalEntry;
@@ -615,7 +613,7 @@ void ReconfigurationAgent::CloseAllReplicas()
     parameters.TerminateReason = Hosting::TerminateServiceHostReason::NodeShutdown;
 
     auto op = AsyncOperation::CreateAndStart<MultipleReplicaCloseAsyncOperation>(
-        move(parameters),
+        std::move(parameters),
         [&ev](AsyncOperationSPtr const & inner)
         {
             auto result = MultipleReplicaCloseAsyncOperation::End(inner);
@@ -627,7 +625,7 @@ void ReconfigurationAgent::CloseAllReplicas()
 
     // Keep a strong ref alive for the call to cancel
     // Hold on to a weak ref in the RA (otherwise there is a circular dependency)
-    auto strongRef = static_pointer_cast<MultipleReplicaCloseAsyncOperation>(op);
+    auto strongRef = std::static_pointer_cast<MultipleReplicaCloseAsyncOperation>(op);
     closeReplicasAsyncOp_ = strongRef;
 
     // The entire stack is sync :( 
@@ -647,17 +645,17 @@ void ReconfigurationAgent::CloseAllReplicas()
 
 void ReconfigurationAgent::ProcessTransportRequest(Transport::MessageUPtr & message, Federation::OneWayReceiverContextUPtr && context)
 {
-    messageHandler_.ProcessTransportRequest(message, move(context));
+    messageHandler_.ProcessTransportRequest(message, std::move(context));
 }
 
 void ReconfigurationAgent::ProcessTransportIpcRequest(Transport::MessageUPtr & message, Transport::IpcReceiverContextUPtr && receiverContext)
 {
-    messageHandler_.ProcessTransportIpcRequest(message, move(receiverContext));
+    messageHandler_.ProcessTransportIpcRequest(message, std::move(receiverContext));
 }
 
 void ReconfigurationAgent::ProcessTransportRequestResponseRequest(Transport::MessageUPtr & message, Federation::RequestReceiverContextUPtr && receiverContext)
 {
-    messageHandler_.ProcessTransportRequestResponseRequest(message, move(receiverContext));
+    messageHandler_.ProcessTransportRequestResponseRequest(message, std::move(receiverContext));
 }
 
 #pragma endregion
@@ -733,7 +731,7 @@ void ReconfigurationAgent::FinishCloseLocalReplica(
         ft->TransportUtility.AddSendMessageToFMAction(
             queue,
             ft->IsStateful ? RSMessage::GetDeleteReplicaReply() : RSMessage::GetRemoveInstanceReply(),
-            move(body));
+            std::move(body));
     }
 }
 
@@ -929,7 +927,7 @@ void ReconfigurationAgent::FinishOpenLocalReplica(
         failoverUnit->TransportUtility.AddSendMessageToFMAction(
             queue,
             RSMessage::GetAddInstanceReply(),
-            move(body));
+            std::move(body));
     }
     else if (openMode == RAReplicaOpenMode::Reopen)
     {
@@ -943,7 +941,7 @@ void ReconfigurationAgent::FinishOpenLocalReplica(
         failoverUnit->TransportUtility.AddSendMessageToFMAction(
             queue,
             RSMessage::GetAddPrimaryReply(),
-            move(body));
+            std::move(body));
     }
     else
     {
@@ -1038,8 +1036,8 @@ ErrorCode ReconfigurationAgent::GetServiceTypeRegistration(
         error,
         inPackageVersionInstance,
         registration ? registration->servicePackageVersionInstance : ServicePackageVersionInstance::Invalid,
-        registration ? registration->HostId : wstring(),
-        registration ? registration->RuntimeId : wstring());
+        registration ? registration->HostId : std::wstring(),
+        registration ? registration->RuntimeId : std::wstring());
 
     if (error.IsError(ErrorCodeValue::HostingServiceTypeRegistrationVersionMismatch))
     {
@@ -1161,7 +1159,7 @@ bool ReconfigurationAgent::ServiceTypeRegisteredProcessor(HandlerParameters & ha
     return false;
 }
 
-void ReconfigurationAgent::ProcessAppHostClosed(wstring const & hostId, Common::ActivityDescription const & activityDescription)
+void ReconfigurationAgent::ProcessAppHostClosed(std::wstring const & hostId, Common::ActivityDescription const & activityDescription)
 {
     HostingAdapterObj.EventHandler.ProcessAppHostClosed(hostId, activityDescription);
 }
@@ -1245,7 +1243,7 @@ void ReconfigurationAgent::ProcessRequestResponseRequest(
     MessageUPtr && requestPtr, 
     Federation::RequestReceiverContextUPtr && context)
 {
-    messageHandler_.ProcessRequestResponseRequest(metadata, move(requestPtr), move(context));
+    messageHandler_.ProcessRequestResponseRequest(metadata, std::move(requestPtr), std::move(context));
 }
 
 void ReconfigurationAgent::ClientReportFaultRequestHandler(MessageUPtr && requestPtr, Federation::RequestReceiverContextUPtr && context)
@@ -1277,23 +1275,23 @@ void ReconfigurationAgent::ClientReportFaultRequestHandler(MessageUPtr && reques
     }
 
     // TODO: The RA should move to using the same activity id as the rest of the product
-    wstring jobItemActivityId = wformatString(activityId);
-    ClientReportFaultJobItemContext jobItemContext(move(body), move(context), activityId);
+    std::wstring jobItemActivityId = wformatString(activityId);
+    ClientReportFaultJobItemContext jobItemContext(std::move(body), std::move(context), activityId);
 
     ClientReportFaultJobItem::Parameters parameters(
         entry,
-        move(jobItemActivityId),
+        std::move(jobItemActivityId),
         [] (HandlerParameters & handlerParameters, ClientReportFaultJobItemContext & inner)
         {
             return handlerParameters.RA.ClientReportFaultRequestProcessor(handlerParameters, inner);
         },
         JobItemCheck::RAIsOpen,
         *JobItemDescription::ClientReportFault,
-        move(jobItemContext));
+        std::move(jobItemContext));
 
-    auto jobItem = make_shared<ClientReportFaultJobItem>(move(parameters));
+    auto jobItem = std::make_shared<ClientReportFaultJobItem>(std::move(parameters));
             
-    JobQueueManager.ScheduleJobItem(move(jobItem));
+    JobQueueManager.ScheduleJobItem(std::move(jobItem));
 
     RAEventSource::Events->ReportFaultProcessingBegin(
         Guid::NewGuid(),
@@ -1310,20 +1308,20 @@ void ReconfigurationAgent::ProcessRequest(
     MessageUPtr && requestPtr, 
     Federation::OneWayReceiverContextUPtr && context)
 {
-    messageHandler_.ProcessRequest(metadata, move(requestPtr), move(context));
+    messageHandler_.ProcessRequest(metadata, std::move(requestPtr), std::move(context));
 }
 
 void ReconfigurationAgent::ProcessNodeUpdateServiceRequest(Message & request)
 {    
-    shared_ptr<NodeUpdateServiceRequestMessageBody> body = make_shared<NodeUpdateServiceRequestMessageBody>();
+    std::shared_ptr<NodeUpdateServiceRequestMessageBody> body = std::make_shared<NodeUpdateServiceRequestMessageBody>();
     if (!TryGetMessageBody(NodeInstanceIdStr, request, *body))
     {
         return;
     }
     
-    wstring activityId = wformatString(request.MessageId);
+    std::wstring activityId = wformatString(request.MessageId);
     
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         activityId, 
         [body] (MultipleEntityWork & work, ReconfigurationAgent & ra)
         {
@@ -1348,9 +1346,9 @@ void ReconfigurationAgent::ProcessNodeUpdateServiceRequest(Message & request)
                 handler,
                 JobItemCheck::Default,
                 *JobItemDescription::NodeUpdateService,
-                move(NodeUpdateServiceJobItemContext()));
+                std::move(NodeUpdateServiceJobItemContext()));
 
-            return make_shared<NodeUpdateServiceJobItem>(move(jobItemParameters));
+            return std::make_shared<NodeUpdateServiceJobItem>(std::move(jobItemParameters));
         });
 }
 
@@ -1376,7 +1374,7 @@ void ReconfigurationAgent::ProcessNodeFabricUpgradeHandler(Message & request)
     ProcessNodeFabricUpgradeHandler(wformatString(request.MessageId), newVersion);
 }
 
-bool ReconfigurationAgent::CanProcessNodeFabricUpgrade(wstring const & activityId, ServiceModel::FabricUpgradeSpecification const & newVersion)
+bool ReconfigurationAgent::CanProcessNodeFabricUpgrade(std::wstring const & activityId, ServiceModel::FabricUpgradeSpecification const & newVersion)
 {
     if (!state_.IsReady)
     {
@@ -1419,8 +1417,8 @@ void ReconfigurationAgent::ProcessNodeFabricUpgradeHandler(std::wstring const & 
         return;
     }
 
-    auto upgrade = make_unique<Upgrade::FabricUpgrade>(activityId, Reliability.NodeConfig->NodeVersion.Version.CodeVersion, newVersion, false, *this);
-    auto upgradeStateMachine = Upgrade::UpgradeStateMachine::Create(move(upgrade), *this);
+    auto upgrade = std::make_unique<Upgrade::FabricUpgrade>(activityId, Reliability.NodeConfig->NodeVersion.Version.CodeVersion, newVersion, false, *this);
+    auto upgradeStateMachine = Upgrade::UpgradeStateMachine::Create(std::move(upgrade), *this);
 
     upgradeMessageProcessor_->ProcessUpgradeMessage(
         *Reliability::Constants::FabricApplicationId,
@@ -1440,7 +1438,7 @@ void ReconfigurationAgent::ProcessCancelFabricUpgradeHandler(Message & request)
         return;
     }
 
-    auto context = Upgrade::CancelFabricUpgradeContext::Create(move(version), *this);
+    auto context = Upgrade::CancelFabricUpgradeContext::Create(std::move(version), *this);
     upgradeMessageProcessor_->ProcessCancelUpgradeMessage(
         *Reliability::Constants::FabricApplicationId,
         context);
@@ -1471,9 +1469,9 @@ void ReconfigurationAgent::ProcessNodeUpgradeHandler(Message & request)
 
     ApplicationIdentifier appId = upgradeDesc.ApplicationId;    
 
-    wstring activityId = wformatString(request.MessageId);
-    auto upgrade = make_unique<Upgrade::ApplicationUpgrade>(move(activityId), upgradeDesc.Specification, *this);
-    auto sm = Upgrade::UpgradeStateMachine::Create(move(upgrade), *this);
+    std::wstring activityId = wformatString(request.MessageId);
+    auto upgrade = std::make_unique<Upgrade::ApplicationUpgrade>(std::move(activityId), upgradeDesc.Specification, *this);
+    auto sm = Upgrade::UpgradeStateMachine::Create(std::move(upgrade), *this);
 
     if (upgradeMessageProcessor_->ProcessUpgradeMessage(appId.ToString(), sm))
     {
@@ -1515,7 +1513,7 @@ void ReconfigurationAgent::ProcessCancelApplicationUpgradeHandler(Message & requ
     }
 
     ApplicationIdentifier appId = upgradeDesc.ApplicationId;
-    auto context = Upgrade::CancelApplicationUpgradeContext::Create(move(upgradeDesc), *this);
+    auto context = Upgrade::CancelApplicationUpgradeContext::Create(std::move(upgradeDesc), *this);
     upgradeMessageProcessor_->ProcessCancelUpgradeMessage(appId.ToString(), context);
 }
 
@@ -1556,7 +1554,7 @@ void ReconfigurationAgent::ProcessNodeUpAck(MessageUPtr && nodeUpReply, bool isF
     GenerationHeader generationHeader = GenerationHeader::ReadFromMessage(*nodeUpReply);    
     GenerationStateManagerObj.ProcessNodeUpAck(activityId, generationHeader);
 
-    NodeUpAckProcessorObj.ProcessNodeUpAck(move(activityId), move(nodeUpAckBody), isFromFMM);    
+    NodeUpAckProcessorObj.ProcessNodeUpAck(std::move(activityId), std::move(nodeUpAckBody), isFromFMM);
 }
 
 bool ReconfigurationAgent::ClientReportFaultRequestProcessor(HandlerParameters & handlerParameters, ClientReportFaultJobItemContext & context)
@@ -1621,7 +1619,7 @@ void ReconfigurationAgent::CompleteReportFaultRequest(
 {
     ReportFaultReplyMessageBody reply(error, error.Message);
     Transport::MessageUPtr message = RSMessage::GetReportFaultReply().CreateMessage(activityId, reply);
-    federationWrapper_->CompleteRequestReceiverContext(context, move(message));
+    federationWrapper_->CompleteRequestReceiverContext(context, std::move(message));
 }
 
 void ReconfigurationAgent::CompleteReportFaultRequest(ClientReportFaultJobItemContext & context, Common::ErrorCode const & error)
@@ -1678,7 +1676,7 @@ void ReconfigurationAgent::AddInstanceMessageProcessor(HandlerParameters & param
         [this, &actionQueue, &failoverUnit](ReplicaReplyMessageBody reply)
         {
             FailoverUnitTransportUtility utility(FailoverManagerId::Get(reply.FailoverUnitDescription.FailoverUnitId));
-            utility.AddSendMessageToFMAction(actionQueue, RSMessage::GetAddInstanceReply(), move(reply));
+            utility.AddSendMessageToFMAction(actionQueue, RSMessage::GetAddInstanceReply(), std::move(reply));
         });
 
     if (!canProcessResult)
@@ -1709,7 +1707,7 @@ void ReconfigurationAgent::AddInstanceMessageProcessor(HandlerParameters & param
                 failoverUnit->TransportUtility.AddSendMessageToFMAction(
                     actionQueue,
                     RSMessage::GetAddInstanceReply(),
-                    move(body));
+                    std::move(body));
             }
 
             return;
@@ -1747,7 +1745,7 @@ void ReconfigurationAgent::AddInstanceMessageProcessor(HandlerParameters & param
             failoverUnit->TransportUtility.AddSendMessageToFMAction(
                 actionQueue,
                 RSMessage::GetAddInstanceReply(),
-                move(body));
+                std::move(body));
 
             return;
         }
@@ -1775,7 +1773,7 @@ void ReconfigurationAgent::AddPrimaryMessageProcessor(HandlerParameters & parame
         [this, &actionQueue, &failoverUnit](ReplicaReplyMessageBody reply)
         {
             FailoverUnitTransportUtility utility(FailoverManagerId::Get(reply.FailoverUnitDescription.FailoverUnitId));
-            utility.AddSendMessageToFMAction(actionQueue, RSMessage::GetAddPrimaryReply(), move(reply));
+            utility.AddSendMessageToFMAction(actionQueue, RSMessage::GetAddPrimaryReply(), std::move(reply));
         });
 
     if (!canProcessResult)
@@ -1806,7 +1804,7 @@ void ReconfigurationAgent::AddPrimaryMessageProcessor(HandlerParameters & parame
                 failoverUnit->TransportUtility.AddSendMessageToFMAction(
                     actionQueue,
                     RSMessage::GetAddPrimaryReply(),
-                    move(body));
+                    std::move(body));
                 
                 return;
             }
@@ -1845,7 +1843,7 @@ void ReconfigurationAgent::AddPrimaryMessageProcessor(HandlerParameters & parame
             failoverUnit->TransportUtility.AddSendMessageToFMAction(
                 actionQueue,
                 RSMessage::GetAddPrimaryReply(),
-                move(body));
+                std::move(body));
 
             return;
         }
@@ -1922,7 +1920,7 @@ void ReconfigurationAgent::AddReplicaMessageProcessor(HandlerParameters & parame
                 failoverUnit->TransportUtility.AddSendMessageToFMAction(
                     actionQueue,
                     RSMessage::GetAddReplicaReply(),
-                    move(body));
+                    std::move(body));
             }
             else if (replica.IsInCreate)
             {
@@ -2106,7 +2104,7 @@ void ReconfigurationAgent::RemoveReplicaMessageProcessor(HandlerParameters & par
         failoverUnit->TransportUtility.AddSendMessageToFMAction(
             actionQueue,
             RSMessage::GetRemoveReplicaReply(),
-            move(body));
+            std::move(body));
                 
         return;
     }
@@ -2132,7 +2130,7 @@ void ReconfigurationAgent::RemoveReplicaMessageProcessor(HandlerParameters & par
         failoverUnit->TransportUtility.AddSendMessageToFMAction(
             actionQueue,
             RSMessage::GetRemoveReplicaReply(),
-            move(body));
+            std::move(body));
         
         return;
     }
@@ -2166,7 +2164,7 @@ void ReconfigurationAgent::RemoveReplicaMessageProcessor(HandlerParameters & par
         failoverUnit->TransportUtility.AddSendMessageToFMAction(
             actionQueue,
             RSMessage::GetRemoveReplicaReply(),
-            move(body));
+            std::move(body));
     }
 }
 
@@ -2237,7 +2235,7 @@ void ReconfigurationAgent::DoReconfigurationMessageProcessor(HandlerParameters &
 
     // Find local replica role in CC
     auto rit = 
-        find_if
+        std::find_if
         (
             msgBody.BeginIterator, msgBody.EndIterator, 
             [&localReplica](Reliability::ReplicaDescription const & replicaDesc) -> bool 
@@ -2288,7 +2286,7 @@ void ReconfigurationAgent::CreateReplicaMessageProcessor(HandlerParameters & par
         msgBody,
         [this, &actionQueue, from](ReplicaReplyMessageBody reply)
         {
-            AddActionSendMessageReplyToRA(actionQueue, RSMessage::GetCreateReplicaReply(), from, move(reply));
+            AddActionSendMessageReplyToRA(actionQueue, RSMessage::GetCreateReplicaReply(), from, std::move(reply));
         });
 
     if (!canProcessResult)
@@ -2553,7 +2551,7 @@ void ReconfigurationAgent::DeactivateMessageProcessor(HandlerParameters & parame
 
         // Find local replica instance id in CC
         auto rit = 
-            find_if
+            std::find_if
             (
                 msgBody.BeginIterator, msgBody.EndIterator, 
                 [&locaReplicaId](Reliability::ReplicaDescription const & replicaDesc) -> bool 
@@ -2589,7 +2587,7 @@ void ReconfigurationAgent::DeactivateMessageProcessor(HandlerParameters & parame
 
         // Find local replica role in CC
         auto rit = 
-            find_if
+            std::find_if
             (
                 msgBody.BeginIterator, msgBody.EndIterator, 
                 [&localReplica](Reliability::ReplicaDescription const & replicaDesc) -> bool 
@@ -2739,7 +2737,7 @@ void ReconfigurationAgent::ActivateMessageProcessor(HandlerParameters & paramete
 
         // Find local replica instance id in CC
         auto rit = 
-            find_if
+            std::find_if
             (
                 msgBody.BeginIterator, msgBody.EndIterator, 
                 [&locaReplicaId](Reliability::ReplicaDescription const & replicaDesc) -> bool 
@@ -2775,7 +2773,7 @@ void ReconfigurationAgent::ActivateMessageProcessor(HandlerParameters & paramete
 
         // Find local replica role in CC
         auto rit = 
-            find_if
+            std::find_if
             (
                 msgBody.BeginIterator, msgBody.EndIterator, 
                 [&localReplica](Reliability::ReplicaDescription const & replicaDesc) -> bool 
@@ -2934,7 +2932,7 @@ void ReconfigurationAgent::CreateReplicaReplyMessageProcessor(HandlerParameters 
                 failoverUnit->TransportUtility.AddSendMessageToFMAction(
                     actionQueue,
                     RSMessage::GetAddReplicaReply(),
-                    move(body));
+                    std::move(body));
              }
 
             return;
@@ -2964,7 +2962,7 @@ void ReconfigurationAgent::CreateReplicaReplyMessageProcessor(HandlerParameters 
         failoverUnit->TransportUtility.AddSendMessageToFMAction(
             actionQueue,
             RSMessage::GetAddReplicaReply(),
-            move(body));
+            std::move(body));
     }
 }
 
@@ -3242,7 +3240,7 @@ void ReconfigurationAgent::OnNodeUpdateServiceDescriptionProcessingComplete(Mult
     // We need to send a reply to FM 
     // The only case in which we suppress the reply is if the commit for any job item
     // for which an update was issued fails -> then we need to wait for FM retry
-    bool suppressReply = any_of(work.JobItems.begin(), work.JobItems.end(), [] (EntityJobItemBaseSPtr const & ji)
+    bool suppressReply = std::any_of(work.JobItems.begin(), work.JobItems.end(), [] (EntityJobItemBaseSPtr const & ji)
     {        
         auto const & context = ji->GetContext<NodeUpdateServiceJobItem>();
         return context.WasUpdated && !ji->CommitResult.IsSuccess(); 
@@ -3265,7 +3263,7 @@ void ReconfigurationAgent::CreateReplicaUpReplyJobItemAndAddToList(
     bool isInDroppedList,
     MultipleEntityWorkSPtr const & work,
     RAJobQueueManager::EntryJobItemList & jobItemList,
-    vector<FailoverUnitId> & acknowledgedFTs)
+    std::vector<FailoverUnitId> & acknowledgedFTs)
 {
     acknowledgedFTs.push_back(ftInfo.FailoverUnitId);
 
@@ -3280,34 +3278,34 @@ void ReconfigurationAgent::CreateReplicaUpReplyJobItemAndAddToList(
         return handlerParameters.RA.ReplicaUpReplyProcessor(handlerParameters, context);
     };
 
-    ReplicaUpReplyJobItemContext context(move(ftInfo), isInDroppedList);
+    ReplicaUpReplyJobItemContext context(std::move(ftInfo), isInDroppedList);
     ReplicaUpReplyJobItem::Parameters jobItemParameters(
         entry,
         work,
         handler,
         static_cast<JobItemCheck::Enum>(JobItemCheck::RAIsOpenOrClosing | JobItemCheck::FTIsNotNull),
         *JobItemDescription::ReplicaUpReply,
-        move(context));
+        std::move(context));
 
-    auto jobItem = make_shared<ReplicaUpReplyJobItem>(move(jobItemParameters));
+    auto jobItem = std::make_shared<ReplicaUpReplyJobItem>(std::move(jobItemParameters));
 
-    auto element = RAJobQueueManager::EntryJobItemListElement(move(entry), move(jobItem));
+    auto element = RAJobQueueManager::EntryJobItemListElement(std::move(entry), std::move(jobItem));
 
-    jobItemList.push_back(move(element));
+    jobItemList.push_back(std::move(element));
 }
 
 void ReconfigurationAgent::ProcessReplicaUpReplyList(
-    vector<FailoverUnitInfo> & ftInfos,
+    std::vector<FailoverUnitInfo> & ftInfos,
     bool isDroppedList,
     MultipleEntityWorkSPtr const & work,
     RAJobQueueManager::EntryJobItemList & jobItemList,
-    vector<Reliability::FailoverUnitId> & acknowledgedFTs)
+    std::vector<Reliability::FailoverUnitId> & acknowledgedFTs)
 {
-    for (size_t i = 0; i < ftInfos.size(); i++)
+    for (std::size_t i = 0; i < ftInfos.size(); i++)
     {
         FailoverUnitInfo & fuInfo = ftInfos[i];
         CreateReplicaUpReplyJobItemAndAddToList(
-            move(fuInfo),
+            std::move(fuInfo),
             isDroppedList,
             work,
             jobItemList,
@@ -3323,7 +3321,7 @@ void ReconfigurationAgent::ReplicaUpReplyMessageHandler(Message & request)
         return;
     }
     
-    vector<FailoverUnitId> acknowledgedFTs;
+    std::vector<FailoverUnitId> acknowledgedFTs;
     RAJobQueueManager::EntryJobItemList jobItemList;
 
     // It is important to tell the pending replica upload state about the 
@@ -3333,7 +3331,7 @@ void ReconfigurationAgent::ReplicaUpReplyMessageHandler(Message & request)
     auto isLast = body.IsLastReplicaUpMessage;
     auto senderFM = body.Sender;
     auto activityId = wformatString(request.MessageId);
-    MultipleEntityWorkSPtr work = make_shared<MultipleEntityWork>(
+    MultipleEntityWorkSPtr work = std::make_shared<MultipleEntityWork>(
         activityId,
         [this, isLast, senderFM, activityId](MultipleEntityWork & inner, ReconfigurationAgent &)
         {
@@ -3457,10 +3455,10 @@ void ReconfigurationAgent::AddActionSendMessageToRA(
     ReplicaMessageBody body(fuDesc, replicaDesc, serviceDesc);
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAAction<ReplicaMessageBody>>(
+         std::make_unique<SendMessageToRAAction<ReplicaMessageBody>>(
             msgType,
             nodeInstance,
-            move(body)));
+            std::move(body)));
 }
 
 void ReconfigurationAgent::AddActionSendContinueSwapPrimaryMessageToRA(
@@ -3468,16 +3466,16 @@ void ReconfigurationAgent::AddActionSendContinueSwapPrimaryMessageToRA(
     Federation::NodeInstance const nodeInstance,
     FailoverUnitDescription const & fuDesc, 
     ServiceDescription const & serviceDesc,
-    vector<ReplicaDescription> && replicaDescList,
+    std::vector<ReplicaDescription> && replicaDescList,
     TimeSpan phase0Duration)
 {
-    DoReconfigurationMessageBody body(fuDesc, serviceDesc, move(replicaDescList), phase0Duration);
+    DoReconfigurationMessageBody body(fuDesc, serviceDesc, std::move(replicaDescList), phase0Duration);
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAAction<DoReconfigurationMessageBody>>(
+         std::make_unique<SendMessageToRAAction<DoReconfigurationMessageBody>>(
             RSMessage::GetDoReconfiguration(),
             nodeInstance,
-            move(body)));
+            std::move(body)));
 }
 
 void ReconfigurationAgent::AddActionSendCreateReplicaMessageToRA(
@@ -3491,10 +3489,10 @@ void ReconfigurationAgent::AddActionSendCreateReplicaMessageToRA(
     RAReplicaMessageBody body(fuDesc, replicaDesc, serviceDesc, deactivationInfo);
 
     actionQueue.Enqueue(
-        make_unique<SendMessageToRAAction<RAReplicaMessageBody>>(
+        std::make_unique<SendMessageToRAAction<RAReplicaMessageBody>>(
             RSMessage::GetCreateReplica(),
             nodeInstance,
-            move(body)));
+            std::move(body)));
 }
 
 void ReconfigurationAgent::AddActionSendActivateMessageToRA(
@@ -3502,16 +3500,16 @@ void ReconfigurationAgent::AddActionSendActivateMessageToRA(
     Federation::NodeInstance const nodeInstance,
     FailoverUnitDescription const & fuDesc,
     ServiceDescription const & serviceDesc,
-    vector<ReplicaDescription> && replicaDescList,
+    std::vector<ReplicaDescription> && replicaDescList,
     ReplicaDeactivationInfo const & deactivationInfo)
 {
-    ActivateMessageBody body(fuDesc, serviceDesc, move(replicaDescList), deactivationInfo);
+    ActivateMessageBody body(fuDesc, serviceDesc, std::move(replicaDescList), deactivationInfo);
 
     actionQueue.Enqueue(
-        make_unique<SendMessageToRAAction<ActivateMessageBody>>(
+        std::make_unique<SendMessageToRAAction<ActivateMessageBody>>(
         RSMessage::GetActivate(),
         nodeInstance,
-        move(body)));
+        std::move(body)));
 }
 
 void ReconfigurationAgent::AddActionSendDeactivateMessageToRA(
@@ -3519,17 +3517,17 @@ void ReconfigurationAgent::AddActionSendDeactivateMessageToRA(
     Federation::NodeInstance const nodeInstance,
     FailoverUnitDescription const & fuDesc, 
     ServiceDescription const & serviceDesc,
-    vector<ReplicaDescription> && replicaDescList,
+    std::vector<ReplicaDescription> && replicaDescList,
     ReplicaDeactivationInfo const & deactivationInfo,
     bool isForce)
 {
-    DeactivateMessageBody body(fuDesc, serviceDesc, move(replicaDescList), deactivationInfo, isForce);
+    DeactivateMessageBody body(fuDesc, serviceDesc, std::move(replicaDescList), deactivationInfo, isForce);
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAAction<DeactivateMessageBody>>(
+         std::make_unique<SendMessageToRAAction<DeactivateMessageBody>>(
             RSMessage::GetDeactivate(),
             nodeInstance,
-            move(body)));
+            std::move(body)));
 }
 
 void ReconfigurationAgent::AddActionSendMessageReplyToRA(
@@ -3542,7 +3540,7 @@ void ReconfigurationAgent::AddActionSendMessageReplyToRA(
 {
     ReplicaReplyMessageBody body(fuDesc, replicaDesc, ErrorCode(errCodeValue));
 
-    AddActionSendMessageReplyToRA(actionQueue, msgType, nodeInstance, move(body));
+    AddActionSendMessageReplyToRA(actionQueue, msgType, nodeInstance, std::move(body));
 }
 
 void ReconfigurationAgent::AddActionSendMessageReplyToRA(
@@ -3552,10 +3550,10 @@ void ReconfigurationAgent::AddActionSendMessageReplyToRA(
     ReplicaReplyMessageBody && reply)
 {
     actionQueue.Enqueue(
-        make_unique<SendMessageToRAAction<ReplicaReplyMessageBody>>(
+        std::make_unique<SendMessageToRAAction<ReplicaReplyMessageBody>>(
             message,
             nodeInstance,
-            move(reply)));
+            std::move(reply)));
 }
 
 void ReconfigurationAgent::AddActionSendMessageReplyToRA(
@@ -3563,16 +3561,16 @@ void ReconfigurationAgent::AddActionSendMessageReplyToRA(
     RSMessage const & msgType,
     Federation::NodeInstance const nodeInstance,
     FailoverUnitDescription const & fuDesc, 
-    vector<ReplicaDescription> && replicaDescList,
+    std::vector<ReplicaDescription> && replicaDescList,
     ErrorCodeValue::Enum  errCodeValue)
 {
-    ConfigurationReplyMessageBody body(fuDesc, move(replicaDescList), ErrorCode(errCodeValue));
+    ConfigurationReplyMessageBody body(fuDesc, std::move(replicaDescList), ErrorCode(errCodeValue));
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAAction<ConfigurationReplyMessageBody>>(
+         std::make_unique<SendMessageToRAAction<ConfigurationReplyMessageBody>>(
             msgType,
             nodeInstance,
-            move(body)));
+            std::move(body)));
 }
 
 void ReconfigurationAgent::AddActionSendGetLsnReplicaNotFoundMessageReplyToRA(
@@ -3600,10 +3598,10 @@ void ReconfigurationAgent::AddActionSendGetLsnMessageReplyToRA(
     GetLSNReplyMessageBody body(ftDesc, replicaDesc, deactivationInfo, errCodeValue);
 
     actionQueue.Enqueue(
-        make_unique<SendMessageToRAAction<GetLSNReplyMessageBody>>(
+        std::make_unique<SendMessageToRAAction<GetLSNReplyMessageBody>>(
             RSMessage::GetGetLSNReply(),
             nodeInstance,
-            move(body)));
+            std::move(body)));
 }
 
 #pragma endregion
@@ -3638,10 +3636,10 @@ void ReconfigurationAgent::AddActionSendMessageToRAProxy(
     ProxyRequestMessageBody body(registration->RuntimeId, fuDesc, localReplicaDesc, serviceDesc, flags);
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
+         std::make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
             msgType,
             registration,
-            move(body)));
+            std::move(body)));
 }
 
 // Send request message to RA-Proxy
@@ -3661,10 +3659,10 @@ void ReconfigurationAgent::AddActionSendMessageToRAProxy(
     ProxyRequestMessageBody body(registration->RuntimeId, fuDesc, localReplicaDesc, flags);
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
+         std::make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
             msgType,
             registration,
-            move(body)));
+            std::move(body)));
 }
 
 // Send request message to RA-Proxy
@@ -3684,10 +3682,10 @@ void ReconfigurationAgent::AddActionSendMessageToRAProxy(
     ProxyRequestMessageBody body(fuDesc, localReplicaDesc, remoteReplicaDesc);
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
+         std::make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
             msgType,
             registration,
-            move(body)));
+            std::move(body)));
 }
 
 // Send request message to RA-Proxy
@@ -3697,16 +3695,16 @@ void ReconfigurationAgent::AddActionSendMessageToRAProxy(
     Hosting2::ServiceTypeRegistrationSPtr const & registration,
     FailoverUnitDescription const & fuDesc,
     Reliability::ReplicaDescription localReplicaDesc,
-    vector<ReplicaDescription> && replicaDescList,
+    std::vector<ReplicaDescription> && replicaDescList,
     ProxyMessageFlags::Enum flags)
 {
-    ProxyRequestMessageBody body(fuDesc, localReplicaDesc, move(replicaDescList), flags);
+    ProxyRequestMessageBody body(fuDesc, localReplicaDesc, std::move(replicaDescList), flags);
 
     actionQueue.Enqueue(
-         make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
+         std::make_unique<SendMessageToRAPAction<ProxyRequestMessageBody>>(
             msgType,
             registration,
-            move(body)));
+            std::move(body)));
 }
 
 #pragma endregion
@@ -3718,7 +3716,7 @@ void ReconfigurationAgent::ProcessIpcMessage(
     MessageUPtr && messagePtr, 
     IpcReceiverContextUPtr && context)
 {
-    messageHandler_.ProcessIpcMessage(metadata, move(messagePtr), move(context));
+    messageHandler_.ProcessIpcMessage(metadata, std::move(messagePtr), std::move(context));
 }
 
 void ReconfigurationAgent::ReportLoadMessageHandler(Message & message)
@@ -3735,7 +3733,7 @@ void ReconfigurationAgent::ReportLoadMessageHandler(Message & message)
 void ReconfigurationAgent::ReportHealthReportMessageHandler(MessageUPtr && messagePtr, IpcReceiverContextUPtr && context)
 {
     // Just send the report to HM
-    HealthSubsystem.SendToHealthManager(move(messagePtr), move(context));
+    HealthSubsystem.SendToHealthManager(std::move(messagePtr), std::move(context));
 }
 
 void ReconfigurationAgent::ReportResourceUsageHandler(Message & message)
@@ -3751,9 +3749,9 @@ void ReconfigurationAgent::ReportResourceUsageHandler(Message & message)
 
 void ReconfigurationAgent::ProcessLoadReport(ReportLoadMessageBody const & loadReport)
 {
-    MessageUPtr msg = RSMessage::GetReportLoad().CreateMessage<ReportLoadMessageBody>(move(loadReport));
+    MessageUPtr msg = RSMessage::GetReportLoad().CreateMessage<ReportLoadMessageBody>(std::move(loadReport));
 
-    federationWrapper_->SendToFM(move(msg));
+    federationWrapper_->SendToFM(std::move(msg));
 }
 
 void ReconfigurationAgent::ProxyReplicaEndpointUpdatedMessageHandler(HandlerParameters & parameters, ReplicaMessageContext & msgContext)
@@ -4118,7 +4116,7 @@ void ReconfigurationAgent::ReplicatorBuildIdleReplicaReplyHandler(HandlerParamet
         failoverUnit->TransportUtility.AddSendMessageToFMAction(
             parameters.ActionQueue,
             RSMessage::GetAddReplicaReply(),
-            move(body));
+            std::move(body));
     }
 }
 
@@ -4177,7 +4175,7 @@ void ReconfigurationAgent::ReplicatorRemoveIdleReplicaReplyHandler(HandlerParame
     failoverUnit->TransportUtility.AddSendMessageToFMAction(
         parameters.ActionQueue,
         RSMessage::GetRemoveReplicaReply(),
-        move(body));    
+        std::move(body));
 }
 
 void ReconfigurationAgent::ReplicatorGetStatusMessageHandler(HandlerParameters & parameters, ProxyReplyMessageContext & msgContext)
@@ -4313,7 +4311,7 @@ bool ReconfigurationAgent::TryCreateFailoverUnit(
 {
     if (!ft)
     {
-        ft.Insert(make_shared<FailoverUnit>(
+        ft.Insert(std::make_shared<FailoverUnit>(
             Config, 
             msgBody.FailoverUnitDescription.FailoverUnitId,
             msgBody.FailoverUnitDescription.ConsistencyUnitDescription,
@@ -4330,7 +4328,7 @@ bool ReconfigurationAgent::TryCreateFailoverUnit(
 {
     if (!ft)
     {
-        ft.Insert(make_shared<FailoverUnit>(
+        ft.Insert(std::make_shared<FailoverUnit>(
             Config,
             msgBody.FailoverUnitDescription.FailoverUnitId,
             msgBody.FailoverUnitDescription.ConsistencyUnitDescription,
@@ -4366,7 +4364,7 @@ bool ReconfigurationAgent::CheckIfAddFailoverUnitMessageCanBeProcessed(
     if (!NodeStateObj.GetNodeDeactivationState(FailoverManagerId::Get(msgBody.FailoverUnitDescription.FailoverUnitId)).IsActivated)
     {
         ReplicaReplyMessageBody body(msgBody.FailoverUnitDescription, msgBody.ReplicaDescription, ErrorCodeValue::RANotReadyForUse);
-        replyFunc(move(body));
+        replyFunc(std::move(body));
         return false;
     }
 

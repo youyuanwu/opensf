@@ -9,8 +9,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.storage;
 
-using namespace std;
-
 namespace Store
 {
     namespace MigrationState

@@ -6,10 +6,10 @@
 #include "Common/TraceEventWriter.h"
 #include <cstdint>
 
+import std;
 import opensf.failover.events;
 import opensf.failover.fm.lookup;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 

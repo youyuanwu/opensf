@@ -14,7 +14,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Data;
 using namespace ktl;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("TSTransaction");
@@ -101,8 +100,8 @@ TSTransaction::TSTransaction(
     IKvsTransaction::SPtr && storeTx)
     : PartitionedReplicaTraceComponent(partitionedReplicaId)
     , TSComponent()
-    , innerTx_(move(innerTx))
-    , storeTx_(move(storeTx))
+    , innerTx_(std::move(innerTx))
+    , storeTx_(std::move(storeTx))
     , isActive_(true)
     , traceId_()
 {
@@ -128,12 +127,12 @@ TSTransaction::~TSTransaction()
     innerTx_->Dispose();
 }
 
-shared_ptr<TSTransaction> TSTransaction::Create(
+std::shared_ptr<TSTransaction> TSTransaction::Create(
     ::Store::PartitionedReplicaId const & partitionedReplicaId,
     TxnReplicator::Transaction::SPtr && innerTx,
     IKvsTransaction::SPtr && storeTx)
 {
-    return shared_ptr<TSTransaction>(new TSTransaction(partitionedReplicaId, move(innerTx), move(storeTx)));
+    return std::shared_ptr<TSTransaction>(new TSTransaction(partitionedReplicaId, std::move(innerTx), std::move(storeTx)));
 }
 
 AsyncOperationSPtr TSTransaction::BeginCommit(
@@ -206,7 +205,7 @@ StringLiteral const & TSTransaction::GetTraceComponent() const
     return TraceComponent;
 }
 
-wstring const & TSTransaction::GetTraceId() const
+std::wstring const & TSTransaction::GetTraceId() const
 {
     return this->TraceId;
 }

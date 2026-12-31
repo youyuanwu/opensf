@@ -16,6 +16,7 @@
 #include "Test.Utility.Clock.h"
 #include "Test.Utility.FMMessageStateHolder.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -24,7 +25,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -33,7 +33,7 @@ class ReconfigurationStateTest : public TestBase
 protected:
     ReconfigurationStateTest()
     {
-        reconfigState_ = make_unique<ReconfigurationState>(&ftDesc_, &sdDesc_);
+        reconfigState_ = std::make_unique<ReconfigurationState>(&ftDesc_, &sdDesc_);
         clock_.SetManualMode();
     }
 
@@ -122,7 +122,7 @@ protected:
         Verify::AreEqual(result, reconfigState_->Result, L"Result");
     }
 
-    unique_ptr<ReconfigurationState> reconfigState_;
+    std::unique_ptr<ReconfigurationState> reconfigState_;
     TestClock clock_;
     FailoverUnitDescription ftDesc_;
     ServiceDescription sdDesc_;

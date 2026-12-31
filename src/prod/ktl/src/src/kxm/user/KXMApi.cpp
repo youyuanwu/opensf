@@ -30,6 +30,7 @@ Abstract:
 #include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
 
+import std;
 import opensf.os.error;
 
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)

@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "RandomDistribution.h"
 
 import std;
 
-using namespace std;
 using namespace Reliability::LoadBalancingComponent;
 
 RandomDistribution::RandomDistribution(std::uint32_t seed)
@@ -58,13 +56,13 @@ DistributionMap RandomDistribution::GenerateGaussianDistribution(
 {
     DistributionMap result;
     int range = upperBound - lowerBound + 1;
-    mt19937 generator(seed_);
+    std::mt19937 generator(seed_);
     int mean = (lowerBound + upperBound) / 2;
     int stddev = static_cast<int>(GAUSSIAN_SAMPLE_PERCENTAGE * range + 1);
-    normal_distribution<double> distribution(mean, stddev);
-    auto rand = bind(distribution, generator);
+    std::normal_distribution<double> distribution(mean, stddev);
+    auto rand = std::bind(distribution, generator);
 
-    vector<double> temp(numberOfSamples);
+    std::vector<double> temp(numberOfSamples);
     generate(temp.begin(), temp.end(), rand);
 
     for (int i = 0; i < temp.size(); i++)
@@ -111,14 +109,14 @@ DistributionMap RandomDistribution::GenerateExponentialDistribution(
 {
     DistributionMap result;
     int range = upperBound - lowerBound + 1;
-    mt19937 generator(seed_);
-    exponential_distribution<double> distribution(lambda_);
-    auto rand = bind(distribution, generator);
+    std::mt19937 generator(seed_);
+    std::exponential_distribution<double> distribution(lambda_);
+    auto rand = std::bind(distribution, generator);
 
-    vector<double> temp(numberOfSamples);
+    std::vector<double> temp(numberOfSamples);
     generate(temp.begin(), temp.end(), rand);
 
-    double maxValue = *max_element(temp.begin(), temp.end());
+    double maxValue = *std::max_element(temp.begin(), temp.end());
     for (int i = 0; i < temp.size(); i++)
     {
         double normalized = temp[i] / maxValue;

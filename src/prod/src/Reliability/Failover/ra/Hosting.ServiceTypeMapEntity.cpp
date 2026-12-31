@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -21,7 +20,7 @@ ServiceTypeMapEntity::ServiceTypeMapEntity(
     Federation::NodeInstance const & nodeInstance,
     Hosting2::ServiceTypeRegistrationSPtr const & registration,
     TimeSpanConfigEntry const & retryInterval) :
-    EntityRetryComponent<ServiceTypeInfo>(make_shared<Infrastructure::LinearRetryPolicy>(retryInterval)),
+    EntityRetryComponent<ServiceTypeInfo>(std::make_shared<Infrastructure::LinearRetryPolicy>(retryInterval)),
     count_(0),
     id_(registration->ServiceTypeId),
     idStr_(wformatString(registration->ServiceTypeId)),

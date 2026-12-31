@@ -8,7 +8,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Management::ClusterManager;
 using namespace ServiceModel;
@@ -26,7 +25,7 @@ StoreDataComposeDeploymentInstance::StoreDataComposeDeploymentInstance()
 }
 
 StoreDataComposeDeploymentInstance::StoreDataComposeDeploymentInstance(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     ServiceModelVersion const & version)
     : deploymentName_(deploymentName)
     , version_(version)
@@ -40,12 +39,12 @@ StoreDataComposeDeploymentInstance::StoreDataComposeDeploymentInstance(
 }
 
 StoreDataComposeDeploymentInstance::StoreDataComposeDeploymentInstance(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     ServiceModelVersion const & version,
-    vector<ByteBuffer> && composeFiles,
-    vector<ByteBuffer> && sfSettingsFiles,
-    wstring const & repoUserName,
-    wstring const & repoPassword,
+    std::vector<ByteBuffer> && composeFiles,
+    std::vector<ByteBuffer> && sfSettingsFiles,
+    std::wstring const & repoUserName,
+    std::wstring const & repoPassword,
     bool isPasswordEncrypted)
     : deploymentName_(deploymentName)
     , version_(version)
@@ -59,37 +58,37 @@ StoreDataComposeDeploymentInstance::StoreDataComposeDeploymentInstance(
     composeFiles_.reserve(composeFiles.size());
     for (int i = 0; i < composeFiles.size(); ++i)
     {
-        composeFiles_.push_back(make_shared<ByteBuffer>(move(composeFiles[i])));
+        composeFiles_.push_back(std::make_shared<ByteBuffer>(std::move(composeFiles[i])));
     }
 
     sfSettingsFiles_.reserve(sfSettingsFiles.size());
     for (int i = 0; i < sfSettingsFiles.size(); ++i)
     {
-        sfSettingsFiles_.push_back(make_shared<ByteBuffer>(move(sfSettingsFiles[i])));
+        sfSettingsFiles_.push_back(std::make_shared<ByteBuffer>(std::move(sfSettingsFiles[i])));
     }
 }
 
 StoreDataComposeDeploymentInstance::StoreDataComposeDeploymentInstance(
     StoreDataComposeDeploymentInstance && other)
-    : deploymentName_(move(other.deploymentName_))
-    , version_(move(other.version_))
-    , composeFiles_(move(other.composeFiles_))
-    , sfSettingsFiles_(move(other.sfSettingsFiles_))
-    , repositoryUserName_(move(other.repositoryUserName_))
-    , repositoryUserPassword_(move(other.repositoryUserPassword_))
-    , isPasswordEncrypted_(move(other.isPasswordEncrypted_))
-    , mergedComposeFile_(move(other.mergedComposeFile_))
+    : deploymentName_(std::move(other.deploymentName_))
+    , version_(std::move(other.version_))
+    , composeFiles_(std::move(other.composeFiles_))
+    , sfSettingsFiles_(std::move(other.sfSettingsFiles_))
+    , repositoryUserName_(std::move(other.repositoryUserName_))
+    , repositoryUserPassword_(std::move(other.repositoryUserPassword_))
+    , isPasswordEncrypted_(std::move(other.isPasswordEncrypted_))
+    , mergedComposeFile_(std::move(other.mergedComposeFile_))
 {
 }
 
-wstring const & StoreDataComposeDeploymentInstance::get_Type() const
+std::wstring const & StoreDataComposeDeploymentInstance::get_Type() const
 {
     return Constants::StoreType_ComposeDeploymentInstance;
 }
 
-wstring StoreDataComposeDeploymentInstance::ConstructKey() const
+std::wstring StoreDataComposeDeploymentInstance::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         this->GetDeploymentNameKeyPrefix(),
@@ -99,7 +98,7 @@ wstring StoreDataComposeDeploymentInstance::ConstructKey() const
 
 std::wstring StoreDataComposeDeploymentInstance::GetDeploymentNameKeyPrefix() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         deploymentName_,
@@ -120,7 +119,7 @@ void StoreDataComposeDeploymentInstance::WriteTo(Common::TextWriter & w, Common:
 
 ErrorCode StoreDataComposeDeploymentInstance::UpdateMergedComposeFile(
     Store::StoreTransaction &storeTx, 
-    wstring const& mergedComposeFile)
+    std::wstring const& mergedComposeFile)
 {
     this->mergedComposeFile_ = mergedComposeFile;
     return storeTx.Update(*this);

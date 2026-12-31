@@ -18,7 +18,6 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -28,7 +27,7 @@ ReconfigurationTask::ReconfigurationTask(FailoverManager * fm)
 {
 }
 
-void ReconfigurationTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, vector<StateMachineActionUPtr> & actions)
+void ReconfigurationTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, std::vector<StateMachineActionUPtr> & actions)
 {
     FailoverUnit & failoverUnit = *lockedFailoverUnit;
 
@@ -61,7 +60,7 @@ void ReconfigurationTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailov
     {
         if (failoverUnit.ToBePromotedSecondaryExists &&
             (failoverUnit.CurrentConfiguration.DownSecondaryCount == 0 ||
-            (failoverUnit.CurrentConfiguration.ReplicaCount == static_cast<size_t>(failoverUnit.MinReplicaSetSize) && !failoverUnit.IsQuorumLost())) &&
+            (failoverUnit.CurrentConfiguration.ReplicaCount == static_cast<std::size_t>(failoverUnit.MinReplicaSetSize) && !failoverUnit.IsQuorumLost())) &&
             failoverUnit.CurrentConfiguration.StableReplicaCount > 0 &&
 			failoverUnit.CurrentConfiguration.StandByReplicaCount == 0 &&
             failoverUnit.InBuildReplicaCount == 0 &&
@@ -107,7 +106,7 @@ void ReconfigurationTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailov
 
     if (failoverUnit.CurrentConfigurationEpoch.DataLossVersion != currentEpoch.DataLossVersion)
     {
-        actions.push_back(make_unique<TraceDataLossAction>(failoverUnit.Id, currentEpoch));
+        actions.push_back(std::make_unique<TraceDataLossAction>(failoverUnit.Id, currentEpoch));
 
         if (failoverUnit.Id.Guid == Constants::FMServiceGuid)
         {
@@ -205,8 +204,8 @@ void ReconfigurationTask::ReconfigPrimary(LockedFailoverUnitPtr & lockedFailover
         return;
     }
 
-    size_t ccUpCount = 0;
-    size_t ccRemainingCount = 0;
+    std::size_t ccUpCount = 0;
+    std::size_t ccRemainingCount = 0;
     for (ReplicaIterator it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator; it++)
     {
         if (!it->IsDropped)
@@ -243,8 +242,8 @@ void ReconfigurationTask::ReconfigPrimary(LockedFailoverUnitPtr & lockedFailover
     }
     else
     {
-        size_t pcUpCount = failoverUnit.PreviousConfiguration.UpCount;
-        size_t pcRemainingCount = failoverUnit.PreviousConfiguration.ReplicaCount - failoverUnit.PreviousConfiguration.DroppedCount;
+        std::size_t pcUpCount = failoverUnit.PreviousConfiguration.UpCount;
+        std::size_t pcRemainingCount = failoverUnit.PreviousConfiguration.ReplicaCount - failoverUnit.PreviousConfiguration.DroppedCount;
 
         if (pcUpCount < failoverUnit.PreviousConfiguration.ReadQuorumSize && pcUpCount < pcRemainingCount)
         {
@@ -289,7 +288,7 @@ void ReconfigurationTask::ReconfigPrimary(LockedFailoverUnitPtr & lockedFailover
     {
         newPrimary = failoverUnit.EndIterator;
 
-        vector<ReplicaIterator> newPrimaryList;
+        std::vector<ReplicaIterator> newPrimaryList;
 
         for (ReplicaIterator it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator; it++)
         {
@@ -350,7 +349,7 @@ void ReconfigurationTask::ReconfigPrimary(LockedFailoverUnitPtr & lockedFailover
         // Update other down secondary.
         for (ReplicaIterator it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator; it++)
         {
-            if (it->IsInCurrentConfiguration && !it->IsUp && failoverUnit.CurrentConfiguration.ReplicaCount > static_cast<size_t>(failoverUnit.MinReplicaSetSize))
+            if (it->IsInCurrentConfiguration && !it->IsUp && failoverUnit.CurrentConfiguration.ReplicaCount > static_cast<std::size_t>(failoverUnit.MinReplicaSetSize))
             {
                 failoverUnit.RemoveFromCurrentConfiguration(it);
             }
@@ -369,8 +368,8 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
 {
     FailoverUnit & failoverUnit = *lockedFailoverUnit;
 
-    size_t downSecondaryCount = 0;
-    size_t readyIdleCount = 0;
+    std::size_t downSecondaryCount = 0;
+    std::size_t readyIdleCount = 0;
     bool hasPendingRemoveSecondary = false;
     for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator; ++it)
     {
@@ -387,7 +386,7 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
     }
 
     if (downSecondaryCount > 0 &&
-        (failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount > static_cast<size_t>(failoverUnit.MinReplicaSetSize) ||
+        (failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount > static_cast<std::size_t>(failoverUnit.MinReplicaSetSize) ||
         hasPendingRemoveSecondary))
     {
         // During cold recovery, FM can learn of a secondary restart before
@@ -402,7 +401,7 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
         lockedFailoverUnit.EnableUpdate();
         failoverUnit.StartReconfiguration(false /*isPrimaryChange*/);
 
-        for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator && failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount > static_cast<size_t>(failoverUnit.MinReplicaSetSize); ++it)
+        for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator && failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount > static_cast<std::size_t>(failoverUnit.MinReplicaSetSize); ++it)
         {
             if (it->IsCurrentConfigurationSecondary && it->IsDropped)
             {
@@ -410,7 +409,7 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
             }
         }
 
-        for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator && failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount > static_cast<size_t>(failoverUnit.MinReplicaSetSize); ++it)
+        for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator && failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount > static_cast<std::size_t>(failoverUnit.MinReplicaSetSize); ++it)
         {
             if (it->IsCurrentConfigurationSecondary && !it->IsDropped && !it->IsUp)
             {
@@ -419,7 +418,7 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
         }
     }
 
-    if (readyIdleCount > 0 && failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount >= static_cast<size_t>(failoverUnit.MinReplicaSetSize))
+    if (readyIdleCount > 0 && failoverUnit.CurrentConfiguration.ReplicaCount + readyIdleCount >= static_cast<std::size_t>(failoverUnit.MinReplicaSetSize))
     {
         for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator; ++it)
         {
@@ -436,8 +435,8 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
         }
     }
 
-    size_t count = failoverUnit.CurrentConfiguration.ReplicaCount;
-    for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator && count > static_cast<size_t>(failoverUnit.TargetReplicaSetSize); ++it)
+    std::size_t count = failoverUnit.CurrentConfiguration.ReplicaCount;
+    for (auto it = failoverUnit.BeginIterator; it != failoverUnit.EndIterator && count > static_cast<std::size_t>(failoverUnit.TargetReplicaSetSize); ++it)
     {
         if (it->IsCurrentConfigurationSecondary && it->IsToBeDropped && it->IsReady)
         {
@@ -460,7 +459,7 @@ void ReconfigurationTask::ReconfigSecondary(LockedFailoverUnitPtr & lockedFailov
             if (it->IsToBeDroppedByPLB &&
                 it->IsInCurrentConfiguration &&
                 failoverUnit.PotentialReplicaCount == 0u &&
-                failoverUnit.CurrentConfiguration.UpCount <= static_cast<size_t>(failoverUnit.TargetReplicaSetSize))
+                failoverUnit.CurrentConfiguration.UpCount <= static_cast<std::size_t>(failoverUnit.TargetReplicaSetSize))
             {
                 lockedFailoverUnit.EnableUpdate();
                 it->IsToBeDroppedByPLB = false;

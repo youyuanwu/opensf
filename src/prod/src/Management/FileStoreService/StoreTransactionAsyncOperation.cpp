@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Store;
@@ -46,7 +45,7 @@ ErrorCode StoreTransactionAsyncOperation::End(Common::AsyncOperationSPtr const &
 
 void StoreTransactionAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 {    
-    auto jobItem = make_unique<DefaultTimedJobItem<RequestManager>>(
+    auto jobItem = std::make_unique<DefaultTimedJobItem<RequestManager>>(
         timeoutHelper_.GetRemainingTime(),
         [thisSPtr, this](RequestManager &)
     {
@@ -64,7 +63,7 @@ void StoreTransactionAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr
         this->TryComplete(thisSPtr, ErrorCodeValue::Timeout);
     });
 
-    if(!this->requestManager_.storeTransactionProcessingJobQueue_->Enqueue(move(jobItem)))
+    if(!this->requestManager_.storeTransactionProcessingJobQueue_->Enqueue(std::move(jobItem)))
     {
         WriteWarning(
             TraceComponent,
@@ -101,7 +100,7 @@ void StoreTransactionAsyncOperation::CreateStoreTransaction(Common::AsyncOperati
         return;
     }
 
-    this->StartStoreTransaction(move(storeTx), thisSPtr);
+    this->StartStoreTransaction(std::move(storeTx), thisSPtr);
 }
 
 void StoreTransactionAsyncOperation::StartStoreTransaction(StoreTransactionUPtr && storeTx, AsyncOperationSPtr const & thisSPtr)
@@ -134,7 +133,7 @@ void StoreTransactionAsyncOperation::StartStoreTransaction(StoreTransactionUPtr 
     // the operation is transition into Intermediate state since on Timeout
     // we will fail the operation and leave the file in intermediate state.
     auto operation = StoreTransaction::BeginCommit(
-        move(*storeTx),
+        std::move(*storeTx),
         TimeSpan::MaxValue, 
         [this](AsyncOperationSPtr const & operation) { this->OnCommitCompleted(operation, false); },
         thisSPtr);
@@ -186,7 +185,7 @@ void StoreTransactionAsyncOperation::OnRetriableError(AsyncOperationSPtr const &
             timer->Cancel();
 
             // On failure, retry is scheduled through JobQueue
-            auto jobItem = make_unique<DefaultTimedJobItem<RequestManager>>(
+            auto jobItem = std::make_unique<DefaultTimedJobItem<RequestManager>>(
                 timeoutHelper_.GetRemainingTime(),
                 [thisSPtr, this](RequestManager &)
             {
@@ -201,7 +200,7 @@ void StoreTransactionAsyncOperation::OnRetriableError(AsyncOperationSPtr const &
                 this->TryComplete(thisSPtr, ErrorCodeValue::Timeout);
             });
 
-            if(!this->requestManager_.storeTransactionProcessingJobQueue_->Enqueue(move(jobItem)))
+            if(!this->requestManager_.storeTransactionProcessingJobQueue_->Enqueue(std::move(jobItem)))
             {
                 WriteWarning(
                     TraceComponent,

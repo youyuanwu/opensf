@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -17,7 +15,7 @@ ServiceTypeStatusEventArgs::ServiceTypeStatusEventArgs(
     std::uint64_t const sequenceNumber,
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext activationContext,
-    wstring const & servicePackagePublicActivationId)
+    std::wstring const & servicePackagePublicActivationId)
     : sequenceNumber_(sequenceNumber)
     , serviceTypeId_(serviceTypeId)
     , activationContext_(activationContext)
@@ -35,9 +33,9 @@ ServiceTypeStatusEventArgs::ServiceTypeStatusEventArgs(ServiceTypeStatusEventArg
 
 ServiceTypeStatusEventArgs::ServiceTypeStatusEventArgs(ServiceTypeStatusEventArgs && other)
     : sequenceNumber_(other.sequenceNumber_)
-    , serviceTypeId_(move(other.serviceTypeId_))
-    , activationContext_(move(other.activationContext_))
-    , servicePackagePublicActivationId_(move(other.servicePackagePublicActivationId_))
+    , serviceTypeId_(std::move(other.serviceTypeId_))
+    , activationContext_(std::move(other.activationContext_))
+    , servicePackagePublicActivationId_(std::move(other.servicePackagePublicActivationId_))
 {
 }
 
@@ -58,16 +56,16 @@ ServiceTypeStatusEventArgs const & ServiceTypeStatusEventArgs::operator = (Servi
 {
     if (this != &other)
     {
-        this->serviceTypeId_ = move(other.serviceTypeId_);
+        this->serviceTypeId_ = std::move(other.serviceTypeId_);
         this->sequenceNumber_ = other.sequenceNumber_;
-        this->activationContext_ = move(other.activationContext_);
-        this->servicePackagePublicActivationId_ = move(other.servicePackagePublicActivationId_);
+        this->activationContext_ = std::move(other.activationContext_);
+        this->servicePackagePublicActivationId_ = std::move(other.servicePackagePublicActivationId_);
     }
 
     return *this;
 }
 
-wstring const & ServiceTypeStatusEventArgs::get_ServicePackagePublicActivationId() const
+std::wstring const & ServiceTypeStatusEventArgs::get_ServicePackagePublicActivationId() const
 {
     return servicePackagePublicActivationId_;
 }

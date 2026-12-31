@@ -9,6 +9,7 @@
 #include "ComTestOperation.h"
 
  
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.replication.contracts;
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 
 namespace ReplicationUnitTest
 {
-    using namespace std;
     using namespace Common;
 
     using namespace Reliability::ReplicationComponent;
@@ -52,16 +52,16 @@ namespace ReplicationUnitTest
             numberOfCopyContextOperations_);            
 
         // Add first entry, epoch 0, LSN -1
-        progressVector_.push_back(pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER>(
+        progressVector_.push_back(std::pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER>(
             InitialEpoch, 
             Constants::NonInitializedLSN));
     }
 
     std::wstring ComTestStateProvider::GetProgressVectorString() const
     {
-        wstring content;
+        std::wstring content;
         StringWriter writer(content);
-        for_each(progressVector_.begin(), progressVector_.end(),
+        std::for_each(progressVector_.begin(), progressVector_.end(),
             [&writer] (ProgressVectorEntry const & entry)
             {
                 FABRIC_EPOCH const & epoch = entry.first;
@@ -74,7 +74,7 @@ namespace ReplicationUnitTest
     void ComTestStateProvider::ClearProgressVector()
     {
         progressVector_.clear();
-        progressVector_.push_back(pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER>(
+        progressVector_.push_back(std::pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER>(
             InitialEpoch, 
             Constants::NonInitializedLSN));
     }
@@ -110,7 +110,7 @@ namespace ReplicationUnitTest
         Common::AcquireWriteLock grab(progressVectorLock_);
         // Update previous entry with current provided LSN
         progressVector_[progressVector_.size() - 1].second = previousEpochLastSequenceNumber;
-        progressVector_.push_back(pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER>(
+        progressVector_.push_back(std::pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER>(
             *epoch, 
             Constants::NonInitializedLSN));
 
@@ -238,7 +238,7 @@ namespace ReplicationUnitTest
                 L"PrimaryCopyEnum",
                 numberOfCopyOperations_, 
                 numberOfCopyContextOperations_,
-                move(contextEnumPtr),
+                std::move(contextEnumPtr),
                 *this,
                 root_).DetachNoRelease();
         }
@@ -404,7 +404,7 @@ namespace ReplicationUnitTest
     };
 
     ComTestStateProvider::ComTestAsyncEnumOperationData::ComTestAsyncEnumOperationData(
-        wstring const & id,
+        std::wstring const & id,
         std::int64_t numberOfOperations,
         ComTestStateProvider const & stateProvider,
         Common::ComponentRoot const & root)
@@ -421,7 +421,7 @@ namespace ReplicationUnitTest
     }
 
     ComTestStateProvider::ComTestAsyncEnumOperationData::ComTestAsyncEnumOperationData(
-        wstring const & id,
+        std::wstring const & id,
         std::int64_t numberOfOperations,
         std::int64_t numberOfInnerOperations,
         Common::ComPointer<IFabricOperationDataStream> && enumerator,
@@ -432,7 +432,7 @@ namespace ReplicationUnitTest
             id_(id),
             numberOfOperations_(numberOfOperations),
             numberOfInnerOperations_(numberOfInnerOperations),
-            inEnumerator_(move(enumerator)),
+            inEnumerator_(std::move(enumerator)),
             currentIndex_(0),
             stateProvider_(stateProvider),
             rootSPtr_(root.shared_from_this())
@@ -462,7 +462,7 @@ namespace ReplicationUnitTest
         ComPointer<ComTestAsyncEnumOperationData> thisCPtr;
         thisCPtr.SetAndAddRef(this);
 
-        ComPointer<ComGetNextOperation> getOperation = make_com<ComGetNextOperation>(move(thisCPtr));
+        ComPointer<ComGetNextOperation> getOperation = make_com<ComGetNextOperation>(std::move(thisCPtr));
 
         HRESULT hr = getOperation->Initialize(callback);
         if (FAILED(hr)) { return hr; }

@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;
@@ -62,7 +61,7 @@ void CleanupAsyncOperation::RunCleanup(AsyncOperationSPtr const & thisSPtr)
     auto storeTx = StoreTransaction::Create(owner_.ReplicatedStore, owner_.PartitionedReplicaId, this->ActivityId);
 
     // Read from the store, filtering by task ID prefix.
-    vector<RepairTaskContext> contexts;
+    std::vector<RepairTaskContext> contexts;
     auto error = storeTx.ReadPrefix<RepairTaskContext>(
         Constants::StoreType_RepairTaskContext,
         L"",
@@ -78,7 +77,7 @@ void CleanupAsyncOperation::RunCleanup(AsyncOperationSPtr const & thisSPtr)
 
     storeTx.CommitReadOnly();
 
-    size_t originalTotalTaskCount = contexts.size();
+    std::size_t originalTotalTaskCount = contexts.size();
 
     // Remove all active tasks
     contexts.erase(
@@ -101,7 +100,7 @@ void CleanupAsyncOperation::RunCleanup(AsyncOperationSPtr const & thisSPtr)
     });
 
     auto now = DateTime::Now();
-    size_t totalTaskCount = originalTotalTaskCount;
+    std::size_t totalTaskCount = originalTotalTaskCount;
 
     auto& config = RepairManagerConfig::GetConfig();
     int maxDesiredTaskCount = config.DesiredTotalTasks;
@@ -147,7 +146,7 @@ void CleanupAsyncOperation::RunCleanup(AsyncOperationSPtr const & thisSPtr)
             // Attempt to delete it asynchronously, result does not matter
             AsyncOperation::CreateAndStart<DeleteRepairRequestAsyncOperation>(
                 owner_,
-                move(requestBody),
+                std::move(requestBody),
                 currentNestedActivityId_,
                 TimeSpan::MaxValue,
                 [this](AsyncOperationSPtr const & operation) { this->OnDeleteTaskComplete(operation); },

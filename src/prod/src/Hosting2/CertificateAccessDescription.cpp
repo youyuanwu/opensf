@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.hosting.activation;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -22,7 +20,7 @@ CertificateAccessDescription::CertificateAccessDescription()
 
 CertificateAccessDescription::CertificateAccessDescription(
     SecretsCertificateDescription const & certificate,
-    vector<wstring> const & userSids,
+    std::vector<std::wstring> const & userSids,
     std::uint32_t accessMask) : certificate_(certificate),
     userSids_(userSids),
     accessMask_(accessMask)
@@ -38,9 +36,9 @@ CertificateAccessDescription::CertificateAccessDescription(
 }
 
 CertificateAccessDescription::CertificateAccessDescription(CertificateAccessDescription && other) 
-    : certificate_(move(other.certificate_)),
-    userSids_(move(other.userSids_)),
-    accessMask_(move(other.accessMask_))
+    : certificate_(std::move(other.certificate_)),
+    userSids_(std::move(other.userSids_)),
+    accessMask_(std::move(other.accessMask_))
 {
 }
 
@@ -60,8 +58,8 @@ CertificateAccessDescription const & CertificateAccessDescription::operator = (C
 {
     if (this != &other)
     {
-        this->certificate_ = move(other.certificate_);
-        this->userSids_ = move(other.userSids_);
+        this->certificate_ = std::move(other.certificate_);
+        this->userSids_ = std::move(other.userSids_);
         this->accessMask_ = other.accessMask_;
     }
 

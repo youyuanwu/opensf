@@ -27,7 +27,6 @@ import opensf.win32.errors;
 import opensf.win32.records;
 
 using namespace Transport;
-using namespace std;
 using namespace Common;
 using namespace LeaseWrapper;
 
@@ -111,7 +110,7 @@ void __cdecl OnArbitration(
 
     if (context != NULL)
     {
-        wstring remoteLeaseAddress = wformatString("{0}:{1}", remoteSocketAddress->Address, remoteSocketAddress->Port);
+        std::wstring remoteLeaseAddress = wformatString("{0}:{1}", remoteSocketAddress->Address, remoteSocketAddress->Port);
 
         LeaseAgent *la = (LeaseAgent *) context;
         la->Arbitrate(localApplicationHandle, localInstance, localTTL, remoteLeaseAddress, remoteInstance, remoteTTL, remoteVersion, monitorLeaseInstance, subjectLeaseInstance, remoteArbitrationDurationUpperBound);
@@ -183,7 +182,7 @@ LeaseAgentConfiguration::LeaseAgentConfiguration(LeaseAgentConfiguration const &
 {
 }
 
-std::function<void(int, wstring const &, wstring const &)> LeaseAgent::healthReportCallback_;
+std::function<void(int, std::wstring const &, std::wstring const &)> LeaseAgent::healthReportCallback_;
 Common::Global<Common::RwLock> LeaseAgent::healthReportGlobalLock_ = Common::make_global<Common::RwLock>();
 
 TimeSpan LeaseAgent::LeaseDuration() const
@@ -289,7 +288,7 @@ HANDLE LeaseAgent::RegisterLeasingApplication(SecuritySettings const & securityS
 #endif
 }
 
-void LeaseAgent::UnregisterLeasingApplication(HANDLE handle, wstring const & leasingApplicationId, BOOL isDelayed)
+void LeaseAgent::UnregisterLeasingApplication(HANDLE handle, std::wstring const & leasingApplicationId, BOOL isDelayed)
 {
     if ( !dummyLeaseDriverEnabled_ )
     {
@@ -377,7 +376,7 @@ BOOL LeaseAgent::SetGlobalLeaseExpirationTime(LONGLONG expireTime)
     }
 }
 
-BOOL LeaseAgent::GetRemoteLeaseExpirationTime(wstring const & remoteLeasingApplicationId, StopwatchTime & monitorExpireTime, StopwatchTime & subjectExpireTime)
+BOOL LeaseAgent::GetRemoteLeaseExpirationTime(std::wstring const & remoteLeasingApplicationId, StopwatchTime & monitorExpireTime, StopwatchTime & subjectExpireTime)
 {
     BOOL result;
     LONG monitorTTL = 0;
@@ -600,7 +599,7 @@ BOOL LeaseAgent::SetSecurityDescriptor()
 }
 
 bool LeaseAgent::InitializeListenEndpoint(
-    wstring const & leaseAgentAddress,
+    std::wstring const & leaseAgentAddress,
     TRANSPORT_LISTEN_ENDPOINT & listenEndPoint)
 {
     return InitializeListenEndpoint(this, leaseAgentAddress, listenEndPoint);
@@ -608,7 +607,7 @@ bool LeaseAgent::InitializeListenEndpoint(
 
 bool LeaseAgent::InitializeListenEndpoint(
     LeaseAgent* leaseAgent,
-    wstring const & LeaseAgentAddress,
+    std::wstring const & LeaseAgentAddress,
     TRANSPORT_LISTEN_ENDPOINT & listenEndPoint)
 {
     WriteInfo(TraceState, "Resolve ListenEndPoint for lease agent: {0}", LeaseAgentAddress);
@@ -646,7 +645,7 @@ bool LeaseAgent::InitializeListenEndpoint(
     else if (error.ToHResult() == opensf::win32::FromWin32(opensf::win32::SocketInvalidArgument))
     {
         // LeaseAgentAddress has hostname
-        wstring hostname;
+        std::wstring hostname;
         std::uint16_t port;
         if (!TcpTransportUtility::TryParseHostNameAddress(
                 LeaseAgentAddress,
@@ -707,7 +706,7 @@ bool LeaseAgent::InitializeLeaseConfigDurations(LEASE_CONFIG_DURATIONS & duratio
 ErrorCode LeaseAgent::Restart(std::wstring const & newLeasingApplicationId)
 {
     HANDLE oldHandle;
-    wstring oldId;
+    std::wstring oldId;
     {
         AcquireExclusiveLock lock(leaseAgentLock_);
         oldId = leaseAgentConfig_.leasingApplicationId_;
@@ -730,7 +729,7 @@ ErrorCode LeaseAgent::OnOpen()
 
     if (!leaseSecurity_)
     {
-        leaseSecurity_ = make_shared<TransportSecurity>();
+        leaseSecurity_ = std::make_shared<TransportSecurity>();
         auto error = leaseSecurity_->Set(initialSecuritySetting_);
         if (!error.IsSuccess())
         {
@@ -854,7 +853,7 @@ void LeaseAgent::OnAbort()
 void LeaseAgent::Cleanup(bool isDelayed)
 {
     HANDLE oldHandle = opensf::win32::InvalidHandleValue;
-    wstring id;
+    std::wstring id;
     {
         AcquireExclusiveLock lock(leaseAgentLock_);
         id = leaseAgentConfig_.leasingApplicationId_;
@@ -931,7 +930,7 @@ HANDLE LeaseAgent::InternalClose()
     return oldHandle;
 }
 
-LeasePartner* LeaseAgent::GetLeasePartnerByAddress(wstring const & remoteLeaseAddress)
+LeasePartner* LeaseAgent::GetLeasePartnerByAddress(std::wstring const & remoteLeaseAddress)
 {
     for (auto it = leases_.begin(); it != leases_.end(); ++it)
     {
@@ -945,9 +944,9 @@ LeasePartner* LeaseAgent::GetLeasePartnerByAddress(wstring const & remoteLeaseAd
 }
 
 void LeaseAgent::Establish(
-    wstring const & remoteLeasingApplicationId,
-    wstring const & remoteFaultDomain,
-    wstring const & remoteLeaseAddress,
+    std::wstring const & remoteLeasingApplicationId,
+    std::wstring const & remoteFaultDomain,
+    std::wstring const & remoteLeaseAddress,
     std::int64_t remoteLeaseAgentInstanceId,
     LEASE_DURATION_TYPE leaseTimeoutType)
 {
@@ -968,9 +967,9 @@ void LeaseAgent::Establish(
 }
 
 AsyncOperationSPtr LeaseAgent::BeginEstablish(
-    wstring const & remoteLeasingApplicationId,
-    wstring const & remoteFaultDomain,
-    wstring const &remoteLeaseAgentAddress,
+    std::wstring const & remoteLeasingApplicationId,
+    std::wstring const & remoteFaultDomain,
+    std::wstring const &remoteLeaseAgentAddress,
     std::int64_t remoteLeaseAgentInstanceId,
     LEASE_DURATION_TYPE leaseTimeoutType,
     TimeSpan timeout,
@@ -989,7 +988,7 @@ AsyncOperationSPtr LeaseAgent::BeginEstablish(
     auto iter = leases_.find( remoteLeasingApplicationId );
     if (iter == leases_.end())
     {
-        lease = make_shared<LeasePartner>(*this, appHandle_, leaseAgentConfig_.leasingApplicationId_, remoteLeasingApplicationId, remoteFaultDomain, remoteLeaseAgentAddress, remoteLeaseAgentInstanceId);
+        lease = std::make_shared<LeasePartner>(*this, appHandle_, leaseAgentConfig_.leasingApplicationId_, remoteLeasingApplicationId, remoteFaultDomain, remoteLeaseAgentAddress, remoteLeaseAgentInstanceId);
         leases_.insert( LeasePartnerMap::value_type( remoteLeasingApplicationId, lease ) );
     }
     else
@@ -1015,7 +1014,7 @@ void LeaseAgent::RetryEstablish( LeasePartnerSPtr const & leaseParnter, LEASE_DU
     }
 }
 
-void LeaseAgent::Terminate( wstring const & remoteLeasingApplicationId )
+void LeaseAgent::Terminate( std::wstring const & remoteLeasingApplicationId )
 {
     AcquireExclusiveLock lock(leaseAgentLock_);
     if (!appHandle_)
@@ -1096,7 +1095,7 @@ void LeaseAgent::OnLeaseFailed()
         [this, root] () mutable { this->leasingApp_.OnLeaseFailed(); });
 }
 
-void LeaseAgent::OnRemoteLeasingApplicationFailed( wstring const & remoteLeasingApplicationId )
+void LeaseAgent::OnRemoteLeasingApplicationFailed( std::wstring const & remoteLeasingApplicationId )
 {
     {
         // Find and Erase Lease Partner
@@ -1134,7 +1133,7 @@ void LeaseAgent::Arbitrate(
     HANDLE appHandle,
     std::int64_t localInstance,
     long localTTL,
-    wstring const & remoteLeaseAddress,
+    std::wstring const & remoteLeaseAddress,
     std::int64_t remoteInstance,
     long remoteTTL,
     USHORT remoteVersion,
@@ -1404,7 +1403,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
         return errorCode;
     }
 
-    leaseSecurity_ = move(leaseTransportSecurityNew);
+    leaseSecurity_ = std::move(leaseTransportSecurityNew);
     DWORD winErrorCode;
 
 #ifdef PLATFORM_UNIX
@@ -1461,7 +1460,7 @@ void LeaseAgent::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) 
     w.Write("{0}@{1}", leaseAgentConfig_.leasingApplicationId_, leaseAgentConfig_.localLeaseAddress_);
 }
 
-void LeaseAgent::SetHealthReportCallback(std::function<void(int, wstring const &, wstring const &)> & callback)
+void LeaseAgent::SetHealthReportCallback(std::function<void(int, std::wstring const &, std::wstring const &)> & callback)
 {
     AcquireExclusiveLock lock(*healthReportGlobalLock_);
     healthReportCallback_ = callback;

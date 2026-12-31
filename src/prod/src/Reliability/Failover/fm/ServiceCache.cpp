@@ -40,7 +40,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -51,9 +50,9 @@ ServiceCache::ServiceCache(
     FailoverManager& fm,
     FailoverManagerStore& fmStore,
     InstrumentedPLB & plb,
-    vector<ApplicationInfoSPtr> const & applications,
-    vector<ServiceTypeSPtr> const & serviceTypes,
-    vector<ServiceInfoSPtr> const & services)
+    std::vector<ApplicationInfoSPtr> const & applications,
+    std::vector<ServiceTypeSPtr> const & serviceTypes,
+    std::vector<ServiceInfoSPtr> const & services)
     : fm_(fm),
     fmStore_(fmStore),
     plb_(plb),
@@ -68,8 +67,8 @@ ServiceCache::ServiceCache(
     for (ApplicationInfoSPtr const & application : applications)
     {
         ApplicationInfoSPtr applicationInfo = application;
-        ApplicationEntrySPtr applicationEntry = make_shared<CacheEntry<ApplicationInfo>>(move(applicationInfo));
-        applications_.insert(make_pair(application->ApplicationId, move(applicationEntry)));
+        ApplicationEntrySPtr applicationEntry = std::make_shared<CacheEntry<ApplicationInfo>>(std::move(applicationInfo));
+        applications_.insert(std::make_pair(application->ApplicationId, std::move(applicationEntry)));
     }
 
     for (ServiceTypeSPtr const & serviceType : serviceTypes)
@@ -78,9 +77,9 @@ ServiceCache::ServiceCache(
 
         ASSERT_IF(it == applications_.end(), "Application not found for service type: {0}", serviceType->Type);
 
-        ServiceTypeSPtr newServiceType = make_shared<ServiceType>(*serviceType, it->second);
-        ServiceTypeEntrySPtr serviceTypeEntry = make_shared<CacheEntry<ServiceType>>(move(newServiceType));
-        serviceTypes_.insert(make_pair(serviceType->Type, move(serviceTypeEntry)));
+        ServiceTypeSPtr newServiceType = std::make_shared<ServiceType>(*serviceType, it->second);
+        ServiceTypeEntrySPtr serviceTypeEntry = std::make_shared<CacheEntry<ServiceType>>(std::move(newServiceType));
+        serviceTypes_.insert(std::make_pair(serviceType->Type, std::move(serviceTypeEntry)));
     }
 
     for (ServiceInfoSPtr const & service : services)
@@ -94,10 +93,10 @@ ServiceCache::ServiceCache(
 
         ASSERT_IF(!serviceType, "Service type not found for service: {0}", service->ServiceDescription);
 
-        ServiceInfoSPtr newService = make_shared<ServiceInfo>(*service);
+        ServiceInfoSPtr newService = std::make_shared<ServiceInfo>(*service);
         newService->ServiceType = serviceType;
-        ServiceEntrySPtr serviceEntry = make_shared<CacheEntry<ServiceInfo>>(move(newService));
-        services_.insert(make_pair(service->Name, move(serviceEntry)));
+        ServiceEntrySPtr serviceEntry = std::make_shared<CacheEntry<ServiceInfo>>(std::move(newService));
+        services_.insert(std::make_pair(service->Name, std::move(serviceEntry)));
     }
 
     if (!fm.IsMaster)
@@ -133,7 +132,7 @@ void ServiceCache::StartPeriodicTask()
 
     ServicePeriodicTaskCounts taskCounts;
 
-    vector<ServiceEntrySPtr> servicesToUpdate;
+    std::vector<ServiceEntrySPtr> servicesToUpdate;
 
     {
         AcquireWriteLock grab(lock_);
@@ -176,11 +175,11 @@ void ServiceCache::StartPeriodicTask()
         ErrorCode error = (*it)->Lock(*it, lockedServiceInfo, TimeSpan::Zero);
         if (error.IsSuccess() && lockedServiceInfo->HealthSequence < invalidateSequence_)
         {
-            ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo);
+            ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo);
             newServiceInfo->HealthSequence = GetNextHealthSequence();
             newServiceInfo->PersistenceState = PersistenceState::ToBeUpdated;
 
-            auto lockedServiceInfoMover = MoveUPtr<LockedServiceInfo>(move(make_unique<LockedServiceInfo>(move(lockedServiceInfo))));
+            auto lockedServiceInfoMover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
             auto newServiceInfoPtr = newServiceInfo.get();
 
             fmStore_.BeginUpdateData(
@@ -197,7 +196,7 @@ void ServiceCache::StartPeriodicTask()
                         fm_.ServiceEvents.UpdatedHealthSequence(newServiceInfo->Name, *newServiceInfo, commitDuration);
 
                         auto lockedServiceInfo = lockedServiceInfoMover.TakeUPtr();
-                        lockedServiceInfo->Commit(move(newServiceInfo));
+                        lockedServiceInfo->Commit(std::move(newServiceInfo));
                     }
                     else
                     {
@@ -239,10 +238,10 @@ void ServiceCache::InitializeHealthState()
         }
     }
 
-    size_t reportCount = 0;
+    std::size_t reportCount = 0;
     if (initialSequence_ > progress)
     {
-        vector<HealthReport> reports;
+        std::vector<HealthReport> reports;
 
         for (auto it = services_.begin(); it != services_.end(); ++it)
         {
@@ -256,7 +255,7 @@ void ServiceCache::InitializeHealthState()
         reportCount = reports.size();
         if (reportCount > 0)
         {
-            fm_.HealthClient->AddHealthReports(move(reports));
+            fm_.HealthClient->AddHealthReports(std::move(reports));
         }
     }
 
@@ -292,7 +291,7 @@ void ServiceCache::ReportServiceHealth(ServiceInfoSPtr const & serviceInfo, Erro
     }
 }
 
-void ServiceCache::GetServices(vector<ServiceInfoSPtr> & services) const
+void ServiceCache::GetServices(std::vector<ServiceInfoSPtr> & services) const
 {
     AcquireReadLock grab(lock_);
 
@@ -303,7 +302,7 @@ void ServiceCache::GetServices(vector<ServiceInfoSPtr> & services) const
     }
 }
 
-void ServiceCache::GetServiceQueryResults(ServiceCacheFilter const & filter, /* [out] */ vector<ServiceQueryResult> & serviceResults) const
+void ServiceCache::GetServiceQueryResults(ServiceCacheFilter const & filter, /* [out] */ std::vector<ServiceQueryResult> & serviceResults) const
 {
     auto currentFabricCodeVersion = fm_.FabricUpgradeManager.CurrentVersionInstance.Version.CodeVersion;
 
@@ -321,7 +320,7 @@ void ServiceCache::GetServiceQueryResults(ServiceCacheFilter const & filter, /* 
     }
 }
 
-void ServiceCache::GetServiceGroupMemberQueryResults(ServiceCacheFilter const & filter, /* [out] */ vector<ServiceGroupMemberQueryResult> & serviceGroupMemberResults) const
+void ServiceCache::GetServiceGroupMemberQueryResults(ServiceCacheFilter const & filter, /* [out] */ std::vector<ServiceGroupMemberQueryResult> & serviceGroupMemberResults) const
 {
     auto currentFabricCodeVersion = fm_.FabricUpgradeManager.CurrentVersionInstance.Version.CodeVersion;
 
@@ -339,7 +338,7 @@ void ServiceCache::GetServiceGroupMemberQueryResults(ServiceCacheFilter const & 
     }
 }
 
-ErrorCode ServiceCache::GetServiceDescription(wstring const& serviceName, /* [out] */ ServiceDescription & serviceDescription) const
+ErrorCode ServiceCache::GetServiceDescription(std::wstring const& serviceName, /* [out] */ ServiceDescription & serviceDescription) const
 {
     AcquireReadLock grab(lock_);
 
@@ -373,13 +372,13 @@ ErrorCode ServiceCache::GetFMServiceForGFUMTransfer(/* [out] */ ServiceInfoSPtr 
     return ErrorCode::Success();
 }
 
-ServiceInfoSPtr ServiceCache::GetService(wstring const& serviceName) const
+ServiceInfoSPtr ServiceCache::GetService(std::wstring const& serviceName) const
 {
     AcquireReadLock grab(lock_);
     return GetServiceCallerHoldsLock(serviceName);
 }
 
-ServiceInfoSPtr ServiceCache::GetServiceCallerHoldsLock(wstring const& serviceName) const
+ServiceInfoSPtr ServiceCache::GetServiceCallerHoldsLock(std::wstring const& serviceName) const
 {
     auto it = services_.find(serviceName);
     if (it == services_.end())
@@ -404,15 +403,15 @@ ServiceInfoSPtr ServiceCache::GetServiceCallerHoldsLock(wstring const& serviceNa
             serviceTypeEntry == serviceTypes_.end(),
             "service type {0} not found for {1}", serviceInfo->ServiceDescription.Type, serviceName);
 
-        ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedService);
+        ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedService);
         newServiceInfo->ServiceType = serviceTypeEntry->second->Get();
-        lockedService.Commit(move(newServiceInfo));
+        lockedService.Commit(std::move(newServiceInfo));
     }
 
     return serviceEntry->Get();
 }
 
-void ServiceCache::GetServiceTypes(vector<ServiceTypeSPtr> & serviceTypes) const
+void ServiceCache::GetServiceTypes(std::vector<ServiceTypeSPtr> & serviceTypes) const
 {
     AcquireReadLock grab(lock_);
 
@@ -423,7 +422,7 @@ void ServiceCache::GetServiceTypes(vector<ServiceTypeSPtr> & serviceTypes) const
     }
 }
 
-bool ServiceCache::ServiceExists(wstring const& serviceName) const
+bool ServiceCache::ServiceExists(std::wstring const& serviceName) const
 {
     AcquireReadLock grab(lock_);
     return services_.find(serviceName) != services_.end();
@@ -446,7 +445,7 @@ ServiceTypeSPtr ServiceCache::GetServiceTypeCallerHoldsLock(ServiceTypeIdentifie
     return it->second->Get();
 }
 
-void ServiceCache::GetApplications(vector<ApplicationInfoSPtr> & applications) const
+void ServiceCache::GetApplications(std::vector<ApplicationInfoSPtr> & applications) const
 {
     AcquireReadLock grab(lock_);
 
@@ -478,9 +477,9 @@ void ServiceCache::CleanupServiceTypesAndApplications()
 {
     fm_.Events.PeriodicTaskBeginNoise(fm_.Id, PeriodicTaskName::ServiceCleanup);
 
-    vector<LockedServiceInfo> servicesToDelete;
-    vector<LockedServiceType> serviceTypesToDelete;
-    vector<LockedApplicationInfo> applicationsToDelete;
+    std::vector<LockedServiceInfo> servicesToDelete;
+    std::vector<LockedServiceType> serviceTypesToDelete;
+    std::vector<LockedApplicationInfo> applicationsToDelete;
 
     ServiceCounts counts;
 
@@ -501,7 +500,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
                 ErrorCode error = service->second->Lock(service->second, lockedService, TimeSpan::Zero);
                 if (error.IsSuccess() && lockedService->OperationLSN == serviceInfo->OperationLSN)
                 {
-                    servicesToDelete.push_back(move(lockedService));
+                    servicesToDelete.push_back(std::move(lockedService));
                 }
             }
 
@@ -571,7 +570,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
 
                     if (!exists)
                     {
-                        serviceTypesToDelete.push_back(move(lockedServiceType));
+                        serviceTypesToDelete.push_back(std::move(lockedServiceType));
                     }
                 }
             }
@@ -613,7 +612,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
 
                         if (lockedApplication->IsDeleted && !exists)
                         {
-                            applicationsToDelete.push_back(move(lockedApplication));
+                            applicationsToDelete.push_back(std::move(lockedApplication));
                         }
                     }
                 }
@@ -657,7 +656,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
         LockedServiceInfo & lockedService = *it;
         lockedService->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedServiceInfo>(move(make_unique<LockedServiceInfo>(move(lockedService))));
+        auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedService))));
         ServiceInfo & serviceInfo = *mover->Get();
 
         fmStore_.BeginUpdateData(
@@ -668,8 +667,8 @@ void ServiceCache::CleanupServiceTypesAndApplications()
                 ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveServiceCommitJobItemUPtr commitJobItem = make_unique<RemoveServiceCommitJobItem>(move(*mover.TakeUPtr()), commitDuration);
-                    fm_.CommitQueue.Enqueue(move(commitJobItem));
+                    RemoveServiceCommitJobItemUPtr commitJobItem = std::make_unique<RemoveServiceCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration);
+                    fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
             },
             fm_.CreateAsyncOperationRoot());
@@ -681,7 +680,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
         LockedServiceType & lockedServiceType = *it;
         lockedServiceType->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedServiceType>(move(make_unique<LockedServiceType>(move(lockedServiceType))));
+        auto mover = MoveUPtr<LockedServiceType>(std::move(std::make_unique<LockedServiceType>(std::move(lockedServiceType))));
         ServiceType & serviceType = *mover->Get();
 
         fmStore_.BeginUpdateData(
@@ -692,8 +691,8 @@ void ServiceCache::CleanupServiceTypesAndApplications()
                 ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveServiceTypeCommitJobItemUPtr commitJobItem = make_unique<RemoveServiceTypeCommitJobItem>(move(*mover.TakeUPtr()), commitDuration);
-                    fm_.CommitQueue.Enqueue(move(commitJobItem));
+                    RemoveServiceTypeCommitJobItemUPtr commitJobItem = std::make_unique<RemoveServiceTypeCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration);
+                    fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
             },
             fm_.CreateAsyncOperationRoot());
@@ -705,7 +704,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
         LockedApplicationInfo & lockedApplication = *it;
         lockedApplication->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedApplicationInfo>(move(make_unique<LockedApplicationInfo>(move(lockedApplication))));
+        auto mover = MoveUPtr<LockedApplicationInfo>(std::move(std::make_unique<LockedApplicationInfo>(std::move(lockedApplication))));
         ApplicationInfo & applicationInfo = *mover->Get();
 
         fmStore_.BeginUpdateData(
@@ -716,8 +715,8 @@ void ServiceCache::CleanupServiceTypesAndApplications()
                 ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveApplicationCommitJobItemUPtr commitJobItem = make_unique<RemoveApplicationCommitJobItem>(move(*mover.TakeUPtr()), commitDuration, 0);
-                    fm_.CommitQueue.Enqueue(move(commitJobItem));
+                    RemoveApplicationCommitJobItemUPtr commitJobItem = std::make_unique<RemoveApplicationCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration, 0);
+                    fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
             },
             fm_.CreateAsyncOperationRoot());
@@ -773,7 +772,7 @@ void ServiceCache::FinishRemoveApplication(LockedApplicationInfo & lockedApplica
     fm_.Events.AppRemoved(lockedApplicationInfo->IdString, lockedApplicationInfo->ApplicationId, commitDuration, plbDuration);
 }
 
-void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, std::uint64_t serviceInstance, std::uint64_t updateVersion)
+void ServiceCache::CompleteServiceUpdateAsync(std::wstring const& serviceName, std::uint64_t serviceInstance, std::uint64_t updateVersion)
 {
     LockedServiceInfo lockedServiceInfo;
     ErrorCode error = GetLockedService(serviceName, lockedServiceInfo);
@@ -790,11 +789,11 @@ void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, std::u
         return;
     }
 
-    ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo);
+    ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo);
     newServiceInfo->IsServiceUpdateNeeded = false;
     newServiceInfo->RepartitionInfo = nullptr;
 
-    auto mover = MoveUPtr<LockedServiceInfo>(move(make_unique<LockedServiceInfo>(move(lockedServiceInfo))));
+    auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
 
     fmStore_.BeginUpdateData(
         *newServiceInfo,
@@ -805,7 +804,7 @@ void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, std::u
             if (error.IsSuccess())
             {
                 auto lockedServiceInfo = mover.TakeUPtr();
-                InternalUpdateServiceInfoCache(*lockedServiceInfo, move(newServiceInfo), commitDuration, 0);
+                InternalUpdateServiceInfoCache(*lockedServiceInfo, std::move(newServiceInfo), commitDuration, 0);
             }
             else
             {
@@ -816,7 +815,7 @@ void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, std::u
 }
 
 AsyncOperationSPtr ServiceCache::BeginDeleteService(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     bool const isForce,
     std::uint64_t serviceInstance,
     AsyncCallback const& callback,
@@ -836,7 +835,7 @@ ErrorCode ServiceCache::EndDeleteService(AsyncOperationSPtr const& operation)
     return DeleteServiceAsyncOperation::End(operation);
 }
 
-void ServiceCache::MarkServiceAsToBeDeletedAsync(wstring const& serviceName, std::uint64_t serviceInstance)
+void ServiceCache::MarkServiceAsToBeDeletedAsync(std::wstring const& serviceName, std::uint64_t serviceInstance)
 {
     BeginDeleteService(
         serviceName,
@@ -853,7 +852,7 @@ void ServiceCache::MarkServiceAsToBeDeletedAsync(wstring const& serviceName, std
         fm_.CreateAsyncOperationRoot());
 }
 
-void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, std::uint64_t serviceInstance)
+void ServiceCache::MarkServiceAsDeletedAsync(std::wstring const& serviceName, std::uint64_t serviceInstance)
 {
     LockedServiceInfo lockedServiceInfo;
     ErrorCode error = GetLockedService(serviceName, lockedServiceInfo);
@@ -874,12 +873,12 @@ void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, std::ui
         return;
     }
 
-    ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo);
+    ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo);
     newServiceInfo->IsToBeDeleted = false;
     newServiceInfo->IsDeleted = true;
     newServiceInfo->HealthSequence = GetNextHealthSequence();
 
-    auto mover = MoveUPtr<LockedServiceInfo>(move(make_unique<LockedServiceInfo>(move(lockedServiceInfo))));
+    auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
 
     fmStore_.BeginUpdateData(
         *newServiceInfo,
@@ -895,7 +894,7 @@ void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, std::ui
                 auto lockedServiceInfo = mover.TakeUPtr();
                 std::int64_t plbDuration;
                 PLBDeleteService(newServiceInfo->ServiceDescription.Name, plbDuration);
-                InternalUpdateServiceInfoCache(*lockedServiceInfo, move(newServiceInfo), commitDuration, plbDuration);
+                InternalUpdateServiceInfoCache(*lockedServiceInfo, std::move(newServiceInfo), commitDuration, plbDuration);
             }
             else
             {
@@ -927,7 +926,7 @@ AsyncOperationSPtr ServiceCache::BeginDeleteApplication(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(ErrorCodeValue::StaleRequest, callback, state);
     }
 
-    ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo);
+    ApplicationInfoSPtr newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo);
     newAppInfo->IsDeleted = true;
 
     std::int64_t plbDuration;
@@ -955,24 +954,24 @@ AsyncOperationSPtr ServiceCache::BeginDeleteApplication(
 
     return fmStore_.BeginUpdateData(
         *newApplicationInfoPtr,
-        OperationContextCallback<tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>(callback, move(make_tuple(move(newAppInfo), move(lockedAppInfo), move(plbDuration)))),
+        OperationContextCallback<std::tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>(callback, std::move(std::make_tuple(std::move(newAppInfo), std::move(lockedAppInfo), std::move(plbDuration)))),
         state);
 }
 
 ErrorCode ServiceCache::EndDeleteApplication(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>> context = operation->PopOperationContext<tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>();
+    std::unique_ptr<OperationContext<std::tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>> context = operation->PopOperationContext<std::tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>();
 
     if (context)
     {
-        ApplicationInfoSPtr & newApplicationInfo = get<0>(context->Context);
-        LockedApplicationInfo & lockedApplication = get<1>(context->Context);
-        std::int64_t & plbDuration = get<2>(context->Context);
+        ApplicationInfoSPtr & newApplicationInfo = std::get<0>(context->Context);
+        LockedApplicationInfo & lockedApplication = std::get<1>(context->Context);
+        std::int64_t & plbDuration = std::get<2>(context->Context);
 
         std::int64_t commitDuration(0);
         ErrorCode error = fm_.Store.EndUpdateData(*newApplicationInfo, operation, commitDuration);
 
-        PostUpdateApplication(lockedApplication, move(newApplicationInfo), commitDuration, plbDuration, error, true);
+        PostUpdateApplication(lockedApplication, std::move(newApplicationInfo), commitDuration, plbDuration, error, true);
 
         return error;
     }
@@ -999,31 +998,31 @@ AsyncOperationSPtr ServiceCache::BeginInternalUpdateServiceInfo(
         }
     }
 
-    tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t> context(move(lockedServiceInfo), move(newServiceInfo), move(isPlbUpdateNeeded), move(plbDuration));
+    std::tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t> context(std::move(lockedServiceInfo), std::move(newServiceInfo), std::move(isPlbUpdateNeeded), std::move(plbDuration));
 
     return fmStore_.BeginUpdateData(
         *newServiceInfoPtr,
-        OperationContextCallback<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>(callback, move(context)),
+        OperationContextCallback<std::tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>(callback, std::move(context)),
         state);
 }
 
 ErrorCode ServiceCache::EndInternalUpdateServiceInfo(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>> context = operation->PopOperationContext<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>();
+    std::unique_ptr<OperationContext<std::tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>> context = operation->PopOperationContext<std::tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>();
 
     if (context)
     {
-        LockedServiceInfo & lockedServiceInfo = get<0>(context->Context);
-        ServiceInfoSPtr & newServiceInfo = get<1>(context->Context);
-        bool isPlbUpdateNeeded = get<2>(context->Context);
-        std::int64_t & plbDuration = get<3>(context->Context);
+        LockedServiceInfo & lockedServiceInfo = std::get<0>(context->Context);
+        ServiceInfoSPtr & newServiceInfo = std::get<1>(context->Context);
+        bool isPlbUpdateNeeded = std::get<2>(context->Context);
+        std::int64_t & plbDuration = std::get<3>(context->Context);
 
         std::int64_t commitDuration(0);
         ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, operation, commitDuration);
 
         if (error.IsSuccess())
         {
-            InternalUpdateServiceInfoCache(lockedServiceInfo, move(newServiceInfo), commitDuration, plbDuration);
+            InternalUpdateServiceInfoCache(lockedServiceInfo, std::move(newServiceInfo), commitDuration, plbDuration);
         }
         else if (isPlbUpdateNeeded)
         {
@@ -1047,7 +1046,7 @@ ErrorCode ServiceCache::EndInternalUpdateServiceInfo(AsyncOperationSPtr const& o
 
 void ServiceCache::InternalUpdateServiceInfoCache(LockedServiceInfo & lockedServiceInfo, ServiceInfoSPtr && newServiceInfo, std::int64_t commitDuration, std::int64_t plbDuration)
 {
-    wstring const& name = newServiceInfo->Name;
+    std::wstring const& name = newServiceInfo->Name;
 
     fm_.ServiceEvents.ServiceUpdate(name, *newServiceInfo, commitDuration, plbDuration);
 
@@ -1074,7 +1073,7 @@ void ServiceCache::InternalUpdateServiceInfoCache(LockedServiceInfo & lockedServ
             wformatString(newServiceInfo->ServiceDescription.PackageVersion));
     }
 
-    lockedServiceInfo.Commit(move(newServiceInfo));
+    lockedServiceInfo.Commit(std::move(newServiceInfo));
 }
 
 ErrorCode ServiceCache::RemoveFromDisabledNodes(std::uint64_t sequenceNumber, NodeId const& nodeId)
@@ -1083,7 +1082,7 @@ ErrorCode ServiceCache::RemoveFromDisabledNodes(std::uint64_t sequenceNumber, No
 
     AsyncOperationSPtr operation = BeginRemoveFromDisabledNodes(
         sequenceNumber,
-        move(nodeId),
+        std::move(nodeId),
         [&completedEvent](AsyncOperationSPtr const&) { completedEvent.Set(); },
         fm_.CreateAsyncOperationRoot());
 
@@ -1112,20 +1111,20 @@ ErrorCode ServiceCache::EndRemoveFromDisabledNodes(AsyncOperationSPtr const& ope
 }
 
 AsyncOperationSPtr ServiceCache::BeginProcessServiceTypeNotification(
-    vector<ServiceTypeInfo> && incomingInfos,
+    std::vector<ServiceTypeInfo> && incomingInfos,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
 {
     return AsyncOperation::CreateAndStart<ServiceTypeNotificationAsyncOperation>(
         *this,
-        move(incomingInfos),
+        std::move(incomingInfos),
         callback,
         state);
 }
 
 ErrorCode ServiceCache::EndProcessServiceTypeNotification(
     AsyncOperationSPtr const& operation,
-    /* [out] */ vector<ServiceTypeInfo> & processedInfos)
+    /* [out] */ std::vector<ServiceTypeInfo> & processedInfos)
 {
     return ServiceTypeNotificationAsyncOperation::End(operation, processedInfos);
 }
@@ -1162,14 +1161,14 @@ AsyncOperationSPtr ServiceCache::BeginUpdateServiceType(
     if ((serviceTypeUpdateEvent == ServiceTypeUpdateKind::Enabled && isServiceTypeDisabled) ||
         (serviceTypeUpdateEvent == ServiceTypeUpdateKind::Disabled && !isServiceTypeDisabled))
     {
-        ServiceTypeSPtr newServiceType = make_shared<ServiceType>(*lockedServiceType, nodeId, serviceTypeUpdateEvent);
+        ServiceTypeSPtr newServiceType = std::make_shared<ServiceType>(*lockedServiceType, nodeId, serviceTypeUpdateEvent);
         auto newServiceTypePtr = newServiceType.get();
 
-        pair<LockedServiceType, ServiceTypeSPtr> context(move(lockedServiceType), move(newServiceType));
+        std::pair<LockedServiceType, ServiceTypeSPtr> context(std::move(lockedServiceType), std::move(newServiceType));
 
         return fmStore_.BeginUpdateData(
             *newServiceTypePtr,
-            OperationContextCallback<pair<LockedServiceType, ServiceTypeSPtr>>(callback, move(context)),
+            OperationContextCallback<std::pair<LockedServiceType, ServiceTypeSPtr>>(callback, std::move(context)),
             state);
     }
 
@@ -1178,7 +1177,7 @@ AsyncOperationSPtr ServiceCache::BeginUpdateServiceType(
 
 ErrorCode ServiceCache::EndUpdateServiceType(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<pair<LockedServiceType, ServiceTypeSPtr>>> context = operation->PopOperationContext<pair<LockedServiceType, ServiceTypeSPtr>>();
+    std::unique_ptr<OperationContext<std::pair<LockedServiceType, ServiceTypeSPtr>>> context = operation->PopOperationContext<std::pair<LockedServiceType, ServiceTypeSPtr>>();
 
     if (context)
     {
@@ -1197,7 +1196,7 @@ ErrorCode ServiceCache::EndUpdateServiceType(AsyncOperationSPtr const& operation
                 Constants::ServiceTypeSource, wformatString(lockedServiceType->Type),
                 "ServiceType updated: {0}\r\nCommit Duration = {1} ms, PLB Duration = {2} ms", *newServiceType, commitDuration, plbDuration);
 
-            lockedServiceType.Commit(move(newServiceType));
+            lockedServiceType.Commit(std::move(newServiceType));
         }
 
         return error;
@@ -1207,7 +1206,7 @@ ErrorCode ServiceCache::EndUpdateServiceType(AsyncOperationSPtr const& operation
 }
 
 AsyncOperationSPtr ServiceCache::BeginUpdateServiceTypes(
-    vector<ServiceTypeIdentifier> && serviceTypes,
+    std::vector<ServiceTypeIdentifier> && serviceTypes,
     std::uint64_t sequenceNumber,
     NodeId const& nodeId,
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
@@ -1216,7 +1215,7 @@ AsyncOperationSPtr ServiceCache::BeginUpdateServiceTypes(
 {
     return AsyncOperation::CreateAndStart<UpdateServiceTypesAsyncOperation>(
         *this,
-        move(serviceTypes),
+        std::move(serviceTypes),
         sequenceNumber,
         nodeId,
         serviceTypeUpdateEvent,
@@ -1256,15 +1255,15 @@ void ServiceCache::PostUpdateApplication(
             Constants::AppUpdateSource, lockedApplication->IdString,
             "Application updated: {0}\r\nCommit Duration = {1} ms, PLB Duration = {2} ms", *newApplication, commitDuration, plbDuration);
 
-        lockedApplication.Commit(move(newApplication));
+        lockedApplication.Commit(std::move(newApplication));
     }
 }
 
 void ServiceCache::UpdateApplicationAsync(LockedApplicationInfo && lockedAppInfo, ApplicationInfoSPtr && newAppInfo, bool isPlbUpdateNeeded)
 {
     BeginUpdateApplication(
-        move(lockedAppInfo),
-        move(newAppInfo),
+        std::move(lockedAppInfo),
+        std::move(newAppInfo),
         isPlbUpdateNeeded,
         [this](AsyncOperationSPtr const& operation)
         {
@@ -1275,18 +1274,18 @@ void ServiceCache::UpdateApplicationAsync(LockedApplicationInfo && lockedAppInfo
 
 AsyncOperationSPtr ServiceCache::BeginRepartitionService(
     ServiceDescription && serviceDescription,
-    vector<ConsistencyUnitDescription> && added,
-    vector<ConsistencyUnitDescription> && removed,
+    std::vector<ConsistencyUnitDescription> && added,
+    std::vector<ConsistencyUnitDescription> && removed,
     LockedServiceInfo && lockedServiceInfo,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
 {
     return AsyncOperation::CreateAndStart<RepartitionServiceAsyncOperation>(
         *this,
-        move(lockedServiceInfo),
-        move(serviceDescription),
-        move(added),
-        move(removed),
+        std::move(lockedServiceInfo),
+        std::move(serviceDescription),
+        std::move(added),
+        std::move(removed),
         callback,
         parent);
 }
@@ -1373,17 +1372,17 @@ AsyncOperationSPtr ServiceCache::BeginCreateApplication(
     }
 
     appInfo->Networks = networks;
-    pair<LockedApplicationInfo, std::int64_t> context(move(lockedAppInfo), move(plbDuration));
+    std::pair<LockedApplicationInfo, std::int64_t> context(std::move(lockedAppInfo), std::move(plbDuration));
 
     return fm_.Store.BeginUpdateData(
         *appInfo,
-        OperationContextCallback<pair<LockedApplicationInfo, std::int64_t>>(callback, move(context)),
+        OperationContextCallback<std::pair<LockedApplicationInfo, std::int64_t>>(callback, std::move(context)),
         state);
 }
 
 ErrorCode ServiceCache::EndCreateApplication(AsyncOperationSPtr const& operation)
 {
-    auto context = operation->PopOperationContext<pair<LockedApplicationInfo, std::int64_t>>();
+    auto context = operation->PopOperationContext<std::pair<LockedApplicationInfo, std::int64_t>>();
 
     if (context)
     {
@@ -1424,8 +1423,8 @@ ErrorCode ServiceCache::EndCreateApplication(AsyncOperationSPtr const& operation
                 }
             }
 
-            RemoveApplicationCommitJobItemUPtr commitJobItem = make_unique<RemoveApplicationCommitJobItem>(move(lockedAppInfo), commitDuration, plbDuration);
-            fm_.CommitQueue.Enqueue(move(commitJobItem));
+            RemoveApplicationCommitJobItemUPtr commitJobItem = std::make_unique<RemoveApplicationCommitJobItem>(std::move(lockedAppInfo), commitDuration, plbDuration);
+            fm_.CommitQueue.Enqueue(std::move(commitJobItem));
         }
 
         return error;
@@ -1457,13 +1456,13 @@ AsyncOperationSPtr ServiceCache::BeginUpdateApplication(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(ErrorCodeValue::ApplicationNotFound, callback, state);
     }
 
-    ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo);
+    ApplicationInfoSPtr newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo);
     newAppInfo->UpdateId = updateId;
     newAppInfo->ApplicationCapacity = capacityDescription;
 
     return BeginUpdateApplication(
-        move(lockedAppInfo),
-        move(newAppInfo),
+        std::move(lockedAppInfo),
+        std::move(newAppInfo),
         true, // IsPlbUpdateNeeded
         callback,
         state);
@@ -1488,11 +1487,11 @@ AsyncOperationSPtr ServiceCache::BeginUpdateApplication(
     if (error.IsSuccess())
     {
         auto newAppInfoPtr = newAppInfo.get();
-        tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t> context(move(lockedAppInfo), move(newAppInfo), move(plbDuration));
+        std::tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t> context(std::move(lockedAppInfo), std::move(newAppInfo), std::move(plbDuration));
 
         return fmStore_.BeginUpdateData(
             *newAppInfoPtr,
-            OperationContextCallback<tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>(callback, move(context)),
+            OperationContextCallback<std::tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>(callback, std::move(context)),
             state);
     }
 
@@ -1501,19 +1500,19 @@ AsyncOperationSPtr ServiceCache::BeginUpdateApplication(
 
 ErrorCode ServiceCache::EndUpdateApplication(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>> context =
-        operation->PopOperationContext<tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>();
+    std::unique_ptr<OperationContext<std::tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>> context =
+        operation->PopOperationContext<std::tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>();
 
     if (context)
     {
-        LockedApplicationInfo & lockedAppInfo = get<0>(context->Context);
-        ApplicationInfoSPtr & newAppInfo = get<1>(context->Context);
-        std::int64_t & plbDuration = get<2>(context->Context);
+        LockedApplicationInfo & lockedAppInfo = std::get<0>(context->Context);
+        ApplicationInfoSPtr & newAppInfo = std::get<1>(context->Context);
+        std::int64_t & plbDuration = std::get<2>(context->Context);
 
         std::int64_t commitDuration(0);
         ErrorCode error = fmStore_.EndUpdateData(*newAppInfo, operation, commitDuration);
 
-        PostUpdateApplication(lockedAppInfo, move(newAppInfo), commitDuration, plbDuration, error, true);
+        PostUpdateApplication(lockedAppInfo, std::move(newAppInfo), commitDuration, plbDuration, error, true);
 
         return error;
     }
@@ -1523,15 +1522,15 @@ ErrorCode ServiceCache::EndUpdateApplication(AsyncOperationSPtr const& operation
 
 ErrorCode ServiceCache::CreateService(
     ServiceDescription && serviceDescription,
-    vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
+    std::vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
     bool isCreateFromRebuild,
     bool isServiceUpdateNeeded)
 {
     ManualResetEvent completedEvent(false);
 
     AsyncOperationSPtr operation = BeginCreateService(
-        move(serviceDescription),
-        move(consistencyUnitDescriptions),
+        std::move(serviceDescription),
+        std::move(consistencyUnitDescriptions),
         isCreateFromRebuild,
         isServiceUpdateNeeded,
         [&completedEvent](AsyncOperationSPtr const&) { completedEvent.Set(); },
@@ -1544,7 +1543,7 @@ ErrorCode ServiceCache::CreateService(
 
 AsyncOperationSPtr ServiceCache::BeginCreateService(
     ServiceDescription && serviceDescription,
-    vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
+    std::vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
     bool isCreateFromRebuild,
     bool isServiceUpdateNeeded,
     AsyncCallback const& callback,
@@ -1552,8 +1551,8 @@ AsyncOperationSPtr ServiceCache::BeginCreateService(
 {
     return AsyncOperation::CreateAndStart<CreateServiceAsyncOperation>(
         *this,
-        move(serviceDescription),
-        move(consistencyUnitDescriptions),
+        std::move(serviceDescription),
+        std::move(consistencyUnitDescriptions),
         isCreateFromRebuild,
         isServiceUpdateNeeded,
         callback,
@@ -1567,12 +1566,12 @@ ErrorCode ServiceCache::EndCreateService(AsyncOperationSPtr const& operation)
 
 ErrorCode ServiceCache::CreateServiceDuringRebuild(
     ServiceDescription && serviceDescription,
-    vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
+    std::vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
     bool isServiceUpdateNeeded)
 {
     fm_.ServiceEvents.CreateServiceDuringRebuild(serviceDescription.Name, serviceDescription);
 
-    return CreateService(move(serviceDescription), move(consistencyUnitDescriptions), true, isServiceUpdateNeeded);
+    return CreateService(std::move(serviceDescription), std::move(consistencyUnitDescriptions), true, isServiceUpdateNeeded);
 }
 
 ErrorCode ServiceCache::CreateTombstoneService()
@@ -1583,7 +1582,7 @@ ErrorCode ServiceCache::CreateTombstoneService()
     {
         error = fm_.ServiceCacheObj.CreateService(
             GetTombstoneServiceDescription(),
-            vector<ConsistencyUnitDescription>(),
+            std::vector<ConsistencyUnitDescription>(),
             true);
     }
 
@@ -1591,7 +1590,7 @@ ErrorCode ServiceCache::CreateTombstoneService()
 }
 
 AsyncOperationSPtr ServiceCache::BeginUpdateSystemService(
-    wstring && serviceName,
+    std::wstring && serviceName,
     Naming::ServiceUpdateDescription && serviceUpdateDescription,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
@@ -1612,12 +1611,12 @@ AsyncOperationSPtr ServiceCache::BeginUpdateSystemService(
 
     if (error.IsSuccess() && isUpdated)
     {
-        ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo, move(serviceDescription));
+        ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo, std::move(serviceDescription));
         newServiceInfo->IsServiceUpdateNeeded = true;
 
         return BeginInternalUpdateServiceInfo(
-            move(lockedServiceInfo),
-            move(newServiceInfo),
+            std::move(lockedServiceInfo),
+            std::move(newServiceInfo),
             true,
             OperationContextCallback<bool>(callback, false /* IsRepartitionService */),
             state);
@@ -1633,8 +1632,8 @@ ErrorCode ServiceCache::EndUpdateSystemService(AsyncOperationSPtr const& operati
 
 AsyncOperationSPtr ServiceCache::BeginUpdateService(
     ServiceDescription && serviceDescription,
-    vector<ConsistencyUnitDescription> && added,
-    vector<ConsistencyUnitDescription> && removed,
+    std::vector<ConsistencyUnitDescription> && added,
+    std::vector<ConsistencyUnitDescription> && removed,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
 {
@@ -1677,12 +1676,12 @@ AsyncOperationSPtr ServiceCache::BeginUpdateService(
 
     if (added.empty() && removed.empty())
     {
-        ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo, move(serviceDescription));
+        ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo, std::move(serviceDescription));
         newServiceInfo->IsServiceUpdateNeeded = true;
 
         return BeginInternalUpdateServiceInfo(
-            move(lockedServiceInfo),
-            move(newServiceInfo),
+            std::move(lockedServiceInfo),
+            std::move(newServiceInfo),
             true, // IsPlbUpdateNeeded
             OperationContextCallback<bool>(callback, false /* IsRepartitionService */),
             state);
@@ -1690,10 +1689,10 @@ AsyncOperationSPtr ServiceCache::BeginUpdateService(
     else
     {
         return BeginRepartitionService(
-            move(serviceDescription),
-            move(added),
-            move(removed),
-            move(lockedServiceInfo),
+            std::move(serviceDescription),
+            std::move(added),
+            std::move(removed),
+            std::move(lockedServiceInfo),
             OperationContextCallback<bool>(callback, true /* IsRepartitionService */),
             state);
     }
@@ -1701,7 +1700,7 @@ AsyncOperationSPtr ServiceCache::BeginUpdateService(
 
 ErrorCode ServiceCache::EndUpdateService(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<bool>> context = operation->PopOperationContext<bool>();
+    std::unique_ptr<OperationContext<bool>> context = operation->PopOperationContext<bool>();
 
     if (context)
     {
@@ -1724,9 +1723,9 @@ ErrorCode ServiceCache::UpdateService(ServiceDescription && serviceDescription)
     ManualResetEvent completedEvent(false);
 
     AsyncOperationSPtr operation = BeginUpdateService(
-        move(serviceDescription),
-        vector<ConsistencyUnitDescription>(), // Added
-        vector<ConsistencyUnitDescription>(), // Removed
+        std::move(serviceDescription),
+        std::vector<ConsistencyUnitDescription>(), // Added
+        std::vector<ConsistencyUnitDescription>(), // Removed
         [&completedEvent](AsyncOperationSPtr const&) { completedEvent.Set(); },
         fm_.CreateAsyncOperationRoot());
 
@@ -1769,7 +1768,7 @@ void ServiceCache::ProcessNodeUpdateServiceReply(NodeUpdateServiceReplyMessageBo
 }
 
 AsyncOperationSPtr ServiceCache::BeginAddFailoverUnitId(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     FailoverUnitId const& failoverUnitId,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
@@ -1781,12 +1780,12 @@ AsyncOperationSPtr ServiceCache::BeginAddFailoverUnitId(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(error, callback, state);
     }
 
-    ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo);
+    ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo);
     newServiceInfo->AddFailoverUnitId(failoverUnitId);
 
     return BeginInternalUpdateServiceInfo(
-        move(lockedServiceInfo),
-        move(newServiceInfo),
+        std::move(lockedServiceInfo),
+        std::move(newServiceInfo),
         false, // IsPlbUpdateNeeded
         callback,
         state);
@@ -1797,7 +1796,7 @@ ErrorCode ServiceCache::EndAddFailoverUnitId(AsyncOperationSPtr const& operation
     return EndInternalUpdateServiceInfo(operation);
 }
 
-void ServiceCache::SetFailoverUnitIdsAsync(wstring const& serviceName, std::uint64_t serviceInstance, set<FailoverUnitId> && failoverUnitIds)
+void ServiceCache::SetFailoverUnitIdsAsync(std::wstring const& serviceName, std::uint64_t serviceInstance, std::set<FailoverUnitId> && failoverUnitIds)
 {
     LockedServiceInfo lockedServiceInfo;
     ErrorCode error = GetLockedService(serviceName, lockedServiceInfo);
@@ -1817,15 +1816,15 @@ void ServiceCache::SetFailoverUnitIdsAsync(wstring const& serviceName, std::uint
         return;
     }
 
-    ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo);
+    ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo);
 
-    if (!newServiceInfo->SetFailoverUnitIds(move(failoverUnitIds)))
+    if (!newServiceInfo->SetFailoverUnitIds(std::move(failoverUnitIds)))
     {
         // No new partition has been discovered
         return;
     }
 
-    auto mover = MoveUPtr<LockedServiceInfo>(move(make_unique<LockedServiceInfo>(move(lockedServiceInfo))));
+    auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
 
     fmStore_.BeginUpdateData(
         *newServiceInfo,
@@ -1837,7 +1836,7 @@ void ServiceCache::SetFailoverUnitIdsAsync(wstring const& serviceName, std::uint
             if (error.IsSuccess())
             {
                 auto lockedServiceInfo = mover.TakeUPtr();
-                InternalUpdateServiceInfoCache(*lockedServiceInfo, move(newServiceInfo), commitDuration, 0);
+                InternalUpdateServiceInfoCache(*lockedServiceInfo, std::move(newServiceInfo), commitDuration, 0);
             }
             else
             {
@@ -1849,7 +1848,7 @@ void ServiceCache::SetFailoverUnitIdsAsync(wstring const& serviceName, std::uint
         fm_.CreateAsyncOperationRoot());
 }
 
-ErrorCode ServiceCache::IterateOverFailoverUnits(wstring const& serviceName, function<ErrorCode(LockedFailoverUnitPtr &)> const& func) const
+ErrorCode ServiceCache::IterateOverFailoverUnits(std::wstring const& serviceName, std::function<ErrorCode(LockedFailoverUnitPtr &)> const& func) const
 {
     return IterateOverFailoverUnits(
         serviceName,
@@ -1857,7 +1856,7 @@ ErrorCode ServiceCache::IterateOverFailoverUnits(wstring const& serviceName, fun
         func);
 }
 
-ErrorCode ServiceCache::IterateOverFailoverUnits(wstring const& serviceName, function<bool(FailoverUnitId const&)> const& filter, function<ErrorCode(LockedFailoverUnitPtr &)> const& func) const
+ErrorCode ServiceCache::IterateOverFailoverUnits(std::wstring const& serviceName, std::function<bool(FailoverUnitId const&)> const& filter, std::function<ErrorCode(LockedFailoverUnitPtr &)> const& func) const
 {
     ServiceInfoSPtr serviceInfo = GetService(serviceName);
     if (!serviceInfo)
@@ -1914,7 +1913,7 @@ AsyncOperationSPtr ServiceCache::BeginProcessPLBSafetyCheck(
 {
     return AsyncOperation::CreateAndStart<ProcessPLBSafetyCheckAsyncOperation>(
         *this,
-        move(appId),
+        std::move(appId),
         callback,
         state);
 }
@@ -1932,7 +1931,7 @@ AsyncOperationSPtr ServiceCache::BeginProcessUpgrade(
 {
     return AsyncOperation::CreateAndStart<ProcessUpgradeAsyncOperation>(
         *this,
-        move(requestBody),
+        std::move(requestBody),
         callback,
         state);
 }
@@ -1946,9 +1945,9 @@ ErrorCode ServiceCache::EndProcessUpgrade(
 
 void ServiceCache::UpdateUpgradeProgressAsync(
     ApplicationInfo const& appInfo,
-    map<NodeId, NodeUpgradeProgress> && pendingNodes,
-    map<NodeId, pair<NodeUpgradeProgress, NodeInfoSPtr>> && readyNodes,
-    map<NodeId, NodeUpgradeProgress> && waitingNodes,
+    std::map<NodeId, NodeUpgradeProgress> && pendingNodes,
+    std::map<NodeId, std::pair<NodeUpgradeProgress, NodeInfoSPtr>> && readyNodes,
+    std::map<NodeId, NodeUpgradeProgress> && waitingNodes,
     bool isUpgradeNeededOnCurrentUD,
     bool isCurrentDomainComplete)
 {
@@ -1974,11 +1973,11 @@ void ServiceCache::UpdateUpgradeProgressAsync(
             }
         }
 
-        lockedAppInfo->Upgrade->UpdateProgressDetails(move(pendingNodes), move(readyNodes), move(waitingNodes), isCurrentDomainComplete);
+        lockedAppInfo->Upgrade->UpdateProgressDetails(std::move(pendingNodes), std::move(readyNodes), std::move(waitingNodes), isCurrentDomainComplete);
 
-        ApplicationUpgradeUPtr newUpgrade = make_unique<ApplicationUpgrade>(*lockedAppInfo->Upgrade);
+        ApplicationUpgradeUPtr newUpgrade = std::make_unique<ApplicationUpgrade>(*lockedAppInfo->Upgrade);
         ApplicationUpgradeUPtr newRollback = 
-            (lockedAppInfo->Rollback ? make_unique<ApplicationUpgrade>(*lockedAppInfo->Rollback) : nullptr);
+            (lockedAppInfo->Rollback ? std::make_unique<ApplicationUpgrade>(*lockedAppInfo->Rollback) : nullptr);
 
         bool isUpdated = newUpgrade->UpdateProgress(fm_, readyNodes, isUpgradeNeededOnCurrentUD, isCurrentDomainComplete);
         bool isUpgradeComplete = newUpgrade->IsCompleted();
@@ -2021,8 +2020,8 @@ void ServiceCache::UpdateUpgradeProgressAsync(
         }
         else if (isCurrentDomainComplete || isUpdated)
         {
-            ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo, move(newUpgrade), move(newRollback));
-            UpdateApplicationAsync(move(lockedAppInfo), move(newAppInfo), isCurrentDomainComplete);
+            ApplicationInfoSPtr newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo, std::move(newUpgrade), std::move(newRollback));
+            UpdateApplicationAsync(std::move(lockedAppInfo), std::move(newAppInfo), isCurrentDomainComplete);
         }
     }
 }
@@ -2042,11 +2041,11 @@ void ServiceCache::CompleteUpgradeAsync(LockedApplicationInfo & lockedAppInfo)
         auto const & upgradedRGSettings = upgrade->Description.Specification.UpgradedRGSettings;
         auto const & upgradedContainersImages = upgrade->Description.Specification.UpgradedCPContainersImages;
 
-        ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo, nullptr, nullptr);
+        ApplicationInfoSPtr newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo, nullptr, nullptr);
         newAppInfo->ResourceGovernanceDescription = upgradedRGSettings;
         newAppInfo->CodePackageContainersImages = upgradedContainersImages;
 
-        UpdateApplicationAsync(move(lockedAppInfo), move(newAppInfo), true);
+        UpdateApplicationAsync(std::move(lockedAppInfo), std::move(newAppInfo), true);
     }
 }
 
@@ -2081,9 +2080,9 @@ bool ServiceCache::UpdateServicePackageVersionInstanceAsync(LockedApplicationInf
                 isServiceUpdateNeeded = true;
 
                 ServiceDescription newServiceDescription(lockedServiceInfo->ServiceDescription, versionInstance);
-                ServiceInfoSPtr newServiceInfo = make_shared<ServiceInfo>(*lockedServiceInfo, move(newServiceDescription));
+                ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo, std::move(newServiceDescription));
 
-                auto mover = MoveUPtr<LockedServiceInfo>(move(make_unique<LockedServiceInfo>(move(lockedServiceInfo))));
+                auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
 
                 fmStore_.BeginUpdateData(
                     *newServiceInfo,
@@ -2096,7 +2095,7 @@ bool ServiceCache::UpdateServicePackageVersionInstanceAsync(LockedApplicationInf
                         ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
                         if (error.IsSuccess())
                         {
-                            InternalUpdateServiceInfoCache(lockedServiceInfo, move(newServiceInfo), commitDuration, 0);
+                            InternalUpdateServiceInfoCache(lockedServiceInfo, std::move(newServiceInfo), commitDuration, 0);
                         }
                         else
                         {
@@ -2135,7 +2134,7 @@ ErrorCode ServiceCache::ProcessUpgradeReply(
 }
 
 ErrorCode ServiceCache::GetLockedService(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     /* [out] */ LockedServiceInfo & lockedServiceInfo) const
 {
     ServiceEntrySPtr entry;
@@ -2193,9 +2192,9 @@ ErrorCode ServiceCache::CreateOrGetLockedService(
     auto it = services_.find(serviceDescription.Name);
     if (it == services_.end())
     {
-        ServiceInfoSPtr serviceInfo = make_shared<ServiceInfo>(serviceDescription, serviceType, healthSequence, isServiceUpdatedNeeded);
-        entry = make_shared<CacheEntry<ServiceInfo>>(move(serviceInfo));
-        it = services_.insert(make_pair(serviceDescription.Name, move(entry))).first;
+        ServiceInfoSPtr serviceInfo = std::make_shared<ServiceInfo>(serviceDescription, serviceType, healthSequence, isServiceUpdatedNeeded);
+        entry = std::make_shared<CacheEntry<ServiceInfo>>(std::move(serviceInfo));
+        it = services_.insert(std::make_pair(serviceDescription.Name, std::move(entry))).first;
 
         isNewService = true;
     }
@@ -2261,9 +2260,9 @@ ErrorCode ServiceCache::CreateOrGetLockedServiceType(
     auto it = serviceTypes_.find(serviceTypeId);
     if (it == serviceTypes_.end())
     {
-        ServiceTypeSPtr serviceType = make_shared<ServiceType>(serviceTypeId, applicationEntry);
-        entry = make_shared<CacheEntry<ServiceType>>(move(serviceType));
-        it = serviceTypes_.insert(make_pair(serviceTypeId, move(entry))).first;
+        ServiceTypeSPtr serviceType = std::make_shared<ServiceType>(serviceTypeId, applicationEntry);
+        entry = std::make_shared<CacheEntry<ServiceType>>(std::move(serviceType));
+        it = serviceTypes_.insert(std::make_pair(serviceTypeId, std::move(entry))).first;
 
         isNewServiceType = true;
     }
@@ -2334,7 +2333,7 @@ ErrorCode ServiceCache::CreateOrGetLockedApplication(
     auto it = applications_.find(applicationId);
     if (it == applications_.end())
     {
-        ApplicationInfoSPtr applicationInfo = make_shared<ApplicationInfo>(
+        ApplicationInfoSPtr applicationInfo = std::make_shared<ApplicationInfo>(
             applicationId,
             applicationName,
             instanceId,
@@ -2342,8 +2341,8 @@ ErrorCode ServiceCache::CreateOrGetLockedApplication(
             capacityDescription,
             rgDescription,
             cpContainersImages);
-        entry = make_shared<CacheEntry<ApplicationInfo>>(move(applicationInfo));
-        it = applications_.insert(make_pair(applicationId, move(entry))).first;
+        entry = std::make_shared<CacheEntry<ApplicationInfo>>(std::move(applicationInfo));
+        it = applications_.insert(std::make_pair(applicationId, std::move(entry))).first;
 
         isNewApplication = true;
     }
@@ -2354,7 +2353,7 @@ ErrorCode ServiceCache::CreateOrGetLockedApplication(
 
 bool ServiceCache::GetTargetVersion(
     ServicePackageIdentifier const & packageId,
-    wstring const & upgradeDomain,
+    std::wstring const & upgradeDomain,
     ServicePackageVersionInstance & versionInstance) const
 {
     AcquireReadLock grab(lock_);
@@ -2389,7 +2388,7 @@ ErrorCode ServiceCache::PLBUpdateService(ServiceInfo const& serviceInfo, std::in
     return error;
 }
 
-void ServiceCache::PLBDeleteService(wstring const& serviceName, std::int64_t & plbElapsedMilliseconds)
+void ServiceCache::PLBDeleteService(std::wstring const& serviceName, std::int64_t & plbElapsedMilliseconds)
 {
     if (serviceName != Constants::TombstoneServiceName)
     {
@@ -2405,7 +2404,7 @@ void ServiceCache::PLBUpdateServiceType(ServiceType const& serviceType, std::int
     }
 }
 
-void ServiceCache::PLBDeleteServiceType(wstring const& serviceTypeName, std::int64_t & plbElapsedMilliseconds)
+void ServiceCache::PLBDeleteServiceType(std::wstring const& serviceTypeName, std::int64_t & plbElapsedMilliseconds)
 {
     if (serviceTypeName != Constants::TombstoneServiceType)
     {
@@ -2442,7 +2441,7 @@ void ServiceCache::AddServiceContexts() const
 
     ServiceContextCounts contextCounts;
 
-    map<wstring, std::uint64_t> toBeDeletedServices;
+    std::map<std::wstring, std::uint64_t> toBeDeletedServices;
 
     {
         AcquireReadLock grab(lock_);
@@ -2472,7 +2471,7 @@ void ServiceCache::AddServiceContexts() const
             if (shouldAddToPartitionMapContext)
             {
                 fm_.BackgroundManagerObj.AddThreadContext(
-                    make_unique<ServiceToPartitionMapContext>(serviceInfo->Name, serviceInfo->Instance));
+                    std::make_unique<ServiceToPartitionMapContext>(serviceInfo->Name, serviceInfo->Instance));
                 contextCounts.ServiceToPartitionMapContexts++;
             }
             
@@ -2482,7 +2481,7 @@ void ServiceCache::AddServiceContexts() const
             } 
             else if (serviceInfo->IsServiceUpdateNeeded)
             {
-                fm_.BackgroundManagerObj.AddThreadContext(make_unique<UpdateServiceContext>(serviceInfo));
+                fm_.BackgroundManagerObj.AddThreadContext(std::make_unique<UpdateServiceContext>(serviceInfo));
                 contextCounts.UpdateServiceContexts++;
             }
         }
@@ -2493,7 +2492,7 @@ void ServiceCache::AddServiceContexts() const
         ErrorCode error = fm_.InBuildFailoverUnitCacheObj.DeleteInBuildFailoverUnitsForService(it->first);
         if (error.IsSuccess())
         {
-            fm_.BackgroundManagerObj.AddThreadContext(make_unique<DeleteServiceContext>(it->first, it->second));
+            fm_.BackgroundManagerObj.AddThreadContext(std::make_unique<DeleteServiceContext>(it->first, it->second));
 
             contextCounts.DeleteServiceContexts++;
         }
@@ -2503,7 +2502,7 @@ void ServiceCache::AddServiceContexts() const
     fm_.Events.ServiceContextsPeriodicTaskEnd(fm_.Id, duration, contextCounts);
 }
 
-void ServiceCache::AddApplicationUpgradeContexts(vector<BackgroundThreadContextUPtr> & contexts) const
+void ServiceCache::AddApplicationUpgradeContexts(std::vector<BackgroundThreadContextUPtr> & contexts) const
 {
     AcquireReadLock grab(lock_);
 
@@ -2535,12 +2534,12 @@ void ServiceCache::AddApplicationUpgradeContexts(vector<BackgroundThreadContextU
                         auto sortPolicy = lockedAppInfo->Upgrade->UpgradeDomainSortPolicy;
                         UpgradeDomainsCSPtr const& upgradeDomains = fm_.NodeCacheObj.GetUpgradeDomains(sortPolicy);
 
-                        ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo);
+                        ApplicationInfoSPtr newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo);
                         newAppInfo->Upgrade->UpdateDomains(upgradeDomains);
 
                         newAppInfo->AddThreadContext(contexts, newAppInfo);
 
-                        lockedAppInfo.Commit(move(newAppInfo));
+                        lockedAppInfo.Commit(std::move(newAppInfo));
                     }
                     else
                     {
@@ -2569,12 +2568,12 @@ ServiceDescription ServiceCache::GetFMServiceDescription()
         config.FullRebuildWaitDuration,
         config.StandByReplicaKeepDuration,
         *ServiceTypeIdentifier::FailoverManagerServiceTypeId,
-        vector<ServiceCorrelationDescription>(),
+        std::vector<ServiceCorrelationDescription>(),
         config.PlacementConstraints,
         0,      /* ScaleoutCount */
-        vector<ServiceLoadMetricDescription>(),
+        std::vector<ServiceLoadMetricDescription>(),
         FABRIC_MOVE_COST_LOW,      /* DefaultMoveCost */
-        vector<::byte>());
+        std::vector<::byte>());
 }
 
 ServiceDescription ServiceCache::GetTombstoneServiceDescription()
@@ -2592,19 +2591,19 @@ ServiceDescription ServiceCache::GetTombstoneServiceDescription()
         TimeSpan::MaxValue,
         ServiceModelConfig::GetConfig().SystemStandByReplicaKeepDuration,
         *ServiceTypeIdentifier::TombStoneServiceTypeId,
-        vector<ServiceCorrelationDescription>(),
+        std::vector<ServiceCorrelationDescription>(),
         L"",   /* PlacementConstraints */
         1,     /* ScaleoutCount */
-        vector<ServiceLoadMetricDescription>(),
+        std::vector<ServiceLoadMetricDescription>(),
         FABRIC_MOVE_COST_LOW,     /* DefaultMoveCost */
-        vector<::byte>());
+        std::vector<::byte>());
 }
 
 void ServiceCache::TraceServices()
 {
     AcquireReadLock grab(lock_);
 
-    size_t numToTrace = min(static_cast<size_t>(FailoverConfig::GetConfig().PeriodicServiceTraceCount), services_.size());
+    std::size_t numToTrace = std::min(static_cast<std::size_t>(FailoverConfig::GetConfig().PeriodicServiceTraceCount), services_.size());
     if (numToTrace == 0)
     {
         return;
@@ -2612,9 +2611,9 @@ void ServiceCache::TraceServices()
 
     nextServiceTraceIndex_ %= services_.size();
     auto it = services_.begin();
-    advance(it, nextServiceTraceIndex_); // Set iterator to where we will begin tracing
+    std::advance(it, nextServiceTraceIndex_); // Set iterator to where we will begin tracing
 
-    for (size_t i = 0; i < numToTrace; i++)
+    for (std::size_t i = 0; i < numToTrace; i++)
     {
         ServiceInfoSPtr serviceInfo = it->second->Get();
         fm_.ServiceEvents.ServiceState(serviceInfo->Name, *serviceInfo);

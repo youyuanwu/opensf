@@ -16,6 +16,7 @@
 #include "KtlLogRecovery.h"
 #include <ktrace.h>
 
+import std;
 
 //** Concrete RvdLog file recovery state class
 class RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::Recovery : public RvdLogRecovery

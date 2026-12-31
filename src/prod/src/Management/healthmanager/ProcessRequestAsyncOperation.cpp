@@ -12,7 +12,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Store;
-using namespace std;
 
 using namespace Management::HealthManager;
 
@@ -31,8 +30,8 @@ ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
     , ReplicaActivityTraceComponent(partitionedReplicaId, activityId)
     , entityManager_(entityManager)
     , passedThroughError_(ErrorCodeValue::Success)
-    , request_(move(request))
-    , requestContext_(move(requestContext))
+    , request_(std::move(request))
+    , requestContext_(std::move(requestContext))
 {
 }
 
@@ -49,9 +48,9 @@ ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
     : TimedAsyncOperation(timeout, callback, parent)
     , ReplicaActivityTraceComponent(partitionedReplicaId, activityId)
     , entityManager_(entityManager)
-    , passedThroughError_(move(passedThroughError))
-    , request_(move(request))
-    , requestContext_(move(requestContext))
+    , passedThroughError_(std::move(passedThroughError))
+    , request_(std::move(request))
+    , requestContext_(std::move(requestContext))
 {
 }
 
@@ -72,7 +71,7 @@ void ProcessRequestAsyncOperation::SetReplyAndComplete(
     if (this->TryStartComplete())
     {
         reply_ = std::move(reply);
-        this->FinishComplete(thisSPtr, move(error));
+        this->FinishComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -80,7 +79,7 @@ void ProcessRequestAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
     if (!passedThroughError_.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(passedThroughError_));
+        this->TryComplete(thisSPtr, std::move(passedThroughError_));
         return;
     }
 
@@ -106,7 +105,7 @@ ErrorCode ProcessRequestAsyncOperation::End(
     {
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
         else
         {
@@ -116,7 +115,7 @@ ErrorCode ProcessRequestAsyncOperation::End(
     }
     else if (error.IsError(ErrorCodeValue::Timeout))
     {
-        reply = move(casted->reply_);
+        reply = std::move(casted->reply_);
         if (reply)
         {
             error = ErrorCode(ErrorCodeValue::Success);
@@ -128,7 +127,7 @@ ErrorCode ProcessRequestAsyncOperation::End(
     }
 
     // request context is used to reply with errors to client, so always return it
-    requestContext = move(casted->requestContext_);
+    requestContext = std::move(casted->requestContext_);
 
     return error;
 }

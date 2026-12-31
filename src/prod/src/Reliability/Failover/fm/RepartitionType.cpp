@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 //using namespace Reliability;
-//using namespace std;
 
 namespace Reliability
 {

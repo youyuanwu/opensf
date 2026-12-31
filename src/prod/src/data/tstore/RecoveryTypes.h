@@ -1,5 +1,6 @@
 #pragma once
 
+#include <queue>
 #include "data/txnreplicator/common/ProviderTypes.h"
 #include "data/txnreplicator/statemanager/StateManager.Public.h"
 #include "data/utilities/StorageFile.h"

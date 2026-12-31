@@ -15,7 +15,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
 
@@ -53,7 +52,7 @@ namespace Naming
         , propertyTypeId_(propertyTypeId)
         , boolParam_(false)
         , int64Param_(0)
-        , bytesParam_(move(value))
+        , bytesParam_(std::move(value))
         , customTypeId_()
     {
     }
@@ -69,8 +68,8 @@ namespace Naming
         , propertyTypeId_(propertyTypeId)
         , boolParam_(false)
         , int64Param_(0)
-        , bytesParam_(move(value))
-        , customTypeId_(move(customTypeId))
+        , bytesParam_(std::move(value))
+        , customTypeId_(std::move(customTypeId))
     {
     }
               

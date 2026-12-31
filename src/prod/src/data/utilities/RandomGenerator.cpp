@@ -5,4 +5,6 @@
 
 #include "RandomGenerator.h"
 
+import std;
+
 std::uint32_t RandomGenerator::globalSeedRandom_;

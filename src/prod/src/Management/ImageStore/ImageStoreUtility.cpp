@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Api;
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ImageStore;
@@ -35,14 +34,14 @@ Common::ErrorCode ImageStoreUtility::GenerateSfpkg(
         return error;
     }
 
-    wstring sourcePath = Path::GetFullPath(appPackageRootDirectory);
-    wstring destPath = Path::GetFullPath(destinationDirectory);
+    std::wstring sourcePath = Path::GetFullPath(appPackageRootDirectory);
+    std::wstring destPath = Path::GetFullPath(destinationDirectory);
 
     // The destination directory may not be inside the root directory, or create archive fails.
     // The error returned by zip only says that it can't access a file, so it's hard to figure out what is wrong.
     // Add a check so users get an error that it's clear.
-    wstring sourcePathLower(sourcePath);
-    wstring destPathLower(destPath);
+    std::wstring sourcePathLower(sourcePath);
+    std::wstring destPathLower(destPath);
     StringUtility::ToLower(sourcePathLower);
     StringUtility::ToLower(destPathLower);
     if (sourcePathLower == destPathLower ||
@@ -57,7 +56,7 @@ Common::ErrorCode ImageStoreUtility::GenerateSfpkg(
 
     // If sfpkgName is empty, use the directory name instead.
     // Change or add .sfpkg extension.
-    wstring sfPkgFileName = sfpkgName;
+    std::wstring sfPkgFileName = sfpkgName;
     if (sfpkgName.empty())
     {
         sfPkgFileName = Path::GetFileName(sourcePath);
@@ -196,14 +195,14 @@ Common::ErrorCode ImageStoreUtility::ExpandSfpkg(
 }
 
 ErrorCode ImageStoreUtility::ArchiveApplicationPackage(
-    wstring const & appPackageRootDirectory, 
+    std::wstring const & appPackageRootDirectory,
     INativeImageStoreProgressEventHandlerPtr const & progressHandler)
 {
     Trace.WriteInfo(TraceComponent, "Compressing {0} ...", appPackageRootDirectory);
 
     BuildLayoutSpecification layout(appPackageRootDirectory);
 
-    vector<wstring> sources;
+    std::vector<std::wstring> sources;
 
     for (auto const & servicePackageName : Directory::GetSubDirectories(appPackageRootDirectory))
     {
@@ -217,7 +216,7 @@ ErrorCode ImageStoreUtility::ArchiveApplicationPackage(
         }
     }
 
-    size_t completedItems = 0;
+    std::size_t completedItems = 0;
 
     UpdateProgress(progressHandler, completedItems, sources.size());
 
@@ -253,7 +252,7 @@ ErrorCode ImageStoreUtility::ArchiveApplicationPackage(
 }
 
 ErrorCode ImageStoreUtility::TryExtractApplicationPackage(
-    wstring const & appPackageRootDirectory,
+    std::wstring const & appPackageRootDirectory,
     INativeImageStoreProgressEventHandlerPtr const & progressHandler,
     /* [out] */ bool & archiveExists)
 {
@@ -263,7 +262,7 @@ ErrorCode ImageStoreUtility::TryExtractApplicationPackage(
 
     BuildLayoutSpecification layout(appPackageRootDirectory);
 
-    vector<wstring> sources;
+    std::vector<std::wstring> sources;
 
     for (auto const & servicePackageName : Directory::GetSubDirectories(appPackageRootDirectory))
     {
@@ -282,7 +281,7 @@ ErrorCode ImageStoreUtility::TryExtractApplicationPackage(
         }
     }
 
-    size_t completedItems = 0;
+    std::size_t completedItems = 0;
 
     UpdateProgress(progressHandler, completedItems, sources.size());
 
@@ -310,8 +309,8 @@ ErrorCode ImageStoreUtility::TryExtractApplicationPackage(
 
 void ImageStoreUtility::UpdateProgress(
     INativeImageStoreProgressEventHandlerPtr const & progressHandler,
-    size_t completedItems,
-    size_t totalItems)
+    std::size_t completedItems,
+    std::size_t totalItems)
 {
     if (progressHandler.get() != nullptr)
     {

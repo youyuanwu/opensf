@@ -24,10 +24,6 @@ import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using std::string;
-using std::vector;
-using std::wstring;
-
 #define ROOT_SEPARATOR_CHAR  ':'
 #define ROOT_ESCAPE_PATH     '\"'
 
@@ -67,7 +63,7 @@ DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
     {
         tmpdir = "/tmp/";
     }
-    wstring tmpdirW = Common::StringUtility::Utf8ToUtf16(tmpdir);
+    std::wstring tmpdirW = Common::StringUtility::Utf8ToUtf16(tmpdir);
     if (tmpdirW.back() != L'/')
     {
         tmpdirW.push_back(L'/');
@@ -86,19 +82,17 @@ DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
 
 #endif
 
-using namespace std;
-
 namespace
 {
     void CheckInvalidPathChars(std::string const & path)
     {
-        size_t index = path.find_first_of("\"<>|");
+        std::size_t index = path.find_first_of("\"<>|");
         ASSERT_IF(index != std::string::npos, "Path contains invalid characters");
     }
 
     void CheckInvalidPathChars(std::wstring const & path)
     {
-        size_t index = path.find_first_of(L"\"<>|");
+        std::size_t index = path.find_first_of(L"\"<>|");
         ASSERT_IF(index != std::wstring::npos, "Path contains invalid characters");
     }
 
@@ -120,7 +114,7 @@ namespace
         {
             CheckInvalidPathChars(path);
 
-            size_t index = path.rfind('.');
+            std::size_t index = path.rfind('.');
             if (index != StringType::npos)
             {
                 path.resize(index);
@@ -177,10 +171,10 @@ namespace
         static StringType GetDirectoryName(StringType const & path)
         {
             CheckInvalidPathChars(path);
-            size_t index = path.rfind((typename StringType::value_type)PATH_SEPARATOR_CHAR);
+            std::size_t index = path.rfind((typename StringType::value_type)PATH_SEPARATOR_CHAR);
 
 #if defined(PLATFORM_UNIX)
-            size_t index2 = path.rfind((typename StringType::value_type)PATH_SEPARATOR_WINCHAR);
+            std::size_t index2 = path.rfind((typename StringType::value_type)PATH_SEPARATOR_WINCHAR);
             if(index!=StringType::npos && index2 !=StringType::npos)
                 index = (index > index2 ? index: index2);
             else
@@ -200,7 +194,7 @@ namespace
             return path.substr(0, index);
         }
 
-        static size_t GetRootLength(StringType const & path)
+        static std::size_t GetRootLength(StringType const & path)
         {
             if (path.empty())
                 return 0;
@@ -229,7 +223,7 @@ namespace
                 return 2;
 
             // get the \\server\share part
-            size_t index = path.find((typename StringType::value_type)PATH_SEPARATOR_CHAR, 2);
+            std::size_t index = path.find((typename StringType::value_type)PATH_SEPARATOR_CHAR, 2);
             if (index == StringType::npos)
             {
                 return path.size();
@@ -241,7 +235,7 @@ namespace
         static StringType GetFileNameWithoutExtension(StringType const & path)
         {
             StringType result = GetFileName(path);
-            size_t index = result.rfind('.');
+            std::size_t index = result.rfind('.');
 
             if (index == StringType::npos)
                 return result;
@@ -253,10 +247,10 @@ namespace
         static StringType GetFileName(StringType const & path)
         {
             StringType separators({ (typename StringType::value_type)PATH_SEPARATOR_CHAR,(typename StringType::value_type)ROOT_SEPARATOR_CHAR });
-            size_t index = path.find_last_of(separators);
+            std::size_t index = path.find_last_of(separators);
 #if defined(PLATFORM_UNIX)
 			StringType separators2({ (typename StringType::value_type)PATH_SEPARATOR_WINCHAR, (typename StringType::value_type)ROOT_SEPARATOR_CHAR });
-            size_t index2 = path.find_last_of(separators2);
+            std::size_t index2 = path.find_last_of(separators2);
 			if (index != StringType::npos && index2 != StringType::npos)
 			{
 				index = (index > index2 ? index : index2);
@@ -372,22 +366,22 @@ namespace Common
 
     void Path::ChangeExtension(std::string & path, std::string const & extension)
     {
-        PathT<string>::ChangeExtension(path, extension);
+        PathT<std::string>::ChangeExtension(path, extension);
     }
 
     void Path::ChangeExtension(std::wstring & path, std::wstring const & extension)
     {
-        PathT<wstring>::ChangeExtension(path, extension);
+        PathT<std::wstring>::ChangeExtension(path, extension);
     }
 
     std::string Path::GetDirectoryName(std::string const & path)
     {
-        return PathT<string>::GetDirectoryName(path);
+        return PathT<std::string>::GetDirectoryName(path);
     }
 
     std::wstring Path::GetDirectoryName(std::wstring const & path)
     {
-        return PathT<wstring>::GetDirectoryName(path);
+        return PathT<std::wstring>::GetDirectoryName(path);
     }
 
     // Returns the parent directory path n levels deep, based on "level". 
@@ -395,7 +389,7 @@ namespace Common
 
     std::wstring Path::GetParentDirectory(std::wstring const & directory, int level)
     {
-        wstring parentDirectory = directory;
+        std::wstring parentDirectory = directory;
         for (int i = 0; i < level; ++i)
         {
             parentDirectory = Path::GetDirectoryName(parentDirectory);
@@ -410,7 +404,7 @@ namespace Common
     {
         CheckInvalidPathChars(path);
 
-        size_t index = path.rfind('.');
+        std::size_t index = path.rfind('.');
         if (index == std::wstring::npos)
             return L"";
 
@@ -431,27 +425,27 @@ namespace Common
 
     std::wstring Path::GetFileName(std::wstring const & path)
     {
-       return PathT<wstring>::GetFileName(path);
+       return PathT<std::wstring>::GetFileName(path);
     }
 
     std::string Path::GetFileName(std::string const & path)
     {
-        return PathT<string>::GetFileName(path);
+        return PathT<std::string>::GetFileName(path);
     }
 
     std::wstring Path::GetFileNameWithoutExtension(std::wstring const & path)
     {
-        return PathT<wstring>::GetFileNameWithoutExtension(path);
+        return PathT<std::wstring>::GetFileNameWithoutExtension(path);
     }
 
     std::string Path::GetFileNameWithoutExtension(std::string const & path)
     {
-        return PathT<string>::GetFileNameWithoutExtension(path);
+        return PathT<std::string>::GetFileNameWithoutExtension(path);
     }
 
     bool Path::IsSfpkg(std::wstring const & path)
     {
-        wstring extension = Path::GetExtension(path);
+        std::wstring extension = Path::GetExtension(path);
         return StringUtility::AreEqualCaseInsensitive(extension, *SfpkgExtension);
     }
 
@@ -474,7 +468,7 @@ namespace Common
 
         std::wstring normalizedPath = NormalizeDirectorySeparators(path);
 
-        size_t pathRoot = PathT<wstring>::GetRootLength(normalizedPath);
+        std::size_t pathRoot = PathT<std::wstring>::GetRootLength(normalizedPath);
 
         return pathRoot == 0 ? L"" : normalizedPath.substr(0, pathRoot);
     }
@@ -507,17 +501,17 @@ namespace Common
             normalizedPath = Path::Combine(root, normalizedPath.substr(1, normalizedPath.size() - 1));
         }
 
-        if (!StringUtility::Contains<wstring>(normalizedPath, L"."))
+        if (!StringUtility::Contains<std::wstring>(normalizedPath, L"."))
         {
             return normalizedPath;
         }
 
         auto pathWithoutRoot = normalizedPath.substr(root.size(), normalizedPath.size() - root.size());
 
-        vector<wstring> segments;
-        StringUtility::Split<wstring>(pathWithoutRoot, segments, PATH_SEPARATOR_WSTR);
+        std::vector<std::wstring> segments;
+        StringUtility::Split<std::wstring>(pathWithoutRoot, segments, PATH_SEPARATOR_WSTR);
 
-        vector<wstring> resultSegments;
+        std::vector<std::wstring> resultSegments;
         for (auto const & segment : segments)
         {
             if (segment == L".")
@@ -574,27 +568,27 @@ namespace Common
 
     void Path::CombineInPlace(std::string& path1, std::string const & path2, bool escapePath)
     {
-        PathT<string>::CombineInPlace(path1, path2, escapePath);
+        PathT<std::string>::CombineInPlace(path1, path2, escapePath);
     }
 
     void Path::CombineInPlace(std::wstring& path1, std::wstring const & path2, bool escapePath)
     {
-        PathT<wstring>::CombineInPlace(path1, path2, escapePath);
+        PathT<std::wstring>::CombineInPlace(path1, path2, escapePath);
     }
 
     std::string Path::Combine(std::string const & path1, std::string const & path2, bool escapePath)
     {
-        return PathT<string>::Combine(path1, path2, escapePath);
+        return PathT<std::string>::Combine(path1, path2, escapePath);
     }
 
     std::wstring Path::Combine(std::wstring const & path1, std::wstring const & path2, bool escapePath)
     {
-        return PathT<wstring>::Combine(path1, path2, escapePath);
+        return PathT<std::wstring>::Combine(path1, path2, escapePath);
     }
 
     bool Path::IsPathRooted(std::wstring const & path)
     {
-        return PathT<wstring>::GetRootLength(path) > 0;
+        return PathT<std::wstring>::GetRootLength(path) > 0;
     }
 
     std::wstring Path::ConvertToNtPath(std::wstring const & filePath)
@@ -603,7 +597,7 @@ namespace Common
 
         // UNC is Windows unique - Do passthru for Linux. 
 #if !defined(PLATFORM_UNIX)
-        size_t rootLength = PathT<wstring>::GetRootLength(filePath);
+        std::size_t rootLength = PathT<std::wstring>::GetRootLength(filePath);
         // Prepend '\\?\' to the path if the path
         // 1) starts with "<Drive>:" or "\\"
         // 2) does not contain \..\ for parent directory
@@ -671,14 +665,14 @@ namespace Common
 
 #ifdef PLATFORM_UNIX
 
-    bool Path::IsRegularFile(wstring const & pathw)
+    bool Path::IsRegularFile(std::wstring const & pathw)
     {
-        string path;
+        std::string path;
         StringUtility::Utf16ToUtf8(pathw, path);
         return IsRegularFile(path);
     }
 
-    bool Path::IsRegularFile(string const & path)
+    bool Path::IsRegularFile(std::string const & path)
     {
         struct stat buf = {};
         auto retval = stat(path.c_str(), &buf);
@@ -739,7 +733,7 @@ namespace Common
 #if !defined(PLATFORM_UNIX) 
     const WCHAR Path::GetDriveLetter(std::wstring const & path)
     {
-        wstring root = GetPathRoot(path);
+        std::wstring root = GetPathRoot(path);
         if (root.length() == 0)
         {
             return (WCHAR)0;

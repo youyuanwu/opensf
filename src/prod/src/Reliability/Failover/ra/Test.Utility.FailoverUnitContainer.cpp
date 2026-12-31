@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -31,7 +30,7 @@ namespace
 
 FailoverUnitContainer::FailoverUnitContainer(FailoverUnitSPtr && ft)
 {
-    ftSPtr_ = move(ft);
+    ftSPtr_ = std::move(ft);
 }
 
 FailoverUnitContainer::~FailoverUnitContainer()
@@ -41,7 +40,7 @@ FailoverUnitContainer::~FailoverUnitContainer()
 void FailoverUnitContainer::InsertIntoLFUM(UnitTestContext & utContext)
 {
     auto id = ftSPtr_->FailoverUnitId;
-    entry_ = make_shared<LocalFailoverUnitMapEntry>(id, utContext.RA.LfumStore, move(ftSPtr_));
+    entry_ = std::make_shared<LocalFailoverUnitMapEntry>(id, utContext.RA.LfumStore, std::move(ftSPtr_));
 
     // Reconcile all the sets over here
     // The FT may have different membership in sets
@@ -100,7 +99,7 @@ void FailoverUnitContainer::ReconcileSet(
 {
     if (flag.IsSet)
     {
-        queue.Enqueue(make_unique<Infrastructure::EntitySet::ChangeSetMembershipAction>(flag.Id, flag.IsSet));
+        queue.Enqueue(std::make_unique<Infrastructure::EntitySet::ChangeSetMembershipAction>(flag.Id, flag.IsSet));
     }
 }
 
@@ -120,7 +119,7 @@ bool FailoverUnitContainer::Create(
         return false;
     }
 
-    FailoverUnitContainer* ptr = new FailoverUnitContainer(move(ft));
+    FailoverUnitContainer* ptr = new FailoverUnitContainer(std::move(ft));
     rv = FailoverUnitContainerUPtr(ptr);
     return true;
 }
@@ -137,7 +136,7 @@ FailoverUnitContainerUPtr FailoverUnitContainer::CreateClosedFT(SingleFTReadCont
 {
     auto ft = CreateClosedFTPtr(readContext);
 
-    FailoverUnitContainer* ptr = new FailoverUnitContainer(move(ft));
+    FailoverUnitContainer* ptr = new FailoverUnitContainer(std::move(ft));
     return FailoverUnitContainerUPtr(ptr);
 }
 
@@ -211,7 +210,7 @@ void FailoverUnitContainer::Compare(FailoverUnit & expected, FailoverUnit & actu
         return;
     }
 
-    for(size_t i = 0; i < expected.Replicas.size(); i++)
+    for(std::size_t i = 0; i < expected.Replicas.size(); i++)
     {
         TestLog::WriteInfo(wformatString("{0}", Default::Delimiter));
         TestLog::WriteInfo(wformatString("Validating Replica {0} of {1}", i, expected.Replicas.size()));
@@ -228,7 +227,7 @@ void FailoverUnitContainer::CompareFMMessageState(FMMessageState const & expecte
 
 namespace
 {
-    wstring GetLsnString(Replica const & replica)
+    std::wstring GetLsnString(Replica const & replica)
     {
         return wformatString(
             "{0} {1} {2}",
@@ -238,7 +237,7 @@ namespace
     }
 }
 
-void FailoverUnitContainer::CompareReplicas(Replica const & expected, Replica const & actual, size_t replicaIndex)
+void FailoverUnitContainer::CompareReplicas(Replica const & expected, Replica const & actual, std::size_t replicaIndex)
 {
     Verify::AreEqualLogOnError(wformatString("{0}/{1}/{2}", expected.PreviousConfigurationRole, expected.IntermediateConfigurationRole, expected.CurrentConfigurationRole),
                         wformatString("{0}/{1}/{2}", actual.PreviousConfigurationRole, actual.IntermediateConfigurationRole, actual.CurrentConfigurationRole),

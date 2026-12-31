@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -23,14 +22,14 @@ FabricRuntimeImpl::FabricRuntimeImpl(
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler)
     : ComponentRoot(),
     runtimeContextLock_(),
-    context_(move(context)),
+    context_(std::move(context)),
     runtimeId_(context_.RuntimeId),
     parent_(parent.CreateComponentRoot()),
     host_(host),
     serviceFactoryManager_(),
     fabricExitHandler_(fabricExitHandler)
 {
-    serviceFactoryManager_ = make_unique<ServiceFactoryManager>(
+    serviceFactoryManager_ = std::make_unique<ServiceFactoryManager>(
         *this, /* ComponentRoot */
         *this);/* FabricRuntimeImpl */
    
@@ -50,9 +49,9 @@ void FabricRuntimeImpl::OnFabricProcessExited()
 {
     if (fabricExitHandler_.GetRawPointer() != nullptr)
     {
-        auto fabricExitHandler = move(fabricExitHandler_);
-        wstring const & traceId = TraceId;
-        wstring const & runtimeId = RuntimeId;
+        auto fabricExitHandler = std::move(fabricExitHandler_);
+        std::wstring const & traceId = TraceId;
+        std::wstring const & runtimeId = RuntimeId;
         Threadpool::Post(
             [fabricExitHandler, traceId, runtimeId] () mutable
             {            

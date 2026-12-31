@@ -32,7 +32,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace SystemServices;
 using namespace Reliability;
@@ -70,8 +69,8 @@ namespace Naming
             TimeSpan const & workTimeout)
             : AsyncWorkJobItem(workTimeout)
             , owner_(owner)
-            , message_(move(message))
-            , context_(move(context))
+            , message_(std::move(message))
+            , context_(std::move(context))
             , error_(ErrorCodeValue::Success)
             , operation_()
             , activityId_()
@@ -80,13 +79,13 @@ namespace Naming
         }
 
         StoreServiceRequestJobItem(StoreServiceRequestJobItem && other)
-            : AsyncWorkJobItem(move(other))
-            , owner_(move(other.owner_))
-            , message_(move(other.message_))
-            , context_(move(other.context_))
-            , error_(move(other.error_))
-            , operation_(move(other.operation_))
-            , activityId_(move(other.activityId_))
+            : AsyncWorkJobItem(std::move(other))
+            , owner_(std::move(other.owner_))
+            , message_(std::move(other.message_))
+            , context_(std::move(other.context_))
+            , error_(std::move(other.error_))
+            , operation_(std::move(other.operation_))
+            , activityId_(std::move(other.activityId_))
         {
         }
 
@@ -94,16 +93,16 @@ namespace Naming
         {
             if (this != &other)
             {
-                owner_ = move(other.owner_);
-                message_ = move(other.message_);
-                context_ = move(other.context_);
+                owner_ = std::move(other.owner_);
+                message_ = std::move(other.message_);
+                context_ = std::move(other.context_);
                 error_.ReadValue();
-                error_ = move(other.error_);
-                operation_ = move(other.operation_);
-                activityId_ = move(other.activityId_);
+                error_ = std::move(other.error_);
+                operation_ = std::move(other.operation_);
+                activityId_ = std::move(other.activityId_);
             }
 
-            __super::operator=(move(other));
+            __super::operator=(std::move(other));
             return *this;
         }
 
@@ -119,7 +118,7 @@ namespace Naming
             }
 
             ASSERT_IF(owner_ == nullptr, "{0}: OnEnqueueFailed: owner not set, job queue sequence number {1}", activityId_, this->SequenceNumber);
-            owner_->OnProcessRequestFailed(move(error), *context_);
+            owner_->OnProcessRequestFailed(std::move(error), *context_);
         }
 
     protected:
@@ -165,7 +164,7 @@ namespace Naming
                 },
                 owner_->CreateAsyncOperationRoot());
             completedSync = inner->CompletedSynchronously;
-            operation_ = move(inner);
+            operation_ = std::move(inner);
         }
 
         virtual void EndWork() override
@@ -175,7 +174,7 @@ namespace Naming
             {
                 // This can happen when TryAcceptMessage failed.
                 ASSERT_IF(error_.IsSuccess(), "{0}: EndWork: operation not set, but error is success", activityId_);
-                owner_->OnProcessRequestFailed(move(error_), *context_);
+                owner_->OnProcessRequestFailed(std::move(error_), *context_);
                 return;
             }
 
@@ -199,7 +198,7 @@ namespace Naming
             }
             else
             {
-                owner_->OnProcessRequestFailed(move(error), *context_);
+                owner_->OnProcessRequestFailed(std::move(error), *context_);
             }
         }
 
@@ -262,17 +261,17 @@ namespace Naming
         , namingAOJobQueue_()
         , namingNOJobQueue_()
     { 
-        auto tempRequestInstance = make_unique<RequestInstance>();
+        auto tempRequestInstance = std::make_unique<RequestInstance>();
 
-        auto tempAuthorityOwnerRequestTracker = make_unique<NameRequestInstanceTracker>(*this, L"AO", this->PartitionedReplicaId);
+        auto tempAuthorityOwnerRequestTracker = std::make_unique<NameRequestInstanceTracker>(*this, L"AO", this->PartitionedReplicaId);
 
-        auto tempNameOwnerRequestTracker = make_unique<NameRequestInstanceTracker>(*this, L"NO", this->PartitionedReplicaId);
+        auto tempNameOwnerRequestTracker = std::make_unique<NameRequestInstanceTracker>(*this, L"NO", this->PartitionedReplicaId);
 
-        auto tempPropertyRequestTracker = make_unique<NamePropertyRequestInstanceTracker>(*this, L"Prop", this->PartitionedReplicaId);
+        auto tempPropertyRequestTracker = std::make_unique<NamePropertyRequestInstanceTracker>(*this, L"Prop", this->PartitionedReplicaId);
 
-        auto tempHealthMonitor = make_unique<StoreServiceHealthMonitor>(*this, partitionId, replicaId, federation);
+        auto tempHealthMonitor = std::make_unique<StoreServiceHealthMonitor>(*this, partitionId, replicaId, federation);
 
-        auto tempProperties = make_unique<StoreServiceProperties>(
+        auto tempProperties = std::make_unique<StoreServiceProperties>(
             nodeInstance,
             *this,
             adminClient, 
@@ -314,7 +313,7 @@ namespace Naming
 
     void StoreService::InitializeHandlers()
     {
-        map<wstring, ProcessRequestHandler> t;
+        std::map<std::wstring, ProcessRequestHandler> t;
 
         this->AddHandler(t, NamingTcpMessage::CreateNameAction, CreateHandler<ProcessCreateNameRequestAsyncOperation>);
         this->AddHandler(t, NamingTcpMessage::DeleteNameAction, CreateHandler<ProcessDeleteNameRequestAsyncOperation>);
@@ -336,9 +335,9 @@ namespace Naming
         requestHandlers_.swap(t);
     }
 
-    void StoreService::AddHandler(map<wstring, ProcessRequestHandler> & temp, wstring const & action, ProcessRequestHandler const & handler)
+    void StoreService::AddHandler(std::map<std::wstring, ProcessRequestHandler> & temp, std::wstring const & action, ProcessRequestHandler const & handler)
     {
-        temp.insert(make_pair(action, handler));
+        temp.insert(std::make_pair(action, handler));
     }
 
     template <class TAsyncOperation>
@@ -351,7 +350,7 @@ namespace Naming
         AsyncOperationSPtr const & parent)
     {
         return AsyncOperation::CreateAndStart<TAsyncOperation>(
-            move(request),
+            std::move(request),
             store,
             properties,
             timeout,
@@ -390,7 +389,7 @@ namespace Naming
                 action);
 
             return AsyncOperation::CreateAndStart<ProcessInvalidRequestAsyncOperation>(
-                move(request),
+                std::move(request),
                 *namingStoreUPtr_,
                 *propertiesUPtr_,
                 ErrorCodeValue::InvalidMessage,
@@ -467,17 +466,17 @@ namespace Naming
                 bool isNoRequest = NamingMessage::IsNORequest(message->Action);
                 StoreServiceRequestJobItem jobItem(
                     this,
-                    move(message),
-                    move(requestReceiverContext),
+                    std::move(message),
+                    std::move(requestReceiverContext),
                     timeoutHeader.Timeout); 
                 
                 if (isNoRequest)
                 {
-                    namingNOJobQueue_->Enqueue(move(jobItem)).ReadValue();
+                    namingNOJobQueue_->Enqueue(std::move(jobItem)).ReadValue();
                 }
                 else
                 {
-                    namingAOJobQueue_->Enqueue(move(jobItem)).ReadValue();
+                    namingAOJobQueue_->Enqueue(std::move(jobItem)).ReadValue();
                 }
             },
             true /*dispatchOnTransportThread*/,
@@ -504,19 +503,19 @@ namespace Naming
             this->PartitionedReplicaId.ReplicaId,
             replicaTimestamp);
 
-        messageFilterSPtr_ = make_shared<SystemServiceMessageFilter>(serviceLocation_);
+        messageFilterSPtr_ = std::make_shared<SystemServiceMessageFilter>(serviceLocation_);
 
-        wstring uniqueId = wformatString("{0}:{1}", propertiesUPtr_->PartitionId, PartitionedReplicaId.ReplicaId);
-        namingAOJobQueue_ = make_unique<NamingAsyncJobQueue>(
+        std::wstring uniqueId = wformatString("{0}:{1}", propertiesUPtr_->PartitionId, PartitionedReplicaId.ReplicaId);
+        namingAOJobQueue_ = std::make_unique<NamingAsyncJobQueue>(
             L"NamingStore.AO.",
             uniqueId,
             this->CreateComponentRoot(),
-            make_unique<NamingStoreJobQueueConfigSettingsHolder>());
-        namingNOJobQueue_ = make_unique<NamingAsyncJobQueue>(
+            std::make_unique<NamingStoreJobQueueConfigSettingsHolder>());
+        namingNOJobQueue_ = std::make_unique<NamingAsyncJobQueue>(
             L"NamingStore.NO.",
             uniqueId,
             this->CreateComponentRoot(),
-            make_unique<NamingStoreJobQueueConfigSettingsHolder>());
+            std::make_unique<NamingStoreJobQueueConfigSettingsHolder>());
 
         WriteInfo(
             TraceComponentOpen, 
@@ -536,7 +535,7 @@ namespace Naming
 
         propertiesUPtr_->PerfCounters = perfCounters_;
 
-        namingStoreUPtr_ = make_unique<NamingStore>(*(this->ReplicatedStore), *propertiesUPtr_, this->PartitionId, this->ReplicaId);
+        namingStoreUPtr_ = std::make_unique<NamingStore>(*(this->ReplicatedStore), *propertiesUPtr_, this->PartitionId, this->ReplicaId);
 
         // The actor string that gets registered must be unique for all StoreService instances on a 
         // Federation node
@@ -556,7 +555,7 @@ namespace Naming
         return ErrorCodeValue::Success;
     }
     
-    ErrorCode StoreService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
+    ErrorCode StoreService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation)
     {
         WriteInfo(
             TraceComponentChangeRole, 
@@ -631,7 +630,7 @@ namespace Naming
 
         if (snapshot)
         {
-            snapshot(serviceLocation_, static_pointer_cast<StoreService>(shared_from_this()));
+            snapshot(serviceLocation_, std::static_pointer_cast<StoreService>(shared_from_this()));
         }
 
         return ErrorCodeValue::Success;
@@ -680,7 +679,7 @@ namespace Naming
         }
         else
         {
-            size_t recoveryOperationCount;
+            std::size_t recoveryOperationCount;
             { // lock
                 AcquireReadLock lock(recoverPrimaryLock_);
                 recoveryOperationCount = pendingPrimaryRecoveryOperations_.size();
@@ -717,12 +716,12 @@ namespace Naming
         Common::ErrorCode && error, 
         RequestReceiverContext & requestReceiverContext)
     {
-        requestReceiverContext.Reject(namingStoreUPtr_->ToRemoteError(move(error)));
+        requestReceiverContext.Reject(namingStoreUPtr_->ToRemoteError(std::move(error)));
     }
 
     void StoreService::StartRecoveringPrimary()
     {
-        auto operation = make_shared<RecoverPrimaryAsyncOperation>(
+        auto operation = std::make_shared<RecoverPrimaryAsyncOperation>(
             *this,
             *namingStoreUPtr_,
             *propertiesUPtr_,
@@ -754,7 +753,7 @@ namespace Naming
         AcquireWriteLock lock(recoverPrimaryLock_);
 
         pendingPrimaryRecoveryOperations_.erase(
-            find_if(pendingPrimaryRecoveryOperations_.begin(), pendingPrimaryRecoveryOperations_.end(), 
+            std::find_if(pendingPrimaryRecoveryOperations_.begin(), pendingPrimaryRecoveryOperations_.end(),
                 [&operation](RecoverPrimaryAsyncOperationSPtr const & item) -> bool { return item.get() == operation.get(); }),
             pendingPrimaryRecoveryOperations_.end());
 

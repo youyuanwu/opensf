@@ -6,6 +6,7 @@ module;
 #include "Common/XmlWriter.h"
 
 export module opensf.common.xml;
+import std;
 
 // Parse the shared XML template bodies here, before consumers use delayed parsing.
 template bool Common::XmlReader::ReadAttributeValueAs(

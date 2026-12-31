@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -53,7 +52,7 @@ void FailoverUnitProxy::CloseReplicatorAsyncOperation::OnStart(AsyncOperationSPt
         }
     }
 
-    owner_.SendReadWriteStatusRevokedNotification(move(rwStatusNotificationMsg));
+    owner_.SendReadWriteStatusRevokedNotification(std::move(rwStatusNotificationMsg));
 
     AsyncOperationSPtr operation = owner_.replicator_->BeginClose(
         [this] (AsyncOperationSPtr const & operation) { this->CloseReplicatorCompletedCallback(operation); },

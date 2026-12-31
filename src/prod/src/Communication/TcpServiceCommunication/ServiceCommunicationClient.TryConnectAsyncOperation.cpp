@@ -16,7 +16,6 @@ import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 using namespace Transport;
 using namespace Api;
 
@@ -64,7 +63,7 @@ protected:
         //Create Connect Request
 
         //Send Connect Request
-        auto operation = this->owner_.requestReply_.BeginRequest(move(CreateConnectRequest()),
+        auto operation = this->owner_.requestReply_.BeginRequest(std::move(CreateConnectRequest()),
             this->owner_.serverSendTarget_,
             TransportPriority::Normal,
             this->timeoutHelper_.GetRemainingTime(),
@@ -164,7 +163,7 @@ private:
 
     MessageUPtr CreateConnectRequest()
     {
-        MessageUPtr request = make_unique<Message>();
+        MessageUPtr request = std::make_unique<Message>();
         this->AddConnectHeader(request);
         return request;
     }
@@ -172,7 +171,7 @@ private:
     void AddConnectHeader(MessageUPtr& message)
     {
         message->Headers.Add(ActorHeader(Actor::ServiceCommunicationActor));
-        wstring serviceLocation;
+        std::wstring serviceLocation;
         StringWriter(serviceLocation).Write(owner_.serviceLocation_);
         StringWriter(serviceLocation).Write(Constants::ConnectActorDelimiter);
         //Needed for old service to reject Request

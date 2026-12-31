@@ -24,7 +24,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 using namespace Transport;
 
 FailoverManager::OneWayMessageHandlerJobItem::OneWayMessageHandlerJobItem(
@@ -32,8 +31,8 @@ FailoverManager::OneWayMessageHandlerJobItem::OneWayMessageHandlerJobItem(
     OneWayReceiverContextUPtr && context,
     TimeSpan timeout)
     : CommonTimedJobItem(timeout)
-    , message_(move(message))
-    , context_(move(context))
+    , message_(std::move(message))
+    , context_(std::move(context))
 {
 }
 
@@ -80,7 +79,7 @@ void FailoverManager::OneWayMessageHandlerJobItem::Process(FailoverManager & fm)
         MessageUPtr reply = fm.ProcessOneWayMessage(*message_, from);
         if (reply)
         {
-            fm.SendToNodeAsync(move(reply), from);
+            fm.SendToNodeAsync(std::move(reply), from);
         }
     }
 }
@@ -92,7 +91,7 @@ void FailoverManager::OneWayMessageHandlerJobItem::OnTimeout(FailoverManager & f
     fm.Events.OnQueueTimeout(message_->MessageId.Guid, message_->Action);
 }
 
-void FailoverManager::OneWayMessageHandlerJobItem::OnQueueFull(FailoverManager & fm, size_t actualQueueSize)
+void FailoverManager::OneWayMessageHandlerJobItem::OnQueueFull(FailoverManager & fm, std::size_t actualQueueSize)
 {
     context_->Reject(ErrorCode(ErrorCodeValue::ServiceTooBusy));
 
@@ -109,8 +108,8 @@ FailoverManager::RequestReplyMessageHandlerJobItem::RequestReplyMessageHandlerJo
     TimedRequestReceiverContextUPtr && context,
     TimeSpan timeout)
     : CommonTimedJobItem(timeout)
-    , message_(move(message))
-    , context_(move(context))
+    , message_(std::move(message))
+    , context_(std::move(context))
 {
 }
 
@@ -120,46 +119,46 @@ void FailoverManager::RequestReplyMessageHandlerJobItem::Process(FailoverManager
 
     if (message_->Action == RSMessage::GetCreateService().Action)
     {
-        fm.CreateServiceAsyncMessageHandler(*message_, move(context_));
+        fm.CreateServiceAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetDeleteService().Action)
     {
-        fm.DeleteServiceAsyncMessageHandler(*message_, move(context_));
+        fm.DeleteServiceAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetCreateApplicationRequest().Action)
     {
-        fm.CreateApplicationAsyncMessageHandler(*message_, move(context_));
+        fm.CreateApplicationAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetDeleteApplicationRequest().Action)
     {
-        fm.DeleteApplicationAsyncMessageHandler(*message_, move(context_));
+        fm.DeleteApplicationAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetApplicationUpgradeRequest().Action)
     {
-        fm.ApplicationUpgradeAsyncMessageHandler(*message_, move(context_));
+        fm.ApplicationUpgradeAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetUpdateService().Action)
     {
-        fm.UpdateServiceAsyncMessageHandler(*message_, move(context_));
+        fm.UpdateServiceAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetUpdateSystemService().Action)
     {
-        fm.UpdateSystemServiceAsyncMessageHandler(*message_, move(context_));
+        fm.UpdateSystemServiceAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetUpdateApplicationRequest().Action)
     {
-        fm.UpdateApplicationAsyncMessageHandler(*message_, move(context_));
+        fm.UpdateApplicationAsyncMessageHandler(*message_, std::move(context_));
     }
     else if (message_->Action == RSMessage::GetNodeStateRemoved().Action)
     {
-        fm.NodeStateRemovedAsyncMessageHandler(*message_, move(context_));
+        fm.NodeStateRemovedAsyncMessageHandler(*message_, std::move(context_));
     }
     else
     {
         MessageUPtr reply = fm.ProcessRequestReplyMessage(*message_, from);
         if (reply)
         {
-            context_->Reply(move(reply));
+            context_->Reply(std::move(reply));
         }
         else
         {
@@ -173,7 +172,7 @@ void FailoverManager::RequestReplyMessageHandlerJobItem::OnTimeout(FailoverManag
     fm.Events.OnQueueTimeout(message_->MessageId.Guid, message_->Action);
 }
 
-void FailoverManager::RequestReplyMessageHandlerJobItem::OnQueueFull(FailoverManager & fm, size_t actualQueueSize)
+void FailoverManager::RequestReplyMessageHandlerJobItem::OnQueueFull(FailoverManager & fm, std::size_t actualQueueSize)
 {
     if (fm.QueueFullThrottle.IsThrottling())
     {
@@ -187,13 +186,13 @@ void FailoverManager::RequestReplyMessageHandlerJobItem::OnQueueFull(FailoverMan
 
 FailoverManager::NodeSequenceNumberCommitJobItem::NodeSequenceNumberCommitJobItem(
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
-    vector<ServiceModel::ServiceTypeIdentifier> && serviceTypeIds,
+    std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypeIds,
     std::uint64_t sequenceNumber,
     MessageId const & messageId,
     Federation::NodeInstance const & from)
     : CommonTimedJobItem(FailoverConfig::GetConfig().MessageRetryInterval)
     , serviceTypeUpdateEvent_(serviceTypeUpdateEvent)
-    , serviceTypeIds_(move(serviceTypeIds))
+    , serviceTypeIds_(std::move(serviceTypeIds))
     , sequenceNumber_(sequenceNumber)
     , messageId_(messageId)
     , from_(from)
@@ -204,7 +203,7 @@ void FailoverManager::NodeSequenceNumberCommitJobItem::Process(FailoverManager &
 {
     fm.OnNodeSequenceNumberUpdated(
         serviceTypeUpdateEvent_,
-        move(serviceTypeIds_),
+        std::move(serviceTypeIds_),
         sequenceNumber_,
         messageId_,
         from_);
@@ -222,7 +221,7 @@ void FailoverManager::NodeSequenceNumberCommitJobItem::OnTimeout(FailoverManager
     }
 }
 
-void FailoverManager::NodeSequenceNumberCommitJobItem::OnQueueFull(FailoverManager & fm, size_t actualQueueSize)
+void FailoverManager::NodeSequenceNumberCommitJobItem::OnQueueFull(FailoverManager & fm, std::size_t actualQueueSize)
 {
     if (fm.QueueFullThrottle.IsThrottling())
     {

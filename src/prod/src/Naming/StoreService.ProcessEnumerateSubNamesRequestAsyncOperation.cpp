@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -60,7 +59,7 @@ namespace Naming
 
             replySizeThreshold_ = NamingUtility::GetMessageContentThreshold();
 
-            size_t maxReplySizeEstimate = EnumerateSubNamesResult::EstimateSerializedSize(CommonConfig::GetConfig().MaxNamingUriLength);
+            std::size_t maxReplySizeEstimate = EnumerateSubNamesResult::EstimateSerializedSize(CommonConfig::GetConfig().MaxNamingUriLength);
 
             if (!NamingUtility::CheckEstimatedSize(maxReplySizeEstimate, replySizeThreshold_).IsSuccess())
             {
@@ -100,11 +99,11 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            error = EnumerateSubnames(move(enumSPtr));
+            error = EnumerateSubnames(std::move(enumSPtr));
         }
         else if (error.IsError(ErrorCodeValue::OperationCanceled))
         {
-            NamingStore::CommitReadOnly(move(txSPtr));
+            NamingStore::CommitReadOnly(std::move(txSPtr));
 
             // The parent name is still tentative:
             //
@@ -123,7 +122,7 @@ namespace Naming
             return;
         }
 
-        NamingStore::CommitReadOnly(move(txSPtr));
+        NamingStore::CommitReadOnly(std::move(txSPtr));
 
         if (error.IsSuccess())
         {
@@ -266,7 +265,7 @@ namespace Naming
                 return error;
             }
          
-            wstring subnameStr;
+            std::wstring subnameStr;
             if (!(error = enumSPtr->CurrentKey(subnameStr)).IsSuccess())
             {
                 return error;
@@ -315,7 +314,7 @@ namespace Naming
                             subnameData.NameState);
 
                         allSubnames_.push_back(subnameStr);
-                        tentativeSubnames_.insert(make_pair(subname, subnameData));
+                        tentativeSubnames_.insert(std::make_pair(subname, subnameData));
                     }
                     break;
 
@@ -331,7 +330,7 @@ namespace Naming
 
                 if (addedToReply)
                 {
-                    lastEnumeratedName_ = move(subname);
+                    lastEnumeratedName_ = std::move(subname);
                 }
                 else
                 {
@@ -511,7 +510,7 @@ namespace Naming
                 error = this->ReadHierarchyNameData(txSPtr, subName, currentNameData);
             }
             
-            NamingStore::CommitReadOnly(move(txSPtr));
+            NamingStore::CommitReadOnly(std::move(txSPtr));
 
             Store.ReleaseNamedLock(subName, this->TraceId, thisSPtr);
 
@@ -520,7 +519,7 @@ namespace Naming
                 {
                     AcquireExclusiveLock lock(tentativeSubnamesLock_);
 
-                    auto it = find(allSubnames_.begin(), allSubnames_.end(), subName.ToString());
+                    auto it = std::find(allSubnames_.begin(), allSubnames_.end(), subName.ToString());
 
                     if (it != allSubnames_.end())
                     {
@@ -580,7 +579,7 @@ namespace Naming
 
                         {
                             AcquireExclusiveLock lock(tentativeSubnamesLock_);
-                            failedTentativeSubnames_.insert(make_pair(subName, tentativeNameData));
+                            failedTentativeSubnames_.insert(std::make_pair(subName, tentativeNameData));
                         }
 
                         break;
@@ -601,7 +600,7 @@ namespace Naming
                         // Schedule retry, there are still tentative names to resolve
                         {
                             AcquireExclusiveLock lock(tentativeSubnamesLock_);
-                            tentativeSubnames_ = move(failedTentativeSubnames_);
+                            tentativeSubnames_ = std::move(failedTentativeSubnames_);
                         }
 
                         hasFailedPendingNameReads_.store(false);
@@ -631,7 +630,7 @@ namespace Naming
         NamingUri const & name,
         /* [out] */ HierarchyNameData & nameData)
     {
-        wstring nameString = name.ToString();
+        std::wstring nameString = name.ToString();
 
         std::int64_t nameSequenceNumber = -1;
         EnumerationSPtr nameEnumSPtr;
@@ -696,9 +695,9 @@ namespace Naming
 
     bool StoreService::ProcessEnumerateSubNamesRequestAsyncOperation::FitsInReplyMessage(NamingUri const & subName)
     {
-        size_t estimate = EnumerateSubNamesResult::EstimateSerializedSize(this->Name, subName);
+        std::size_t estimate = EnumerateSubNamesResult::EstimateSerializedSize(this->Name, subName);
 
-        size_t finalEstimate = replyItemsSizeEstimate_ + estimate;
+        std::size_t finalEstimate = replyItemsSizeEstimate_ + estimate;
 
         if (finalEstimate <= replySizeThreshold_)
         {
@@ -734,7 +733,7 @@ namespace Naming
         auto replyBody = EnumerateSubNamesResult(
             Name,
             enumerationStatus_,
-            move(allSubnames_),
+            std::move(allSubnames_),
             EnumerateSubNamesToken(lastEnumeratedName_, subnamesVersion_));
 
         Reply = NamingMessage::GetPeerEnumerateSubNamesReply(replyBody);

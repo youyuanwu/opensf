@@ -512,7 +512,7 @@ private:
 bool CabOperations::IsCabFile(std::wstring const & cabPath)
 {
 #if !defined(PLATFORM_UNIX)
-    auto op = make_unique<CabIsCabOperation>(cabPath);
+    auto op = std::make_unique<CabIsCabOperation>(cabPath);
     return op->IsValid;
 #else
     // Not Implemented
@@ -523,7 +523,7 @@ bool CabOperations::IsCabFile(std::wstring const & cabPath)
 int CabOperations::ExtractAll(std::wstring const & cabPath, std::wstring const & extractPath)
 {
 #if !defined(PLATFORM_UNIX)
-    auto op = make_unique<CabExtractAllOperation>(cabPath, extractPath);
+    auto op = std::make_unique<CabExtractAllOperation>(cabPath, extractPath);
     return op->IsValid ? op->Execute() : op->Error;
 #else
     // Not Implemented
@@ -534,7 +534,7 @@ int CabOperations::ExtractAll(std::wstring const & cabPath, std::wstring const &
 int CabOperations::ExtractFiltered(std::wstring const & cabPath, std::wstring const & extractPath, std::vector<std::wstring> const & filters, bool inclusive)
 {
 #if !defined(PLATFORM_UNIX)
-    auto op = make_unique<CabExtractFilteredOperation>(cabPath, extractPath, filters, inclusive);
+    auto op = std::make_unique<CabExtractFilteredOperation>(cabPath, extractPath, filters, inclusive);
     return op->IsValid ? op->Execute() : op->Error;
 #else
     // Not Implemented
@@ -545,7 +545,7 @@ int CabOperations::ExtractFiltered(std::wstring const & cabPath, std::wstring co
 int CabOperations::ContainsFile(/* [in] */ std::wstring const & cabPath, /* [in] */ std::wstring const & checkedFile, /* [out] */ bool & found)
 {
 #if !defined(PLATFORM_UNIX)
-    auto op = make_unique<CabContainsFileOperation>(cabPath, checkedFile);
+    auto op = std::make_unique<CabContainsFileOperation>(cabPath, checkedFile);
     if (op->IsValid)
     {
         found = op->Execute() == TRUE;

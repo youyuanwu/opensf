@@ -22,7 +22,6 @@ import opensf.hosting.config;
 import opensf.hosting.principals;
 import opensf.hosting.process;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -76,18 +75,18 @@ ErrorCode ActivatorRequestor::GetDefaultSecurityUser(/* [out] */ SecurityUserSPt
         {
             return error;
         }
-        SecurityUserSPtr tokenUser = make_shared<TokenSecurityAccount>(move(dupToken));
-        secUser = move(tokenUser);
+        SecurityUserSPtr tokenUser = std::make_shared<TokenSecurityAccount>(std::move(dupToken));
+        secUser = std::move(tokenUser);
 #else
         ServiceModel::SecurityPrincipalAccountType::Enum runasAccountType = ServiceModel::SecurityPrincipalAccountType::LocalUser;
-        vector<wstring> runasGroupMembership;
+        std::vector<std::wstring> runasGroupMembership;
         if (isWinFabAdminGroupMember)
         {
             runasGroupMembership.push_back(FabricConstants::WindowsFabricAdministratorsGroupName);
         }
         uid_t uid = accessToken->Uid;
         struct passwd *pw = getpwuid(uid);
-        wstring runasAccount;
+        std::wstring runasAccount;
         StringUtility::Utf8ToUtf16(pw->pw_name, runasAccount);
 
         secUser = SecurityUser::CreateSecurityUser(
@@ -111,7 +110,7 @@ ErrorCode ActivatorRequestor::GetDefaultSecurityUser(/* [out] */ SecurityUserSPt
 #if defined(PLATFORM_UNIX)
 ErrorCode ActivatorRequestor::GetDefaultAppSecurityUser(/* [out] */ SecurityUserSPtr & secUser)
 {
-    vector<wstring> runasGroupMembership;
+    std::vector<std::wstring> runasGroupMembership;
     secUser = SecurityUser::CreateSecurityUser(
             L"",
             Constants::AppRunAsAccount,
@@ -158,21 +157,21 @@ ErrorCode ActivatorRequestor::OnOpen()
 
     auto root = controller.Root.CreateComponentRoot();
     std::uint32_t processId = this->processId_;
-    wstring requestorId = this->requestorId_;
+    std::wstring requestorId = this->requestorId_;
     std::uint64_t nodeInstanceId = this->nodeInstanceId_;
 
     auto hostMonitor = ProcessWait::CreateAndStart(
-        move(*appHostProcessHandle),
+        std::move(*appHostProcessHandle),
         processId,
         [root, callback = terminationCallback_, requestorId, nodeInstanceId](pid_t processId, ErrorCode const & waitResult, std::uint32_t)
         {
             callback(processId, requestorId, waitResult, nodeInstanceId);
         });
 
-    this->accessTokenRestricted_ = move(requestorTokenRestricted);
-    this->accessTokenUnrestricted_ = move(requestorTokenUnrestricted);
+    this->accessTokenRestricted_ = std::move(requestorTokenRestricted);
+    this->accessTokenUnrestricted_ = std::move(requestorTokenUnrestricted);
 
-    this->processMonitor_ = move(hostMonitor);
+    this->processMonitor_ = std::move(hostMonitor);
 
     if (requestorType_ == ActivatorRequestorType::FabricNode)
     {

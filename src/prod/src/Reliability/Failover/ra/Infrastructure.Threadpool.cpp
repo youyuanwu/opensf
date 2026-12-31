@@ -8,7 +8,6 @@
 import std;
 import opensf.failover.config;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -16,12 +15,12 @@ using namespace Infrastructure;
 
 namespace
 {
-    wstring GetJobQueueName(ReconfigurationAgent & ra, wstring const & queueName)
+    std::wstring GetJobQueueName(ReconfigurationAgent & ra, std::wstring const & queueName)
     {
         return ra.NodeInstanceIdStr + queueName;
     }
 
-    wstring GetMessageJobQueueName(ReconfigurationAgent & ra) { return GetJobQueueName(ra, L"_message"); }
+    std::wstring GetMessageJobQueueName(ReconfigurationAgent & ra) { return GetJobQueueName(ra, L"_message"); }
 }
 
 IThreadpool::IThreadpool()
@@ -41,7 +40,7 @@ Infrastructure::Threadpool::Threadpool(ReconfigurationAgent & ra) :
 
 bool Infrastructure::Threadpool::EnqueueIntoMessageQueue(MessageProcessingJobItem<ReconfigurationAgent> & job)
 {
-    return messageQueue_.Enqueue(move(job));
+    return messageQueue_.Enqueue(std::move(job));
 }
 
 void Infrastructure::Threadpool::ExecuteOnThreadpool(ThreadpoolCallback callback)

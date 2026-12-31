@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -16,13 +15,13 @@ using namespace Infrastructure;
 
 namespace
 {
-    wstring GetJobQueueName(ReconfigurationAgent & ra, wstring const & queueName)
+    std::wstring GetJobQueueName(ReconfigurationAgent & ra, std::wstring const & queueName)
     {
         return ra.NodeInstanceIdStr + queueName;
     }
 }
 
-AsyncJobQueue::AsyncJobQueue(wstring const & name, ReconfigurationAgent & ra, bool forceEnqueue, int count) :
+AsyncJobQueue::AsyncJobQueue(std::wstring const & name, ReconfigurationAgent & ra, bool forceEnqueue, int count) :
     jobQueue_(GetJobQueueName(ra, name), ra, forceEnqueue, count, JobQueuePerfCounters::CreateInstance(GetJobQueueName(ra, name)))
 {    
 }
@@ -31,7 +30,7 @@ AsyncOperationSPtr AsyncJobQueue::BeginSchedule(AsyncCallback const & callback, 
 {
     auto op = AsyncOperation::CreateAndStart<JobItem>(callback, parent);
 
-    jobQueue_.Enqueue(static_pointer_cast<JobItem>(op));
+    jobQueue_.Enqueue(std::static_pointer_cast<JobItem>(op));
 
     return op;
 }

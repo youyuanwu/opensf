@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -29,9 +28,9 @@ CrashDumpSourceDescription::CrashDumpSourceDescription(
 }
 
 CrashDumpSourceDescription::CrashDumpSourceDescription(CrashDumpSourceDescription && other) 
-    : IsEnabled(move(other.IsEnabled)),
-    Destinations(move(other.Destinations)),
-    Parameters(move(other.Parameters))
+    : IsEnabled(std::move(other.IsEnabled)),
+    Destinations(std::move(other.Destinations)),
+    Parameters(std::move(other.Parameters))
 {
 }
 
@@ -50,9 +49,9 @@ CrashDumpSourceDescription const & CrashDumpSourceDescription::operator = (Crash
 {
     if (this != &other)
     {
-        this->IsEnabled = move(other.IsEnabled);
-        this->Destinations = move(other.Destinations);
-        this->Parameters = move(other.Parameters);
+        this->IsEnabled = std::move(other.IsEnabled);
+        this->Destinations = std::move(other.Destinations);
+        this->Parameters = std::move(other.Parameters);
     }
     return *this;
 }

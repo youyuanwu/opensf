@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.clustermanager.names;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -20,7 +19,7 @@ ServiceModelTypeName::ServiceModelTypeName()
 {
 }
 
-ServiceModelTypeName::ServiceModelTypeName(wstring const & value)
+ServiceModelTypeName::ServiceModelTypeName(std::wstring const & value)
     : TypeSafeString(value)
 {
 }

@@ -10,6 +10,7 @@ namespace Hosting2
 }
 
 export module opensf.hosting.activators;
+import std;
 
 export namespace Hosting2
 {

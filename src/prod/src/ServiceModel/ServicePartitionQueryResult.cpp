@@ -13,7 +13,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -35,14 +34,14 @@ ServicePartitionQueryResult::ServicePartitionQueryResult()
 
 ServicePartitionQueryResult::ServicePartitionQueryResult(ServicePartitionQueryResult && other)
     : serviceResultKind_(other.serviceResultKind_)
-    , partitionInformation_(move(other.partitionInformation_))
-    , targetReplicaSetSize_(move(other.targetReplicaSetSize_))
-    , minReplicaSetSize_(move(other.minReplicaSetSize_))
-    , instanceCount_(move(other.instanceCount_))
-    , healthState_(move(other.healthState_))
-    , partitionStatus_(move(other.partitionStatus_))
-    , lastQuorumLossDurationInSeconds_(move(other.lastQuorumLossDurationInSeconds_))
-    , currentConfigurationEpoch_(move(other.currentConfigurationEpoch_))
+    , partitionInformation_(std::move(other.partitionInformation_))
+    , targetReplicaSetSize_(std::move(other.targetReplicaSetSize_))
+    , minReplicaSetSize_(std::move(other.minReplicaSetSize_))
+    , instanceCount_(std::move(other.instanceCount_))
+    , healthState_(std::move(other.healthState_))
+    , partitionStatus_(std::move(other.partitionStatus_))
+    , lastQuorumLossDurationInSeconds_(std::move(other.lastQuorumLossDurationInSeconds_))
+    , currentConfigurationEpoch_(std::move(other.currentConfigurationEpoch_))
     , renameAsPrimaryEpoch_(false)
 {    
 }
@@ -88,7 +87,7 @@ ServicePartitionQueryResult const & ServicePartitionQueryResult::operator = (Ser
     if (&other != this)
     {
         serviceResultKind_ = other.serviceResultKind_ ;
-        partitionInformation_ = move(other.partitionInformation_);
+        partitionInformation_ = std::move(other.partitionInformation_);
         targetReplicaSetSize_ = other.targetReplicaSetSize_;
         minReplicaSetSize_ = other.minReplicaSetSize_;
         instanceCount_ = other.instanceCount_;
@@ -209,7 +208,7 @@ void ServicePartitionQueryResult::WriteTo(Common::TextWriter& w, Common::FormatO
 
 std::wstring ServicePartitionQueryResult::ToString() const
 {
-    wstring partitionString = L"";
+    std::wstring partitionString = L"";
 
     if (serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
     {

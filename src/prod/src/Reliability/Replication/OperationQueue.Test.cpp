@@ -12,6 +12,7 @@
 #include "ComTestOperation.h"
 
  
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -21,7 +22,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability;
     using namespace Reliability::ReplicationComponent;
 
@@ -54,24 +54,24 @@ namespace ReplicationUnitTest
         __declspec(property(get = get_Queue)) OperationQueue const & InnerQueue;
         OperationQueue const & get_Queue() const { return queue_; }
 
-        void Enqueue(vector<FABRIC_SEQUENCE_NUMBER> const & seqNumbers, FABRIC_SEQUENCE_NUMBER lastSN, bool capacityChange, FABRIC_SEQUENCE_NUMBER cleanedCompletedItems, ULONGLONG totalMemorySize=(ULONGLONG)-1, ULONGLONG completedMemorySize=(ULONGLONG)-1, FABRIC_SEQUENCE_NUMBER numberOfDroppedOperation = 0)
+        void Enqueue(std::vector<FABRIC_SEQUENCE_NUMBER> const & seqNumbers, FABRIC_SEQUENCE_NUMBER lastSN, bool capacityChange, FABRIC_SEQUENCE_NUMBER cleanedCompletedItems, ULONGLONG totalMemorySize=(ULONGLONG)-1, ULONGLONG completedMemorySize=(ULONGLONG)-1, FABRIC_SEQUENCE_NUMBER numberOfDroppedOperation = 0)
         {
             Enqueue(seqNumbers, lastSN, 100, capacityChange, cleanedCompletedItems, totalMemorySize, completedMemorySize, numberOfDroppedOperation);
         }
-        void Enqueue(vector<FABRIC_SEQUENCE_NUMBER> const & seqNumbers, FABRIC_SEQUENCE_NUMBER lastSN, int opSize, bool capacityChange, FABRIC_SEQUENCE_NUMBER cleanedCompletedItems, ULONGLONG totalMemorySize=(ULONGLONG)-1, ULONGLONG completedMemorySize=(ULONGLONG)-1, FABRIC_SEQUENCE_NUMBER numberOfDroppedOperation = 0)
+        void Enqueue(std::vector<FABRIC_SEQUENCE_NUMBER> const & seqNumbers, FABRIC_SEQUENCE_NUMBER lastSN, int opSize, bool capacityChange, FABRIC_SEQUENCE_NUMBER cleanedCompletedItems, ULONGLONG totalMemorySize=(ULONGLONG)-1, ULONGLONG completedMemorySize=(ULONGLONG)-1, FABRIC_SEQUENCE_NUMBER numberOfDroppedOperation = 0)
         {
             Trace.WriteInfo(OperationQueueSource, "************ Enqueue {0} operations out-of-order", seqNumbers.size());
             FABRIC_SEQUENCE_NUMBER initialCapacityChangeCount = queue_.CapacityChangeCount;
-            size_t initialMapSize = dataMap_.size();
+            std::size_t initialMapSize = dataMap_.size();
 
-            size_t itemsEnqueued = 0;
-            for (size_t i = 0; i < seqNumbers.size(); ++i)
+            std::size_t itemsEnqueued = 0;
+            for (std::size_t i = 0; i < seqNumbers.size(); ++i)
             {
                 CreateOperationAndEnqueue(seqNumbers[i], opSize, itemsEnqueued);
             }
 
             lastSN_ -= numberOfDroppedOperation;
-            CheckEnqueue(lastSN, capacityChange, initialCapacityChangeCount, static_cast<size_t>(cleanedCompletedItems), itemsEnqueued, initialMapSize - static_cast<size_t>(numberOfDroppedOperation));
+            CheckEnqueue(lastSN, capacityChange, initialCapacityChangeCount, static_cast<std::size_t>(cleanedCompletedItems), itemsEnqueued, initialMapSize - static_cast<std::size_t>(numberOfDroppedOperation));
             if ((ULONGLONG)-1 != totalMemorySize) expect(queue_.TotalMemorySize == totalMemorySize) << fatal;
             if ((ULONGLONG)-1 != completedMemorySize) expect(queue_.CompletedMemorySize == completedMemorySize) << fatal;
         }
@@ -86,15 +86,15 @@ namespace ReplicationUnitTest
 
             FABRIC_SEQUENCE_NUMBER endSeq = lastSN_ + 1+ numberOfOperations;
             FABRIC_SEQUENCE_NUMBER initialCapacityChangeCount = queue_.CapacityChangeCount;
-            size_t initialMapSize = dataMap_.size();
-            size_t itemsEnqueued = 0;
+            std::size_t initialMapSize = dataMap_.size();
+            std::size_t itemsEnqueued = 0;
             
             for (FABRIC_SEQUENCE_NUMBER i = lastSN_ + 1; i < endSeq; ++i)
             {
                 CreateOperationAndEnqueue(i, opSize, itemsEnqueued);
             }
             
-            CheckEnqueue(lastSN, capacityChange, initialCapacityChangeCount, static_cast<size_t>(cleanedCompletedItems), itemsEnqueued, initialMapSize);
+            CheckEnqueue(lastSN, capacityChange, initialCapacityChangeCount, static_cast<std::size_t>(cleanedCompletedItems), itemsEnqueued, initialMapSize);
             if ((ULONGLONG)-1 != totalMemorySize) expect(queue_.TotalMemorySize == totalMemorySize) << fatal;
             if ((ULONGLONG)-1 != completedMemorySize) expect(queue_.CompletedMemorySize == completedMemorySize) << fatal;
         }
@@ -103,7 +103,7 @@ namespace ReplicationUnitTest
         {
             Trace.WriteInfo(OperationQueueSource, "************ Complete {0} operations", numberOfOperations);
             FABRIC_SEQUENCE_NUMBER initialCapacityChangeCount = queue_.CapacityChangeCount;
-            size_t expectedSize = dataMap_.size() - static_cast<size_t>(numberOfOperations);
+            std::size_t expectedSize = dataMap_.size() - static_cast<std::size_t>(numberOfOperations);
 
             if (queue_.Complete(nextToBeCompletedSN_ - 1 + numberOfOperations))
             {
@@ -173,7 +173,7 @@ namespace ReplicationUnitTest
             FABRIC_SEQUENCE_NUMBER initialCapacityChangeCount = queue_.CapacityChangeCount;
             
             Trace.WriteInfo(OperationQueueSource, "************ Complete all operations ({0})", numberOfOperations);
-            size_t expectedSize = dataMap_.size() - static_cast<size_t>(numberOfOperations);
+            std::size_t expectedSize = dataMap_.size() - static_cast<std::size_t>(numberOfOperations);
             if (queue_.Complete())
             {
                 // Operations can be out of order, so not all of them can be completed
@@ -249,7 +249,7 @@ namespace ReplicationUnitTest
             OperationQueueWrapper * parent_;
         };
 
-        void CheckDataMapSize(size_t expectedSize)
+        void CheckDataMapSize(std::size_t expectedSize)
         {
             // Since the cleanup callback is executed async, wait some time if needed
             Trace.WriteInfo(OperationQueueSource, "Check that dataMap size is {0}", expectedSize);
@@ -280,7 +280,7 @@ namespace ReplicationUnitTest
             expect(queue_.LastCommittedSequenceNumber == lastCommittedSN_) << fatal;
         }
 
-        void CreateOperationAndEnqueue(FABRIC_SEQUENCE_NUMBER sequenceNumber, int opSize, size_t & itemsEnqueued)
+        void CreateOperationAndEnqueue(FABRIC_SEQUENCE_NUMBER sequenceNumber, int opSize, std::size_t & itemsEnqueued)
         {
             ComPointer<IFabricOperationData> op = make_com<DummyOperation,IFabricOperationData>(sequenceNumber, opSize, this);
             dataMap_.push_back(sequenceNumber);
@@ -290,10 +290,10 @@ namespace ReplicationUnitTest
             metadata.SequenceNumber = sequenceNumber;
             metadata.Reserved = NULL;
             ComPointer<ComOperation> opPointer = make_com<ComUserDataOperation,ComOperation>(
-                move(op), 
+                std::move(op),
                 metadata);
 
-            ErrorCode error = queue_.TryEnqueue(move(opPointer));
+            ErrorCode error = queue_.TryEnqueue(std::move(opPointer));
             if (error.IsSuccess())
             {
                 ++itemsEnqueued;
@@ -327,7 +327,7 @@ namespace ReplicationUnitTest
             }
         }
 
-        void CheckEnqueue(FABRIC_SEQUENCE_NUMBER lastSN, bool capacityChange, FABRIC_SEQUENCE_NUMBER initialCapacityChangeCount, size_t cleanedCompletedItems, size_t itemsAdded, size_t initialMapSize)
+        void CheckEnqueue(FABRIC_SEQUENCE_NUMBER lastSN, bool capacityChange, FABRIC_SEQUENCE_NUMBER initialCapacityChangeCount, std::size_t cleanedCompletedItems, std::size_t itemsAdded, std::size_t initialMapSize)
         {
             Trace.WriteInfo(OperationQueueSource, "+++++++++++++ Enqueued {0} items successfully.", itemsAdded);
 
@@ -355,7 +355,7 @@ namespace ReplicationUnitTest
             }
         }
 
-        static wstring PartitionId;
+        static std::wstring PartitionId;
 
         OperationQueue queue_;
         REConfigSPtr const & config_;
@@ -365,12 +365,12 @@ namespace ReplicationUnitTest
         FABRIC_SEQUENCE_NUMBER nextToBeCompletedSN_;
         FABRIC_SEQUENCE_NUMBER lastSN_;
         FABRIC_SEQUENCE_NUMBER lastCommittedSN_;
-        list<FABRIC_SEQUENCE_NUMBER> dataMap_;
+        std::list<FABRIC_SEQUENCE_NUMBER> dataMap_;
         ULONGLONG numberofCompletedOperations_;
         bool closed_;
     };
 
-    wstring OperationQueueWrapper::PartitionId(Common::Guid::NewGuid().ToString());
+    std::wstring OperationQueueWrapper::PartitionId(Common::Guid::NewGuid().ToString());
 
     class TestOperationQueue
     {
@@ -382,7 +382,7 @@ namespace ReplicationUnitTest
 
         void TestOutOfOrderOperations(bool cleanOnComplete);
 
-        static void GenerateOutOfOrderSequenceNumbers(FABRIC_SEQUENCE_NUMBER startSeq, int numberOfItems, int maxOutOfOrder, vector<FABRIC_SEQUENCE_NUMBER> & seqNumbers);
+        static void GenerateOutOfOrderSequenceNumbers(FABRIC_SEQUENCE_NUMBER startSeq, int numberOfItems, int maxOutOfOrder, std::vector<FABRIC_SEQUENCE_NUMBER> & seqNumbers);
 
         REConfigSPtr config_;
     };
@@ -500,7 +500,7 @@ namespace ReplicationUnitTest
         queue.Enqueue(1, startSeq + 9, 1, false /*capacityChange*/, 1 /*cleanedCompletedItems*/, 501 /*totalMemorySize*/, 300 /*completedMemorySize*/);
         // Try to add 1 out-of-order 399-byte operation, should succeed and 3 completed operation should be removed.
         // Queue contains |5(198)6(1)7(1)8(1).A(399)
-        vector<FABRIC_SEQUENCE_NUMBER> vect;
+        std::vector<FABRIC_SEQUENCE_NUMBER> vect;
         vect.push_back(startSeq + 10);
         queue.Enqueue(vect, startSeq + 11, 399, false /*capacityChange*/, 3 /*cleanedCompletedItems*/, 600 /*totalMemorySize*/, 0 /*completedMemorySize*/);
         // Complete 56, Queue contains 5(198)6(1)|7(1)8(1).A(399)
@@ -556,7 +556,7 @@ namespace ReplicationUnitTest
         queue.Complete(1, startSeq + 4, false /*capacityChange*/, 600 /*totalMemorySize*/, 200 /*completedMemorySize*/);
         // Try to add one more out-of-order operation to exceed size limit, should succeed. 1 completed operation should be removed for accommodating memory
         // Queue contains 3|4......X
-        vector<FABRIC_SEQUENCE_NUMBER> vect;
+        std::vector<FABRIC_SEQUENCE_NUMBER> vect;
         vect.push_back(startSeq + 9000);
         queue.Enqueue(vect, startSeq + 9001, 100, true /*capacityChange*/, 1 /*cleanedCompletedItems*/, 600 /*totalMemorySize*/, 100 /*completedMemorySize*/);
 
@@ -597,7 +597,7 @@ namespace ReplicationUnitTest
 
         // Enqueue one operation out of order, but so it has room if all completed are removed
         // 10,11,12,13|14,gap,16
-        vector<FABRIC_SEQUENCE_NUMBER> vect;
+        std::vector<FABRIC_SEQUENCE_NUMBER> vect;
         vect.push_back(startSeq + 6);
         queue.Enqueue(vect, startSeq + 7, false /*capacityChange*/, 0 /*cleanedCompletedItems*/); 
 
@@ -1103,7 +1103,7 @@ namespace ReplicationUnitTest
 
         // Create an array with items between startSeq and startSeq + max.
         // Shuffle the array so items are out of order and enqueue them.
-        vector<FABRIC_SEQUENCE_NUMBER> seqNumbers;
+        std::vector<FABRIC_SEQUENCE_NUMBER> seqNumbers;
         GenerateOutOfOrderSequenceNumbers(startSeq, max + 4, 64, seqNumbers);
 
         OperationQueueWrapper queue(config_, startSeq, cleanOnComplete);
@@ -1120,7 +1120,7 @@ namespace ReplicationUnitTest
         queue.Complete(completeCount, startSeq + completeCount, true /*capacityChange*/);
 
         // Enqueue more items out-of-order
-        vector<FABRIC_SEQUENCE_NUMBER> vect;
+        std::vector<FABRIC_SEQUENCE_NUMBER> vect;
         FABRIC_SEQUENCE_NUMBER seq1 = startSeq + max + initial;
         FABRIC_SEQUENCE_NUMBER seq2 = seq1 + (max >> 1) - 1;
         FABRIC_SEQUENCE_NUMBER seq3 = seq1 + max;
@@ -1138,11 +1138,11 @@ namespace ReplicationUnitTest
     }
 
 
-    void TestOperationQueue::GenerateOutOfOrderSequenceNumbers(FABRIC_SEQUENCE_NUMBER startSeq, int numberOfItems, int maxOutOfOrder, vector<FABRIC_SEQUENCE_NUMBER> & seqNumbers)
+    void TestOperationQueue::GenerateOutOfOrderSequenceNumbers(FABRIC_SEQUENCE_NUMBER startSeq, int numberOfItems, int maxOutOfOrder, std::vector<FABRIC_SEQUENCE_NUMBER> & seqNumbers)
     {
         seqNumbers.resize(numberOfItems);
         FABRIC_SEQUENCE_NUMBER next = startSeq - 1;
-        generate_n(seqNumbers.begin(), numberOfItems, [&next] { return ++next; });
+        std::generate_n(seqNumbers.begin(), numberOfItems, [&next] { return ++next; });
 
         // Shuffle the vector
         auto it = seqNumbers.begin();

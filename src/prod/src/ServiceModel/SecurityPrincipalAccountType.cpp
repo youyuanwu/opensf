@@ -13,7 +13,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -44,7 +43,7 @@ void SecurityPrincipalAccountType::WriteToTextWriter(TextWriter & w, Enum const 
     }
 }
 
-ErrorCode SecurityPrincipalAccountType::FromString(wstring const & value, /* [out] */ Enum & val)
+ErrorCode SecurityPrincipalAccountType::FromString(std::wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"LocalUser")
     {
@@ -84,7 +83,7 @@ ErrorCode SecurityPrincipalAccountType::FromString(wstring const & value, /* [ou
     }
 }
 
-wstring SecurityPrincipalAccountType::ToString(ServiceModel::SecurityPrincipalAccountType::Enum val)
+std::wstring SecurityPrincipalAccountType::ToString(ServiceModel::SecurityPrincipalAccountType::Enum val)
 {
     switch (val)
     {

@@ -13,7 +13,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -68,7 +67,7 @@ ErrorCode StatefulReplicaEntityHealthInformation::FromPublicApi(
     return commonHealthInformation.FromCommonPublicApi(*replicaHealthInformation->HealthInformation);
 }
 
-wstring const& StatefulReplicaEntityHealthInformation::get_EntityId() const
+std::wstring const& StatefulReplicaEntityHealthInformation::get_EntityId() const
 {
     if (entityId_.empty())
     {

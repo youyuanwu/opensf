@@ -17,7 +17,6 @@ import opensf.servicemodel.security;
 namespace Transport
 {
     using namespace Common;
-    using namespace std;
 
     namespace SecurityProvider
     {
@@ -91,7 +90,7 @@ namespace Transport
             return inputMask | newMask; 
         }
 
-        std::uint8_t EnumsToMask(vector<Enum> es)
+        std::uint8_t EnumsToMask(std::vector<Enum> es)
         {
             std::uint8_t mask = 0;
             for(auto const & e : es)
@@ -101,9 +100,9 @@ namespace Transport
             return mask;
         }
 
-        vector<Enum> MaskToEnums(std::uint8_t mask)
+        std::vector<Enum> MaskToEnums(std::uint8_t mask)
         {
-            vector<Enum> es;
+            std::vector<Enum> es;
 
             //None will not be included, as None is supported by all capability-wise, whether it is supported is determined by local config 
             if (mask & 1) es.push_back(Ssl);

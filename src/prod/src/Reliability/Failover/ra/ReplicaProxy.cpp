@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.events;
 import opensf.failover.ra.messages;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;

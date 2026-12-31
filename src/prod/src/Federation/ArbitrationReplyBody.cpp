@@ -13,6 +13,7 @@ import opensf.node.services;
 #include "Federation/ArbitrationTable.h"
 #include "Federation/ArbitrationReplyBody.h"
 
+import std;
 import opensf.common.formatting;
 
 namespace Federation

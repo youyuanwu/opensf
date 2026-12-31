@@ -11,6 +11,7 @@
 #include "RouterTestHelper.h"
 #include "TestNodeWrapper.h"
 
+import std;
 import boost.ut;
 import opensf.win32.scalars;
 import opensf.common.tracing;
@@ -22,7 +23,6 @@ namespace Naming
 {
     using ::byte;
     using namespace Common;
-    using namespace std;
     using namespace Transport;
     using namespace Reliability;
     using namespace Federation;
@@ -41,7 +41,7 @@ namespace Naming
         }
 
         AsyncOperationSPtr BeginActivateGateway(
-            wstring const&,
+            std::wstring const&,
             TimeSpan const&,
             AsyncCallback const &callback,
             AsyncOperationSPtr const &parent)
@@ -81,24 +81,24 @@ namespace Naming
     };
 
     struct Root;
-    typedef shared_ptr<Root> RootSPtr;
+    typedef std::shared_ptr<Root> RootSPtr;
     struct Root : public ComponentRoot
     {
-        static unique_ptr<ProxyToEntreeServiceIpcChannel> CreateProxyIpcClient(
+        static std::unique_ptr<ProxyToEntreeServiceIpcChannel> CreateProxyIpcClient(
             ComponentRoot const &root,
             std::wstring const &traceId,
             std::wstring const &ipcServerAddress)
         {
-            return make_unique<ProxyToEntreeServiceIpcChannel>(root, traceId, ipcServerAddress);
+            return std::make_unique<ProxyToEntreeServiceIpcChannel>(root, traceId, ipcServerAddress);
         }
 
         static RootSPtr Create(
             NodeConfig const & nodeConfig,
-            wstring const & entreeServiceAddress,
-            wstring const & ipcServerAddress,
+            std::wstring const & entreeServiceAddress,
+            std::wstring const & ipcServerAddress,
             NodeConfig const & fmNodeConfig)
         {
-            RootSPtr result = make_shared<Root>();
+            RootSPtr result = std::make_shared<Root>();
             result->namingServiceDescription_ = ServiceDescription(
                 ServiceModel::SystemServiceApplicationNameHelper::InternalNamingServiceName,
                 0,
@@ -112,28 +112,28 @@ namespace Naming
                 TimeSpan::MaxValue,
                 NamingConfig::GetConfig().StandByReplicaKeepDuration,
                 *ServiceModel::ServiceTypeIdentifier::NamingStoreServiceTypeId,
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"",
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>());
+                std::vector<byte>());
 
             NodeInstance nodeInstance(nodeConfig.Id, SequenceNumber::GetNext());
-            result->nodeConfig_ = make_shared<FabricNodeConfig>();
+            result->nodeConfig_ = std::make_shared<FabricNodeConfig>();
             result->nodeConfig_->InstanceName = wformatString("{0}", nodeInstance);
 
             Transport::SecuritySettings defaultSettings;
-            result->fs_ = make_shared<FederationSubsystem>(nodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
-            result->fsForFm_ = make_shared<FederationSubsystem>(fmNodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
-            result->testNode_ = make_unique<TestHelper::TestNodeWrapper>(*(result->fs_), result->router_);
-            result->adminClient_ = make_unique<ServiceAdminClient>(*(result->testNode_));
-            result->resolver_ = make_unique<ServiceResolver>(*(result->testNode_), *result);
+            result->fs_ = std::make_shared<FederationSubsystem>(nodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
+            result->fsForFm_ = std::make_shared<FederationSubsystem>(fmNodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
+            result->testNode_ = std::make_unique<TestHelper::TestNodeWrapper>(*(result->fs_), result->router_);
+            result->adminClient_ = std::make_unique<ServiceAdminClient>(*(result->testNode_));
+            result->resolver_ = std::make_unique<ServiceResolver>(*(result->testNode_), *result);
 
             result->proxyIpcClient_ = CreateProxyIpcClient(*result, nodeInstance.Id.ToString(), ipcServerAddress);
             result->ipcServerAddress_ = ipcServerAddress;
 
-            result->entreeService_ = make_unique<EntreeServiceWrapper>(
+            result->entreeService_ = std::make_unique<EntreeServiceWrapper>(
                 result->router_,
                 *(result->resolver_),
                 *(result->adminClient_),
@@ -157,8 +157,8 @@ namespace Naming
                 /* [in] */ Reliability::ServiceAdminClient & adminClient,
                 Federation::NodeInstance const & instance,
                 FabricNodeConfigSPtr const & nodeConfig,
-                wstring const & listenAddress,
-                wstring const & ipcServerAddress,
+                std::wstring const & listenAddress,
+                std::wstring const & ipcServerAddress,
                 ProxyToEntreeServiceIpcChannel &proxyIpcClient,
                 Transport::SecuritySettings const& securitySettings,
                 Common::ComponentRoot const & root) 
@@ -170,11 +170,11 @@ namespace Naming
                 , dropMessages_(false)
                 , messagesReceived_()
                 , lock_()
-                , entreeService_(make_unique<EntreeService>(
+                , entreeService_(std::make_unique<EntreeService>(
                     innerRingCommunication,
                     fmClient,
                     adminClient,
-                    make_shared<DummyGatewayManager>(),
+                    std::make_shared<DummyGatewayManager>(),
                     instance,
                     ipcServerAddress,
                     nodeConfig,
@@ -187,7 +187,7 @@ namespace Naming
             ErrorCode OnOpen()
             {
                 // ipcClient and EntreeService should be open before the EntreeServiceProxy is opened.
-                auto manualResetEvent = make_shared<ManualResetEvent>();
+                auto manualResetEvent = std::make_shared<ManualResetEvent>();
                 manualResetEvent->Reset();
                 auto operation = entreeService_->BeginOpen(
                     TimeSpan::FromSeconds(30),
@@ -222,7 +222,7 @@ namespace Naming
                 auto error = EntreeServiceProxy::OnClose();
                 expect(error.IsSuccess()) << fatal;
 
-                auto manualResetEvent = make_shared<ManualResetEvent>();
+                auto manualResetEvent = std::make_shared<ManualResetEvent>();
                 manualResetEvent->Reset();
                 auto operation = proxyIpcClient_.BeginClose(
                     TimeSpan::FromSeconds(30), 
@@ -267,7 +267,7 @@ namespace Naming
                     int count = 1;
                     if (it == messagesReceived_.end())
                     {
-                        messagesReceived_.insert(pair<wstring, int>(message->Action, count));
+                        messagesReceived_.insert(std::pair<std::wstring, int>(message->Action, count));
                     }
                     else
                     {
@@ -280,7 +280,7 @@ namespace Naming
 
                 if (!dropMessages_)
                 {
-                    EntreeServiceProxy::ProcessClientMessage(move(message), sender);
+                    EntreeServiceProxy::ProcessClientMessage(std::move(message), sender);
                 }
                 else 
                 {
@@ -288,7 +288,7 @@ namespace Naming
                 }
             }
 
-            int GetMessageCount(wstring const & action) const
+            int GetMessageCount(std::wstring const & action) const
             {
                 AcquireExclusiveLock aquire(lock_);
                 auto it = messagesReceived_.find(action);
@@ -304,9 +304,9 @@ namespace Naming
             }
 
         private:
-            unique_ptr<EntreeService> entreeService_;
+            std::unique_ptr<EntreeService> entreeService_;
             bool dropMessages_;
-            map<wstring, int> messagesReceived_;
+            std::map<std::wstring, int> messagesReceived_;
             mutable RwLock lock_;
             ProxyToEntreeServiceIpcChannel &proxyIpcClient_; // reference for opening and closing
         };
@@ -314,12 +314,12 @@ namespace Naming
         TestHelper::RouterTestHelper router_;
         FederationSubsystemSPtr fs_;
         FederationSubsystemSPtr fsForFm_;
-        unique_ptr<TestHelper::TestNodeWrapper> testNode_;
-        unique_ptr<ServiceAdminClient> adminClient_;
-        unique_ptr<ServiceResolver> resolver_;
-        unique_ptr<ProxyToEntreeServiceIpcChannel> proxyIpcClient_;
-        wstring ipcServerAddress_;
-        unique_ptr<EntreeServiceWrapper> entreeService_;
+        std::unique_ptr<TestHelper::TestNodeWrapper> testNode_;
+        std::unique_ptr<ServiceAdminClient> adminClient_;
+        std::unique_ptr<ServiceResolver> resolver_;
+        std::unique_ptr<ProxyToEntreeServiceIpcChannel> proxyIpcClient_;
+        std::wstring ipcServerAddress_;
+        std::unique_ptr<EntreeServiceWrapper> entreeService_;
         ServiceDescription namingServiceDescription_;
         FabricNodeConfigSPtr nodeConfig_;
     };
@@ -354,7 +354,7 @@ namespace Naming
         {
         }        
 
-        RootSPtr CreateRoot(wstring & entreeAddress);
+        RootSPtr CreateRoot(std::wstring & entreeAddress);
 
         ServiceDescription CreateServiceDescription(NamingUri const &, int partitionCount, int replicaCount, int minWrite, bool isStateful = true);
 
@@ -408,13 +408,13 @@ namespace Naming
             EnumerateSubNamesToken const & token,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
-        static vector<byte> GetBytes(wstring const & content);
+        static std::vector<byte> GetBytes(std::wstring const & content);
 
         FauxStore store_;
         RootSPtr root_;
         RootSPtr root2_;
         IClientFactoryPtr clientFactoryPtr_;
-        shared_ptr<FabricClientImpl> clientSPtr_;
+        std::shared_ptr<FabricClientImpl> clientSPtr_;
     };
 
 
@@ -436,7 +436,7 @@ namespace Naming
     {
         Trace.WriteInfo(Constants::TestSource, "*** PingTest");
 
-        wstring entreeServiceListenAddress;
+        std::wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
         expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
@@ -452,11 +452,11 @@ namespace Naming
         // All addresses are invalid - request should timeout
         //
         {
-            vector<wstring> services;
+            std::vector<std::wstring> services;
             services.push_back(L"127.0.0.1:22222");
             services.push_back(L"127.0.0.1:33333");
             services.push_back(L"127.0.0.1:44444");
-            clientSPtr_ = make_shared<FabricClientImpl>(move(services));
+            clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(services));
             FabricClientImpl & client = *clientSPtr_;
 
             SynchronousCreateName(client, nameToTest, ErrorCodeValue::GatewayUnreachable, TimeSpan::FromSeconds(6));
@@ -468,10 +468,10 @@ namespace Naming
         // Also cover loading addresses from config rather than initializing via ctor.
         //
         {
-            wstring configString(L"127.0.0.1:22222,127.0.0.1:33333,127.0.0.1:44444,");
+            std::wstring configString(L"127.0.0.1:22222,127.0.0.1:33333,127.0.0.1:44444,");
             configString.append(entreeServiceListenAddress);
             ClientConfig::GetConfig().NodeAddresses = configString;
-            clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
+            clientSPtr_ = std::make_shared<FabricClientImpl>(std::vector<std::wstring>());
             FabricClientImpl & client = *clientSPtr_;
 
             SynchronousCreateName(client, nameToTest, ErrorCodeValue::Success, TimeSpan::FromSeconds(8));
@@ -484,10 +484,10 @@ namespace Naming
         // Invalid hostname format - missing port
         //
         {
-            wstring configString(L"127.0.0.1:22222,myhost,");
+            std::wstring configString(L"127.0.0.1:22222,myhost,");
             configString.append(entreeServiceListenAddress);
             ClientConfig::GetConfig().NodeAddresses = configString;
-            clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
+            clientSPtr_ = std::make_shared<FabricClientImpl>(std::vector<std::wstring>());
             ErrorCode error = clientSPtr_->Open();
             expect(error.IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
@@ -495,10 +495,10 @@ namespace Naming
         // Invalid hostname format - invalid port
         //
         {
-            wstring configString(L"127.0.0.1:22222,myhost:invalidport,");
+            std::wstring configString(L"127.0.0.1:22222,myhost:invalidport,");
             configString.append(entreeServiceListenAddress);
             ClientConfig::GetConfig().NodeAddresses = configString;
-            clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
+            clientSPtr_ = std::make_shared<FabricClientImpl>(std::vector<std::wstring>());
             ErrorCode error = clientSPtr_->Open();
             expect(error.IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
@@ -506,10 +506,10 @@ namespace Naming
         // Invalid hostname format - invalid port range
         //
         {
-            wstring configString(L"127.0.0.1:22222,myhost:70000,");
+            std::wstring configString(L"127.0.0.1:22222,myhost:70000,");
             configString.append(entreeServiceListenAddress);
             ClientConfig::GetConfig().NodeAddresses = configString;
-            clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
+            clientSPtr_ = std::make_shared<FabricClientImpl>(std::vector<std::wstring>());
             ErrorCode error = clientSPtr_->Open();
             expect(error.IsError(ErrorCodeValue::InvalidAddress)) << fatal;
         }
@@ -518,10 +518,10 @@ namespace Naming
         // Should skip failure and try other addresses
         //
         {
-            wstring configString(L"127.0.0.1:22222,myhost:42,");
+            std::wstring configString(L"127.0.0.1:22222,myhost:42,");
             configString.append(entreeServiceListenAddress);
             ClientConfig::GetConfig().NodeAddresses = configString;
-            clientSPtr_ = make_shared<FabricClientImpl>(vector<wstring>());
+            clientSPtr_ = std::make_shared<FabricClientImpl>(std::vector<std::wstring>());
             FabricClientImpl & client = *clientSPtr_;
 
             SynchronousCreateName(client, NamingUri(L"PingTestB0"), ErrorCodeValue::Success, TimeSpan::FromSeconds(16));
@@ -534,7 +534,7 @@ namespace Naming
     {
         Trace.WriteInfo(Constants::TestSource, "*** BasicThreeScenario");
 
-        wstring entreeServiceListenAddress;
+        std::wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
         expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
@@ -545,9 +545,9 @@ namespace Naming
         root_->router_.Initialize(store_, fm.Id, fm.Id);
         root_->router_.Initialize(fm, store_.Id, store_.Id);
 
-        vector<wstring> services;
+        std::vector<std::wstring> services;
         services.push_back(entreeServiceListenAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(services));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(services));
         FabricClientImpl & client = *clientSPtr_;
 
         NamingUri nameToTest(L"Neumos");
@@ -562,7 +562,7 @@ namespace Naming
     {
         Trace.WriteInfo(Constants::TestSource, "*** PropertyScenario");
 
-        wstring entreeServiceListenAddress;
+        std::wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
         expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
@@ -573,19 +573,19 @@ namespace Naming
         root_->router_.Initialize(store_, fm.Id, fm.Id);
         root_->router_.Initialize(fm, store_.Id, store_.Id);
 
-        vector<wstring> services;
+        std::vector<std::wstring> services;
         services.push_back(entreeServiceListenAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(services));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(services));
         FabricClientImpl & client = *clientSPtr_;
 
         NamingUri nameToTest(L"El_Corazon");
-        wstring property1 = L"Alexisonfire";
-        wstring property2 = L"Nile";
+        std::wstring property1 = L"Alexisonfire";
+        std::wstring property2 = L"Nile";
         
-        wstring property1Value(L"property1Value");
+        std::wstring property1Value(L"property1Value");
         ULONG value1Length = static_cast<ULONG>(sizeof(wchar_t) * (property1Value.size() + 1));
 
-        wstring property2Value(L"property2WithDifferentValue");
+        std::wstring property2Value(L"property2WithDifferentValue");
         ULONG value2Length = static_cast<ULONG>(sizeof(wchar_t) * (property2Value.size() + 1));
 
         SynchronousCreateName(client, nameToTest);
@@ -593,9 +593,9 @@ namespace Naming
         // Unsuccessful batch: check operation fails, no put operation should be executed
         {
             Trace.WriteInfo("ClientAndEntreeCommunicationTestSource", "****Submit batch1");
-            vector<byte> data;
+            std::vector<byte> data;
             NamePropertyOperationBatch batch(nameToTest);
-            batch.AddPutPropertyOperation(property1, move(data), ::FABRIC_PROPERTY_TYPE_BINARY);
+            batch.AddPutPropertyOperation(property1, std::move(data), ::FABRIC_PROPERTY_TYPE_BINARY);
             batch.AddCheckExistenceOperation(property1, true);
             batch.AddCheckExistenceOperation(property2, true);
 
@@ -618,7 +618,7 @@ namespace Naming
                 NamePropertyResult(
                     NamePropertyMetadataResult(
                         nameToTest,
-                        NamePropertyMetadata(property1, ::FABRIC_PROPERTY_TYPE_WSTRING, value1Length, wstring()),
+                        NamePropertyMetadata(property1, ::FABRIC_PROPERTY_TYPE_WSTRING, value1Length, std::wstring()),
                         DateTime::Now(),
                         1,
                         2),
@@ -631,29 +631,29 @@ namespace Naming
             Trace.WriteInfo("ClientAndEntreeCommunicationTestSource", "****Submit batch3");
             NamePropertyOperationBatch batch(nameToTest);
 
-            wstring customTypeId(L"PropertyScenarioSpecialType");
-            wstring submitCustomTypeId(customTypeId);
-            wstring resultCustomTypeId(customTypeId);
+            std::wstring customTypeId(L"PropertyScenarioSpecialType");
+            std::wstring submitCustomTypeId(customTypeId);
+            std::wstring resultCustomTypeId(customTypeId);
             
-            batch.AddPutCustomPropertyOperation(property2, GetBytes(property2Value), ::FABRIC_PROPERTY_TYPE_BINARY, move(submitCustomTypeId));
+            batch.AddPutCustomPropertyOperation(property2, GetBytes(property2Value), ::FABRIC_PROPERTY_TYPE_BINARY, std::move(submitCustomTypeId));
             batch.AddGetPropertyOperation(property1, false /*includeValues*/);
             batch.AddCheckExistenceOperation(property1, true);    
             batch.AddGetPropertyOperation(property2, false /*includeValues*/);
             batch.AddCheckValuePropertyOperation(property1, GetBytes(property1Value), ::FABRIC_PROPERTY_TYPE_WSTRING);
             
             NamePropertyOperationBatchResult expectedResult;
-            wstring resultEmptyCustomTypeId;
+            std::wstring resultEmptyCustomTypeId;
             expectedResult.AddMetadata(
                     NamePropertyMetadataResult(
                         nameToTest,
-                        NamePropertyMetadata(property1, ::FABRIC_PROPERTY_TYPE_WSTRING, value1Length, wstring()),
+                        NamePropertyMetadata(property1, ::FABRIC_PROPERTY_TYPE_WSTRING, value1Length, std::wstring()),
                         DateTime::Now(),
                         1,
                         1));
             expectedResult.AddMetadata(
                     NamePropertyMetadataResult(
                         nameToTest,
-                        NamePropertyMetadata(property2, ::FABRIC_PROPERTY_TYPE_BINARY, value2Length, move(resultCustomTypeId)),
+                        NamePropertyMetadata(property2, ::FABRIC_PROPERTY_TYPE_BINARY, value2Length, std::move(resultCustomTypeId)),
                         DateTime::Now(),
                         1,
                         3));
@@ -709,7 +709,7 @@ namespace Naming
     {
         Trace.WriteInfo(Constants::TestSource, "*** ErrorToClientScenario");
 
-        wstring entreeServiceListenAddress;
+        std::wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
         expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
@@ -720,15 +720,15 @@ namespace Naming
         root_->router_.Initialize(fm, store_.Id, store_.Id);        
         root_->router_.Initialize(store_, fm.Id, fm.Id);   
 
-        vector<wstring> services;
+        std::vector<std::wstring> services;
         services.push_back(entreeServiceListenAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(services));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(services));
         FabricClientImpl & client = *clientSPtr_;
 
         NamingUri nameToTest(L"Sunset");
         NamingUri nameToTest2(L"Marymoor");
 
-        wstring placementConstraints = L"";
+        std::wstring placementConstraints = L"";
         int scaleoutCount = 0;
 
         PartitionedServiceDescriptor psd;
@@ -739,19 +739,19 @@ namespace Naming
             psd).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd;
         expect(PartitionedServiceDescriptor::Create(
-            ServiceDescription(L"InvalidName", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<Reliability::ServiceLoadMetricDescription>(), 0, vector<byte>()),
+            ServiceDescription(L"InvalidName", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<byte>()),
             0,
             100,
             invalidPsd).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd2;
         expect(PartitionedServiceDescriptor::Create(
-            ServiceDescription(L"fabric:/Crocodile/Belltown/", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<Reliability::ServiceLoadMetricDescription>(), 0, vector<byte>()),
+            ServiceDescription(L"fabric:/Crocodile/Belltown/", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<byte>()),
             0,
             100,
             invalidPsd2).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd3;
         expect(PartitionedServiceDescriptor::Create(
-            ServiceDescription(L"fabric:\bMoore", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<Reliability::ServiceLoadMetricDescription>(), 0, vector<byte>()),
+            ServiceDescription(L"fabric:\bMoore", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<byte>()),
             0,
             100,
             invalidPsd3).IsSuccess()) << fatal;
@@ -779,7 +779,7 @@ namespace Naming
     {
         Trace.WriteInfo(Constants::TestSource, "*** CommunicationStateCheck");
 
-        wstring entreeServiceListenAddress;
+        std::wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
             
         TestHelper::TestNodeWrapper fmNode(*(root_->fsForFm_), root_->router_);
@@ -789,9 +789,9 @@ namespace Naming
         root_->router_.Initialize(fm, store_.Id, store_.Id);
         root_->router_.Initialize(store_, fm.Id, fm.Id);  
 
-        vector<wstring> services;
+        std::vector<std::wstring> services;
         services.push_back(entreeServiceListenAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(services));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(services));
         FabricClientImpl & client = *clientSPtr_;
 
         NamingUri nameToTest(L"Studio7");
@@ -825,7 +825,7 @@ namespace Naming
         Trace.WriteInfo(Constants::TestSource, "*** EntreeServiceSwitchTest");
 
         // create one service
-        wstring entreeServiceListenAddress;
+        std::wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
         expect(root_->entreeService_->Open().IsSuccess()) << fatal;
             
@@ -837,7 +837,7 @@ namespace Naming
         root_->router_.Initialize(store_, fm.Id, fm.Id);
 
         // create a second service
-        wstring entreeServiceListenAddress2 = L"127.0.0.1:12366";
+        std::wstring entreeServiceListenAddress2 = L"127.0.0.1:12366";
         root2_ = CreateRoot(entreeServiceListenAddress2);
         expect(root2_->entreeService_->Open().IsSuccess()) << fatal;
         
@@ -845,10 +845,10 @@ namespace Naming
         root2_->router_.Initialize(store_, fm.Id, fm.Id);
 
         // create client
-        vector<wstring> services;
+        std::vector<std::wstring> services;
         services.push_back(entreeServiceListenAddress);
         services.push_back(entreeServiceListenAddress2);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(services));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(services));
         FabricClientImpl & client = *clientSPtr_;
                 
         NamingUri nameToTest(L"ChopSuey");
@@ -859,7 +859,7 @@ namespace Naming
         SynchronousCreateName(client, nameToTest);
 
         // close the entree service and try an action
-        wstring currentGatewayAddress;
+        std::wstring currentGatewayAddress;
         expect(client.GetCurrentGatewayAddress(currentGatewayAddress).IsSuccess()) << fatal;
         if (currentGatewayAddress == entreeServiceListenAddress)
         {
@@ -884,11 +884,11 @@ namespace Naming
         }
         
         NodeInstance nodeInstance(NodeId::MinNodeId, SequenceNumber::GetNext());
-        root_->nodeConfig_ = make_shared<FabricNodeConfig>();
+        root_->nodeConfig_ = std::make_shared<FabricNodeConfig>();
         root_->nodeConfig_->InstanceName = wformatString("{0}", nodeInstance);
         root_->proxyIpcClient_ = Root::CreateProxyIpcClient(*root_, nodeInstance.Id.ToString(), root_->ipcServerAddress_);
 
-        root_->entreeService_ = make_unique<Root::EntreeServiceWrapper>(
+        root_->entreeService_ = std::make_unique<Root::EntreeServiceWrapper>(
             root_->router_,
             *(root_->resolver_),
             *(root_->adminClient_),
@@ -908,7 +908,7 @@ namespace Naming
     {
         Trace.WriteInfo(Constants::TestSource, "*** NotificationsPingCount");
 
-        wstring entreeServiceListenAddress;
+        std::wstring entreeServiceListenAddress;
         root_ = CreateRoot(entreeServiceListenAddress);  
         expect(root_->entreeService_->Open().IsSuccess()) << fatal;
 
@@ -919,12 +919,12 @@ namespace Naming
         root_->router_.Initialize(store_, fm.Id, fm.Id);
         root_->router_.Initialize(fm, store_.Id, store_.Id);
 
-        vector<wstring> addresses;
+        std::vector<std::wstring> addresses;
         addresses.push_back(entreeServiceListenAddress);
         
         ClientConfig::GetConfig().ServiceChangePollInterval = TimeSpan::FromSeconds(4);
 
-        auto error = Client::ClientFactory::CreateClientFactory(move(addresses), clientFactoryPtr_);
+        auto error = Client::ClientFactory::CreateClientFactory(std::move(addresses), clientFactoryPtr_);
         expect(error.IsSuccess()) << "ClientFactory creation failed" << fatal;
 
         // Create ComFabricClient to be able to use it for IFabricServiceManagementClient
@@ -942,7 +942,7 @@ namespace Naming
 
         ComPointer<IFabricServicePartitionResolutionChangeHandler> comCallback = make_com<ComDummyAddressChangeHandler, IFabricServicePartitionResolutionChangeHandler>();
         LONGLONG callbackHandle;
-        wstring nameString = nameToTest.Name;
+        std::wstring nameString = nameToTest.Name;
         FABRIC_URI name = nameString.c_str();
         hr = comClient->RegisterServicePartitionResolutionChangeHandler(
             name, 
@@ -988,14 +988,14 @@ namespace Naming
     };
     }
 
-    RootSPtr ClientAndEntreeCommunicationTest::CreateRoot(wstring & entreeAddress)
+    RootSPtr ClientAndEntreeCommunicationTest::CreateRoot(std::wstring & entreeAddress)
     {
         USHORT basePort = 0;
         TestPortHelper::GetPorts(5, basePort);
-        wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
-        wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
-        wstring addr3 = wformatString("127.0.0.1:{0}", basePort++);
-        wstring addr4 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr3 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr4 = wformatString("127.0.0.1:{0}", basePort++);
         entreeAddress = addr3;
         NodeId entreeId(LargeInteger(0,1));
         
@@ -1063,12 +1063,12 @@ namespace Naming
             TimeSpan::Zero,
             TimeSpan::Zero,
             ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"TestType"), 
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             L"",    // placement constraints
             0, 
-            vector<Reliability::ServiceLoadMetricDescription>(), 
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             0,
-            vector<byte>());
+            std::vector<byte>());
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousCreateName(
@@ -1273,7 +1273,7 @@ namespace Naming
             expect(expectedResult.FailedOperationIndex == result.FailedOperationIndex) << fatal;
 
             expect(expectedResult.Metadata.size() == result.Metadata.size()) << fatal;
-            for (size_t i = 0; i < expectedResult.Metadata.size(); ++i)
+            for (std::size_t i = 0; i < expectedResult.Metadata.size(); ++i)
             {
                 expect(expectedResult.Metadata[i].PropertyName == result.Metadata[i].PropertyName) << fatal;
                 expect(expectedResult.Metadata[i].Name == result.Metadata[i].Name) << fatal;
@@ -1282,14 +1282,14 @@ namespace Naming
             }
 
             expect(expectedResult.Properties.size() == result.Properties.size()) << fatal;
-            for (size_t i = 0; i < expectedResult.Properties.size(); ++i)
+            for (std::size_t i = 0; i < expectedResult.Properties.size(); ++i)
             {
                 expect(expectedResult.Properties[i].Bytes.size() == result.Properties[i].Bytes.size()) << fatal;
                 expect(expectedResult.Properties[i].Metadata.CustomTypeId == result.Properties[i].Metadata.CustomTypeId) << fatal;
                 expect(expectedResult.Properties[i].Metadata.PropertyName == result.Properties[i].Metadata.PropertyName) << fatal;
                 expect(expectedResult.Properties[i].Metadata.Name == result.Properties[i].Metadata.Name) << fatal;
                 expect(expectedResult.Properties[i].Metadata.TypeId == result.Properties[i].Metadata.TypeId) << fatal;
-                for (size_t ix = 0; ix < expectedResult.Properties[i].Bytes.size(); ++ix)
+                for (std::size_t ix = 0; ix < expectedResult.Properties[i].Bytes.size(); ++ix)
                 {
                     if(expectedResult.Properties[i].Bytes[ix] != result.Properties[i].Bytes[ix])
                     {
@@ -1364,14 +1364,14 @@ namespace Naming
         expect(store_.NameExists(nameToTest)) << fatal;
     }
 
-    vector<byte> ClientAndEntreeCommunicationTest::GetBytes(wstring const & content)
+    std::vector<byte> ClientAndEntreeCommunicationTest::GetBytes(std::wstring const & content)
     {
-        vector<byte> data;
+        std::vector<byte> data;
         data.insert(
             data.end(),
             reinterpret_cast<BYTE const *>(content.c_str()),
             reinterpret_cast<BYTE const *>(content.c_str() + content.size() + 1));
 
-        return move(data);
+        return std::move(data);
     }
 }

@@ -9,6 +9,7 @@
 #include "ApplicationTypes.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 namespace FailoverManagerUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Federation;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
@@ -33,7 +33,7 @@ namespace FailoverManagerUnitTest
         bool ClassSetup();
         bool ClassCleanup();
 
-        void TestSafeReplicaCloseCount(wstring const& testName, wstring const& failoverUnitStr, int expectedCount);
+        void TestSafeReplicaCloseCount(std::wstring const& testName, std::wstring const& failoverUnitStr, int expectedCount);
 
         void SetupConfigsForHealthReportTest(int replicaLimit, int reconfigurationTimeLimit);
         void SetTimeBackAndUpdateHealthState(FailoverUnit & ft);
@@ -135,7 +135,7 @@ namespace FailoverManagerUnitTest
         expect(4u == failoverUnit->CurrentConfiguration.SecondaryCount) << fatal;
 
         // copy to a new partition
-        FailoverUnitUPtr failoverUnit2 = make_unique<FailoverUnit>(FailoverUnit(*failoverUnit));
+        FailoverUnitUPtr failoverUnit2 = std::make_unique<FailoverUnit>(FailoverUnit(*failoverUnit));
         failoverUnit2->VerifyConsistency();
         expect(10u == failoverUnit2->UpReplicaCount) << fatal;
         expect(5u == failoverUnit2->PreviousConfiguration.ReplicaCount) << fatal;
@@ -500,7 +500,7 @@ namespace FailoverManagerUnitTest
     };
     }
 
-    void FailoverUnitTest::TestSafeReplicaCloseCount(wstring const& testName, wstring const& failoverUnitStr, int expectedCount)
+    void FailoverUnitTest::TestSafeReplicaCloseCount(std::wstring const& testName, std::wstring const& failoverUnitStr, int expectedCount)
     {
         FailoverUnitUPtr failoverUnit = TestHelper::FailoverUnitFromString(failoverUnitStr);
 
@@ -524,7 +524,7 @@ namespace FailoverManagerUnitTest
         plbConfig.PLBRefreshInterval = (TimeSpan::MaxValue);
         plbConfig.ProcessPendingUpdatesInterval = (TimeSpan::MaxValue);
 
-        root_ = make_shared<ComponentRoot>();
+        root_ = std::make_shared<ComponentRoot>();
         fm_ = TestHelper::CreateFauxFM(*root_);
 
         return true;

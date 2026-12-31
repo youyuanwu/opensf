@@ -35,6 +35,7 @@ import opensf.fabrictypes.internal;
 #include "ServiceModel/AccessControl/FabricAcl.h"
 
 export module opensf.servicemodel.security;
+import std;
 
 template void Common::TraceEventWriter<std::uint16_t, Common::StringLiteral>::operator()(
     std::uint16_t const &, Common::StringLiteral const &) const;

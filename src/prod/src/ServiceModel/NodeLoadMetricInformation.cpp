@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -36,16 +35,16 @@ NodeLoadMetricInformation::NodeLoadMetricInformation(NodeLoadMetricInformation c
 }
 
 NodeLoadMetricInformation::NodeLoadMetricInformation(NodeLoadMetricInformation && other) :
-    name_(move(other.name_)),
-    nodeCapacity_(move(other.nodeCapacity_)),
-    nodeLoad_(move(other.nodeLoad_)),
-    nodeRemainingCapacity_(move(other.nodeRemainingCapacity_)),
-    isCapacityViolation_(move(other.isCapacityViolation_)),
-    nodeBufferedCapacity_(move(other.nodeBufferedCapacity_)),
-    nodeRemainingBufferedCapacity_(move(other.nodeRemainingBufferedCapacity_)),
-    currentNodeLoad_(move(other.currentNodeLoad_)),
-    nodeCapacityRemaining_(move(other.nodeCapacityRemaining_)),
-    bufferedNodeCapacityRemaining_(move(other.bufferedNodeCapacityRemaining_))
+    name_(std::move(other.name_)),
+    nodeCapacity_(std::move(other.nodeCapacity_)),
+    nodeLoad_(std::move(other.nodeLoad_)),
+    nodeRemainingCapacity_(std::move(other.nodeRemainingCapacity_)),
+    isCapacityViolation_(std::move(other.isCapacityViolation_)),
+    nodeBufferedCapacity_(std::move(other.nodeBufferedCapacity_)),
+    nodeRemainingBufferedCapacity_(std::move(other.nodeRemainingBufferedCapacity_)),
+    currentNodeLoad_(std::move(other.currentNodeLoad_)),
+    nodeCapacityRemaining_(std::move(other.nodeCapacityRemaining_)),
+    bufferedNodeCapacityRemaining_(std::move(other.bufferedNodeCapacityRemaining_))
 {
 }
 
@@ -72,16 +71,16 @@ NodeLoadMetricInformation const & NodeLoadMetricInformation::operator=(NodeLoadM
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
-        nodeCapacity_ = move(other.nodeCapacity_);
-        nodeLoad_ = move(other.nodeLoad_);
-        nodeRemainingCapacity_ = move(other.nodeRemainingCapacity_);
-        isCapacityViolation_ = move(other.isCapacityViolation_);
-        nodeBufferedCapacity_ = move(other.nodeBufferedCapacity_);
-        nodeRemainingBufferedCapacity_ = move(other.nodeRemainingBufferedCapacity_);
-        currentNodeLoad_ = move(other.currentNodeLoad_);
-        nodeCapacityRemaining_ = move(other.nodeCapacityRemaining_);
-        bufferedNodeCapacityRemaining_ = move(other.bufferedNodeCapacityRemaining_);
+        name_ = std::move(other.name_);
+        nodeCapacity_ = std::move(other.nodeCapacity_);
+        nodeLoad_ = std::move(other.nodeLoad_);
+        nodeRemainingCapacity_ = std::move(other.nodeRemainingCapacity_);
+        isCapacityViolation_ = std::move(other.isCapacityViolation_);
+        nodeBufferedCapacity_ = std::move(other.nodeBufferedCapacity_);
+        nodeRemainingBufferedCapacity_ = std::move(other.nodeRemainingBufferedCapacity_);
+        currentNodeLoad_ = std::move(other.currentNodeLoad_);
+        nodeCapacityRemaining_ = std::move(other.nodeCapacityRemaining_);
+        bufferedNodeCapacityRemaining_ = std::move(other.bufferedNodeCapacityRemaining_);
     }
 
     return *this;
@@ -153,11 +152,11 @@ void NodeLoadMetricInformation::WriteTo(Common::TextWriter& w, Common::FormatOpt
 
 std::wstring NodeLoadMetricInformation::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<NodeLoadMetricInformation&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
     return objectString;
 }

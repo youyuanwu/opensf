@@ -1,5 +1,3 @@
-#include <memory>
-#include <string>
 #include "Common/Environment.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
@@ -7,6 +5,7 @@
 #include "Common/Global.h"
 #include "Common/ComBaseImports.h"
 
+import std;
 import opensf.fabriccommon.internal;
 import opensf.win32.errors;
 import opensf.common.com.config;

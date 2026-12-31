@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetPartitionListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetPartitionListResult::ComGetPartitionListResult(
-        vector<ServicePartitionQueryResult> && partitionList,
+        std::vector<ServicePartitionQueryResult> && partitionList,
         ServiceModel::PagingStatusUPtr && pagingStatus)
         : partitionList_()
         , pagingStatus_()
@@ -30,7 +29,7 @@ namespace Api
             FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM,
             FABRIC_SERVICE_PARTITION_QUERY_RESULT_LIST>(
                 heap_, 
-                move(partitionList), 
+                std::move(partitionList),
                 *partitionList_);
         
         if (pagingStatus)

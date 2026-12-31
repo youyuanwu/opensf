@@ -12,7 +12,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -24,9 +23,9 @@ StringLiteral const TraceType("NonActivatedApplicationHost");
 //
 
 NonActivatedApplicationHost::NonActivatedApplicationHost(
-    wstring const & hostId,
+    std::wstring const & hostId,
     KtlSystem * ktlSystem,
-    wstring const & runtimeServiceAddress)
+    std::wstring const & runtimeServiceAddress)
      : ApplicationHost(
         ApplicationHostContext(
             hostId, 
@@ -47,23 +46,23 @@ NonActivatedApplicationHost::~NonActivatedApplicationHost()
 
 ErrorCode NonActivatedApplicationHost::Create(
     KtlSystem * ktlSystem,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & runtimeServiceAddress,
     /* [out] */ ApplicationHostSPtr & applicationHost)
 {
-    wstring hostId = Guid::NewGuid().ToString();
+    std::wstring hostId = Guid::NewGuid().ToString();
     WriteNoise(
         TraceType,
         "Creating NonActivatedApplicationHost: HostId={0}",
         hostId);
 
-    applicationHost = make_shared<NonActivatedApplicationHost>(hostId, ktlSystem, runtimeServiceAddress);
+    applicationHost = std::make_shared<NonActivatedApplicationHost>(hostId, ktlSystem, runtimeServiceAddress);
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode NonActivatedApplicationHost::Create2(
     KtlSystem * ktlSystem,
-    wstring const & runtimeServiceAddress,
-    wstring const & hostId,
+    std::wstring const & runtimeServiceAddress,
+    std::wstring const & hostId,
     /* [out] */ ApplicationHostSPtr & applicationHost)
 {
     WriteNoise(
@@ -71,7 +70,7 @@ ErrorCode NonActivatedApplicationHost::Create2(
         "Creating NonActivatedApplicationHost: HostId={0}",
         hostId);
 
-    applicationHost = make_shared<NonActivatedApplicationHost>(hostId, ktlSystem, runtimeServiceAddress);
+    applicationHost = std::make_shared<NonActivatedApplicationHost>(hostId, ktlSystem, runtimeServiceAddress);
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -92,8 +91,8 @@ ErrorCode NonActivatedApplicationHost::OnCreateAndAddFabricRuntime(
         return error;
     }
 
-    wstring runtimeId = Guid::NewGuid().ToString();
-    fabricRuntime = make_shared<FabricRuntimeImpl>(
+    std::wstring runtimeId = Guid::NewGuid().ToString();
+    fabricRuntime = std::make_shared<FabricRuntimeImpl>(
         *this, /* ComponentRoot & */
         *this, /* ApplicationHost & */
         FabricRuntimeContext(runtimeId, this->HostContext, CodePackageContext()),

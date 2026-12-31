@@ -10,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -26,8 +25,8 @@ ApplicationInfo::ApplicationInfo(ApplicationInfo const& other)
     : StoreData(other.OperationLSN, PersistenceState::ToBeUpdated),
       applicationId_(other.applicationId_),
       instanceId_(other.instanceId_),
-      upgrade_(other.upgrade_ ? make_unique<ApplicationUpgrade>(*other.upgrade_) : nullptr),
-      rollback_(other.rollback_ ? make_unique<ApplicationUpgrade>(*other.rollback_) : nullptr),
+      upgrade_(other.upgrade_ ? std::make_unique<ApplicationUpgrade>(*other.upgrade_) : nullptr),
+      rollback_(other.rollback_ ? std::make_unique<ApplicationUpgrade>(*other.rollback_) : nullptr),
       lastUpdateTime_(other.lastUpdateTime_),
       idString_(other.idString_),
       isDeleted_(other.isDeleted_),
@@ -89,8 +88,8 @@ ApplicationInfo::ApplicationInfo(
     : StoreData(other.OperationLSN, PersistenceState::ToBeUpdated),
       applicationId_(other.applicationId_),
       idString_(other.idString_),
-      upgrade_(move(upgrade)),
-      rollback_(move(rollback)),
+      upgrade_(std::move(upgrade)),
+      rollback_(std::move(rollback)),
       lastUpdateTime_(other.lastUpdateTime_),
       isDeleted_(other.isDeleted_),
       applicationName_(other.applicationName_),
@@ -107,8 +106,8 @@ ApplicationInfo::ApplicationInfo(ApplicationInfo const& other, std::uint64_t ins
     : StoreData(other.OperationLSN, PersistenceState::ToBeUpdated)
     , applicationId_(other.applicationId_)
     , idString_(other.idString_)
-    , upgrade_(other.upgrade_ ? make_unique<ApplicationUpgrade>(*other.upgrade_) : nullptr)
-    , rollback_(other.rollback_ ? make_unique<ApplicationUpgrade>(*other.rollback_) : nullptr)
+    , upgrade_(other.upgrade_ ? std::make_unique<ApplicationUpgrade>(*other.upgrade_) : nullptr)
+    , rollback_(other.rollback_ ? std::make_unique<ApplicationUpgrade>(*other.rollback_) : nullptr)
     , lastUpdateTime_(other.lastUpdateTime_)
     , isDeleted_(other.isDeleted_)
     , applicationName_(other.applicationName_)
@@ -120,24 +119,24 @@ ApplicationInfo::ApplicationInfo(ApplicationInfo const& other, std::uint64_t ins
 {
 }
 
-wstring const& ApplicationInfo::GetStoreType()
+std::wstring const& ApplicationInfo::GetStoreType()
 {
     return FailoverManagerStore::ApplicationType;
 }
 
-wstring const& ApplicationInfo::GetStoreKey() const
+std::wstring const& ApplicationInfo::GetStoreKey() const
 {
     return idString_;
 }
 
-void ApplicationInfo::AddThreadContext(vector<BackgroundThreadContextUPtr> & contexts, ApplicationInfoSPtr const & thisSPtr) const
+void ApplicationInfo::AddThreadContext(std::vector<BackgroundThreadContextUPtr> & contexts, ApplicationInfoSPtr const & thisSPtr) const
 {
     if (upgrade_)
     {
         BackgroundThreadContextUPtr context = upgrade_->CreateContext(thisSPtr);
         if (context)
         {
-            contexts.push_back(move(context));
+            contexts.push_back(std::move(context));
         }
     }
 }
@@ -191,23 +190,23 @@ LoadBalancingComponent::ApplicationDescription ApplicationInfo::GetPLBApplicatio
     for (auto metric : capacityDescription_.Metrics)
     {
         std::wstring metricName = metric.Name;
-        LoadBalancingComponent::ApplicationCapacitiesDescription metricDescription(move(metricName), 
+        LoadBalancingComponent::ApplicationCapacitiesDescription metricDescription(std::move(metricName),
             metric.TotalApplicationCapacity, 
             metric.MaximumNodeCapacity, 
             metric.ReservationNodeCapacity);
-        capacities.insert(make_pair(metric.Name, move(metricDescription)));
+        capacities.insert(std::make_pair(metric.Name, std::move(metricDescription)));
     }
 
     std::wstring applicationName = applicationName_.ToString();
 
     bool isUpgradeInProgess = false;
-    set<wstring> completedUDs;
-    map<ServiceModel::ServicePackageIdentifier, LoadBalancingComponent::ServicePackageDescription> upgradedRG;
+    std::set<std::wstring> completedUDs;
+    std::map<ServiceModel::ServicePackageIdentifier, LoadBalancingComponent::ServicePackageDescription> upgradedRG;
 
     if (upgrade_ != nullptr)
     {
         isUpgradeInProgess = true;
-        completedUDs = move(upgrade_->GetCompletedDomains());
+        completedUDs = std::move(upgrade_->GetCompletedDomains());
         upgradedRG = GetPLBServicePackageDescription(
             upgrade_->Description.Specification.UpgradedRGSettings,
             upgrade_->Description.Specification.UpgradedCPContainersImages);
@@ -216,14 +215,14 @@ LoadBalancingComponent::ApplicationDescription ApplicationInfo::GetPLBApplicatio
     auto spDescriptions = GetPLBServicePackageDescription(ResourceGovernanceDescription, CodePackageContainersImages);
 
     return LoadBalancingComponent::ApplicationDescription(
-        move(applicationName),
-        move(capacities), 
+        std::move(applicationName),
+        std::move(capacities),
         capacityDescription_.MinimumNodes,
         capacityDescription_.MaximumNodes,
-        move(spDescriptions),
-        move(upgradedRG),
+        std::move(spDescriptions),
+        std::move(upgradedRG),
         isUpgradeInProgess,
-        move(completedUDs),
+        std::move(completedUDs),
         ServiceModel::ApplicationIdentifier(applicationId_));
 }
 
@@ -232,7 +231,7 @@ ApplicationInfo::GetPLBServicePackageDescription(
     ServiceModel::ServicePackageResourceGovernanceMap const & rgSettings,
     ServiceModel::CodePackageContainersImagesMap const & containersImagesMap) const
 {
-    map<ServiceModel::ServicePackageIdentifier, LoadBalancingComponent::ServicePackageDescription> spDescriptions;
+    std::map<ServiceModel::ServicePackageIdentifier, LoadBalancingComponent::ServicePackageDescription> spDescriptions;
     for (auto spRG = rgSettings.begin(); spRG != rgSettings.end(); ++spRG)
     {
         std::map<std::wstring, double> requiredResources;
@@ -241,8 +240,8 @@ ApplicationInfo::GetPLBServicePackageDescription(
         //we MUST pass all the metrics even the ones which have load 0
         if (spRG->second.IsGoverned)
         {
-            requiredResources.insert(make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, spRG->second.CpuCores));
-            requiredResources.insert(make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, spRG->second.MemoryInMB));
+            requiredResources.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, spRG->second.CpuCores));
+            requiredResources.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, spRG->second.MemoryInMB));
         }
 
         std::vector<std::wstring> containerImages;
@@ -257,10 +256,10 @@ ApplicationInfo::GetPLBServicePackageDescription(
 
         LoadBalancingComponent::ServicePackageDescription spDesc(
             ServicePackageIdentifier(spRG->first),
-            std::map<wstring, double>(requiredResources),
+            std::map<std::wstring, double>(requiredResources),
             std::vector<std::wstring>(containerImages));
 
-        spDescriptions.insert(make_pair(ServicePackageIdentifier(spRG->first), move(spDesc)));
+        spDescriptions.insert(std::make_pair(ServicePackageIdentifier(spRG->first), std::move(spDesc)));
     }
     return spDescriptions;
 }

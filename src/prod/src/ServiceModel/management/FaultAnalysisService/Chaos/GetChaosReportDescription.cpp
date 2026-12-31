@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -16,7 +15,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -47,9 +45,9 @@ GetChaosReportDescription::GetChaosReportDescription(GetChaosReportDescription c
 }
 
 GetChaosReportDescription::GetChaosReportDescription(GetChaosReportDescription && other)
-: filterSPtr_(move(other.filterSPtr_))
-, continuationToken_(move(other.continuationToken_))
-, clientType_(move(other.clientType_))
+: filterSPtr_(std::move(other.filterSPtr_))
+, continuationToken_(std::move(other.continuationToken_))
+, clientType_(std::move(other.clientType_))
 {
 }
 
@@ -66,7 +64,7 @@ Common::ErrorCode GetChaosReportDescription::FromPublicApi(
         return error;
     }
 
-    filterSPtr_ = make_shared<ChaosReportFilter>(filter);
+    filterSPtr_ = std::make_shared<ChaosReportFilter>(filter);
 
     auto hr = StringUtility::LpcwstrToWstring(
         publicDescription.ContinuationToken,

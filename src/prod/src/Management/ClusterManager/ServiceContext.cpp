@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Store;
@@ -99,17 +98,17 @@ ServiceContext::ServiceContext(
 
 ServiceContext::ServiceContext(
     ServiceContext && other)
-    : DeletableRolloutContext(move(other))
-    , applicationId_(move(other.applicationId_))
-    , applicationName_(move(other.applicationName_))
-    , absoluteServiceName_(move(other.absoluteServiceName_))
-    , serviceName_(move(other.serviceName_))
-    , typeName_(move(other.typeName_))
-    , packageName_(move(other.packageName_))
-    , packageVersion_(move(other.packageVersion_))
-    , packageInstance_(move(other.packageInstance_))
-    , partitionedServiceDescriptor_(move(other.partitionedServiceDescriptor_))
-    , isDefaultService_(move(other.isDefaultService_))
+    : DeletableRolloutContext(std::move(other))
+    , applicationId_(std::move(other.applicationId_))
+    , applicationName_(std::move(other.applicationName_))
+    , absoluteServiceName_(std::move(other.absoluteServiceName_))
+    , serviceName_(std::move(other.serviceName_))
+    , typeName_(std::move(other.typeName_))
+    , packageName_(std::move(other.packageName_))
+    , packageVersion_(std::move(other.packageVersion_))
+    , packageInstance_(std::move(other.packageInstance_))
+    , partitionedServiceDescriptor_(std::move(other.partitionedServiceDescriptor_))
+    , isDefaultService_(std::move(other.isDefaultService_))
     , isCommitPending_(false)
 {
 }
@@ -119,17 +118,17 @@ ServiceContext & ServiceContext::operator=(
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        applicationId_ = move(other.applicationId_);
-        applicationName_ = move(other.applicationName_);
-        absoluteServiceName_ = move(other.absoluteServiceName_);
-        serviceName_ = move(other.serviceName_);
-        typeName_ = move(other.typeName_);
-        packageName_ = move(other.packageName_);
-        packageVersion_ = move(other.packageVersion_);
-        packageInstance_ = move(other.packageInstance_);
-        partitionedServiceDescriptor_ = move(other.partitionedServiceDescriptor_);
-        isDefaultService_ = move(other.isDefaultService_);
+        __super::operator = (std::move(other));
+        applicationId_ = std::move(other.applicationId_);
+        applicationName_ = std::move(other.applicationName_);
+        absoluteServiceName_ = std::move(other.absoluteServiceName_);
+        serviceName_ = std::move(other.serviceName_);
+        typeName_ = std::move(other.typeName_);
+        packageName_ = std::move(other.packageName_);
+        packageVersion_ = std::move(other.packageVersion_);
+        packageInstance_ = std::move(other.packageInstance_);
+        partitionedServiceDescriptor_ = std::move(other.partitionedServiceDescriptor_);
+        isDefaultService_ = std::move(other.isDefaultService_);
         isCommitPending_ = false;
     }
 
@@ -230,7 +229,7 @@ ServiceContext::~ServiceContext()
     }
 }
 
-ServiceQueryResult ServiceContext::ToQueryResult(wstring const & serviceTypeManifestVersion) const
+ServiceQueryResult ServiceContext::ToQueryResult(std::wstring const & serviceTypeManifestVersion) const
 {
     FABRIC_QUERY_SERVICE_STATUS serviceStatus = GetQueryStatus();
     bool isStateful = this->ServiceDescriptor.Service.IsStateful;
@@ -292,7 +291,7 @@ std::wstring const & ServiceContext::get_Type() const
 
 std::wstring ServiceContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         ApplicationContext::GetKeyPrefix(applicationId_),
@@ -323,10 +322,10 @@ NamingUri ServiceContext::StringToNamingUri(std::wstring const & name)
 
 ServiceModelServiceName ServiceContext::GetRelativeServiceName(std::wstring const & appName, std::wstring const & absoluteServiceName)
 {
-    wstring serviceName(absoluteServiceName);
+    std::wstring serviceName(absoluteServiceName);
 
-    StringUtility::Replace<wstring>(serviceName, appName, L"");
-    StringUtility::Trim<wstring>(serviceName, L"/");
+    StringUtility::Replace<std::wstring>(serviceName, appName, L"");
+    StringUtility::Trim<std::wstring>(serviceName, L"/");
 
     return ServiceModelServiceName(serviceName);
 }

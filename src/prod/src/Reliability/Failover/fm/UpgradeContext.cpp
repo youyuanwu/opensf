@@ -11,14 +11,13 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.fm.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-UpgradeContext::UpgradeContext(wstring const& contextId, wstring const& currentDomain)
+UpgradeContext::UpgradeContext(std::wstring const& contextId, std::wstring const& currentDomain)
     : BackgroundThreadContext(contextId),
       currentDomain_(currentDomain),
       notReadyNodes_()
@@ -38,7 +37,7 @@ void UpgradeContext::AddReadyNode(NodeId nodeId, NodeUpgradeProgress const& upgr
         return;
     }
 
-    readyNodes_[nodeId] = make_pair(upgradeProgress, nodeInfo);
+    readyNodes_[nodeId] = std::make_pair(upgradeProgress, nodeInfo);
     waitingNodes_.erase(nodeId);
 }
 
@@ -144,7 +143,7 @@ void UpgradeContext::ProcessReplica(FailoverUnit const & failoverUnit, Replica c
 
                 if (isQuorumCheckNeeded)
                 {
-                    candidates_.push_back(pair<NodeId, wstring>(replica.FederationNodeId, replica.NodeInfoObj->NodeName));
+                    candidates_.push_back(std::pair<NodeId, std::wstring>(replica.FederationNodeId, replica.NodeInfoObj->NodeName));
                 }
                 else if (isSafeToCloseReplica)
                 {
@@ -191,7 +190,7 @@ void UpgradeContext::ProcessCandidates(FailoverManager const& fm, ApplicationInf
     {
         int readyCount = failoverUnit.GetSafeReplicaCloseCount(fm, applicationInfo);
 
-        sort(candidates_.begin(), candidates_.end(), [](pair<NodeId, wstring> left, pair<NodeId, wstring> right) { return left.first < right.first; });
+        std::sort(candidates_.begin(), candidates_.end(), [](std::pair<NodeId, std::wstring> left, std::pair<NodeId, std::wstring> right) { return left.first < right.first; });
 
         for (int i = 0; i < candidates_.size(); i++)
         {
@@ -239,7 +238,7 @@ bool UpgradeContext::ReadyToComplete()
             readyNodes_.size() == 0);
 }
 
-void UpgradeContext::TraceNodes(FailoverManager & fm, StringLiteral const& traceSource, wstring const& type) const
+void UpgradeContext::TraceNodes(FailoverManager & fm, StringLiteral const& traceSource, std::wstring const& type) const
 {
     for (auto it = readyNodes_.begin(); it != readyNodes_.end(); ++it)
     {

@@ -14,7 +14,6 @@ using namespace Client;
 using namespace ClientServerTransport;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 
 StringLiteral const TraceComponent("CacheManager.ProcessServiceNotificationAsyncOperation");
@@ -44,7 +43,7 @@ LruClientCacheManager::ProcessServiceNotificationAsyncOperation::ProcessServiceN
 
 ErrorCode LruClientCacheManager::ProcessServiceNotificationAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceNotificationResultSPtr> & results)
+    /* [out] */ std::vector<ServiceNotificationResultSPtr> & results)
 {
     auto casted = AsyncOperation::End<ProcessServiceNotificationAsyncOperation>(operation);
 
@@ -52,7 +51,7 @@ ErrorCode LruClientCacheManager::ProcessServiceNotificationAsyncOperation::End(
     {
         AcquireExclusiveLock lock(casted->resultsLock_);
 
-        results = move(casted->notificationResults_);
+        results = std::move(casted->notificationResults_);
     }
 
     return casted->Error;
@@ -68,7 +67,7 @@ void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::Initialize
         
         if (NamingUri::TryParse(steNotification->GetPartition()->ServiceName, uri))
         {
-            steNotifications_.insert(make_pair(
+            steNotifications_.insert(std::make_pair(
                 uri, 
                 steNotification));
         }
@@ -138,7 +137,7 @@ void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::OnUpdateCa
 
         AcquireExclusiveLock lock(resultsLock_);
 
-        notificationResults_.push_back(move(result));
+        notificationResults_.push_back(std::move(result));
     }
     else
     {

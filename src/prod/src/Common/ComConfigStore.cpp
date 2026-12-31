@@ -17,7 +17,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 #define TraceType "ComConfigStore"
 
@@ -84,7 +83,7 @@ public:
     }
 
 private:
-    wstring traceId_;
+    std::wstring traceId_;
     RwLock lock_;
     ComConfigStore * owner_;
 };
@@ -94,9 +93,9 @@ ComConfigStore::ComConfigStore(ConfigStoreSPtr const & store, ComPointer<IFabric
     updateHandler_(updateHandler),
     updateSink_()
 {
-    auto updateSink = make_shared<ConfigUpdateSink>(this);
+    auto updateSink = std::make_shared<ConfigUpdateSink>(this);
     store->RegisterForUpdate(L"", updateSink.get());
-    updateSink_ = move(updateSink);
+    updateSink_ = std::move(updateSink);
 }
 
 ComConfigStore::~ComConfigStore()
@@ -120,8 +119,8 @@ HRESULT STDMETHODCALLTYPE ComConfigStore::GetSections(
     }
 
     StringCollection sectionNames;
-    store_->GetSections(sectionNames, wstring(partialSectionName));
-    return ComStringCollectionResult::ReturnStringCollectionResult(move(sectionNames), result);
+    store_->GetSections(sectionNames, std::wstring(partialSectionName));
+    return ComStringCollectionResult::ReturnStringCollectionResult(std::move(sectionNames), result);
 }
         
 HRESULT STDMETHODCALLTYPE ComConfigStore::GetKeys( 
@@ -135,8 +134,8 @@ HRESULT STDMETHODCALLTYPE ComConfigStore::GetKeys(
     }
 
     StringCollection KeyNames;
-    store_->GetKeys(wstring(sectionName), KeyNames, wstring(partialKeyName));
-    return ComStringCollectionResult::ReturnStringCollectionResult(move(KeyNames), result);
+    store_->GetKeys(std::wstring(sectionName), KeyNames, std::wstring(partialKeyName));
+    return ComStringCollectionResult::ReturnStringCollectionResult(std::move(KeyNames), result);
 }
         
 HRESULT STDMETHODCALLTYPE ComConfigStore::ReadString( 
@@ -151,7 +150,7 @@ HRESULT STDMETHODCALLTYPE ComConfigStore::ReadString(
     }
 
     bool isEncryptedValue = false;
-    wstring strValue = store_->ReadString(wstring(section), wstring(key), isEncryptedValue);
+    std::wstring strValue = store_->ReadString(std::wstring(section), std::wstring(key), isEncryptedValue);
     *isEncrypted = isEncryptedValue;
     return ComStringResult::ReturnStringResult(strValue, result);
 }
@@ -200,7 +199,7 @@ bool ComConfigStore::OnUpdate(std::wstring const & section, std::wstring const &
     return isProcessed ? true : false;
 }
 
-bool ComConfigStore::CheckUpdate(wstring const & section, wstring const & key, wstring const & value, bool isEncrypted)
+bool ComConfigStore::CheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted)
 {
     // Using isProcessed default as true. If the updateHandler_ is null, we should consider is processed.
     BOOLEAN result = true;

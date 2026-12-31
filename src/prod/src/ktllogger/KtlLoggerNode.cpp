@@ -14,7 +14,6 @@ import opensf.win32.errors;
 import opensf.fabrictypes;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace KtlLogger;
 using namespace TxnReplicator;
@@ -164,8 +163,8 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     std::int64_t value;
     std::int32_t valueL;
 
-    applicationSharedLogSettings_ = make_unique<KtlLogManager::SharedLogContainerSettings>();
-    systemServicesSharedLogSettings_ = make_unique<KtlLogManager::SharedLogContainerSettings>();
+    applicationSharedLogSettings_ = std::make_unique<KtlLogManager::SharedLogContainerSettings>();
+    systemServicesSharedLogSettings_ = std::make_unique<KtlLogManager::SharedLogContainerSettings>();
 
     const std::int64_t oneMB = 1024 * 1024;
     std::uint32_t valueU;
@@ -501,7 +500,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         accelerateFlushLimits.AccelerateFlushPassivePercent = static_cast<std::uint32_t>(value);
     }   
     
-    auto operation = shared_ptr<InitializeKtlLoggerAsyncOperation>(
+    auto operation = std::shared_ptr<InitializeKtlLoggerAsyncOperation>(
         new(owner_.GetAllocator()) InitializeKtlLoggerAsyncOperation(
             *ktlLoggerInitContext,
 #if defined(PLATFORM_UNIX)
@@ -589,7 +588,7 @@ KtlLoggerNode::KtlLoggerNode(
         KGuid ktlSystemGuid;
         ktlSystemGuid.CreateNew();
 
-        ktlSystem_ = make_shared<KtlSystemBase>(ktlSystemGuid);
+        ktlSystem_ = std::make_shared<KtlSystemBase>(ktlSystemGuid);
     }
 }
 
@@ -619,8 +618,8 @@ ErrorCode KtlLoggerNode::OnEndOpen(/* [in] */ AsyncOperationSPtr const & asyncOp
     ErrorCode e = OpenAsyncOperation::End(asyncOperation, applicationSharedLogSettings, systemServicesSharedLogSettings);
     if (e.IsSuccess())
     {
-        applicationSharedLogSettings_ = make_shared<KtlLogger::SharedLogSettings>(std::move(applicationSharedLogSettings));
-        systemServicesSharedLogSettings_ = make_shared<KtlLogger::SharedLogSettings>(std::move(systemServicesSharedLogSettings));
+        applicationSharedLogSettings_ = std::make_shared<KtlLogger::SharedLogSettings>(std::move(applicationSharedLogSettings));
+        systemServicesSharedLogSettings_ = std::make_shared<KtlLogger::SharedLogSettings>(std::move(systemServicesSharedLogSettings));
     }
     return e;
 }

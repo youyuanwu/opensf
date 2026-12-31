@@ -13,7 +13,6 @@ import opensf.store.config;
 import opensf.store.records;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 TombstoneData::TombstoneData()
@@ -27,7 +26,7 @@ TombstoneData::TombstoneData(
     std::wstring const & type, 
     std::wstring const & key,
     FABRIC_SEQUENCE_NUMBER lsn,
-    size_t index) 
+    std::size_t index)
     : type_(type)
     , key_(key)
     , index_(index)
@@ -35,12 +34,12 @@ TombstoneData::TombstoneData(
     this->SetSequenceNumber(lsn);
 }
 
-wstring const & TombstoneData::get_Type() const
+std::wstring const & TombstoneData::get_Type() const
 {
     return Constants::TombstoneDataType;
 }
 
-wstring TombstoneData::ConstructKey() const
+std::wstring TombstoneData::ConstructKey() const
 {
     // Left zero pad so that primary key enumeration order
     // is the same as LSN enumeration order.
@@ -54,17 +53,17 @@ wstring TombstoneData::ConstructKey() const
     return wformatString("0x{0:016x}:{1}", this->SequenceNumber, index_);
 }
 
-wstring const & TombstoneData::get_LiveEntryType() const
+std::wstring const & TombstoneData::get_LiveEntryType() const
 {
     return type_;
 }
 
-wstring const & TombstoneData::get_LiveEntryKey() const
+std::wstring const & TombstoneData::get_LiveEntryKey() const
 {
     return key_;
 }
 
-size_t TombstoneData::get_Index() const
+std::size_t TombstoneData::get_Index() const
 {
     return index_;
 }

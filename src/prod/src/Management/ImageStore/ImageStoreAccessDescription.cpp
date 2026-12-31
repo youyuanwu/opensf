@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
@@ -34,8 +33,8 @@ ImageStoreAccessDescription::~ImageStoreAccessDescription() { }
 
 ErrorCode ImageStoreAccessDescription::Create(
     AccessTokenSPtr const & imageStoreAccessToken,
-    wstring const & localCache,
-    wstring const & localRoot,
+    std::wstring const & localCache,
+    std::wstring const & localRoot,
     /* [out] */ ImageStoreAccessDescriptionUPtr & imageStoreAccessDescription)
 {
     ASSERT_IF(!imageStoreAccessToken, "imageStoreAccessToken should not be null");
@@ -60,7 +59,7 @@ ErrorCode ImageStoreAccessDescription::Create(
     }
 
     bool hasWriteAccess;
-    wstring writePath = localCache.empty() ? localRoot : localCache;
+    std::wstring writePath = localCache.empty() ? localRoot : localCache;
     if(!writePath.empty())
     {
         error = CheckAccess(
@@ -75,7 +74,7 @@ ErrorCode ImageStoreAccessDescription::Create(
         hasWriteAccess = false;
     }
 
-    imageStoreAccessDescription = make_unique<ImageStoreAccessDescription>(
+    imageStoreAccessDescription = std::make_unique<ImageStoreAccessDescription>(
         imageStoreAccessToken,
         imageStoreAccessSid,
         hasReadAccess,
@@ -91,7 +90,7 @@ ErrorCode ImageStoreAccessDescription::CheckAccess(
     /* [out] */ bool & hasAccess)
 {
 #if !defined(PLATFORM_UNIX)
-    wstring tempFileName = Path::Combine(path, File::GetTempFileNameW());
+    std::wstring tempFileName = Path::Combine(path, File::GetTempFileNameW());
     HANDLE handle = ::CreateFile(
         tempFileName.c_str(),
         Common::FileAccess::ReadWrite,
@@ -111,7 +110,7 @@ ErrorCode ImageStoreAccessDescription::CheckAccess(
     }
 
     ResourceHolder<HANDLE> fileHolder(
-        move(handle),
+        std::move(handle),
         [tempFileName] (ResourceHolder<HANDLE> * thisPtr)
     {
         ::CloseHandle(thisPtr->Value);

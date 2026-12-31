@@ -12,7 +12,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Store;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::HealthManager;
 
@@ -32,8 +31,8 @@ ProcessQueryRequestAsyncOperation::ProcessQueryRequestAsyncOperation(
         entityManager, 
         partitionedReplicaId, 
         activityId, 
-        move(request), 
-        move(requestContext), 
+        std::move(request),
+        std::move(requestContext),
         timeout, 
         callback, 
         parent)
@@ -99,9 +98,9 @@ void ProcessQueryRequestAsyncOperation::OnProcessQueryMessageComplete(
                 reply->MessageId);
         }
 
-        this->SetReplyAndComplete(thisSPtr, move(reply), move(error));
+        this->SetReplyAndComplete(thisSPtr, std::move(reply), std::move(error));
         return;
     }
    
-    this->TryComplete(thisSPtr, move(error));
+    this->TryComplete(thisSPtr, std::move(error));
 }

@@ -12,7 +12,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,7 +27,7 @@ ApplicationHealthStateChunkList::ApplicationHealthStateChunkList(
     std::uint32_t totalCount,
     std::vector<ApplicationHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
-    , items_(move(items))
+    , items_(std::move(items))
 {
 }
 

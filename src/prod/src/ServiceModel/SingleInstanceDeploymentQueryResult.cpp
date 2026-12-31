@@ -5,15 +5,14 @@
 import std;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 SingleInstanceDeploymentQueryResult::SingleInstanceDeploymentQueryResult(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     NamingUri const & applicationUri,
     SingleInstanceDeploymentStatus::Enum const status,
-    wstring const & statusDetails)
+    std::wstring const & statusDetails)
     : deploymentName_(deploymentName)
     , applicationUri_(applicationUri)
     , status_(status)
@@ -39,15 +38,15 @@ SingleInstanceDeploymentQueryResult & SingleInstanceDeploymentQueryResult::opera
 {
     if (this != &other)
     {
-        deploymentName_ = move(other.deploymentName_);
-        applicationUri_ = move(other.applicationUri_);
+        deploymentName_ = std::move(other.deploymentName_);
+        applicationUri_ = std::move(other.applicationUri_);
         status_ = other.status_;
-        statusDetails_ = move(other.statusDetails_);
+        statusDetails_ = std::move(other.statusDetails_);
     }
     return *this;
 }
 
-wstring SingleInstanceDeploymentQueryResult::CreateContinuationToken() const
+std::wstring SingleInstanceDeploymentQueryResult::CreateContinuationToken() const
 {
     return deploymentName_;
 }

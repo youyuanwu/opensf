@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/Atomics.h"
 #include "Common/ComponentRoot.h"
@@ -27,7 +26,6 @@ import opensf.hosting.events;
 import opensf.hosting.proxies;
 import opensf.transport.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ImageModel;
@@ -69,8 +67,8 @@ public:
         auto thisPtr = AsyncOperation::End<GetProcessAndContainerDescriptionAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            processDescriptionUPtr = move(thisPtr->processDescriptionUPtr_);
-            containerDescriptionUPtr = move(thisPtr->containerDescriptionUPtr_);
+            processDescriptionUPtr = std::move(thisPtr->processDescriptionUPtr_);
+            containerDescriptionUPtr = std::move(thisPtr->containerDescriptionUPtr_);
         }
         return thisPtr->Error;
     }
@@ -82,8 +80,8 @@ protected:
             owner_.codePackageInstance_->EntryPoint.EntryPointType == EntryPointType::DllHost,
             "SingleCodePackageApplicationHostProxy can only handle Executable entry points.");
 
-        map<wstring, wstring> encryptedSettings;
-        vector<wstring> secretStoreRefs;
+        std::map<std::wstring, std::wstring> encryptedSettings;
+        std::vector<std::wstring> secretStoreRefs;
         for (auto const& it : owner_.codePackageInstance_->EnvVariablesDescription.EnvironmentVariables)
         {
             if (StringUtility::AreEqualCaseInsensitive(it.Type, Constants::SecretsStoreRef))
@@ -120,7 +118,7 @@ protected:
 private:
     void ProcessVariablesForSecretStore(
         AsyncOperationSPtr const& thisSPtr,
-        vector<wstring> const& secretStoreRefs)
+        std::vector<std::wstring> const& secretStoreRefs)
     {
         if (!secretStoreRefs.empty())
         {
@@ -136,7 +134,7 @@ private:
         }
         else
         {
-            CreateProcessDescription(thisSPtr, map<wstring, wstring>());
+            CreateProcessDescription(thisSPtr, std::map<std::wstring, std::wstring>());
         }
     }
     void OnSecretStoreOpCompleted(AsyncOperationSPtr operation, bool expectedCompletedSynchronously)
@@ -146,7 +144,7 @@ private:
             return;
         }
 
-        map<wstring, wstring> decryptedSecretStoreRef;
+        std::map<std::wstring, std::wstring> decryptedSecretStoreRef;
         auto error = HostingHelper::EndGetSecretStoreRef(operation, decryptedSecretStoreRef);
         WriteTrace(
             error.ToLogLevel(),
@@ -157,7 +155,7 @@ private:
 
         if (!error.IsSuccess())
         {
-            TryComplete(operation->Parent, move(error));
+            TryComplete(operation->Parent, std::move(error));
             return;
         }
 
@@ -165,8 +163,8 @@ private:
     }
 
     ErrorCode ProcessCodePackageEnvironmentVariableValues(
-        map<wstring, wstring> const& decryptedSecretStoreRef,
-        /* [out] */ map<wstring, wstring> & encryptedSettings,
+        std::map<std::wstring, std::wstring> const& decryptedSecretStoreRef,
+        /* [out] */ std::map<std::wstring, std::wstring> & encryptedSettings,
         /* [in][out] */ EnvironmentMap & envVars)
     {
         for (auto const& envItr : owner_.codePackageInstance_->EnvVariablesDescription.EnvironmentVariables)
@@ -175,7 +173,7 @@ private:
             {
                 //Decrypt while passing it to docker or while creating process
                 encryptedSettings.insert(
-                    make_pair(
+                    std::make_pair(
                         envItr.Name,
                         envItr.Value));
             }
@@ -200,26 +198,26 @@ private:
         return ErrorCodeValue::Success;
     }
 
-    void CreateProcessDescription(AsyncOperationSPtr const & thisSPtr, map<wstring, wstring> const& decryptedSecretStoreRef)
+    void CreateProcessDescription(AsyncOperationSPtr const & thisSPtr, std::map<std::wstring, std::wstring> const& decryptedSecretStoreRef)
     {
         bool isExternalExecutable = owner_.codePackageInstance_->EntryPoint.ExeEntryPoint.IsExternalExecutable;
 
-        wstring exePath;
-        wstring arguments;
+        std::wstring exePath;
+        std::wstring arguments;
 
         exePath = owner_.codePackageInstance_->EntryPoint.ExeEntryPoint.Program;
-        StringUtility::Trim<wstring>(exePath, L"'");
-        StringUtility::Trim<wstring>(exePath, L"\"");
+        StringUtility::Trim<std::wstring>(exePath, L"'");
+        StringUtility::Trim<std::wstring>(exePath, L"\"");
         arguments = owner_.codePackageInstance_->EntryPoint.ExeEntryPoint.Arguments;
 
         RunLayoutSpecification runLayout(owner_.Hosting.DeploymentFolder);
         auto applicationIdString = owner_.codePackageInstance_->Context.CodePackageInstanceId.ServicePackageInstanceId.ApplicationId.ToString();
 
-        wstring appDirectory = runLayout.GetApplicationFolder(applicationIdString);
-        wstring logDirectory = runLayout.GetApplicationLogFolder(applicationIdString);
-        wstring tempDirectory = runLayout.GetApplicationTempFolder(applicationIdString);
-        wstring workDirectory = runLayout.GetApplicationWorkFolder(applicationIdString);
-        wstring codePackageDirectory = runLayout.GetCodePackageFolder(
+        std::wstring appDirectory = runLayout.GetApplicationFolder(applicationIdString);
+        std::wstring logDirectory = runLayout.GetApplicationLogFolder(applicationIdString);
+        std::wstring tempDirectory = runLayout.GetApplicationTempFolder(applicationIdString);
+        std::wstring workDirectory = runLayout.GetApplicationWorkFolder(applicationIdString);
+        std::wstring codePackageDirectory = runLayout.GetCodePackageFolder(
             applicationIdString,
             owner_.codePackageInstance_->Context.CodePackageInstanceId.ServicePackageInstanceId.ServicePackageName,
             owner_.codePackageInstance_->Context.CodePackageInstanceId.CodePackageName,
@@ -244,14 +242,14 @@ private:
 
         // TODO: Check with Rajeet.
         // This will name is not unique per activation of service package in exlusive mode.
-        wstring redirectedFileNamePrefix = wformatString(
+        std::wstring redirectedFileNamePrefix = wformatString(
             "{0}_{1}_{2}",
             owner_.codePackageInstance_->Context.CodePackageInstanceId.CodePackageName,
             owner_.codePackageInstance_->Context.CodePackageInstanceId.ServicePackageInstanceId.ServicePackageName,
             owner_.codePackageInstance_->IsSetupEntryPoint ? L"S" : L"M");
 
 
-        wstring startInDirectory;
+        std::wstring startInDirectory;
         switch (owner_.codePackageInstance_->EntryPoint.ExeEntryPoint.WorkingFolder)
         {
         case ExeHostWorkingFolder::Work:
@@ -289,7 +287,7 @@ private:
                     owner_.TraceId,
                     "AddHostContextAndRuntimeConnection: ErrorCode={0}",
                     error);
-                TryComplete(thisSPtr, move(error));
+                TryComplete(thisSPtr, std::move(error));
                 return;
             }
 
@@ -325,11 +323,11 @@ private:
         }
 
         //Add the env vars in ServiceManifest
-        map<wstring, wstring> encryptedSettings;
+        std::map<std::wstring, std::wstring> encryptedSettings;
         auto result = ProcessCodePackageEnvironmentVariableValues(decryptedSecretStoreRef, encryptedSettings, envVars);
         if (!result.IsSuccess())
         {
-            TryComplete(thisSPtr, move(result));
+            TryComplete(thisSPtr, std::move(result));
             return;
         }
 
@@ -348,7 +346,7 @@ private:
         if (owner_.codePackageInstance_->EntryPoint.EntryPointType == EntryPointType::ContainerHost)
         {
             //Get the container image name based on Os build version
-            wstring imageName = owner_.codePackageInstance_->EntryPoint.ContainerEntryPoint.ImageName;
+            std::wstring imageName = owner_.codePackageInstance_->EntryPoint.ContainerEntryPoint.ImageName;
 
             auto error = ContainerHelper::GetContainerHelper().GetContainerImageName(owner_.codePackageInstance_->ContainerPolicies.ImageOverrides, imageName);
             if (!error.IsSuccess())
@@ -360,7 +358,7 @@ private:
                     owner_.codePackageInstance_->ContainerPolicies.ImageOverrides,
                     imageName,
                     error);
-                TryComplete(thisSPtr, move(error));
+                TryComplete(thisSPtr, std::move(error));
                 return;
             }
 
@@ -382,8 +380,8 @@ private:
             {
 #if !defined(PLATFORM_UNIX)
 
-                wstring certificateFolderPath;
-                wstring certificateFolderName;
+                std::wstring certificateFolderPath;
+                std::wstring certificateFolderName;
                 auto passwordMap = owner_.codePackageInstance_->EnvContext->CertificatePasswordPaths;
                 for (auto const & iter : owner_.codePackageInstance_->EnvContext->CertificatePaths)
                 {
@@ -396,8 +394,8 @@ private:
                     owner_.AddSFRuntimeEnvironmentVariable(envVars, wformatString("{0}_{1}_Password", certificateFolderName, iter.first), Path::Combine(certificateFolderPath, Path::GetFileName(passwordMap[iter.first])));
                 }
 #else
-                wstring certificateFolderPath;
-                wstring certificateFolderName;
+                std::wstring certificateFolderPath;
+                std::wstring certificateFolderName;
                 auto passwordMap = owner_.codePackageInstance_->EnvContext->CertificatePasswordPaths;
                 for (auto const & iter : owner_.codePackageInstance_->EnvContext->CertificatePaths)
                 {
@@ -411,8 +409,8 @@ private:
                 }
 #endif
 
-                wstring configStoreEnvVarName;
-                wstring configStoreEnvVarValue;
+                std::wstring configStoreEnvVarName;
+                std::wstring configStoreEnvVarValue;
                 error = ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(configStoreEnvVarName, configStoreEnvVarValue);
                 if (error.IsSuccess())
                 {
@@ -439,7 +437,7 @@ private:
                 if (error.IsSuccess())
                 {
                     int fileSize = static_cast<int>(debugParametersFile.size());
-                    ByteBufferUPtr json = make_unique<ByteBuffer>();
+                    ByteBufferUPtr json = std::make_unique<ByteBuffer>();
                     json->resize(fileSize);
                     Win32ULong bytesRead;
                     error = debugParametersFile.TryRead2(reinterpret_cast<void*>((*json).data()), fileSize, bytesRead);
@@ -467,7 +465,7 @@ private:
         // On Linux, we use cpu quota and period and we also need to pass the cgroupName to use for this code package
         // We should not be adjusting limits for fabric type host nor for setup entry point
 
-        wstring cgroupName = L"";
+        std::wstring cgroupName = L"";
         bool isContainerGroup = owner_.codePackageInstance_->EnvContext->SetupContainerGroup;
 
         if (!isImplicitCodePackage && !owner_.codePackageInstance_->IsSetupEntryPoint)
@@ -501,7 +499,7 @@ private:
             owner_.networkConfig_.ToEnvironmentMap(envVars);
         }
         
-        processDescriptionUPtr_ = make_unique<ProcessDescription>(
+        processDescriptionUPtr_ = std::make_unique<ProcessDescription>(
             exePath,
             arguments,
             startInDirectory,
@@ -527,10 +525,10 @@ private:
         CreateContainerDescription(thisSPtr, decryptedSecretStoreRef);
     }
 
-    void CreateContainerDescription(AsyncOperationSPtr const& thisSPtr, map<wstring, wstring> const& decryptedSecretStoreRef)
+    void CreateContainerDescription(AsyncOperationSPtr const& thisSPtr, std::map<std::wstring, std::wstring> const& decryptedSecretStoreRef)
     {
         // DNS chain section for containers.
-        vector<wstring> dnsServers;
+        std::vector<std::wstring> dnsServers;
         if (isContainerHost_)
         {
             auto error = owner_.GetContainerDnsServerConfiguration(owner_.networkConfig_, dnsServers);
@@ -549,7 +547,7 @@ private:
 
         auto containerPolicies = owner_.ContainerPolicies;
 
-        vector<wstring> securityOptions;
+        std::vector<std::wstring> securityOptions;
         if (!containerPolicies.SecurityOptions.empty())
         {
             for (auto it = containerPolicies.SecurityOptions.begin(); it != containerPolicies.SecurityOptions.end(); ++it)
@@ -606,7 +604,7 @@ private:
         ContainerPodDescription podDesc(L"",
             owner_.codePackageInstance_->EnvContext->ContainerGroupIsolated ?
             ContainerIsolationMode::hyperv : ContainerIsolationMode::process,
-            vector<PodPortMapping>());
+            std::vector<PodPortMapping>());
 #endif
 
         auto error = ProcessRepositoryCredentials(decryptedSecretStoreRef, containerPolicies.RepositoryCredentials);
@@ -644,7 +642,7 @@ private:
         }
         else
         {
-            containerDescriptionUPtr_ = make_unique<ContainerDescription>(
+            containerDescriptionUPtr_ = std::make_unique<ContainerDescription>(
                 owner_.ApplicationName,
                 owner_.GetServiceName(),
                 owner_.ApplicationId.ToString(),
@@ -694,7 +692,7 @@ private:
         if (error.IsSuccess())
         {
             // If the log driver is the sblogdriver then we want to add a label to the container containing the value.
-            logConfig = move(tempLogConfig);
+            logConfig = std::move(tempLogConfig);
             for (auto& it : logConfig.DriverOpts)
             {
                 if (it.Name == Constants::ContainerLogDriverOptionLogBasePathKey)
@@ -760,7 +758,7 @@ private:
                 driverOption.Value = it.second; // value
                 driverOption.IsEncrypted = L"false";
 
-                logConfig.DriverOpts.push_back(move(driverOption));
+                logConfig.DriverOpts.push_back(std::move(driverOption));
             }
         }
         else
@@ -772,7 +770,7 @@ private:
     }
 
     ErrorCode ProcessRepositoryCredentials(
-        map<wstring, wstring> const& decryptedSecretStoreRef,
+        std::map<std::wstring, std::wstring> const& decryptedSecretStoreRef,
         /* [in][out] */ RepositoryCredentialsDescription & repositoryCredential)
     {
         if (StringUtility::AreEqualCaseInsensitive(repositoryCredential.Type, Constants::SecretsStoreRef))
@@ -791,7 +789,7 @@ private:
     }
 
     ErrorCode  ProcessVolumeDriverSecurityOptions(
-        map<wstring, wstring> const& decryptedSecretStoreRef,
+        std::map<std::wstring, std::wstring> const& decryptedSecretStoreRef,
         /* [in][out] */ std::vector<ContainerVolumeDescription>& volumeDescriptions)
     {
         // for each volume description
@@ -824,24 +822,24 @@ private:
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode CreateContainerTracesFolder(wstring containerName, bool isCleanup = false)
+    ErrorCode CreateContainerTracesFolder(std::wstring containerName, bool isCleanup = false)
     {
         if (!owner_.removeServiceFabricRuntimeAccess_ && isContainerHost_)
         {
-            wstring fabricLogRoot;
+            std::wstring fabricLogRoot;
             auto error = FabricEnvironment::GetFabricLogRoot(fabricLogRoot);
             if (!error.IsSuccess())
             {
                 return error;
             }
 
-            wstring fabricContainerLogRoot = Path::Combine(fabricLogRoot, L"Containers");
+            std::wstring fabricContainerLogRoot = Path::Combine(fabricLogRoot, L"Containers");
 
             if (isCleanup)
             {
                 if (Directory::Exists(fabricContainerLogRoot))
                 {
-                    wstring fabricContainerRoot = Path::Combine(fabricContainerLogRoot, containerName);
+                    std::wstring fabricContainerRoot = Path::Combine(fabricContainerLogRoot, containerName);
                     if (Directory::Exists(fabricContainerRoot))
                     {
                         error = Directory::Delete(fabricContainerRoot, true /*recursive*/);
@@ -860,28 +858,28 @@ private:
                 return ErrorCodeValue::Success;
             }
 
-            wstring fabricContainerRoot = Path::Combine(fabricContainerLogRoot, containerName);
+            std::wstring fabricContainerRoot = Path::Combine(fabricContainerLogRoot, containerName);
             error = Directory::Create2(fabricContainerRoot);
             if (!error.IsSuccess())
             {
                 return error;
             }
 
-            wstring fabricContainerTraceRoot = Path::Combine(fabricContainerRoot, L"Traces");
+            std::wstring fabricContainerTraceRoot = Path::Combine(fabricContainerRoot, L"Traces");
             error = Directory::Create2(fabricContainerTraceRoot);
             if (!error.IsSuccess())
             {
                 return error;
             }
 
-            wstring fabricContainerQueryTraceRoot = Path::Combine(fabricContainerRoot, L"QueryTraces");
+            std::wstring fabricContainerQueryTraceRoot = Path::Combine(fabricContainerRoot, L"QueryTraces");
             error = Directory::Create2(fabricContainerQueryTraceRoot);
             if (!error.IsSuccess())
             {
                 return error;
             }
 
-            wstring fabricContainerOperationalTracesRoot = Path::Combine(fabricContainerRoot, L"OperationalTraces");
+            std::wstring fabricContainerOperationalTracesRoot = Path::Combine(fabricContainerRoot, L"OperationalTraces");
             error = Directory::Create2(fabricContainerOperationalTracesRoot);
             if (!error.IsSuccess())
             {
@@ -946,7 +944,7 @@ protected:
         // Container network configuration
         if (isContainerHost_)
         {
-            wstring assignedIpAddresses;
+            std::wstring assignedIpAddresses;
             auto error = owner_.GetContainerNetworkConfigDescription(owner_.networkConfig_, assignedIpAddresses);
             if (!error.IsSuccess())
             {
@@ -1004,11 +1002,11 @@ private:
 
         if (!error.IsSuccess())
         {
-            TryComplete(operation->Parent, move(error));
+            TryComplete(operation->Parent, std::move(error));
             return;
         }
 
-        ActivateProcess(operation->Parent, move(processDescription), move(containerDescription));
+        ActivateProcess(operation->Parent, std::move(processDescription), std::move(containerDescription));
     }
 
     void ActivateProcess(AsyncOperationSPtr const & thisSPtr, ProcessDescriptionUPtr && processDescription, ContainerDescriptionUPtr && containerDescription)
@@ -1029,7 +1027,7 @@ private:
             processDescription,
             owner_.RunAsId,
             isContainerHost_,
-            move(containerDescription),
+            std::move(containerDescription),
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnProcessActivated(operation); },
             thisSPtr);
@@ -1061,7 +1059,7 @@ private:
 
         if (error.IsSuccess())
         {
-            owner_.codePackageRuntimeInformation_ = make_shared<CodePackageRuntimeInformation>(processPath_, processId);
+            owner_.codePackageRuntimeInformation_ = std::make_shared<CodePackageRuntimeInformation>(processPath_, processId);
         }
 
         owner_.activationFailed_.store(!error.IsSuccess());
@@ -1315,7 +1313,7 @@ private:
         auto request = this->CreateNotificationRequestMessage();
 
         auto operation = owner_.Hosting.IpcServerObj.BeginRequest(
-            move(request),
+            std::move(request),
             owner_.HostId,
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation)
@@ -1392,11 +1390,11 @@ private:
     {
         CodePackageEventNotificationRequest requestBody(eventDescription_);
 
-        auto request = make_unique<Message>(requestBody);
+        auto request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHost));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::CodePackageEventNotification));
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -1407,7 +1405,7 @@ private:
 
 SingleCodePackageApplicationHostProxy::SingleCodePackageApplicationHostProxy(
     HostingSubsystemHolder const & hostingHolder,
-    wstring const & hostId,
+    std::wstring const & hostId,
     ApplicationHostIsolationContext const & isolationContext,
     CodePackageInstanceSPtr const & codePackageInstance)
     : ApplicationHostProxy(
@@ -1445,8 +1443,8 @@ class SingleCodePackageApplicationHostProxy::GetContainerInfoAsyncOperation : pu
 public:
     GetContainerInfoAsyncOperation(
         /* [in] */ SingleCodePackageApplicationHostProxy & owner,
-        wstring const & containerInfoType,
-        wstring const & containerInfoArgs,
+        std::wstring const & containerInfoType,
+        std::wstring const & containerInfoArgs,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1458,7 +1456,7 @@ public:
     {
     }
 
-    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
+    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -1512,10 +1510,10 @@ private:
 
 private:
     SingleCodePackageApplicationHostProxy & owner_;
-    wstring containerInfoType_;
-    wstring containerInfoArgs_;
+    std::wstring containerInfoType_;
+    std::wstring containerInfoArgs_;
     TimeoutHelper const timeoutHelper_;
-    wstring containerInfo_;
+    std::wstring containerInfo_;
 };
 
 SingleCodePackageApplicationHostProxy::~SingleCodePackageApplicationHostProxy()
@@ -1576,8 +1574,8 @@ ErrorCode SingleCodePackageApplicationHostProxy::EndDeactivateCodePackage(
 }
 
 AsyncOperationSPtr SingleCodePackageApplicationHostProxy::BeginGetContainerInfo(
-    wstring const & containerInfoType,
-    wstring const & containerInfoArgs,
+    std::wstring const & containerInfoType,
+    std::wstring const & containerInfoArgs,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -1593,7 +1591,7 @@ AsyncOperationSPtr SingleCodePackageApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode SingleCodePackageApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    /* [out] */ wstring & containerInfo)
+    /* [out] */ std::wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1822,12 +1820,12 @@ void SingleCodePackageApplicationHostProxy::OnAbort()
 
 Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerNetworkConfigDescription(
     /* [out] */ ContainerNetworkConfigDescription & networkConfig,
-    /* [out] */ wstring & assignedIpAddresses)
+    /* [out] */ std::wstring & assignedIpAddresses)
 {
     auto error = ErrorCode::Success();
 
     // Get allocated network resources
-    wstring openNetworkAssignedIp;
+    std::wstring openNetworkAssignedIp;
     std::map<std::wstring, std::wstring> overlayNetworkResources;
     error = GetAssignedNetworkResources(openNetworkAssignedIp, overlayNetworkResources, assignedIpAddresses);
     if (error.IsError(ErrorCodeValue::NotFound))
@@ -1854,7 +1852,7 @@ Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerNetworkConf
     std::map<std::wstring, std::wstring> portBindings;
     for (auto const & portBinding : ContainerPolicies.PortBindings)
     {
-        portBindings.insert(make_pair(portBinding.EndpointResourceRef, std::to_wstring(portBinding.ContainerPort)));
+        portBindings.insert(std::make_pair(portBinding.EndpointResourceRef, std::to_wstring(portBinding.ContainerPort)));
     }
 
     ContainerNetworkConfigDescription containerNetworkConfig(
@@ -1872,9 +1870,9 @@ Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerNetworkConf
 }
 
 ErrorCode SingleCodePackageApplicationHostProxy::GetAssignedNetworkResources(
-    /* [out] */ wstring & openNetworkAssignedIpAddress,
-    /* [out] */ map<wstring, wstring> & overlayNetworkResources,
-    /* [out] */ wstring & assignedIpAddresses)
+    /* [out] */ std::wstring & openNetworkAssignedIpAddress,
+    /* [out] */ std::map<std::wstring, std::wstring> & overlayNetworkResources,
+    /* [out] */ std::wstring & assignedIpAddresses)
 {
     auto error = this->codePackageInstance_->EnvContext->GetNetworkResourceAssignedToCodePackage(
         this->codePackageInstance_->Name, 
@@ -1891,8 +1889,8 @@ ErrorCode SingleCodePackageApplicationHostProxy::GetAssignedNetworkResources(
 
         for (auto const & onr : overlayNetworkResources)
         {
-            wstring ipAddress;
-            wstring macAddress;
+            std::wstring ipAddress;
+            std::wstring macAddress;
             StringUtility::SplitOnce(onr.second, ipAddress, macAddress, L",");
             if (assignedIpAddresses.empty())
             {
@@ -1910,7 +1908,7 @@ ErrorCode SingleCodePackageApplicationHostProxy::GetAssignedNetworkResources(
 
 Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerDnsServerConfiguration(
     ContainerNetworkConfigDescription const & networkConfig,
-    /* [out] */ vector<wstring> & dnsServers)
+    /* [out] */ std::vector<std::wstring> & dnsServers)
 {
     auto error = ErrorCode::Success();
 
@@ -2004,7 +2002,7 @@ Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerDnsServerCo
     if (error.IsSuccess())
     {
         // format as comma separated string
-        wstring dnsServerList = L"";
+        std::wstring dnsServerList = L"";
         for (auto dnsServer : dnsServers)
         {
             dnsServerList = (dnsServerList.empty()) ? (wformatString("{0}", dnsServer)) : (wformatString("{0},{1}", dnsServerList, dnsServer));
@@ -2034,7 +2032,7 @@ bool SingleCodePackageApplicationHostProxy::GetLinuxContainerIsolation()
     return linuxContainerIsolated;
 }
 
-wstring SingleCodePackageApplicationHostProxy::GetUniqueContainerName()
+std::wstring SingleCodePackageApplicationHostProxy::GetUniqueContainerName()
 {
     auto name = wformatString("SF-{0}-{1}",
         StringUtility::ToWString(this->ApplicationId.ApplicationNumber),
@@ -2048,14 +2046,14 @@ wstring SingleCodePackageApplicationHostProxy::GetUniqueContainerName()
     return name;
 }
 
-wstring SingleCodePackageApplicationHostProxy::GetContainerGroupId()
+std::wstring SingleCodePackageApplicationHostProxy::GetContainerGroupId()
 {
     return this->ServicePackageInstanceId.ActivationContext.ToString();
 }
 
-wstring SingleCodePackageApplicationHostProxy::GetServiceName()
+std::wstring SingleCodePackageApplicationHostProxy::GetServiceName()
 {
-    wstring serviceName;
+    std::wstring serviceName;
     if (this->ServicePackageInstanceId.ActivationContext.IsExclusive)
     {
         auto res = this->Hosting.TryGetExclusiveServicePackageServiceName(

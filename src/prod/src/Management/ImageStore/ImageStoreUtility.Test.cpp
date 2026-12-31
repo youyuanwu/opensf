@@ -9,13 +9,13 @@
 #include "ImageStoreTypes.h"
 #include "Common/Config.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ServiceModel;
@@ -26,7 +26,7 @@ const StringLiteral TestSource("ImageStoreUtilityTest");
 
 #define VERIFY( condition, fmt, ...) \
     { \
-    wstring tmp; \
+    std::wstring tmp; \
     StringWriter writer(tmp); \
     writer.Write(fmt, __VA_ARGS__); \
     expect(condition) << Common::formatString("{0}", tmp.c_str()) << fatal; \
@@ -44,24 +44,24 @@ protected:
     // Helper methods
     //
 
-    void GenerateAppPackage(wstring const & appPackageName);
+    void GenerateAppPackage(std::wstring const & appPackageName);
 
     void GenerateSfpkgWithValidation(
-        wstring const & appPackageRootDirectory,
-        wstring const & destinationDirectory,
+        std::wstring const & appPackageRootDirectory,
+        std::wstring const & destinationDirectory,
         bool applyCompression,
-        wstring const & sfpkgName,
+        std::wstring const & sfpkgName,
         ErrorCode const & expectedError,
-        /* [out] */ wstring & sfpkgFilePath);
+        /* [out] */ std::wstring & sfpkgFilePath);
 
     void ExpandSfpkgWithValidation(
-        wstring const & sfpkgFilePath,
-        wstring const & destinationDirectory,
+        std::wstring const & sfpkgFilePath,
+        std::wstring const & destinationDirectory,
         bool sfpkgShouldBeDeleted,
         ErrorCode const & expectedError);
 
-    void CreateNewDirectory(wstring const & folderName);
-    void DeleteDirectory(wstring const & folderName);
+    void CreateNewDirectory(std::wstring const & folderName);
+    void DeleteDirectory(std::wstring const & folderName);
 };
 
 namespace ImageStoreUtilityTestSuite
@@ -76,11 +76,11 @@ void Cases::TestSfpkgNegativeTestCases()
 {
     Trace.WriteInfo(TestSource, L"TestSfpkgNegativeTestCases", "Start Test");
 
-    wstring rootFolder = Path::GetFullPath(L"TestSfpkgNegativeTestCases");
+    std::wstring rootFolder = Path::GetFullPath(L"TestSfpkgNegativeTestCases");
     CreateNewDirectory(rootFolder);
 
-    wstring sfPkgDestinationFolder(Path::Combine(rootFolder, L"SfpkgFolder"));
-    wstring sfpkgFilePath;
+    std::wstring sfPkgDestinationFolder(Path::Combine(rootFolder, L"SfpkgFolder"));
+    std::wstring sfpkgFilePath;
 
     //
     // Generate sfpkg negative test cases
@@ -96,8 +96,8 @@ void Cases::TestSfpkgNegativeTestCases()
         sfpkgFilePath);
 
     // Generate the application package in the source folder.
-    wstring appPackageName(L"AppPackage");
-    wstring appPackageFolder(Path::Combine(rootFolder, appPackageName));
+    std::wstring appPackageName(L"AppPackage");
+    std::wstring appPackageFolder(Path::Combine(rootFolder, appPackageName));
     GenerateAppPackage(appPackageFolder);
 
     // Generate in the same folder is not supported.
@@ -110,7 +110,7 @@ void Cases::TestSfpkgNegativeTestCases()
         sfpkgFilePath);
 
     // Inner folder inside appPackageFolder
-    wstring appPackageInnerFolder(Path::Combine(appPackageFolder, L"Inner"));
+    std::wstring appPackageInnerFolder(Path::Combine(appPackageFolder, L"Inner"));
     // Generate in a child folder is not supported.
     GenerateSfpkgWithValidation(
         appPackageFolder,
@@ -149,21 +149,21 @@ void Cases::TestSfpkg()
 {
     Trace.WriteInfo(TestSource, L"TestSfpkg", "Start Test");
 
-    wstring rootFolder(L"TestSfpkgFolder");
+    std::wstring rootFolder(L"TestSfpkgFolder");
     CreateNewDirectory(rootFolder);
 
     // Generate app package.
-    wstring appPackageName(L"AppPackage");
-    wstring appPackageFolder(Path::Combine(rootFolder, appPackageName));
+    std::wstring appPackageName(L"AppPackage");
+    std::wstring appPackageFolder(Path::Combine(rootFolder, appPackageName));
     GenerateAppPackage(appPackageFolder);
 
-    wstring sfPkgDestinationFolder(Path::Combine(rootFolder, L"SfpkgFolder"));
+    std::wstring sfPkgDestinationFolder(Path::Combine(rootFolder, L"SfpkgFolder"));
     // Inner folder inside appPackageFolder
-    wstring appPackageInnerFolder(Path::Combine(appPackageFolder, L"Inner"));
-    wstring processSfpkgFolder(Path::Combine(rootFolder, L"ProcessSfpgk"));
-    wstring processSfpkgFolder2(Path::Combine(rootFolder, L"ProcessSfpkg2"));
+    std::wstring appPackageInnerFolder(Path::Combine(appPackageFolder, L"Inner"));
+    std::wstring processSfpkgFolder(Path::Combine(rootFolder, L"ProcessSfpgk"));
+    std::wstring processSfpkgFolder2(Path::Combine(rootFolder, L"ProcessSfpkg2"));
     
-    wstring sfpkgFilePath;
+    std::wstring sfpkgFilePath;
 
     // Generate sfpkg from the app folder to sfpkgDestination folder.
     // sfpkgDestinationFolder contains the .sfpkg, processSfpkg folders are empty.
@@ -191,7 +191,7 @@ void Cases::TestSfpkg()
 
     // Generate in a different folder, that doesn't exist. The sfpkg name is provided with different extension.
     // sfpkgDestinationFolder contains the .sfpkg, processSfpkgFolder contains expanded package, processSfpkgFolder2 has sfpkg without compression.
-    wstring sfpkgFilePath2;
+    std::wstring sfpkgFilePath2;
     GenerateSfpkgWithValidation(
         processSfpkgFolder,
         processSfpkgFolder2,
@@ -252,14 +252,14 @@ static const boost::ut::suite<"ImageStoreUtilityTestSuite"> tests = []
 }
 
 void ImageStoreUtilityTests::GenerateSfpkgWithValidation(
-    wstring const & appPackageRootDirectory,
-    wstring const & destinationDirectory,
+    std::wstring const & appPackageRootDirectory,
+    std::wstring const & destinationDirectory,
     bool applyCompression,
-    wstring const & sfpkgName,
+    std::wstring const & sfpkgName,
     ErrorCode const & expectedError,
-    /* [out] */ wstring & sfpkgFilePath)
+    /* [out] */ std::wstring & sfpkgFilePath)
 {
-    wstring expectedSfpkgName = sfpkgName.empty() ? Path::GetFileName(appPackageRootDirectory) : sfpkgName;
+    std::wstring expectedSfpkgName = sfpkgName.empty() ? Path::GetFileName(appPackageRootDirectory) : sfpkgName;
     Path::ChangeExtension(expectedSfpkgName, L".sfpkg");
 
     auto error = ImageStoreUtility::GenerateSfpkg(
@@ -290,8 +290,8 @@ void ImageStoreUtilityTests::GenerateSfpkgWithValidation(
 }
 
 void ImageStoreUtilityTests::ExpandSfpkgWithValidation(
-    wstring const & sfpkgFilePath,
-    wstring const & destinationDirectory,
+    std::wstring const & sfpkgFilePath,
+    std::wstring const & destinationDirectory,
     bool sfpkgShouldBeDeleted,
     ErrorCode const & expectedError)
 {
@@ -313,19 +313,19 @@ void ImageStoreUtilityTests::ExpandSfpkgWithValidation(
     }
 }
 
-void ImageStoreUtilityTests::GenerateAppPackage(wstring const & appPackageFolder)
+void ImageStoreUtilityTests::GenerateAppPackage(std::wstring const & appPackageFolder)
 {
     CreateNewDirectory(appPackageFolder);
 
-    wstring srcAppManifestFile(L"ImageStore.Test.ApplicationManifest.xml");
-    wstring srcServiceManifestFile(L"ImageStore.Test.ServiceManifest.xml");
+    std::wstring srcAppManifestFile(L"ImageStore.Test.ApplicationManifest.xml");
+    std::wstring srcServiceManifestFile(L"ImageStore.Test.ServiceManifest.xml");
 
     // The service name is same as the name in ImageStore.Test.ServiceManifest.xml.
-    wstring serviceManifestName(L"TestServices");
+    std::wstring serviceManifestName(L"TestServices");
 
-    wstring srcDirectory(Directory::GetCurrentDirectoryW());
+    std::wstring srcDirectory(Directory::GetCurrentDirectoryW());
     
-    wstring bins;
+    std::wstring bins;
     if (Environment::GetEnvironmentVariableW(L"_NTTREE", bins, Common::NOTHROW()))
     {
         srcDirectory = Path::Combine(bins, L"FabricUnitTests");
@@ -345,8 +345,8 @@ void ImageStoreUtilityTests::GenerateAppPackage(wstring const & appPackageFolder
     
     BuildLayoutSpecification buildLayout(appPackageFolder);
 
-    wstring appManifestPath = Path::Combine(srcDirectory, srcAppManifestFile);
-    wstring appManifestDestPath = buildLayout.GetApplicationManifestFile();
+    std::wstring appManifestPath = Path::Combine(srcDirectory, srcAppManifestFile);
+    std::wstring appManifestDestPath = buildLayout.GetApplicationManifestFile();
     auto error = File::Copy(appManifestPath, appManifestDestPath);
     Trace.WriteInfo(TestSource, L"GenerateAppPackage", "Copy application manifest from {0} to {1} completed with {2}", appManifestPath, appManifestDestPath, error);
 
@@ -368,7 +368,7 @@ void ImageStoreUtilityTests::GenerateAppPackage(wstring const & appPackageFolder
     Directory::CreateDirectory(buildLayout.GetDataPackageFolder(serviceManifestName, L"TestService.Data"));
 }
 
-void ImageStoreUtilityTests::CreateNewDirectory(wstring const & dirName)
+void ImageStoreUtilityTests::CreateNewDirectory(std::wstring const & dirName)
 {
     DeleteDirectory(dirName);
 
@@ -376,7 +376,7 @@ void ImageStoreUtilityTests::CreateNewDirectory(wstring const & dirName)
     VERIFY(error.IsSuccess(), "Create directory {0} completed with {1}", dirName, error);
 }
 
-void ImageStoreUtilityTests::DeleteDirectory(wstring const & dirName)
+void ImageStoreUtilityTests::DeleteDirectory(std::wstring const & dirName)
 {
     if (!Directory::Exists(dirName))
     {

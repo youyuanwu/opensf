@@ -12,7 +12,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.state;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;

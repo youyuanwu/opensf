@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
@@ -119,12 +118,12 @@ private:
     {
         if (this->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-        vector<ServiceModelServiceManifestDescription> serviceManifest;
-        wstring applicationManifestId;
-        wstring applicationManifest;
+        std::vector<ServiceModelServiceManifestDescription> serviceManifest;
+        std::wstring applicationManifestId;
+        std::wstring applicationManifest;
         ApplicationHealthPolicy applicationHealthPolicy;
-        wstring mergedComposeFile;
-        map<wstring, wstring> defaultParamList;
+        std::wstring mergedComposeFile;
+        std::map<std::wstring, std::wstring> defaultParamList;
 
         ErrorCode error = this->ImageBuilder.EndBuildComposeDeploymentType(
             operation,
@@ -137,19 +136,19 @@ private:
 
         if (error.IsSuccess())
         {
-            appManifest_ = make_shared<StoreDataApplicationManifest>(
+            appManifest_ = std::make_shared<StoreDataApplicationManifest>(
                 this->AppTypeContext.TypeName,
                 this->AppTypeContext.TypeVersion,
-                move(applicationManifest),
-                move(applicationHealthPolicy),
-                move(defaultParamList));
+                std::move(applicationManifest),
+                std::move(applicationHealthPolicy),
+                std::move(defaultParamList));
 
-            svcManifest_ = make_shared<StoreDataServiceManifest>(
+            svcManifest_ = std::make_shared<StoreDataServiceManifest>(
                 this->AppTypeContext.TypeName,
                 this->AppTypeContext.TypeVersion,
-                move(serviceManifest));
+                std::move(serviceManifest));
 
-            mergedComposeFile_ = move(mergedComposeFile);
+            mergedComposeFile_ = std::move(mergedComposeFile);
         }
         else
         {
@@ -213,7 +212,7 @@ private:
         if (error.IsSuccess())
         {
             auto innerOperation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 owner_.Context,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);
@@ -239,12 +238,12 @@ private:
                 this->TraceId,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 
     ProcessComposeDeploymentContextAsyncOperation & owner_;
-    wstring mergedComposeFile_;
+    std::wstring mergedComposeFile_;
     StoreDataComposeDeploymentInstance composeDeploymentInstanceData_;
 };
 
@@ -314,8 +313,8 @@ private:
 
                     // Persist pending default service in ComposeDeploymentContext
                     ServiceModelServiceNameEx name(serviceContext.AbsoluteServiceName, serviceContext.ServiceDescriptor.Service.ServiceDnsName);
-                    this->ComposeDeploymentContext.AddPendingDefaultService(move(name));
-                    defaultServices_.push_back(move(serviceContext));
+                    this->ComposeDeploymentContext.AddPendingDefaultService(std::move(name));
+                    defaultServices_.push_back(std::move(serviceContext));
 
                     break;
                 }
@@ -348,7 +347,7 @@ private:
             if (error.IsSuccess())
             {
                 auto commitOperation = StoreTransaction::BeginCommit(
-                    move(storeTx),
+                    std::move(storeTx),
                     this->ComposeDeploymentContext,
                     [this](AsyncOperationSPtr const & operation) { this->OnCommitPendingDefaultServicesComplete(operation, false); },
                     thisSPtr);
@@ -358,7 +357,7 @@ private:
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
 
     }
@@ -369,7 +368,7 @@ private:
             *this,
             context_,
             static_cast<long>(defaultServices_.size()),
-            [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+            [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleCreateService(parallelAsyncOperation, operationIndex, callback);
         },
@@ -410,7 +409,7 @@ private:
 
             for (auto iter = servicePackages.begin(); iter != servicePackages.end(); ++iter)
             {
-                if (iter->TypeName.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
+                if (iter->TypeName.size() > static_cast<std::size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
                 {
                     WriteWarning(
                         DockerComposeTraceComponent, 
@@ -458,7 +457,7 @@ private:
         if (error.IsSuccess())
         {
             auto operation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 this->ComposeDeploymentContext,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);
@@ -466,7 +465,7 @@ private:
         }
         else
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
 
     }
@@ -504,7 +503,7 @@ protected:
     {
         if (context_.ShouldTerminateProcessing())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -573,7 +572,7 @@ ProcessComposeDeploymentContextAsyncOperation::ProcessComposeDeploymentContextAs
         context_.TypeName,
         context_.TypeVersion,
         L"", //docker compose aplication currently does not have a ManifestId,
-        map<wstring, wstring>(),
+        std::map<std::wstring, std::wstring>(),
         ApplicationDefinitionKind::Enum::Compose)
 {
 }
@@ -632,7 +631,7 @@ void ProcessComposeDeploymentContextAsyncOperation::OnProvisionComposeDeployment
         if (innerError.IsSuccess())
         {
             auto commitOperation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 context_,
                 [this, error](AsyncOperationSPtr const & commitOperation) { this->OnCommitProvisionComposeDeploymentFailureComplete(error, commitOperation, false); },
                 thisSPtr);
@@ -647,7 +646,7 @@ void ProcessComposeDeploymentContextAsyncOperation::OnProvisionComposeDeployment
                 innerError,
                 innerError.Message);
 
-            this->TryComplete(thisSPtr, move(innerError));
+            this->TryComplete(thisSPtr, std::move(innerError));
         }
     }
 }
@@ -694,7 +693,7 @@ void ProcessComposeDeploymentContextAsyncOperation::OnCreateApplicationComplete(
     auto thisSPtr = operation->Parent;
     if (error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
     // Retryable errors
     else if (error.IsError(ErrorCodeValue::OperationCanceled)
@@ -706,7 +705,7 @@ void ProcessComposeDeploymentContextAsyncOperation::OnCreateApplicationComplete(
             TraceId,
             error,
             error.Message);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
     else
     {
@@ -726,7 +725,7 @@ void ProcessComposeDeploymentContextAsyncOperation::OnCreateApplicationComplete(
         if (innerError.IsSuccess())
         {
             auto commitOperation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 context_,
                 [this, error](AsyncOperationSPtr const & commitOperation) { this->OnCommitCreateComposeDeploymentFailureComplete(error, commitOperation, false); },
                 thisSPtr);

@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -29,9 +28,9 @@ ParameterDescription::ParameterDescription(
 }
 
 ParameterDescription::ParameterDescription(ParameterDescription && other) 
-    : Name(move(other.Name)),
-    Value(move(other.Value)),
-    IsEncrypted(move(other.IsEncrypted))
+    : Name(std::move(other.Name)),
+    Value(std::move(other.Value)),
+    IsEncrypted(std::move(other.IsEncrypted))
 {
 }
 
@@ -50,9 +49,9 @@ ParameterDescription const & ParameterDescription::operator = (ParameterDescript
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->Value = move(other.Value);
-        this->IsEncrypted = move(other.IsEncrypted);
+        this->Name = std::move(other.Name);
+        this->Value = std::move(other.Value);
+        this->IsEncrypted = std::move(other.IsEncrypted);
     }
     return *this;
 }

@@ -1,6 +1,8 @@
 #include "KxmCompletionQueue.h"
 #include "KXMApi.h"
 
+import std;
+
 namespace ktl
 {
     bool CompletionQueue::Open(std::uint32_t workers)

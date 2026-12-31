@@ -8,6 +8,7 @@ module;
 #include "ServiceModel/VersionedServicePackageIdentifier.h"
 
 export module opensf.servicemodel.hosting;
+import std;
 
 // Parse the delayed variadic writer while its argument conversions are visible.
 template void Common::TextTraceWriter::operator()(Common::StringLiteral, Common::StringLiteral, std::wstring const &) const;

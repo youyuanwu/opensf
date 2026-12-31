@@ -13,13 +13,13 @@ Abstract:
 --*/
 
 #include <cstdint>
-#include <algorithm>
 #include <cstring>
 #include <ktl.h>
 #include <palerr.h>
 #include <ktrace.h>
 #include "KXMKApi.h"
 
+import std;
 import opensf.os.error;
 
 namespace

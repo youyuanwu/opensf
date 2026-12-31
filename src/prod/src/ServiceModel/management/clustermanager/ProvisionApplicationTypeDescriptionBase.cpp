@@ -13,7 +13,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -38,10 +37,10 @@ ProvisionApplicationTypeDescriptionBase::~ProvisionApplicationTypeDescriptionBas
 
 ErrorCode ProvisionApplicationTypeDescriptionBase::TraceAndGetError(
     ErrorCodeValue::Enum errorValue,
-    wstring && message) const
+    std::wstring && message) const
 {
     Trace.WriteWarning(TraceComponent, "{0}: {1}", errorValue, message);
-    return ErrorCode(errorValue, move(message));
+    return ErrorCode(errorValue, std::move(message));
 }
 
 ProvisionApplicationTypeDescriptionBaseSPtr ProvisionApplicationTypeDescriptionBase::CreateSPtr(FABRIC_PROVISION_APPLICATION_TYPE_KIND kind)
@@ -54,7 +53,7 @@ ProvisionApplicationTypeDescriptionBaseSPtr ProvisionApplicationTypeDescriptionB
         return ProvisionApplicationTypeSerializationTypeActivator<FABRIC_PROVISION_APPLICATION_TYPE_KIND_EXTERNAL_STORE>::CreateSPtr();
    
     default:
-        return make_shared<ProvisionApplicationTypeDescriptionBase>(FABRIC_PROVISION_APPLICATION_TYPE_KIND_INVALID);
+        return std::make_shared<ProvisionApplicationTypeDescriptionBase>(FABRIC_PROVISION_APPLICATION_TYPE_KIND_INVALID);
     }
 }
 

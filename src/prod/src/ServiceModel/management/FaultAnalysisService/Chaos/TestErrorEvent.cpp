@@ -17,7 +17,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 using enum FABRIC_CHAOS_EVENT_KIND;
@@ -32,15 +31,15 @@ TestErrorEvent::TestErrorEvent()
 
 TestErrorEvent::TestErrorEvent(
     DateTime timeStampUtc,
-    wstring & reason)
+    std::wstring & reason)
     : ChaosEventBase(FABRIC_CHAOS_EVENT_KIND_TEST_ERROR, timeStampUtc)
     , reason_(reason)
 {
 }
 
 TestErrorEvent::TestErrorEvent(TestErrorEvent && other)
-: ChaosEventBase(move(other))
-, reason_(move(reason_))
+: ChaosEventBase(std::move(other))
+, reason_(std::move(reason_))
 {
 }
 
@@ -48,10 +47,10 @@ TestErrorEvent & TestErrorEvent::operator = (TestErrorEvent && other)
 {
     if (this != &other)
     {
-        reason_ = move(other.reason_);
+        reason_ = std::move(other.reason_);
     }
 
-    ChaosEventBase::operator=(move(other));
+    ChaosEventBase::operator=(std::move(other));
 
     return *this;
 }

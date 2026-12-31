@@ -8,13 +8,12 @@
 import std;
 import opensf.servicemodel.resourcemonitor;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
 
-GlobalWString HostUpdateRM::HostUpdateRMAction = make_global<wstring>(L"HostUpdateRMAction");
+GlobalWString HostUpdateRM::HostUpdateRMAction = make_global<std::wstring>(L"HostUpdateRMAction");
 
 HostUpdateRM::HostUpdateRM(std::vector<ApplicationHostEvent> && events)
-    : events_(move(events))
+    : events_(std::move(events))
 {
 }

@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::RepairManager;
 
@@ -41,12 +40,12 @@ DEFINE_FIELD_LITERAL(RestoringHealthCheckState);
 DEFINE_FIELD_LITERAL(PerformPreparingHealthCheck);
 DEFINE_FIELD_LITERAL(PerformRestoringHealthCheck);
 
-const size_t RepairTask::MaxTaskIdSize = 256;
-const size_t RepairTask::MaxDescriptionSize = 256;
-const size_t RepairTask::MaxActionSize = 64;
-const size_t RepairTask::MaxExecutorSize = 256;
-const size_t RepairTask::MaxExecutorDataSize = 1024;
-const size_t RepairTask::MaxResultDetailsSize = 1024;
+const std::size_t RepairTask::MaxTaskIdSize = 256;
+const std::size_t RepairTask::MaxDescriptionSize = 256;
+const std::size_t RepairTask::MaxActionSize = 64;
+const std::size_t RepairTask::MaxExecutorSize = 256;
+const std::size_t RepairTask::MaxExecutorDataSize = 1024;
+const std::size_t RepairTask::MaxResultDetailsSize = 1024;
 
 DEFINE_QUERY_RESULT_TYPE_ACTIVATOR_FACTORY(Management::RepairManager::RepairTask, RepairTask)
 
@@ -76,29 +75,29 @@ RepairTask::RepairTask()
 }
 
 RepairTask::RepairTask(RepairTask && other)
-    : taskId_(move(other.taskId_))
-    , version_(move(other.version_))
-    , description_(move(other.description_))
-    , state_(move(other.state_))
-    , flags_(move(other.flags_))
-    , action_(move(other.action_))
-    , target_(move(other.target_))
-    , executor_(move(other.executor_))
-    , executorData_(move(other.executorData_))
-    , impact_(move(other.impact_))
-    , result_(move(other.result_))
-    , resultCode_(move(other.resultCode_))
-    , resultDetails_(move(other.resultDetails_))
-    , history_(move(other.history_))
-    , scope_(move(other.scope_))
-    , preparingHealthCheckState_(move(other.preparingHealthCheckState_))
-    , restoringHealthCheckState_(move(other.restoringHealthCheckState_))
-    , performPreparingHealthCheck_(move(other.performPreparingHealthCheck_))
-    , performRestoringHealthCheck_(move(other.performRestoringHealthCheck_))        
+    : taskId_(std::move(other.taskId_))
+    , version_(std::move(other.version_))
+    , description_(std::move(other.description_))
+    , state_(std::move(other.state_))
+    , flags_(std::move(other.flags_))
+    , action_(std::move(other.action_))
+    , target_(std::move(other.target_))
+    , executor_(std::move(other.executor_))
+    , executorData_(std::move(other.executorData_))
+    , impact_(std::move(other.impact_))
+    , result_(std::move(other.result_))
+    , resultCode_(std::move(other.resultCode_))
+    , resultDetails_(std::move(other.resultDetails_))
+    , history_(std::move(other.history_))
+    , scope_(std::move(other.scope_))
+    , preparingHealthCheckState_(std::move(other.preparingHealthCheckState_))
+    , restoringHealthCheckState_(std::move(other.restoringHealthCheckState_))
+    , performPreparingHealthCheck_(std::move(other.performPreparingHealthCheck_))
+    , performRestoringHealthCheck_(std::move(other.performRestoringHealthCheck_))
 {
 }
 
-RepairTask::RepairTask(wstring const & taskId)
+RepairTask::RepairTask(std::wstring const & taskId)
     : taskId_(taskId)
     , version_(0)
     , description_()
@@ -313,7 +312,7 @@ void RepairTask::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ F
 
 void RepairTask::WriteTaskInfo(std::wstring const & prefix) const
 {
-    wstring buffer;
+    std::wstring buffer;
     Common::StringWriter w(buffer, 2048);
     WriteTo(w, null_format);
 
@@ -351,12 +350,12 @@ void RepairTask::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) c
         performRestoringHealthCheck_);    
 }
 
-string RepairTask::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string RepairTask::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}:{1}:{2}";
-    size_t index = 0;
+    std::string format = "{0}:{1}:{2}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<wstring>(format, name + ".taskId", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".taskId", index);
     traceEvent.AddEventField<std::int64_t>(format, name + ".version", index);
     traceEvent.AddEventField<RepairTaskState::Trace>(format, name + ".state", index);
 
@@ -365,7 +364,7 @@ string RepairTask::AddField(Common::TraceEvent & traceEvent, string const & name
 
 void RepairTask::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<wstring>(taskId_);
+    context.Write<std::wstring>(taskId_);
     context.Write<std::int64_t>(version_);
     context.Write<RepairTaskState::Trace>(state_);
 }
@@ -415,9 +414,9 @@ ErrorCode RepairTask::TryPrepareForUpdate(RepairTask const & updatedTask)
     return error;
 }
 
-bool RepairTask::IsValidTaskId(wstring const & id)
+bool RepairTask::IsValidTaskId(std::wstring const & id)
 {
-    return all_of(id.cbegin(), id.cend(), [](wchar_t c)
+    return std::all_of(id.cbegin(), id.cend(), [](wchar_t c)
     {
         return
             (c >= L'A' && c <= L'Z') ||

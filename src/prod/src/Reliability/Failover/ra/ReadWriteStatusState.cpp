@@ -10,7 +10,6 @@ import opensf.fabrictypes;
 import std;
 import opensf.failover.ra.lifecycle;
 
-using namespace std;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 

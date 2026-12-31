@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -31,7 +30,7 @@ SystemApplicationHealthEvaluation::SystemApplicationHealthEvaluation()
 SystemApplicationHealthEvaluation::SystemApplicationHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_SYSTEM_APPLICATION, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_SYSTEM_APPLICATION, aggregatedHealthState, std::move(unhealthyEvaluations))
 {
 }
 

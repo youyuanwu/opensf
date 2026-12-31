@@ -26,7 +26,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -143,7 +142,7 @@ protected:
         else
         {
             // 3. Endpoint Provider
-            owner_.endpointProvider_ = make_unique<EndpointProvider>(
+            owner_.endpointProvider_ = std::make_unique<EndpointProvider>(
                 owner_.Root,
                 owner_.hosting_.NodeId,
                 owner_.hosting_.StartApplicationPortRange,
@@ -163,7 +162,7 @@ protected:
 
         // 4. ETW session provider
 #if !defined(PLATFORM_UNIX)
-        owner_.etwSessionProvider_ = make_unique<EtwSessionProvider>(
+        owner_.etwSessionProvider_ = std::make_unique<EtwSessionProvider>(
             owner_.Root,
             owner_.hosting_.NodeName,
             owner_.hosting_.DeploymentFolder);
@@ -180,7 +179,7 @@ protected:
         }
 #endif
         // 5. Crash dump provider
-        owner_.crashDumpProvider_ = make_unique<CrashDumpProvider>(
+        owner_.crashDumpProvider_ = std::make_unique<CrashDumpProvider>(
             owner_.Root,
             owner_);
         WriteNoise(
@@ -467,7 +466,7 @@ public:
         appEnvironmentContext_(),
         lastError_(ErrorCodeValue::Success)
     {
-        appEnvironmentContext_ = make_shared<ApplicationEnvironmentContext>(applicationId_);
+        appEnvironmentContext_ = std::make_shared<ApplicationEnvironmentContext>(applicationId_);
     }
 
     virtual ~SetupApplicationAsyncOperation()
@@ -481,7 +480,7 @@ public:
         auto thisPtr = AsyncOperation::End<SetupApplicationAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            appEnvironmentContext = move(thisPtr->appEnvironmentContext_);
+            appEnvironmentContext = std::move(thisPtr->appEnvironmentContext_);
         }
         return thisPtr->Error;
     }
@@ -569,7 +568,7 @@ private:
                 ErrorCode(error.ReadValue(), wformatString("{0}{1}", StringResource::Get(IDS_HOSTING_ApplicationPrincipals_Setup_Failed), error.ErrorCodeValueToString())));
             return;
         }
-        appEnvironmentContext_->SetPrincipalsProviderContext(move(principalsContext));
+        appEnvironmentContext_->SetPrincipalsProviderContext(std::move(principalsContext));
         WriteTrace(
             error.ToLogLevel(),
             TraceEnvironmentManager,
@@ -579,7 +578,7 @@ private:
             error);
 
         // Set up default runAs policy
-        wstring const & runAsName = appPackageDescription_.DigestedEnvironment.Policies.DefaultRunAs.UserRef;
+        std::wstring const & runAsName = appPackageDescription_.DigestedEnvironment.Policies.DefaultRunAs.UserRef;
         WriteNoise(
             TraceEnvironmentManager,
             owner_.Root.TraceId,
@@ -608,17 +607,17 @@ private:
     {
         ImageModel::RunLayoutSpecification runLayout(owner_.Hosting.DeploymentFolder);
 
-        map<wstring, wstring> sids;
+        std::map<std::wstring, std::wstring> sids;
         if(HostingConfig::GetConfig().RunAsPolicyEnabled && appEnvironmentContext_->PrincipalsContext)
         {
             for(auto it = appEnvironmentContext_->PrincipalsContext->PrincipalsInformation.begin(); it != appEnvironmentContext_->PrincipalsContext->PrincipalsInformation.end(); ++it)
             {
-                sids.insert(make_pair((*it)->Name, (*it)->SidString));
+                sids.insert(std::make_pair((*it)->Name, (*it)->SidString));
             }
         }
 
         // Write the endpoint file
-        wstring sidsFileName = runLayout.GetPrincipalSIDsFile(applicationId_.ToString());
+        std::wstring sidsFileName = runLayout.GetPrincipalSIDsFile(applicationId_.ToString());
         bool isSuccess = PrincipalsDescription::WriteSIDsToFile(sidsFileName, sids);
 
         if(!isSuccess)
@@ -635,7 +634,7 @@ private:
     }
 
     void SetupLogCollectionPolicy(
-        vector<LogCollectionPolicyDescription> const & policies,
+        std::vector<LogCollectionPolicyDescription> const & policies,
         AsyncOperationSPtr const & thisSPtr)
     {
         if (policies.empty())
@@ -652,14 +651,14 @@ private:
 
         RunLayoutSpecification runLayout(owner_.Hosting.DeploymentFolder);
 
-        wstring logFolderPath = runLayout.GetApplicationLogFolder(applicationId_.ToString());
+        std::wstring logFolderPath = runLayout.GetApplicationLogFolder(applicationId_.ToString());
         appEnvironmentContext_->LogCollectionPath = logFolderPath;
 
-        vector<wstring> paths;
+        std::vector<std::wstring> paths;
         for(auto it = policies.begin(); it != policies.end(); ++it)
         {
-            wstring path = it->Path.empty() ? logFolderPath : Path::Combine(logFolderPath, it->Path);
-            paths.push_back(move(path));
+            std::wstring path = it->Path.empty() ? logFolderPath : Path::Combine(logFolderPath, it->Path);
+            paths.push_back(std::move(path));
         }
 
         WriteNoise(
@@ -867,7 +866,7 @@ private:
     void CleanupLogCollectionPolicy(
         AsyncOperationSPtr const & thisSPtr)
     {
-        wstring const & path = appEnvironmentContext_->LogCollectionPath;
+        std::wstring const & path = appEnvironmentContext_->LogCollectionPath;
         if (path.empty())
         {
             // Log collection policy not set, nothing to do
@@ -942,7 +941,7 @@ ErrorCode EnvironmentManager::GetIsolatedNicIpAddress(std::wstring & ipAddress)
 
     auto ipInterface = wformatString("({0})", isolatedNetworkInterfaceName);
 
-    wstring ipAddressOnAdapter;
+    std::wstring ipAddressOnAdapter;
     error = IpUtility::GetIpAddressOnAdapter(ipInterface, AF_INET, ipAddressOnAdapter);
     if (!error.IsSuccess())
     {
@@ -996,7 +995,7 @@ public:
     SetupServicePackageInstanceAsyncOperation(
         /* [in] */ EnvironmentManager & owner,
         ApplicationEnvironmentContextSPtr const & appEnvironmentContext,
-        wstring const & applicationName,
+        std::wstring const & applicationName,
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         ServiceModel::ServicePackageDescription const & servicePackageDescription,
         std::int64_t instanceId,
@@ -1022,7 +1021,7 @@ public:
         codePackageDescriptionsWithNetwork_(),
         servicePackageEnvironmentId_(EnvironmentManager::GetServicePackageIdentifier(servicePackageInstanceId_.ToString(), instanceId_))
     {
-        packageInstanceEnvironmentContext = make_shared<ServicePackageInstanceEnvironmentContext>(servicePackageInstanceId_);
+        packageInstanceEnvironmentContext = std::make_shared<ServicePackageInstanceEnvironmentContext>(servicePackageInstanceId_);
         packageInstanceEnvironmentContext->AddNetworks(NetworkType::Enum::Isolated, GetIsolatedNetworks());
     }
 
@@ -1036,7 +1035,7 @@ public:
     {
         auto thisPtr = AsyncOperation::End<SetupServicePackageInstanceAsyncOperation>(operation);
 
-        packageEnvironmentContext = move(thisPtr->packageInstanceEnvironmentContext);
+        packageEnvironmentContext = std::move(thisPtr->packageInstanceEnvironmentContext);
 
         return thisPtr->Error;
     }
@@ -1196,7 +1195,7 @@ private:
 
     void BeginAssignIpAddress(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<wstring> codePackages;
+        std::vector<std::wstring> codePackages;
         for (auto const & cp : codePackageDescriptionsWithNetwork_)
         {
             if ((cp.ContainerPolicies.NetworkConfig.Type & NetworkType::Enum::Open) == NetworkType::Enum::Open)
@@ -1243,7 +1242,7 @@ private:
             return;
         }
 
-        vector<wstring> assignedIps;
+        std::vector<std::wstring> assignedIps;
         auto error = owner_.Hosting.FabricActivatorClientObj->EndAssignIpAddresses(operation, assignedIps);
         // Invoke clean up only if the request for open network resources resulted in error
         if (!error.IsSuccess() && codePackagesNeedIpsAllocated)
@@ -1262,8 +1261,8 @@ private:
 
         for (auto it = assignedIps.begin(); it != assignedIps.end(); ++it)
         {
-            wstring ipAddress;
-            wstring codePackageName;
+            std::wstring ipAddress;
+            std::wstring codePackageName;
             StringUtility::SplitOnce(*it, ipAddress, codePackageName, L',');
             packageInstanceEnvironmentContext->AddAssignedIpAddresses(codePackageName, ipAddress);
         }
@@ -1281,13 +1280,13 @@ private:
             packageInstanceEnvironmentContext->GetNetworks(NetworkType::Enum::Isolated, networkNames);
             for (auto const & cp : codePackageDescriptionsWithNetwork_)
             {
-                codePackageNetworkNames.insert(make_pair(cp.Name, networkNames));
+                codePackageNetworkNames.insert(std::make_pair(cp.Name, networkNames));
             }
         }
 
         bool codePackagesNeedOverlayNetworkResourcesAllocated = (codePackageNetworkNames.size() > 0);
 
-        wstring nodeIpAddress = L"";
+        std::wstring nodeIpAddress = L"";
         if (codePackagesNeedOverlayNetworkResourcesAllocated)
         {
             auto error = owner_.GetIsolatedNicIpAddress(nodeIpAddress);
@@ -1324,7 +1323,7 @@ private:
             return;
         }
 
-        std::map<wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources;
+        std::map<std::wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources;
         auto error = owner_.Hosting.FabricActivatorClientObj->EndManageOverlayNetworkResources(operation, assignedOverlayNetworkResources);
         // Invoke clean up only if the request for overlay network resources resulted in error
         if (!error.IsSuccess() && codePackagesNeedOverlayNetworkResourcesAllocated)
@@ -1373,7 +1372,7 @@ private:
         std::map<std::wstring, std::wstring> & overlayNetworkResources,
         ServiceModel::NetworkType::Enum & networkType)
     {
-        wstring networkResourceList;
+        std::wstring networkResourceList;
         packageInstanceEnvironmentContext->GetGroupAssignedNetworkResource(openNetworkAssignedIp, overlayNetworkResources, networkType, networkResourceList);
 
         WriteNoise(
@@ -1388,7 +1387,7 @@ private:
     void SetupContainerGroup(
         AsyncOperationSPtr const & thisSPtr,
         ServiceModel::NetworkType::Enum networkType,
-        wstring const & openNetworkAssignedIp,
+        std::wstring const & openNetworkAssignedIp,
         std::map<std::wstring, std::wstring> const & overlayNetworkResources)
     {
         WriteInfo(
@@ -1397,7 +1396,7 @@ private:
             "{0}: Start SetupContainerGroup.",
             servicePackageEnvironmentId_);
 
-        vector<wstring> dnsServers;
+        std::vector<std::wstring> dnsServers;
 #if defined(PLATFORM_UNIX)
         std::vector<PodPortMapping> portMappings;
         if (ContainerGroupIsolated())
@@ -1489,7 +1488,7 @@ private:
         {
             return;
         }
-        wstring containerName;
+        std::wstring containerName;
         auto error = owner_.Hosting.FabricActivatorClientObj->EndSetupContainerGroup(operation, containerName);
         if (!error.IsSuccess())
         {
@@ -1533,7 +1532,7 @@ private:
                 endpointIter != servicePackageDescription_.DigestedResources.DigestedEndpoints.end();
                 ++endpointIter)
             {
-                EndpointResourceSPtr endpointResource = make_shared<EndpointResource>(
+                EndpointResourceSPtr endpointResource = std::make_shared<EndpointResource>(
                     endpointIter->second.Endpoint,
                     endpointIter->second.EndpointBindingPolicy);
 
@@ -1577,7 +1576,7 @@ private:
                 else if (EndpointProvider::IsHttpEndpoint(endpointResource) &&
                     !owner_.isAdminUser_)
                 {
-                    SecurityPrincipalInformationSPtr secPrincipal = make_shared<SecurityPrincipalInformation>(
+                    SecurityPrincipalInformationSPtr secPrincipal = std::make_shared<SecurityPrincipalInformation>(
                         owner_.currentUserSid_,
                         owner_.currentUserSid_,
                         owner_.currentUserSid_,
@@ -1722,8 +1721,8 @@ private:
             return ErrorCodeValue::Success;
         }
 
-        wstring openNetworkAssignedIpAddress;
-        std::map<wstring, wstring> overlayNetworkResources;
+        std::wstring openNetworkAssignedIpAddress;
+        std::map<std::wstring, std::wstring> overlayNetworkResources;
         auto error = packageInstanceEnvironmentContext->GetNetworkResourceAssignedToCodePackage(
             codePackageRef, 
             openNetworkAssignedIpAddress, 
@@ -1734,12 +1733,12 @@ private:
             auto endpointIter = endpointIsolatedNetworkMap.find(endpointResource->Name);
             if (endpointIter != endpointIsolatedNetworkMap.end())
             {
-                wstring isolatedNetworkName = endpointIter->second;
+                std::wstring isolatedNetworkName = endpointIter->second;
                 auto onrIter = overlayNetworkResources.find(isolatedNetworkName);
                 if (onrIter != overlayNetworkResources.end())
                 {
-                    wstring overlayNetworkAssignedIpAddress;
-                    wstring overlayNetworkAssignedMacAddress;
+                    std::wstring overlayNetworkAssignedIpAddress;
+                    std::wstring overlayNetworkAssignedMacAddress;
                     StringUtility::SplitOnce(onrIter->second, overlayNetworkAssignedIpAddress, overlayNetworkAssignedMacAddress, L',');
 
                     if (!overlayNetworkAssignedIpAddress.empty())
@@ -1855,7 +1854,7 @@ private:
     void AddEndpointResource(EndpointResourceSPtr & endpointResource)
     {
         endpoints_.push_back(endpointResource->EndpointDescriptionObj);
-        packageInstanceEnvironmentContext->AddEndpoint(move(endpointResource));
+        packageInstanceEnvironmentContext->AddEndpoint(std::move(endpointResource));
     }
 
     void ConfigureEndpointBindingAndFirewallPolicy(AsyncOperationSPtr const & thisSPtr)
@@ -1865,7 +1864,7 @@ private:
             packageInstanceEnvironmentContext->FirewallPorts = firewallPortsToOpen_;
         }
 
-        vector<EndpointCertificateBinding> endpointCertBindings;
+        std::vector<EndpointCertificateBinding> endpointCertBindings;
         owner_.GetEndpointBindingPolicies(
             packageInstanceEnvironmentContext->Endpoints,
             servicePackageDescription_.DigestedResources.DigestedCertificates,
@@ -1924,7 +1923,7 @@ private:
 
     void SetupContainerCertificates(AsyncOperationSPtr const & thisSPtr)
     {
-        std::map<wstring, std::vector<ServiceModel::ContainerCertificateDescription>> allCertificateRef;
+        std::map<std::wstring, std::vector<ServiceModel::ContainerCertificateDescription>> allCertificateRef;
         for (auto digestedCodePackage = servicePackageDescription_.DigestedCodePackages.begin();
             digestedCodePackage != servicePackageDescription_.DigestedCodePackages.end();
             ++digestedCodePackage)
@@ -1937,8 +1936,8 @@ private:
 
         if (!allCertificateRef.empty())
         {
-            wstring applicationWorkFolder = runLayout_.GetApplicationWorkFolder(servicePackageInstanceId_.ApplicationId.ToString());
-            wstring certificateFolder = Path::Combine(applicationWorkFolder, L"Certificates_" + servicePackageDescription_.ManifestName);
+            std::wstring applicationWorkFolder = runLayout_.GetApplicationWorkFolder(servicePackageInstanceId_.ApplicationId.ToString());
+            std::wstring certificateFolder = Path::Combine(applicationWorkFolder, L"Certificates_" + servicePackageDescription_.ManifestName);
             ErrorCode error = Directory::Create2(certificateFolder);
             if (!error.IsSuccess())
             {
@@ -1982,8 +1981,8 @@ private:
             return;
         }
 
-        map<std::wstring, std::wstring> certificatePaths;
-        map<std::wstring, std::wstring> certificatePasswordPaths;
+        std::map<std::wstring, std::wstring> certificatePaths;
+        std::map<std::wstring, std::wstring> certificatePasswordPaths;
         ErrorCode error = owner_.Hosting.FabricActivatorClientObj->EndConfigureContainerCertificateExport(operation, certificatePaths, certificatePasswordPaths);
 
         if (!error.IsSuccess())
@@ -2005,7 +2004,7 @@ private:
     void WriteResources(AsyncOperationSPtr const & thisSPtr)
     {
         // Write the endpoint file
-        wstring endpointFileName = runLayout_.GetEndpointDescriptionsFile(
+        std::wstring endpointFileName = runLayout_.GetEndpointDescriptionsFile(
             servicePackageInstanceId_.ApplicationId.ToString(),
             servicePackageInstanceId_.ServicePackageName,
             servicePackageInstanceId_.PublicActivationId);
@@ -2156,21 +2155,21 @@ private:
 private:
     EnvironmentManager & owner_;
     ApplicationEnvironmentContextSPtr const appEnvironmentContext_;
-    wstring const applicationName_;
+    std::wstring const applicationName_;
     ServicePackageInstanceIdentifier const servicePackageInstanceId_;
     ServiceModel::ServicePackageDescription servicePackageDescription_;
     std::int64_t instanceId_;
     TimeoutHelper timeoutHelper_;
     ServicePackageInstanceEnvironmentContextSPtr packageInstanceEnvironmentContext;
     bool setupContainerGroup_;
-    vector<EndpointDescription> endpoints_;
-    vector<Common::Win32Long> firewallPortsToOpen_;
+    std::vector<EndpointDescription> endpoints_;
+    std::vector<Common::Win32Long> firewallPortsToOpen_;
     atomic_uint64 endpointsAclCount_;
     ErrorCode lastError_;
-    vector<EndpointResourceSPtr> endpointsWithACL_;
+    std::vector<EndpointResourceSPtr> endpointsWithACL_;
     ImageModel::RunLayoutSpecification runLayout_;
-    vector<DigestedCodePackageDescription> codePackageDescriptionsWithNetwork_;
-    wstring servicePackageEnvironmentId_;
+    std::vector<DigestedCodePackageDescription> codePackageDescriptionsWithNetwork_;
+    std::wstring servicePackageEnvironmentId_;
 };
 
 // ********************************************************************************************************************
@@ -2272,10 +2271,10 @@ private:
                     "{0}: Start SetupContainerGroup Cleanup",
                     servicePackageInstaceId_);
 
-                wstring openNetworkAssignedIp;
+                std::wstring openNetworkAssignedIp;
                 std::map<std::wstring, std::wstring> overlayNetworkResources;
                 ServiceModel::NetworkType::Enum networkType;
-                wstring networkResourceList;
+                std::wstring networkResourceList;
                 packageInstanceEnvironmentContext->GetGroupAssignedNetworkResource(openNetworkAssignedIp, overlayNetworkResources, networkType, networkResourceList);
 
                 WriteNoise(
@@ -2291,12 +2290,12 @@ private:
                     networkType,
                     openNetworkAssignedIp,
                     overlayNetworkResources,
-                    vector<wstring>(),
-                    wstring(),
-                    wstring(),
-                    wstring(),
-                    wstring(),
-                    wstring(),
+                    std::vector<std::wstring>(),
+                    std::wstring(),
+                    std::wstring(),
+                    std::wstring(),
+                    std::wstring(),
+                    std::wstring(),
                     ServicePackageResourceGovernanceDescription(),
 #if defined(PLATFORM_UNIX)
                     ContainerPodDescription(),
@@ -2323,7 +2322,7 @@ private:
         {
             return;
         }
-        wstring result;
+        std::wstring result;
         auto error = owner_.Hosting.FabricActivatorClientObj->EndSetupContainerGroup(operation, result);
         if (!error.IsSuccess())
         {
@@ -2351,7 +2350,7 @@ private:
 
             auto operation = owner_.Hosting.FabricActivatorClientObj->BeginAssignIpAddresses(
                 packageInstanceEnvironmentContext->ServicePackageInstanceId.ToString(),
-                vector<wstring>(),
+                std::vector<std::wstring>(),
                 true,
                 timeoutHelper_.OriginalTimeout,
                 [this](AsyncOperationSPtr const & operation)
@@ -2377,7 +2376,7 @@ private:
         {
             return;
         }
-        vector<wstring> result;
+        std::vector<std::wstring> result;
         ErrorCode error = owner_.Hosting.FabricActivatorClientObj->EndAssignIpAddresses(operation, result);
 
         if (!error.IsSuccess())
@@ -2399,10 +2398,10 @@ private:
     {
         if (packageInstanceEnvironmentContext->HasOverlayNetworkResourcesAssigned)
         {
-            std::map<wstring, vector<wstring>> codePackageNetworkNames;
+            std::map<std::wstring, std::vector<std::wstring>> codePackageNetworkNames;
             packageInstanceEnvironmentContext->GetCodePackageOverlayNetworkNames(codePackageNetworkNames);
 
-            wstring nodeIpAddress = L"";
+            std::wstring nodeIpAddress = L"";
             if (!codePackageNetworkNames.empty())
             {
                 auto error = owner_.GetIsolatedNicIpAddress(nodeIpAddress);
@@ -2439,7 +2438,7 @@ private:
             return;
         }
 
-        std::map<wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources;
+        std::map<std::wstring, std::map<std::wstring, std::wstring>> assignedOverlayNetworkResources;
         ErrorCode error = owner_.Hosting.FabricActivatorClientObj->EndManageOverlayNetworkResources(operation, assignedOverlayNetworkResources);
         if (!error.IsSuccess())
         {
@@ -2457,7 +2456,7 @@ private:
 
     void CleanupEndpointSecurity(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<EndpointResourceSPtr> acldEndpoints;
+        std::vector<EndpointResourceSPtr> acldEndpoints;
         if (HostingConfig::GetConfig().EndpointProviderEnabled)
         {
             ASSERT_IFNOT(owner_.endpointProvider_, "Endpoint provider must not be null as EndpointFiltering is enabled");
@@ -2512,7 +2511,7 @@ private:
         }
     }
 
-    void CleanupEndpointSecurity(vector<EndpointResourceSPtr> const & endpointResources, AsyncOperationSPtr thisSPtr)
+    void CleanupEndpointSecurity(std::vector<EndpointResourceSPtr> const & endpointResources, AsyncOperationSPtr thisSPtr)
     {
         pendingOperations_.store(endpointResources.size());
 
@@ -2604,7 +2603,7 @@ private:
 
     void ConfigureEndpointBindingAndFirewallPolicyPolicy(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<EndpointCertificateBinding> endpointCertBindings;
+        std::vector<EndpointCertificateBinding> endpointCertBindings;
         auto error = owner_.GetEndpointBindingPolicies(packageInstanceEnvironmentContext->Endpoints, servicePackageDescription_.DigestedResources.DigestedCertificates, endpointCertBindings);
         if (!error.IsSuccess())
         {
@@ -2666,7 +2665,7 @@ private:
         else
         {
             // This is an optimization and needed because the firewall rule API's are slow.
-            packageInstanceEnvironmentContext->FirewallPorts = vector<Common::Win32Long>();
+            packageInstanceEnvironmentContext->FirewallPorts = std::vector<Common::Win32Long>();
         }
 
         CleanupContainerCertificates(operation->Parent);
@@ -2772,7 +2771,7 @@ private:
     atomic_uint64 pendingOperations_;
     ServiceModel::ServicePackageDescription servicePackageDescription_;
     std::int64_t instanceId_;
-    wstring servicePackageInstaceId_;
+    std::wstring servicePackageInstaceId_;
 };
 
 EnvironmentManager::EnvironmentManager(
@@ -2926,7 +2925,7 @@ void EnvironmentManager::AbortApplicationEnvironment(ApplicationEnvironmentConte
     }
 
     // log collection provider does not have a way to cleanup without wait
-    wstring const & path = appEnvironmentContext->LogCollectionPath;
+    std::wstring const & path = appEnvironmentContext->LogCollectionPath;
     if (path.empty())
     {
         ASSERT_IFNOT(logCollectionProvider_, "Log collection provider should exist");
@@ -2948,7 +2947,7 @@ void EnvironmentManager::AbortApplicationEnvironment(ApplicationEnvironmentConte
 
 AsyncOperationSPtr EnvironmentManager::BeginSetupServicePackageInstanceEnvironment(
     ApplicationEnvironmentContextSPtr const & appEnvironmentContext,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     std::int64_t instanceId,
     ServiceModel::ServicePackageDescription const & servicePackageDescription,
@@ -2961,7 +2960,7 @@ AsyncOperationSPtr EnvironmentManager::BeginSetupServicePackageInstanceEnvironme
         appEnvironmentContext,
         applicationName,
         servicePackageInstanceId,
-        move(servicePackageDescription),
+        std::move(servicePackageDescription),
         instanceId,
         timeout,
         callback,
@@ -3087,7 +3086,7 @@ ErrorCode EnvironmentManager::CleanupServicePackageInstanceEnvironment(
             }
         }
 
-        vector<EndpointCertificateBinding> endpointCertBindings;
+        std::vector<EndpointCertificateBinding> endpointCertBindings;
         auto error = GetEndpointBindingPolicies(packageEnvironmentContext->Endpoints, packageDescription.DigestedResources.DigestedCertificates, endpointCertBindings);
         if (!error.IsSuccess())
         {
@@ -3186,16 +3185,16 @@ ErrorCode EnvironmentManager::CleanupServicePackageInstanceEnvironment(
 }
 
 ErrorCode EnvironmentManager::GetEndpointBindingPolicies(
-    vector<EndpointResourceSPtr> const & endpointResources,
-    map<wstring, EndpointCertificateDescription> digestedCertificates,
-    vector<EndpointCertificateBinding> & bindings)
+    std::vector<EndpointResourceSPtr> const & endpointResources,
+    std::map<std::wstring, EndpointCertificateDescription> digestedCertificates,
+    std::vector<EndpointCertificateBinding> & bindings)
 {
     for (auto endpointIter = endpointResources.begin();
         endpointIter != endpointResources.end();
         ++endpointIter)
     {
         EndpointResourceSPtr endPointResource = *endpointIter;
-        wstring principalSid;
+        std::wstring principalSid;
 
         EnvironmentResource::ResourceAccess resourceAccess;
         auto error = endPointResource->GetDefaultSecurityAccess(resourceAccess);

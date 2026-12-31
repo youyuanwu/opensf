@@ -7,7 +7,6 @@ import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -47,9 +46,9 @@ ContainerPodDescription::ContainerPodDescription(ContainerPodDescription const &
 }
 
 ContainerPodDescription::ContainerPodDescription(ContainerPodDescription && other)
-    : hostName_(move(other.hostName_)),
+    : hostName_(std::move(other.hostName_)),
     isolationMode_(other.isolationMode_),
-    portMappings_(move(other.portMappings_))
+    portMappings_(std::move(other.portMappings_))
 {
 }
 
@@ -72,9 +71,9 @@ ContainerPodDescription const & ContainerPodDescription::operator=(ContainerPodD
 {
     if(this != &other)
     {
-        this->hostName_ = move(other.hostName_);
-        this->isolationMode_ = move(other.isolationMode_);
-        this->portMappings_ = move(other.portMappings_);
+        this->hostName_ = std::move(other.hostName_);
+        this->isolationMode_ = std::move(other.isolationMode_);
+        this->portMappings_ = std::move(other.portMappings_);
     }
     return *this;
 }

@@ -7,6 +7,7 @@ module;
 #include "Store/ReplicatedStore.RestoreAsyncOperation.h"
 
 export module opensf.store.lifecycle;
+import std;
 
 // Instantiate the trace and callback constructors before delayed-parsing importers use them.
 template class Store::PartitionedReplicaTraceComponent<Common::TraceTaskCodes::ReplicatedStore>;

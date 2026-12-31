@@ -6,6 +6,8 @@
 #include "LogicalLogReadTask.h"
 #include <ktrace.h>
 
+import std;
+
 using namespace ktl;
 using namespace Data::Log;
 

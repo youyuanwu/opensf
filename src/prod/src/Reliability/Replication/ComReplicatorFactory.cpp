@@ -17,11 +17,10 @@ import opensf.common.tracing;
 
 using namespace Reliability::ReplicationComponent;
 using namespace Common;
-using namespace std;
 
 IReplicatorFactoryUPtr Reliability::ReplicationComponent::ReplicatorFactoryFactory(ReplicatorFactoryConstructorParameters & parameters)
 {
-    return make_unique<ComReplicatorFactory>(parameters);
+    return std::make_unique<ComReplicatorFactory>(parameters);
 }
 
 ComReplicatorFactory::ComReplicatorFactory(ReplicatorFactoryConstructorParameters & parameters)
@@ -77,7 +76,7 @@ HRESULT ComReplicatorFactory::CreateReplicatorConfigAndTransport(
             }
         }
 
-        internalConfig = REInternalSettings::Create(move(inputSettings), make_shared<REConfig>());
+        internalConfig = REInternalSettings::Create(std::move(inputSettings), std::make_shared<REConfig>());
     }
 
     // Make sure only one thread creates the transport object
@@ -293,9 +292,9 @@ HRESULT ComReplicatorFactory::CreateReplicator(
         partition, 
         stateProvider,
         hasPersistedState,
-        move(internalConfig),
-        move(transport),
-        move(healthClient),
+        std::move(internalConfig),
+        std::move(transport),
+        std::move(healthClient),
         stateReplicator);
 }
 
@@ -338,14 +337,14 @@ HRESULT ComReplicatorFactory::CreateReplicatorV1Plus(
         partition, 
         stateProvider,
         hasPersistedState,
-        move(internalConfig),
+        std::move(internalConfig),
         batchEnabled,
-        move(transport),
-        move(healthClient),
+        std::move(transport),
+        std::move(healthClient),
         stateReplicator);
 }
 
-ErrorCode ComReplicatorFactory::Open(wstring const & nodeId)
+ErrorCode ComReplicatorFactory::Open(std::wstring const & nodeId)
 {
     nodeId_ = nodeId;
     return FabricComponent::Open();

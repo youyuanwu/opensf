@@ -17,7 +17,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType("AcceptThrottle");
 
@@ -30,7 +29,7 @@ AcceptThrottle::AcceptThrottle()
     // This singleton will never be destucted, thus no need to capture shared_ptr to keep it alive
     TransportConfig::GetConfig().IncomingConnectionThrottleEntry.AddHandler([this](EventArgs const&)
     {
-        vector<TcpConnectionSPtr> abortedConnections; // avoid destruction under lock
+        std::vector<TcpConnectionSPtr> abortedConnections; // avoid destruction under lock
         {
             AcquireWriteLock grab(lock_);
 
@@ -58,7 +57,7 @@ bool AcceptThrottle::OnConnectionAccepted(
     // replace it with localListenPort to distinguish different listeners in this process
 
     // avoid destruction under lock
-    vector<TcpConnectionSPtr> abortedConnections;
+    std::vector<TcpConnectionSPtr> abortedConnections;
     bool shouldCloseAcceptedSocket = false;
     bool canAcceptMore = true;
     TcpConnectionSPtr connection;
@@ -107,8 +106,8 @@ bool AcceptThrottle::OnConnectionAccepted(
                     if (groupIter == connectionGroups_.cend())
                     {
                         ConnectionGroup group;
-                        group.emplace(make_pair(connection.get(), connection));
-                        connectionGroups_.emplace(make_pair(connectionGroupId, group));
+                        group.emplace(std::make_pair(connection.get(), connection));
+                        connectionGroups_.emplace(std::make_pair(connectionGroupId, group));
                         WriteNoise(
                             TraceType,
                             "add connection {0} to group {1}, group count grew to {2}",
@@ -118,7 +117,7 @@ bool AcceptThrottle::OnConnectionAccepted(
                     }
                     else
                     {
-                        groupIter->second.emplace(make_pair(connection.get(), connection));
+                        groupIter->second.emplace(std::make_pair(connection.get(), connection));
                         WriteNoise(TraceType, "add connection {0} to group {1}", connection->TraceId(), connectionGroupId);
                     }
 
@@ -149,7 +148,7 @@ bool AcceptThrottle::ShouldSuspendAccept_CallerHoldingLock() const
     return (0 < throttle) && (ThrottleWithMargin(throttle) <= CheckedIncomingConnectionCount_CallerHoldingLock());
 }
 
-size_t AcceptThrottle::Test_IncomingConnectionUpperBound()
+std::size_t AcceptThrottle::Test_IncomingConnectionUpperBound()
 {
     auto throttle = TransportConfig::GetConfig().IncomingConnectionThrottle;
     return ThrottleWithMargin(throttle) + 1; 
@@ -166,7 +165,7 @@ AcceptThrottle::ConnectionGroup* AcceptThrottle::GetTopConnectionGroup_CallerHol
     ConnectionGroup* largestGroup = nullptr;
     groupIdPtr = nullptr;
 
-    size_t maxGroupSize = 0;
+    std::size_t maxGroupSize = 0;
     for (auto & group : connectionGroups_)
     {
         if (group.second.size() > maxGroupSize)
@@ -181,7 +180,7 @@ AcceptThrottle::ConnectionGroup* AcceptThrottle::GetTopConnectionGroup_CallerHol
 }
 
 void AcceptThrottle::ReduceIncomingConnections_CallerHoldingLock(
-    vector<TcpConnectionSPtr> & abortedConnections,
+    std::vector<TcpConnectionSPtr> & abortedConnections,
     ConnectionGroup* topGroup,
     Endpoint const* topGroupId)
 {
@@ -215,7 +214,7 @@ void AcceptThrottle::ReduceIncomingConnections_CallerHoldingLock(
         {
             connectionSPtr->Abort(ErrorCodeValue::IncomingConnectionThrottled);
             ++connectionDropCount_;
-            abortedConnections.emplace_back(move(connectionSPtr));
+            abortedConnections.emplace_back(std::move(connectionSPtr));
         }
 
         iter = topGroup->erase(iter);
@@ -224,7 +223,7 @@ void AcceptThrottle::ReduceIncomingConnections_CallerHoldingLock(
     WriteNoise(TraceType, "after reducing, this = {0}", *this);
 }
 
-size_t AcceptThrottle::OnConnectionDestructed(
+std::size_t AcceptThrottle::OnConnectionDestructed(
     TcpConnection const * connection,
     Common::Endpoint const & groupId)
 {
@@ -283,7 +282,7 @@ void AcceptThrottle::AddListener(TcpDatagramTransportSPtr const & newListener)
 #endif
 
     WriteInfo(TraceType, "add listener {0} {1}", newListener->TraceId(), newListener->ListenAddress());
-    listeners_.emplace(make_pair(newListener.get(), newListener));
+    listeners_.emplace(std::make_pair(newListener.get(), newListener));
 }
 
 void AcceptThrottle::RemoveListener(TcpDatagramTransport const * listener)
@@ -311,13 +310,13 @@ AcceptThrottle::ConnectionGroupMap AcceptThrottle::Test_ConnectionGroups() const
     return connectionGroups_;
 }
 
-size_t AcceptThrottle::IncomingConnectionCount() const
+std::size_t AcceptThrottle::IncomingConnectionCount() const
 {
     AcquireReadLock grab(lock_);
     return CheckedIncomingConnectionCount_CallerHoldingLock();
 }
 
-size_t AcceptThrottle::ConnectionDropCount() const
+std::size_t AcceptThrottle::ConnectionDropCount() const
 {
     AcquireReadLock grab(lock_);
     return connectionDropCount_;

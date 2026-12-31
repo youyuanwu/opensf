@@ -28,8 +28,6 @@ import opensf.failover.ra.diagnostics;
 import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.storage;
 
-using namespace std;
-
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Common;
@@ -42,10 +40,10 @@ using namespace Storage::Api;
 
 namespace
 {
-    GlobalWString ReconfigurationAgentStoreInstance = make_global<wstring>(L"ReconfigurationAgentStoreInstance");
+    GlobalWString ReconfigurationAgentStoreInstance = make_global<std::wstring>(L"ReconfigurationAgentStoreInstance");
 
-    GlobalWString RAStoreDirectory = make_global<wstring>(L"RA");
-    GlobalWString RAStoreFilename = make_global<wstring>(L"RA.edb");
+    GlobalWString RAStoreDirectory = make_global<std::wstring>(L"RA");
+    GlobalWString RAStoreFilename = make_global<std::wstring>(L"RA.edb");
 }
 
 class LocalStoreAdapter::TransactionHolder
@@ -225,12 +223,12 @@ LocalStoreAdapter::LocalStoreAdapter(
 }
 
 ErrorCode LocalStoreAdapter::Open(
-    wstring const & nodeId, 
-    wstring const & workingDirectory,
+    std::wstring const & nodeId,
+    std::wstring const & workingDirectory,
     KtlLogger::KtlLoggerNodeSPtr const & ktlLogger)
 {     
-    wstring instance(*ReconfigurationAgentStoreInstance + nodeId);
-    wstring raDirectory = Path::Combine(workingDirectory, RAStoreDirectory);
+    std::wstring instance(*ReconfigurationAgentStoreInstance + nodeId);
+    std::wstring raDirectory = Path::Combine(workingDirectory, RAStoreDirectory);
 
     Store::StoreFactoryParameters parameters;
     bool enableTStore = (FailoverConfig::GetConfig().EnableLocalTStore || Store::StoreConfig::GetConfig().EnableTStore);
@@ -254,10 +252,10 @@ ErrorCode LocalStoreAdapter::Open(
     error = store->Initialize(instance, ra_.NodeId);
     if (error.IsSuccess())
     {
-        store_ = move(store);
+        store_ = std::move(store);
         isOpen_.store(true);
 
-        ra_.HealthSubsystem.ReportStoreProviderEvent(move(healthReport));
+        ra_.HealthSubsystem.ReportStoreProviderEvent(std::move(healthReport));
     }
     else
     {
@@ -334,7 +332,7 @@ ErrorCode LocalStoreAdapter::Enumerate(
             return error;
         }
 
-        wstring id;
+        std::wstring id;
         error = enumSPtr->CurrentKey(id);
         if (!error.IsSuccess())
         {
@@ -377,7 +375,7 @@ ErrorCode LocalStoreAdapter::CreateTransaction(TransactionSPtr & txPtr) const
 
     if (error.IsSuccess())
     {
-        txPtr = move(localStoreTxPtr);
+        txPtr = std::move(localStoreTxPtr);
     }
 
     return error;
@@ -390,7 +388,7 @@ ErrorCode LocalStoreAdapter::CreateTransaction(TransactionHolder & holder)
 
     if (error.IsSuccess())
     {
-        holder = TransactionHolder(move(localStoreTxPtr), *this);
+        holder = TransactionHolder(std::move(localStoreTxPtr), *this);
     }
 
     return error;

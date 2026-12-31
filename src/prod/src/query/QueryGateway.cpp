@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
@@ -46,7 +45,7 @@ public:
     {
         if (!requestProcessingError_.IsSuccess())
         {
-            TryComplete(thisSPtr, move(requestProcessingError_));
+            TryComplete(thisSPtr, std::move(requestProcessingError_));
             return;
         }
 
@@ -81,15 +80,15 @@ public:
         auto error = querySpecification->HasRequiredArguments(requestMessageBody_.QueryArgs);
         if (!error.IsSuccess())
         {
-            TryComplete(thisSPtr, move(error));
+            TryComplete(thisSPtr, std::move(error));
             return;
         }
 
-        wstring address;
+        std::wstring address;
         error = querySpecification->GenerateAddress(activityHeader_.ActivityId, requestMessageBody_.QueryArgs, address);
         if (!error.IsSuccess())
         {
-            TryComplete(thisSPtr, move(error));
+            TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -146,7 +145,7 @@ private:
     ErrorCode requestProcessingError_;
 };
 
-bool QueryGateway::TryGetQueryName(Message & gatewayRequestMessage, /* [out] */ wstring &queryName)
+bool QueryGateway::TryGetQueryName(Message & gatewayRequestMessage, /* [out] */ std::wstring &queryName)
 {
     QueryRequestMessageBody requestMessageBody;
     if (!gatewayRequestMessage.GetBody(requestMessageBody))
@@ -166,7 +165,7 @@ QueryGateway::QueryGateway(Query::QueryMessageHandler & messageHandler)
     for (auto i = QueryNames::FIRST_QUERY_MINUS_ONE + 1; i < QueryNames::LAST_QUERY_PLUS_ONE; i++)
     {
         QueryNames::Enum enumValue = static_cast<QueryNames::Enum>(i);
-        nameEnumlookupMap_.insert(make_pair(ToString(enumValue), enumValue));
+        nameEnumlookupMap_.insert(std::make_pair(ToString(enumValue), enumValue));
     }
 }
 
@@ -195,7 +194,7 @@ ErrorCode QueryGateway::EndProcessIncomingQuery(
 
 QueryResult QueryGateway::GetQueryList()
 {
-    vector<QueryMetadataQueryResult> queryMetadataResults;
+    std::vector<QueryMetadataQueryResult> queryMetadataResults;
 
     for (auto lookupEntry = nameEnumlookupMap_.begin(); lookupEntry != nameEnumlookupMap_.end(); ++lookupEntry)
     {
@@ -229,5 +228,5 @@ QueryResult QueryGateway::GetQueryList()
             optionalArguments));
     }
 
-    return QueryResult(move(queryMetadataResults));
+    return QueryResult(std::move(queryMetadataResults));
 }

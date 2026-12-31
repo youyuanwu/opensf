@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -17,7 +16,7 @@ void FileState::WriteToTextWriter(TextWriter & w, Enum const & val)
     w << ToString(val);
 }
 
-wstring FileState::ToString(Enum const & val)
+std::wstring FileState::ToString(Enum const & val)
 {
     switch(val)
     {

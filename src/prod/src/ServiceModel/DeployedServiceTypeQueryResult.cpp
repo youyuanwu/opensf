@@ -12,7 +12,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -73,9 +72,9 @@ std::wstring DeployedServiceTypeQueryResult::ToString() const
 
 Common::ErrorCode DeployedServiceTypeQueryResult::FromPublicApi(/* [in] */ FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult)
 {
-    serviceTypeName_ = wstring(publicDeployedServiceTypeQueryResult.ServiceTypeName);
-    codePackageName_ = wstring(publicDeployedServiceTypeQueryResult.CodePackageName);
-    serviceManifestName_ = wstring(publicDeployedServiceTypeQueryResult.ServiceManifestName);
+    serviceTypeName_ = std::wstring(publicDeployedServiceTypeQueryResult.ServiceTypeName);
+    codePackageName_ = std::wstring(publicDeployedServiceTypeQueryResult.CodePackageName);
+    serviceManifestName_ = std::wstring(publicDeployedServiceTypeQueryResult.ServiceManifestName);
     registrationStatus_ = publicDeployedServiceTypeQueryResult.Status;
 
     if (publicDeployedServiceTypeQueryResult.Reserved == nullptr)

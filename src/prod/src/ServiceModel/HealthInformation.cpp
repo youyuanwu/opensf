@@ -19,7 +19,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using enum FABRIC_HEALTH_STATE;
@@ -29,7 +28,7 @@ StringLiteral const TraceSource("HealthInfo");
 // Do not initialize the serialization overhead; each derived class should do that
 INITIALIZE_BASE_DYNAMIC_SIZE_ESTIMATION(HealthInformation)
 
-GlobalWString HealthInformation::DeleteProperty = make_global<wstring>(L"DeleteProperty");
+GlobalWString HealthInformation::DeleteProperty = make_global<std::wstring>(L"DeleteProperty");
 
 HealthInformation::HealthInformation()
     : sourceId_()
@@ -72,8 +71,8 @@ HealthInformation::HealthInformation(
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     Common::DateTime const & sourceUtcTimestamp,
     bool removeWhenExpired)
-    : sourceId_(move(sourceId))
-    , property_(move(property))
+    : sourceId_(std::move(sourceId))
+    , property_(std::move(property))
     , timeToLive_(timeToLive)
     , state_(state)
     , description_(description)
@@ -182,7 +181,7 @@ ErrorCode HealthInformation::FromCommonPublicApi(
 Common::ErrorCode HealthInformation::ValidateReport() const
 {
     if (property_ == *DeleteProperty && 
-        !StringUtility::StartsWithCaseInsensitive<wstring>(sourceId_, *Constants::EventSystemSourcePrefix))
+        !StringUtility::StartsWithCaseInsensitive<std::wstring>(sourceId_, *Constants::EventSystemSourcePrefix))
     {
         // Used by HM only, no need to add resource string for message.
         auto error = ErrorCode(ErrorCodeValue::InvalidArgument);
@@ -195,7 +194,7 @@ Common::ErrorCode HealthInformation::ValidateReport() const
 
 Common::ErrorCode HealthInformation::ValidateNonSystemReport() const
 {
-    if (StringUtility::StartsWithCaseInsensitive<wstring>(sourceId_, *Constants::EventSystemSourcePrefix))
+    if (StringUtility::StartsWithCaseInsensitive<std::wstring>(sourceId_, *Constants::EventSystemSourcePrefix))
     {
         auto error = ErrorCode(
             ErrorCodeValue::InvalidArgument, 

@@ -320,6 +320,7 @@ namespace Reliability::ReconfigurationAgentComponent
 }
 
 export module opensf.failover.ra.com;
+import std;
 export import opensf.failover.ra.contracts;
 
 // Parse the delayed libc++ bodies used by AsyncOperation::CreateAndStart here.

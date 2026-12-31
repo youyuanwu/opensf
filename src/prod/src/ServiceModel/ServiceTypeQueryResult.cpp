@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,8 +24,8 @@ ServiceTypeQueryResult::ServiceTypeQueryResult()
 
 ServiceTypeQueryResult::ServiceTypeQueryResult(
     ServiceTypeDescription const & serviceTypeDescription, 
-    wstring const & serviceManifestVersion,
-    wstring const & serviceManifestName)
+    std::wstring const & serviceManifestVersion,
+    std::wstring const & serviceManifestName)
     : serviceTypeDescription_(serviceTypeDescription)
     , serviceManifestVersion_(serviceManifestVersion)
     , serviceManifestName_(serviceManifestName)
@@ -94,7 +93,7 @@ void ServiceTypeQueryResult::WriteTo(TextWriter& w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring ServiceTypeQueryResult::ToString() const
+std::wstring ServiceTypeQueryResult::ToString() const
 {
    return wformatString(
        "ServiceTypeDescription = '{0}'; ServiceManifestVersion = '{1}'; ServiceManifestName = '{2}", 

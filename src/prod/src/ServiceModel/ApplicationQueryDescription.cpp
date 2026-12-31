@@ -19,7 +19,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
-using namespace std;
 using namespace Common;
 using namespace Query;
 
@@ -51,13 +50,13 @@ ErrorCode ApplicationQueryDescription::FromPublicApi(FABRIC_APPLICATION_QUERY_DE
     if (applicationQueryDescription.Reserved != nullptr)
     {
         auto applicationQueryDescriptionEx1 = reinterpret_cast<FABRIC_APPLICATION_QUERY_DESCRIPTION_EX1 *>(applicationQueryDescription.Reserved);
-        wstring continuationToken;
+        std::wstring continuationToken;
         QueryPagingDescription pagingDescription;
 
         TRY_PARSE_PUBLIC_STRING_ALLOW_NULL(applicationQueryDescriptionEx1->ContinuationToken, continuationToken);
         if (!continuationToken.empty())
         {
-            pagingDescription.ContinuationToken = move(continuationToken);
+            pagingDescription.ContinuationToken = std::move(continuationToken);
         }
 
         if (applicationQueryDescriptionEx1->Reserved != nullptr)
@@ -91,7 +90,7 @@ ErrorCode ApplicationQueryDescription::FromPublicApi(FABRIC_APPLICATION_QUERY_DE
             }
         }
 
-        queryPagingDescription_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescription_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     return ErrorCodeValue::Success;
@@ -137,12 +136,12 @@ Common::ErrorCode ApplicationQueryDescription::GetDescriptionFromQueryArgumentMa
     QueryArgumentMap const & queryArgs)
 {
     // Find the ApplicationName argument if it exists.
-    wstring applicationNameArg(L"");
-    wstring applicationTypeNameArg(L"");
+    std::wstring applicationNameArg(L"");
+    std::wstring applicationTypeNameArg(L"");
     queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArg);
     queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeNameArg);
 
-    wstring applicationDefinitionKindFilterArg;
+    std::wstring applicationDefinitionKindFilterArg;
     std::uint32_t applicationDefinitionKindFilter = static_cast<std::uint32_t>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
 
     if (queryArgs.TryGetValue(QueryResourceProperties::Deployment::ApplicationDefinitionKindFilter, applicationDefinitionKindFilterArg))
@@ -155,7 +154,7 @@ Common::ErrorCode ApplicationQueryDescription::GetDescriptionFromQueryArgumentMa
         }
     }
 
-    wstring trimmed; // The passed in "fabric:/applicationName" minus the "fabric:/" so that we don't end up with two "fabric:"s
+    std::wstring trimmed; // The passed in "fabric:/applicationName" minus the "fabric:/" so that we don't end up with two "fabric:"s
     NamingUri::FabricNameToId(applicationNameArg, trimmed);
 
     // Filters are exclusive
@@ -178,7 +177,7 @@ Common::ErrorCode ApplicationQueryDescription::GetDescriptionFromQueryArgumentMa
     }
 
     // ExcludeApplicationParameters
-    wstring excludeApplicationParametersStr;
+    std::wstring excludeApplicationParametersStr;
     bool excludeApplicationParameters = false;
     bool checkExcludeApplicationParameters = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ExcludeApplicationParameters, excludeApplicationParametersStr);
     if (checkExcludeApplicationParameters)
@@ -192,7 +191,7 @@ Common::ErrorCode ApplicationQueryDescription::GetDescriptionFromQueryArgumentMa
     auto error = pagingDescription.GetFromArgumentMap(queryArgs);
     if (error.IsSuccess())
     {
-        queryPagingDescription_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescription_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     applicationNameFilter_ = NamingUri(trimmed);
@@ -218,7 +217,7 @@ bool ApplicationQueryDescription::IsExclusiveFilterHelper(bool const isValid, bo
     }
 }
 
-wstring ApplicationQueryDescription::GetApplicationNameString() const
+std::wstring ApplicationQueryDescription::GetApplicationNameString() const
 {
     if (!applicationNameFilter_.IsRootNamingUri)
     {
@@ -226,6 +225,6 @@ wstring ApplicationQueryDescription::GetApplicationNameString() const
     }
     else
     {
-        return wstring();
+        return std::wstring();
     }
 }

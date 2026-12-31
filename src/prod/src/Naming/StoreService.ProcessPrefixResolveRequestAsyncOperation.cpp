@@ -16,7 +16,6 @@ namespace Naming
     using namespace Federation;
     using namespace Reliability;
     using namespace Store;
-    using namespace std;
 
     StringLiteral const TraceComponent("ProcessPrefixResolve");
 
@@ -186,7 +185,7 @@ namespace Naming
 
     ErrorCode StoreService::ProcessPrefixResolveRequestAsyncOperation::SetCurrentPrefix()
     {
-        wstring const & dataType = Constants::HierarchyNameEntryType;
+        std::wstring const & dataType = Constants::HierarchyNameEntryType;
 
         TransactionSPtr txSPtr;
         auto error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);

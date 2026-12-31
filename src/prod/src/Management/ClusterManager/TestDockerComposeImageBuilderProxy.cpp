@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Transport;
@@ -21,9 +20,9 @@ using namespace Management::ClusterManager;
 StringLiteral const DockerComposeIBComponent("DockerComposeImageBuilderProxy");
 
 TestDockerComposeImageBuilderProxy::TestDockerComposeImageBuilderProxy(
-    wstring const & imageBuilderExeDirectory,
-    wstring const & workingDirectory,
-    wstring const & nodeName,
+    std::wstring const & imageBuilderExeDirectory,
+    std::wstring const & workingDirectory,
+    std::wstring const & nodeName,
     Federation::NodeInstance const & nodeInstance)
     : ImageBuilderProxy(
         imageBuilderExeDirectory,
@@ -33,13 +32,13 @@ TestDockerComposeImageBuilderProxy::TestDockerComposeImageBuilderProxy(
 {
 }
 
-shared_ptr<TestDockerComposeImageBuilderProxy> TestDockerComposeImageBuilderProxy::Create(
-    wstring const & imageBuilderExeDirectory,
-    wstring const & workingDirectory,
-    wstring const & nodeName,
+std::shared_ptr<TestDockerComposeImageBuilderProxy> TestDockerComposeImageBuilderProxy::Create(
+    std::wstring const & imageBuilderExeDirectory,
+    std::wstring const & workingDirectory,
+    std::wstring const & nodeName,
     Federation::NodeInstance const & nodeInstance)
 {
-    auto proxy = shared_ptr<TestDockerComposeImageBuilderProxy>(new TestDockerComposeImageBuilderProxy(
+    auto proxy = std::shared_ptr<TestDockerComposeImageBuilderProxy>(new TestDockerComposeImageBuilderProxy(
         imageBuilderExeDirectory,
         workingDirectory,
         nodeName,
@@ -91,15 +90,15 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeDeployme
     ASSERT_IF(buildPathIter == mockAppBuildPaths_.end(), "Mock AppBuildPaths does not contain entry {0}", appName);
 
     // we can add behaviors here to return various error codes
-    wstring mockAppBuildPath = buildPathIter->second;
+    std::wstring mockAppBuildPath = buildPathIter->second;
 
     return this->BeginBuildApplicationType(
         activityId,
         mockAppBuildPath,
-        wstring(),
+        std::wstring(),
         typeName,
         typeVersion,
-        [this](wstring const & details) { (void)details; },
+        [this](std::wstring const & details) { (void)details; },
         timeout,
         callback,
         parent);
@@ -107,15 +106,15 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeDeployme
 
 ErrorCode TestDockerComposeImageBuilderProxy::EndBuildComposeDeploymentType(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring &,
-    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring &,
+    /* [out] */ std::wstring & applicationManifestContent,
     /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    /* [out] */ map<wstring, wstring> & defaultParamList,
-    /* [out] */ wstring &mergedComposeFile)
+    /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
+    /* [out] */ std::wstring &mergedComposeFile)
 {
     mergedComposeFile = L"dummy file";
-    wstring dummyApplicationManifestId;
+    std::wstring dummyApplicationManifestId;
 
     return this->EndBuildApplicationType(operation, serviceManifests, dummyApplicationManifestId, applicationManifestContent, healthPolicy, defaultParamList);
 }
@@ -124,8 +123,8 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeApplicat
     ActivityId const & activityId,
     ByteBufferSPtr const & composeFile,
     ByteBufferSPtr const & overridesFile,
-    wstring const & registryUserName,
-    wstring const & registryPassword,
+    std::wstring const & registryUserName,
+    std::wstring const & registryPassword,
     bool isPasswordEncrypted,
     Common::NamingUri const & appName,
     ServiceModelTypeName const & typeName,
@@ -154,12 +153,12 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeApplicat
 
 ErrorCode TestDockerComposeImageBuilderProxy::EndBuildComposeApplicationTypeForUpgrade(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring & applicationManifestId,
-    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring & applicationManifestId,
+    /* [out] */ std::wstring & applicationManifestContent,
     /* [out] */ ApplicationHealthPolicy & healthPolicy,
-    /* [out] */ map<wstring, wstring> & defaultParamList,
-    /* [out] */ wstring & mergedComposeFile)
+    /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
+    /* [out] */ std::wstring & mergedComposeFile)
 {
     return this->EndBuildComposeDeploymentType(
         operation,

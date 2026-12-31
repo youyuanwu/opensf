@@ -9,33 +9,32 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 ApplicationNodeCount::ApplicationNodeCount()
-    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, size_t>>(std::map<NodeEntry const*, size_t>())
+    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, std::size_t>>(std::map<NodeEntry const*, std::size_t>())
 {
 }
 
 ApplicationNodeCount::ApplicationNodeCount(ApplicationNodeCount && other)
-    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, size_t>>(move(other))
+    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, std::size_t>>(std::move(other))
 {
 }
 
 ApplicationNodeCount::ApplicationNodeCount(ApplicationNodeCount const& other)
-    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, size_t>>(other)
+    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, std::size_t>>(other)
 {
 }
 
 ApplicationNodeCount::ApplicationNodeCount(ApplicationNodeCount const* baseNodeCounts)
-    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, size_t>>(baseNodeCounts)
+    : LazyMap < ApplicationEntry const*, std::map<NodeEntry const*, std::size_t>>(baseNodeCounts)
 {
 }
 
 ApplicationNodeCount & ApplicationNodeCount::operator = (ApplicationNodeCount && other)
 {
-    return (ApplicationNodeCount &)LazyMap<ApplicationEntry const*, std::map<NodeEntry const*, size_t>>::operator = (move(other));
+    return (ApplicationNodeCount &)LazyMap<ApplicationEntry const*, std::map<NodeEntry const*, std::size_t>>::operator = (std::move(other));
 }
 
 void ApplicationNodeCount::ChangeMovement(Movement const& oldMovement, Movement const& newMovement)
@@ -48,7 +47,7 @@ void ApplicationNodeCount::ChangeMovement(Movement const& oldMovement, Movement 
             return;
         }
 
-        map<NodeEntry const*, size_t> & nodeCounts = this->operator[](appOldMove);
+        std::map<NodeEntry const*, std::size_t> & nodeCounts = this->operator[](appOldMove);
 
         RemoveReplica(nodeCounts, oldMovement.TargetNode, oldMovement.TargetToBeAddedReplica);
         AddReplica(nodeCounts, oldMovement.TargetNode, oldMovement.TargetToBeDeletedReplica);
@@ -64,7 +63,7 @@ void ApplicationNodeCount::ChangeMovement(Movement const& oldMovement, Movement 
             return;
         }
 
-        map<NodeEntry const*, size_t> & nodeCounts = this->operator[](appNewMove);
+        std::map<NodeEntry const*, std::size_t> & nodeCounts = this->operator[](appNewMove);
 
         RemoveReplica(nodeCounts, newMovement.SourceNode, newMovement.SourceToBeDeletedReplica);
         AddReplica(nodeCounts, newMovement.SourceNode, newMovement.SourceToBeAddedReplica);
@@ -77,27 +76,27 @@ void ApplicationNodeCount::IncreaseCount(ApplicationEntry const* app, NodeEntry 
 {
     if (app && node)
     {
-        map<NodeEntry const*, size_t> & nodeCounts = this->operator[](app);
+        std::map<NodeEntry const*, std::size_t> & nodeCounts = this->operator[](app);
         nodeCounts[node] = nodeCounts[node] + 1;
     }
 }
 
-void ApplicationNodeCount::SetCount(ApplicationEntry const* app, NodeEntry const* node, size_t count)
+void ApplicationNodeCount::SetCount(ApplicationEntry const* app, NodeEntry const* node, std::size_t count)
 {
     if (app && node)
     {
-        map<NodeEntry const*, size_t> & nodeCounts = this->operator[](app);
+        std::map<NodeEntry const*, std::size_t> & nodeCounts = this->operator[](app);
         nodeCounts[node] = count;
     }
 }
 
-void ApplicationNodeCount::AddReplica(map<NodeEntry const*, size_t> & nodeCounts, NodeEntry const* node, PlacementReplica const* replica)
+void ApplicationNodeCount::AddReplica(std::map<NodeEntry const*, std::size_t> & nodeCounts, NodeEntry const* node, PlacementReplica const* replica)
 {
     if (node && replica && !replica->ShouldDisappear)
     {
         if (nodeCounts.find(node) == nodeCounts.end())
         {
-            nodeCounts.insert(make_pair(node, 1));
+            nodeCounts.insert(std::make_pair(node, 1));
         }
         else
         {
@@ -106,7 +105,7 @@ void ApplicationNodeCount::AddReplica(map<NodeEntry const*, size_t> & nodeCounts
     }
 }
 
-void ApplicationNodeCount::RemoveReplica(map<NodeEntry const*, size_t> & nodeCounts, NodeEntry const* node, PlacementReplica const* replica)
+void ApplicationNodeCount::RemoveReplica(std::map<NodeEntry const*, std::size_t> & nodeCounts, NodeEntry const* node, PlacementReplica const* replica)
 {
     if (node && replica && !replica->ShouldDisappear)
     {

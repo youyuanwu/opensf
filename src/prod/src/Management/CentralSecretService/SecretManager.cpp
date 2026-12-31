@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::CentralSecretService;
@@ -25,7 +24,7 @@ SecretManager::SecretManager(
 }
 
 AsyncOperationSPtr SecretManager::BeginGetSecrets(
-    vector<SecretReference> const & secretReferences,
+    std::vector<SecretReference> const & secretReferences,
     bool includeValue,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
@@ -54,7 +53,7 @@ AsyncOperationSPtr SecretManager::BeginGetSecrets(
 
 ErrorCode SecretManager::EndGetSecrets(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<Secret> & secrets)
+    /* [out] */ std::vector<Secret> & secrets)
 {
     AsyncOperationSPtr getOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, getOperationSPtr);
@@ -68,7 +67,7 @@ ErrorCode SecretManager::EndGetSecrets(
 }
 
 AsyncOperationSPtr SecretManager::BeginSetSecrets(
-    vector<Secret> const & secrets,
+    std::vector<Secret> const & secrets,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const& parentSPtr,
@@ -95,7 +94,7 @@ AsyncOperationSPtr SecretManager::BeginSetSecrets(
 
 ErrorCode SecretManager::EndSetSecrects(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<Secret> & secrets)
+    /* [out] */ std::vector<Secret> & secrets)
 {
     AsyncOperationSPtr setOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, setOperationSPtr);
@@ -109,7 +108,7 @@ ErrorCode SecretManager::EndSetSecrects(
 }
 
 AsyncOperationSPtr SecretManager::BeginRemoveSecrets(
-    vector<SecretReference> const & secretReferences,
+    std::vector<SecretReference> const & secretReferences,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const& parentSPtr,
@@ -135,7 +134,7 @@ AsyncOperationSPtr SecretManager::BeginRemoveSecrets(
 
 ErrorCode SecretManager::EndRemoveSecrets(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<SecretReference> & secretReferences)
+    /* [out] */ std::vector<SecretReference> & secretReferences)
 {
     AsyncOperationSPtr removalOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, removalOperationSPtr);
@@ -149,7 +148,7 @@ ErrorCode SecretManager::EndRemoveSecrets(
 }
 
 AsyncOperationSPtr SecretManager::BeginGetSecretVersions(
-    vector<SecretReference> const & secretReferences,
+    std::vector<SecretReference> const & secretReferences,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const& parentSPtr,
@@ -175,7 +174,7 @@ AsyncOperationSPtr SecretManager::BeginGetSecretVersions(
 
 ErrorCode SecretManager::EndGetSecretVersions(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<SecretReference> & secretReferences)
+    /* [out] */ std::vector<SecretReference> & secretReferences)
 {
     AsyncOperationSPtr removalOperationSPtr;
     ErrorCode error = SecretManager::AutoRetryAsyncOperation::End(operationSPtr, removalOperationSPtr);

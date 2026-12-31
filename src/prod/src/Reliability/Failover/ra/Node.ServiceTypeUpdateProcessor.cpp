@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -27,7 +26,7 @@ using namespace ServiceModel;
 
 namespace
 {
-    wstring const MessageWorkManagerName(L"Message");
+    std::wstring const MessageWorkManagerName(L"Message");
 }
 
 ServiceTypeUpdateProcessor::ServiceTypeUpdateProcessor(
@@ -41,7 +40,7 @@ ServiceTypeUpdateProcessor::ServiceTypeUpdateProcessor(
         ra,
         cleanupInterval,
         L"_ServiceTypeUpdateStaleness",
-        [this](wstring const &, ReconfigurationAgent &)
+        [this](std::wstring const &, ReconfigurationAgent &)
         {
             this->OnCleanupTimerCallback();
         })
@@ -59,10 +58,10 @@ void ServiceTypeUpdateProcessor::Open()
 
 void ServiceTypeUpdateProcessor::CreateMessageWorkManager()
 {
-    messageWorkManager_ = make_unique<BackgroundWorkManagerWithRetry>(
+    messageWorkManager_ = std::make_unique<BackgroundWorkManagerWithRetry>(
         ra_.NodeInstanceIdStr + L"_" + MessageWorkManagerName,
         MessageWorkManagerName,
-        [this](wstring const &, ReconfigurationAgent&, BackgroundWorkManagerWithRetry& bgmr)
+        [this](std::wstring const &, ReconfigurationAgent&, BackgroundWorkManagerWithRetry& bgmr)
         {
             bool isRetryRequired = MessageSendCallback();
             bgmr.OnWorkComplete(isRetryRequired);
@@ -233,11 +232,11 @@ bool ServiceTypeUpdateProcessor::MessageSendCallback()
         if (updateEvent == ServiceTypeUpdateKind::Disabled ||
             updateEvent == ServiceTypeUpdateKind::Enabled)
         {
-            SendServiceTypeUpdateMessage(move(description));
+            SendServiceTypeUpdateMessage(std::move(description));
         }
         else if (updateEvent == ServiceTypeUpdateKind::PartitionDisabled)
         {
-            SendPartitionNotificationMessage(move(description));
+            SendPartitionNotificationMessage(std::move(description));
         }
 
         return true;
@@ -248,7 +247,7 @@ void ServiceTypeUpdateProcessor::SendServiceTypeUpdateMessage(
     ServiceTypeUpdatePendingLists::MessageDescription && description)
 {
     ServiceTypeUpdateMessageBody msgBody(
-        move(description.ServiceTypes),
+        std::move(description.ServiceTypes),
         description.SequenceNumber);
 
     RAEventSource::Events->HostingSendServiceTypeMessage(
@@ -266,14 +265,14 @@ void ServiceTypeUpdateProcessor::SendServiceTypeUpdateMessage(
         msg = RSMessage::GetServiceTypeEnabled().CreateMessage<ServiceTypeUpdateMessageBody>(msgBody);
     }
 
-    ra_.Federation.SendToFM(move(msg));
+    ra_.Federation.SendToFM(std::move(msg));
 }
 
 void ServiceTypeUpdateProcessor::SendPartitionNotificationMessage(
     ServiceTypeUpdatePendingLists::MessageDescription && description)
 {
     PartitionNotificationMessageBody msgBody(
-        move(description.Partitions),
+        std::move(description.Partitions),
         description.SequenceNumber);
 
     RAEventSource::Events->HostingSendPartitionNotificationMessage(
@@ -282,7 +281,7 @@ void ServiceTypeUpdateProcessor::SendPartitionNotificationMessage(
 
     MessageUPtr msg = RSMessage::GetPartitionNotification().CreateMessage<PartitionNotificationMessageBody>(msgBody);
 
-    ra_.Federation.SendToFM(move(msg));
+    ra_.Federation.SendToFM(std::move(msg));
 }
 
 void ServiceTypeUpdateProcessor::ServiceTypeEnabledReplyHandler(Message & request)

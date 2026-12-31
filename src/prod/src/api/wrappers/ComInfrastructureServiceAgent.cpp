@@ -100,7 +100,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
@@ -181,7 +180,7 @@ class ComInfrastructureServiceAgent::ComFinishInfrastructureTaskAsyncOperation :
 public:
     ComFinishInfrastructureTaskAsyncOperation(
         /* [in] */ IInfrastructureServiceAgent & impl,
-        wstring const & taskId,
+        std::wstring const & taskId,
         std::uint64_t instanceId)
         : ComAsyncOperationContext()
         , impl_(impl)
@@ -238,7 +237,7 @@ private:
     }
 
     IInfrastructureServiceAgent & impl_;
-    wstring taskId_;
+    std::wstring taskId_;
     std::uint64_t instanceId_;
     TimeSpan timeout_;
 };
@@ -296,12 +295,12 @@ public:
 
         if (SUCCEEDED(hr))
         {
-            vector<InfrastructureTaskQueryResult> resultList;
+            std::vector<InfrastructureTaskQueryResult> resultList;
             auto error = thisCPtr->nativeResult_.MoveList(resultList);
 
             if (error.IsSuccess())
             {
-                ComPointer<IFabricInfrastructureTaskQueryResult> cPtr = make_com<ComQueryResult, IFabricInfrastructureTaskQueryResult>(move(resultList));
+                ComPointer<IFabricInfrastructureTaskQueryResult> cPtr = make_com<ComQueryResult, IFabricInfrastructureTaskQueryResult>(std::move(resultList));
                 hr = cPtr->QueryInterface(IID_IFabricInfrastructureTaskQueryResult, reinterpret_cast<void**>(result));
             }
             else
@@ -350,7 +349,7 @@ class ComInfrastructureServiceAgent::ComQueryResult
     END_COM_INTERFACE_LIST()
 
 public:
-    explicit ComQueryResult(vector<InfrastructureTaskQueryResult> && resultList)
+    explicit ComQueryResult(std::vector<InfrastructureTaskQueryResult> && resultList)
     {
         queryResult_ = heap_.AddItem<FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_LIST>();
         auto array = heap_.AddArray<FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM>(resultList.size());
@@ -358,7 +357,7 @@ public:
         queryResult_->Count = static_cast<ULONG>(resultList.size());
         queryResult_->Items = array.GetRawArray();
 
-        for (size_t ix = 0; ix < resultList.size(); ++ix)
+        for (std::size_t ix = 0; ix < resultList.size(); ++ix)
         {
             FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM * arrayItem = &array[ix];
             InfrastructureTaskQueryResult const & listItem = resultList[ix];
@@ -411,7 +410,7 @@ HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::RegisterInfrastructureS
 {
     if (serviceAddress == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
-    wstring serviceAddressResult;
+    std::wstring serviceAddressResult;
 
     impl_->RegisterInfrastructureService(
         partitionId, 
@@ -448,7 +447,7 @@ HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::BeginStartInfrastructur
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::EndStartInfrastructureTask(
@@ -464,7 +463,7 @@ HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::BeginFinishInfrastructu
     /* [in] */ IFabricAsyncOperationCallback * callback,
     /* [out, retval] */ IFabricAsyncOperationContext ** context)
 {
-    wstring parsedTaskId;
+    std::wstring parsedTaskId;
     HRESULT hr = StringUtility::LpcwstrToWstring(taskId, false, parsedTaskId);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
@@ -476,7 +475,7 @@ HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::BeginFinishInfrastructu
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::EndFinishInfrastructureTask(
@@ -498,7 +497,7 @@ HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::BeginQueryInfrastructur
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComInfrastructureServiceAgent::EndQueryInfrastructureTask(

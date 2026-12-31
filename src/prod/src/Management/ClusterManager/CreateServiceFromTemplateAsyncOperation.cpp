@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "CreateServiceFromTemplateAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -32,7 +31,7 @@ AsyncOperationSPtr CreateServiceFromTemplateAsyncOperation::BeginAcceptRequest(
             ServiceModelTypeName(body.ServiceType),
             body.PackageActivationMode,
             std::move(const_cast<Common::ByteBuffer &>(body.InitializationData)),
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -40,7 +39,7 @@ AsyncOperationSPtr CreateServiceFromTemplateAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

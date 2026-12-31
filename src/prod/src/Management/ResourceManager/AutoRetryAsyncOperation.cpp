@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Store;
@@ -25,8 +24,8 @@ AutoRetryAsyncOperation<TReceiverContext>::AutoRetryAsyncOperation(
 	AsyncCallback const & callback,
 	AsyncOperationSPtr const & parent)
 	: ReplicaActivityAsyncOperation<TReceiverContext>(
-		move(requestMsg),
-		move(receiverContext),
+		std::move(requestMsg),
+		std::move(receiverContext),
 		timeout,
 		callback,
 		parent)
@@ -80,7 +79,7 @@ void AutoRetryAsyncOperation<TReceiverContext>::Complete(AsyncOperationSPtr cons
 		// to the client.
 		if (error.IsError(ErrorCodeValue::StaleRequest))
 		{
-			finalError = ErrorCode(ErrorCodeValue::StoreSequenceNumberCheckFailed, wstring(error.Message));
+			finalError = ErrorCode(ErrorCodeValue::StoreSequenceNumberCheckFailed, std::wstring(error.Message));
 		}
 	}
 

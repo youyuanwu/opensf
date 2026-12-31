@@ -12,7 +12,6 @@ import opensf.fabrictypes;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;
 
@@ -49,7 +48,7 @@ namespace Reliability
     }
 }
 
-wstring AccessStatus::ToString(AccessStatus::Enum accessStatus)
+std::wstring AccessStatus::ToString(AccessStatus::Enum accessStatus)
 {
     switch (accessStatus)
     {

@@ -24,6 +24,7 @@ Revision History:
 
 #include <ktl.h>
 
+import std;
 
 class KBufferStandard : public KBuffer 
 {

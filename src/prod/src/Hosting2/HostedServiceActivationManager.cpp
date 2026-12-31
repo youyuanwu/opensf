@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -25,7 +24,6 @@ import opensf.hosting.process;
 import opensf.os.environment;
 import opensf.servicemodel.federation;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -284,7 +282,7 @@ private:
     }
 
 private:
-    vector<HostedServiceSPtr> hostedServices;
+    std::vector<HostedServiceSPtr> hostedServices;
     TimeoutHelper timeoutHelper_;
     HostedServiceActivationManager & owner_;
     atomic_uint64 pendingOperationCount_;
@@ -341,7 +339,7 @@ private:
 
     void DeactivateHostedServices(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<HostedServiceSPtr> hostedServices = owner_.servicesMap_->Close(); 
+        std::vector<HostedServiceSPtr> hostedServices = owner_.servicesMap_->Close();
         Trace.WriteInfo(TraceType_ActivationManager,
             owner_.Root.TraceId,
             "Shutting down Hosted Services on FabricHost close. HostedServices count {0}",
@@ -475,7 +473,7 @@ public:
         : AsyncOperation(callback, parent),
         owner_(owner),
         hostedService_(hostedService),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -560,7 +558,7 @@ public:
         hostedService_(hostedService),
         section_(),
         params_(params),
-        context_(move(context)),
+        context_(std::move(context)),
         retryCount_(0)
     {
     }
@@ -568,7 +566,7 @@ public:
     UpdateHostedServiceAsyncOperation(
         /* [in] */ HostedServiceActivationManager& owner,
         /* [in] */ HostedServiceSPtr const & hostedService,
-        /* [in] */ wstring const & section,
+        /* [in] */ std::wstring const & section,
         /* [in] */ AsyncCallback const & callback,
         /* [in] */ AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -693,7 +691,7 @@ private:
 
     HostedServiceActivationManager& owner_;
     HostedServiceSPtr hostedService_;
-    wstring section_;
+    std::wstring section_;
     HostedServiceParameters params_;
     IpcReceiverContextUPtr context_;
     int retryCount_;
@@ -714,7 +712,7 @@ public:
         owner_(owner),
         hostedService_(hostedService),
         stopGracefully_(stopGracefully),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -785,12 +783,12 @@ HostedServiceActivationManager::HostedServiceActivationManager(
     , skipFabricSetup_(skipFabricSetup)
     , isSystem_(false)
 {
-    auto map = make_shared<HostedServiceMap>();
-    servicesMap_ = move(map);
+    auto map = std::make_shared<HostedServiceMap>();
+    servicesMap_ = std::move(map);
 
 #ifndef SF_PROCESS_ONLY_HOSTING
-    auto endpointProvider = make_unique<HttpEndpointSecurityProvider>(root);
-    endpointProvider_ = move(endpointProvider);
+    auto endpointProvider = std::make_unique<HttpEndpointSecurityProvider>(root);
+    endpointProvider_ = std::move(endpointProvider);
 #endif
 }
 
@@ -838,7 +836,7 @@ void HostedServiceActivationManager::OnAbort()
 #ifndef SF_PROCESS_ONLY_HOSTING
     this->endpointProvider_->Abort();
 #endif
-    vector<HostedServiceSPtr> hostedServices = this->servicesMap_->Close();
+    std::vector<HostedServiceSPtr> hostedServices = this->servicesMap_->Close();
     for(auto iter = hostedServices.begin(); iter != hostedServices.end(); iter++)
     {
         (*iter)->AbortAndWaitForTermination();
@@ -847,7 +845,7 @@ void HostedServiceActivationManager::OnAbort()
     UnregisterIpcRequestHandler();
 }
 
-ErrorCode HostedServiceActivationManager::ValidateRunasParams(wstring AccountName, SecurityPrincipalAccountType::Enum AccountType, wstring Password)
+ErrorCode HostedServiceActivationManager::ValidateRunasParams(std::wstring AccountName, SecurityPrincipalAccountType::Enum AccountType, std::wstring Password)
 {
     // Validate AccountType.
     SecurityPrincipalAccountType::Validate(AccountType);
@@ -885,17 +883,17 @@ void HostedServiceActivationManager::SendReply(
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     FabricHostOperationReply replyBody(error);
-    MessageUPtr reply = make_unique<Message>(replyBody);
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>(replyBody);
+    context->Reply(std::move(reply));
 }
 
 ErrorCode HostedServiceActivationManager::CreateSecurityUser(
-    wstring const & applicationId,
-    wstring const & serviceNodeName,
+    std::wstring const & applicationId,
+    std::wstring const & serviceNodeName,
     bool runasSpecified,
     SecurityPrincipalAccountType::Enum runasAccountType,
-    wstring const & runasAccountName,
-    wstring const & runasPassword,
+    std::wstring const & runasAccountName,
+    std::wstring const & runasPassword,
     bool runasPasswordEncrypted,
     /* [out] */ SecurityUserSPtr & secUser)
 {
@@ -933,7 +931,7 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(
         }
 
         // HostedService like Fabric.exe needs to be added to FabricAdmins group.
-        vector<wstring> runasGroupMembership;
+        std::vector<std::wstring> runasGroupMembership;
         runasGroupMembership.push_back(FabricConstants::WindowsFabricAdministratorsGroupName);
 
 
@@ -973,11 +971,11 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(HostedServiceParame
         secUser);
 }
 
-ErrorCode HostedServiceActivationManager::CreateSecurityUser(wstring const & section, StringMap const & entries, /* [out] */ SecurityUserSPtr & secUser)
+ErrorCode HostedServiceActivationManager::CreateSecurityUser(std::wstring const & section, StringMap const & entries, /* [out] */ SecurityUserSPtr & secUser)
 {
-    wstring runasAccountName;
+    std::wstring runasAccountName;
     SecurityPrincipalAccountType::Enum runasAccountType = SecurityPrincipalAccountType::NetworkService;
-    wstring runasPassword;
+    std::wstring runasPassword;
     bool runasPasswordEncrypted = false;
     bool runasSpecified = false;
 
@@ -1010,7 +1008,7 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(wstring const & sec
         }
     }
 
-    wstring serviceNodeName;
+    std::wstring serviceNodeName;
     auto nodeIter = entries.find(Constants::HostedServiceParamServiceNodeName);
     if(nodeIter != entries.end())
     {
@@ -1028,7 +1026,7 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(wstring const & sec
         secUser);
 }
 
-void HostedServiceActivationManager::GetHostedServiceCertificateThumbprint(StringMap const & entries, /* [out] */ wstring & thumbprint)
+void HostedServiceActivationManager::GetHostedServiceCertificateThumbprint(StringMap const & entries, /* [out] */ std::wstring & thumbprint)
 {
     auto iter = entries.find(Constants::HostedServiceSSLCertFindValue);
     if (iter == entries.end())
@@ -1042,7 +1040,7 @@ void HostedServiceActivationManager::GetHostedServiceCertificateThumbprint(Strin
 ErrorCode HostedServiceActivationManager::CreateContainerActivatorService(
     /* [out] */ HostedServiceSPtr & containerActivatorSerivce)
 {
-    wstring fabricCodePath;
+    std::wstring fabricCodePath;
     auto error = FabricEnvironment::GetFabricCodePath(fabricCodePath);
     if (!error.IsSuccess())
     {
@@ -1055,7 +1053,7 @@ ErrorCode HostedServiceActivationManager::CreateContainerActivatorService(
         return error;
     }
 
-    wstring serviceNodeName(L"NodeNameDontExist");
+    std::wstring serviceNodeName(L"NodeNameDontExist");
 
     auto exePath = Path::Combine(fabricCodePath, Constants::FabricContainerActivatorServiceExeName);
     if (!File::Exists(exePath))
@@ -1093,19 +1091,19 @@ ErrorCode HostedServiceActivationManager::CreateContainerActivatorService(
 }
 
 #endif
-HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring const & section, StringMap const & entries)
+HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(std::wstring const & section, StringMap const & entries)
 {
     HostedServiceSPtr hostedService=nullptr;
-    wstring serviceName = section;
-    wstring exeName;
-    wstring args;
-    wstring workingDir;
-    wstring environment;
-    wstring endpointProtocol;
+    std::wstring serviceName = section;
+    std::wstring exeName;
+    std::wstring args;
+    std::wstring workingDir;
+    std::wstring environment;
+    std::wstring endpointProtocol;
     std::uint32_t port = 0;
-    wstring sslCertFindValue;
-    wstring sslCertStoreLocation;
-    wstring serviceNodeName;
+    std::wstring sslCertFindValue;
+    std::wstring sslCertStoreLocation;
+    std::wstring serviceNodeName;
     X509FindType::Enum sslCertFindType = X509FindType::FindByThumbprint;
     ServiceModel::ResourceGovernancePolicyDescription rgPolicyDescription = ServiceModel::ResourceGovernancePolicyDescription();
 
@@ -1340,7 +1338,7 @@ void HostedServiceActivationManager::EnableChangeMonitoring()
     FabricHostConfig::GetConfig().RegisterForUpdates(Constants::HostedServiceSectionName, this);
 }
 
-void HostedServiceActivationManager::OnConfigChange(wstring const & section, wstring const & key)
+void HostedServiceActivationManager::OnConfigChange(std::wstring const & section, std::wstring const & key)
 {
     Trace.WriteNoise(
         TraceType_ActivationManager,
@@ -1368,8 +1366,8 @@ void HostedServiceActivationManager::OnConfigChange(wstring const & section, wst
     bool shouldUpdate = false;
     HostedServiceSPtr newService = nullptr;;
     ErrorCode error;
-    wstring thumbprint;
-    wstring arguments;
+    std::wstring thumbprint;
+    std::wstring arguments;
 
     FabricHostConfig::GetConfig().GetKeyValues(section, entries);
 
@@ -1553,7 +1551,7 @@ void HostedServiceActivationManager::OnHostedServiceTerminated(
         this->NotifyHostedServiceTermination(serviceName);
 #endif
 
-        vector<wstring> childServiceNames;
+        std::vector<std::wstring> childServiceNames;
         hostedService->ClearChildServices(childServiceNames);
         if (! childServiceNames.empty())
         {
@@ -1667,7 +1665,7 @@ void HostedServiceActivationManager::OnHostedServiceTerminated(
 }
 
 #ifndef SF_PROCESS_ONLY_HOSTING
-void HostedServiceActivationManager::NotifyHostedServiceTermination(wstring const & hostedServiceName)
+void HostedServiceActivationManager::NotifyHostedServiceTermination(std::wstring const & hostedServiceName)
 {
     if (StringUtility::AreEqualCaseInsensitive(
         hostedServiceName, 
@@ -1696,7 +1694,7 @@ void HostedServiceActivationManager::ProcessIpcMessage(
     /* [in] */ Message & message,
     /* [in] */ IpcReceiverContextUPtr & context)
 {
-    wstring const & action = message.Action;
+    std::wstring const & action = message.Action;
     WriteNoise(
         TraceType_ActivationManager,
         Root.TraceId,
@@ -1870,11 +1868,11 @@ void HostedServiceActivationManager::ProcessActivateHostedServiceRequest(
     
     if (newService)
     {
-        StartHostedService(newService, move(context));
+        StartHostedService(newService, std::move(context));
     }
     else if (shouldUpdate)
     {
-        UpdateHostedService(hostedService, params, move(context));
+        UpdateHostedService(hostedService, params, std::move(context));
     }
 
     return;
@@ -1948,7 +1946,7 @@ void HostedServiceActivationManager::ProcessDeactivateHostedServiceRequest(
     }
 
     //  If the service was successfully removed from the map, stop it
-    StopHostedService(hostedService, request.Graceful, move(context));
+    StopHostedService(hostedService, request.Graceful, std::move(context));
 }
 
 void HostedServiceActivationManager::StartHostedService(
@@ -1958,7 +1956,7 @@ void HostedServiceActivationManager::StartHostedService(
     auto op = AsyncOperation::CreateAndStart<StartHostedServiceAsyncOperation>(
         *this,
         hostedService,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
         { 
             this->FinishStartHostedService(operation, false); 
@@ -1994,7 +1992,7 @@ void HostedServiceActivationManager::UpdateHostedService(
         *this,
         hostedService,
         params,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
         {
             this->FinishUpdateHostedService(operation, false);
@@ -2006,7 +2004,7 @@ void HostedServiceActivationManager::UpdateHostedService(
 
 void HostedServiceActivationManager::UpdateHostedService(
     /* [in] */ HostedServiceSPtr const & hostedService,
-    /* [in] */ wstring const & section)
+    /* [in] */ std::wstring const & section)
 {
     auto op =  AsyncOperation::CreateAndStart<UpdateHostedServiceAsyncOperation>(
         *this,
@@ -2047,7 +2045,7 @@ void HostedServiceActivationManager::StopHostedService(
         *this,
         hostedService,
         stopGracefully,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
         { 
             this->FinishStopHostedService(operation, false); 

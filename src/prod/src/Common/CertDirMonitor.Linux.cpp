@@ -31,7 +31,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static StringLiteral const CertDirMonitorTrace("CertDirMonitor");
 
@@ -64,7 +63,7 @@ CertDirMonitor::CertDirMonitor() : inotifyFd_(inotify_init1(IN_CLOEXEC)), wd_(-1
     WaitForNextChange();
 }
 
-bool CertDirMonitor::IsCertFile(const string &fileName)
+bool CertDirMonitor::IsCertFile(const std::string &fileName)
 {
     const char *ext = strrchr(fileName.c_str(), '.');
     if (!ext) return false;
@@ -107,7 +106,7 @@ static ErrorCode SetDefaultMode(const char* filepath)
     return error;
 }
 
-static bool CompareFileContent(const string &fn1, const string &fn2)
+static bool CompareFileContent(const std::string &fn1, const std::string &fn2)
 {
     bool res = false;
     int fd1 = -1, fd2 = -1;
@@ -135,7 +134,7 @@ static bool CompareFileContent(const string &fn1, const string &fn2)
     return res;
 }
 
-ErrorCode CertDirMonitor::StartWatch(const string &srcPath, const string &destPath)
+ErrorCode CertDirMonitor::StartWatch(const std::string &srcPath, const std::string &destPath)
 {
     ErrorCode error;
 
@@ -160,8 +159,8 @@ ErrorCode CertDirMonitor::StartWatch(const string &srcPath, const string &destPa
             auto const filename = search->GetCurrentPath();
 
             //skip copying when dest file exists with same content
-            string srcFilePath = StringUtility::Utf16ToUtf8(Path::Combine(srcPath_, filename));
-            string destFilePath = StringUtility::Utf16ToUtf8(Path::Combine(destPath_, filename));
+            std::string srcFilePath = StringUtility::Utf16ToUtf8(Path::Combine(srcPath_, filename));
+            std::string destFilePath = StringUtility::Utf16ToUtf8(Path::Combine(destPath_, filename));
             if (CompareFileContent(srcFilePath, destFilePath)) continue;
 
             error = File::Copy(Path::Combine(srcPath_, filename), Path::Combine(destPath_, filename), true);
@@ -172,7 +171,7 @@ ErrorCode CertDirMonitor::StartWatch(const string &srcPath, const string &destPa
             }
             else
             {
-                string destPathA = StringUtility::Utf16ToUtf8(Path::Combine(destPath_, filename));
+                std::string destPathA = StringUtility::Utf16ToUtf8(Path::Combine(destPath_, filename));
                 SetDefaultMode(destPathA.c_str());
             }
         }
@@ -247,14 +246,14 @@ void CertDirMonitor::ProcessNotifications()
         ++count;
         WriteInfo(CertDirMonitorTrace,
                   "ProcessNotifications: event retrieved: wd = {0}, mask = {1:x}, name = '{2}', count = {3}",
-                  event->wd, event->mask, (event->len > 0) ? string(event->name) : "", count);
+                  event->wd, event->mask, (event->len > 0) ? std::string(event->name) : "", count);
 
-        if ((event->len > 0) && IsCertFile(string(event->name)))
+        if ((event->len > 0) && IsCertFile(std::string(event->name)))
         {
             if (event->mask & (IN_CLOSE_WRITE | IN_MOVED_TO))
             {
-                wstring srcFilePathW = Path::Combine(srcPath_, StringUtility::Utf8ToUtf16(event->name));
-                wstring dstFilePathW = Path::Combine(destPath_, StringUtility::Utf8ToUtf16(event->name));
+                std::wstring srcFilePathW = Path::Combine(srcPath_, StringUtility::Utf8ToUtf16(event->name));
+                std::wstring dstFilePathW = Path::Combine(destPath_, StringUtility::Utf8ToUtf16(event->name));
                 if (CompareFileContent(StringUtility::Utf16ToUtf8(srcFilePathW), StringUtility::Utf16ToUtf8(dstFilePathW)))
                 {
                     WriteInfo(CertDirMonitorTrace, "ProcessNotifications: Skip copying {0} to {1} since content is same.",
@@ -267,12 +266,12 @@ void CertDirMonitor::ProcessNotifications()
                     WriteWarning(CertDirMonitorTrace, "ProcessNotifications: failed to copy {0} to {1}",
                                  srcFilePathW, dstFilePathW);
                 }
-                string destPathA = StringUtility::Utf16ToUtf8(dstFilePathW);
+                std::string destPathA = StringUtility::Utf16ToUtf8(dstFilePathW);
                 SetDefaultMode(destPathA.c_str());
             }
             else if (event->mask & (IN_DELETE|IN_MOVED_FROM))
             {
-                wstring dstFilePathW = Path::Combine(destPath_, StringUtility::Utf8ToUtf16(event->name));
+                std::wstring dstFilePathW = Path::Combine(destPath_, StringUtility::Utf8ToUtf16(event->name));
                 File::Delete(dstFilePathW, false);
             }
         }

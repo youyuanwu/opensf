@@ -7,7 +7,6 @@ import std;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,8 +31,8 @@ VersionedServiceTypeIdentifier::VersionedServiceTypeIdentifier(VersionedServiceT
 }
 
 VersionedServiceTypeIdentifier::VersionedServiceTypeIdentifier(VersionedServiceTypeIdentifier && other)
-    : id_(move(other.id_)),
-    servicePackageVersionInstance_(move(other.servicePackageVersionInstance_))
+    : id_(std::move(other.id_)),
+    servicePackageVersionInstance_(std::move(other.servicePackageVersionInstance_))
 {
 }
 
@@ -52,8 +51,8 @@ VersionedServiceTypeIdentifier const & VersionedServiceTypeIdentifier::operator 
 {
     if (this != &other)
     {
-        this->id_ = move(other.id_);
-        this->servicePackageVersionInstance_ = move(other.servicePackageVersionInstance_);
+        this->id_ = std::move(other.id_);
+        this->servicePackageVersionInstance_ = std::move(other.servicePackageVersionInstance_);
     }
 
     return *this;
@@ -100,7 +99,7 @@ void VersionedServiceTypeIdentifier::WriteTo(TextWriter & w, FormatOptions const
     w.Write(ToString());
 }
 
-wstring VersionedServiceTypeIdentifier::ToString() const 
+std::wstring VersionedServiceTypeIdentifier::ToString() const
 {
     std::wstring str;
     Common::StringWriter writer(str);
@@ -115,7 +114,7 @@ wstring VersionedServiceTypeIdentifier::ToString() const
 std::string VersionedServiceTypeIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "{{0},{1}}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ServiceModel::ServiceTypeIdentifier>(format, name + ".serviceTypeId", index);
     traceEvent.AddEventField<ServiceModel::ServicePackageVersionInstance>(format, name + ".servicePkgVersionInstance", index);

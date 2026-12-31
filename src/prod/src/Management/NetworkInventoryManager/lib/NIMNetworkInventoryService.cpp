@@ -18,7 +18,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability::FailoverManagerComponent;
@@ -72,7 +71,7 @@ public:
         /* [out] */ TReply & reply)
     {
         auto thisPtr = AsyncOperation::End<NIMRequestAsyncOperation>(operation);
-        reply = move(thisPtr->reply_);
+        reply = std::move(thisPtr->reply_);
         return thisPtr->Error;
     }
 
@@ -87,7 +86,7 @@ protected:
 
         NodeId target = nodeInstance_.Id;
 
-        auto operation = owner_.FM.Federation.BeginRouteRequest(move(request),
+        auto operation = owner_.FM.Federation.BeginRouteRequest(std::move(request),
             nodeInstance_.Id,
             nodeInstance_.InstanceId,
             true,
@@ -133,7 +132,7 @@ private:
 
     MessageUPtr CreateMessageRequest()
     {
-        MessageUPtr message = make_unique<Transport::Message>(requestMessageBody_);
+        MessageUPtr message = std::make_unique<Transport::Message>(requestMessageBody_);
 
         message->Headers.Add(ActorHeader(Actor::NetworkInventoryAgent));
         message->Headers.Add(ActionHeader(TRequest::ActionName));
@@ -141,7 +140,7 @@ private:
         WriteNoise(NIMNetworkInventoryProvider, "CreateActivateHostedServiceRequest: Message={0}, Body={1}",
             *message, requestMessageBody_);
 
-        return move(message);
+        return std::move(message);
     }
 
     TimeoutHelper timeoutHelper_;
@@ -173,14 +172,14 @@ ErrorCode NetworkInventoryService::Initialize()
     auto bottom = NetworkInventoryManagerConfig::GetConfig().NIMMacPoolStart;
     auto top = NetworkInventoryManagerConfig::GetConfig().NIMMacPoolEnd;
 
-    macAddressPool_ = make_shared<NIMMACAllocationPool>();
+    macAddressPool_ = std::make_shared<NIMMACAllocationPool>();
     this->macAddressPool_->Initialize(bottom, top);
 
-    this->vsidPool_ = make_shared<NIMVSIDAllocationPool>();
+    this->vsidPool_ = std::make_shared<NIMVSIDAllocationPool>();
     this->vsidPool_->InitializeScalar(NetworkInventoryManagerConfig::GetConfig().NIMVSIDRangeStart, 
         NetworkInventoryManagerConfig::GetConfig().NIMVSIDRangeEnd);
 
-    this->allocationManagerUPtr_ = make_unique<NetworkInventoryAllocationManager>(*this);
+    this->allocationManagerUPtr_ = std::make_unique<NetworkInventoryAllocationManager>(*this);
     
     error = this->allocationManagerUPtr_->Initialize(this->macAddressPool_, this->vsidPool_);
     if (!error.IsSuccess())
@@ -243,7 +242,7 @@ void NetworkInventoryService::ProcessMessage(
     /* [in] */ Transport::MessageUPtr & message,
     /* [in] */ Federation::RequestReceiverContextUPtr & context)
 {
-    wstring const & action = message->Action;
+    std::wstring const & action = message->Action;
     if (action == Management::NetworkInventoryManager::NetworkAllocationRequestMessage::ActionName)
     {
         this->OnNetworkAllocationRequest(message, context);
@@ -316,7 +315,7 @@ void NetworkInventoryService::OnNetworkAllocationRequest(
         auto error = allocationManagerUPtr_->EndAcquireEntryBlock(contextSPtr, reply);
 
         Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
-        context->Reply(move(replyMsg));
+        context->Reply(std::move(replyMsg));
 
         if (error.IsSuccess())
         {
@@ -368,7 +367,7 @@ void NetworkInventoryService::OnNetworkCreateRequest(
 
         Reliability::BasicFailoverReplyMessageBody reply(error.ReadValue());
         Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(reply);
-        context->Reply(move(replyMsg));
+        context->Reply(std::move(replyMsg));
     },
         this->FM.CreateAsyncOperationRoot());
 
@@ -388,8 +387,8 @@ Common::AsyncOperationSPtr NetworkInventoryService::BeginNetworkCreate(
     int prefix = 0;
     std::wstring gateway;
 
-    vector<wstring> segments;
-    StringUtility::Split<wstring>(subnet, segments, L"//");
+    std::vector<std::wstring> segments;
+    StringUtility::Split<std::wstring>(subnet, segments, L"//");
     if (segments.size() != 2)
     {
         WriteError(NIMNetworkInventoryProvider, "OnNetworkCreateRequest Failed: wrong subnet specified: [{0}]",
@@ -416,7 +415,7 @@ Common::AsyncOperationSPtr NetworkInventoryService::BeginNetworkCreate(
     // GW is the first IP in the subnet
     gateway = NIMIPv4AllocationPool::GetIpString(++ipScalar);
 
-    auto networkDefinition = make_shared<NetworkDefinition>(
+    auto networkDefinition = std::make_shared<NetworkDefinition>(
         netName,
         netName,
         subnet,
@@ -518,7 +517,7 @@ void NetworkInventoryService::OnNetworkRemoveRequest(
 
         Reliability::BasicFailoverReplyMessageBody replyBody(error.ReadValue());
         Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(replyBody);
-        context->Reply(move(replyMsg));
+        context->Reply(std::move(replyMsg));
 
     });
 
@@ -554,7 +553,7 @@ void NetworkInventoryService::OnNetworkValidateRequest(
 
     Reliability::BasicFailoverReplyMessageBody reply(error.ReadValue());
     Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(reply);
-    context->Reply(move(replyMsg));
+    context->Reply(std::move(replyMsg));
 }
 
 
@@ -591,7 +590,7 @@ void NetworkInventoryService::OnNetworkNodeRemoveRequest(
         }
 
         Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
-        context->Reply(move(replyMsg));
+        context->Reply(std::move(replyMsg));
     });
 
     context.release();
@@ -626,9 +625,9 @@ void NetworkInventoryService::OnRequestPublishNetworkTablesRequest(
             error);
     }
 
-    std::shared_ptr<NetworkErrorCodeResponseMessage> reply = make_shared<NetworkErrorCodeResponseMessage>(0, error);
+    std::shared_ptr<NetworkErrorCodeResponseMessage> reply = std::make_shared<NetworkErrorCodeResponseMessage>(0, error);
     Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
-    context->Reply(move(replyMsg));
+    context->Reply(std::move(replyMsg));
 }
 
 void NetworkInventoryService::OnNetworkEnumerationRequest(
@@ -664,7 +663,7 @@ void NetworkInventoryService::OnNetworkEnumerationRequest(
         }
 
         Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
-        context->Reply(move(replyMsg));
+        context->Reply(std::move(replyMsg));
 
     });
 
@@ -682,13 +681,13 @@ ErrorCode NetworkInventoryService::EnumerateNetworks(
     WriteNoise(NIMNetworkInventoryProvider, "Processing EnumerateNetworks: id={0}",
         activityId);
 
-    wstring desiredNetworkName;
+    std::wstring desiredNetworkName;
     bool netName = queryArgs.TryGetValue(Query::QueryResourceProperties::Network::NetworkName, desiredNetworkName);
 
-    wstring desiredStatusFilter;
+    std::wstring desiredStatusFilter;
     bool netFilter = queryArgs.TryGetValue(Query::QueryResourceProperties::Network::NetworkStatusFilter, desiredStatusFilter);
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     queryArgs.TryGetValue(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     auto networkList = allocationManagerUPtr_->NetworkEnumerate(
@@ -707,12 +706,12 @@ ErrorCode NetworkInventoryService::EnumerateNetworks(
 
     //--------
     // Sort the networks by the name.
-    sort(networkList.begin(), networkList.end(), [](ModelV2::NetworkResourceDescriptionQueryResult const & l, ModelV2::NetworkResourceDescriptionQueryResult const & r)
+    std::sort(networkList.begin(), networkList.end(), [](ModelV2::NetworkResourceDescriptionQueryResult const & l, ModelV2::NetworkResourceDescriptionQueryResult const & r)
     {
         return l.NetworkName < r.NetworkName;
     });
 
-    queryResult = QueryResult(move(networkList));
+    queryResult = QueryResult(std::move(networkList));
     return error;
 }
 
@@ -726,12 +725,12 @@ ErrorCode NetworkInventoryService::GetNetworkApplicationList(
     WriteNoise(NIMNetworkInventoryProvider, "Processing GetNetworkApplicationList: id={0}",
         activityId);
 
-    wstring desiredNetworkName;
+    std::wstring desiredNetworkName;
     queryArgs.TryGetValue(Query::QueryResourceProperties::Network::NetworkName, desiredNetworkName);
 
     auto applicationList = allocationManagerUPtr_->GetNetworkApplicationList(desiredNetworkName);
 
-    queryResult = QueryResult(move(applicationList));
+    queryResult = QueryResult(std::move(applicationList));
     return error;
 }
 
@@ -746,12 +745,12 @@ ErrorCode NetworkInventoryService::GetApplicationNetworkList(
     WriteNoise(NIMNetworkInventoryProvider, "Processing GetApplicationNetworkList: id={0}",
         activityId);
 
-    wstring desiredApplicationName;
+    std::wstring desiredApplicationName;
     queryArgs.TryGetValue(Query::QueryResourceProperties::Application::ApplicationName, desiredApplicationName);
 
     auto networkList = allocationManagerUPtr_->GetApplicationNetworkList(desiredApplicationName);
 
-    queryResult = QueryResult(move(networkList));
+    queryResult = QueryResult(std::move(networkList));
     return error;
 }
 
@@ -771,12 +770,12 @@ ErrorCode NetworkInventoryService::GetNetworkNodeList(
     WriteNoise(NIMNetworkInventoryProvider, "Processing GetNetworkNodeList: id={0}",
         activityId);
 
-    wstring desiredNetworkName;
+    std::wstring desiredNetworkName;
     queryArgs.TryGetValue(Query::QueryResourceProperties::Network::NetworkName, desiredNetworkName);
 
     auto nodeList = allocationManagerUPtr_->GetNetworkNodeList(desiredNetworkName);
 
-    queryResult = QueryResult(move(nodeList));
+    queryResult = QueryResult(std::move(nodeList));
     return error;
 }
 
@@ -793,7 +792,7 @@ ErrorCode NetworkInventoryService::GetDeployedNetworkList(
 
     auto networkList = allocationManagerUPtr_->GetDeployedNetworkList();
 
-    queryResult = QueryResult(move(networkList));
+    queryResult = QueryResult(std::move(networkList));
     return error;
 }
 

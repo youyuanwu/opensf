@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -128,7 +127,7 @@ Common::ErrorCode LocalResourceManager::AdjustCPUPoliciesForCodePackage(
 #else
         double shares = fractionOfSp * Constants::JobObjectCpuCyclesNumber;
         // On all supported systems we will use shares on ALL cores in the system
-        shares = shares * (numCoresAllocated / max(numAvailableCores_, systemCpuCores_));
+        shares = shares * (numCoresAllocated / std::max(numAvailableCores_, systemCpuCores_));
         rg.CpuShares = static_cast<unsigned int>(shares);
 #endif
     }
@@ -512,7 +511,7 @@ Common::ErrorCode LocalResourceManager::RegisterServicePackageInternal(
     memoryMBInUse_ += memoryRequested;
 
 
-    registeredSPs_.insert(make_pair(packageId, rgSettings));
+    registeredSPs_.insert(std::make_pair(packageId, rgSettings));
     WriteInfo(
         Trace_LocalResourceManager,
         Root.TraceId,
@@ -688,6 +687,6 @@ void LocalResourceManager::SendAvailableContainerImagesToFM() const
         hosting_.NodeId,
         images_);
 
-    SendAvailableContainerImagesEventArgs eventArgs(move(images_), hosting_.NodeId);
-    hosting_.EventDispatcherObj->EnqueueAvaialableImagesEvent(move(eventArgs));
+    SendAvailableContainerImagesEventArgs eventArgs(std::move(images_), hosting_.NodeId);
+    hosting_.EventDispatcherObj->EnqueueAvaialableImagesEvent(std::move(eventArgs));
 }

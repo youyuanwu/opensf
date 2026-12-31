@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <queue>
 #include "Common/WaitHandle.h"
 
 namespace Store

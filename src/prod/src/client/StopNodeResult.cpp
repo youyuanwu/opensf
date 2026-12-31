@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IStopNodeResult.h"
 #include "StopNodeResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 StopNodeResult::StopNodeResult(
     StopNodeStatus && nodeStatus)
-    : nodeStatus_(move(nodeStatus))
+    : nodeStatus_(std::move(nodeStatus))
 {
 }
 
-shared_ptr<NodeResult> const & StopNodeResult::GetNodeResult()
+std::shared_ptr<NodeResult> const & StopNodeResult::GetNodeResult()
 {
     return nodeStatus_.GetNodeResult();
 }

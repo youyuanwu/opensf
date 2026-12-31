@@ -4,6 +4,9 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+
 namespace Store
 {
     class AzureStorageClient

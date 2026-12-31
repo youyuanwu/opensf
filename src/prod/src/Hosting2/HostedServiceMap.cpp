@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/RwLock.h"
 #include "Common/StringUtility.h"
 
@@ -11,7 +10,6 @@ import std;
 import opensf.common.error;
 import opensf.hosting.config;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -39,14 +37,14 @@ ErrorCode HostedServiceMap::Add(HostedServiceSPtr const & hostedService)
         }
         else
         {
-            map_.insert(make_pair(hostedService->ServiceName, hostedService));
+            map_.insert(std::make_pair(hostedService->ServiceName, hostedService));
         }
     }
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode HostedServiceMap::Contains(wstring const & serviceName, /* [out] */ bool & contains)
+ErrorCode HostedServiceMap::Contains(std::wstring const & serviceName, /* [out] */ bool & contains)
 {
     HostedServiceSPtr hostedService;
     auto error = this->Get(serviceName, hostedService);
@@ -68,7 +66,7 @@ ErrorCode HostedServiceMap::Contains(wstring const & serviceName, /* [out] */ bo
 }
 
 ErrorCode HostedServiceMap::Get(
-    wstring const & serviceName, 
+    std::wstring const & serviceName,
     /* [out] */ HostedServiceSPtr & hostedService)
 {
     {
@@ -88,7 +86,7 @@ ErrorCode HostedServiceMap::Get(
 }
 
 ErrorCode HostedServiceMap::Remove(
-    wstring const & serviceName)
+    std::wstring const & serviceName)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -106,9 +104,9 @@ ErrorCode HostedServiceMap::Remove(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<HostedServiceSPtr> HostedServiceMap::Close()
+std::vector<HostedServiceSPtr> HostedServiceMap::Close()
 {
-    vector<HostedServiceSPtr> retval;
+    std::vector<HostedServiceSPtr> retval;
 
     {
         AcquireWriteLock writelock(lock_);
@@ -116,7 +114,7 @@ vector<HostedServiceSPtr> HostedServiceMap::Close()
         {
             for(auto i = map_.begin(); i != map_.end(); ++i)
             {
-                retval.push_back(move(i->second));
+                retval.push_back(std::move(i->second));
             }
 
             map_.clear();

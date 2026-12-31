@@ -14,7 +14,6 @@
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 class AsyncFabricComponent::OpenAsyncOperation : public AsyncOperation
 {

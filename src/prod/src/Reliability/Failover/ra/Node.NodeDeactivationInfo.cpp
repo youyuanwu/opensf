@@ -10,7 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.messages;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -18,8 +17,8 @@ using namespace Node;
 
 std::string NodeDeactivationInfo::AddField(Common::TraceEvent& traceEvent, std::string const& name)
 {
-    string format = "IsActivated = {0}. SequenceNumber = {1}.";
-    size_t index = 0;
+    std::string format = "IsActivated = {0}. SequenceNumber = {1}.";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<bool>(format, name + ".isActivated", index);
     traceEvent.AddEventField<std::int64_t>(format, name + ".sequenceNumber", index);

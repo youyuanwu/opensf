@@ -13,29 +13,28 @@ import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
 
-GlobalWString FileNamePattern::ArchiveExtension = make_global<wstring>(L"zip");
-GlobalWString FileNamePattern::SettingsFileName = make_global<wstring>(L"Settings.xml");
+GlobalWString FileNamePattern::ArchiveExtension = make_global<std::wstring>(L"zip");
+GlobalWString FileNamePattern::SettingsFileName = make_global<std::wstring>(L"Settings.xml");
 
-wstring FileNamePattern::GetApplicationPackageFileName(
-    wstring const & applicationRolloutVersion)
+std::wstring FileNamePattern::GetApplicationPackageFileName(
+    std::wstring const & applicationRolloutVersion)
 {
-    wstring applicationInstanceFileName(L"App.");
+    std::wstring applicationInstanceFileName(L"App.");
     applicationInstanceFileName.append(applicationRolloutVersion);
     applicationInstanceFileName.append(L".xml");
 
     return applicationInstanceFileName;
 }
 
-wstring FileNamePattern::GetServicePackageFileName(
-    wstring const & servicePackageName,
-    wstring const & servicePackageRolloutVersion)
+std::wstring FileNamePattern::GetServicePackageFileName(
+    std::wstring const & servicePackageName,
+    std::wstring const & servicePackageRolloutVersion)
 {
-    wstring packageFileName(servicePackageName);
+    std::wstring packageFileName(servicePackageName);
     packageFileName.append(L".Package.");
     packageFileName.append(servicePackageRolloutVersion);
     packageFileName.append(L".xml");
@@ -43,11 +42,11 @@ wstring FileNamePattern::GetServicePackageFileName(
     return packageFileName;
 }
 
-wstring FileNamePattern::GetServicePackageContextFileName(
-    wstring const & servicePackageName,
-    wstring const & servicePackageRolloutVersion)
+std::wstring FileNamePattern::GetServicePackageContextFileName(
+    std::wstring const & servicePackageName,
+    std::wstring const & servicePackageRolloutVersion)
 {
-    wstring packageContextFileName(servicePackageName);
+    std::wstring packageContextFileName(servicePackageName);
     packageContextFileName.append(L".Context.");
     packageContextFileName.append(servicePackageRolloutVersion);
     packageContextFileName.append(L".txt");
@@ -55,11 +54,11 @@ wstring FileNamePattern::GetServicePackageContextFileName(
     return packageContextFileName;
 }
 
-wstring FileNamePattern::GetServiceManifestFileName(
-    wstring const & serviceManifestName,
-    wstring const & serviceManifestVersion)
+std::wstring FileNamePattern::GetServiceManifestFileName(
+    std::wstring const & serviceManifestName,
+    std::wstring const & serviceManifestVersion)
 {
-    wstring serviceManifestFileName(serviceManifestName);
+    std::wstring serviceManifestFileName(serviceManifestName);
     serviceManifestFileName.append(L".Manifest.");
     serviceManifestFileName.append(serviceManifestVersion);
     serviceManifestFileName.append(L".xml");
@@ -67,46 +66,46 @@ wstring FileNamePattern::GetServiceManifestFileName(
     return serviceManifestFileName;
 }
 
-wstring FileNamePattern::GetChecksumFileName(
-    wstring const & name)
+std::wstring FileNamePattern::GetChecksumFileName(
+    std::wstring const & name)
 {
-    wstring checksumFileName(name);
+    std::wstring checksumFileName(name);
     checksumFileName.append(L".checksum");
 
     return checksumFileName;
 }
 
 bool FileNamePattern::IsArchiveFile(
-    wstring const & fileName)
+    std::wstring const & fileName)
 {
     return StringUtility::EndsWith(fileName, wformatString(".{0}", *ArchiveExtension));
 }
 
-wstring FileNamePattern::GetSubPackageArchiveFileName(
-    wstring const & packageFolderName)
+std::wstring FileNamePattern::GetSubPackageArchiveFileName(
+    std::wstring const & packageFolderName)
 {
     return wformatString("{0}.{1}", packageFolderName, *ArchiveExtension);
 }
 
-wstring FileNamePattern::GetSubPackageExtractedFolderName(
-    wstring const & archiveFileName)
+std::wstring FileNamePattern::GetSubPackageExtractedFolderName(
+    std::wstring const & archiveFileName)
 {
     auto ext = wformatString(".{0}", *ArchiveExtension);
     auto startPos = archiveFileName.rfind(ext);
-    if (startPos == string::npos)
+    if (startPos == std::string::npos)
     {
         return archiveFileName;
     }
 
     auto result = archiveFileName;
-    StringUtility::Replace<wstring>(result, ext, L"", startPos);
+    StringUtility::Replace<std::wstring>(result, ext, L"", startPos);
     return result;
 }
 
-wstring FolderNamePattern::GetCodePackageFolderName(
-   wstring const & serviceManifestOrPackageName,
-   wstring const & codePackageName,
-   wstring const & codePackageVersion)
+std::wstring FolderNamePattern::GetCodePackageFolderName(
+   std::wstring const & serviceManifestOrPackageName,
+   std::wstring const & codePackageName,
+   std::wstring const & codePackageVersion)
 {
     return GetSubPackageFolderName(
         serviceManifestOrPackageName,
@@ -114,10 +113,10 @@ wstring FolderNamePattern::GetCodePackageFolderName(
         codePackageVersion);
 }
 
-wstring FolderNamePattern::GetDataPackageFolderName(
-    wstring const & serviceManifestOrPackageName,
-    wstring const & dataPackageName,
-    wstring const & dataPackageVersion)
+std::wstring FolderNamePattern::GetDataPackageFolderName(
+    std::wstring const & serviceManifestOrPackageName,
+    std::wstring const & dataPackageName,
+    std::wstring const & dataPackageVersion)
 {
     return GetSubPackageFolderName(
         serviceManifestOrPackageName,
@@ -125,10 +124,10 @@ wstring FolderNamePattern::GetDataPackageFolderName(
         dataPackageVersion);
 }
 
-wstring FolderNamePattern::GetConfigPackageFolderName(
-    wstring const & serviceManifestOrPackageName,
-    wstring const & configPackageName,
-    wstring const & configPackageVersion)
+std::wstring FolderNamePattern::GetConfigPackageFolderName(
+    std::wstring const & serviceManifestOrPackageName,
+    std::wstring const & configPackageName,
+    std::wstring const & configPackageVersion)
 {
     return GetSubPackageFolderName(
         serviceManifestOrPackageName,
@@ -136,12 +135,12 @@ wstring FolderNamePattern::GetConfigPackageFolderName(
         configPackageVersion);
 }
 
-wstring FolderNamePattern::GetSubPackageFolderName(
-    wstring const & serviceManifestOrPackageName,
-    wstring const & subPackageName,
-    wstring const & subPackageVersion)
+std::wstring FolderNamePattern::GetSubPackageFolderName(
+    std::wstring const & serviceManifestOrPackageName,
+    std::wstring const & subPackageName,
+    std::wstring const & subPackageVersion)
 {
-    wstring subPackageFolderName(serviceManifestOrPackageName);
+    std::wstring subPackageFolderName(serviceManifestOrPackageName);
     subPackageFolderName.append(L".");
     subPackageFolderName.append(subPackageName);
     subPackageFolderName.append(L".");

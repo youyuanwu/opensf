@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Timer.h"
@@ -21,7 +20,6 @@ import opensf.clustermanager.operations;
 #include "DeleteComposeDeploymentContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -64,7 +62,7 @@ private:
         }
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             owner_.dockerComposeDeploymentContext_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitDeleteApplicationComplete(operation, false); },
             thisSPtr);
@@ -109,7 +107,7 @@ protected:
         }
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             owner_.dockerComposeDeploymentContext_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -141,7 +139,7 @@ DeleteComposeDeploymentContextAsyncOperation::DeleteComposeDeploymentContextAsyn
         context.TypeName,
         context.TypeVersion,
         L"", // docker compose applications don't have a manifestId currently
-        map<wstring, wstring>(),
+        std::map<std::wstring, std::wstring>(),
         ApplicationDefinitionKind::Enum::Compose)
     , applicationTypeContext_(
         context.TypeName,
@@ -177,7 +175,7 @@ void DeleteComposeDeploymentContextAsyncOperation::DeleteApplication(AsyncOperat
         for (auto iter = dockerComposeDeploymentContext_.PendingDefaultServices.begin(); iter != dockerComposeDeploymentContext_.PendingDefaultServices.end(); ++iter)
         {
             ServiceModelServiceNameEx name(*iter);
-            applicationContext_.AddPendingDefaultService(move(name));
+            applicationContext_.AddPendingDefaultService(std::move(name));
         }
         this->InnerDeleteApplication(thisSPtr);
     }
@@ -346,7 +344,7 @@ ErrorCode DeleteComposeDeploymentContextAsyncOperation::UpdateContextStatusAfter
     }
     else
     {
-        vector<StoreDataComposeDeploymentInstance> composeDeploymentInstances;
+        std::vector<StoreDataComposeDeploymentInstance> composeDeploymentInstances;
         StoreDataComposeDeploymentInstance storeData(
             dockerComposeDeploymentContext_.DeploymentName, 
             dockerComposeDeploymentContext_.TypeVersion);
@@ -380,7 +378,7 @@ ErrorCode DeleteComposeDeploymentContextAsyncOperation::UpdateContextStatusAfter
             }
         }
 
-        unique_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = make_unique<ComposeDeploymentUpgradeContext>(
+        std::unique_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = std::make_unique<ComposeDeploymentUpgradeContext>(
             dockerComposeDeploymentContext_.DeploymentName);
 
         error = storeTx.DeleteIfFound(*composeUpgradeContext);
@@ -423,7 +421,7 @@ void DeleteComposeDeploymentContextAsyncOperation::FinishDelete(AsyncOperationSP
     }
 
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         dockerComposeDeploymentContext_,
         [this](AsyncOperationSPtr const & operation) { this->OnFinishDeleteComplete(operation, false); },
         thisSPtr);

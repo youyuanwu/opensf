@@ -10,7 +10,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -22,15 +21,15 @@ ServiceGroupMemberQueryResult::ServiceGroupMemberQueryResult() :
 
 ServiceGroupMemberQueryResult::ServiceGroupMemberQueryResult(
     Uri const & serviceName,
-    vector<CServiceGroupMemberDescription> & serviceGroupMemberDescriptions) :
+    std::vector<CServiceGroupMemberDescription> & serviceGroupMemberDescriptions) :
     serviceName_(serviceName),
     serviceGroupMemberDescriptions_(serviceGroupMemberDescriptions)
 {
 }
 
 ServiceGroupMemberQueryResult::ServiceGroupMemberQueryResult(ServiceGroupMemberQueryResult && other) :
-    serviceName_(move(other.serviceName_)),
-    serviceGroupMemberDescriptions_(move(other.serviceGroupMemberDescriptions_))
+    serviceName_(std::move(other.serviceName_)),
+    serviceGroupMemberDescriptions_(std::move(other.serviceGroupMemberDescriptions_))
 {
 }
 
@@ -38,8 +37,8 @@ ServiceGroupMemberQueryResult const & ServiceGroupMemberQueryResult::operator = 
 {
     if (this != &other)
     {
-        serviceName_ = move(other.serviceName_);
-        serviceGroupMemberDescriptions_ = move(other.serviceGroupMemberDescriptions_);
+        serviceName_ = std::move(other.serviceName_);
+        serviceGroupMemberDescriptions_ = std::move(other.serviceGroupMemberDescriptions_);
     }
 
     return *this;
@@ -73,7 +72,7 @@ ServiceGroupMemberQueryResult::~ServiceGroupMemberQueryResult()
 
 ServiceGroupMemberQueryResult ServiceGroupMemberQueryResult::CreateServiceGroupMemberQueryResult(
     Uri const & serviceName,
-    vector<CServiceGroupMemberDescription> & cServiceGroupMemberDescriptions)
+    std::vector<CServiceGroupMemberDescription> & cServiceGroupMemberDescriptions)
 {
     return ServiceGroupMemberQueryResult(serviceName, cServiceGroupMemberDescriptions);
 }

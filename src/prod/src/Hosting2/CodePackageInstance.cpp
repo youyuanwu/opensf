@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.hosting.process;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -93,7 +92,7 @@ private:
                 codePackageInstance_.InstanceId);
 
             auto operation = codePackageInstance_.CodePackageObj.Hosting.ApplicationHostManagerObj->BeginActivateCodePackage(
-                dynamic_pointer_cast<CodePackageInstance>(codePackageInstance_.shared_from_this()),
+                std::dynamic_pointer_cast<CodePackageInstance>(codePackageInstance_.shared_from_this()),
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->FinishStartCompleted(operation, false); },
                 thisSPtr);
@@ -118,7 +117,7 @@ private:
 
         {
             AcquireWriteLock lock(codePackageInstance_.Lock);
-            codePackageInstance_.activationId_ = move(activationIdUPtr);
+            codePackageInstance_.activationId_ = std::move(activationIdUPtr);
         }
 
         codePackageInstance_.codePackageRuntimeInformation_ = codePackageRuntimeInformation;
@@ -378,8 +377,8 @@ class CodePackageInstance::GetContaninerInfoAsyncOperation
 public:
     GetContaninerInfoAsyncOperation(
         CodePackageInstance & codePackageInstance,
-        wstring const & containerInfoType,
-        wstring const & containerInfoArgs,
+        std::wstring const & containerInfoType,
+        std::wstring const & containerInfoArgs,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -391,12 +390,12 @@ public:
     {
     }
 
-    static ErrorCode GetContaninerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
+    static ErrorCode GetContaninerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContaninerInfoAsyncOperation>(operation);
         if (thisPtr->Error.ReadValue() == ErrorCodeValue::Success)
         {
-            containerInfo = move(thisPtr->containerInfo_);
+            containerInfo = std::move(thisPtr->containerInfo_);
         }
         return thisPtr->Error.ReadValue();
     }
@@ -478,9 +477,9 @@ private:
 private:
     TimeoutHelper timeoutHelper_;
     CodePackageInstance & codePackageInstance_;
-    wstring containerInfoType_;
-    wstring containerInfoArgs_;
-    wstring containerInfo_;
+    std::wstring containerInfoType_;
+    std::wstring containerInfoArgs_;
+    std::wstring containerInfo_;
 };
 
 class CodePackageInstance::UpdateAsyncOperation
@@ -716,7 +715,7 @@ CodePackageInstance::CodePackageInstance(
     bool isActivator,
     TimeSpan runInterval,
     CodePackage::RunStats & stats,
-    wstring const & runAsId)
+    std::wstring const & runAsId)
     : ComponentRoot(),
     StateMachine(Created),
     codePackageHolder_(codePackageHolder),
@@ -769,12 +768,12 @@ CodePackageInstanceIdentifier const & CodePackageInstance::get_CodePackageInstan
     return this->CodePackageObj.CodePackageInstanceId; 
 }
 
-wstring const & CodePackageInstance::get_Version() const
+std::wstring const & CodePackageInstance::get_Version() const
 { 
     return this->CodePackageObj.Version; 
 }
 
-wstring const & CodePackageInstance::get_Name() const
+std::wstring const & CodePackageInstance::get_Name() const
 { 
     return this->CodePackageObj.Description.Name; 
 }
@@ -849,8 +848,8 @@ ErrorCode CodePackageInstance::EndUpdateContext(AsyncOperationSPtr const & opera
 }
 
 AsyncOperationSPtr CodePackageInstance::BeginGetContainerInfo(
-    wstring const & containerInfoType,
-    wstring const & containerInfoArgs,
+    std::wstring const & containerInfoType,
+    std::wstring const & containerInfoArgs,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -864,7 +863,7 @@ AsyncOperationSPtr CodePackageInstance::BeginGetContainerInfo(
         parent);
 }
 
-ErrorCode CodePackageInstance::EndGetContainerInfo(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
+ErrorCode CodePackageInstance::EndGetContainerInfo(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerInfo)
 {
     return GetContaninerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1178,7 +1177,7 @@ void CodePackageInstance::SendDependentCodePackageEvent(
 
 CodePackageEntryPoint CodePackageInstance::GetCodePackageEntryPoint()
 {    
-    wstring exePath = L"";
+    std::wstring exePath = L"";
     std::int64_t processId = -1;
     ServiceModel::CodePackageEntryPointStatistics stats;
     EntryPointStatus::Enum status;

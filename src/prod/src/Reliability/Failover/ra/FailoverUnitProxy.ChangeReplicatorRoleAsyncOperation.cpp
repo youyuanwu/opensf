@@ -14,7 +14,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -70,7 +69,7 @@ void FailoverUnitProxy::ChangeReplicatorRoleAsyncOperation::OnStart(AsyncOperati
         }
     }
 
-    owner_.SendReadWriteStatusRevokedNotification(move(rwStatusNotificationMsg));
+    owner_.SendReadWriteStatusRevokedNotification(std::move(rwStatusNotificationMsg));
 
     // Start changing the replicator role
 

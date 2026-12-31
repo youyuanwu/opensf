@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -73,10 +72,10 @@ void DefragStatistics::Clear()
     otherMetricsCount_ = 0;
 }
 
-string DefragStatistics::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string DefragStatistics::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "MetricPerStrategies={0}/{1}/{2}/{3}/{4}\r\nOtherMetrics={5}";
-    size_t index = 0;
+    std::string format = "MetricPerStrategies={0}/{1}/{2}/{3}/{4}\r\nOtherMetrics={5}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<std::uint64_t>(format, name + ".balancingMetricsCount", index);
     traceEvent.AddEventField<std::uint64_t>(format, name + ".balancingReservationMetricsCount", index);

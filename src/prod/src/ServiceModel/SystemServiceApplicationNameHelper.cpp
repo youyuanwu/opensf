@@ -11,7 +11,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -79,8 +78,8 @@ using namespace ServiceModel;
     DEFINE_INTERNAL_NAME_PREFIX( ServiceName, ServiceName ) \
     DEFINE_TYPE_NAME( ServiceName ) \
 
-GlobalWString SystemServiceApplicationNameHelper::SystemServiceApplicationAuthority = make_global<wstring>(L"System");
-GlobalWString SystemServiceApplicationNameHelper::SystemServiceApplicationName = make_global<wstring>(wformatString("fabric:/{0}", *SystemServiceApplicationAuthority));
+GlobalWString SystemServiceApplicationNameHelper::SystemServiceApplicationAuthority = make_global<std::wstring>(L"System");
+GlobalWString SystemServiceApplicationNameHelper::SystemServiceApplicationName = make_global<std::wstring>(wformatString("fabric:/{0}", *SystemServiceApplicationAuthority));
 
 //
 // Some system services do not follow the same naming convention
@@ -115,7 +114,7 @@ DEFINE_SYSTEM_SERVICE_NAMES( LocalSecretService, LSS)
 DEFINE_SYSTEM_SERVICE_NAMES( EventStoreService, ES)
 DEFINE_SYSTEM_SERVICE_NAMES( GatewayResourceManager, GRM)
 
-bool SystemServiceApplicationNameHelper::TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, /* [out] */ wstring & applicationName)
+bool SystemServiceApplicationNameHelper::TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, /* [out] */ std::wstring & applicationName)
 {
     if (serviceTypeId.IsSystemServiceType())
     {
@@ -126,7 +125,7 @@ bool SystemServiceApplicationNameHelper::TryGetSystemApplicationName(ServiceType
     return false;
 }
 
-wstring SystemServiceApplicationNameHelper::GetPublicServiceName(wstring const & internalServiceName)
+std::wstring SystemServiceApplicationNameHelper::GetPublicServiceName(std::wstring const & internalServiceName)
 {
     TRY_GET_PUBLIC_SINGLETON_NAME( ClusterManagerService );
     TRY_GET_PUBLIC_SINGLETON_NAME( FaultAnalysisService );
@@ -150,7 +149,7 @@ wstring SystemServiceApplicationNameHelper::GetPublicServiceName(wstring const &
     return internalServiceName;
 }
 
-wstring SystemServiceApplicationNameHelper::GetInternalServiceName(wstring const & publicServiceName)
+std::wstring SystemServiceApplicationNameHelper::GetInternalServiceName(std::wstring const & publicServiceName)
 {
     TRY_GET_INTERNAL_SINGLETON_NAME( ClusterManagerService );
     TRY_GET_INTERNAL_SINGLETON_NAME( FaultAnalysisService );
@@ -256,12 +255,12 @@ bool SystemServiceApplicationNameHelper::IsNamespaceManagerName(std::wstring con
     return StringUtility::StartsWith(publicServiceName, *SystemServiceApplicationNameHelper::PublicNamespaceManagerServiceName);
 }
  
-wstring SystemServiceApplicationNameHelper::CreatePublicNamespaceManagerServiceName(std::wstring const& suffix)
+std::wstring SystemServiceApplicationNameHelper::CreatePublicNamespaceManagerServiceName(std::wstring const& suffix)
 {
     return wformatString("{0}/{1}", SystemServiceApplicationName, CreateInternalNamespaceManagerServiceName(suffix));
 }
 
-wstring SystemServiceApplicationNameHelper::CreateInternalNamespaceManagerServiceName(std::wstring const& suffix)
+std::wstring SystemServiceApplicationNameHelper::CreateInternalNamespaceManagerServiceName(std::wstring const& suffix)
 {
     return wformatString("{0}/{1}", InternalNamespaceManagerServiceName, suffix);
 }

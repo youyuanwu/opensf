@@ -12,7 +12,6 @@ import opensf.naming.hierarchy;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     NamePropertyKey::NamePropertyKey(NamingUri const & uri, std::wstring const & propertyName)
@@ -32,15 +31,15 @@ namespace Naming
         return (key_ < other.key_);
     }
 
-    wstring NamePropertyKey::CreateKey(NamingUri const & uri, std::wstring const & propertyName)
+    std::wstring NamePropertyKey::CreateKey(NamingUri const & uri, std::wstring const & propertyName)
     {
-        wstring result;
+        std::wstring result;
 
         result = uri.Name;
         result.append(NamingUri::NamingUriConcatenationReservedTokenDelimiter);
         result.append(propertyName);
 
-        return move(result);
+        return std::move(result);
     }
 
     void NamePropertyKey::WriteTo(TextWriter & writer, FormatOptions const &) const

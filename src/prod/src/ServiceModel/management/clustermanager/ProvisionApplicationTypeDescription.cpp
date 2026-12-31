@@ -16,7 +16,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -171,8 +170,8 @@ Common::ErrorCode ProvisionApplicationTypeDescription::CheckIsValid() const
 
 ErrorCode ProvisionApplicationTypeDescription::TraceAndGetError(
     ErrorCodeValue::Enum errorValue,
-    wstring && message) const
+    std::wstring && message) const
 {
     Trace.WriteWarning(TraceComponent, "{0}: {1}", errorValue, message);
-    return ErrorCode(errorValue, move(message));
+    return ErrorCode(errorValue, std::move(message));
 }

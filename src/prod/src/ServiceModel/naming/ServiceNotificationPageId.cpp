@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.tracing;
 import opensf.servicemodel.naming;
  
-using namespace std;
 using namespace Common;
 using namespace Naming;
 
@@ -56,7 +54,7 @@ void ServiceNotificationPageId::WriteTo(TextWriter& w, FormatOptions const&) con
     w << notificationId_ << L":" << pageIndex_;
 }
 
-string ServiceNotificationPageId::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ServiceNotificationPageId::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     traceEvent.AddField<Common::Guid>(name + ".aid");
     traceEvent.AddField<std::uint64_t>(name + ".aindex");

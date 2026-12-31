@@ -7,12 +7,10 @@
 #include "inc/resourceids.h"
 #include "FileOperationTypes.h"
 #include "processcommituploadsessionrequestasyncoperation.h"
-#include <fstream>
 
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -101,7 +99,7 @@ protected:
                     error,
                     uploadSessionMetadata);
             }
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -170,7 +168,7 @@ private:
         this->joinedFileName_ = Path::Combine(this->requestManager_.get_LocalStagingLocation(), Common::Guid::NewGuid().ToString());
 
 #if !defined(PLATFORM_UNIX)
-        wstring longpathPrefix(L"\\\\?\\");
+        std::wstring longpathPrefix(L"\\\\?\\");
         this->joinedFileName_.insert(0, longpathPrefix);
 #endif
 
@@ -180,25 +178,25 @@ private:
             return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, parent);
         }
 
-        ofstream joinedFile;
+        std::ofstream joinedFile;
 #if !defined(PLATFORM_UNIX)
-        joinedFile.open(this->joinedFileName_ , ios::out | ios::binary | ios::app);
+        joinedFile.open(this->joinedFileName_ , std::ios::out | std::ios::binary | std::ios::app);
 #else
         std::string joinedFileName(this->joinedFileName_.begin(), this->joinedFileName_.end());
-        joinedFile.open(joinedFileName.c_str(), ios::out | ios::binary | ios::app);
+        joinedFile.open(joinedFileName.c_str(), std::ios::out | std::ios::binary | std::ios::app);
 #endif
         if (joinedFile.is_open())
         {
             for (auto it = sortedStagingLocation.begin(); it != sortedStagingLocation.end(); ++it)
             {
-                ifstream chunkStream;
-                string chunkName((*it).begin(), (*it).end());
-                chunkStream.open(chunkName, ios::in | ios::binary);
+                std::ifstream chunkStream;
+                std::string chunkName((*it).begin(), (*it).end());
+                chunkStream.open(chunkName, std::ios::in | std::ios::binary);
                 if (chunkStream.is_open())
                 {
-                    chunkStream.seekg(0, ios::end);
+                    chunkStream.seekg(0, std::ios::end);
                     std::uint64_t size = chunkStream.tellg();
-                    chunkStream.seekg(ios::beg);
+                    chunkStream.seekg(std::ios::beg);
                     auto chunkBuffer = std::make_unique<char[]>(size);
                     chunkStream.read(chunkBuffer.get(), size);
                     joinedFile.write(chunkBuffer.get(), size);
@@ -246,7 +244,7 @@ private:
         }
 
         // Validate file size after joining all the staged files
-        auto mergedFile = make_unique<File>();
+        auto mergedFile = std::make_unique<File>();
         auto openError = mergedFile->TryOpen(
             this->joinedFileName_,
             FileMode::Open,
@@ -286,15 +284,15 @@ private:
                     this->joinedFileName_,
                     sortedStagingLocation.size());
 
-                wstring msg = wformatString(
+                std::wstring msg = wformatString(
                     StringResource::Get(IDS_FSS_UnexpectedMergeSize),
                     this->storeRelativePath_,
                     fileSize,
                     mergedFileSize);
 
-                ErrorCode invalidArgError(ErrorCodeValue::InvalidArgument, move(msg));
+                ErrorCode invalidArgError(ErrorCodeValue::InvalidArgument, std::move(msg));
                 // Return invalid argument since client will try to resend the file again.
-                return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(move(invalidArgError), callback, parent);
+                return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(std::move(invalidArgError), callback, parent);
             }            
         }
 
@@ -358,7 +356,7 @@ private:
             }
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
     RequestManager & requestManager_;
@@ -377,7 +375,7 @@ ProcessCommitUploadSessionRequestAsyncOperation::ProcessCommitUploadSessionReque
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, request.StoreRelativePath, OperationKind::CommitUploadSession, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, request.StoreRelativePath, OperationKind::CommitUploadSession, std::move(receiverContext), activityId, timeout, callback, parent)
     , sessionId_(request.SessionId)
 {
 }

@@ -10,11 +10,10 @@ import opensf.common.error;
 import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-NamingUriWrapper::NamingUriWrapper(wstring const &uri)
+NamingUriWrapper::NamingUriWrapper(std::wstring const &uri)
     : uriString_(uri)
 {
 }

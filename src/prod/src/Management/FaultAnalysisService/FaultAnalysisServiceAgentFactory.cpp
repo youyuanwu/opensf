@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Management::FaultAnalysisService;
@@ -19,13 +18,13 @@ FaultAnalysisServiceAgentFactory::~FaultAnalysisServiceAgentFactory() { }
 
 IFaultAnalysisServiceAgentFactoryPtr FaultAnalysisServiceAgentFactory::Create()
 {
-    shared_ptr<FaultAnalysisServiceAgentFactory> factorySPtr(new FaultAnalysisServiceAgentFactory());
+    std::shared_ptr<FaultAnalysisServiceAgentFactory> factorySPtr(new FaultAnalysisServiceAgentFactory());
     return RootedObjectPointer<IFaultAnalysisServiceAgentFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
 ErrorCode FaultAnalysisServiceAgentFactory::CreateFaultAnalysisServiceAgent(/* [out] */ IFaultAnalysisServiceAgentPtr & result)
 {
-    shared_ptr<FaultAnalysisServiceAgent> agentSPtr;
+    std::shared_ptr<FaultAnalysisServiceAgent> agentSPtr;
     ErrorCode error = FaultAnalysisServiceAgent::Create(agentSPtr);
 
     if (error.IsSuccess())

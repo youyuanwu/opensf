@@ -22,7 +22,6 @@ using namespace Reliability;
 using namespace Federation;
 using namespace ServiceModel;
 using namespace SystemServices;
-using namespace std;
 using namespace Transport;
 using namespace ClientServerTransport;
 
@@ -33,14 +32,14 @@ namespace Naming
         std::wstring const & pattern,
         /* [out] */ std::wstring & memberServiceAddress)
     {
-        size_t startPos = serviceGroupAddress.find(pattern);
+        std::size_t startPos = serviceGroupAddress.find(pattern);
         if (std::wstring::npos == startPos)
         {
             return false;
         }
 
         startPos += pattern.size();
-        size_t endPos = serviceGroupAddress.find(*Constants::ServiceAddressDoubleDelimiter, startPos);
+        std::size_t endPos = serviceGroupAddress.find(*Constants::ServiceAddressDoubleDelimiter, startPos);
         memberServiceAddress = serviceGroupAddress.substr(startPos, std::wstring::npos == endPos ? endPos : endPos - startPos);
         Common::StringUtility::Replace<std::wstring>(memberServiceAddress, Constants::ServiceAddressEscapedDelimiter, Constants::ServiceAddressDelimiter);
 
@@ -49,7 +48,7 @@ namespace Naming
 
     bool NamingUtility::ExtractMemberServiceLocation(
         ResolvedServicePartitionSPtr const & serviceGroupLocation,
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         /* [out] */ ResolvedServicePartitionSPtr & serviceMemberLocation)
     {
         if (!serviceGroupLocation->IsServiceGroup)
@@ -80,7 +79,7 @@ namespace Naming
             serviceGroupLocation->Locations.ServiceReplicaSet.SecondaryLocations :
             serviceGroupLocation->Locations.ServiceReplicaSet.ReplicaLocations;
         std::vector<std::wstring> replicaLocations(groupSecondaryLocations.size());
-        for (size_t i =0 ; i < groupSecondaryLocations.size(); i++)
+        for (std::size_t i =0 ; i < groupSecondaryLocations.size(); i++)
         {
             if (!ParseServiceGroupAddress(groupSecondaryLocations[i], patternInAddress, replicaLocations[i]))
             {
@@ -96,14 +95,14 @@ namespace Naming
         ServiceReplicaSet memberServiceReplicaSet(
             serviceGroupLocation->Locations.ServiceReplicaSet.IsStateful,
             serviceGroupLocation->Locations.ServiceReplicaSet.IsPrimaryLocationValid,
-            move(primaryLocation),
-            move(replicaLocations),
+            std::move(primaryLocation),
+            std::move(replicaLocations),
             serviceGroupLocation->Locations.ServiceReplicaSet.LookupVersion);
         
         ServiceTableEntry memberServiceTableEntry(
             serviceGroupLocation->Locations.ConsistencyUnitId,
             serviceName,
-            move(memberServiceReplicaSet));
+            std::move(memberServiceReplicaSet));
             
         auto memberResolvedServicePartition = std::make_shared<ResolvedServicePartition>(
             false, // IsServiceGroup
@@ -133,20 +132,20 @@ namespace Naming
         transport.SetConnectionIdleTimeout(TimeSpan::Zero); 
     }
     
-    size_t NamingUtility::GetMessageContentThreshold()
+    std::size_t NamingUtility::GetMessageContentThreshold()
     {
-        return static_cast<size_t>(
+        return static_cast<std::size_t>(
             static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
     }
 
-    ErrorCode NamingUtility::CheckEstimatedSize(size_t estimatedSize)
+    ErrorCode NamingUtility::CheckEstimatedSize(std::size_t estimatedSize)
     {
         return CheckEstimatedSize(estimatedSize, GetMessageContentThreshold());
     }
 
     ErrorCode NamingUtility::CheckEstimatedSize(
-        size_t estimatedSize,
-        size_t maxAllowedSize)
+        std::size_t estimatedSize,
+        std::size_t maxAllowedSize)
     {
         // The entry must be less than the max allowed size.
         if (estimatedSize >= maxAllowedSize)
@@ -163,12 +162,12 @@ namespace Naming
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    size_t NamingUtility::GetHash(std::wstring const & value)
+    std::size_t NamingUtility::GetHash(std::wstring const & value)
     {
         return std::hash<std::wstring>{}(value);
     }
 
-    bool NamingUtility::ValidateClientMessage(MessageUPtr const &message, StringLiteral const &traceComponent, wstring const &instanceString)
+    bool NamingUtility::ValidateClientMessage(MessageUPtr const &message, StringLiteral const &traceComponent, std::wstring const &instanceString)
     {
         bool success = true;
         {
@@ -219,7 +218,7 @@ namespace Naming
         return success;
     }
 
-    ErrorCode NamingUtility::CheckClientTimeout(TimeSpan const &clientTimeout, StringLiteral const &traceComponent, wstring const &instanceString)
+    ErrorCode NamingUtility::CheckClientTimeout(TimeSpan const &clientTimeout, StringLiteral const &traceComponent, std::wstring const &instanceString)
     {
         if (clientTimeout > TimeSpan::Zero)
         {
@@ -229,15 +228,15 @@ namespace Naming
         auto msg = GET_NS_RC(Invalid_Client_Timeout);
 
         Trace.WriteWarning(traceComponent, "{0}: {1}", instanceString, msg);
-        return ErrorCode(ErrorCodeValue::InvalidArgument, move(msg));
+        return ErrorCode(ErrorCodeValue::InvalidArgument, std::move(msg));
     }
 
-    wstring NamingUtility::GetFabricGatewayServiceName(wstring const &nodeName)
+    std::wstring NamingUtility::GetFabricGatewayServiceName(std::wstring const &nodeName)
     {
         return L"HostedService/" + nodeName + L"_FabricGateway";
     }
 
-    wstring NamingUtility::GetFabricApplicationGatewayServiceName(wstring const &nodeName)
+    std::wstring NamingUtility::GetFabricApplicationGatewayServiceName(std::wstring const &nodeName)
     {
         return L"HostedService/" + nodeName + L"_FabricApplicationGateway";
     }

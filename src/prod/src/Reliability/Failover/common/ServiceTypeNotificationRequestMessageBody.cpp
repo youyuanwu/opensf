@@ -3,19 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.failover.events;
 import opensf.failover.nodes;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
 
 ServiceTypeNotificationRequestMessageBody::ServiceTypeNotificationRequestMessageBody(std::vector<ServiceTypeInfo> && infos) :
-infos_(move(infos))
+infos_(std::move(infos))
 {
 }
 
@@ -34,7 +32,7 @@ infos_(other.infos_)
 }
 
 ServiceTypeNotificationRequestMessageBody::ServiceTypeNotificationRequestMessageBody(ServiceTypeNotificationRequestMessageBody && other) :
-infos_(move(other.infos_))
+infos_(std::move(other.infos_))
 {
 }
 

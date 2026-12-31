@@ -31,6 +31,7 @@ Revision History:
 #include <ktrace.h>
 #include <kinstrumentop.h>
 
+import std;
 
 #if defined(K_UseResumable)
 using namespace ktl;

@@ -15,7 +15,6 @@ import opensf.servicemodel.modelv2;
 
 using namespace Common;
 using namespace ServiceModel::ModelV2;
-using namespace std;
 
 INITIALIZE_SIZE_ESTIMATION(SettingDescription);
 
@@ -37,7 +36,7 @@ bool SettingDescription::operator!=(SettingDescription const & other) const
     return !(*this == other);
 }
 
-ErrorCode SettingDescription::TryValidate(wstring const & traceId) const
+ErrorCode SettingDescription::TryValidate(std::wstring const & traceId) const
 {
     // TODO: Invalid path
     if (this->Name.empty())

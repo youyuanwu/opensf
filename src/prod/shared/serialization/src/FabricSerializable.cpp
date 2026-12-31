@@ -3,6 +3,8 @@
 
 #include <Serialization.h>
 
+import std;
+
 using namespace Serialization;
 
 FabricSerializable::FabricSerializable() = default;

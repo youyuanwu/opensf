@@ -17,13 +17,12 @@ import opensf.common.serialization;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
-GlobalWString ServicePackageInstanceIdentifier::Delimiter = make_global<wstring>(L"@");
-GlobalWString ServicePackageInstanceIdentifier::EnvVarName_ServicePackageActivationId = make_global<wstring>(L"Fabric_ServicePackageActivationId");
+GlobalWString ServicePackageInstanceIdentifier::Delimiter = make_global<std::wstring>(L"@");
+GlobalWString ServicePackageInstanceIdentifier::EnvVarName_ServicePackageActivationId = make_global<std::wstring>(L"Fabric_ServicePackageActivationId");
 
 INITIALIZE_SIZE_ESTIMATION(ServicePackageInstanceIdentifier)
 
@@ -37,7 +36,7 @@ ServicePackageInstanceIdentifier::ServicePackageInstanceIdentifier()
 ServicePackageInstanceIdentifier::ServicePackageInstanceIdentifier(
     ServicePackageIdentifier const & servicePackageId,
     ServicePackageActivationContext const & activationContext,
-	wstring const & servicePackageActivationId)
+	std::wstring const & servicePackageActivationId)
     : servicePackageId_(servicePackageId)
     , activationContext_(activationContext)
 	, servicePackageActivationId_(servicePackageActivationId)
@@ -53,9 +52,9 @@ ServicePackageInstanceIdentifier::ServicePackageInstanceIdentifier(ServicePackag
 }
 
 ServicePackageInstanceIdentifier::ServicePackageInstanceIdentifier(ServicePackageInstanceIdentifier && other)
-    : servicePackageId_(move(other.servicePackageId_))
-    , activationContext_(move(other.activationContext_))
-	, servicePackageActivationId_(move(other.servicePackageActivationId_))
+    : servicePackageId_(std::move(other.servicePackageId_))
+    , activationContext_(std::move(other.activationContext_))
+	, servicePackageActivationId_(std::move(other.servicePackageActivationId_))
 {
 }
 
@@ -75,9 +74,9 @@ ServicePackageInstanceIdentifier const & ServicePackageInstanceIdentifier::opera
 {
     if (this != &other)
     {
-        this->servicePackageId_ = move(other.servicePackageId_);
-        this->activationContext_ = move(other.activationContext_);
-		this->servicePackageActivationId_ = move(other.servicePackageActivationId_);
+        this->servicePackageId_ = std::move(other.servicePackageId_);
+        this->activationContext_ = std::move(other.activationContext_);
+		this->servicePackageActivationId_ = std::move(other.servicePackageActivationId_);
     }
 
     return *this;
@@ -126,7 +125,7 @@ void ServicePackageInstanceIdentifier::WriteTo(TextWriter & w, FormatOptions con
     w.Write(this->ToString());
 }
 
-wstring ServicePackageInstanceIdentifier::ToString() const
+std::wstring ServicePackageInstanceIdentifier::ToString() const
 {
     if (activationContext_.IsExclusive)
     {
@@ -143,7 +142,7 @@ wstring ServicePackageInstanceIdentifier::ToString() const
 }
 
 ErrorCode ServicePackageInstanceIdentifier::FromString(
-    wstring const & packageInstanceIdString, 
+    std::wstring const & packageInstanceIdString,
     /* [out] */ ServicePackageInstanceIdentifier & servicePackageInstanceId)
 {
     if (packageInstanceIdString.empty())
@@ -152,7 +151,7 @@ ErrorCode ServicePackageInstanceIdentifier::FromString(
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    vector<wstring> tokens;
+    std::vector<std::wstring> tokens;
     StringUtility::Split(packageInstanceIdString, tokens, *Delimiter);
 
     if (tokens.size() > 3 || tokens.size() == 2)
@@ -168,7 +167,7 @@ ErrorCode ServicePackageInstanceIdentifier::FromString(
     }
     
     ServicePackageActivationContext activationContext;
-	wstring servicePackageActivationId;
+	std::wstring servicePackageActivationId;
 
     if (tokens.size() == 3)
     {
@@ -211,7 +210,7 @@ ErrorCode ServicePackageInstanceIdentifier::FromEnvironmentMap(
     error = ServicePackageActivationContext::FromEnvironmentMap(envMap, activationContext);
     if (!error.IsSuccess()) { return error; }
 
-	wstring servicePackageActivationId;
+	std::wstring servicePackageActivationId;
 	auto activationIdIterator = envMap.find(ServicePackageInstanceIdentifier::EnvVarName_ServicePackageActivationId);
 	if (activationIdIterator != envMap.end())
 	{
@@ -224,7 +223,7 @@ ErrorCode ServicePackageInstanceIdentifier::FromEnvironmentMap(
 
 void ServicePackageInstanceIdentifier::Validate(
 	ServicePackageActivationContext const & activationContext,
-	wstring const & servicePackageActivationId)
+	std::wstring const & servicePackageActivationId)
 {
 	ASSERT_IF(
 		activationContext.IsExclusive && servicePackageActivationId.empty(),

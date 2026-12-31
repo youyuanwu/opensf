@@ -8,6 +8,7 @@
 #include "ServiceModel/ServiceGroup.Serialization.h"
 #include "ServiceModel/ServiceGroup/Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +18,6 @@ using boost::ut::fatal;
 namespace Naming
 {
     using ::byte;
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -103,18 +103,18 @@ namespace Naming
             serviceDescriptionStateful->InitializationDataSize, 
             serviceDescriptionStateful->InitializationData).IsSuccess()) << fatal;
         
-        expect(static_cast<size_t>(2) == serviceGroupDescription.ServiceGroupMemberData.size()) << fatal;
+        expect(static_cast<std::size_t>(2) == serviceGroupDescription.ServiceGroupMemberData.size()) << fatal;
 
         auto memberDescriptions = serviceGroupDescription.ServiceGroupMemberData;
 
-        expect(wstring(members[0].ServiceName) == memberDescriptions[0].ServiceName) << fatal;
-        expect(wstring(members[0].ServiceType) == memberDescriptions[0].ServiceType) << fatal;
+        expect(std::wstring(members[0].ServiceName) == memberDescriptions[0].ServiceName) << fatal;
+        expect(std::wstring(members[0].ServiceType) == memberDescriptions[0].ServiceType) << fatal;
 
-        expect(wstring(members[1].ServiceName) == memberDescriptions[1].ServiceName) << fatal;
-        expect(wstring(members[1].ServiceType) == memberDescriptions[1].ServiceType) << fatal;
+        expect(std::wstring(members[1].ServiceName) == memberDescriptions[1].ServiceName) << fatal;
+        expect(std::wstring(members[1].ServiceType) == memberDescriptions[1].ServiceType) << fatal;
 
-        expect(static_cast<size_t>(0) == memberDescriptions[0].ServiceGroupMemberInitializationData.size()) << fatal;
-        expect(static_cast<size_t>(0) == memberDescriptions[1].ServiceGroupMemberInitializationData.size()) << fatal;
+        expect(static_cast<std::size_t>(0) == memberDescriptions[0].ServiceGroupMemberInitializationData.size()) << fatal;
+        expect(static_cast<std::size_t>(0) == memberDescriptions[1].ServiceGroupMemberInitializationData.size()) << fatal;
 
         expect(0ul == serviceDescriptionStateful->MetricCount) << fatal;
         expect(NULL == serviceDescriptionStateful->Metrics) << fatal;
@@ -141,9 +141,9 @@ namespace Naming
         groupServiceDescriptionStateful.ServiceTypeName = L"SGType";
         groupServiceDescriptionStateful.ServiceName = L"fabric:/application/servicegroup";
 
-        vector<byte> serviceInitData;
+        std::vector<byte> serviceInitData;
         serviceInitData.resize(47);
-        for (size_t i = 0; i < serviceInitData.size(); ++i)
+        for (std::size_t i = 0; i < serviceInitData.size(); ++i)
         {
             serviceInitData[i] = (byte)i;
         }
@@ -159,9 +159,9 @@ namespace Naming
         members[0].MetricCount = 0;
         members[0].Reserved = 0;
 
-        vector<byte> memberInitData;
+        std::vector<byte> memberInitData;
         memberInitData.resize(10);
-        for (size_t i = 0; i < memberInitData.size(); ++i)
+        for (std::size_t i = 0; i < memberInitData.size(); ++i)
         {
             memberInitData[i] = (byte)i;
         }
@@ -200,18 +200,18 @@ namespace Naming
             serviceDescriptionStateful->InitializationData).IsSuccess()) << fatal;
         
         expect(serviceInitData.size() == serviceGroupDescription.ServiceGroupInitializationData.size()) << fatal;
-        for (size_t i = 0; i < serviceGroupDescription.ServiceGroupInitializationData.size(); ++i)
+        for (std::size_t i = 0; i < serviceGroupDescription.ServiceGroupInitializationData.size(); ++i)
         {
             expect((byte)i == serviceGroupDescription.ServiceGroupInitializationData[i]) << fatal;
         }
 
-        expect(static_cast<size_t>(2) == serviceGroupDescription.ServiceGroupMemberData.size()) << fatal;
+        expect(static_cast<std::size_t>(2) == serviceGroupDescription.ServiceGroupMemberData.size()) << fatal;
 
         auto memberDescriptions = serviceGroupDescription.ServiceGroupMemberData;
 
-        expect(static_cast<size_t>(0) == memberDescriptions[0].ServiceGroupMemberInitializationData.size()) << fatal;
+        expect(static_cast<std::size_t>(0) == memberDescriptions[0].ServiceGroupMemberInitializationData.size()) << fatal;
         expect(memberInitData.size() == memberDescriptions[1].ServiceGroupMemberInitializationData.size()) << fatal;
-        for (size_t i = 0; i < memberDescriptions[1].ServiceGroupMemberInitializationData.size(); ++i)
+        for (std::size_t i = 0; i < memberDescriptions[1].ServiceGroupMemberInitializationData.size(); ++i)
         {
             expect((byte)i == memberDescriptions[1].ServiceGroupMemberInitializationData[i]) << fatal;
         }
@@ -301,17 +301,17 @@ namespace Naming
         expect(3ul == serviceDescriptionStateful->MetricCount) << fatal;
         expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
-        map<wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
+        std::map<std::wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
         for (Common::Win32ULong i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
         {
-            metrics[wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
+            metrics[std::wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }
 
-        expect(static_cast<size_t>(3) == metrics.size()) << fatal;
+        expect(static_cast<std::size_t>(3) == metrics.size()) << fatal;
 
-        expect(metrics.find(L"M1") != end(metrics)) << fatal;
-        expect(metrics.find(L"M2") != end(metrics)) << fatal;
-        expect(metrics.find(L"M3") != end(metrics)) << fatal;
+        expect(metrics.find(L"M1") != std::end(metrics)) << fatal;
+        expect(metrics.find(L"M2") != std::end(metrics)) << fatal;
+        expect(metrics.find(L"M3") != std::end(metrics)) << fatal;
 
         expect(100u + 15u == metrics[L"M1"].PrimaryDefaultLoad) << fatal;
         expect(99u + 14u == metrics[L"M1"].SecondaryDefaultLoad) << fatal;
@@ -417,14 +417,14 @@ namespace Naming
         expect(1ul == serviceDescriptionStateful->MetricCount) << fatal;
         expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
-        map<wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
+        std::map<std::wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
         for (Common::Win32ULong i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
         {
-            metrics[wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
+            metrics[std::wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }
 
-        expect(static_cast<size_t>(1) == metrics.size()) << fatal;
-        expect(metrics.find(L"MG") != end(metrics)) << fatal;
+        expect(static_cast<std::size_t>(1) == metrics.size()) << fatal;
+        expect(metrics.find(L"MG") != std::end(metrics)) << fatal;
 
         expect(9999u == metrics[L"MG"].PrimaryDefaultLoad) << fatal;
         expect(9998u == metrics[L"MG"].SecondaryDefaultLoad) << fatal;

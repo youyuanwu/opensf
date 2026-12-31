@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -20,7 +20,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -28,9 +27,9 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 namespace
 {
-    const wstring FT = L"SP1";
-    const wstring Volatile = L"SV1";
-    const wstring Persisted = L"SP1";
+    const std::wstring FT = L"SP1";
+    const std::wstring Volatile = L"SV1";
+    const std::wstring Persisted = L"SP1";
 
     struct Info
     {
@@ -109,37 +108,37 @@ protected:
         Test.AddFT(FT, L"O None 000/000/411 1:1 CMK [N/N/P SB U N F 1:1]");
     }
 
-    void AddClosedDownReplyPendingFT(wstring const & ft)
+    void AddClosedDownReplyPendingFT(std::wstring const & ft)
     {
         AddFT(ft, L"C None 000/000/411 1:1 I");
     }
 
-    void AddDownDownReplyPendingFT(wstring const & ft)
+    void AddDownDownReplyPendingFT(std::wstring const & ft)
     {
         AddFT(ft, L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]");
     }
 
-    void AddReopeningDownReplyPendingFT(wstring const & ft)
+    void AddReopeningDownReplyPendingFT(std::wstring const & ft)
     {
         AddFT(ft, L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]");
     }
 
-    void AddFT(wstring const & ft, wstring const & state)
+    void AddFT(std::wstring const & ft, std::wstring const & state)
     {
         Test.AddFT(ft, state);
     }
 
-    void ProcessMessage(wstring const & msg)
+    void ProcessMessage(std::wstring const & msg)
     {
         Test.ProcessFMMessageAndDrain<MessageType::ReplicaUpReply>(msg);
     }
 
-    CommitTypeDescriptionUtility ProcessOnFT(wstring const & replicaDesc)
+    CommitTypeDescriptionUtility ProcessOnFT(std::wstring const & replicaDesc)
     {
         return ProcessOnFT(FT, replicaDesc);
     }
 
-    CommitTypeDescriptionUtility ProcessOnFT(wstring const & ftShortName, wstring const & replicaDesc)
+    CommitTypeDescriptionUtility ProcessOnFT(std::wstring const & ftShortName, std::wstring const & replicaDesc)
     {
         auto & ft = Test.GetFT(ftShortName);
 
@@ -169,7 +168,7 @@ protected:
         Verify(FMMessageStage::None);
     }
 
-    void VerifyCleared(wstring const & ft)
+    void VerifyCleared(std::wstring const & ft)
     {
         Verify(ft, FMMessageStage::None);
     }
@@ -179,14 +178,14 @@ protected:
         Verify(FT, expected);
     }
 
-    void Verify(wstring const & ftShortName, FMMessageStage::Enum expected)
+    void Verify(std::wstring const & ftShortName, FMMessageStage::Enum expected)
     {
         auto & ft = Test.GetFT(ftShortName);
 
         Verify::AreEqual(expected, ft.FMMessageStage, L"FMMessageStage");
     }
 
-    void RunReplicaUpReplyTest(bool isNodeActivated, wstring const & testName, wstring const & shortName, wstring const & initial, wstring const & message, wstring const & final)
+    void RunReplicaUpReplyTest(bool isNodeActivated, std::wstring const & testName, std::wstring const & shortName, std::wstring const & initial, std::wstring const & message, std::wstring const & final)
     {
         Recreate();
 
@@ -199,12 +198,12 @@ protected:
         Test.ValidateFT(shortName, final);
     }
 
-    void RunReplicaUpReplyTestWithNodeActivated(wstring const & testName, wstring const & shortName, wstring const & initial, wstring const & message, wstring const & final)
+    void RunReplicaUpReplyTestWithNodeActivated(std::wstring const & testName, std::wstring const & shortName, std::wstring const & initial, std::wstring const & message, std::wstring const & final)
     {
         RunReplicaUpReplyTest(true, testName, shortName, initial, message, final);
     }
 
-    void RunReplicaUpReplyTestWithNodeDeactivated(wstring const & testName, wstring const & shortName, wstring const & initial, wstring const & message, wstring const & final)
+    void RunReplicaUpReplyTestWithNodeDeactivated(std::wstring const & testName, std::wstring const & shortName, std::wstring const & initial, std::wstring const & message, std::wstring const & final)
     {
         RunReplicaUpReplyTest(false, testName, shortName, initial, message, final);
     }

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/FormatHandler.h"
 
 import std;
@@ -14,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 
 namespace Naming
@@ -40,8 +38,8 @@ namespace Naming
     }
 
     NamePropertyOperationBatch::NamePropertyOperationBatch(NamePropertyOperationBatch && other)
-        : namingUri_(move(other.namingUri_))
-        , operations_(move(other.operations_))
+        : namingUri_(std::move(other.namingUri_))
+        , operations_(std::move(other.operations_))
     {
     }
 
@@ -49,8 +47,8 @@ namespace Naming
     {
         if (this != &other)
         {
-            namingUri_ = move(other.namingUri_);
-            operations_ = move(other.operations_);
+            namingUri_ = std::move(other.namingUri_);
+            operations_ = std::move(other.operations_);
         }
 
         return *this;
@@ -147,71 +145,71 @@ namespace Naming
     }
 
     void NamePropertyOperationBatch::AddPutPropertyOperation(
-        wstring const & name, 
-        vector<byte> && value, 
+        std::wstring const & name,
+        std::vector<byte> && value,
         ::FABRIC_PROPERTY_TYPE_ID typeId)
     {
         auto operation = NamePropertyOperation(
             NamePropertyOperationType::PutProperty, 
             name, 
             typeId,
-            move(value));
-        operations_.push_back(move(operation));
+            std::move(value));
+        operations_.push_back(std::move(operation));
     }
 
     void NamePropertyOperationBatch::AddPutCustomPropertyOperation(
-        wstring const & name, 
-        vector<byte> && value, 
+        std::wstring const & name,
+        std::vector<byte> && value,
         ::FABRIC_PROPERTY_TYPE_ID typeId,
-        wstring && customTypeId)
+        std::wstring && customTypeId)
     {
         auto operation = NamePropertyOperation(
             NamePropertyOperationType::PutCustomProperty, 
             name, 
             typeId, 
-            move(value),
-            move(customTypeId));
-        operations_.push_back(move(operation));
+            std::move(value),
+            std::move(customTypeId));
+        operations_.push_back(std::move(operation));
     }
 
-    void NamePropertyOperationBatch::AddDeletePropertyOperation(wstring const & name)
+    void NamePropertyOperationBatch::AddDeletePropertyOperation(std::wstring const & name)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::DeleteProperty, name);
-        operations_.push_back(move(operation));
+        operations_.push_back(std::move(operation));
     }
 
-    void NamePropertyOperationBatch::AddCheckExistenceOperation(wstring const & name, bool expected)
+    void NamePropertyOperationBatch::AddCheckExistenceOperation(std::wstring const & name, bool expected)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::CheckExistence, name);
         operation.set_BoolParam(expected);
-        operations_.push_back(move(operation));
+        operations_.push_back(std::move(operation));
     }
 
-    void NamePropertyOperationBatch::AddCheckSequenceOperation(wstring const & name, std::int64_t sequenceNumber)
+    void NamePropertyOperationBatch::AddCheckSequenceOperation(std::wstring const & name, std::int64_t sequenceNumber)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::CheckSequence, name);
         operation.set_Int64Param(sequenceNumber);
-        operations_.push_back(move(operation));
+        operations_.push_back(std::move(operation));
     }
 
-    void NamePropertyOperationBatch::AddGetPropertyOperation(wstring const & name, bool includeValue)
+    void NamePropertyOperationBatch::AddGetPropertyOperation(std::wstring const & name, bool includeValue)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::GetProperty, name);
         operation.set_BoolParam(includeValue);
-        operations_.push_back(move(operation));
+        operations_.push_back(std::move(operation));
     }
 
     void NamePropertyOperationBatch::AddCheckValuePropertyOperation(
-        wstring const & name, 
-        vector<byte> && value, 
+        std::wstring const & name,
+        std::vector<byte> && value,
         ::FABRIC_PROPERTY_TYPE_ID typeId)
     {
         auto operation = NamePropertyOperation(
             NamePropertyOperationType::CheckValue, 
             name, 
             typeId,
-            move(value));
-        operations_.push_back(move(operation));
+            std::move(value));
+        operations_.push_back(std::move(operation));
     }
 
     bool NamePropertyOperationBatch::IsReadonly() const

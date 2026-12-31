@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -24,13 +23,13 @@ ReportFaultRequestMessageBody::ReportFaultRequestMessageBody()
 }
 
 ReportFaultRequestMessageBody::ReportFaultRequestMessageBody(
-    wstring const & nodeName,
+    std::wstring const & nodeName,
     FaultType::Enum faultType,
     std::int64_t replicaId,
     Guid const & partitionId,
     bool isForce,
     Common::ActivityDescription const & activityDescription)
-: nodeName_(move(nodeName)),
+: nodeName_(std::move(nodeName)),
   faultType_(faultType),
   replicaId_(replicaId),
   partitionId_(partitionId),
@@ -40,12 +39,12 @@ ReportFaultRequestMessageBody::ReportFaultRequestMessageBody(
 }
 
 ReportFaultRequestMessageBody::ReportFaultRequestMessageBody(ReportFaultRequestMessageBody && other)
-: nodeName_(move(other.nodeName_)),
-  faultType_(move(other.faultType_)),
-  replicaId_(move(other.replicaId_)),
-  partitionId_(move(other.partitionId_)),
-  isForce_(move(other.isForce_)),
-  activityDescription_(move(other.activityDescription_))
+: nodeName_(std::move(other.nodeName_)),
+  faultType_(std::move(other.faultType_)),
+  replicaId_(std::move(other.replicaId_)),
+  partitionId_(std::move(other.partitionId_)),
+  isForce_(std::move(other.isForce_)),
+  activityDescription_(std::move(other.activityDescription_))
 {
 }
 
@@ -53,24 +52,24 @@ ReportFaultRequestMessageBody & ReportFaultRequestMessageBody::operator=(ReportF
 {
     if (this != &other)
     {
-        nodeName_ = move(other.nodeName_);
-        faultType_ = move(other.faultType_);
-        replicaId_ = move(other.replicaId_);
-        partitionId_ = move(other.partitionId_);
-        isForce_ = move(other.isForce_);
-        activityDescription_ = move(other.activityDescription_);
+        nodeName_ = std::move(other.nodeName_);
+        faultType_ = std::move(other.faultType_);
+        replicaId_ = std::move(other.replicaId_);
+        partitionId_ = std::move(other.partitionId_);
+        isForce_ = std::move(other.isForce_);
+        activityDescription_ = std::move(other.activityDescription_);
     }
 
     return *this;
 }
 
 
-string ReportFaultRequestMessageBody::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ReportFaultRequestMessageBody::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "Node = {0} Partition = {1} Replica = {2} FaultType = {3} IsForce = {4} ActivityDescription = {5}";
-    size_t index = 0;
+    std::string format = "Node = {0} Partition = {1} Replica = {2} FaultType = {3} IsForce = {4} ActivityDescription = {5}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<wstring>(format, name + ".node", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".node", index);
     traceEvent.AddEventField<Guid>(format, name + ".guid", index);
     traceEvent.AddEventField<std::int64_t>(format, name + ".replica", index);
     traceEvent.AddEventField<FaultType::Trace>(format, name + ".faultType", index);

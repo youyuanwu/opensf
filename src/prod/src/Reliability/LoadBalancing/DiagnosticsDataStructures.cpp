@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.loadbalancing.config;
 import opensf.loadbalancing.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -232,8 +231,8 @@ BalancingDiagnosticsData::BalancingDiagnosticsData():
 }
 
 BalancingDiagnosticsData::BalancingDiagnosticsData(BalancingDiagnosticsData && other):
-    changed_(move(other.changed_)),
-    metricDiagnostics(move(other.metricDiagnostics))
+    changed_(std::move(other.changed_)),
+    metricDiagnostics(std::move(other.metricDiagnostics))
 {
 
 }
@@ -277,12 +276,12 @@ MetricCapacityDiagnosticInfo::MetricCapacityDiagnosticInfo(
 }
 
 MetricCapacityDiagnosticInfo::MetricCapacityDiagnosticInfo(MetricCapacityDiagnosticInfo && other):
-    metricName_(move(other.metricName_)),
-    nodeId_(move(other.nodeId_)),
-    nodeName_(move(other.nodeName_)),
-    load_(move(other.load_)),
-    capacity_(move(other.capacity_)),
-    applicationName_(move(other.applicationName_))
+    metricName_(std::move(other.metricName_)),
+    nodeId_(std::move(other.nodeId_)),
+    nodeName_(std::move(other.nodeName_)),
+    load_(std::move(other.load_)),
+    capacity_(std::move(other.capacity_)),
+    applicationName_(std::move(other.applicationName_))
 {
 }
 
@@ -311,10 +310,10 @@ BasicDiagnosticInfo::BasicDiagnosticInfo():
 }
 
 BasicDiagnosticInfo::BasicDiagnosticInfo(BasicDiagnosticInfo && other):
-    serviceName_(move(other.serviceName_)),
-    partitionIds_(move(other.partitionIds_)),
-    nodes_(move(other.nodes_)),
-    miscellanious_(move(other.miscellanious_))
+    serviceName_(std::move(other.serviceName_)),
+    partitionIds_(std::move(other.partitionIds_)),
+    nodes_(std::move(other.nodes_)),
+    miscellanious_(std::move(other.miscellanious_))
 {
 }
 
@@ -389,7 +388,7 @@ void IConstraintDiagnosticsData::AddBasicDiagnosticsInfo(BasicDiagnosticInfo && 
 {
     if (basicDiagnosticsInfo_.size() < PLBConfig::GetConfig().DetailedDiagnosticsInfoListLimit)
     {
-        basicDiagnosticsInfo_.push_back(move(info));
+        basicDiagnosticsInfo_.push_back(std::move(info));
     }
 }
 
@@ -397,7 +396,7 @@ void NodeCapacityConstraintDiagnosticsData::AddMetricDiagnosticInfo(MetricCapaci
 {
     if (metricDiagnosticsInfo_.size() < PLBConfig::GetConfig().DetailedDiagnosticsInfoListLimit)
     {
-        metricDiagnosticsInfo_.push_back(move(info));
+        metricDiagnosticsInfo_.push_back(std::move(info));
     }
 }
 
@@ -405,7 +404,7 @@ void ApplicationCapacityConstraintDiagnosticsData::AddMetricDiagnosticInfo(Metri
 {
     if (metricDiagnosticsInfo_.size() < PLBConfig::GetConfig().DetailedDiagnosticsInfoListLimit)
     {
-        metricDiagnosticsInfo_.push_back(move(info));
+        metricDiagnosticsInfo_.push_back(std::move(info));
     }
 }
 
@@ -724,9 +723,9 @@ bool ServiceDomainSchedulerStageDiagnostics::AllViolationsSkippable()
     for (auto i : constraintsDiagnosticsData_)
     {
         bool isFDorUD =
-            dynamic_pointer_cast<FaultDomainConstraintDiagnosticsData>(i)
+            std::dynamic_pointer_cast<FaultDomainConstraintDiagnosticsData>(i)
             ||
-            dynamic_pointer_cast<UpgradeDomainConstraintDiagnosticsData>(i);
+            std::dynamic_pointer_cast<UpgradeDomainConstraintDiagnosticsData>(i);
 
         allViolationsSkippable &= isFDorUD;
     }
@@ -900,7 +899,7 @@ void SchedulingDiagnostics::AddStageDiagnostics(std::wstring const & serviceDoma
     {
         std::vector<ServiceDomainSchedulerStageDiagnosticsSPtr> temp;
         temp.push_back(stageDiagnostics);
-        schedulerDiagnosticsMap_.insert(std::pair<std::wstring, std::vector<ServiceDomainSchedulerStageDiagnosticsSPtr>>(serviceDomainId, move(temp)));
+        schedulerDiagnosticsMap_.insert(std::pair<std::wstring, std::vector<ServiceDomainSchedulerStageDiagnosticsSPtr>>(serviceDomainId, std::move(temp)));
     }
 }
 

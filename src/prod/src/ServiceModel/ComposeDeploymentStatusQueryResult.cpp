@@ -14,17 +14,16 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(ComposeDeploymentStatusQueryResult)
 
 ComposeDeploymentStatusQueryResult::ComposeDeploymentStatusQueryResult(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     NamingUri const & applicationName,
     ComposeDeploymentStatus::Enum dockerComposeDeploymentStatus,
-    wstring const & statusDetails)
+    std::wstring const & statusDetails)
     : deploymentName_(deploymentName)
     , applicationName_(applicationName)
     , dockerComposeDeploymentStatus_(dockerComposeDeploymentStatus)
@@ -68,7 +67,7 @@ void ComposeDeploymentStatusQueryResult::WriteTo(TextWriter & w, FormatOptions c
     w.Write(ToString());
 }
 
-wstring ComposeDeploymentStatusQueryResult::ToString() const
+std::wstring ComposeDeploymentStatusQueryResult::ToString() const
 {
     return wformatString("DeploymentName = '{0}', ApplicationName = '{1}', ComposeDeploymentStatus = '{2}' StatusDetails = '{3}'",
         deploymentName_,
@@ -77,7 +76,7 @@ wstring ComposeDeploymentStatusQueryResult::ToString() const
         statusDetails_);
 }
 
-wstring ComposeDeploymentStatusQueryResult::CreateContinuationToken() const
+std::wstring ComposeDeploymentStatusQueryResult::CreateContinuationToken() const
 {
     return deploymentName_;
 }

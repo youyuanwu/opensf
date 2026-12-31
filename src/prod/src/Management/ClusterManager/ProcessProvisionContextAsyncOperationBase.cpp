@@ -15,7 +15,6 @@ import opensf.clustermanager.operations;
 #include "ProcessApplicationTypeContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -47,7 +46,7 @@ void ProcessProvisionContextAsyncOperationBase::OnStart(AsyncOperationSPtr const
     auto error = this->Replica.AppTypeRequestTracker.TryStartProvision(
         context_.TypeName, 
         context_.TypeVersion, 
-        dynamic_pointer_cast<ProcessApplicationTypeContextAsyncOperation>(thisSPtr));
+        std::dynamic_pointer_cast<ProcessApplicationTypeContextAsyncOperation>(thisSPtr));
 
     if (error.IsSuccess())
     {
@@ -57,7 +56,7 @@ void ProcessProvisionContextAsyncOperationBase::OnStart(AsyncOperationSPtr const
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -119,7 +118,7 @@ void ProcessProvisionContextAsyncOperationBase::OnCommitComplete(AsyncOperationS
         }
     }
 
-    this->TryComplete(operation->Parent, move(error));
+    this->TryComplete(operation->Parent, std::move(error));
 }
 
 // Perform case insensitive check within the tracking performed by ApplicationTypeRequestTracker so that there is
@@ -129,7 +128,7 @@ ErrorCode ProcessProvisionContextAsyncOperationBase::CheckApplicationTypes_Ignor
 {
     auto storeTx = this->CreateTransaction();
 
-    vector<ApplicationTypeContext> appTypeContexts;
+    std::vector<ApplicationTypeContext> appTypeContexts;
     auto error = storeTx.ReadPrefix<ApplicationTypeContext>(Constants::StoreType_ApplicationTypeContext, L"", appTypeContexts);    
 
     if (!error.IsSuccess())
@@ -159,7 +158,7 @@ ErrorCode ProcessProvisionContextAsyncOperationBase::CheckApplicationTypes_Ignor
                 this->TraceId,
                 msg);
 
-            return ErrorCode(ErrorCodeValue::ApplicationTypeAlreadyExists, move(msg));
+            return ErrorCode(ErrorCodeValue::ApplicationTypeAlreadyExists, std::move(msg));
         }
     }
 

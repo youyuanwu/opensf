@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -23,7 +22,7 @@ DigestedApplicationDescription::DigestedApplicationDescription(
     std::vector<StoreDataServiceTemplate> const & serviceTemplates,
     std::vector<Naming::PartitionedServiceDescriptor> const & defaultServices,
     ServiceModel::ServicePackageResourceGovernanceMap const & rgDescription,
-    std::vector<wstring> const & networks)
+    std::vector<std::wstring> const & networks)
     : Application(application)
     , ServicePackages(servicePackages)
     , CodePackages(codePackages)
@@ -48,12 +47,12 @@ DigestedApplicationDescription::DigestedApplicationDescription(
             newRGSetting.SetMemoryInMB(cpPair.second);
             if (newRGSetting.IsGoverned)
             {
-                ResourceGovernanceDescriptions.insert(make_pair(spIdentifier, move(newRGSetting)));
+                ResourceGovernanceDescriptions.insert(std::make_pair(spIdentifier, std::move(newRGSetting)));
             }
         }
 
         // Collect all container images
-        std::vector<wstring> containerImages;
+        std::vector<std::wstring> containerImages;
         for (auto const& cpDesc : cpPair.second)
         {
             if (cpDesc.CodePackage.EntryPoint.EntryPointType == EntryPointType::Enum::ContainerHost)
@@ -61,18 +60,18 @@ DigestedApplicationDescription::DigestedApplicationDescription(
                 auto imageName = cpDesc.CodePackage.EntryPoint.ContainerEntryPoint.ImageName;
                 if (!imageName.empty() && (std::find(containerImages.begin(), containerImages.end(), imageName) == containerImages.end()))
                 {
-                    containerImages.push_back(move(imageName));
+                    containerImages.push_back(std::move(imageName));
                 }
             }
         }
 
         CodePackageContainersImagesDescription newCPContainersImages;
-        newCPContainersImages.SetContainersImages(move(containerImages));
-        CodePackageContainersImages.insert(make_pair(spIdentifier, move(newCPContainersImages)));
+        newCPContainersImages.SetContainersImages(std::move(containerImages));
+        CodePackageContainersImages.insert(std::make_pair(spIdentifier, std::move(newCPContainersImages)));
     }
 }
 
-bool DigestedApplicationDescription::TryValidate(/* [out] */ wstring & errorDetails)
+bool DigestedApplicationDescription::TryValidate(/* [out] */ std::wstring & errorDetails)
 {
     ErrorCode error;
     
@@ -119,7 +118,7 @@ bool DigestedApplicationDescription::TryValidate(/* [out] */ wstring & errorDeta
 std::vector<StoreDataServicePackage> DigestedApplicationDescription::ComputeRemovedServiceTypes(
     DigestedApplicationDescription const & targetDescription)
 {
-    vector<StoreDataServicePackage> removedServiceTypes;
+    std::vector<StoreDataServicePackage> removedServiceTypes;
 
     for (auto iter = this->ServicePackages.begin(); iter != this->ServicePackages.end(); ++iter)
     {
@@ -146,10 +145,10 @@ std::vector<StoreDataServicePackage> DigestedApplicationDescription::ComputeRemo
     return removedServiceTypes;
 }
 
-vector<StoreDataServicePackage> DigestedApplicationDescription::ComputeAddedServiceTypes(
+std::vector<StoreDataServicePackage> DigestedApplicationDescription::ComputeAddedServiceTypes(
     DigestedApplicationDescription const & targetDescription)
 {
-    vector<StoreDataServicePackage> addedServiceTypes;
+    std::vector<StoreDataServicePackage> addedServiceTypes;
 
     for (auto iter = targetDescription.ServicePackages.begin(); iter != targetDescription.ServicePackages.end(); ++iter)
     {
@@ -178,13 +177,13 @@ vector<StoreDataServicePackage> DigestedApplicationDescription::ComputeAddedServ
 
 ErrorCode DigestedApplicationDescription::ComputeAffectedServiceTypes(
     DigestedApplicationDescription const & targetDescription,
-    /* [out] */ vector<StoreDataServicePackage> & affectedTypesResult,
-    /* [out] */ vector<StoreDataServicePackage> & movedTypesResult,
+    /* [out] */ std::vector<StoreDataServicePackage> & affectedTypesResult,
+    /* [out] */ std::vector<StoreDataServicePackage> & movedTypesResult,
     /* [out] */ CodePackageNameMap & codePackagesResult,
     /* [out] */ bool & shouldRestartPackagesResult)
 {
-    vector<StoreDataServicePackage> affectedTypes;
-    vector<StoreDataServicePackage> movedTypes;
+    std::vector<StoreDataServicePackage> affectedTypes;
+    std::vector<StoreDataServicePackage> movedTypes;
     CodePackageNameMap codePackages;
 
     bool shouldRestartPackages = false;
@@ -256,14 +255,14 @@ ErrorCode DigestedApplicationDescription::ComputeAffectedServiceTypes(
                 this->AddAllCodePackages(iter->PackageName, codePackages);
             }
 
-            auto current = find_if(this->CodePackages.begin(), this->CodePackages.end(),
-                [iter2](pair<ServiceModelPackageName, vector<DigestedCodePackageDescription>> const & item) -> bool
+            auto current = std::find_if(this->CodePackages.begin(), this->CodePackages.end(),
+                [iter2](std::pair<ServiceModelPackageName, std::vector<DigestedCodePackageDescription>> const & item) -> bool
             {
                 return (item.first == iter2->PackageName);
             });
 
-            auto target = find_if(targetDescription.CodePackages.begin(), targetDescription.CodePackages.end(),
-                [iter](pair<ServiceModelPackageName, vector<DigestedCodePackageDescription>> const & item) -> bool
+            auto target = std::find_if(targetDescription.CodePackages.begin(), targetDescription.CodePackages.end(),
+                [iter](std::pair<ServiceModelPackageName, std::vector<DigestedCodePackageDescription>> const & item) -> bool
             {
                 return (item.first == iter->PackageName);
             });
@@ -435,19 +434,19 @@ void DigestedApplicationDescription::AddAllCodePackages(
 void DigestedApplicationDescription::AddCodePackage(
     /* [in][out] */ CodePackageNameMap & codePackages,
     ServiceModelPackageName const & servicePackageName,
-    wstring const & codePackageName)
+    std::wstring const & codePackageName)
 {
     auto findServicePackageIter = codePackages.find(servicePackageName);
     if (findServicePackageIter == codePackages.end())
     {
-        auto result = codePackages.insert(make_pair(servicePackageName, vector<wstring>()));
+        auto result = codePackages.insert(std::make_pair(servicePackageName, std::vector<std::wstring>()));
 
         findServicePackageIter = result.first;
     }
 
     auto & codePackageList = findServicePackageIter->second;
 
-    auto findCodePackageIter = find(codePackageList.begin(), codePackageList.end(), codePackageName);
+    auto findCodePackageIter = std::find(codePackageList.begin(), codePackageList.end(), codePackageName);
     if (findCodePackageIter == codePackageList.end())
     {
         codePackageList.push_back(codePackageName);
@@ -475,7 +474,7 @@ DigestedApplicationDescription::CodePackageNameMap DigestedApplicationDescriptio
 std::vector<StoreDataServiceTemplate> DigestedApplicationDescription::ComputeRemovedServiceTemplates(
     DigestedApplicationDescription const & targetDescription)
 {
-    vector<StoreDataServiceTemplate> removedTemplates;
+    std::vector<StoreDataServiceTemplate> removedTemplates;
 
     for (auto iter = this->ServiceTemplates.begin(); iter != this->ServiceTemplates.end(); ++iter)
     {
@@ -505,7 +504,7 @@ std::vector<StoreDataServiceTemplate> DigestedApplicationDescription::ComputeRem
 std::vector<StoreDataServiceTemplate> DigestedApplicationDescription::ComputeModifiedServiceTemplates(
     DigestedApplicationDescription const & targetDescription)
 {
-    vector<StoreDataServiceTemplate> modifiedTemplates;
+    std::vector<StoreDataServiceTemplate> modifiedTemplates;
 
     for (auto iter = this->ServiceTemplates.begin(); iter != this->ServiceTemplates.end(); ++iter)
     {
@@ -533,7 +532,7 @@ std::vector<StoreDataServiceTemplate> DigestedApplicationDescription::ComputeMod
 std::vector<StoreDataServiceTemplate> DigestedApplicationDescription::ComputeAddedServiceTemplates(
     DigestedApplicationDescription const & targetDescription)
 {
-    vector<StoreDataServiceTemplate> addedTemplates;
+    std::vector<StoreDataServiceTemplate> addedTemplates;
 
     for (auto iter = targetDescription.ServiceTemplates.begin(); iter != targetDescription.ServiceTemplates.end(); ++iter)
     {
@@ -560,9 +559,9 @@ std::vector<StoreDataServiceTemplate> DigestedApplicationDescription::ComputeAdd
     return addedTemplates;
 }
 
-vector<ServicePackageReference> DigestedApplicationDescription::ComputeAddedServicePackages(DigestedApplicationDescription const & targetDescription)
+std::vector<ServicePackageReference> DigestedApplicationDescription::ComputeAddedServicePackages(DigestedApplicationDescription const & targetDescription)
 {
-    vector<ServicePackageReference> addedPackages;
+    std::vector<ServicePackageReference> addedPackages;
 
     for (auto const & otherPkg : targetDescription.Application.ServicePackageReferences)
     {
@@ -583,5 +582,5 @@ vector<ServicePackageReference> DigestedApplicationDescription::ComputeAddedServ
         }
     }
 
-    return move(addedPackages);
+    return std::move(addedPackages);
 }

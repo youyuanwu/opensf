@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
@@ -36,8 +35,6 @@ namespace SecuritySettingsNames
 
     std::wstring const ApplicationIssuerStorePrefix = L"ApplicationIssuerStore/";
 }
-
-using namespace std;
 
 using namespace Common;
 using namespace Transport;
@@ -97,14 +94,14 @@ Common::SfResult ComSecurityCredentialsResult::FromConfig(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    wstring credentialType;
-    wstring allowedCommonNames;
-    wstring findType;
-    wstring findValue;
-    wstring findValueSecondary;
-    wstring storeLocation;
-    wstring storeName;
-    wstring protectionLevel;
+    std::wstring credentialType;
+    std::wstring allowedCommonNames;
+    std::wstring findType;
+    std::wstring findValue;
+    std::wstring findValueSecondary;
+    std::wstring storeLocation;
+    std::wstring storeName;
+    std::wstring protectionLevel;
 
     // credential type
     bool hasValue = false;
@@ -116,12 +113,12 @@ Common::SfResult ComSecurityCredentialsResult::FromConfig(
     error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, SecuritySettingsNames::AllowedCommonNames, allowedCommonNames, hasValue);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
-    wstring issuerThumbprints;
+    std::wstring issuerThumbprints;
     hasValue = false;
     error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, SecuritySettingsNames::IssuerThumbprints, issuerThumbprints, hasValue);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
-    wstring remoteCertThumbprints;
+    std::wstring remoteCertThumbprints;
     hasValue = false;
     error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, SecuritySettingsNames::RemoteCertThumbprints, remoteCertThumbprints, hasValue);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
@@ -171,12 +168,12 @@ Common::SfResult ComSecurityCredentialsResult::FromConfig(
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
     // service principal name
-    wstring servicePrincipalName;
+    std::wstring servicePrincipalName;
     error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, SecuritySettingsNames::ServicePrincipalName, servicePrincipalName, hasValue);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
     // Windows identity list of all replicas
-    wstring windowsIdentities;
+    std::wstring windowsIdentities;
     error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, SecuritySettingsNames::WindowsIdentities, windowsIdentities, hasValue);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
 
@@ -205,7 +202,7 @@ Common::SfResult ComSecurityCredentialsResult::FromConfig(
     }
     else
     {
-        return ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(move(localSecuritySettings), securityCredentialsResult);
+        return ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(std::move(localSecuritySettings), securityCredentialsResult);
     }
 }
  
@@ -213,7 +210,7 @@ Common::SfResult ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig
     /* [out] */ IFabricSecurityCredentialsResult ** securityCredentialsResult)
 {
     SecurityConfig & securityConfig = SecurityConfig::GetConfig();  
-    FabricNodeConfigSPtr config_ = make_shared<FabricNodeConfig>();
+    FabricNodeConfigSPtr config_ = std::make_shared<FabricNodeConfig>();
     SecuritySettings clusterSecuritySettings;
     ErrorCode error = SecuritySettings::FromConfiguration(
         securityConfig.get_ClusterCredentialType(),
@@ -238,7 +235,7 @@ Common::SfResult ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig
     }
     else
     {
-        return ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(move(clusterSecuritySettings), securityCredentialsResult);
+        return ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(std::move(clusterSecuritySettings), securityCredentialsResult);
     }
 }
 

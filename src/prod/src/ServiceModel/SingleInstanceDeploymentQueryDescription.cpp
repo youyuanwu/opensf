@@ -9,7 +9,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -24,7 +23,7 @@ SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescripti
 }
 
 SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescription(
-    wstring const & deploymentNameFilter)
+    std::wstring const & deploymentNameFilter)
     : deploymentNameFilter_(deploymentNameFilter)
     , deploymentTypeFilter_(FABRIC_SINGLE_INSTANCE_DEPLOYMENT_TYPE_FILTER_DEFAULT)
     , continuationToken_()
@@ -43,11 +42,11 @@ SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescripti
 
 SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescription(
     std::uint32_t const deploymentTypeFilter,
-    wstring && continuationToken,
+    std::wstring && continuationToken,
     std::int64_t maxResults)
     : deploymentNameFilter_()
     , deploymentTypeFilter_(deploymentTypeFilter)
-    , continuationToken_(move(continuationToken))
+    , continuationToken_(std::move(continuationToken))
     , maxResults_(maxResults)
 {
 }

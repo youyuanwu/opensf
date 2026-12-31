@@ -14,8 +14,6 @@ using namespace Api;
 using namespace Common;
 using namespace ServiceModel;
 
-using namespace std;
-
 ComApplicationHealthResult::ComApplicationHealthResult(
     ApplicationHealth const & applicationHealth)
     : IFabricApplicationHealthResult()

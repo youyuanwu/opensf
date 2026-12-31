@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,10 +29,10 @@ ApplicationPoliciesDescription::ApplicationPoliciesDescription(ApplicationPolici
 }
 
 ApplicationPoliciesDescription::ApplicationPoliciesDescription(ApplicationPoliciesDescription && other)
-    : DefaultRunAs(move(other.DefaultRunAs)),
-    LogCollectionEntries(move(other.LogCollectionEntries)),
-    HealthPolicy(move(other.HealthPolicy)),
-    SecurityAccessPolicies(move(other.SecurityAccessPolicies))
+    : DefaultRunAs(std::move(other.DefaultRunAs)),
+    LogCollectionEntries(std::move(other.LogCollectionEntries)),
+    HealthPolicy(std::move(other.HealthPolicy)),
+    SecurityAccessPolicies(std::move(other.SecurityAccessPolicies))
 {
 }
 
@@ -54,10 +53,10 @@ ApplicationPoliciesDescription const & ApplicationPoliciesDescription::operator 
 {
     if (this != &other)
     {
-        this->DefaultRunAs = move(other.DefaultRunAs);
-        this->LogCollectionEntries = move(other.LogCollectionEntries);
-        this->HealthPolicy = move(other.HealthPolicy);
-        this->SecurityAccessPolicies = move(other.SecurityAccessPolicies);
+        this->DefaultRunAs = std::move(other.DefaultRunAs);
+        this->LogCollectionEntries = std::move(other.LogCollectionEntries);
+        this->HealthPolicy = std::move(other.HealthPolicy);
+        this->SecurityAccessPolicies = std::move(other.SecurityAccessPolicies);
     }
 
     return *this;
@@ -70,7 +69,7 @@ bool ApplicationPoliciesDescription::operator == (ApplicationPoliciesDescription
     equals = this->LogCollectionEntries.size() == other.LogCollectionEntries.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->LogCollectionEntries.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->LogCollectionEntries.size(); ++ix)
     {
         equals = this->LogCollectionEntries[ix] == other.LogCollectionEntries[ix];
         if (!equals) { return equals; }
@@ -83,7 +82,7 @@ bool ApplicationPoliciesDescription::operator == (ApplicationPoliciesDescription
 
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->SecurityAccessPolicies.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->SecurityAccessPolicies.size(); ++ix)
     {
         equals = this->SecurityAccessPolicies[ix] == other.SecurityAccessPolicies[ix];
         if (!equals) { return equals; }
@@ -163,7 +162,7 @@ void ApplicationPoliciesDescription::ReadFromXml(
                     {
                         LogCollectionPolicyDescription logCollectionPolicy;
                         logCollectionPolicy.ReadFromXml(xmlReader);
-                        this->LogCollectionEntries.push_back(move(logCollectionPolicy));
+                        this->LogCollectionEntries.push_back(std::move(logCollectionPolicy));
                         done = false;
                     }
                 }
@@ -201,7 +200,7 @@ void ApplicationPoliciesDescription::ReadFromXml(
                     {
                         SecurityAccessPolicyDescription accessPolicy;
                         accessPolicy.ReadFromXml(xmlReader);
-                        this->SecurityAccessPolicies.push_back(move(accessPolicy));
+                        this->SecurityAccessPolicies.push_back(std::move(accessPolicy));
                         done = false;
                     }
                 }

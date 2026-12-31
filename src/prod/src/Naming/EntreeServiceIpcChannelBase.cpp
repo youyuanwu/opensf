@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -38,8 +37,8 @@ bool EntreeServiceIpcChannelBase::RegisterHandler(
         return false;
     }
 
-    auto handler = make_pair(beginFunction, endFunction);
-    handlerMap_.insert(make_pair(actor, handler));
+    auto handler = std::make_pair(beginFunction, endFunction);
+    handlerMap_.insert(std::make_pair(actor, handler));
     return true;
 }
 
@@ -59,5 +58,5 @@ bool EntreeServiceIpcChannelBase::UnregisterHandler(Actor::Enum actor)
 
 void EntreeServiceIpcChannelBase::SendIpcReply(MessageUPtr && reply, ReceiverContext const &receiverContext)
 {
-    receiverContext.Reply(move(reply));
+    receiverContext.Reply(std::move(reply));
 }

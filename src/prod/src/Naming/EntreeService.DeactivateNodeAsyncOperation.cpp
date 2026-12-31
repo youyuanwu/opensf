@@ -12,7 +12,6 @@ import opensf.naming.gateway;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -48,17 +47,17 @@ namespace Naming
                 return;
             }
 
-            map<NodeId, NodeDeactivationIntent::Enum> nodes;
+            std::map<NodeId, NodeDeactivationIntent::Enum> nodes;
 
             NodeDeactivationIntent::Enum deactivationIntent = NodeDeactivationIntent::None;
             ErrorCode error = NodeDeactivationIntent::FromPublic(body.DeactivationIntent, deactivationIntent);
 
             if (error.IsSuccess())
             {
-                nodes.insert(make_pair(nodeId, deactivationIntent));
+                nodes.insert(std::make_pair(nodeId, deactivationIntent));
 
                 auto operation = Properties.AdminClient.BeginDeactivateNodes(
-                    move(nodes),
+                    std::move(nodes),
                     nodeId.ToString(),
                     ActivityHeader,
                     RemainingTime,

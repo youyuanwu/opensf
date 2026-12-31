@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -29,8 +28,8 @@ GetSecretsAsyncOperation::GetSecretsAsyncOperation(
     : ClientRequestAsyncOperation(
         secretManager,
         resourceManager,
-        move(requestMsg),
-        move(receiverContext),
+        std::move(requestMsg),
+        std::move(receiverContext),
         timeout,
         callback,
         parent)
@@ -83,7 +82,7 @@ void GetSecretsAsyncOperation::CompleteGetSecretsOperation(
 {
     if (operationSPtr->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-    vector<Secret> readSecrets;
+    std::vector<Secret> readSecrets;
 
     auto error = this->SecretManager.EndGetSecrets(operationSPtr, readSecrets);
     if (!error.IsSuccess())
@@ -97,7 +96,7 @@ void GetSecretsAsyncOperation::CompleteGetSecretsOperation(
     }
     else
     {
-        this->SetReply(make_unique<SecretsDescription>(readSecrets));
+        this->SetReply(std::make_unique<SecretsDescription>(readSecrets));
     }
 
     this->Complete(operationSPtr->Parent, error);

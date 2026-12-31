@@ -12,7 +12,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
-using namespace std;
 
 namespace Management
 {

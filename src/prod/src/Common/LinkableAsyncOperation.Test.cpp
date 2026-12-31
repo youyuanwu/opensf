@@ -17,6 +17,7 @@
 #include "Common/TimeoutHelper.h"
 #include "Common/TimeSpan.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -27,7 +28,6 @@ Common::StringLiteral LinkableTraceType("LinkableAsyncOperationTest");
 
 namespace Common
 {
-    using namespace std;
 
 
     class AsyncOpContainer : public ComponentRoot
@@ -47,7 +47,7 @@ namespace Common
         virtual ~AsyncOpContainer() {}
 
         AsyncOperationSPtr BeginOp(
-            wstring const & id,
+            std::wstring const & id,
             TimeSpan const timeToWait,
             TimeSpan const timeout,
             bool hasRetryableErrors,
@@ -132,7 +132,7 @@ namespace Common
         public:
             MyLinkableAsyncOperation(
                 /* [in] */ AsyncOpContainer & owner,
-                wstring const & id,
+                std::wstring const & id,
                 TimeSpan const timeToWait,
                 TimeSpan const timeout,
                 bool hasRetryableErrors,
@@ -153,7 +153,7 @@ namespace Common
 
             MyLinkableAsyncOperation(
                 /* [in] */ AsyncOpContainer & owner,
-                wstring const & id,
+                std::wstring const & id,
                 TimeSpan const timeToWait,
                 TimeSpan const timeout,
                 bool hasRetryableErrors,
@@ -258,7 +258,7 @@ namespace Common
             }
 
             AsyncOpContainer & owner_;
-            wstring id_;
+            std::wstring id_;
             bool hasRetryableErrors_;
             TimeoutHelper timeoutHelper_;
             TimeSpan timeToWait_;
@@ -266,7 +266,7 @@ namespace Common
             TimerSPtr timerActivity_;
             TimerSPtr timerTimeout_;
         };  
-        typedef shared_ptr<MyLinkableAsyncOperation> MyLinkableAsyncOperationSPtr;
+        typedef std::shared_ptr<MyLinkableAsyncOperation> MyLinkableAsyncOperationSPtr;
         
         AsyncOperationSPtr primary_;
         ExclusiveLock lock_;
@@ -292,7 +292,7 @@ namespace Common
 
     void Cases::TestSuccess()
     {
-        shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
+        std::shared_ptr<AsyncOpContainer> root = std::make_shared<AsyncOpContainer>();
         root->BeginOp(
             L"TestSuccess0",
             TimeSpan::FromMilliseconds(100),
@@ -314,7 +314,7 @@ namespace Common
     // The primary finishes with Timeout, so the secondary must finish with Timeout also
     void Cases::TestTimeoutNoRetryableErrors()
     {
-        shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
+        std::shared_ptr<AsyncOpContainer> root = std::make_shared<AsyncOpContainer>();
         root->BeginOp(
             L"TestTimeoutNoRetryableErrors0",
             TimeSpan::FromSeconds(1),
@@ -338,7 +338,7 @@ namespace Common
     // It completes with success, so the third secondary also succeeds
     void Cases::TestTimeoutWithRetryableErrors()
     {
-        shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
+        std::shared_ptr<AsyncOpContainer> root = std::make_shared<AsyncOpContainer>();
         // Wait time is longer than timeout, so op times out
         // Before timing out, the other operations are linked to it as secondaries
         root->BeginOp(
@@ -370,7 +370,7 @@ namespace Common
     // When primary completes, the second secondary should be promoted to primary.
     void Cases::TestCancelSecondary()
     {
-        shared_ptr<AsyncOpContainer> root = make_shared<AsyncOpContainer>();
+        std::shared_ptr<AsyncOpContainer> root = std::make_shared<AsyncOpContainer>();
         // Wait time is longer than timeout, so op times out
         // Before timing out, the other operations are linked to it as secondaries
         root->BeginOp(

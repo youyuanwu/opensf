@@ -5,7 +5,6 @@
 
 module;
 
-#include <list>
 #include "Common/StringUtility.h"
 #include "Common/Win32Types.h"
 #include "Common/ScopedHeap.h"
@@ -18,16 +17,15 @@ import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.security;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
 ComConfigPackage::ComConfigPackage(
     ConfigPackageDescription const & configPackageDescription,
-    wstring const& serviceManifestName,
-    wstring const& serviceManifestVersion,
-    wstring const & path,
+    std::wstring const& serviceManifestName,
+    std::wstring const& serviceManifestVersion,
+    std::wstring const & path,
     ConfigSettings const & settings)
     : heap_(),
     configPackageDescription_(),
@@ -122,9 +120,9 @@ SfResult ComConfigPackage::GetValues(
 
     std::list<FABRIC_CONFIGURATION_PARAMETER> values;
 
-    for (size_t ix = 0; ix < section->Parameters->Count; ++ix)
+    for (std::size_t ix = 0; ix < section->Parameters->Count; ++ix)
     {
-        if (StringUtility::StartsWithCaseInsensitive<wstring>(section->Parameters->Items[ix].Name, parameterPrefix))
+        if (StringUtility::StartsWithCaseInsensitive<std::wstring>(section->Parameters->Items[ix].Name, parameterPrefix))
         {
             values.emplace_back(section->Parameters->Items[ix]);
         }
@@ -178,7 +176,7 @@ SfResult ComConfigPackage::FindSection(
     wchar_t const * sectionName,
     const FABRIC_CONFIGURATION_SECTION **section)
 {
-    for(size_t ix = 0; ix < settings->Sections->Count; ++ix)
+    for(std::size_t ix = 0; ix < settings->Sections->Count; ++ix)
     {
         if (StringUtility::AreEqualCaseInsensitive(sectionName, settings->Sections->Items[ix].Name))
         {
@@ -195,7 +193,7 @@ SfResult ComConfigPackage::FindParameter(
     wchar_t const * parameterName,
     const FABRIC_CONFIGURATION_PARAMETER **parameter)
 {
-    for(size_t ix = 0; ix < section->Parameters->Count; ++ix)
+    for(std::size_t ix = 0; ix < section->Parameters->Count; ++ix)
     {
         if (StringUtility::AreEqualCaseInsensitive(parameterName, section->Parameters->Items[ix].Name))
         {

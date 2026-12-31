@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -22,12 +21,12 @@ Claim::Claim() :
 }
 
 Claim::Claim(
-    wstring const& claimType,
-    wstring const& issuer,
-    wstring const& originalIssuer,
-    wstring const& subject,
-    wstring const& value,
-    wstring const& valueType)
+    std::wstring const& claimType,
+    std::wstring const& issuer,
+    std::wstring const& originalIssuer,
+    std::wstring const& subject,
+    std::wstring const& value,
+    std::wstring const& valueType)
     : claimType_(claimType)
       , issuer_(issuer)
       , originalIssuer_(originalIssuer)

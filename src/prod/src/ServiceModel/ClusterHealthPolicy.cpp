@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -54,7 +53,7 @@ Common::ErrorCode ClusterHealthPolicy::AddApplicationTypeHealthPolicy(std::wstri
         return ErrorCode(ErrorCodeValue::InvalidArgument);
     }
 
-    applicationTypeMap_.insert(make_pair(move(applicationTypeName), maxPercentUnhealthyApplications));
+    applicationTypeMap_.insert(std::make_pair(std::move(applicationTypeName), maxPercentUnhealthyApplications));
     return ErrorCode::Success();
 }
 
@@ -91,19 +90,19 @@ void ClusterHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) const
    w.Write("ClusterHealthPolicy = {0}", ToString());
 }
 
-wstring ClusterHealthPolicy::ToString() const
+std::wstring ClusterHealthPolicy::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ClusterHealthPolicy&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
-ErrorCode ClusterHealthPolicy::FromString(wstring const & clusterHealthPolicyStr, /* [out] */ ClusterHealthPolicy & clusterHealthPolicy)
+ErrorCode ClusterHealthPolicy::FromString(std::wstring const & clusterHealthPolicyStr, /* [out] */ ClusterHealthPolicy & clusterHealthPolicy)
 {
     return opensf::deserialize_json(clusterHealthPolicy, clusterHealthPolicyStr);
 }
@@ -132,11 +131,11 @@ ErrorCode ClusterHealthPolicy::FromPublicApi(FABRIC_CLUSTER_HEALTH_POLICY const 
         auto ex1 = reinterpret_cast<FABRIC_CLUSTER_HEALTH_POLICY_EX1*>(publicClusterHealthPolicy.Reserved);
         if (ex1->ApplicationTypeHealthPolicyMap != nullptr)
         {
-            for (size_t i = 0; i < ex1->ApplicationTypeHealthPolicyMap->Count; ++i)
+            for (std::size_t i = 0; i < ex1->ApplicationTypeHealthPolicyMap->Count; ++i)
             {
                 FABRIC_APPLICATION_TYPE_HEALTH_POLICY_MAP_ITEM const & mapItem = ex1->ApplicationTypeHealthPolicyMap->Items[i];
                 
-                wstring applicationTypeName;
+                std::wstring applicationTypeName;
                 auto hr = StringUtility::LpcwstrToWstring(mapItem.ApplicationTypeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, applicationTypeName);
                 if (hr < 0)
                 {
@@ -148,7 +147,7 @@ ErrorCode ClusterHealthPolicy::FromPublicApi(FABRIC_CLUSTER_HEALTH_POLICY const 
                 error = ParameterValidator::ValidatePercentValue(mapItem.MaxPercentUnhealthyApplications, Constants::MaxPercentUnhealthyApplications);
                 if (!error.IsSuccess()) { return error; }
 
-                applicationTypeMap_.insert(make_pair(move(applicationTypeName), mapItem.MaxPercentUnhealthyApplications));
+                applicationTypeMap_.insert(std::make_pair(std::move(applicationTypeName), mapItem.MaxPercentUnhealthyApplications));
             }
         }
     }
@@ -189,7 +188,7 @@ void ClusterHealthPolicy::ToPublicApi(
     }
 }
 
-bool ClusterHealthPolicy::TryValidate(/* [out] */ wstring & validationErrorMessage) const
+bool ClusterHealthPolicy::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyNodes, Constants::MaxPercentUnhealthyNodes);
     if (error.IsSuccess())

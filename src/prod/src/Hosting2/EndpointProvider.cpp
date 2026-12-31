@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FormatHandler.h"
@@ -16,7 +15,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -25,7 +23,7 @@ StringLiteral const TraceEndpointProvider("EndpointProvider");
 
 EndpointProvider::EndpointProvider(
     ComponentRoot const & root, 
-    wstring const & nodeId, 
+    std::wstring const & nodeId,
     int startPortRangeInclusive, 
     int endPortRangeInclusive)
     : RootedObject(root),
@@ -174,7 +172,7 @@ bool EndpointProvider::IsHttpEndpoint(EndpointResourceSPtr const & endpoint)
     return (endpoint->Protocol == ProtocolType::Http || endpoint->Protocol == ProtocolType::Https);
 }
 
-wstring EndpointProvider::GetHttpEndpoint(unsigned int port, bool isHttps)
+std::wstring EndpointProvider::GetHttpEndpoint(unsigned int port, bool isHttps)
 {
     return wformatString("{0}://+:{1}/", isHttps ? L"https" : L"http", port);
 }

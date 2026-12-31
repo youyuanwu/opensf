@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,8 +29,8 @@ ConfigOverrideDescription::ConfigOverrideDescription(ConfigOverrideDescription c
 }
 
 ConfigOverrideDescription::ConfigOverrideDescription(ConfigOverrideDescription && other)
-    : ConfigPackageName(move(other.ConfigPackageName)),
-    SettingsOverride(move(other.SettingsOverride))
+    : ConfigPackageName(std::move(other.ConfigPackageName)),
+    SettingsOverride(std::move(other.SettingsOverride))
 {
 }
 
@@ -50,8 +49,8 @@ ConfigOverrideDescription const & ConfigOverrideDescription::operator = (ConfigO
 {
     if (this != &other)
     {
-        this->ConfigPackageName = move(other.ConfigPackageName);
-        this->SettingsOverride = move(other.SettingsOverride);
+        this->ConfigPackageName = std::move(other.ConfigPackageName);
+        this->SettingsOverride = std::move(other.SettingsOverride);
     }
 
     return *this;

@@ -95,7 +95,6 @@ namespace Naming
     using namespace Query;
     using namespace Reliability;
     using namespace Federation;
-    using namespace std;
     using namespace ServiceModel;
     using namespace SystemServices;
     using namespace Management;
@@ -116,7 +115,7 @@ namespace Naming
         /* [in] */ Reliability::ServiceAdminClient & adminClient,
         IGatewayManagerSPtr const &gatewayManager,
         NodeInstance const & instance,
-        wstring const & listenAddress,
+        std::wstring const & listenAddress,
         Common::FabricNodeConfigSPtr const& nodeConfig,
         Transport::SecuritySettings const & zombieModeSecuritySettings,
         ComponentRoot const & root,
@@ -135,16 +134,16 @@ namespace Naming
     {
         WriteNoise(LifeCycleTraceComponent, "{0} : constructor called", instance);
 
-        auto tempQueryMessageHandler = make_unique<QueryMessageHandler>(this->Root, L"/");
-        auto tempQueryGateway = make_unique<Query::QueryGateway>(*tempQueryMessageHandler);
+        auto tempQueryMessageHandler = std::make_unique<QueryMessageHandler>(this->Root, L"/");
+        auto tempQueryGateway = std::make_unique<Query::QueryGateway>(*tempQueryMessageHandler);
         auto tempSystemServiceResolver = SystemServiceResolver::Create(*tempQueryGateway, fmClient, root);
-        auto tempServiceNotificationManager = make_unique<ServiceNotificationManager>(
+        auto tempServiceNotificationManager = std::make_unique<ServiceNotificationManager>(
             instance,
             nodeConfig->InstanceName,
             fmClient.Cache,
             Events,
             root);
-        auto tempProperties = make_shared<GatewayProperties>(
+        auto tempProperties = std::make_shared<GatewayProperties>(
             instance,
             innerRingCommunication,
             adminClient,
@@ -165,7 +164,7 @@ namespace Naming
         queryGateway_.swap(tempQueryGateway);
         systemServiceResolver_.swap(tempSystemServiceResolver);
         serviceNotificationManager_.swap(tempServiceNotificationManager);
-        properties_ = move(tempProperties);
+        properties_ = std::move(tempProperties);
     }
 
     EntreeService::~EntreeService()
@@ -470,7 +469,7 @@ namespace Naming
 
     void EntreeService::InitializeHandlers(bool isInZombieMode)
     {
-        map<wstring, ProcessRequestHandler> t;
+        std::map<std::wstring, ProcessRequestHandler> t;
 
         if (!isInZombieMode)
         {
@@ -542,7 +541,7 @@ namespace Naming
         requestHandlers_.swap(t);
     }
 
-    void EntreeService::AddHandler(map<wstring, ProcessRequestHandler> & temp, wstring const & action, ProcessRequestHandler const & handler)
+    void EntreeService::AddHandler(std::map<std::wstring, ProcessRequestHandler> & temp, std::wstring const & action, ProcessRequestHandler const & handler)
     {
         temp.insert(std::make_pair(action, handler));
     }
@@ -557,7 +556,7 @@ namespace Naming
     {
         return AsyncOperation::CreateAndStart<TAsyncOperation>(
             properties,
-            move(request),
+            std::move(request),
             timeout,
             callback,
             parent);
@@ -598,7 +597,7 @@ namespace Naming
         /* [out] */ MessageUPtr & reply)
     {
         auto error = RequestAsyncOperationBase::End(operation, /*out*/reply);
-        return NamingErrorCategories::ToClientError(move(error));
+        return NamingErrorCategories::ToClientError(std::move(error));
     }
 
     void EntreeService::ProcessZombieModeMessage(
@@ -651,7 +650,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            MessageUPtr reply = NamingMessage::GetClientOperationFailure(message->MessageId, move(error));
+            MessageUPtr reply = NamingMessage::GetClientOperationFailure(message->MessageId, std::move(error));
             zombieModeTransport_->SendOneWay(replyTarget, std::move(reply));
         }
     }
@@ -693,7 +692,7 @@ namespace Naming
                     RequestProcessingTraceComponent,
                     "{0}: ProcessClientOperation reply is null",
                     activityHeader.ActivityId);
-                MessageUPtr opFailureReply = NamingMessage::GetClientOperationFailure(requestId, move(error));
+                MessageUPtr opFailureReply = NamingMessage::GetClientOperationFailure(requestId, std::move(error));
                 zombieModeTransport_->SendOneWay(replyTarget, std::move(opFailureReply));
             }
         }
@@ -705,7 +704,7 @@ namespace Naming
                 error,
                 activityHeader);
 
-            MessageUPtr opFailureReply = NamingMessage::GetClientOperationFailure(requestId, move(error));
+            MessageUPtr opFailureReply = NamingMessage::GetClientOperationFailure(requestId, std::move(error));
             zombieModeTransport_->SendOneWay(replyTarget, std::move(opFailureReply));
         }
     }
@@ -743,7 +742,7 @@ namespace Naming
         AsyncOperationSPtr const & parent)
     {
         return AsyncOperation::CreateAndStart<ProcessGatewayMessageAsyncOperation>(
-            move(message),
+            std::move(message),
             *this,
             timeout,
             callback,
@@ -825,8 +824,8 @@ namespace Naming
     }
 
     AsyncOperationSPtr EntreeService::BeginForwardMessage(
-        wstring const & childAddressSegment,
-        wstring const & childAddressSegmentMetadata,
+        std::wstring const & childAddressSegment,
+        std::wstring const & childAddressSegmentMetadata,
         MessageUPtr & message,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -912,7 +911,7 @@ namespace Naming
     }
 
     AsyncOperationSPtr EntreeService::StartSendQueryToNodeOperation(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         MessageUPtr & message,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -975,7 +974,7 @@ namespace Naming
     void EntreeService::RegisterQueryHandlers()
     {
         queryMessageHandler_->RegisterQueryForwardHandler(
-            [this](wstring const & childAddressSegment, wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
+            [this](std::wstring const & childAddressSegment, std::wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
         { return this->BeginForwardMessage(childAddressSegment, childAddressSegmentMetadata, message, timeout, callback, parent); },
         [this](AsyncOperationSPtr const & asyncOperation, /* [out] */ MessageUPtr & reply)
         { return this->EndForwardMessage(asyncOperation, reply); });
@@ -992,7 +991,7 @@ namespace Naming
         ErrorCode error(ErrorCodeValue::Success);
         if (!Properties.IsInZombieMode)
         {
-            this->Properties.ReceivingChannel = make_shared<EntreeServiceTransport>(
+            this->Properties.ReceivingChannel = std::make_shared<EntreeServiceTransport>(
                 this->Root,
                 listenAddress_,
                 this->Properties.Instance,
@@ -1038,7 +1037,7 @@ namespace Naming
             error = SetSecurity(zombieModeSecuritySettings_);
             if (!error.IsSuccess()) { return error; }
 
-            zombieModeDemuxer_ = make_unique<Demuxer>(this->Root, zombieModeTransport_);
+            zombieModeDemuxer_ = std::make_unique<Demuxer>(this->Root, zombieModeTransport_);
             error = zombieModeDemuxer_->Open();
             if (!error.IsSuccess()) { return error; }
 
@@ -1091,7 +1090,7 @@ namespace Naming
                 Actor::NamingGateway,
                 [this, selfRoot, propertiesCopy](MessageUPtr &message, TimeSpan const timeout, AsyncCallback const &callback, AsyncOperationSPtr const &parent)
                 {
-                    return this->BeginProcessRequest(move(message), timeout, callback, parent);
+                    return this->BeginProcessRequest(std::move(message), timeout, callback, parent);
                 },
                 [this, selfRoot, propertiesCopy](AsyncOperationSPtr const &operation, /* [out] */ MessageUPtr &reply)
                 {
@@ -1105,7 +1104,7 @@ namespace Naming
                 Actor::NamingGateway,
                 [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiverContext)
                 {
-                    this->ProcessZombieModeMessage(move(message), receiverContext->ReplyTarget);
+                    this->ProcessZombieModeMessage(std::move(message), receiverContext->ReplyTarget);
                 },
                 false);
         }

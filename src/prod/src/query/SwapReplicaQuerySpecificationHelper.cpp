@@ -16,14 +16,13 @@ import opensf.query.specifications;
 
 #include "SwapReplicaQuerySpecificationHelper.h"
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
 
 bool SwapReplicaQuerySpecificationHelper::ShouldSendToFMM(ServiceModel::QueryArgumentMap const & queryArgs)
 {
-    wstring partitionName;
+    std::wstring partitionName;
     QueryAddressGenerator address = Query::QueryAddresses::GetFM();
     if (queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, partitionName))
     {
@@ -35,12 +34,12 @@ bool SwapReplicaQuerySpecificationHelper::ShouldSendToFMM(ServiceModel::QueryArg
     return false;
 }
 
-wstring SwapReplicaQuerySpecificationHelper::GetSpecificationId(QueryArgumentMap const& queryArgs, QueryNames::Enum const & queryName)
+std::wstring SwapReplicaQuerySpecificationHelper::GetSpecificationId(QueryArgumentMap const& queryArgs, QueryNames::Enum const & queryName)
 {
     return GetInternalSpecificationId(ShouldSendToFMM(queryArgs), queryName);
 }
 
-wstring SwapReplicaQuerySpecificationHelper::GetInternalSpecificationId(bool sendToFMM, QueryNames::Enum const & queryName)
+std::wstring SwapReplicaQuerySpecificationHelper::GetInternalSpecificationId(bool sendToFMM, QueryNames::Enum const & queryName)
 {
     if (sendToFMM)
     {

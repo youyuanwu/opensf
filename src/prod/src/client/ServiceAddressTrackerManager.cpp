@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 namespace Client
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Naming;
@@ -73,17 +72,17 @@ namespace Client
         {
             AcquireExclusiveLock acquire(lock_);
             auto nameRange = trackers_.equal_range(tuple);
-            auto it = find_if(nameRange.first, nameRange.second, 
+            auto it = std::find_if(nameRange.first, nameRange.second,
                 [&name] (NameRangeTupleTrackerPair const & pair) { return pair.second->Name == name; });
             
             if (it == nameRange.second)
             {
                 // This is the first request for this partition
-                tracker = make_shared<ServiceAddressTracker>(
+                tracker = std::make_shared<ServiceAddressTracker>(
                     client_, 
                     name, 
                     partitionKey, 
-                    move(requestDataName));
+                    std::move(requestDataName));
 
                 // Make sure that the request fits in the max message size,
                 // otherwise do not allow the callback to be added
@@ -93,7 +92,7 @@ namespace Client
                     return error;
                 }                
 
-                trackers_.insert(pair<NameRangeTuple, ServiceAddressTrackerSPtr>(tuple, tracker));
+                trackers_.insert(std::pair<NameRangeTuple, ServiceAddressTrackerSPtr>(tuple, tracker));
             }
             else
             {
@@ -118,7 +117,7 @@ namespace Client
                     }
                 });
 
-            PollServiceLocations(move(activityHeader));
+            PollServiceLocations(std::move(activityHeader));
         }
 
         return error;
@@ -151,9 +150,9 @@ namespace Client
         FabricActivityHeader const & activityHeader,
         /* [in] */ std::vector<ServiceAddressTrackerPollRequests> & batchedPollRequests)
     {
-        ServiceLocationNotificationRequestData pendingRequest = move(tracker->CreateRequestData());
-        size_t pendingRequestSize = pendingRequest.EstimateSize();
-        size_t messageContentThreshold = Utility::GetMessageContentThreshold();
+        ServiceLocationNotificationRequestData pendingRequest = std::move(tracker->CreateRequestData());
+        std::size_t pendingRequestSize = pendingRequest.EstimateSize();
+        std::size_t messageContentThreshold = Utility::GetMessageContentThreshold();
 
         // Check that this request has valid size (not bigger than message size)
         auto error = Utility::CheckEstimatedSize(pendingRequestSize, messageContentThreshold);
@@ -175,7 +174,7 @@ namespace Client
                 messageContentThreshold));
         }
 
-        batchedPollRequests.back().AddRequest(move(pendingRequest), pendingRequestSize);
+        batchedPollRequests.back().AddRequest(std::move(pendingRequest), pendingRequestSize);
     }
 
     void ServiceAddressTrackerManager::PollServiceLocations(
@@ -218,9 +217,9 @@ namespace Client
 
         if (!batchedPollRequests.empty())
         {
-            size_t pollCount = batchedPollRequests.size();
+            std::size_t pollCount = batchedPollRequests.size();
             pendingBatchedPollCount_.store(pollCount);
-            for (size_t i = 0; i < pollCount; ++i)
+            for (std::size_t i = 0; i < pollCount; ++i)
             {
                 AsyncOperationSPtr inner = client_.BeginInternalLocationChangeNotificationRequest(
                     std::move(batchedPollRequests[i].MoveRequests()),
@@ -245,8 +244,8 @@ namespace Client
         }
 
         FabricActivityHeader activityHeader;
-        vector<ResolvedServicePartitionSPtr> partitions;
-        vector<AddressDetectionFailureSPtr> failures;
+        std::vector<ResolvedServicePartitionSPtr> partitions;
+        std::vector<AddressDetectionFailureSPtr> failures;
         bool updateNonProcessedRequest;
         std::unique_ptr<NameRangeTuple> firstNonProcessedRequest;
         auto error = client_.EndInternalLocationChangeNotificationRequest(
@@ -305,7 +304,7 @@ namespace Client
 
                     if (update)
                     {
-                        firstNonProcessedRequest_ = move(firstNonProcessedRequest);
+                        firstNonProcessedRequest_ = std::move(firstNonProcessedRequest);
                     }
                 }
                 
@@ -358,7 +357,7 @@ namespace Client
                         "PollServiceLocations",
                         [this, root] (TimerSPtr const &) 
                         { 
-                            PollServiceLocations(move(FabricActivityHeader())); 
+                            PollServiceLocations(std::move(FabricActivityHeader()));
                         },
                         true /*allowConcurrency*/);
                 }

@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -27,8 +26,8 @@ ReplicaActivityAsyncOperation<TReceiverContext>::ReplicaActivityAsyncOperation(
     AsyncOperationSPtr const & parent)
     : TimedAsyncOperation(timeout, callback, parent)
     , activityId_(FabricActivityHeader::FromMessage(*requestMsg).ActivityId)
-    , requestMsg_(move(requestMsg))
-    , receiverContext_(move(receiverContext))
+    , requestMsg_(std::move(requestMsg))
+    , receiverContext_(std::move(receiverContext))
     , replyMsg_(nullptr)
 {
 }
@@ -43,10 +42,10 @@ ErrorCode ReplicaActivityAsyncOperation<TReceiverContext>::End(
 
     if (casted->replyMsg_)
     {
-        replyMsg = move(casted->replyMsg_);
+        replyMsg = std::move(casted->replyMsg_);
     }
 
-    receiverContext = move(casted->receiverContext_);
+    receiverContext = std::move(casted->receiverContext_);
 
     return casted->Error;
 }
@@ -70,24 +69,24 @@ void ReplicaActivityAsyncOperation<TReceiverContext>::OnTimeout(AsyncOperationSP
 }
 
 template<typename TReceiverContext>
-void ReplicaActivityAsyncOperation<TReceiverContext>::SetReply(unique_ptr<ClientServerMessageBody> body)
+void ReplicaActivityAsyncOperation<TReceiverContext>::SetReply(std::unique_ptr<ClientServerMessageBody> body)
 {
     if (body)
     {
-        ResourceManagerMessage rmMsg(this->RequestMsg.Action, this->RequestMsg.Actor, move(body), this->ActivityId);
-        this->replyMsg_ = move(rmMsg.GetTcpMessage());
+        ResourceManagerMessage rmMsg(this->RequestMsg.Action, this->RequestMsg.Actor, std::move(body), this->ActivityId);
+        this->replyMsg_ = std::move(rmMsg.GetTcpMessage());
     }
     else
     {
         ResourceManagerMessage rmMsg(this->RequestMsg.Action, this->RequestMsg.Actor, this->ActivityId);
-        this->replyMsg_ = move(rmMsg.GetTcpMessage());
+        this->replyMsg_ = std::move(rmMsg.GetTcpMessage());
     }
 }
 
 template<typename TReceiverContext>
 void ReplicaActivityAsyncOperation<TReceiverContext>::SetReply(MessageUPtr && replyMsg)
 {
-    this->replyMsg_ = move(replyMsg);
+    this->replyMsg_ = std::move(replyMsg);
 }
 
 template<typename TReceiverContext>
@@ -95,7 +94,7 @@ void ReplicaActivityAsyncOperation<TReceiverContext>::Complete(AsyncOperationSPt
 {
     if (!this->replyMsg_)
     {
-        this->SetReply(static_cast<unique_ptr<ClientServerMessageBody>>(nullptr));
+        this->SetReply(static_cast<std::unique_ptr<ClientServerMessageBody>>(nullptr));
     }
 
     this->TryComplete(thisSPtr, error);

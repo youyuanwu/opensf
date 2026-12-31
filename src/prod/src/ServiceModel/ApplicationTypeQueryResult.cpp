@@ -17,7 +17,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -36,11 +35,11 @@ ApplicationTypeQueryResult::ApplicationTypeQueryResult()
 }
 
 ApplicationTypeQueryResult::ApplicationTypeQueryResult(
-    wstring const & applicationTypeName,
-    wstring const & applicationTypeVersion,
-    map<wstring, wstring> const & defaultParameters,
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationTypeVersion,
+    std::map<std::wstring, std::wstring> const & defaultParameters,
     ApplicationTypeStatus::Enum status,
-    wstring const & statusDetails)
+    std::wstring const & statusDetails)
     : applicationTypeName_(applicationTypeName)
     , applicationTypeVersion_(applicationTypeVersion)
     , parameterList_(defaultParameters)
@@ -51,11 +50,11 @@ ApplicationTypeQueryResult::ApplicationTypeQueryResult(
 }
 
 ApplicationTypeQueryResult::ApplicationTypeQueryResult(
-    wstring const & applicationTypeName, 
-    wstring const & applicationTypeVersion,
-    map<wstring, wstring> const & defaultParameters,
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationTypeVersion,
+    std::map<std::wstring, std::wstring> const & defaultParameters,
     ApplicationTypeStatus::Enum status,
-    wstring const & statusDetails,
+    std::wstring const & statusDetails,
     FABRIC_APPLICATION_TYPE_DEFINITION_KIND const applicationTypeDefinitionKind)
     : applicationTypeName_(applicationTypeName)
     , applicationTypeVersion_(applicationTypeVersion)
@@ -99,9 +98,9 @@ void ApplicationTypeQueryResult::WriteTo(TextWriter& w, FormatOptions const &) c
     w.Write(ToString());
 }
 
-wstring ApplicationTypeQueryResult::ToString() const
+std::wstring ApplicationTypeQueryResult::ToString() const
 {
-    wstring applicationParameters = L"";
+    std::wstring applicationParameters = L"";
     for (auto itApplicationParameter = parameterList_.begin(); itApplicationParameter != parameterList_.end(); ++ itApplicationParameter)
     {
         applicationParameters.append(wformatString("{0}={1};", itApplicationParameter->first, itApplicationParameter->second));
@@ -121,7 +120,7 @@ wstring ApplicationTypeQueryResult::ToString() const
 std::wstring ApplicationTypeQueryResult::CreateContinuationToken() const
 {
     auto tokenObject = ApplicationTypeQueryContinuationToken(applicationTypeName_, applicationTypeVersion_);
-    wstring jsonContinuationToken;
+    std::wstring jsonContinuationToken;
     auto error = opensf::serialize_json(tokenObject, jsonContinuationToken);
 
     if (!error.IsSuccess())
@@ -131,7 +130,7 @@ std::wstring ApplicationTypeQueryResult::CreateContinuationToken() const
         return Constants::ContinuationTokenCreationFailedMessage;
     }
 
-    wstring urlEncodedContinuationToken;
+    std::wstring urlEncodedContinuationToken;
     error = Common::NamingUri::UrlEscapeString(jsonContinuationToken, urlEncodedContinuationToken);
 
     if (!error.IsSuccess())

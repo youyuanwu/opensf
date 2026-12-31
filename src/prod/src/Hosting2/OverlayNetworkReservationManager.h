@@ -5,6 +5,12 @@
 
 #pragma once
 
+#include <deque>
+#include <functional>
+#include <map>
+#include <string>
+#include <unordered_set>
+
 namespace Hosting2
 {
     // An instance of this class provides a pool of network resources that can be managed,

@@ -12,7 +12,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 

@@ -11,11 +11,10 @@ import opensf.transport.messages;
 
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 
 NodeUpOperation::NodeUpOperation(
     IReliabilitySubsystem & reliabilitySubsystem,
-    vector<ServicePackageInfo> && packages,
+    std::vector<ServicePackageInfo> && packages,
     bool isToFMM,
     bool anyReplicaFound)
     : SendReceiveToFMOperation(
@@ -23,7 +22,7 @@ NodeUpOperation::NodeUpOperation(
         RSMessage::GetNodeUpAck().Action, 
         isToFMM,
         DelayCalculator(FailoverConfig::GetConfig().NodeUpRetryInterval, FailoverConfig::GetConfig().MaxJitterForSendToFMRetry)),
-      packages_(move(packages)),
+      packages_(std::move(packages)),
       anyReplicaFound_(anyReplicaFound)
 {
 }
@@ -40,5 +39,5 @@ MessageUPtr NodeUpOperation::CreateRequestMessage() const
 
 void NodeUpOperation::OnAckReceived()
 {
-    reliabilitySubsystem_.ProcessNodeUpAck(move(replyMessage_), IsToFMM);
+    reliabilitySubsystem_.ProcessNodeUpAck(std::move(replyMessage_), IsToFMM);
 }

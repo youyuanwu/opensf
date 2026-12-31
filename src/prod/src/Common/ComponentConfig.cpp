@@ -4,14 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/ComponentConfig.h"
-#include <stdexcept>
 #include "Common/ConfigEntryBase.h"
 #include "Common/ConfigStore.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 ComponentConfig::ComponentConfig(StringLiteral name)
@@ -37,16 +37,16 @@ ComponentConfig::~ComponentConfig()
 {
 }
 
-void ComponentConfig::AddEntry(wstring const & section, ConfigEntryBase & entry)
+void ComponentConfig::AddEntry(std::wstring const & section, ConfigEntryBase & entry)
 {
-    vector<ComponentConfigSectionUPtr>::iterator it;
+    std::vector<ComponentConfigSectionUPtr>::iterator it;
     for (it = sections_.begin(); it != sections_.end() && (*it)->Name != section; ++it);
             
     if (it == sections_.end())
     {
-        ComponentConfigSectionUPtr sectionUPtr = make_unique<ComponentConfigSection>(section);
+        ComponentConfigSectionUPtr sectionUPtr = std::make_unique<ComponentConfigSection>(section);
         sectionUPtr->AddEntry(&entry);
-        sections_.push_back(move(sectionUPtr));
+        sections_.push_back(std::move(sectionUPtr));
         config_.RegisterForUpdate(section, this);
     }
     else
@@ -55,7 +55,7 @@ void ComponentConfig::AddEntry(wstring const & section, ConfigEntryBase & entry)
     }
 }
 
-bool ComponentConfig::OnUpdate(wstring const & section, wstring const & key)
+bool ComponentConfig::OnUpdate(std::wstring const & section, std::wstring const & key)
 {
     AcquireReadLock grab(configLock_);
     for (auto it = sections_.begin(); it != sections_.end(); ++it)
@@ -74,7 +74,7 @@ bool ComponentConfig::OnUpdate(wstring const & section, wstring const & key)
     return true;
 }
 
-bool ComponentConfig::CheckUpdate(wstring const & section, wstring const & key, wstring const & value, bool isEncrypted)
+bool ComponentConfig::CheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted)
 {
     AcquireReadLock grab(configLock_);
 
@@ -110,7 +110,7 @@ void ComponentConfig::ComponentConfigSection::ClearCachedValue()
     }
 }
 
-bool ComponentConfig::ComponentConfigSection::OnUpdate(wstring const & key)
+bool ComponentConfig::ComponentConfigSection::OnUpdate(std::wstring const & key)
 {
     for (auto it = entries_.begin(); it != entries_.end(); ++it)
     {
@@ -123,7 +123,7 @@ bool ComponentConfig::ComponentConfigSection::OnUpdate(wstring const & key)
     return true;
 }
 
-bool ComponentConfig::ComponentConfigSection::CheckUpdate(wstring const & key, wstring const & value, bool isEncrypted)
+bool ComponentConfig::ComponentConfigSection::CheckUpdate(std::wstring const & key, std::wstring const & value, bool isEncrypted)
 {
     for (auto it = entries_.begin(); it != entries_.end(); ++it)
     {

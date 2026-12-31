@@ -11,7 +11,6 @@ import opensf.common.error;
 import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
-using namespace std;
 using namespace Common;
 
 using namespace Management::FaultAnalysisService;
@@ -54,8 +53,8 @@ SelectedPartition & SelectedPartition::operator = (SelectedPartition const & oth
 }
 
 SelectedPartition::SelectedPartition(SelectedPartition && other)
-: serviceName_(move(other.serviceName_))
-, partitionId_(move(other.partitionId_))
+: serviceName_(std::move(other.serviceName_))
+, partitionId_(std::move(other.partitionId_))
 {
 }
 
@@ -63,8 +62,8 @@ SelectedPartition & SelectedPartition::operator = (SelectedPartition && other)
 {
     if (this != &other)
     {
-        serviceName_ = move(other.serviceName_);
-        partitionId_ = move(other.partitionId_);
+        serviceName_ = std::move(other.serviceName_);
+        partitionId_ = std::move(other.partitionId_);
     }
 
     return *this;
@@ -77,7 +76,7 @@ Common::ErrorCode SelectedPartition::FromPublicApi(
 
     partitionId_ = Guid(publicPartitionId);
 
-    wstring name(publicSelectedPartition.ServiceName);
+    std::wstring name(publicSelectedPartition.ServiceName);
 
     // ServiceName
     {

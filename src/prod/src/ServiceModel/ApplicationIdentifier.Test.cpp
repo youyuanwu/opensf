@@ -8,6 +8,7 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
 
@@ -25,7 +25,7 @@ namespace ServiceModelTests
     class ApplicationIdentifierTest
     {
     protected:
-        void VerifyToString(ApplicationIdentifier const & appId, wstring const & expectedToString);
+        void VerifyToString(ApplicationIdentifier const & appId, std::wstring const & expectedToString);
         void VerifyConversion(ApplicationIdentifier const & appId);
     };
 
@@ -96,19 +96,19 @@ namespace ServiceModelTests
     };
     }
 
-    void ApplicationIdentifierTest::VerifyToString(ApplicationIdentifier const & appId, wstring const & expectedToString)
+    void ApplicationIdentifierTest::VerifyToString(ApplicationIdentifier const & appId, std::wstring const & expectedToString)
     {
         expect(appId.ToString() == expectedToString) << fatal;
     }
 
     void ApplicationIdentifierTest::VerifyConversion(ApplicationIdentifier const & originalAppId)
     {
-        wstring originalAppIdString = originalAppId.ToString();
+        std::wstring originalAppIdString = originalAppId.ToString();
 
         ApplicationIdentifier convertedAppId;
         auto error = ApplicationIdentifier::FromString(originalAppIdString, convertedAppId);
         expect(error.IsSuccess()) << "ApplicationIdentifier::FromString" << fatal;
-        wstring convertedAppIdString = convertedAppId.ToString();
+        std::wstring convertedAppIdString = convertedAppId.ToString();
 
         Trace.WriteNoise(TestSource, "OriginalAppIdString={0}, ConvertedAppIdString={1}", error);
 

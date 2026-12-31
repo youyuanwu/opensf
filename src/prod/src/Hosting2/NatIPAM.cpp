@@ -17,7 +17,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.addresses;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -83,7 +82,7 @@ protected:
 
         // Calculate IP addresses.
         // Skip the first since that is the gateway ip.
-        list<unsigned int> ipaddresses;
+        std::list<unsigned int> ipaddresses;
         for (unsigned int i = 1; i < totalIpCount; i++)
         {
             unsigned int startIP = (baseIP & mask) + i + 1;
@@ -103,7 +102,7 @@ private:
 
 NatIPAM::NatIPAM(
     ComponentRootSPtr const & root,
-    wstring const & networkRange)
+    std::wstring const & networkRange)
     : RootedObject(*root),
       lock_(),
       initialized_(false),
@@ -136,7 +135,7 @@ ErrorCode NatIPAM::EndInitialize(AsyncOperationSPtr const & operation)
     return InitializeAsyncOperation::End(operation);
 }
 
-ErrorCode NatIPAM::Reserve(wstring const &reservationId, unsigned int &ip)
+ErrorCode NatIPAM::Reserve(std::wstring const &reservationId, unsigned int &ip)
 {
     if (!this->initialized_)
     {
@@ -162,7 +161,7 @@ ErrorCode NatIPAM::Reserve(wstring const &reservationId, unsigned int &ip)
     return ErrorCode(ErrorCodeValue::OperationFailed);
 }
 
-ErrorCode NatIPAM::Release(wstring const &reservationId)
+ErrorCode NatIPAM::Release(std::wstring const &reservationId)
 {
     if (!this->initialized_)
     {
@@ -196,9 +195,9 @@ int NatIPAM::get_GhostCount()
     }
 }
 
-list<wstring> NatIPAM::GetGhostReservations()
+std::list<std::wstring> NatIPAM::GetGhostReservations()
 {
-    list<wstring> ghosts;
+    std::list<std::wstring> ghosts;
 
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -211,7 +210,7 @@ list<wstring> NatIPAM::GetGhostReservations()
     return ghosts;
 }
 
-void NatIPAM::OnNewIpamData(list<unsigned int> ipAddresses)
+void NatIPAM::OnNewIpamData(std::list<unsigned int> ipAddresses)
 {
     int added;
     int removed;
@@ -276,7 +275,7 @@ void NatIPAM::OnNewIpamData(list<unsigned int> ipAddresses)
     }
 }
 
-void NatIPAM::RemoveGhostIf(wstring const &reservationId)
+void NatIPAM::RemoveGhostIf(std::wstring const &reservationId)
 {
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -288,16 +287,16 @@ void NatIPAM::RemoveGhostIf(wstring const &reservationId)
     }
 }
 
-wstring NatIPAM::FormatSetAsWString(unordered_set<wstring> const &entries)
+std::wstring NatIPAM::FormatSetAsWString(std::unordered_set<std::wstring> const &entries)
 {
     bool first = true;
-    wstringstream ss;
+    std::wstringstream ss;
 
     for (auto & item : entries)
     {
         if (!first)
         {
-            ss << endl;
+            ss << std::endl;
         }
 
         ss << item;

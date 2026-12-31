@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sstream>
 #include "Common/ComponentRoot.h"
 #include "Common/DateTime.h"
 #include "Common/AsyncOperation.h"
@@ -17,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -43,7 +41,7 @@ IPAM::~IPAM()
 {
 }
 
-ErrorCode IPAM::Reserve(wstring const &reservationId, unsigned int &ip)
+ErrorCode IPAM::Reserve(std::wstring const &reservationId, unsigned int &ip)
 {
     if (!this->initialized_)
     {
@@ -69,7 +67,7 @@ ErrorCode IPAM::Reserve(wstring const &reservationId, unsigned int &ip)
     return ErrorCode(ErrorCodeValue::OperationFailed);
 }
 
-ErrorCode IPAM::Release(wstring const &reservationId)
+ErrorCode IPAM::Release(std::wstring const &reservationId)
 {
     if (!this->initialized_)
     {
@@ -103,9 +101,9 @@ int IPAM::get_GhostCount()
     }
 }
 
-list<wstring> IPAM::GetGhostReservations()
+std::list<std::wstring> IPAM::GetGhostReservations()
 {
-    list<wstring> ghosts;
+    std::list<std::wstring> ghosts;
 
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -132,7 +130,7 @@ void IPAM::OnNewIpamData(FlatIPConfiguration &config)
 
         // Construct the list of IPs from the configuration
         // 
-        list<unsigned int> newIps = this->GetIpsFromConfig(config);
+        std::list<unsigned int> newIps = this->GetIpsFromConfig(config);
 
         // Remember the number of currently known ghosts, to use to determinte if
         // the list has changed.
@@ -190,9 +188,9 @@ void IPAM::OnNewIpamData(FlatIPConfiguration &config)
     }
 }
 
-list<unsigned int> IPAM::GetIpsFromConfig(FlatIPConfiguration &config)
+std::list<unsigned int> IPAM::GetIpsFromConfig(FlatIPConfiguration &config)
 {
-    list<unsigned int> ips;
+    std::list<unsigned int> ips;
 
     for (auto & inter : config.Interfaces)
     {
@@ -211,7 +209,7 @@ list<unsigned int> IPAM::GetIpsFromConfig(FlatIPConfiguration &config)
     return ips;
 }
 
-void IPAM::GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, wstring &subnetCIDR, unsigned int &gatewayIp)
+void IPAM::GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, std::wstring &subnetCIDR, unsigned int &gatewayIp)
 {
     for (auto & inter : config.Interfaces)
     {
@@ -225,7 +223,7 @@ void IPAM::GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, w
     }
 }
 
-void IPAM::RemoveGhostIf(wstring const &reservationId)
+void IPAM::RemoveGhostIf(std::wstring const &reservationId)
 {
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -237,16 +235,16 @@ void IPAM::RemoveGhostIf(wstring const &reservationId)
     }
 }
 
-wstring IPAM::FormatSetAsWString(unordered_set<wstring> const &entries)
+std::wstring IPAM::FormatSetAsWString(std::unordered_set<std::wstring> const &entries)
 {
     bool first = true;
-    wstringstream ss;
+    std::wstringstream ss;
 
     for (auto & item : entries)
     {
         if (!first)
         {
-            ss << endl;
+            ss << std::endl;
         }
 
         ss << item;
@@ -256,7 +254,7 @@ wstring IPAM::FormatSetAsWString(unordered_set<wstring> const &entries)
     return ss.str();
 }
 
-ErrorCode IPAM::GetSubnetAndGatewayIpAddress(wstring &subnetCIDR, unsigned int &gatewayIpAddress)
+ErrorCode IPAM::GetSubnetAndGatewayIpAddress(std::wstring &subnetCIDR, unsigned int &gatewayIpAddress)
 {
     if (!this->initialized_)
     {

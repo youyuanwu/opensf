@@ -18,18 +18,17 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace ServiceModel;
 
-wstring const MessageQueueNameSuffix(L"message");
+std::wstring const MessageQueueNameSuffix(L"message");
 
 IReconfigurationAgentProxyUPtr Reliability::ReconfigurationAgentComponent::ReconfigurationAgentProxyFactory(ReconfigurationAgentProxyConstructorParameters & parameters) 
 {
-    return make_unique<ReconfigurationAgentProxy>(parameters);
+    return std::make_unique<ReconfigurationAgentProxy>(parameters);
 }
 
 ReconfigurationAgentProxy::ReconfigurationAgentProxy(ReconfigurationAgentProxyConstructorParameters & parameters)
@@ -39,11 +38,11 @@ ReconfigurationAgentProxy::ReconfigurationAgentProxy(ReconfigurationAgentProxyCo
       transactionalReplicatorFactory_(*parameters.TransactionalReplicatorFactory),
       Common::RootedObject(*parameters.Root),
       isCloseAlreadyCalled_(false),
-      lfuLoadReportingComponent_(make_unique<LocalLoadReportingComponent>(*parameters.Root, *parameters.IpcClient)),
-      lfuMessageSenderComponent_(make_unique<LocalMessageSenderComponent>(*parameters.Root, *parameters.IpcClient)),
-      lfuHealthReportingComponent_(make_unique<LocalHealthReportingComponent>(*parameters.Root, move(parameters.IpcHealthReportingClient))),
+      lfuLoadReportingComponent_(std::make_unique<LocalLoadReportingComponent>(*parameters.Root, *parameters.IpcClient)),
+      lfuMessageSenderComponent_(std::make_unique<LocalMessageSenderComponent>(*parameters.Root, *parameters.IpcClient)),
+      lfuHealthReportingComponent_(std::make_unique<LocalHealthReportingComponent>(*parameters.Root, std::move(parameters.IpcHealthReportingClient))),
       throttledHealthReportingClient_(parameters.ThrottledIpcHealthReportingClient),
-      lfuProxyMap_(make_unique<LocalFailoverUnitProxyMap>(*parameters.Root))
+      lfuProxyMap_(std::make_unique<LocalFailoverUnitProxyMap>(*parameters.Root))
 {
 }
 
@@ -60,7 +59,7 @@ AsyncOperationSPtr ReconfigurationAgentProxy::OnBeginOpen(
 {
     (void)timeout;
 
-    wstring nodeIdString, hostIdString, nodeName;
+    std::wstring nodeIdString, hostIdString, nodeName;
     std::uint64_t nodeInstanceId = 0;
 
     auto error = applicationHost_.GetHostInformation(nodeIdString, nodeInstanceId, hostIdString, nodeName);
@@ -83,7 +82,7 @@ AsyncOperationSPtr ReconfigurationAgentProxy::OnBeginOpen(
     LocalHealthReportingComponentObj.Open(id_, Federation::NodeInstance(nodeId, nodeInstanceId), nodeName);
     int threadCount = FailoverConfig::GetConfig().RAPMessageProcessingQueueThreadCount;
     std::wstring queueName = nodeIdString + L"_" + hostIdString + MessageQueueNameSuffix;
-    messageQueue_ = make_shared<RAPCommonJobQueue>(queueName, *this, false /*forceEnqueue*/, threadCount);
+    messageQueue_ = std::make_shared<RAPCommonJobQueue>(queueName, *this, false /*forceEnqueue*/, threadCount);
 
     LocalFailoverUnitProxyMapObj.Open(id_);
 
@@ -93,7 +92,7 @@ AsyncOperationSPtr ReconfigurationAgentProxy::OnBeginOpen(
         RAMessage::Actor,
         [this, root] (MessageUPtr & message, IpcReceiverContextUPtr & request) 
         { 
-            wstring const & action = message->Action;
+            std::wstring const & action = message->Action;
 
             if (State.Value != FabricComponentState::Opened)
             {
@@ -105,8 +104,8 @@ AsyncOperationSPtr ReconfigurationAgentProxy::OnBeginOpen(
             auto messageClone = message->Clone();
 
             // RAP does not use message metadata
-            MessageProcessingJobItem<ReconfigurationAgentProxy> context(nullptr, move(messageClone), move(request));
-            if (!messageQueue_->Enqueue(move(context)))
+            MessageProcessingJobItem<ReconfigurationAgentProxy> context(nullptr, std::move(messageClone), std::move(request));
+            if (!messageQueue_->Enqueue(std::move(context)))
             {
                 RAPEventSource::Events->MessageDropEnqueueFailed(id_, action);
                 return;
@@ -157,7 +156,7 @@ void ReconfigurationAgentProxy::OnAbort()
     LocalMessageSenderComponentObj.Close();
     LocalHealthReportingComponentObj.Close();
 
-    map<FailoverUnitId, FailoverUnitProxySPtr> lfupmContents(LocalFailoverUnitProxyMapObj.PrivatizeLFUPM());
+    std::map<FailoverUnitId, FailoverUnitProxySPtr> lfupmContents(LocalFailoverUnitProxyMapObj.PrivatizeLFUPM());
 
     Common::atomic_uint64 outstandingOperations(1);
     ManualResetEvent completedEvent(false);
@@ -199,7 +198,7 @@ void ReconfigurationAgentProxy::ProcessIpcMessage(
 
     RAPEventSource::Events->ProxyMessageReceived(id_, message->Action, wformatString(message->MessageId));
 
-    wstring const & action = message->Action;
+    std::wstring const & action = message->Action;
 
     if (State.Value != FabricComponentState::Opened)
     {
@@ -285,11 +284,11 @@ void ReconfigurationAgentProxy::ProcessIpcMessage(
 
     if (isRequestReplyMessage)
     {
-        SendReplyAndTrace(move(outMsg), context.ReceiverContext);
+        SendReplyAndTrace(std::move(outMsg), context.ReceiverContext);
     }
     else
     {
-        SendReplyAndTrace(move(outMsg));
+        SendReplyAndTrace(std::move(outMsg));
     }
 }
 
@@ -361,7 +360,7 @@ void ReconfigurationAgentProxy::ReplicaOpenMessageHandler
                 // INclude the flags because they are used by RA to determine whether to drop the replica or not
                 replyLocalReplica.ServiceLocation = lockedFailoverUnitProxyPtr->ReplicaDescription.ServiceLocation;
                 replyLocalReplica.ReplicationEndpoint = lockedFailoverUnitProxyPtr->ReplicaDescription.ReplicationEndpoint;
-                ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, move(replyRemoteReplicas), ProxyErrorCode::CreateRAPError(ErrorCodeValue::ObjectClosed), msgContext.Body.Flags);
+                ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, std::move(replyRemoteReplicas), ProxyErrorCode::CreateRAPError(ErrorCodeValue::ObjectClosed), msgContext.Body.Flags);
 
                 reply = RAMessage::GetReplicaOpenReply().CreateMessage<ProxyReplyMessageBody>(replyBody, replyBody.FailoverUnitDescription.FailoverUnitId.Guid);
     
@@ -386,7 +385,7 @@ void ReconfigurationAgentProxy::ReplicaOpenMessageHandler
                     // Include the service location and replication endpoint since they may be unknown to RA
                     replyLocalReplica.ServiceLocation = lockedFailoverUnitProxyPtr->ReplicaDescription.ServiceLocation;
                     replyLocalReplica.ReplicationEndpoint = lockedFailoverUnitProxyPtr->ReplicaDescription.ReplicationEndpoint;
-                    ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, move(replyRemoteReplicas), ProxyErrorCode::Success(), msgContext.Body.Flags);
+                    ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, std::move(replyRemoteReplicas), ProxyErrorCode::Success(), msgContext.Body.Flags);
 
                     reply = RAMessage::GetReplicaOpenReply().CreateMessage<ProxyReplyMessageBody>(replyBody, replyBody.FailoverUnitDescription.FailoverUnitId.Guid);
                     return;
@@ -526,7 +525,7 @@ void ReconfigurationAgentProxy::ReplicaCloseMessageHandler(
             ProxyReplyMessageBody replyBody(
                 body.FailoverUnitDescription, 
                 body.LocalReplicaDescription,
-                move(replyRemoteReplicas), 
+                std::move(replyRemoteReplicas),
                 ProxyErrorCode::Success());
 
             reply = RAMessage::GetReplicaCloseReply().CreateMessage<ProxyReplyMessageBody>(replyBody, replyBody.FailoverUnitDescription.FailoverUnitId.Guid);
@@ -613,7 +612,7 @@ void ReconfigurationAgentProxy::StatefulServiceReopenMessageHandler(
                 replyLocalReplica.ServiceLocation = lockedFailoverUnitProxyPtr->ReplicaDescription.ServiceLocation;
                 replyLocalReplica.ReplicationEndpoint = lockedFailoverUnitProxyPtr->ReplicaDescription.ReplicationEndpoint;
 
-                ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, move(replyRemoteReplicas), ProxyErrorCode::CreateRAPError(ErrorCodeValue::ObjectClosed), msgContext.Body.Flags);
+                ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, std::move(replyRemoteReplicas), ProxyErrorCode::CreateRAPError(ErrorCodeValue::ObjectClosed), msgContext.Body.Flags);
 
                 reply = RAMessage::GetStatefulServiceReopenReply().CreateMessage<ProxyReplyMessageBody>(replyBody, replyBody.FailoverUnitDescription.FailoverUnitId.Guid);
 
@@ -634,7 +633,7 @@ void ReconfigurationAgentProxy::StatefulServiceReopenMessageHandler(
             replyLocalReplica.ServiceLocation = lockedFailoverUnitProxyPtr->ReplicaDescription.ServiceLocation;
             replyLocalReplica.ReplicationEndpoint = lockedFailoverUnitProxyPtr->ReplicaDescription.ReplicationEndpoint;
                 
-            ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, move(replyRemoteReplicas), ProxyErrorCode::Success(), msgContext.Body.Flags);
+            ProxyReplyMessageBody replyBody(replyFuDesc, replyLocalReplica, std::move(replyRemoteReplicas), ProxyErrorCode::Success(), msgContext.Body.Flags);
 
             reply = RAMessage::GetStatefulServiceReopenReply().CreateMessage<ProxyReplyMessageBody>(replyBody, replyBody.FailoverUnitDescription.FailoverUnitId.Guid);
             return;
@@ -762,7 +761,7 @@ namespace
         ProxyReplyMessageBody replyBody(
             replyFuDesc,
             replyLocalReplica,
-            move(replyRemoteReplicas),
+            std::move(replyRemoteReplicas),
             ProxyErrorCode::CreateRAPError(error),
             body.Flags);
 
@@ -1076,11 +1075,11 @@ Transport::MessageUPtr CreateQueryFailedMessage(ErrorCodeValue::Enum error, Prox
     DeployedServiceReplicaDetailQueryResult result;
     
     ProxyQueryReplyMessageBody<DeployedServiceReplicaDetailQueryResult> replyBody(
-        move(ErrorCode(error)), 
+        std::move(ErrorCode(error)),
         req.FailoverUnitDescription, 
         req.LocalReplicaDescription, 
         Stopwatch::Now(), 
-        move(result));
+        std::move(result));
 
     return RAMessage::GetRAPQueryReply().CreateMessage(replyBody, req.FailoverUnitDescription.FailoverUnitId.Guid);
 }
@@ -1094,7 +1093,7 @@ Transport::MessageUPtr CreateQuerySuccessReplyMessage(ProxyRequestMessageBody co
         req.FailoverUnitDescription, 
         req.LocalReplicaDescription, 
         Stopwatch::Now(), 
-        move(result));
+        std::move(result));
 
     return RAMessage::GetRAPQueryReply().CreateMessage(replyBody, req.FailoverUnitDescription.FailoverUnitId.Guid);
 }
@@ -1135,7 +1134,7 @@ void ReconfigurationAgentProxy::QueryMessageHandler(FailoverUnitProxyContext<Pro
         {
             // If replicator query is not needed OR if replicator query is required, but there is an incompatible action list running
             // we return back the rest of the RAP query result
-            reply = CreateQuerySuccessReplyMessage(msgContext.Body, move(fupQueryResult));
+            reply = CreateQuerySuccessReplyMessage(msgContext.Body, std::move(fupQueryResult));
             return;
         }
     }
@@ -1148,7 +1147,7 @@ void ReconfigurationAgentProxy::QueryMessageHandler(FailoverUnitProxyContext<Pro
         actionsList,
         [this](AsyncOperationSPtr const & operation) { this->ReplicatorGetQueryCompletionCallback(operation); },
         Root.CreateAsyncOperationRoot(),
-        move(fupQueryResult));
+        std::move(fupQueryResult));
 
     if (operation->CompletedSynchronously)
     {
@@ -1647,11 +1646,11 @@ void ReconfigurationAgentProxy::FinishReplicatorGetQueryMessageHandling(Common::
     Transport::MessageUPtr message;
     if (error.IsSuccess())
     {
-        fupResult.SetReplicatorStatusQueryResult(move(replicatorResult));
+        fupResult.SetReplicatorStatusQueryResult(std::move(replicatorResult));
     }
      
-    message = CreateQuerySuccessReplyMessage(context->Body, move(fupResult));
-    SendReplyAndTrace(move(message), context->ReceiverContext);
+    message = CreateQuerySuccessReplyMessage(context->Body, std::move(fupResult));
+    SendReplyAndTrace(std::move(message), context->ReceiverContext);
 }
 
 void ReconfigurationAgentProxy::FinishReplicatorUpdateEpochAndGetStatusMessageHandling(Common::AsyncOperationSPtr const & ActionListExecutorAsyncOperation)
@@ -1700,19 +1699,19 @@ void ReconfigurationAgentProxy::FinishMessageProcessing(FailoverUnitProxyContext
     (void)context;
     (void)errorCode;
 
-    SendReplyAndTrace(move(reply));
+    SendReplyAndTrace(std::move(reply));
 }
 
 bool ReconfigurationAgentProxy::ReportLoad(
     FailoverUnitId const& fuId, 
-    wstring && serviceName, 
+    std::wstring && serviceName,
     bool isStateful, 
     ReplicaRole::Enum replicaRole, 
-    vector<LoadBalancingComponent::LoadMetric> && loadMetrics)
+    std::vector<LoadBalancingComponent::LoadMetric> && loadMetrics)
 {
     if (State.Value == FabricComponentState::Opened)
     {
-        LocalLoadReportingComponentObj.AddLoad(fuId, move(serviceName), isStateful, replicaRole, move(loadMetrics), NodeId);
+        LocalLoadReportingComponentObj.AddLoad(fuId, std::move(serviceName), isStateful, replicaRole, std::move(loadMetrics), NodeId);
 
         return true;
     }
@@ -1736,7 +1735,7 @@ void ReconfigurationAgentProxy::SendReplyAndTrace(Transport::MessageUPtr && msg,
     if (msg && receiverContext)
     {
         WriteNoise("SendRA", "Sending message {0} {1}", msg->Action, wformatString(msg->MessageId));
-        receiverContext->Reply(move(msg));
+        receiverContext->Reply(std::move(msg));
     }
     else if (msg && !receiverContext)
     {
@@ -1749,6 +1748,6 @@ void ReconfigurationAgentProxy::SendReplyAndTrace(Transport::MessageUPtr && msg)
     if (msg)
     {
         WriteNoise("SendRA", "Sending message {0} {1}", msg->Action, wformatString(msg->MessageId));
-        ipcClient_.SendOneWay(move(msg));
+        ipcClient_.SendOneWay(std::move(msg));
     }
 }

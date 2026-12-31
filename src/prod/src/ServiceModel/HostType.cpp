@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 
 namespace ServiceModel

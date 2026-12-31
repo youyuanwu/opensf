@@ -11,8 +11,6 @@
 
 import std;
 
-using namespace std;
-
 namespace Common
 {
     Global<TraceConsoleSink> TraceConsoleSink::Singleton = make_global<TraceConsoleSink>();

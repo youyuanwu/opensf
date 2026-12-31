@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -48,19 +47,19 @@ ServiceManifestImportDescription::ServiceManifestImportDescription(
 }
 
 ServiceManifestImportDescription::ServiceManifestImportDescription(ServiceManifestImportDescription && other)
-    : ServiceManifestRef(move(other.ServiceManifestRef)),
-    ConfigOverrides(move(other.ConfigOverrides)),
-    ResourceOverrides(move(other.ResourceOverrides)),
-    RunAsPolicies(move(other.RunAsPolicies)),
-    SecurityAccessPolicies(move(other.SecurityAccessPolicies)),
-    PackageSharingPolicies(move(other.PackageSharingPolicies)),
-    EndpointBindingPolicies(move(other.EndpointBindingPolicies)),
-    EnvironmentOverrides(move(other.EnvironmentOverrides)),
-    ContainerHostPolicies(move(other.ContainerHostPolicies)),
-    ServicePackageContainerPolicy(move(other.ServicePackageContainerPolicy)),
-    SFRuntimeAccessDescription(move(other.SFRuntimeAccessDescription)),
-    ResourceGovernanceDescription(move(other.ResourceGovernanceDescription)),
-    ConfigPackagePolicies(move(other.ConfigPackagePolicies))
+    : ServiceManifestRef(std::move(other.ServiceManifestRef)),
+    ConfigOverrides(std::move(other.ConfigOverrides)),
+    ResourceOverrides(std::move(other.ResourceOverrides)),
+    RunAsPolicies(std::move(other.RunAsPolicies)),
+    SecurityAccessPolicies(std::move(other.SecurityAccessPolicies)),
+    PackageSharingPolicies(std::move(other.PackageSharingPolicies)),
+    EndpointBindingPolicies(std::move(other.EndpointBindingPolicies)),
+    EnvironmentOverrides(std::move(other.EnvironmentOverrides)),
+    ContainerHostPolicies(std::move(other.ContainerHostPolicies)),
+    ServicePackageContainerPolicy(std::move(other.ServicePackageContainerPolicy)),
+    SFRuntimeAccessDescription(std::move(other.SFRuntimeAccessDescription)),
+    ResourceGovernanceDescription(std::move(other.ResourceGovernanceDescription)),
+    ConfigPackagePolicies(std::move(other.ConfigPackagePolicies))
 {
 }
 
@@ -89,19 +88,19 @@ ServiceManifestImportDescription const & ServiceManifestImportDescription::opera
 {
     if (this != &other)
     {
-        this->ServiceManifestRef = move(other.ServiceManifestRef);
-        this->ConfigOverrides = move(other.ConfigOverrides);
-        this->ResourceOverrides = move(other.ResourceOverrides);
-        this->RunAsPolicies = move(other.RunAsPolicies);
-        this->SecurityAccessPolicies = move(other.SecurityAccessPolicies);
-        this->PackageSharingPolicies = move(other.PackageSharingPolicies);
-        this->EndpointBindingPolicies = move(other.EndpointBindingPolicies);
-        this->EnvironmentOverrides = move(other.EnvironmentOverrides);
-        this->ContainerHostPolicies = move(other.ContainerHostPolicies);
-        this->ServicePackageContainerPolicy = move(other.ServicePackageContainerPolicy);
-        this->ResourceGovernanceDescription = move(other.ResourceGovernanceDescription);
-        this->SFRuntimeAccessDescription = move(other.SFRuntimeAccessDescription);
-        this->ConfigPackagePolicies = move(other.ConfigPackagePolicies);
+        this->ServiceManifestRef = std::move(other.ServiceManifestRef);
+        this->ConfigOverrides = std::move(other.ConfigOverrides);
+        this->ResourceOverrides = std::move(other.ResourceOverrides);
+        this->RunAsPolicies = std::move(other.RunAsPolicies);
+        this->SecurityAccessPolicies = std::move(other.SecurityAccessPolicies);
+        this->PackageSharingPolicies = std::move(other.PackageSharingPolicies);
+        this->EndpointBindingPolicies = std::move(other.EndpointBindingPolicies);
+        this->EnvironmentOverrides = std::move(other.EnvironmentOverrides);
+        this->ContainerHostPolicies = std::move(other.ContainerHostPolicies);
+        this->ServicePackageContainerPolicy = std::move(other.ServicePackageContainerPolicy);
+        this->ResourceGovernanceDescription = std::move(other.ResourceGovernanceDescription);
+        this->SFRuntimeAccessDescription = std::move(other.SFRuntimeAccessDescription);
+        this->ConfigPackagePolicies = std::move(other.ConfigPackagePolicies);
     }
     return *this;
 }
@@ -229,7 +228,7 @@ void ServiceManifestImportDescription::ReadFromXml(
                 {
                     ConfigOverrideDescription description;
                     description.ReadFromXml(xmlReader);
-                    ConfigOverrides.push_back(move(description));
+                    ConfigOverrides.push_back(std::move(description));
                 }
                 else {
                     configs = false;
@@ -287,7 +286,7 @@ void ServiceManifestImportDescription::ReadFromXml(
                 {
                     RunAsPolicyDescription description;
                     description.ReadFromXml(xmlReader);
-                    RunAsPolicies.push_back(move(description));
+                    RunAsPolicies.push_back(std::move(description));
                 }
                 else if (xmlReader->IsStartElement(
                     *SchemaNames::Element_SecurityAccessPolicy,
@@ -295,7 +294,7 @@ void ServiceManifestImportDescription::ReadFromXml(
                 {
                     SecurityAccessPolicyDescription description;
                     description.ReadFromXml(xmlReader);
-                    SecurityAccessPolicies.push_back(move(description));
+                    SecurityAccessPolicies.push_back(std::move(description));
                 }
                 else if (xmlReader->IsStartElement(
                     *SchemaNames::Element_PackageSharingPolicy,
@@ -303,7 +302,7 @@ void ServiceManifestImportDescription::ReadFromXml(
                 {
                     PackageSharingPolicyDescription description;
                     description.ReadFromXml(xmlReader);
-                    PackageSharingPolicies.push_back(move(description));
+                    PackageSharingPolicies.push_back(std::move(description));
                 }
                 else if (xmlReader->IsStartElement(
                     *SchemaNames::Element_EndpointBindingPolicy,
@@ -311,7 +310,7 @@ void ServiceManifestImportDescription::ReadFromXml(
                 {
                     EndpointBindingPolicyDescription description;
                     description.ReadFromXml(xmlReader);
-                    EndpointBindingPolicies.push_back(move(description));
+                    EndpointBindingPolicies.push_back(std::move(description));
                 }
                 else if (xmlReader->IsStartElement(
                     *SchemaNames::Element_ContainerHostPolicies,
@@ -319,7 +318,7 @@ void ServiceManifestImportDescription::ReadFromXml(
                 {
                     ContainerPoliciesDescription description;
                     description.ReadFromXml(xmlReader);
-                    ContainerHostPolicies.push_back(move(description));
+                    ContainerHostPolicies.push_back(std::move(description));
                 }
                 else if (xmlReader->IsStartElement(
                     *SchemaNames::Element_ServicePackageContainerPolicy,
@@ -355,7 +354,7 @@ void ServiceManifestImportDescription::ReadFromXml(
                 {
                     ConfigPackagePoliciesDescription description;
                     description.ReadFromXml(xmlReader);
-                    ConfigPackagePolicies.push_back(move(description));
+                    ConfigPackagePolicies.push_back(std::move(description));
                 }
                 else if (xmlReader->IsStartElement(
                     *SchemaNames::Element_NetworkPolicies,

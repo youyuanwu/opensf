@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/EnumTraceMacros.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
@@ -16,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -112,10 +110,10 @@ namespace Hosting2
         ENUM_STRUCTURED_TRACE(CodePackageEventType, FirstValidEnum, LastValidEnum)
     }
 
-    wstring const CodePackageEventProperties::ExitCode = L"ExitCode";
-    wstring const CodePackageEventProperties::ErrorMessage = L"ErrorMessage";
-    wstring const CodePackageEventProperties::FailureCount = L"FailureCount";
-    wstring const CodePackageEventProperties::Version = L"Version";
+    std::wstring const CodePackageEventProperties::ExitCode = L"ExitCode";
+    std::wstring const CodePackageEventProperties::ErrorMessage = L"ErrorMessage";
+    std::wstring const CodePackageEventProperties::FailureCount = L"FailureCount";
+    std::wstring const CodePackageEventProperties::Version = L"Version";
 
     CodePackageEventDescription::CodePackageEventDescription()
         : codePackageName_()
@@ -129,13 +127,13 @@ namespace Hosting2
     }
 
     CodePackageEventDescription::CodePackageEventDescription(
-        wstring const & codePackageName,
+        std::wstring const & codePackageName,
         bool isSetupEntryPoint,
         bool isContainerHost,
         CodePackageEventType::Enum eventType,
         Common::DateTime timeStamp,
         std::int64_t squenceNumber,
-        map<wstring, wstring> const & properties)
+        std::map<std::wstring, std::wstring> const & properties)
         : codePackageName_(codePackageName)
         , isSetupEntryPoint_(isSetupEntryPoint)
         , isContainerHost_(isContainerHost)

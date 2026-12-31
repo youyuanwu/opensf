@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 
@@ -15,10 +14,9 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
-GlobalWString ServicePackageVersionInstance::Delimiter = make_global<wstring>(L":");
-GlobalWString ServicePackageVersionInstance::EnvVarName_ServicePackageVersionInstance = make_global<wstring>(L"Fabric_ServicePackageVersionInstance");
+GlobalWString ServicePackageVersionInstance::Delimiter = make_global<std::wstring>(L":");
+GlobalWString ServicePackageVersionInstance::EnvVarName_ServicePackageVersionInstance = make_global<std::wstring>(L"Fabric_ServicePackageVersionInstance");
 
 const ServicePackageVersionInstance ServicePackageVersionInstance::Invalid(ServicePackageVersion::Invalid, 0);
 
@@ -45,7 +43,7 @@ ServicePackageVersionInstance::ServicePackageVersionInstance(
 
 ServicePackageVersionInstance::ServicePackageVersionInstance(
     ServicePackageVersionInstance && other)
-    : version_(move(other.version_)),
+    : version_(std::move(other.version_)),
     instanceId_(other.instanceId_)
 {
 }
@@ -69,7 +67,7 @@ ServicePackageVersionInstance const & ServicePackageVersionInstance::operator = 
 {
     if (this != &other)
     {
-        this->version_ = move(other.version_);
+        this->version_ = std::move(other.version_);
         this->instanceId_ = other.instanceId_;
     }
 
@@ -119,9 +117,9 @@ void ServicePackageVersionInstance::WriteTo(Common::TextWriter& w, Common::Forma
     w.Write(ToString());
 }
 
-wstring ServicePackageVersionInstance::ToString() const
+std::wstring ServicePackageVersionInstance::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter writer(result);
     writer.Write(
         "{0}{1}{2}{3}{4}", 
@@ -136,11 +134,11 @@ wstring ServicePackageVersionInstance::ToString() const
 }
 
 ErrorCode ServicePackageVersionInstance::FromString(
-    wstring const & servicePackageVersionInstanceString, 
+    std::wstring const & servicePackageVersionInstanceString,
     /* [out] */ ServicePackageVersionInstance & servicePackageVersionInstance)
 {
-    vector<wstring> tokens;  
-    StringUtility::Split<wstring>(servicePackageVersionInstanceString, tokens, Delimiter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(servicePackageVersionInstanceString, tokens, Delimiter);
 
     if (tokens.size() != 3)
     {
@@ -187,7 +185,7 @@ ErrorCode ServicePackageVersionInstance::FromEnvironmentMap(
 std::string ServicePackageVersionInstance::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "{0}:{1}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ServiceModel::ServicePackageVersion>(format, name + ".servicePackageVersion", index);
     traceEvent.AddEventField<std::uint64_t>(format, name + ".instanceId", index);

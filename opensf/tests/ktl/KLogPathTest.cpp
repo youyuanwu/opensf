@@ -1,5 +1,6 @@
-#include <filesystem>
 #include <KtlPhysicalLog.h>
+
+import std;
 
 static ktl::StatusCode VerifyRecord(std::uint8_t const* metadata, std::uint32_t size, KIoBuffer::SPtr const& data)
 {

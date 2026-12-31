@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
+#include "Transport/ComponentImports.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextDeclarations.h"
@@ -18,14 +18,13 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace
 {
     StringLiteral const TraceType("SendTarget");
-    const Global<wstring> ScheduleCloseAction = make_global<wstring>(L"ScheduleClose");
+    const Global<std::wstring> ScheduleCloseAction = make_global<std::wstring>(L"ScheduleClose");
 
-    wstring CreateTraceId(TcpSendTarget const* target, wstring const & targetId, wstring const & ownerId)
+    std::wstring CreateTraceId(TcpSendTarget const* target, std::wstring const & targetId, std::wstring const & ownerId)
     {
         if (!targetId.empty() && !ownerId.empty())
             return wformatString("{0}-{1}-{2}", TextTracePtrAs(target, ISendTarget), targetId, ownerId); 
@@ -117,14 +116,14 @@ Common::ErrorCode TcpSendTarget::SendOneWay(MessageUPtr && message, TimeSpan exp
     if (test_blocked_) return ErrorCode();
 
     Invariant(message);
-    MessageUPtr messageLocal(move(message)); // Move message to local for isolation
+    MessageUPtr messageLocal(std::move(message)); // Move message to local for isolation
 
     IConnectionSPtr connection;
     ErrorCode error =  GetConnectionForSend(connection, priority);
     if (!error.IsSuccess())
     {
         trace.CannotSend(traceId_, localAddress_, address_, error, messageLocal->TraceId(), messageLocal->Actor, messageLocal->Action);
-        messageLocal->OnSendStatus(error, move(messageLocal));
+        messageLocal->OnSendStatus(error, std::move(messageLocal));
         return  error;
     }
 
@@ -150,8 +149,8 @@ void TcpSendTarget::Abort()
 {
     trace.TargetClose(traceId_, localAddress_, address_, true);
 
-    vector<IConnectionSPtr> activeConnections;
-    vector<IConnectionSPtr> inactiveConnections;
+    std::vector<IConnectionSPtr> activeConnections;
+    std::vector<IConnectionSPtr> inactiveConnections;
     {
         AcquireWriteLock grab(lock_);
 
@@ -159,16 +158,16 @@ void TcpSendTarget::Abort()
 
         if (!connections_.empty())
         {
-            activeConnections = move(connections_);
+            activeConnections = std::move(connections_);
             TraceConnectionsChl();
         }
 
         if (newConnection_)
         {
-            activeConnections.emplace_back(move(newConnection_));
+            activeConnections.emplace_back(std::move(newConnection_));
         }
 
-        inactiveConnections = move(scheduledClose_);
+        inactiveConnections = std::move(scheduledClose_);
     }
 
     CloseConnections(activeConnections, true);
@@ -189,8 +188,8 @@ void TcpSendTarget::Reset()
 
 void TcpSendTarget::CloseConnections(bool destructing)
 {
-    vector<IConnectionSPtr> activeConnections;
-    vector<IConnectionSPtr> inactiveConnections;
+    std::vector<IConnectionSPtr> activeConnections;
+    std::vector<IConnectionSPtr> inactiveConnections;
     {
         AcquireWriteLock grab(lock_);
 
@@ -201,23 +200,23 @@ void TcpSendTarget::CloseConnections(bool destructing)
 
         if (!connections_.empty())
         {
-            activeConnections = move(connections_);
+            activeConnections = std::move(connections_);
             TraceConnectionsChl();
         }
 
         if (newConnection_)
         {
-            activeConnections.emplace_back(move(newConnection_));
+            activeConnections.emplace_back(std::move(newConnection_));
         }
 
-        inactiveConnections = move(scheduledClose_);
+        inactiveConnections = std::move(scheduledClose_);
     }
 
     CloseConnections(activeConnections, false);
     CloseConnections(inactiveConnections, false);
 }
 
-void TcpSendTarget::CloseConnections(vector<IConnectionSPtr> const & connections, bool abortConnection)
+void TcpSendTarget::CloseConnections(std::vector<IConnectionSPtr> const & connections, bool abortConnection)
 {
     for (auto const & connectionSPtr : connections)
     {
@@ -340,8 +339,8 @@ void TcpSendTarget::ConnectionRefreshCompleted(IConnection* connection)
                     "ConnectionRefreshCompleted: replacing {0} with {1}",
                     TextTracePtr(entry.get()), TextTracePtr(newConnection_.get()));
 
-                expiringConnection = move(entry);
-                entry = move(newConnection_);
+                expiringConnection = std::move(entry);
+                entry = std::move(newConnection_);
                 break;
             }
         }
@@ -349,7 +348,7 @@ void TcpSendTarget::ConnectionRefreshCompleted(IConnection* connection)
         if (!expiringConnection)
         {
             // add to the front of connection list to avoid idle timeout on the new connection
-            connections_.emplace(connections_.begin(), move(newConnection_));
+            connections_.emplace(connections_.begin(), std::move(newConnection_));
         }
 
         TraceConnectionsChl();
@@ -422,7 +421,7 @@ void TcpSendTarget::AcquireConnection(
     ListenInstance const & remoteListenInstance)
 {
     ISendTarget::SPtr oldTarget;
-    vector<IConnectionSPtr> connectionsInvalidated;
+    std::vector<IConnectionSPtr> connectionsInvalidated;
     {
         AcquireWriteLock grab(lock_);
         AcquireWriteLock grabFrom(src.lock_);
@@ -442,7 +441,7 @@ void TcpSendTarget::AcquireConnection(
         {
             if ((*iter).get() == (&connection))
             {
-                connectionSPtr = move(*iter);
+                connectionSPtr = std::move(*iter);
                 src.connections_.erase(iter);
                 break;
             }
@@ -461,7 +460,7 @@ void TcpSendTarget::AcquireConnection(
         auto self = this->shared_from_this();
         oldTarget = connectionSPtr->SetTarget(self); // move to avoid destruction under lock
 
-        connections_.push_back(move(connectionSPtr));
+        connections_.push_back(std::move(connectionSPtr));
         connection.UpdateInstance(remoteListenInstance);
         TraceConnectionsChl();
 
@@ -481,7 +480,7 @@ void TcpSendTarget::TraceConnectionsChl()
         ConnectionStatesToStringChl());
 }
 
-size_t TcpSendTarget::ConnectionCount() const
+std::size_t TcpSendTarget::ConnectionCount() const
 {
     AcquireReadLock grab(lock_);
     return connections_.size();
@@ -535,7 +534,7 @@ IConnectionSPtr TcpSendTarget::PruneScheduledCloseList(IConnectionSPtr const& co
     {
         if (*iter == connection)
         {
-            toRemove = move(*iter);
+            toRemove = std::move(*iter);
             TcpDatagramTransport::WriteInfo(
                 TraceType, traceId_,
                 "{0}-{1}: removing connection {2} from scheduledClose_",
@@ -650,7 +649,7 @@ void TcpSendTarget::OnMessageReceived(
 
             ISendTarget::WPtr targetWPtr = target;
             Threadpool::Post(
-                [this, targetWPtr = move(targetWPtr), connectionWPtr = move(connectionWPtr), fault]()
+                [this, targetWPtr = std::move(targetWPtr), connectionWPtr = std::move(connectionWPtr), fault]()
                 {
                     if (auto target = targetWPtr.lock())
                     {
@@ -692,7 +691,7 @@ void TcpSendTarget::OnMessageReceived(
                 }
             }
 
-            ErrorCode authStatus(message->FaultErrorCodeValue, wstring(connectionAuthMessage.ErrorMessage()));
+            ErrorCode authStatus(message->FaultErrorCodeValue, std::wstring(connectionAuthMessage.ErrorMessage()));
             textTrace.WriteTrace(
                 authStatus.ToLogLevel(),
                 TraceType,
@@ -775,7 +774,7 @@ ErrorCode TcpSendTarget::GetConnectionForSend(IConnectionSPtr & connection, Tran
                 return error;
             }
 
-            connection = move(tcpConnection);
+            connection = std::move(tcpConnection);
             shouldStartConnection = true;
         }
 
@@ -848,7 +847,7 @@ std::uint64_t TcpSendTarget::Instance() const
 
 void TcpSendTarget::UpdateInstanceIfNeeded(std::uint64_t instance)
 {
-    vector<IConnectionSPtr> connectionsInvalidated;
+    std::vector<IConnectionSPtr> connectionsInvalidated;
     {
         AcquireWriteLock lockInScope(lock_);
 
@@ -880,14 +879,14 @@ void TcpSendTarget::ValidateConnectionsChl(std::uint64_t targetInstance, Stopwat
         instanceLowerBound = targetInstance + 1;
     }
 
-    size_t invalidatedCount = 0;
+    std::size_t invalidatedCount = 0;
 
     // Prefer confirmed connection with smaller nonce value, will move it to the front
-    size_t confirmedToMoveToFront = numeric_limits<size_t>::max();
+    std::size_t confirmedToMoveToFront = std::numeric_limits<std::size_t>::max();
     Guid nonceMin;
-    size_t confirmedCount = 0;
+    std::size_t confirmedCount = 0;
 
-    for (size_t i = 0; i < connections_.size(); ++ i)
+    for (std::size_t i = 0; i < connections_.size(); ++ i)
     {
         if (!connections_[i]->Validate(instanceLowerBound, now))
         {
@@ -927,25 +926,25 @@ void TcpSendTarget::ValidateConnectionsChl(std::uint64_t targetInstance, Stopwat
         // 2. Should move confirmed connection with min nonce to the front. It is better to pay the price of moving
         //    it here, instead of slowing down every send operation to decide which confirmed connection to use.
 
-        vector<IConnectionSPtr> connectionsAdjusted;
+        std::vector<IConnectionSPtr> connectionsAdjusted;
         connectionsAdjusted.reserve(connections_.size() - invalidatedCount);
 
         if (confirmedCount > 0)
         {
             // Make sure the chosen confirmed connection is at the front,
             // in order to make connection selecting efficient for sending
-            connectionsAdjusted.push_back(move(connections_[confirmedToMoveToFront]));
+            connectionsAdjusted.push_back(std::move(connections_[confirmedToMoveToFront]));
         }
 
-        for (size_t i = 0; i < connections_.size(); ++ i)
+        for (std::size_t i = 0; i < connections_.size(); ++ i)
         {
             if ((connections_[i]) && (i != confirmedToMoveToFront))
             {
-                connectionsAdjusted.push_back(move(connections_[i]));
+                connectionsAdjusted.push_back(std::move(connections_[i]));
             }
         }
 
-        connections_ = move(connectionsAdjusted);
+        connections_ = std::move(connectionsAdjusted);
         TraceConnectionsChl();
     }
 }
@@ -1025,9 +1024,9 @@ void TcpSendTarget::UpdateSecurity(TransportSecuritySPtr const & value)
     }
 }
 
-wstring TcpSendTarget::ConnectionStatesToStringChl()
+std::wstring TcpSendTarget::ConnectionStatesToStringChl()
 {
-    wstring connections;
+    std::wstring connections;
     StringWriter writer(connections);
 
     writer.WriteLine();
@@ -1049,14 +1048,14 @@ void TcpSendTarget::ValidateConnections(StopwatchTime now)
     ValidateConnectionsChl(instance_, now);
 }
 
-wstring const & TcpSendTarget::SspiTarget() const
+std::wstring const & TcpSendTarget::SspiTarget() const
 {
     AcquireReadLock lockInScope(lock_);
 
     return sspiTarget_;
 }
 
-void TcpSendTarget::UpdateSspiTargetIfNeeded(wstring const & value)
+void TcpSendTarget::UpdateSspiTargetIfNeeded(std::wstring const & value)
 {
     if (!sspiTargetToBeSet_ || value.empty())
     {
@@ -1069,11 +1068,11 @@ void TcpSendTarget::UpdateSspiTargetIfNeeded(wstring const & value)
     sspiTargetToBeSet_ = sspiTarget_.empty();
 }
 
-size_t TcpSendTarget::BytesPendingForSend()
+std::size_t TcpSendTarget::BytesPendingForSend()
 {
     AcquireReadLock grab(lock_);
 
-    size_t byteSTotal = 0;
+    std::size_t byteSTotal = 0;
     for (auto & iter : connections_)
     {
         byteSTotal += iter->BytesPendingForSend();
@@ -1082,11 +1081,11 @@ size_t TcpSendTarget::BytesPendingForSend()
     return byteSTotal;
 }
 
-size_t TcpSendTarget::MessagesPendingForSend()
+std::size_t TcpSendTarget::MessagesPendingForSend()
 {
     AcquireReadLock grab(lock_);
 
-    size_t total = 0;
+    std::size_t total = 0;
     for (auto & iter : connections_)
     {
         total += iter->MessagesPendingForSend();
@@ -1098,7 +1097,7 @@ size_t TcpSendTarget::MessagesPendingForSend()
 
 void TcpSendTarget::PurgeExpiredOutgoingMessages(StopwatchTime now)
 {
-    vector<IConnectionSPtr> connections; //Avoid ~Message() under lock
+    std::vector<IConnectionSPtr> connections; //Avoid ~Message() under lock
     {
         AcquireReadLock lockInScope(lock_);
         connections = connections_;
@@ -1136,7 +1135,7 @@ IConnectionSPtr TcpSendTarget::RemoveConnection(
 
     if (newConnection_.get() == &connection)
     {
-        connectionRemoved = move(newConnection_);
+        connectionRemoved = std::move(newConnection_);
         if (saveToScheduledClose)
         {
             scheduledClose_.push_back(connectionRemoved);
@@ -1149,7 +1148,7 @@ IConnectionSPtr TcpSendTarget::RemoveConnection(
     {
         if ((*iter).get() == (&connection))
         {
-            connectionRemoved = move(*iter);
+            connectionRemoved = std::move(*iter);
             TcpDatagramTransport::WriteInfo(
                 TraceType, traceId_,
                 "{0}-{1}: removing connection {2} from connections_",
@@ -1185,12 +1184,12 @@ void TcpSendTarget::SendScheduleCloseMessage(IConnection & connection, TimeSpan 
         localAddress_, address_, scheduleCloseMessage->Action, connection.TraceId());
 
     // scheduleCloseMessage is the last message sent on this connection, as it has been removed from connections_
-    connection.SendOneWay_Dedicated(move(scheduleCloseMessage), TimeSpan::MaxValue);
+    connection.SendOneWay_Dedicated(std::move(scheduleCloseMessage), TimeSpan::MaxValue);
 }
 
 MessageUPtr TcpSendTarget::CreateScheduleCloseMessage(ErrorCode fault, TimeSpan closeDelay)
 {
-    MessageUPtr message = make_unique<Message>();
+    MessageUPtr message = std::make_unique<Message>();
     message->Headers.Add(MessageIdHeader());
     message->Headers.Add(ActorHeader(Actor::TransportSendTarget));
     message->Headers.Add(ActionHeader(*ScheduleCloseAction));
@@ -1246,12 +1245,12 @@ TransportSecuritySPtr const & TcpSendTarget::Security() const
     return security_;
 }
 
-wstring const & TcpSendTarget::Address() const
+std::wstring const & TcpSendTarget::Address() const
 {
     return address_;
 }
 
-wstring const & TcpSendTarget::Id() const
+std::wstring const & TcpSendTarget::Id() const
 {
     return id_;
 }
@@ -1261,7 +1260,7 @@ bool TcpSendTarget::IsAnonymous() const
     return anonymous_;
 }
 
-wstring const & TcpSendTarget::TraceId() const
+std::wstring const & TcpSendTarget::TraceId() const
 {
     return traceId_;
 }
@@ -1296,7 +1295,7 @@ void TcpSendTarget::Test_ResumeReceive()
     }
 }
 
-void TcpSendTarget::SetMaxOutgoingMessageSize(size_t value)
+void TcpSendTarget::SetMaxOutgoingMessageSize(std::size_t value)
 {
     TcpDatagramTransport::WriteInfo(
         TraceType, traceId_,

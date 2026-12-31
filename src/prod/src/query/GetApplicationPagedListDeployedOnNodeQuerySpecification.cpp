@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "Common/macro.h"
 #include "ServiceModel/Query/QueryNames.h"
@@ -17,13 +16,12 @@ import opensf.query.specifications;
 
 #include "GetApplicationPagedListDeployedOnNodeQuerySpecification.h"
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
 
 GetApplicationPagedListDeployedOnNodeQuerySpecification::GetApplicationPagedListDeployedOnNodeQuerySpecification(bool includeHealthState)
-    : AggregateHealthParallelQuerySpecificationBase < DeployedApplicationQueryResult, wstring >(
+    : AggregateHealthParallelQuerySpecificationBase < DeployedApplicationQueryResult, std::wstring >(
         Query::QueryNames::GetApplicationPagedListDeployedOnNode,
         Query::QueryAddresses::GetGateway(),
         QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -39,7 +37,7 @@ GetApplicationPagedListDeployedOnNodeQuerySpecification::GetApplicationPagedList
     querySpecificationId_ = GetInternalSpecificationId(includeHealthState);
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetApplicationPagedListDeployedOnNode,
             QueryAddresses::GetHosting(),
             QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -52,7 +50,7 @@ GetApplicationPagedListDeployedOnNodeQuerySpecification::GetApplicationPagedList
         // Note: the below is using GetHM instead of GetHMViaCM because they come to the same place, but getHM requires less steps
         // as it doesn't go through CM
         ParallelQuerySpecifications.push_back(
-            make_shared<QuerySpecification>(
+            std::make_shared<QuerySpecification>(
                 QueryNames::GetAggregatedDeployedApplicationsOnNodeHealthPagedList, // This is paged
                 Query::QueryAddresses::GetHM(),
                 QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -62,15 +60,15 @@ GetApplicationPagedListDeployedOnNodeQuerySpecification::GetApplicationPagedList
     }
 }
 
-vector<QuerySpecificationSPtr> GetApplicationPagedListDeployedOnNodeQuerySpecification::CreateSpecifications()
+std::vector<QuerySpecificationSPtr> GetApplicationPagedListDeployedOnNodeQuerySpecification::CreateSpecifications()
 {
-    vector<QuerySpecificationSPtr> resultSPtr;
+    std::vector<QuerySpecificationSPtr> resultSPtr;
 
     // The true and false is to set includeHealthState
-    resultSPtr.push_back(make_shared<GetApplicationPagedListDeployedOnNodeQuerySpecification>(false));
-    resultSPtr.push_back(make_shared<GetApplicationPagedListDeployedOnNodeQuerySpecification>(true));
+    resultSPtr.push_back(std::make_shared<GetApplicationPagedListDeployedOnNodeQuerySpecification>(false));
+    resultSPtr.push_back(std::make_shared<GetApplicationPagedListDeployedOnNodeQuerySpecification>(true));
 
-    return move(resultSPtr);
+    return std::move(resultSPtr);
 }
 
 bool GetApplicationPagedListDeployedOnNodeQuerySpecification::IsEntityInformationQuery(Query::QuerySpecificationSPtr const & querySpecification)
@@ -80,9 +78,9 @@ bool GetApplicationPagedListDeployedOnNodeQuerySpecification::IsEntityInformatio
 
 Common::ErrorCode GetApplicationPagedListDeployedOnNodeQuerySpecification::AddEntityKeyFromHealthResult(
     /* [in] */ ServiceModel::QueryResult & queryResult,
-    /* [in][out] */ std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    /* [in][out] */ std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
-    vector<DeployedApplicationAggregatedHealthState> healthQueryResult;
+    std::vector<DeployedApplicationAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);
     if (!error.IsSuccess())
     {
@@ -91,26 +89,26 @@ Common::ErrorCode GetApplicationPagedListDeployedOnNodeQuerySpecification::AddEn
 
     for (auto itHealthInfo = healthQueryResult.begin(); itHealthInfo != healthQueryResult.end(); ++itHealthInfo)
     {
-        healthStateMap.insert(std::make_pair(move(itHealthInfo->ApplicationName), itHealthInfo->AggregatedHealthState));
+        healthStateMap.insert(std::make_pair(std::move(itHealthInfo->ApplicationName), itHealthInfo->AggregatedHealthState));
     }
 
     return error;
 }
 
-wstring GetApplicationPagedListDeployedOnNodeQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::DeployedApplicationQueryResult const & entityInformation)
+std::wstring GetApplicationPagedListDeployedOnNodeQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::DeployedApplicationQueryResult const & entityInformation)
 {
     return entityInformation.ApplicationName;
 }
 
-wstring GetApplicationPagedListDeployedOnNodeQuerySpecification::GetSpecificationId(ServiceModel::QueryArgumentMap const& queryArgs)
+std::wstring GetApplicationPagedListDeployedOnNodeQuerySpecification::GetSpecificationId(ServiceModel::QueryArgumentMap const& queryArgs)
 {
     bool includeHealthState = false;
     queryArgs.TryGetBool(Query::QueryResourceProperties::QueryMetadata::IncludeHealthState, includeHealthState);
 
-    return move(GetInternalSpecificationId(includeHealthState));
+    return std::move(GetInternalSpecificationId(includeHealthState));
 }
 
-wstring GetApplicationPagedListDeployedOnNodeQuerySpecification::GetInternalSpecificationId(bool includeHealthState)
+std::wstring GetApplicationPagedListDeployedOnNodeQuerySpecification::GetInternalSpecificationId(bool includeHealthState)
 {
     if (includeHealthState)
     {

@@ -8,6 +8,7 @@
 #include "ServiceModel/naming/UserServiceState.h"
 #include "HierarchyNameState.h"
 
+import std;
 import opensf.common.formatting;
 import opensf.naming.hierarchy;
 

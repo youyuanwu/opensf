@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ContextTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 using namespace Reliability::ReconfigurationAgentComponent::Node;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -113,7 +113,7 @@ bool TestNodeDeactivationState::TestSetup()
 {
     utContext_ = UnitTestContext::Create(UnitTestContext::Option::StubJobQueueManager | UnitTestContext::Option::TestAssertEnabled);
     utContext_->RA.StateObj.Test_SetNodeUpAckFromFMProcessed(true);
-    state_ = make_unique<NodeDeactivationState>(*FailoverManagerId::Fm, utContext_->RA);
+    state_ = std::make_unique<NodeDeactivationState>(*FailoverManagerId::Fm, utContext_->RA);
     return true;
 }
 

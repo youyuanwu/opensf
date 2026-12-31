@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <unordered_map>
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
 #include "Common/RootedObject.h"
@@ -17,7 +15,6 @@ import opensf.common.tracing;
 import opensf.failover.fm.lookup;
 
 using namespace Common;
-using namespace std;
 using namespace Reliability;
 
 StringLiteral const TraceComponent("ServiceLookupTable");
@@ -34,7 +31,7 @@ bool ServiceLookupTable::TryUpdateEntryCallerHoldingLock(ServiceTableEntrySPtr &
     auto const & consistencyUnitId = newEntry->ConsistencyUnitId;
     auto const & newVersion = newEntry->Version;
 
-    auto i = idEntries_.insert(make_pair(consistencyUnitId, newEntry));
+    auto i = idEntries_.insert(std::make_pair(consistencyUnitId, newEntry));
     if (!i.second)
     {
         auto currentVersion = i.first->second->Version;
@@ -50,7 +47,7 @@ bool ServiceLookupTable::TryUpdateEntryCallerHoldingLock(ServiceTableEntrySPtr &
         vEntries_.erase(currentVersion);
     }
 
-    vEntries_.insert(make_pair(newVersion, consistencyUnitId));
+    vEntries_.insert(std::make_pair(newVersion, consistencyUnitId));
 
     if (Assert::IsTestAssertEnabled())
     {
@@ -111,22 +108,22 @@ std::int64_t ServiceLookupTable::GetVersionForEntryCallerHoldingLock(Consistency
 }
 
 std::int64_t ServiceLookupTable::GetUpdatedEntriesCallerHoldingLock(
-    size_t pageSizeLimit,
-    vector<ServiceTableEntry> & entries,
+    std::size_t pageSizeLimit,
+    std::vector<ServiceTableEntry> & entries,
     VersionRangeCollection const& rangeToExclude) const
 {
-    vector<VersionRange> const & excludeRanges = rangeToExclude.VersionRanges;
+    std::vector<VersionRange> const & excludeRanges = rangeToExclude.VersionRanges;
 
-    for (size_t i = 0; i <= excludeRanges.size(); i++)
+    for (std::size_t i = 0; i <= excludeRanges.size(); i++)
     {
         std::int64_t low = (i == 0 ? 0 : excludeRanges[i - 1].EndVersion);
-        std::int64_t high = (i == excludeRanges.size() ? numeric_limits<int>::max() : excludeRanges[i].StartVersion);
+        std::int64_t high = (i == excludeRanges.size() ? std::numeric_limits<int>::max() : excludeRanges[i].StartVersion);
 
         for (auto it = vEntries_.lower_bound(low); it != vEntries_.end() && it->first < high; ++it)
         {
             auto const & entry = idEntries_.at(it->second);
 
-            size_t currentEntrySize = entry->EstimateSize();
+            std::size_t currentEntrySize = entry->EstimateSize();
             if (pageSizeLimit < currentEntrySize)
             {
                 return it->first;

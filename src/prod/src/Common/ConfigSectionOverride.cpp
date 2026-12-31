@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -31,8 +30,8 @@ ConfigSectionOverride::ConfigSectionOverride(ConfigSectionOverride const & other
 }
 
 ConfigSectionOverride::ConfigSectionOverride(ConfigSectionOverride && other)
-    : Name(move(other.Name)),
-    Parameters(move(other.Parameters))
+    : Name(std::move(other.Name)),
+    Parameters(std::move(other.Parameters))
 {
 }
 
@@ -51,8 +50,8 @@ ConfigSectionOverride const & ConfigSectionOverride::operator = (ConfigSectionOv
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->Parameters = move(other.Parameters);
+        this->Name = std::move(other.Name);
+        this->Parameters = std::move(other.Parameters);
     }
 
     return *this;
@@ -133,9 +132,9 @@ void ConfigSectionOverride::ReadFromXml(XmlReaderUPtr const & xmlReader)
             {
                 ConfigParameterOverride parameter;
                 parameter.ReadFromXml(xmlReader);
-                wstring parameterName(parameter.Name);
+                std::wstring parameterName(parameter.Name);
 
-                if (!TryAddParameter(move(parameter)))
+                if (!TryAddParameter(std::move(parameter)))
                 {
                     Trace.WriteError(
                         "Common",
@@ -188,7 +187,7 @@ ErrorCode ConfigSectionOverride::WriteToXml(XmlWriterUPtr const & xmlWriter)
 
 bool ConfigSectionOverride::TryAddParameter(ConfigParameterOverride && parameter)
 {
-    wstring parameterName(parameter.Name);
+    std::wstring parameterName(parameter.Name);
 
     auto iter = this->Parameters.find(parameterName);
     if (iter != this->Parameters.end())
@@ -197,7 +196,7 @@ bool ConfigSectionOverride::TryAddParameter(ConfigParameterOverride && parameter
     }
     else
     {
-        this->Parameters.insert(make_pair(move(parameterName), move(parameter)));
+        this->Parameters.insert(std::make_pair(std::move(parameterName), std::move(parameter)));
         return true;
     }
 }

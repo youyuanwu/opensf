@@ -15,7 +15,6 @@ namespace Naming
 {     
     using namespace Common;
     using namespace Federation;
-    using namespace std;
     using namespace Reliability;
     using namespace Transport;
 
@@ -70,7 +69,7 @@ namespace Naming
     {
         if (this->TryStartComplete())
         {
-            reply_ = move(reply);
+            reply_ = std::move(reply);
             this->FinishComplete(thisSPtr, error);
         }
     }
@@ -181,7 +180,7 @@ namespace Naming
         TimerSPtr snap;
         {
             AcquireExclusiveLock lock(retryTimerLock_);
-            snap = move(retryTimer_);
+            snap = std::move(retryTimer_);
         }
 
         if (snap)
@@ -241,7 +240,7 @@ namespace Naming
         Common::AsyncOperationSPtr const & thisSPtr)
     {
         auto operation = Properties.InnerRingCommunication.BeginRouteRequest(
-            move(request),
+            std::move(request),
             nodeId,
             instanceId,
             useExactRouting,

@@ -27,7 +27,6 @@ using namespace Common;
 using namespace Data::TStore;
 using namespace Data::Utilities;
 using namespace ktl;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("TSChangeHandler");
@@ -59,14 +58,14 @@ class TSChangeHandler::StoreItemMetadata
 private:
     StoreItemMetadata(
         std::int64_t lsn,
-        wstring && type,
-        wstring && key,
+        std::wstring && type,
+        std::wstring && key,
         DateTime fileTime,
         DateTime fileTimeOnPrimary,
-        size_t valueSize)
+        std::size_t valueSize)
         : lsn_(lsn)
-        , type_(forward<wstring>(type))
-        , key_(forward<wstring>(key))
+        , type_(std::forward<std::wstring>(type))
+        , key_(std::forward<std::wstring>(key))
         , fileTime_(fileTime)
         , fileTimeOnPrimary_(fileTimeOnPrimary)
         , valueSize_(valueSize)
@@ -79,16 +78,16 @@ public:
 
     static IStoreItemMetadataPtr Create(
         std::int64_t lsn,
-        wstring && type,
-        wstring && key,
+        std::wstring && type,
+        std::wstring && key,
         DateTime fileTime,
         DateTime fileTimeOnPrimary,
-        size_t valueSize)
+        std::size_t valueSize)
     {
-        auto item = shared_ptr<StoreItemMetadata>(new StoreItemMetadata(
+        auto item = std::shared_ptr<StoreItemMetadata>(new StoreItemMetadata(
             lsn, 
-            move(type), 
-            move(key), 
+            std::move(type),
+            std::move(key),
             fileTime, 
             fileTimeOnPrimary,
             valueSize));
@@ -107,12 +106,12 @@ public:
     std::wstring const & GetKey() const override { return key_; }
     Common::DateTime GetLastModifiedUtc() const override { return fileTime_; }
     Common::DateTime GetLastModifiedOnPrimaryUtc() const override { return fileTimeOnPrimary_; }
-    size_t GetValueSize() const override { return valueSize_; }
-    std::wstring TakeType() override { return move(type_); }
-    std::wstring TakeKey() override { return move(key_); }
+    std::size_t GetValueSize() const override { return valueSize_; }
+    std::wstring TakeType() override { return std::move(type_); }
+    std::wstring TakeKey() override { return std::move(key_); }
     Api::IKeyValueStoreItemMetadataResultPtr ToKeyValueItemMetadata()
     {
-        auto sPtr = make_shared<KeyValueStoreItemMetadataResult>(
+        auto sPtr = std::make_shared<KeyValueStoreItemMetadataResult>(
             key_,
             static_cast<LONG>(valueSize_),
             lsn_,
@@ -123,11 +122,11 @@ public:
 
 private:
     std::int64_t lsn_;
-    wstring type_;
-    wstring key_;
+    std::wstring type_;
+    std::wstring key_;
     DateTime fileTime_;
     DateTime fileTimeOnPrimary_;
-    size_t valueSize_;
+    std::size_t valueSize_;
 };
 
 class TSChangeHandler::StoreItem 
@@ -137,10 +136,10 @@ class TSChangeHandler::StoreItem
 private:
     StoreItem(
         IStoreItemMetadataPtr const & metadata,
-        vector<::byte> && value,
+        std::vector<::byte> && value,
         bool isDelete)
         : metadata_(metadata)
-        , value_(move(value))
+        , value_(std::move(value))
         , isDelete_(isDelete)
     {
     }
@@ -151,12 +150,12 @@ public:
 
     static IStoreItemPtr Create(
         IStoreItemMetadataPtr const & metadata,
-        vector<::byte> && value,
+        std::vector<::byte> && value,
         bool isDelete)
     {
-        auto item = shared_ptr<StoreItem>(new StoreItem(
+        auto item = std::shared_ptr<StoreItem>(new StoreItem(
             metadata, 
-            move(value),
+            std::move(value),
             isDelete));
 
         return IStoreItemPtr(item.get(), item->CreateComponentRoot());
@@ -173,7 +172,7 @@ public:
     std::wstring const & GetKey() const override { return metadata_->GetKey(); }
     Common::DateTime GetLastModifiedUtc() const override { return metadata_->GetLastModifiedUtc(); }
     Common::DateTime GetLastModifiedOnPrimaryUtc() const override { return metadata_->GetLastModifiedOnPrimaryUtc(); }
-    size_t GetValueSize() const override { return metadata_->GetValueSize(); }
+    std::size_t GetValueSize() const override { return metadata_->GetValueSize(); }
     std::wstring TakeType() override { return metadata_->TakeType(); }
     std::wstring TakeKey() override { return metadata_->TakeKey(); }
     Api::IKeyValueStoreItemMetadataResultPtr ToKeyValueItemMetadata() { return metadata_->ToKeyValueItemMetadata(); }
@@ -185,13 +184,13 @@ public:
     //
 
     virtual std::vector<::byte> const & GetValue() const override { return value_; }
-    virtual std::vector<::byte> TakeValue() override { return move(value_); }
+    virtual std::vector<::byte> TakeValue() override { return std::move(value_); }
     virtual bool IsDelete() const override { return isDelete_; }
     virtual Api::IKeyValueStoreItemResultPtr ToKeyValueItem()
     {
-        auto sPtr = make_shared<KeyValueStoreItemResult>(
+        auto sPtr = std::make_shared<KeyValueStoreItemResult>(
             this->GetKey(),
-            move(value_),
+            std::move(value_),
             this->GetOperationLSN(),
             Common::DateTimeInterop::ToFileTime(this->GetLastModifiedUtc()),
             Common::DateTimeInterop::ToFileTime(this->GetLastModifiedOnPrimaryUtc()));
@@ -200,7 +199,7 @@ public:
 
 private:
     IStoreItemMetadataPtr metadata_;
-    vector<::byte> value_;
+    std::vector<::byte> value_;
     bool isDelete_;
 };
 
@@ -211,8 +210,8 @@ class TSChangeHandler::StoreItemMetadataEnumerator
 public:
     StoreItemMetadataEnumerator(
         ::Store::PartitionedReplicaId const & partitionedReplicaId,
-        wstring const & type,
-        wstring const & keyPrefix,
+        std::wstring const & type,
+        std::wstring const & keyPrefix,
         bool strictPrefix,
         IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
         : TSEnumerationBase(partitionedReplicaId, type, keyPrefix, strictPrefix) 
@@ -226,12 +225,12 @@ public:
 
     static IStoreItemMetadataEnumeratorPtr Create(
         ::Store::PartitionedReplicaId const & partitionedReplicaId,
-        wstring const & type,
-        wstring const & keyPrefix,
+        std::wstring const & type,
+        std::wstring const & keyPrefix,
         bool strictPrefix,
         IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
     {
-        auto enumerator = make_shared<StoreItemMetadataEnumerator>(
+        auto enumerator = std::make_shared<StoreItemMetadataEnumerator>(
             partitionedReplicaId,
             type,
             keyPrefix,
@@ -284,7 +283,7 @@ protected:
         return TraceComponent;
     }
 
-    wstring const & GetTraceId() const
+    std::wstring const & GetTraceId() const
     {
         return this->TraceId;
     }
@@ -295,15 +294,15 @@ protected:
     {
         auto item = innerEnumerator_.GetCurrent();
 
-        wstring type;
-        wstring key;
+        std::wstring type;
+        std::wstring key;
 
         this->SplitKey(item.Key, type, key);
 
         auto metadata = StoreItemMetadata::Create(
             item.Value.Key, // lsn
-            move(type),
-            move(key),
+            std::move(type),
+            std::move(key),
             DateTime::Zero, // TODO: last modified
             DateTime::Zero, // last modified on primary
             item.Value.Value->QuerySize());
@@ -324,8 +323,8 @@ class TSChangeHandler::StoreItemEnumerator
 public:
     StoreItemEnumerator(
         ::Store::PartitionedReplicaId const & partitionedReplicaId,
-        wstring const & type,
-        wstring const & keyPrefix,
+        std::wstring const & type,
+        std::wstring const & keyPrefix,
         bool strictPrefix,
         IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
         : StoreItemMetadataEnumerator(partitionedReplicaId, type, keyPrefix, strictPrefix, innerEnumerator)
@@ -338,12 +337,12 @@ public:
 
     static IStoreItemEnumeratorPtr Create(
         ::Store::PartitionedReplicaId const & partitionedReplicaId,
-        wstring const & type,
-        wstring const & keyPrefix,
+        std::wstring const & type,
+        std::wstring const & keyPrefix,
         bool strictPrefix,
         /* [in] */ IAsyncEnumerator<IKvsRebuildEntry> & innerEnumerator)
     {
-        auto enumerator = make_shared<StoreItemEnumerator>(
+        auto enumerator = std::make_shared<StoreItemEnumerator>(
             partitionedReplicaId,
             type,
             keyPrefix,
@@ -508,7 +507,7 @@ protected:
         return TraceComponent;
     }
 
-    wstring const & GetTraceId() const
+    std::wstring const & GetTraceId() const
     {
         return this->TraceId;
     }
@@ -522,34 +521,34 @@ class TSChangeHandler::NotificationEntry
 {
 public:
     NotificationEntry(
-        wstring && type,
-        wstring && key,
+        std::wstring && type,
+        std::wstring && key,
         KBuffer::SPtr const & value,
         std::int64_t lsn,
         bool isDelete)
-        : type_(move(type))
-        , key_(move(key))
+        : type_(std::move(type))
+        , key_(std::move(key))
         , value_(value)
         , lsn_(lsn)
         , isDelete_(isDelete)
     {
     }
 
-    __declspec(property(get=get_Type)) wstring const & Type;
-    __declspec(property(get=get_Key)) wstring const & Key;
+    __declspec(property(get=get_Type)) std::wstring const & Type;
+    __declspec(property(get=get_Key)) std::wstring const & Key;
     __declspec(property(get=get_Value)) KBuffer::SPtr const & Value;
     __declspec(property(get=get_Lsn)) std::int64_t Lsn;
     __declspec(property(get=get_IsDelete)) bool IsDelete;
     
-    wstring const & get_Type() const { return type_; }
-    wstring const & get_Key() const { return key_; }
+    std::wstring const & get_Type() const { return type_; }
+    std::wstring const & get_Key() const { return key_; }
     KBuffer::SPtr const & get_Value() const { return value_; }
     std::int64_t get_Lsn() const { return lsn_; }
     bool get_IsDelete() const { return isDelete_; }
 
 private:
-    wstring type_;
-    wstring key_;
+    std::wstring type_;
+    std::wstring key_;
     KBuffer::SPtr value_;
     std::int64_t lsn_;
     bool isDelete_;
@@ -562,14 +561,14 @@ class TSChangeHandler::StoreNotificationEnumerator
 {
 public:
     StoreNotificationEnumerator(
-        wstring const & traceId,
-        shared_ptr<NotificationEntry> && notification)
+        std::wstring const & traceId,
+        std::shared_ptr<NotificationEntry> && notification)
         : traceId_(traceId)
         , items_()
         , isInitialized_(false)
         , currentIndex_(0)
     {
-        items_.push_back(move(notification));
+        items_.push_back(std::move(notification));
     }
 
     virtual ~StoreNotificationEnumerator() {};
@@ -595,8 +594,8 @@ public:
 
         return StoreItemMetadata::Create(
             item->Lsn,
-            wstring(item->Type),
-            wstring(item->Key),
+            std::wstring(item->Type),
+            std::wstring(item->Key),
             DateTime::Zero, // TODO: last modified
             DateTime::Zero, // last modified on primary
             item->IsDelete ? 0 : item->Value->QuerySize());
@@ -613,7 +612,7 @@ public:
 
         return StoreItem::Create(
             this->GetCurrentItemMetadata(),
-            item->IsDelete ? vector<::byte>() : this->ToByteVector(item->Value),
+            item->IsDelete ? std::vector<::byte>() : this->ToByteVector(item->Value),
             item->IsDelete);
     }
 
@@ -671,16 +670,16 @@ protected:
         return TraceComponent;
     }
 
-    wstring const & GetTraceId() const 
+    std::wstring const & GetTraceId() const
     {
         return traceId_;
     }
 
 private:
     std::wstring traceId_;
-    std::vector<shared_ptr<NotificationEntry>> items_;
+    std::vector<std::shared_ptr<NotificationEntry>> items_;
     bool isInitialized_;
-    size_t currentIndex_;
+    std::size_t currentIndex_;
 };
 
 #define REBUILD_BUFFER_ENUMERATOR_TAG 'brST'
@@ -695,7 +694,7 @@ class TSChangeHandler::RebuildBufferEnumerator
 
 private:
     RebuildBufferEnumerator(RebuildBuffer && rebuildBuffer)
-        : rebuildBuffer_(move(rebuildBuffer))
+        : rebuildBuffer_(std::move(rebuildBuffer))
     {
     }
 
@@ -706,7 +705,7 @@ public:
         /* [in] */ KAllocator & allocator,
         /* [out] */ KSharedPtr<IAsyncEnumerator<IKvsRebuildEntry>> & result)
     {
-        auto * pointer = _new(REBUILD_BUFFER_ENUMERATOR_TAG, allocator) RebuildBufferEnumerator(move(rebuildBuffer));
+        auto * pointer = _new(REBUILD_BUFFER_ENUMERATOR_TAG, allocator) RebuildBufferEnumerator(std::move(rebuildBuffer));
 
         if (pointer == nullptr) { return SF_STATUS_INVALID_OPERATION; }
         if (ktl::status::is_error(pointer->Status())) { return pointer->Status(); }
@@ -740,11 +739,11 @@ public:
     {
         if (typeIterator_.get() == nullptr)
         {
-            typeIterator_ = make_shared<RebuildBuffer::iterator>(rebuildBuffer_.begin());
+            typeIterator_ = std::make_shared<RebuildBuffer::iterator>(rebuildBuffer_.begin());
 
             if (*typeIterator_ != rebuildBuffer_.end())
             {
-                keyIterator_ = make_shared<RebuildBufferKeyEntries::iterator>((*typeIterator_)->second.begin());
+                keyIterator_ = std::make_shared<RebuildBufferKeyEntries::iterator>((*typeIterator_)->second.begin());
             }
             else
             {
@@ -755,7 +754,7 @@ public:
         {
             if (++(*keyIterator_) == (*typeIterator_)->second.end() && ++(*typeIterator_) != rebuildBuffer_.end())
             {
-                keyIterator_ = make_shared<RebuildBufferKeyEntries::iterator>((*typeIterator_)->second.begin());
+                keyIterator_ = std::make_shared<RebuildBufferKeyEntries::iterator>((*typeIterator_)->second.begin());
             }
         }
 
@@ -771,8 +770,8 @@ public:
 
 private:
     RebuildBuffer rebuildBuffer_;
-    shared_ptr<RebuildBuffer::iterator> typeIterator_;
-    shared_ptr<RebuildBufferKeyEntries::iterator> keyIterator_;
+    std::shared_ptr<RebuildBuffer::iterator> typeIterator_;
+    std::shared_ptr<RebuildBufferKeyEntries::iterator> keyIterator_;
 };
 
 // 
@@ -785,7 +784,7 @@ TSChangeHandler::TSChangeHandler(
     : PartitionedReplicaTraceComponent(replicatedStore.PartitionedReplicaId)
     , replicatedStore_(replicatedStore)
     , innerStore_()
-    , secondaryEventHandler_(move(secondaryEventHandler))
+    , secondaryEventHandler_(std::move(secondaryEventHandler))
     , rebuildBuffer_()
     , rebuildBufferLock_()
     , copyDispatchState_(CopyDispatchState::Pending)
@@ -806,7 +805,7 @@ NTSTATUS TSChangeHandler::Create(
 {
     auto * pointer = _new(TS_CHANGE_HANDLER_TAG, replicatedStore.GetAllocator()) TSChangeHandler(
         replicatedStore,
-        move(secondaryEventHandler));
+        std::move(secondaryEventHandler));
 
     if (pointer == nullptr) { return SF_STATUS_INVALID_OPERATION; }
     if (ktl::status::is_error(pointer->Status())) { return pointer->Status(); }
@@ -921,7 +920,7 @@ ktl::Awaitable<void> TSChangeHandler::OnAddedAsync(
 
     if (this->ShouldIgnore()) { co_return; }
 
-    wstring type, key;
+    std::wstring type, key;
     this->SplitKey(kKey, type, key);
 
     bool shouldBuffer = this->ShouldBuffer();
@@ -947,14 +946,14 @@ ktl::Awaitable<void> TSChangeHandler::OnAddedAsync(
     {
         this->DispatchRebuildBufferIfNeeded(type, key);
 
-        auto notification = make_shared<NotificationEntry>(
-            move(type),
-            move(key),
+        auto notification = std::make_shared<NotificationEntry>(
+            std::move(type),
+            std::move(key),
             kValue,
             sequenceNumber,
             false); // isDelete
 
-        this->DispatchReplication(move(notification));
+        this->DispatchReplication(std::move(notification));
     }
 
     co_return;
@@ -972,7 +971,7 @@ ktl::Awaitable<void> TSChangeHandler::OnUpdatedAsync(
 
     if (this->ShouldIgnore()) { co_return; }
 
-    wstring type, key;
+    std::wstring type, key;
     this->SplitKey(kKey, type, key);
 
     bool shouldBuffer = this->ShouldBuffer();
@@ -996,14 +995,14 @@ ktl::Awaitable<void> TSChangeHandler::OnUpdatedAsync(
     {
         this->DispatchRebuildBufferIfNeeded(type, key);
 
-        auto notification = make_shared<NotificationEntry>(
-            move(type),
-            move(key),
+        auto notification = std::make_shared<NotificationEntry>(
+            std::move(type),
+            std::move(key),
             kValue,
             sequenceNumber,
             false); // isDelete
 
-        this->DispatchReplication(move(notification));
+        this->DispatchReplication(std::move(notification));
     }
 
     co_return;
@@ -1020,7 +1019,7 @@ ktl::Awaitable<void> TSChangeHandler::OnRemovedAsync(
 
     if (this->ShouldIgnore()) { co_return; }
 
-    wstring type, key;
+    std::wstring type, key;
     this->SplitKey(kKey, type, key);
 
     bool shouldBuffer = this->ShouldBuffer();
@@ -1049,14 +1048,14 @@ ktl::Awaitable<void> TSChangeHandler::OnRemovedAsync(
     {
         this->DispatchRebuildBufferIfNeeded(type, key);
 
-        auto notification = make_shared<NotificationEntry>(
-            move(type),
-            move(key),
+        auto notification = std::make_shared<NotificationEntry>(
+            std::move(type),
+            std::move(key),
             KBuffer::SPtr(),
             sequenceNumber,
             true); // isDelete
 
-        this->DispatchReplication(move(notification));
+        this->DispatchReplication(std::move(notification));
     }
 
     co_return;
@@ -1083,7 +1082,7 @@ ktl::Awaitable<void> TSChangeHandler::OnRebuiltAsync(
         {
             auto rebuildEntry = enumerator.GetCurrent();
 
-            wstring type, key;
+            std::wstring type, key;
             this->SplitKey(rebuildEntry.Key, type, key);
 
             tempBuffer[type][key] = enumerator.GetCurrent();
@@ -1114,7 +1113,7 @@ ktl::Awaitable<void> TSChangeHandler::OnRebuiltAsync(
     co_return;
 }
 
-void TSChangeHandler::DispatchRebuildBufferIfNeeded(wstring const & type, wstring const & key)
+void TSChangeHandler::DispatchRebuildBufferIfNeeded(std::wstring const & type, std::wstring const & key)
 {
     if (CopyDispatchState::ToEnum(copyDispatchState_.load()) == CopyDispatchState::Dispatched)
     {
@@ -1159,7 +1158,7 @@ void TSChangeHandler::DispatchRebuildBuffer()
         rebuildBuffer_.size());
         
     KSharedPtr<IAsyncEnumerator<IKvsRebuildEntry>> innerEnumerator;
-    auto status = RebuildBufferEnumerator::Create(move(rebuildBuffer_), replicatedStore_.GetAllocator(), innerEnumerator);
+    auto status = RebuildBufferEnumerator::Create(std::move(rebuildBuffer_), replicatedStore_.GetAllocator(), innerEnumerator);
     auto error = this->FromNtStatus("RebuildBufferEnumerator::Create", status);
 
     if (error.IsSuccess())
@@ -1185,7 +1184,7 @@ void TSChangeHandler::DispatchCopyCompletion(/* [in] */ IAsyncEnumerator<IKvsReb
         "{0} posting copy completion",
         this->TraceId);
         
-    auto enumerator = make_shared<StoreEnumerator>(this->PartitionedReplicaId, innerEnumerator);
+    auto enumerator = std::make_shared<StoreEnumerator>(this->PartitionedReplicaId, innerEnumerator);
 
     ErrorCode error;
     ManualResetEvent callbackEvent(false);
@@ -1229,9 +1228,9 @@ void TSChangeHandler::DispatchCopyCompletion(/* [in] */ IAsyncEnumerator<IKvsReb
     }
 }
 
-void TSChangeHandler::DispatchReplication(shared_ptr<NotificationEntry> && notification)
+void TSChangeHandler::DispatchReplication(std::shared_ptr<NotificationEntry> && notification)
 {
-    auto enumerator = make_shared<StoreNotificationEnumerator>(this->TraceId, move(notification));
+    auto enumerator = std::make_shared<StoreNotificationEnumerator>(this->TraceId, std::move(notification));
 
     IStoreNotificationEnumeratorPtr iEnumerator(enumerator.get(), enumerator->CreateComponentRoot());
 
@@ -1297,7 +1296,7 @@ StringLiteral const & TSChangeHandler::GetTraceComponent() const
     return TraceComponent;
 }
 
-wstring const & TSChangeHandler::GetTraceId() const
+std::wstring const & TSChangeHandler::GetTraceId() const
 {
     return this->TraceId;
 }

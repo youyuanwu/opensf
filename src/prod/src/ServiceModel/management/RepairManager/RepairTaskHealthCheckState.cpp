@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 
 namespace Management

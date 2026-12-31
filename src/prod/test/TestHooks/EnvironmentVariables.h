@@ -5,12 +5,14 @@
 
 #pragma once
 
+#include <string>
+
 namespace TestHooks
 {
 
 #define START_GET_FABRIC_TEST_ENVIRONMENT_VARIABLE( EnvName ) \
 { \
-    wstring envValue; \
+    std::wstring envValue; \
     if (Common::Environment::GetEnvironmentVariableW(TestHooks::EnvironmentVariables::FabricTest_##EnvName, envValue, Common::NOTHROW())) \
     { \
         Trace.WriteInfo("TestHooks", "Read environment variable '{0}' = '{1}'", TestHooks::EnvironmentVariables::FabricTest_##EnvName, envValue); \

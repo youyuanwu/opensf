@@ -20,7 +20,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace SystemServices;
@@ -46,7 +45,7 @@ public:
     }
 
     AsyncOperationSPtr BeginResolve(
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -57,7 +56,7 @@ public:
         /* [out] */ SystemServiceLocation & primaryLocation,
         /* [out] */ ISendTarget::SPtr & primaryTarget);
 
-    ISendTarget::SPtr UpdateAndGetTransportTarget(wstring const & svcName, wstring const & hostAddress)
+    ISendTarget::SPtr UpdateAndGetTransportTarget(std::wstring const & svcName, std::wstring const & hostAddress)
     {
         bool update = false;
         {
@@ -97,7 +96,7 @@ public:
         return ISendTarget::SPtr();
     }
 
-    void ClearTransportTarget(wstring const & svcName)
+    void ClearTransportTarget(std::wstring const & svcName)
     {
         AcquireWriteLock lock(cuidsLock_);
 
@@ -110,7 +109,7 @@ private:
     IDatagramTransport & transport_;
     SystemServiceResolver & resolver_;
 
-    unordered_map<wstring, ISendTarget::SPtr> transportTargetsByName_;
+    std::unordered_map<std::wstring, ISendTarget::SPtr> transportTargetsByName_;
     RwLock cuidsLock_;
 };
 
@@ -123,7 +122,7 @@ class ServiceDirectMessagingClient::Impl::ResolveAsyncOperation
 public:
     ResolveAsyncOperation(
         /* [in] */ ServiceDirectMessagingClient::Impl & owner,
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -168,8 +167,8 @@ public:
 
 private:
 
-    __declspec (property(get=get_TraceId)) wstring const & TraceId;
-    wstring const & get_TraceId() const { return traceId_; }
+    __declspec (property(get=get_TraceId)) std::wstring const & TraceId;
+    std::wstring const & get_TraceId() const { return traceId_; }
 
     void OnResolveCompleted(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
     {
@@ -177,7 +176,7 @@ private:
 
         auto const & thisSPtr = operation->Parent;
 
-        vector<wstring> secondaryLocations;
+        std::vector<std::wstring> secondaryLocations;
         auto error = owner_.resolver_.EndResolve(operation, primaryLocation_, secondaryLocations);
 
         if (error.IsSuccess())
@@ -204,10 +203,10 @@ private:
     }
 
     ServiceDirectMessagingClient::Impl & owner_;
-    wstring serviceName_;
+    std::wstring serviceName_;
     ActivityId activityId_;
 
-    wstring traceId_;
+    std::wstring traceId_;
     TimeoutHelper timeoutHelper_;
 
     SystemServiceLocation primaryLocation_;
@@ -217,7 +216,7 @@ private:
 // *** Impl
 
 AsyncOperationSPtr ServiceDirectMessagingClient::Impl::BeginResolve(
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -247,14 +246,14 @@ ServiceDirectMessagingClientSPtr ServiceDirectMessagingClient::Create(
     /* [in] */ SystemServiceResolver & resolver,
     Common::ComponentRoot const & root)
 {
-    return shared_ptr<ServiceDirectMessagingClient>(new ServiceDirectMessagingClient(transport, resolver, root));
+    return std::shared_ptr<ServiceDirectMessagingClient>(new ServiceDirectMessagingClient(transport, resolver, root));
 }
 
 ServiceDirectMessagingClient::ServiceDirectMessagingClient(
     /* [in] */ Transport::IDatagramTransport & transport,
     /* [in] */ SystemServiceResolver & resolver,
     Common::ComponentRoot const & root)
-    : implUPtr_(make_unique<Impl>(transport, resolver, root))
+    : implUPtr_(std::make_unique<Impl>(transport, resolver, root))
 {
 }
 

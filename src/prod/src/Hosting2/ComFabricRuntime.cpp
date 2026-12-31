@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.hosting.com;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -61,7 +60,7 @@ public:
         if (serviceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
         if (!ParameterValidator::IsValid(serviceType).IsSuccess()) { return HResultValues::InvalidArgument; }
 
-        serviceType_ = wstring(serviceType);
+        serviceType_ = std::wstring(serviceType);
         factory_.SetAndAddRef(factory);
     
         if (timeoutMilliseconds == InfiniteComTimeout)
@@ -115,7 +114,7 @@ private:
 private:
     ComFabricRuntime & owner_;
     TimeSpan timeout_;
-    wstring serviceType_;
+    std::wstring serviceType_;
     ComPointer<IFabricStatelessServiceFactory> factory_;
 };
 
@@ -161,7 +160,7 @@ public:
         if (serviceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
         if (!ParameterValidator::IsValid(serviceType).IsSuccess()) { return HResultValues::InvalidArgument; }
 
-        serviceType_ = wstring(serviceType);
+        serviceType_ = std::wstring(serviceType);
         factory_.SetAndAddRef(factory);
     
         if (timeoutMilliseconds == InfiniteComTimeout)
@@ -215,7 +214,7 @@ private:
 private:
     ComFabricRuntime & owner_;
     TimeSpan timeout_;
-    wstring serviceType_;
+    std::wstring serviceType_;
     ComPointer<IFabricStatefulServiceFactory> factory_;
 };
 
@@ -263,7 +262,7 @@ public:
         if (groupServiceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
         if (!ParameterValidator::IsValid(groupServiceType).IsSuccess()) { return HResultValues::InvalidArgument; }
         
-        groupServiceType_ = wstring(groupServiceType);
+        groupServiceType_ = std::wstring(groupServiceType);
 
         IFabricStatelessServiceFactory * statelessFactory = NULL;
         hr = factory->QueryInterface(StatelessGroupFactoryId, (void**)&statelessFactory);
@@ -301,7 +300,7 @@ public:
         {
             timeout = TimeSpan::FromMilliseconds(static_cast<double>(timeoutMilliseconds));
         }
-        timeoutHelper_ = make_unique<TimeoutHelper>(timeout);
+        timeoutHelper_ = std::make_unique<TimeoutHelper>(timeout);
 
         return HResultValues::Success;
     }
@@ -364,8 +363,8 @@ private:
     }
 private:
     ComFabricRuntime & owner_;
-    unique_ptr<TimeoutHelper> timeoutHelper_;
-    wstring groupServiceType_;
+    std::unique_ptr<TimeoutHelper> timeoutHelper_;
+    std::wstring groupServiceType_;
     ComPointer<IFabricStatelessServiceFactory> statelessFactory_;
     ComPointer<IFabricStatefulServiceFactory> statefulFactory_;
 };
@@ -402,7 +401,7 @@ SfResult ComFabricRuntime::BeginRegisterStatelessServiceFactory(
     SfResult hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<RegisterStatelessServiceFactoryComAsyncOperationContext> operation 
         = make_com<RegisterStatelessServiceFactoryComAsyncOperationContext>(*this);
@@ -414,7 +413,7 @@ SfResult ComFabricRuntime::BeginRegisterStatelessServiceFactory(
         callback);
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
         
 SfResult ComFabricRuntime::EndRegisterStatelessServiceFactory(
@@ -427,7 +426,7 @@ SfResult ComFabricRuntime::RegisterStatelessServiceFactory(
     /* [string][in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatelessServiceFactory *factory)
 {
-    auto waiter = make_shared<ComAsyncOperationWaiter>();
+    auto waiter = std::make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
     SfResult hr = this->BeginRegisterStatelessServiceFactory(
@@ -463,7 +462,7 @@ SfResult ComFabricRuntime::BeginRegisterStatefulServiceFactory(
     SfResult hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    ComponentRootSPtr root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    ComponentRootSPtr root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<RegisterStatefulServiceFactoryComAsyncOperationContext> operation 
         = make_com<RegisterStatefulServiceFactoryComAsyncOperationContext>(*this);
@@ -475,7 +474,7 @@ SfResult ComFabricRuntime::BeginRegisterStatefulServiceFactory(
         callback);
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
         
 SfResult ComFabricRuntime::EndRegisterStatefulServiceFactory(
@@ -488,7 +487,7 @@ SfResult ComFabricRuntime::RegisterStatefulServiceFactory(
     /* [string][in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatefulServiceFactory *factory)
 {
-    auto waiter = make_shared<ComAsyncOperationWaiter>();
+    auto waiter = std::make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
     SfResult hr = this->BeginRegisterStatefulServiceFactory(
@@ -543,7 +542,7 @@ SfResult ComFabricRuntime::BeginRegisterServiceGroupFactory(
     SfResult hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    ComponentRootSPtr root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    ComponentRootSPtr root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<RegisterServiceGroupFactoryComAsyncOperationContext> operation 
         = make_com<RegisterServiceGroupFactoryComAsyncOperationContext>(*this);
@@ -555,7 +554,7 @@ SfResult ComFabricRuntime::BeginRegisterServiceGroupFactory(
         callback);
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
         
 SfResult ComFabricRuntime::EndRegisterServiceGroupFactory(
@@ -568,7 +567,7 @@ SfResult ComFabricRuntime::RegisterServiceGroupFactory(
     /* [string][in] */ wchar_t const * groupServiceType,
     /* [retval][out] */ IFabricServiceGroupFactory * factory)
 {
-    auto waiter = make_shared<ComAsyncOperationWaiter>();
+    auto waiter = std::make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
     SfResult hr = this->BeginRegisterServiceGroupFactory(

@@ -9,15 +9,14 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
-GlobalWString Constants::SeedNodeVoteType = make_global<wstring>(L"SeedNode");
-GlobalWString Constants::SqlServerVoteType = make_global<wstring>(L"SqlServer");
-GlobalWString Constants::WindowsAzureVoteType = make_global<wstring>(L"WindowsAzure");
+GlobalWString Constants::SeedNodeVoteType = make_global<std::wstring>(L"SeedNode");
+GlobalWString Constants::SqlServerVoteType = make_global<std::wstring>(L"SqlServer");
+GlobalWString Constants::WindowsAzureVoteType = make_global<std::wstring>(L"WindowsAzure");
 
-GlobalWString Constants::GlobalTimestampEpochName = make_global<wstring>(L"GlobalTimestampEpoch");
+GlobalWString Constants::GlobalTimestampEpochName = make_global<std::wstring>(L"GlobalTimestampEpoch");
 
 char const* Constants::RejectedTokenKey = "RejectedTokens";
 char const* Constants::NeighborHeadersIgnoredKey = "NeighborHeadersIgnored";

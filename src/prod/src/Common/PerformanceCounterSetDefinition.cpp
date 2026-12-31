@@ -5,12 +5,12 @@
 
 #include "Common/PerformanceCounterSetDefinition.h"
 
-#include <string>
-#include <utility>
 #include "Common/AssertWF.h"
 #include "Common/Guid.h"
 #include "Common/PerformanceCounterDefinition.h"
 #include "Common/PerformanceCounterSetInstanceType.h"
+
+import std;
 
 using namespace Common;
 

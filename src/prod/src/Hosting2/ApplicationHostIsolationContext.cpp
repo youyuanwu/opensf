@@ -14,17 +14,16 @@ import opensf.hosting.registration;
 import opensf.servicemodel.hosting;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
 
-GlobalWString ApplicationHostIsolationContext::CodePackageSharing = make_global<wstring>(L"CodePackage:");
-GlobalWString ApplicationHostIsolationContext::ApplicationSharing = make_global<wstring>(L"Application:");
+GlobalWString ApplicationHostIsolationContext::CodePackageSharing = make_global<std::wstring>(L"CodePackage:");
+GlobalWString ApplicationHostIsolationContext::ApplicationSharing = make_global<std::wstring>(L"Application:");
 
 ApplicationHostIsolationContext::ApplicationHostIsolationContext(
-    wstring const & processContext,
-    wstring const & userContext)
+    std::wstring const & processContext,
+    std::wstring const & userContext)
     : processContext_(processContext),
     userContext_(userContext)
 {
@@ -37,8 +36,8 @@ ApplicationHostIsolationContext::ApplicationHostIsolationContext(ApplicationHost
 }
 
 ApplicationHostIsolationContext::ApplicationHostIsolationContext(ApplicationHostIsolationContext && other)
-    : processContext_(move(other.processContext_)),
-    userContext_(move(other.userContext_))
+    : processContext_(std::move(other.processContext_)),
+    userContext_(std::move(other.userContext_))
 {
 }
 
@@ -57,8 +56,8 @@ ApplicationHostIsolationContext const & ApplicationHostIsolationContext::operato
 {
     if (this != &other)
     {
-        this->processContext_ = move(other.processContext_);
-        this->userContext_ = move(other.userContext_);
+        this->processContext_ = std::move(other.processContext_);
+        this->userContext_ = std::move(other.userContext_);
     }
 
     return *this;
@@ -127,12 +126,12 @@ ApplicationHostIsolationContext::ProcessSharingLevel ApplicationHostIsolationCon
 
 ApplicationHostIsolationContext ApplicationHostIsolationContext::Create(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    wstring const & runAs,
+    std::wstring const & runAs,
     std::uint64_t instanceId,
     CodePackageIsolationPolicyType::Enum const & codeIsolationPolicy)
 {
-    wstring userContext = L"User:" + runAs;
-    wstring processContext;
+    std::wstring userContext = L"User:" + runAs;
+    std::wstring processContext;
 
     if (codeIsolationPolicy == CodePackageIsolationPolicyType::DedicatedProcess)
     {

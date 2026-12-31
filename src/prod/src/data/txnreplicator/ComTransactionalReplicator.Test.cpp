@@ -10,6 +10,7 @@
 #include "testcommon/TransactionalReplicator.TestCommon.Public.h"
 #include "prebuilt/internal/SfStatus.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -152,7 +153,7 @@ namespace TransactionalReplicatorTests
                 nullptr,
                 *codePackage,
                 true,
-                move(healthClient),
+                std::move(healthClient),
                 comFactory.GetRawPointer(),
                 comProxyDataLossHandler.GetRawPointer(),
                 primaryReplicator_.InitializationAddress(),

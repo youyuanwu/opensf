@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Reliability;
@@ -219,8 +218,8 @@ void FailoverUnitProxy::DoneExecutingActionsList(ProxyActionsListTypes::Enum con
 
         int actionListsThatImpactAvailabilityCount = 0;
         bool found = false;
-        size_t completedActionListIndex = 0;
-        for(size_t i = 0; i < currentlyExecutingActionsLists_.size(); i++)
+        std::size_t completedActionListIndex = 0;
+        for(std::size_t i = 0; i < currentlyExecutingActionsLists_.size(); i++)
         {
             if (currentlyExecutingActionsLists_[i].ImpactsServiceAvailability == true)
             {
@@ -243,7 +242,7 @@ void FailoverUnitProxy::DoneExecutingActionsList(ProxyActionsListTypes::Enum con
 
         if(drainAsyncOperation_ && currentlyExecutingActionsLists_.size() == 0)
         {
-            completeDrainAsyncOperation = move(drainAsyncOperation_);
+            completeDrainAsyncOperation = std::move(drainAsyncOperation_);
             OpenForBusiness();
         }
 
@@ -482,11 +481,11 @@ void FailoverUnitProxy::AbortPartition()
 
         if (IsStatefulService)
         {
-            statefulServicePartition = move(statefulServicePartition_);
+            statefulServicePartition = std::move(statefulServicePartition_);
         }
         else
         {
-            statelessServicePartition = move(statelessServicePartition_);
+            statelessServicePartition = std::move(statelessServicePartition_);
         }
     }
 
@@ -638,7 +637,7 @@ bool FailoverUnitProxy::IsConfigurationMessageBodyStaleCallerHoldsLock(
 }
 
 bool FailoverUnitProxy::CheckConfigurationMessageBodyForUpdatesCallerHoldsLock(
-    vector<Reliability::ReplicaDescription> const & replicaDescriptions,
+    std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,
     bool shouldApply)
 {
     return ConfigurationUtility().CheckConfigurationMessageBodyForUpdates(replicaDescription_.ReplicaId, replicaDescriptions, shouldApply, configurationReplicas_);
@@ -656,12 +655,12 @@ ProxyErrorCode FailoverUnitProxy::UpdateConfiguration(
     ScopedHeap heap;
     ConfigurationUtility configurationUtility;
 
-    vector<Reliability::ReplicaDescription> const & replicaDescriptions = msgBody.RemoteReplicaDescriptions;
+    std::vector<Reliability::ReplicaDescription> const & replicaDescriptions = msgBody.RemoteReplicaDescriptions;
 
-    vector<::FABRIC_REPLICA_INFORMATION> ccReplicas;
-    vector<::FABRIC_REPLICA_INFORMATION> pcReplicas;
+    std::vector<::FABRIC_REPLICA_INFORMATION> ccReplicas;
+    std::vector<::FABRIC_REPLICA_INFORMATION> pcReplicas;
 
-    vector<Reliability::ReplicaDescription const *> tombstoneReplicas;
+    std::vector<Reliability::ReplicaDescription const *> tombstoneReplicas;
 
     bool runUpdateCatchupConfiguration = false;
 
@@ -928,12 +927,12 @@ ProxyErrorCode FailoverUnitProxy::UpdateConfiguration(
         invoker->TraceBeforeStart(grab, TraceCorrelatedEvent<ProxyRequestMessageBody>(msgBody));
     }
 
-    return invoker->GetError(move(errorCode));
+    return invoker->GetError(std::move(errorCode));
 }
 
 void FailoverUnitProxy::GetReplicaSetConfiguration(
     ::FABRIC_REPLICA_SET_CONFIGURATION & replicaSetConfiguration,
-    vector<::FABRIC_REPLICA_INFORMATION> & replicas,
+    std::vector<::FABRIC_REPLICA_INFORMATION> & replicas,
     int setCount,
     int setNonDroppedCount)
 {
@@ -1071,7 +1070,7 @@ ProxyErrorCode FailoverUnitProxy::ReplicatorRemoveIdleReplica(Reliability::Repli
         invoker.FinishUserApi(grab, errorCode);
     }
 
-    return invoker.GetError(move(errorCode));
+    return invoker.GetError(std::move(errorCode));
 }
 
 void FailoverUnitProxy::RegisterFailoverUnitProxyForCleanupEvent()
@@ -1240,7 +1239,7 @@ ProxyErrorCode FailoverUnitProxy::ReplicatorGetStatus(/* [out] */ FABRIC_SEQUENC
         invoker.FinishUserApi(grab, errorCode);
     }
     
-    return invoker.GetError(move(errorCode));
+    return invoker.GetError(std::move(errorCode));
 }
 
 ProxyErrorCode FailoverUnitProxy::ReplicatorGetQuery(/* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result)
@@ -1270,7 +1269,7 @@ ProxyErrorCode FailoverUnitProxy::ReplicatorGetQuery(/* [out] */ ServiceModel::R
         invoker.FinishUserApi(grab, errorCode);
     }
 
-    return invoker.GetError(move(errorCode));
+    return invoker.GetError(std::move(errorCode));
 }
 
 Common::ErrorCode FailoverUnitProxy::ReplicaGetQuery(/* [out] */ ServiceModel::ReplicaStatusQueryResultSPtr & result) const
@@ -1354,13 +1353,13 @@ void FailoverUnitProxy::OpenPartition()
             return;
         }
 
-        weak_ptr<FailoverUnitProxy> failoverUnitProxyWPtr = weak_ptr<FailoverUnitProxy>(shared_from_this());
+        std::weak_ptr<FailoverUnitProxy> failoverUnitProxyWPtr = std::weak_ptr<FailoverUnitProxy>(shared_from_this());
         statefulServicePartition_ = make_com<ComStatefulServicePartition>(
             FailoverUnitId.Guid,
             replicaDescription_.ReplicaId,
             failoverUnitDescription_.ConsistencyUnitDescription,
             serviceDescription_.HasPersistedState,
-            move(failoverUnitProxyWPtr));
+            std::move(failoverUnitProxyWPtr));
     }
     else
     {
@@ -1370,12 +1369,12 @@ void FailoverUnitProxy::OpenPartition()
             return;
         }
 
-        weak_ptr<FailoverUnitProxy> failoverUnitProxyWPtr = weak_ptr<FailoverUnitProxy>(shared_from_this());
+        std::weak_ptr<FailoverUnitProxy> failoverUnitProxyWPtr = std::weak_ptr<FailoverUnitProxy>(shared_from_this());
         statelessServicePartition_ = make_com<ComStatelessServicePartition>(
             failoverUnitDescription_.FailoverUnitId.Guid,
             failoverUnitDescription_.ConsistencyUnitDescription,
             replicaDescription_.ReplicaId,
-            move(failoverUnitProxyWPtr));
+            std::move(failoverUnitProxyWPtr));
     }
 }
 
@@ -1396,7 +1395,7 @@ void FailoverUnitProxy::UpdateReadAndWriteStatus(Common::AcquireExclusiveLock & 
 
     if (readWriteStatusState_.TryUpdate(readAndWriteStatus.first, readAndWriteStatus.second))
     {
-        statefulServicePartition_->SetReadWriteStatus(move(readWriteStatusState_.Current));
+        statefulServicePartition_->SetReadWriteStatus(std::move(readWriteStatusState_.Current));
         
         RAPEventSource::Events->UpdateAccessStatus(
             FailoverUnitId.Guid,
@@ -1506,7 +1505,7 @@ AsyncOperationSPtr FailoverUnitProxy::BeginMarkForCloseAndDrainOperations(
         if (drainAsyncOperation_)
         {
             // Cancel any pending drainAsyncOperation
-            cancelDrainAsyncOperation = move(drainAsyncOperation_);
+            cancelDrainAsyncOperation = std::move(drainAsyncOperation_);
         }
 
         drainAsyncOperation_ = AsyncOperation::CreateAndStart<WaitForDrainAsyncOperation>(callback, parent);
@@ -1588,7 +1587,7 @@ Common::ErrorCode FailoverUnitProxy::EndMarkForCloseAndDrainOperations(
 
 void FailoverUnitProxy::CancelOperations()
 {
-    wstring actionListString;
+    std::wstring actionListString;
 
     {
         AcquireExclusiveLock grab(lock_);
@@ -1620,7 +1619,7 @@ void FailoverUnitProxy::CancelOperations()
 
 void FailoverUnitProxy::CancelBuildIdleReplicaOperations()
 {
-    vector<AsyncOperationSPtr> outstandingBuildIdleReplicaAsyncOperations;
+    std::vector<AsyncOperationSPtr> outstandingBuildIdleReplicaAsyncOperations;
 
     // Build a list of outstanding build idle replica calls
     {
@@ -1635,7 +1634,7 @@ void FailoverUnitProxy::CancelBuildIdleReplicaOperations()
     }
 
     // Loop to cancel
-    for_each(
+    std::for_each(
         outstandingBuildIdleReplicaAsyncOperations.begin(),
         outstandingBuildIdleReplicaAsyncOperations.end(),
         [] (AsyncOperationSPtr const & operation)
@@ -1730,17 +1729,17 @@ void FailoverUnitProxy::WriteTo(TextWriter& writer, FormatOptions const &options
     }
 }
 
-wstring FailoverUnitProxy::ToString() const
+std::wstring FailoverUnitProxy::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
 
-string FailoverUnitProxy::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FailoverUnitProxy::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0} {1} [ReplicatorState = {2}] [ReplicaState = {3}] {4} {5} {6} {7} ({8}) ({9}) CRR:{10} CSR:{11} CRS:{12} ROM:{13}\r\n{14}{15}\r\n{16}";
-    size_t index = 0;
+    std::string format = "{0} {1} [ReplicatorState = {2}] [ReplicaState = {3}] {4} {5} {6} {7} ({8}) ({9}) CRR:{10} CSR:{11} CRS:{12} ROM:{13}\r\n{14}{15}\r\n{16}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Reliability::FailoverUnitDescription>(format, name + ".ftDesc", index);
     traceEvent.AddEventField<FailoverUnitProxyStates::Trace>(format, name + ".state", index);
@@ -1751,8 +1750,8 @@ string FailoverUnitProxy::AddField(Common::TraceEvent & traceEvent, string const
     traceEvent.AddEventField<Reliability::ReconfigurationAgentComponent::ProxyConfigurationStage::Trace>(format, name + ".configurationStage", index);
     traceEvent.AddEventField<Reliability::ReconfigurationAgentComponent::ProxyMessageStage::Trace>(format, name + ".proxyMessageStage", index);
 
-    traceEvent.AddEventField<string>(format, name + ".serviceOpMgr", index);
-    traceEvent.AddEventField<string>(format, name + ".replicatorOpMgr", index);
+    traceEvent.AddEventField<std::string>(format, name + ".serviceOpMgr", index);
+    traceEvent.AddEventField<std::string>(format, name + ".replicatorOpMgr", index);
     traceEvent.AddEventField<Reliability::ReplicaRole::Trace>(format, name + ".curReplicatorRole", index);
     traceEvent.AddEventField<Reliability::ReplicaRole::Trace>(format, name + ".curServiceRole", index);
     traceEvent.AddEventField<ReplicaStates::Trace>(format, name + ".replicaState", index);
@@ -1776,8 +1775,8 @@ void FailoverUnitProxy::FillEventData(TraceEventContext & context) const
     context.WriteCopy(static_cast<unsigned int>(configurationStage_));
     context.WriteCopy(static_cast<unsigned int>(messageStage_));
 
-    context.WriteCopy(serviceOperationManager_ == nullptr ? string() : serviceOperationManager_->ToString());
-    context.WriteCopy(replicatorOperationManager_ == nullptr ? string() : replicatorOperationManager_->ToString());
+    context.WriteCopy(serviceOperationManager_ == nullptr ? std::string() : serviceOperationManager_->ToString());
+    context.WriteCopy(replicatorOperationManager_ == nullptr ? std::string() : replicatorOperationManager_->ToString());
     context.WriteCopy(static_cast<unsigned int>(currentReplicatorRole_));
     context.WriteCopy(static_cast<unsigned int>(currentServiceRole_));
     context.WriteCopy(static_cast<unsigned int>(currentReplicaState_));
@@ -1793,7 +1792,7 @@ ErrorCode FailoverUnitProxy::ReportLoad(std::vector<LoadBalancingComponent::Load
     Reliability::FailoverUnitId failoverUnitId;
     bool isStateful;
     ReplicaRole::Enum role;
-    wstring serviceName;
+    std::wstring serviceName;
 
     {
         AcquireExclusiveLock grab(lock_);
@@ -1815,7 +1814,7 @@ ErrorCode FailoverUnitProxy::ReportLoad(std::vector<LoadBalancingComponent::Load
         reportedLoadStore_.AddLoad(loadMetrics);
     }
 
-    reconfigurationAgentProxy_.ReportLoad(failoverUnitId, move(serviceName), isStateful, role, move(loadMetrics));
+    reconfigurationAgentProxy_.ReportLoad(failoverUnitId, std::move(serviceName), isStateful, role, std::move(loadMetrics));
     return ErrorCodeValue::Success;
 }
 
@@ -1849,14 +1848,14 @@ ErrorCode FailoverUnitProxy::ReportReplicatorHealth(
 
     auto report = ServiceModel::HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(entity),
+        std::move(entity),
         dynamicProperty,
         extraDescription,
         sequenceNumber,
         timeToLive,
-        move(attributes));
+        std::move(attributes));
 
-    reconfigurationAgentProxy_.LocalHealthReportingComponentObj.ReportHealth(move(report), nullptr);
+    reconfigurationAgentProxy_.LocalHealthReportingComponentObj.ReportHealth(std::move(report), nullptr);
     return ErrorCodeValue::Success;
 }
 
@@ -1923,7 +1922,7 @@ ErrorCode FailoverUnitProxy::ReportFault(FaultType::Enum faultType)
     ReportFaultMessageBody msgBody(failoverUnitDescription, replicaDescription, faultType, reasonActivityDescription);
     Transport::MessageUPtr outMsg = RAMessage::GetReportFault().CreateMessage<ReportFaultMessageBody>(msgBody, msgBody.FailoverUnitDescription.FailoverUnitId.Guid);
 
-    ProxyOutgoingMessageUPtr outgoingMessage = make_unique<ProxyOutgoingMessage>(std::move(outMsg), weak_ptr<FailoverUnitProxy>(shared_from_this()));
+    ProxyOutgoingMessageUPtr outgoingMessage = std::make_unique<ProxyOutgoingMessage>(std::move(outMsg), std::weak_ptr<FailoverUnitProxy>(shared_from_this()));
 
     reconfigurationAgentProxy_.SendMessageToRA(std::move(outgoingMessage));
 
@@ -1934,12 +1933,12 @@ ErrorCode FailoverUnitProxy::ReportHealth(
     ServiceModel::HealthReport && healthReport,
     ServiceModel::HealthReportSendOptionsUPtr && sendOptions)
 {
-    return reconfigurationAgentProxy_.ThrottledHealthReportingClientObj.AddReport(move(healthReport), move(sendOptions));
+    return reconfigurationAgentProxy_.ThrottledHealthReportingClientObj.AddReport(std::move(healthReport), std::move(sendOptions));
 }
 
 void FailoverUnitProxy::PublishEndpoint(Transport::MessageUPtr && outMsg)
 {
-    ProxyOutgoingMessageUPtr outgoingMessage = make_unique<ProxyOutgoingMessage>(std::move(outMsg), weak_ptr<FailoverUnitProxy>(shared_from_this()));
+    ProxyOutgoingMessageUPtr outgoingMessage = std::make_unique<ProxyOutgoingMessage>(std::move(outMsg), std::weak_ptr<FailoverUnitProxy>(shared_from_this()));
 
     reconfigurationAgentProxy_.SendMessageToRA(std::move(outgoingMessage));
 }
@@ -1974,7 +1973,7 @@ ApiMonitoring::ApiCallDescriptionSPtr FailoverUnitProxy::CreateApiCallDescriptio
 
     MonitoringParameters parameters(isHealthReportEnabled, true, true, slowTimeout, traceInterval);
 
-    return make_shared<ApiCallDescription>(move(data), parameters);
+    return std::make_shared<ApiCallDescription>(std::move(data), parameters);
 }
 
 void FailoverUnitProxy::StartOperationMonitoring(
@@ -2067,7 +2066,7 @@ ProxyOutgoingMessageUPtr FailoverUnitProxy::ComposeReadWriteStatusRevokedNotific
 
     auto outMsg = RAMessage::GetReadWriteStatusRevokedNotification().CreateMessage<ReplicaMessageBody>(msgBody, msgBody.FailoverUnitDescription.FailoverUnitId.Guid);
 
-    return make_unique<ProxyOutgoingMessage>(std::move(outMsg), weak_ptr<FailoverUnitProxy>(shared_from_this()));
+    return std::make_unique<ProxyOutgoingMessage>(std::move(outMsg), std::weak_ptr<FailoverUnitProxy>(shared_from_this()));
 }
 
 void FailoverUnitProxy::SendReadWriteStatusRevokedNotification(ProxyOutgoingMessageUPtr && msg)
@@ -2169,7 +2168,7 @@ DeployedServiceReplicaDetailQueryResult FailoverUnitProxy::GetQueryResult() cons
 
     auto loads = reportedLoadStore_.GetForQuery();
 
-    wstring serviceName = ServiceModel::SystemServiceApplicationNameHelper::GetPublicServiceName(serviceDescription_.Name);
+    std::wstring serviceName = ServiceModel::SystemServiceApplicationNameHelper::GetPublicServiceName(serviceDescription_.Name);
 
     if (IsStatefulService)
     {
@@ -2193,13 +2192,13 @@ DeployedServiceReplicaDetailQueryResult FailoverUnitProxy::GetQueryResult() cons
             replicatorOperationName,
             readStatus,
             writeStatus,
-            move(loads));
+            std::move(loads));
 
         ReplicaStatusQueryResultSPtr replicaQueryResult;
         auto error = this->ReplicaGetQuery(replicaQueryResult);
         if (error.IsSuccess())
         {
-            queryResult.SetReplicaStatusQueryResult(move(replicaQueryResult));
+            queryResult.SetReplicaStatusQueryResult(std::move(replicaQueryResult));
         }
 
         return queryResult;
@@ -2214,11 +2213,11 @@ DeployedServiceReplicaDetailQueryResult FailoverUnitProxy::GetQueryResult() cons
             replicaDescription_.ReplicaId,
             serviceOperationName,
             serviceOperationStartTime,
-            move(loads));
+            std::move(loads));
     }
 }
 
-void FailoverUnitProxy::ReportedLoadStore::AddLoad(vector<LoadBalancingComponent::LoadMetric> const & loads)
+void FailoverUnitProxy::ReportedLoadStore::AddLoad(std::vector<LoadBalancingComponent::LoadMetric> const & loads)
 {
     auto now = DateTime::Now();
 
@@ -2245,9 +2244,9 @@ void FailoverUnitProxy::ReportedLoadStore::Clear()
     loads_.clear();
 }
 
-vector<LoadMetricReport> FailoverUnitProxy::ReportedLoadStore::GetForQuery() const
+std::vector<LoadMetricReport> FailoverUnitProxy::ReportedLoadStore::GetForQuery() const
 {
-    vector<LoadMetricReport> rv;
+    std::vector<LoadMetricReport> rv;
 
     for(auto it = loads_.cbegin(); it != loads_.cend(); ++it)
     {
@@ -2269,7 +2268,7 @@ FailoverUnitProxy::ReportedLoadStore::Data::Data()
 {
 }
 
-LoadMetricReport FailoverUnitProxy::ReportedLoadStore::Data::ToLoadValue(wstring const & metricName) const
+LoadMetricReport FailoverUnitProxy::ReportedLoadStore::Data::ToLoadValue(std::wstring const & metricName) const
 {
     return LoadMetricReport(metricName, value_, value_, timeStamp_);
 }

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -23,7 +22,7 @@ ProcessDeleteRequestAsyncOperation::ProcessDeleteRequestAsyncOperation(
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent) 
-    : ProcessRequestAsyncOperation(requestManager, deleteRequest.StoreRelativePath, OperationKind::Delete, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, deleteRequest.StoreRelativePath, OperationKind::Delete, std::move(receiverContext), activityId, timeout, callback, parent)
 {
 }
 
@@ -38,7 +37,7 @@ ErrorCode ProcessDeleteRequestAsyncOperation::ValidateRequest()
         return ErrorCodeValue::InvalidArgument;
     }
 
-    static const wstring reservedStoreName = L"Store", reservedWindowsFabricStoreName = L"WindowsFabricStore";
+    static const std::wstring reservedStoreName = L"Store", reservedWindowsFabricStoreName = L"WindowsFabricStore";
     if (StringUtility::CompareCaseInsensitive(this->StoreRelativePath, reservedStoreName) == 0 ||
         StringUtility::CompareCaseInsensitive(this->StoreRelativePath, reservedWindowsFabricStoreName) == 0)
     {

@@ -77,7 +77,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -93,7 +92,7 @@ public:
     RunCommandAsyncOperation(
         bool isAdminCommand,
         /* [in] */ IFabricInfrastructureService & comImpl,
-        wstring const & command,
+        std::wstring const & command,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -107,13 +106,13 @@ public:
 
     virtual ~RunCommandAsyncOperation() { }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, std::wstring & reply)
     {
         auto casted = AsyncOperation::End<RunCommandAsyncOperation>(operation);
 
         if (casted->get_Error().IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->get_Error();
@@ -152,8 +151,8 @@ protected:
 
     bool isAdminCommand_;
     IFabricInfrastructureService & comImpl_;
-    wstring command_;
-    wstring reply_;
+    std::wstring command_;
+    std::wstring reply_;
     TimeSpan const timeout_;
 };
 
@@ -164,7 +163,7 @@ class ComProxyInfrastructureService::ReportTaskAsyncOperationBase : public ComPr
 public:
     ReportTaskAsyncOperationBase(
         /* [in] */ IFabricInfrastructureService & comImpl,
-        wstring const & taskId,
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
@@ -188,7 +187,7 @@ protected:
     DWORD GetDWORDTimeout() { return static_cast<DWORD>(timeout_.TotalMilliseconds()); }
 
     IFabricInfrastructureService & comImpl_;
-    wstring taskId_;
+    std::wstring taskId_;
     std::uint64_t instanceId_;
     TimeSpan const timeout_;
 };
@@ -200,7 +199,7 @@ class ComProxyInfrastructureService::ReportStartTaskSuccessAsyncOperation : publ
 public:
     ReportStartTaskSuccessAsyncOperation(
         /* [in] */ IFabricInfrastructureService & comImpl,
-        wstring const & taskId,
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
@@ -235,7 +234,7 @@ class ComProxyInfrastructureService::ReportFinishTaskSuccessAsyncOperation : pub
 public:
     ReportFinishTaskSuccessAsyncOperation(
         /* [in] */ IFabricInfrastructureService & comImpl,
-        wstring const & taskId,
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
@@ -270,7 +269,7 @@ class ComProxyInfrastructureService::ReportTaskFailureAsyncOperation : public Re
 public:
     ReportTaskFailureAsyncOperation(
         /* [in] */ IFabricInfrastructureService & comImpl,
-        wstring const & taskId,
+        std::wstring const & taskId,
         std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
@@ -314,7 +313,7 @@ ComProxyInfrastructureService::~ComProxyInfrastructureService()
 
 AsyncOperationSPtr ComProxyInfrastructureService::BeginRunCommand(
     bool isAdminCommand,
-    wstring const & command,
+    std::wstring const & command,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
@@ -332,13 +331,13 @@ AsyncOperationSPtr ComProxyInfrastructureService::BeginRunCommand(
 
 ErrorCode ComProxyInfrastructureService::EndRunCommand(
     AsyncOperationSPtr const & asyncOperation,
-    wstring & reply)
+    std::wstring & reply)
 {
     return RunCommandAsyncOperation::End(asyncOperation, reply);
 }
 
 AsyncOperationSPtr ComProxyInfrastructureService::BeginReportStartTaskSuccess(
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::uint64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
@@ -362,7 +361,7 @@ ErrorCode ComProxyInfrastructureService::EndReportStartTaskSuccess(
 }
 
 AsyncOperationSPtr ComProxyInfrastructureService::BeginReportFinishTaskSuccess(
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::uint64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
@@ -386,7 +385,7 @@ ErrorCode ComProxyInfrastructureService::EndReportFinishTaskSuccess(
 }
 
 AsyncOperationSPtr ComProxyInfrastructureService::BeginReportTaskFailure(
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::uint64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback, 

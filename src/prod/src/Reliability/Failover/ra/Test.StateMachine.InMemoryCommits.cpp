@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -19,14 +19,13 @@ using boost::ut::fatal;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
 
 namespace
 {
-    wstring const DefaultFT(L"SP1");
+    std::wstring const DefaultFT(L"SP1");
 }
 
 class TestInMemoryCommits
@@ -50,7 +49,7 @@ protected:
         Verify::AreEqual(1, GetScenarioTest().RA.PerfCounters.CommitsPerSecond.Value, L"Commits");
     }
 
-    void AddFT(wstring const & state)
+    void AddFT(std::wstring const & state)
     {
         GetScenarioTest().AddFT(DefaultFT, state);
     }
@@ -60,17 +59,17 @@ protected:
         return holder_->ScenarioTestObj;
     }
 
-    void RunAndValidateDiskCommit(function<void()> func)
+    void RunAndValidateDiskCommit(std::function<void()> func)
     {
         RunAndValidateCommit(func, false);
     }
 
-    void RunAndValidateInMemoryCommit(function<void()> func)
+    void RunAndValidateInMemoryCommit(std::function<void()> func)
     {
         RunAndValidateCommit(func, true);
     }
 
-    void RunAndValidateCommit(function<void()> func, bool validateInMemory)
+    void RunAndValidateCommit(std::function<void()> func, bool validateInMemory)
     {
         auto preInMemory = GetScenarioTest().RA.PerfCounters.InMemoryCommitsPerSecond.Value;
         auto preDisk = GetScenarioTest().RA.PerfCounters.CommitsPerSecond.Value;
@@ -144,8 +143,8 @@ struct Cases : TestInMemoryCommits
 
 namespace GetLSNUtility
 {
-    wstring const Initial = L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/P RD U N F 3:1]";
-    wstring const AfterProcessingMessage = L"O None 411/000/422 1:1 CM [S/N/S RD U N F 1:1] [S/N/S RD U N F 2:1] [P/N/P RD U N F 3:1]";
+    std::wstring const Initial = L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/P RD U N F 3:1]";
+    std::wstring const AfterProcessingMessage = L"O None 411/000/422 1:1 CM [S/N/S RD U N F 1:1] [S/N/S RD U N F 2:1] [P/N/P RD U N F 3:1]";
 
     void ProcessGetLSN(ScenarioTest & test)
     {
@@ -171,7 +170,7 @@ void Cases::GetLSN_Retry()
 
 namespace ReplicatorGetStatusSecondaryUtlity
 {
-    wstring const Initial = GetLSNUtility::AfterProcessingMessage;
+    std::wstring const Initial = GetLSNUtility::AfterProcessingMessage;
 
     void ProcessReplicatorGetStatus(ScenarioTest & test)
     {
@@ -188,8 +187,8 @@ void Cases::ReplicatorGetStatusReply_Secondary()
 
 namespace DeactivateUtility
 {
-    wstring const Initial = GetLSNUtility::AfterProcessingMessage;
-    wstring const AfterProcessingMessage = L"O None 411/422/422 {422:0} 1:1 CM [S/S/S RD U N F 1:1] [S/P/P RD U N F 2:1] [P/I/I RD D N F 3:1]";
+    std::wstring const Initial = GetLSNUtility::AfterProcessingMessage;
+    std::wstring const AfterProcessingMessage = L"O None 411/422/422 {422:0} 1:1 CM [S/S/S RD U N F 1:1] [S/P/P RD U N F 2:1] [P/I/I RD D N F 3:1]";
 
     void ProcessDeactivate(ScenarioTest & test)
     {
@@ -214,8 +213,8 @@ void Cases::Deactivate_Deactivate()
 
 namespace ActivateUtility
 {
-    wstring const Initial = DeactivateUtility::AfterProcessingMessage;
-    wstring const AfterProcessingMessage = L"O None 000/000/422 {422:0} 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1]";
+    std::wstring const Initial = DeactivateUtility::AfterProcessingMessage;
+    std::wstring const AfterProcessingMessage = L"O None 000/000/422 {422:0} 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1]";
 
     void ProcessDeactivate(ScenarioTest & test)
     {
@@ -239,8 +238,8 @@ void Cases::Activate_Retry()
 
 namespace DoReconfigurationUtility
 {
-    wstring const Initial = L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1] [N/N/S RD U N F 3:1]";
-    wstring const AfterInitialProcess = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/S RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
+    std::wstring const Initial = L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1] [N/N/P RD U N F 2:1] [N/N/S RD U N F 3:1]";
+    std::wstring const AfterInitialProcess = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/S RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
 
     void AddAfterInitialProcess(ScenarioTest & test)
     {
@@ -285,10 +284,10 @@ void Cases::DoReconfig_InitialPromoteWithUpdate()
 
 namespace ReplicatorGetStatusPrimaryUtility
 {
-    wstring const InitialOtherReplicaPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
-    wstring const InitialOtherReplicaNotPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U N F 3:1 1 1]";
+    std::wstring const InitialOtherReplicaPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
+    std::wstring const InitialOtherReplicaNotPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U N F 3:1 1 1]";
 
-    void Add(ScenarioTest & test, wstring const & initial)
+    void Add(ScenarioTest & test, std::wstring const & initial)
     {
         test.AddFT(DefaultFT, initial);
     }
@@ -327,10 +326,10 @@ void Cases::FinishPhase1GetLSN_ChangeConfiguration()
 
 namespace GetLSNReplyUtility
 {
-    wstring const InitialLocalReplicaPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
-    wstring const InitialLocalReplicaNotPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U N F 1:1 1 1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
+    std::wstring const InitialLocalReplicaPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U RAP F 1:1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
+    std::wstring const InitialLocalReplicaNotPending = L"O Phase1_GetLSN 411/000/422 1:1 CM [S/N/P RD U N F 1:1 1 1] [P/N/I RD D RA F 2:1] [S/N/S RD U RA F 3:1]";
 
-    void Add(ScenarioTest & test, wstring const & initial)
+    void Add(ScenarioTest & test, std::wstring const & initial)
     {
         test.AddFT(DefaultFT, initial);
     }
@@ -369,9 +368,9 @@ void Cases::GetLSNReply_InitialLocalReplicaPendingRemoteReplicaDropped()
 
 namespace DeactivateReplyUtility_DeactivationInfoUpdate
 {
-    wstring const Phase0 = L"O Phase0_Demote 411/000/422 1:1 CM [P/N/S RD U N F 1:1] [S/N/S IB U N T 2:1] [S/N/P RD U N F 3:1]";
-    wstring const Phase2 = L"O Phase2_Catchup 411/000/422 1:1 CM [S/N/P RD U N F 1:1] [S/N/S IB U N T 2:1]";
-    wstring const Phase3 = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S IB U RA T 2:1]";
+    std::wstring const Phase0 = L"O Phase0_Demote 411/000/422 1:1 CM [P/N/S RD U N F 1:1] [S/N/S IB U N T 2:1] [S/N/P RD U N F 3:1]";
+    std::wstring const Phase2 = L"O Phase2_Catchup 411/000/422 1:1 CM [S/N/P RD U N F 1:1] [S/N/S IB U N T 2:1]";
+    std::wstring const Phase3 = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S IB U RA T 2:1]";
 
     void Process(ScenarioTest & test)
     {
@@ -405,9 +404,9 @@ void Cases::DeactivateReply_DeactivationInfoUpdate_Phase0()
 
 namespace DeactivateReplyUtility_Phase3
 {
-    wstring const InitialWithOtherRemotePending = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U RA F 3:1]";
-    wstring const InitialWithOtherRemoteNotPending = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U N F 3:1]";
-    wstring const InitialAfterProcessWithOtherRemotePending = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U RA F 3:1]";
+    std::wstring const InitialWithOtherRemotePending = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U RA F 3:1]";
+    std::wstring const InitialWithOtherRemoteNotPending = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U N F 3:1]";
+    std::wstring const InitialAfterProcessWithOtherRemotePending = L"O Phase3_Deactivate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U RA F 3:1]";
 
     void Process(ScenarioTest & test)
     {
@@ -444,9 +443,9 @@ void Cases::DeactivateReply_Phase3_InitialWithOtherRemoteNotPending()
 
 namespace ActivateReplyUtility_Phase4
 {
-    wstring const InitialWithOtherRemotePending = L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U RA F 3:1]";
-    wstring const InitialWithOtherRemoteNotPending = L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U N F 3:1]";
-    wstring const InitialAfterProcessWithOtherRemotePending = L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U RA F 3:1]";
+    std::wstring const InitialWithOtherRemotePending = L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U RA F 3:1]";
+    std::wstring const InitialWithOtherRemoteNotPending = L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U RA F 2:1] [P/S/S RD U N F 3:1]";
+    std::wstring const InitialAfterProcessWithOtherRemotePending = L"O Phase4_Activate 411/422/422 1:1 CM [S/P/P RD U N F 1:1] [S/S/S RD U N F 2:1] [P/S/S RD U RA F 3:1]";
 
     void Process(ScenarioTest & test)
     {

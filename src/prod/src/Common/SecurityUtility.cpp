@@ -42,13 +42,12 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral TraceType_SecurityUtility = "SecurityUtility";
 
-wstring const SecurityUtility::DaclLockFileName(L"daclupdate.lock");
-wstring const SecurityUtility::DaclStampFileName(L"daclupdate.aclstamp");
+std::wstring const SecurityUtility::DaclLockFileName(L"daclupdate.lock");
+std::wstring const SecurityUtility::DaclStampFileName(L"daclupdate.aclstamp");
 
 #if defined(PLATFORM_UNIX)
 
@@ -83,8 +82,8 @@ ErrorCode SecurityUtility::EnsurePrivilege(std::wstring const & privilege)
     return ErrorCode::Success();
 }
 ErrorCode SecurityUtility::UpdateFileAcl(
-    vector<SidSPtr> const & sids,
-    wstring const & fileName, 
+    std::vector<SidSPtr> const & sids,
+    std::wstring const & fileName,
     DWORD const accessMask,
     TimeSpan const timeout)
 {
@@ -99,21 +98,21 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
     return ErrorCode::Success();
 }
 ErrorCode SecurityUtility::UpdateFolderAcl(
-    vector<SidSPtr> const & sids,
-    wstring const & folderName,
+    std::vector<SidSPtr> const & sids,
+    std::wstring const & folderName,
     DWORD const accessMask,
     TimeSpan const timeout,
     bool removeInvalidSids)
 {
-    string cmd, dirname;
+    std::string cmd, dirname;
     StringUtility::Utf16ToUtf8(folderName, dirname);
     std::replace(dirname.begin(), dirname.end(), '\\', '/');
 
 #if defined(LINUX_ACL_ENABLED)
-    cmd = string("setfacl -R ");
+    cmd = std::string("setfacl -R ");
     for(auto iter = sids.begin(); iter != sids.end(); ++iter)
     {
-        string access;
+        std::string access;
         if (accessMask & opensf::win32::GenericRead)
             access += "rx";
         if (accessMask & opensf::win32::GenericWrite)
@@ -121,7 +120,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
         if (accessMask & opensf::win32::GenericAll)
             access = "rwx";
 
-        string modifier(" -m \"");
+        std::string modifier(" -m \"");
         PLSID psid = (PLSID)(*iter)->PSid;
         if(psid->SubAuthority[0] == opensf::win32::UserDomainId)
         {
@@ -143,7 +142,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
 #else
     for(auto iter = sids.begin(); iter != sids.end(); ++iter)
     {
-        string access;
+        std::string access;
         if (accessMask & opensf::win32::GenericRead)
             access += "rx";
         if (accessMask & opensf::win32::GenericWrite)
@@ -168,13 +167,13 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
         if (accessMask & opensf::win32::GenericAll) {
             PLSID psid = (PLSID) (*iter)->PSid;
             ULONG id = psid->SubAuthority[1];
-            cmd = string("chown -R ");
+            cmd = std::string("chown -R ");
             if (psid->SubAuthority[0] == opensf::win32::GroupDomainId) {
                 cmd += ":";
             }
             cmd += std::to_string(id) + " " + dirname + " > /dev/null 2>&1";
             system(cmd.c_str());
-            cmd = string("chmod -R g+rwx ") + dirname + " > /dev/null 2>&1";
+            cmd = std::string("chmod -R g+rwx ") + dirname + " > /dev/null 2>&1";
             system(cmd.c_str());
         }
     }
@@ -195,8 +194,8 @@ ErrorCode SecurityUtility::IsCurrentUserAdmin(bool & isAdminUser)
 }
 
 ErrorCode SecurityUtility::OverwriteFolderACL(
-    wstring const & folderName,
-    vector<pair<SidSPtr, DWORD>> const & principalPermissions,
+    std::wstring const & folderName,
+    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
     bool disableInheritence,
     bool ignoreInheritenceFlag,
     TimeSpan const & timeout)
@@ -216,7 +215,7 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
     bool removeall = true;
     for (auto iter = principalPermissions.begin(); iter != principalPermissions.end(); ++iter)
     {
-        vector<SidSPtr> sids = {(*iter).first};
+        std::vector<SidSPtr> sids = {(*iter).first};
         error = UpdateFolderAcl(sids, folderName,(*iter).second, timeout, removeall);
         if (!error.IsSuccess())
         {
@@ -228,16 +227,16 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
 }
 
 ErrorCode SecurityUtility::OverwriteFileAcl(
-    vector<SidSPtr> const & sids,
-    wstring const & fileName,
+    std::vector<SidSPtr> const & sids,
+    std::wstring const & fileName,
     DWORD const accessMask,
     TimeSpan const timeout)
 {
     auto error = ErrorCode::Success();
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
+    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
     for (auto const & sid : sids)
     {
-        principalPermissions.push_back(make_pair(sid, accessMask));
+        principalPermissions.push_back(std::make_pair(sid, accessMask));
     }
 
     auto removeall = true;
@@ -256,9 +255,9 @@ ErrorCode SecurityUtility::OverwriteFileAcl(
 }
 
 ErrorCode SecurityUtility::InstallCoreFxCertificate(
-    wstring const & userName,
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & userName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType)
 {
     CertContexts certContexts;
@@ -288,7 +287,7 @@ ErrorCode SecurityUtility::InstallCoreFxCertificate(
         ErrorCode installCoreFxCertErr = LinuxCryptUtil().InstallCoreFxCertificate(StringUtility::Utf16ToUtf8(userName), *certContextIter);
         if (!installCoreFxCertErr.IsSuccess())
         {
-            wstring thumbprintStr;
+            std::wstring thumbprintStr;
             Thumbprint thumbprint;
             auto error2 = thumbprint.Initialize(certContextIter->get());
             if (!error2.IsSuccess())
@@ -323,23 +322,23 @@ ErrorCode SecurityUtility::InstallCoreFxCertificate(
 }
 
 ErrorCode SecurityUtility::SetCertificateAcls(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType,
-    vector<SidSPtr> const & sids,
+    std::vector<SidSPtr> const & sids,
     DWORD accessMask,
     TimeSpan const & timeout)
 {
-    vector<string> userNames;
+    std::vector<std::string> userNames;
     return SetCertificateAcls(x509FindValue, x509StoreName, findType, userNames, sids, accessMask, timeout);
 }
 
 Common::ErrorCode SecurityUtility::SetCertificateAcls(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType,
-    vector<string> const & userNames,
-    vector<SidSPtr> const & sids,
+    std::vector<std::string> const & userNames,
+    std::vector<SidSPtr> const & sids,
     DWORD accessMask,
     Common::TimeSpan const & timeout)
 {
@@ -387,42 +386,42 @@ Common::ErrorCode SecurityUtility::SetCertificateAcls(
 
 ErrorCode SecurityUtility::SetCertificateAcls(
     CertContextUPtr & certContextUPtr,
-    vector<string> const & userNames,
-    vector<SidSPtr> const & sids,
+    std::vector<std::string> const & userNames,
+    std::vector<SidSPtr> const & sids,
     DWORD accessMask,
     TimeSpan const & timeout)
 {
     auto error = ErrorCode::Success();
-    vector<string> files;
-    map<string, DWORD> accessMap;
+    std::vector<std::string> files;
+    std::map<std::string, DWORD> accessMap;
 
-    string filePath = certContextUPtr.FilePath();
+    std::string filePath = certContextUPtr.FilePath();
     LinuxCryptUtil().ReadPrivateKeyPaths(certContextUPtr, files);
     files.push_back(filePath);
 
     for (auto userNameIter = userNames.begin(); userNameIter != userNames.end(); userNameIter++)
     {
-        string coreFxProvateKeyFilePath;
+        std::string coreFxProvateKeyFilePath;
         if (LinuxCryptUtil().ReadCoreFxPrivateKeyPath(certContextUPtr, *userNameIter, coreFxProvateKeyFilePath).IsSuccess())
         {
             files.push_back(coreFxProvateKeyFilePath);
         }
     }
 
-    sort(files.begin(), files.end());
-    files.erase(unique(files.begin(), files.end()), files.end());
+    std::sort(files.begin(), files.end());
+    files.erase(std::unique(files.begin(), files.end()), files.end());
 
-    for (string path : files)
+    for (std::string path : files)
     {
         accessMap[path] = accessMask;
     }
 
-    for (string path : files)
+    for (std::string path : files)
     {
         char pathBuf[PATH_MAX];
         memcpy(pathBuf, path.c_str(), path.length() + 1);
 
-        string dirName(dirname(pathBuf));
+        std::string dirName(dirname(pathBuf));
         while (dirName.compare("/") != 0) {
             accessMap[dirName] = opensf::win32::FileTraverse;
             memcpy(pathBuf, dirName.c_str(), dirName.length() + 1);
@@ -432,9 +431,9 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 
     bool errorsFound = false;
     for (auto it = accessMap.begin(); it != accessMap.end(); it++) {
-        string path = it->first;
+        std::string path = it->first;
         unsigned int mask = it->second;
-        string access;
+        std::string access;
         if (mask == opensf::win32::FileTraverse)
             access += "rx";
         else if (mask & opensf::win32::FileAllAccess)
@@ -444,8 +443,8 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 
         for (auto iter = sids.begin(); iter != sids.end(); ++iter)
         {
-            string cmd = string("setfacl ");
-            string modifier;
+            std::string cmd = std::string("setfacl ");
+            std::string modifier;
             modifier = access.empty() ? " -x \"" : " -m \"";
 
             PLSID psid = (PLSID)(*iter)->PSid;
@@ -498,12 +497,12 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 }
 
 ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType,
-    wstring & privateKeyFileName)
+    std::wstring & privateKeyFileName)
 {
-    vector<wstring> privateKeyFileNames;
+    std::vector<std::wstring> privateKeyFileNames;
     auto error = GetCertificatePrivateKeyFile(x509FindValue, x509StoreName, findType, privateKeyFileNames);
     if (!error.IsSuccess())
     {
@@ -519,10 +518,10 @@ ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
 }
 
 ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType,
-    vector<wstring> & privateKeyFileNames)
+    std::vector<std::wstring> & privateKeyFileNames)
 {
     CertContexts certContexts;
     ErrorCode error = CryptoUtility::GetCertificate(X509StoreLocation::LocalMachine, x509StoreName, X509FindType::EnumToString(findType), x509FindValue, certContexts);
@@ -543,15 +542,15 @@ ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
         "GetCertificatePrivateKeyFile: {0} certificates found.",
         certContexts.size());
     
-    vector<string> files;
+    std::vector<std::string> files;
 
     for (auto certContextIter = certContexts.begin(); certContextIter != certContexts.end(); ++certContextIter)
     {
         LinuxCryptUtil().ReadPrivateKeyPaths(*certContextIter, files);
     }
 
-    sort(files.begin(), files.end());
-    files.erase(unique(files.begin(), files.end()), files.end());
+    std::sort(files.begin(), files.end());
+    files.erase(std::unique(files.begin(), files.end()), files.end());
 
     for (auto fileIter = files.begin(); fileIter != files.end(); ++fileIter)
     {
@@ -564,8 +563,8 @@ ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
 #else
 
 ErrorCode SecurityUtility::UpdateFileAcl(
-    vector<SidSPtr> const & sids,
-    wstring const & fileName, 
+    std::vector<SidSPtr> const & sids,
+    std::wstring const & fileName,
     DWORD const accessMask,
     TimeSpan const timeout)
 {
@@ -579,10 +578,10 @@ ErrorCode SecurityUtility::UpdateFileAcl(
         return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
+    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
     for (auto it = sids.begin(); it != sids.end(); ++it)
     {
-        principalPermissions.push_back(make_pair(*it, accessMask));
+        principalPermissions.push_back(std::make_pair(*it, accessMask));
     }
 
     return SecurityUtility::UpdateAcl(SE_FILE_OBJECT, fileName, principalPermissions, timeout);
@@ -594,30 +593,30 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
     DWORD const accessMask,
     Common::TimeSpan const timeout)
 {
-    vector<SidSPtr> sids;
+    std::vector<SidSPtr> sids;
     sids.push_back(sid);
     return SecurityUtility::UpdateFolderAcl(sids, folderName, accessMask, timeout);
 }
 
 ErrorCode SecurityUtility::UpdateFolderAcl(
-    vector<SidSPtr> const & sids,
-    wstring const & folderName,
+    std::vector<SidSPtr> const & sids,
+    std::wstring const & folderName,
     DWORD const accessMask,
     TimeSpan const timeout,
     bool removeInvalidSids)
 {
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
+    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
     for (auto it = sids.begin(); it != sids.end(); ++it)
     {
-        principalPermissions.push_back(make_pair(*it, accessMask));
+        principalPermissions.push_back(std::make_pair(*it, accessMask));
     }
 
     return SecurityUtility::UpdateFolderAclWithStampFile(folderName, principalPermissions, removeInvalidSids, timeout);
 }
 
 ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
-    wstring const & folderName,
-    vector<pair<SidSPtr, DWORD>> const & principalPermissions,
+    std::wstring const & folderName,
+    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
     bool removeInvalidSids,
     TimeSpan const timeout)
 {
@@ -634,7 +633,7 @@ ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
     ErrorCode error(ErrorCodeValue::Success);
     TimeoutHelper timeoutHelper(timeout);
     // create lock file so that we are the only one updating the ACL
-    wstring lockFile = Path::Combine(folderName, DaclLockFileName);
+    std::wstring lockFile = Path::Combine(folderName, DaclLockFileName);
     TraceNoise(
         TraceTaskCodes::Common,
         TraceType_SecurityUtility,
@@ -658,7 +657,7 @@ ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
             return ErrorCode(ErrorCodeValue::Timeout);
         }
 
-        vector<pair<SidSPtr, DWORD>> nonExistentPrincipalPermissions;
+        std::vector<std::pair<SidSPtr, DWORD>> nonExistentPrincipalPermissions;
         error = SecurityUtility::CheckACE(folderName, principalPermissions, nonExistentPrincipalPermissions);
         if (!error.IsSuccess())
         {
@@ -671,7 +670,7 @@ ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
             return error;
         }
 
-        wstring aclstampFile = Path::Combine(folderName, SecurityUtility::DaclStampFileName);
+        std::wstring aclstampFile = Path::Combine(folderName, SecurityUtility::DaclStampFileName);
 
         if (!File::Exists(aclstampFile) ||
             !nonExistentPrincipalPermissions.empty())
@@ -702,9 +701,9 @@ ErrorCode SecurityUtility::UpdateRegistryKeyAcl(
     DWORD const accessMask,
     Common::TimeSpan const timeout)
 {
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
-    principalPermissions.push_back(make_pair(sid, accessMask));
-    wstring lockFileName = wformatString("{0}.lock", Path::GetFileName(registryKeyName));
+    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    principalPermissions.push_back(std::make_pair(sid, accessMask));
+    std::wstring lockFileName = wformatString("{0}.lock", Path::GetFileName(registryKeyName));
     TraceInfo(TraceTaskCodes::Common, TraceType_SecurityUtility, "lockFileName:{0}", lockFileName);
     return SecurityUtility::UpdateAcl(SE_REGISTRY_KEY, registryKeyName, principalPermissions, timeout, false, lockFileName);
 }
@@ -780,23 +779,23 @@ ErrorCode SecurityUtility::UpdateServiceAcl(
     DWORD const accessMask,
     Common::TimeSpan const timeout)
 {
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
-    principalPermissions.push_back(make_pair(sid, accessMask));
+    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    principalPermissions.push_back(std::make_pair(sid, accessMask));
 
     return SecurityUtility::UpdateAcl(SE_SERVICE, serviceName, principalPermissions, timeout);
 }
 
 ErrorCode SecurityUtility::UpdateAcl(
     SE_OBJECT_TYPE const objectType, 
-    wstring const & objectName, 
-    vector<pair<SidSPtr, DWORD>> const & principalPermissions,
+    std::wstring const & objectName,
+    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
     TimeSpan const timeout, 
     bool callerHoldsLock,
-    wstring const & lockFile,
+    std::wstring const & lockFile,
     bool removeInvalidSids,
     bool overwriteAcl)
 {
-    vector<Dacl::ACEInfo> additionalACEs;
+    std::vector<Dacl::ACEInfo> additionalACEs;
     for (auto iter = principalPermissions.begin(); iter != principalPermissions.end(); ++iter)
     {
         auto sid = iter->first;
@@ -819,7 +818,7 @@ ErrorCode SecurityUtility::UpdateAcl(
     if (!callerHoldsLock)
     {
         // create lock file so that we are the only one updating the ACL  
-        wstring lockFileTemp = lockFile;
+        std::wstring lockFileTemp = lockFile;
         if (lockFileTemp.empty())
         {
             lockFileTemp = wformatString("{0}.lock", objectName);
@@ -874,8 +873,8 @@ ErrorCode SecurityUtility::UpdateAcl(
 
 ErrorCode SecurityUtility::UpdateAcl(
     SE_OBJECT_TYPE const objectType,
-    wstring const & objectName,
-    vector<Dacl::ACEInfo> additionalACEs,
+    std::wstring const & objectName,
+    std::vector<Dacl::ACEInfo> additionalACEs,
     bool removeInvalidSids)
 {
     // get current DACL
@@ -933,8 +932,8 @@ ErrorCode SecurityUtility::UpdateAcl(
 
 ErrorCode SecurityUtility::OverwriteAcl(
     SE_OBJECT_TYPE const objectType,
-    wstring const & objectName,
-    vector<Dacl::ACEInfo> additionalACEs)
+    std::wstring const & objectName,
+    std::vector<Dacl::ACEInfo> additionalACEs)
 {
     DaclSPtr updatedDacl;
     try
@@ -968,7 +967,7 @@ ErrorCode SecurityUtility::OverwriteAcl(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode SecurityUtility::RemoveAcl(wstring const & resourceName, vector<SidSPtr> const & removeACLsOn, bool const disableInheritence)
+ErrorCode SecurityUtility::RemoveAcl(std::wstring const & resourceName, std::vector<SidSPtr> const & removeACLsOn, bool const disableInheritence)
 {
     // get current DACL
     PACL pAcl = NULL;
@@ -1049,7 +1048,7 @@ ErrorCode SecurityUtility::RemoveFolderAcl(
     }
 
     // create lock file so that we are the only one updating the ACL
-    wstring lockFile = wformatString("{0}.lock", folderName);
+    std::wstring lockFile = wformatString("{0}.lock", folderName);
     TraceNoise(
         TraceTaskCodes::Common,
         TraceType_SecurityUtility,
@@ -1071,7 +1070,7 @@ ErrorCode SecurityUtility::RemoveFolderAcl(
             return ErrorCode(ErrorCodeValue::Timeout);
         }
 
-        vector<SidSPtr> sidsToRemove;
+        std::vector<SidSPtr> sidsToRemove;
         sidsToRemove.push_back(sid);
         error = RemoveAcl(folderName, sidsToRemove, disableInheritence);
 
@@ -1098,7 +1097,7 @@ ErrorCode SecurityUtility::RemoveFileAcl(
     }
 
     // create lock file so that we are the only one updating the ACL
-    wstring lockFile = wformatString("{0}.lock", fileName);
+    std::wstring lockFile = wformatString("{0}.lock", fileName);
     TraceNoise(
         TraceTaskCodes::Common,
         TraceType_SecurityUtility,
@@ -1120,7 +1119,7 @@ ErrorCode SecurityUtility::RemoveFileAcl(
             return ErrorCode(ErrorCodeValue::Timeout);
         }
 
-        vector<SidSPtr> sidsToRemove;
+        std::vector<SidSPtr> sidsToRemove;
         sidsToRemove.push_back(sid);
         error = RemoveAcl(fileName, sidsToRemove, disableInheritence);
 
@@ -1130,7 +1129,7 @@ ErrorCode SecurityUtility::RemoveFileAcl(
     return error;
 }
 
-ErrorCode SecurityUtility::RemoveInvalidFileAcls(wstring const & fileName, TimeSpan const timeout)
+ErrorCode SecurityUtility::RemoveInvalidFileAcls(std::wstring const & fileName, TimeSpan const timeout)
 {
     if (!File::Exists(fileName))
     {
@@ -1143,7 +1142,7 @@ ErrorCode SecurityUtility::RemoveInvalidFileAcls(wstring const & fileName, TimeS
     }
 
     // create lock file so that we are the only one updating the ACL
-    wstring lockFile = wformatString("{0}.lock", fileName);
+    std::wstring lockFile = wformatString("{0}.lock", fileName);
     TraceNoise(
         TraceTaskCodes::Common,
         TraceType_SecurityUtility,
@@ -1175,7 +1174,7 @@ ErrorCode SecurityUtility::RemoveInvalidFileAcls(wstring const & fileName, TimeS
 }
 
 
-ErrorCode SecurityUtility::RemoveInvalidFolderAcls(wstring const & folderName, TimeSpan const timeout)
+ErrorCode SecurityUtility::RemoveInvalidFolderAcls(std::wstring const & folderName, TimeSpan const timeout)
 {
     if (!Directory::Exists(folderName))
     {
@@ -1188,7 +1187,7 @@ ErrorCode SecurityUtility::RemoveInvalidFolderAcls(wstring const & folderName, T
     }
     
     // create lock file so that we are the only one updating the ACL
-    wstring lockFile = Path::Combine(folderName, DaclLockFileName);
+    std::wstring lockFile = Path::Combine(folderName, DaclLockFileName);
     TraceNoise(
         TraceTaskCodes::Common,
         TraceType_SecurityUtility,
@@ -1219,7 +1218,7 @@ ErrorCode SecurityUtility::RemoveInvalidFolderAcls(wstring const & folderName, T
     return error;
 }
 
-ErrorCode SecurityUtility::RemoveInvalidAcl(wstring const & resourceName)
+ErrorCode SecurityUtility::RemoveInvalidAcl(std::wstring const & resourceName)
 {
     // get current DACL
     PACL pAcl = NULL;
@@ -1306,7 +1305,7 @@ Common::ErrorCode SecurityUtility::UpdateProcessAcl(
 			"UpdateProcessAcl::GetSecurityDescriptorDacl");
 	}
 
-	vector<Dacl::ACEInfo> additionalACEs;
+	std::vector<Dacl::ACEInfo> additionalACEs;
 	additionalACEs.push_back(
 		Dacl::ACEInfo(
 		ACCESS_ALLOWED_ACE_TYPE,
@@ -1391,12 +1390,12 @@ ErrorCode SecurityUtility::EnsurePrivilege(std::wstring const & privilege)
 }
 
 ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType,
-    wstring & privateKeyFileName)
+    std::wstring & privateKeyFileName)
 {
-    vector<wstring> privateKeyFileNames;
+    std::vector<std::wstring> privateKeyFileNames;
     auto error = GetCertificatePrivateKeyFile(x509FindValue, x509StoreName, findType, privateKeyFileNames);
     if (!error.IsSuccess())
     {
@@ -1412,17 +1411,17 @@ ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
 }
 
 ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType,
-    vector<wstring> & privateKeyFileNames)
+    std::vector<std::wstring> & privateKeyFileNames)
 {
     if (x509FindValue.empty())
     {
         return ErrorCode::Success();
     }
 
-    shared_ptr<X509FindValue> findValue;
+    std::shared_ptr<X509FindValue> findValue;
     auto error = X509FindValue::Create(findType, x509FindValue, findValue);
     if (!error.IsSuccess())
     {
@@ -1459,10 +1458,10 @@ ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
 }
 
 ErrorCode SecurityUtility::SetCertificateAcls(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum findType,
-    vector<SidSPtr> const & sids,
+    std::vector<SidSPtr> const & sids,
     DWORD accessMask,
     TimeSpan const & timeout)
 {
@@ -1474,7 +1473,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
         x509StoreName,
         findType);
 
-    vector<wstring> privateKeyFiles;
+    std::vector<std::wstring> privateKeyFiles;
     auto error = SecurityUtility::GetCertificatePrivateKeyFile(x509FindValue, x509StoreName, findType, privateKeyFiles);
     if (!error.IsSuccess())
     {
@@ -1520,8 +1519,8 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 }
 
 ErrorCode SecurityUtility::SetPrivateKeyFileAcls(
-    wstring const & privateKeyFile,
-    vector<SidSPtr> const & sids,
+    std::wstring const & privateKeyFile,
+    std::vector<SidSPtr> const & sids,
     DWORD accessMask,
     TimeSpan const & timeout)
 {
@@ -1535,7 +1534,7 @@ ErrorCode SecurityUtility::SetPrivateKeyFileAcls(
         privateKeyFile,
         timeout);
     error.ReadValue(); // ignore error in Inavlid removal
-    vector<SidSPtr> sidsToAdd;
+    std::vector<SidSPtr> sidsToAdd;
     for (auto iter = sids.begin(); iter != sids.end(); ++iter)
     {
         bool containsAce = false;
@@ -1585,8 +1584,8 @@ ErrorCode SecurityUtility::SetPrivateKeyFileAcls(
 }
 
 ErrorCode SecurityUtility::OverwriteFolderACL(
-    wstring const & folderName,
-    vector<pair<SidSPtr, DWORD>> const & principalPermissions,
+    std::wstring const & folderName,
+    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
     bool disableInheritence,
     bool ignoreInheritenceFlag,
     TimeSpan const & timeout)
@@ -1601,7 +1600,7 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
         return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
-    vector<Dacl::ACEInfo> additionalACEs;
+    std::vector<Dacl::ACEInfo> additionalACEs;
     for (auto iter = principalPermissions.begin(); iter != principalPermissions.end(); ++iter)
     {
         additionalACEs.push_back(
@@ -1620,7 +1619,7 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
 
     ErrorCode error(ErrorCodeValue::Success);
     // create lock file so that we are the only one updating the ACL
-    wstring lockFile = Path::Combine(folderName, DaclLockFileName);
+    std::wstring lockFile = Path::Combine(folderName, DaclLockFileName);
     TraceNoise(
         TraceTaskCodes::Common,
         TraceType_SecurityUtility,
@@ -1700,8 +1699,8 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
 }
 
 ErrorCode SecurityUtility::OverwriteFileAcl(
-    vector<SidSPtr> const & sids,
-    wstring const & fileName,
+    std::vector<SidSPtr> const & sids,
+    std::wstring const & fileName,
     DWORD const accessMask,
     TimeSpan const timeout)
 {
@@ -1715,16 +1714,16 @@ ErrorCode SecurityUtility::OverwriteFileAcl(
         return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
+    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
     for (auto it = sids.begin(); it != sids.end(); ++it)
     {
-        principalPermissions.push_back(make_pair(*it, accessMask));
+        principalPermissions.push_back(std::make_pair(*it, accessMask));
     }
 
     return SecurityUtility::UpdateAcl(SE_FILE_OBJECT, fileName, principalPermissions, timeout, false, L"", false, true);
 }
 
-Common::ErrorCode SecurityUtility::IsDACLProtected(wstring const & resourceName, bool & isProtected)
+Common::ErrorCode SecurityUtility::IsDACLProtected(std::wstring const & resourceName, bool & isProtected)
 {
     PACL pAcl;
     PSECURITY_DESCRIPTOR pSecurityDescriptor = NULL;
@@ -1766,11 +1765,11 @@ Common::ErrorCode SecurityUtility::IsDACLProtected(wstring const & resourceName,
         "IsDACLProtected:GetSecurityDescriptorControl");
 }
 
-ErrorCode SecurityUtility::ContainsACE(wstring const & folderName, SidSPtr const & sid, DWORD accessMask, bool & containsAce)
+ErrorCode SecurityUtility::ContainsACE(std::wstring const & folderName, SidSPtr const & sid, DWORD accessMask, bool & containsAce)
 {
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
-    vector<pair<SidSPtr, DWORD>> nonExistentPrincipalPermissions;
-    principalPermissions.push_back(make_pair(sid, accessMask));
+    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    std::vector<std::pair<SidSPtr, DWORD>> nonExistentPrincipalPermissions;
+    principalPermissions.push_back(std::make_pair(sid, accessMask));
     containsAce = false;
     auto error = SecurityUtility::CheckACE(folderName, principalPermissions, nonExistentPrincipalPermissions);
     if (!error.IsSuccess())
@@ -1782,9 +1781,9 @@ ErrorCode SecurityUtility::ContainsACE(wstring const & folderName, SidSPtr const
     return error;
 }
 
-ErrorCode  SecurityUtility::CheckACE(wstring const & folderName,
-    vector<pair<SidSPtr, DWORD>> const & principalPermissions,
-    vector<pair<SidSPtr, DWORD>> & nonExistentPrincipalPermissions)
+ErrorCode  SecurityUtility::CheckACE(std::wstring const & folderName,
+    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
+    std::vector<std::pair<SidSPtr, DWORD>> & nonExistentPrincipalPermissions)
 {
     PACL pAcl = NULL;
     PSECURITY_DESCRIPTOR pSecurityDescriptor = NULL;
@@ -1819,7 +1818,7 @@ ErrorCode  SecurityUtility::CheckACE(wstring const & folderName,
     }
 
     PVOID pTempAce;
-    wstring targetSid;
+    std::wstring targetSid;
     nonExistentPrincipalPermissions.clear();
     for (auto it = principalPermissions.begin(); it != principalPermissions.end(); ++it)
     {
@@ -1850,7 +1849,7 @@ ErrorCode  SecurityUtility::CheckACE(wstring const & folderName,
             if ((aceType == ACCESS_ALLOWED_ACE_TYPE))
             {
                 pTempSid = (PSID)&((PACCESS_ALLOWED_ACE)pTempAce)->SidStart;
-                wstring sidString;
+                std::wstring sidString;
                 if (Sid::ToString(pTempSid, sidString).IsSuccess() &&
                     StringUtility::AreEqualCaseInsensitive(sidString, targetSid) &&
                     ((PACCESS_ALLOWED_ACE)pTempAce)->Mask == it->second)
@@ -1863,14 +1862,14 @@ ErrorCode  SecurityUtility::CheckACE(wstring const & folderName,
 
         if (!containsAce)
         {
-            nonExistentPrincipalPermissions.push_back(make_pair(it->first, it->second));
+            nonExistentPrincipalPermissions.push_back(std::make_pair(it->first, it->second));
         }
     }
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode SecurityUtility::WriteACLStampFile(wstring const & filelocation)
+ErrorCode SecurityUtility::WriteACLStampFile(std::wstring const & filelocation)
 {
     try
     {
@@ -1887,7 +1886,7 @@ ErrorCode SecurityUtility::WriteACLStampFile(wstring const & filelocation)
             return error;
         }
 
-        wstring text;
+        std::wstring text;
         text.append(L"ACL success");
         std::string result;
         StringUtility::UnicodeToAnsi(text, result);

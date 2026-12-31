@@ -11,12 +11,11 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-LoadBalancingDomainEntry::LoadBalancingDomainEntry(std::vector<Metric> && metrics, double metricWeightSum, size_t metricStartIndex, int serviceIndex)
-    : metrics_(move(metrics)),
+LoadBalancingDomainEntry::LoadBalancingDomainEntry(std::vector<Metric> && metrics, double metricWeightSum, std::size_t metricStartIndex, int serviceIndex)
+    : metrics_(std::move(metrics)),
     metricWeightSum_(metricWeightSum),
     metricStartIndex_(metricStartIndex),
     serviceIndex_(serviceIndex),
@@ -24,7 +23,7 @@ LoadBalancingDomainEntry::LoadBalancingDomainEntry(std::vector<Metric> && metric
     udLoadStats_(MetricCount),
     isBalanced_(false)
 {
-    for (size_t i = 0; i < MetricCount; i++)
+    for (std::size_t i = 0; i < MetricCount; i++)
     {
         Metric & metric = metrics_[i];
         if (metric.BalancingByPercentage)
@@ -39,13 +38,13 @@ LoadBalancingDomainEntry::LoadBalancingDomainEntry(std::vector<Metric> && metric
 }
 
 LoadBalancingDomainEntry::LoadBalancingDomainEntry(LoadBalancingDomainEntry && other)
-    : metrics_(move(other.metrics_)),
+    : metrics_(std::move(other.metrics_)),
     metricWeightSum_(other.metricWeightSum_),
     metricStartIndex_(other.metricStartIndex_),
     serviceIndex_(other.serviceIndex_),
-    loadStats_(move(other.loadStats_)),
-    fdLoadStats_(move(other.fdLoadStats_)),
-    udLoadStats_(move(other.udLoadStats_)),
+    loadStats_(std::move(other.loadStats_)),
+    fdLoadStats_(std::move(other.fdLoadStats_)),
+    udLoadStats_(std::move(other.udLoadStats_)),
     isBalanced_(other.isBalanced_)
 {
 }
@@ -54,13 +53,13 @@ LoadBalancingDomainEntry & LoadBalancingDomainEntry::operator = (LoadBalancingDo
 {
     if (this != &other)
     {
-        metrics_ = move(other.metrics_);
+        metrics_ = std::move(other.metrics_);
         metricWeightSum_ = other.metricWeightSum_;
         metricStartIndex_ = other.metricStartIndex_,
             serviceIndex_ = other.serviceIndex_;
-        loadStats_ = move(other.loadStats_);
-        fdLoadStats_ = move(other.fdLoadStats_);
-        udLoadStats_ = move(other.udLoadStats_);
+        loadStats_ = std::move(other.loadStats_);
+        fdLoadStats_ = std::move(other.fdLoadStats_);
+        udLoadStats_ = std::move(other.udLoadStats_);
         isBalanced_ = other.isBalanced_;
     }
 
@@ -68,7 +67,7 @@ LoadBalancingDomainEntry & LoadBalancingDomainEntry::operator = (LoadBalancingDo
 }
 
 void LoadBalancingDomainEntry::RefreshIsBalanced(
-    vector<size_t> const* globalMetricIndices,
+    std::vector<std::size_t> const* globalMetricIndices,
     LoadBalancingDomainEntry const& globalLBDomain,
     DomainAccMinMaxTree const& fdsTotalLoads,
     DomainAccMinMaxTree const& udsTotalLoads,
@@ -76,22 +75,22 @@ void LoadBalancingDomainEntry::RefreshIsBalanced(
     BalancingDiagnosticsDataSPtr balancingDiagnosticsDataSPtr /* = nullptr */)
 {
     isBalanced_ = true;
-    size_t metricCount = MetricCount;
+    std::size_t metricCount = MetricCount;
 
     ASSERT_IFNOT(metricCount == loadStats_.size(),
         "Metric count {0} should be equal to score count {1}", metricCount, loadStats_.size());
 
-    for (size_t i = 0; i < metricCount; i++)
+    for (std::size_t i = 0; i < metricCount; i++)
     {
         Metric & metric = metrics_[i];
         metric.IsBalanced = true;
 
         // always check against the max load of the corresponding global metric
-        size_t globalMetricIndex = globalMetricIndices == nullptr ? i : (*globalMetricIndices)[i] - globalLBDomain.MetricStartIndex;
+        std::size_t globalMetricIndex = globalMetricIndices == nullptr ? i : (*globalMetricIndices)[i] - globalLBDomain.MetricStartIndex;
         TESTASSERT_IFNOT(globalMetricIndex < globalLBDomain.MetricCount,
             "Global metric index {0} should be less than global metric count {1}", globalMetricIndex, globalLBDomain.MetricCount);
 
-        size_t totalMetricIndex = metricStartIndex_ + i;
+        std::size_t totalMetricIndex = metricStartIndex_ + i;
 
         metric.IndexInLocalDomain = i;
         metric.IndexInGlobalDomain = globalMetricIndex;
@@ -294,13 +293,13 @@ void LoadBalancingDomainEntry::RefreshIsBalanced(
             }
 
             balancingDiagnosticsDataSPtr->changed_ = true;
-            balancingDiagnosticsDataSPtr->metricDiagnostics.push_back(move(metricDiagnostics));
+            balancingDiagnosticsDataSPtr->metricDiagnostics.push_back(std::move(metricDiagnostics));
 
         }
     }
 }
 
-GlobalWString const LoadBalancingDomainEntry::TraceDescription = make_global<wstring>(L"[LBDomains]\r\n#serviceIndex metrics scores isBalanced");
+GlobalWString const LoadBalancingDomainEntry::TraceDescription = make_global<std::wstring>(L"[LBDomains]\r\n#serviceIndex metrics scores isBalanced");
 
 void LoadBalancingDomainEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
 {
@@ -334,7 +333,7 @@ void LoadBalancingDomainEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 bool LoadBalancingDomainEntry::ShouldDefragRunByDomain(
     DomainAccMinMaxTree const & fdAccumulator,
     DomainAccMinMaxTree const & udAccumulator,
-    size_t totalMetricIndex,
+    std::size_t totalMetricIndex,
     Metric const & metric) const
 {
     bool shouldDefrag = false;
@@ -353,7 +352,7 @@ bool LoadBalancingDomainEntry::ShouldDefragRunByDomain(
 
 bool LoadBalancingDomainEntry::ShouldDefragRunByDomain(
     DomainAccMinMaxTree const & accumulator,
-    size_t totalMetricIndex,
+    std::size_t totalMetricIndex,
     Metric const & metric) const
 {
     bool shouldDefrag = false;
@@ -387,7 +386,7 @@ bool LoadBalancingDomainEntry::ShouldDefragRunByDomain(
 bool LoadBalancingDomainEntry::ShouldDefragRunByNodeSpreadDomain(
     DomainAccMinMaxTree const & fdAccumulator,
     DomainAccMinMaxTree const & udAccumulator,
-    size_t totalMetricIndex,
+    std::size_t totalMetricIndex,
     Metric const & metric) const
 {
     bool shouldDefrag = false;
@@ -406,25 +405,25 @@ bool LoadBalancingDomainEntry::ShouldDefragRunByNodeSpreadDomain(
 
 bool LoadBalancingDomainEntry::ShouldDefragRunByNodeSpreadDomain(
     DomainAccMinMaxTree const & accumulator,
-    size_t totalMetricIndex,
+    std::size_t totalMetricIndex,
     Metric const & metric) const
 {
     bool shouldDefrag = false;
     if (!accumulator.IsEmpty)
     {
         shouldDefrag = true;
-        size_t numberOfDomains = accumulator.LeavesCount;
+        std::size_t numberOfDomains = accumulator.LeavesCount;
 
-        size_t nodesPerDomain = (size_t)metric.DefragNodeCount / numberOfDomains;
+        std::size_t nodesPerDomain = (std::size_t)metric.DefragNodeCount / numberOfDomains;
 
-        size_t domainsWithNodesPlusOneCount = (size_t)metric.DefragNodeCount % numberOfDomains;
-        size_t domainsWithNodesCount = numberOfDomains - domainsWithNodesPlusOneCount;
+        std::size_t domainsWithNodesPlusOneCount = (std::size_t)metric.DefragNodeCount % numberOfDomains;
+        std::size_t domainsWithNodesCount = numberOfDomains - domainsWithNodesPlusOneCount;
 
         accumulator.ForEachNodeInPreOrder([&](DomainAccMinMaxTree::Node const & node)
         {
             if (node.Children.size() == 0)
             {
-                size_t emptyNodes = node.Data.AccMinMaxEntries[totalMetricIndex].EmptyNodeCount;
+                std::size_t emptyNodes = node.Data.AccMinMaxEntries[totalMetricIndex].EmptyNodeCount;
                 if (domainsWithNodesPlusOneCount > 0 && emptyNodes >= nodesPerDomain + 1)
                 {
                     domainsWithNodesPlusOneCount--;
@@ -447,7 +446,7 @@ bool LoadBalancingDomainEntry::ShouldDefragRunByNodeSpreadDomain(
 
 bool LoadBalancingDomainEntry::ShouldDefragRunByNumberOfEmptyNodes(
     DomainAccMinMaxTree const & accumulator,
-    size_t totalMetricIndex,
+    std::size_t totalMetricIndex,
     Metric const & metric) const
 {
     bool shouldDefrag = false;
@@ -455,7 +454,7 @@ bool LoadBalancingDomainEntry::ShouldDefragRunByNumberOfEmptyNodes(
     if (!accumulator.IsEmpty)
     {
         shouldDefrag = true;
-        size_t emptyNodeCount = 0;
+        std::size_t emptyNodeCount = 0;
 
         accumulator.ForEachNodeInPreOrder([&](DomainAccMinMaxTree::Node const & node)
         {
@@ -467,7 +466,7 @@ bool LoadBalancingDomainEntry::ShouldDefragRunByNumberOfEmptyNodes(
             }
         });
 
-        if (emptyNodeCount >= (size_t)metric.DefragNodeCount)
+        if (emptyNodeCount >= (std::size_t)metric.DefragNodeCount)
         {
             shouldDefrag = false;
         }

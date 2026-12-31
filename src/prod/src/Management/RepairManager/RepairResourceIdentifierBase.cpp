@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::RepairManager;
 
@@ -29,7 +28,7 @@ RepairScopeIdentifierBase::RepairScopeIdentifierBase(RepairScopeIdentifierBase c
 }
 
 RepairScopeIdentifierBase::RepairScopeIdentifierBase(RepairScopeIdentifierBase && other)
-    : kind_(move(other.kind_))
+    : kind_(std::move(other.kind_))
 {
 }
 
@@ -100,7 +99,7 @@ RepairScopeIdentifierBaseSPtr RepairScopeIdentifierBase::CreateSPtr(FABRIC_REPAI
     case FABRIC_REPAIR_SCOPE_IDENTIFIER_KIND_CLUSTER:
         return RepairScopeIdentifierSerializationTypeActivator<FABRIC_REPAIR_SCOPE_IDENTIFIER_KIND_CLUSTER>::CreateSPtr();
     default:
-        return make_shared<RepairScopeIdentifierBase>();
+        return std::make_shared<RepairScopeIdentifierBase>();
     }
 }
 

@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -41,7 +40,7 @@ UpgradeDomainDeltaNodesCheckHealthEvaluation::UpgradeDomainDeltaNodesCheckHealth
     std::uint32_t totalCount,
     unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK, aggregatedHealthState, std::move(unhealthyEvaluations))
     , upgradeDomainName_(upgradeDomainName)
     , baselineErrorCount_(baselineErrorCount)
     , baselineTotalCount_(baselineTotalCount)
@@ -138,7 +137,7 @@ ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::ToPublicApi(
 
 void UpgradeDomainDeltaNodesCheckHealthEvaluation::SetDescription()
 {
-    size_t currentUnhealthyCount = unhealthyEvaluations_.size();
+    std::size_t currentUnhealthyCount = unhealthyEvaluations_.size();
     description_ = wformatString(
         HMResource::GetResources().HealthEvaluationUnhealthyUpgradeDomainDeltaNodesCheck,
         upgradeDomainName_,

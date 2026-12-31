@@ -10,7 +10,6 @@ import opensf.servicemodel.naming;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Client;
@@ -39,8 +38,8 @@ ClientServerTcpTransport::ClientServerTcpTransport(
     transport_->SetMaxOutgoingFrameSize(maxMessageSize);
     //No need to set max incoming message size as client trusts authenticated server completely
 
-    demuxer_ = make_unique<Transport::Demuxer>(root, transport_);
-    requestReply_ = make_shared<Transport::DuplexRequestReply>(root, transport_);
+    demuxer_ = std::make_unique<Transport::Demuxer>(root, transport_);
+    requestReply_ = std::make_shared<Transport::DuplexRequestReply>(root, transport_);
     demuxer_->SetReplyHandler(*(requestReply_));
 
     WriteInfo(
@@ -155,8 +154,8 @@ ErrorCode ClientServerTcpTransport::SetKeepAliveTimeout(TimeSpan const &keepAliv
 }
 
 ISendTarget::SPtr ClientServerTcpTransport::ResolveTarget(
-    wstring const & address,
-    wstring const & targetId,
+    std::wstring const & address,
+    std::wstring const & targetId,
     std::uint64_t instance)
 {
     STATE_CHECK_ASSERT();
@@ -164,9 +163,9 @@ ISendTarget::SPtr ClientServerTcpTransport::ResolveTarget(
 }
 
 ISendTarget::SPtr ClientServerTcpTransport::ResolveTarget(
-    wstring const &address,
-    wstring const &targetId,
-    wstring const & sspiTarget)
+    std::wstring const &address,
+    std::wstring const &targetId,
+    std::wstring const & sspiTarget)
 {
     STATE_CHECK_ASSERT();
     return transport_->ResolveTarget(address, targetId, sspiTarget);
@@ -214,7 +213,7 @@ ErrorCode ClientServerTcpTransport::EndRequestReply(
     ErrorCode error = requestReply_->EndRequest(operation, replyMessage);
     if (error.IsSuccess())
     {
-        reply = move(make_unique<ClientServerReplyMessage>(move(replyMessage)));
+        reply = std::move(std::make_unique<ClientServerReplyMessage>(std::move(replyMessage)));
     }
 
     return error;

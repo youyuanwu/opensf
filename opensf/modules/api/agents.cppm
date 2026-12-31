@@ -14,6 +14,7 @@ module;
 #include "api/definitions/InterfacePointers.h"
 
 export module opensf.api.agents;
+import std;
 
 import opensf.fabriccontaineractivatorservice.internal;
 import opensf.fabricfaultanalysisservice.internal;

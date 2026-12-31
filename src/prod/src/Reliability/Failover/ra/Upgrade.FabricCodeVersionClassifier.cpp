@@ -8,7 +8,6 @@
 import std;
 import opensf.failover.ra.lifecycle;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;

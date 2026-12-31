@@ -15,7 +15,6 @@ import opensf.clustermanager.requests;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -32,8 +31,8 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
     , ReplicaActivityTraceComponent(owner.PartitionedReplicaId, FabricActivityHeader::FromMessage(*request).ActivityId)
     , owner_(owner)
     , error_(ErrorCodeValue::Success)
-    , request_(move(request))
-    , requestContext_(move(requestContext))
+    , request_(std::move(request))
+    , requestContext_(std::move(requestContext))
     , requestInstance_(0)
     , retryTimer_()
     , timerLock_()
@@ -53,8 +52,8 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
     , ReplicaActivityTraceComponent(owner.PartitionedReplicaId, FabricActivityHeader::FromMessage(*request).ActivityId)
     , owner_(owner)
     , error_(error.ReadValue())
-    , request_(move(request))
-    , requestContext_(move(requestContext))
+    , request_(std::move(request))
+    , requestContext_(std::move(requestContext))
     , requestInstance_(0)
     , retryTimer_()
     , timerLock_()
@@ -82,7 +81,7 @@ void ClientRequestAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 
         if (requestInstance_ < 0)
         {
-            wstring rejectReason;
+            std::wstring rejectReason;
             StringWriter(rejectReason).Write("Negative Request Instance: {0}", requestInstance_);
 
             CMEvents::Trace->RequestValidationFailed2(
@@ -105,7 +104,7 @@ void ClientRequestAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 void ClientRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPtr const & thisSPtr)
 {
     auto operation = this->BeginAcceptRequest(
-        dynamic_pointer_cast<ClientRequestAsyncOperation>(shared_from_this()),
+        std::dynamic_pointer_cast<ClientRequestAsyncOperation>(shared_from_this()),
         this->get_RemainingTime(),
         [this](AsyncOperationSPtr const & operation) { this->OnAcceptRequestComplete(operation, false); },
         thisSPtr);
@@ -174,7 +173,7 @@ ErrorCode ClientRequestAsyncOperation::End(
     {
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
         else
         {
@@ -183,7 +182,7 @@ ErrorCode ClientRequestAsyncOperation::End(
     }
 
     // request context is used to reply with errors to client, so always return it
-    requestContext = move(casted->requestContext_);
+    requestContext = std::move(casted->requestContext_);
 
     return casted->get_Error();
 }

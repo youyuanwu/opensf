@@ -23,7 +23,6 @@ namespace Naming
     using namespace Federation;
     using namespace Query;
     using namespace Reliability;
-    using namespace std;
     using namespace SystemServices;
     using namespace Transport;
     using namespace Management::FileStoreService;

@@ -5,13 +5,13 @@
 
 #include "Hosting2/ReservationManager.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -25,7 +25,7 @@ protected:
     ~ReservationManagerTest() { expect(Cleanup()) << fatal; }
     bool Cleanup();
 
-    list<unsigned int> *CreateIPs(int count, unsigned int start, unsigned int delta);
+    std::list<unsigned int> *CreateIPs(int count, unsigned int start, unsigned int delta);
     void VerifyCounts(
         int added, int removed, 
         int expectedFree, int expectedReserved, int expectedAdded, int expectedRemoved);
@@ -49,8 +49,8 @@ struct Cases : ReservationManagerTest
 
 void Cases::InitialLoadTest()
 {
-    list<unsigned int> *newIPs = this->CreateIPs(2, 1000, 1);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *newIPs = this->CreateIPs(2, 1000, 1);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -65,8 +65,8 @@ void Cases::InitialLoadTest()
 
 void Cases::UpdateLoadNoReservationsTest()
 {
-    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -116,8 +116,8 @@ void Cases::UpdateLoadNoReservationsTest()
 
 void Cases::BasicReservationTest()
 {
-    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -147,8 +147,8 @@ void Cases::BasicReservationTest()
 
 void Cases::BasicReleaseTest()
 {
-    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -196,8 +196,8 @@ void Cases::BasicReleaseTest()
 
 void Cases::ExhaustPoolTest()
 {
-    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -208,7 +208,7 @@ void Cases::ExhaustPoolTest()
     unsigned int ip;
     for (int i = 0; i < 10; i++)
     {
-        wstringstream name;
+        std::wstringstream name;
         name << L"Test" << i;
         bool result = this->manager_.Reserve(name.str(), ip);
         returnedIPs.insert(ip);
@@ -235,8 +235,8 @@ void Cases::ExhaustPoolTest()
 
 void Cases::ReserveSpecificTest()
 {
-    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -277,8 +277,8 @@ void Cases::ReserveSpecificTest()
 
 void Cases::ReserveReleaseCycleTest()
 {
-    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -344,8 +344,8 @@ void Cases::ReserveReleaseCycleTest()
 
 void Cases::ForceConflictOnLoadUpdateTest()
 {
-    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
-    unordered_set<wstring> conflicts;
+    std::list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
+    std::unordered_set<std::wstring> conflicts;
     int added = -1;
     int removed = -1;
 
@@ -396,9 +396,9 @@ static const boost::ut::suite<"ReservationManagerTestSuite"> tests = []
 };
 }
 
-list<unsigned int> *ReservationManagerTest::CreateIPs(int count, unsigned int start, unsigned int delta)
+std::list<unsigned int> *ReservationManagerTest::CreateIPs(int count, unsigned int start, unsigned int delta)
 {
-    auto result = new list<unsigned int>();
+    auto result = new std::list<unsigned int>();
     unsigned int ip = start;
 
     for (int i = 0; i < count; i++)

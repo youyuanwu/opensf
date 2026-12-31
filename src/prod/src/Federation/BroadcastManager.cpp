@@ -21,7 +21,6 @@ import opensf.common.tracing;
 using namespace Federation;
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 const int BroadcastStepCountMax = 10; // If the step count has ever gone this far, rebroadcast the message to the whole ring
 
@@ -137,7 +136,7 @@ IMultipleReplyContextSPtr BroadcastManager::BroadcastRequest(MessageUPtr && mess
     auto header = this->AddBroadcastHeaders(*message, true, false);
 
     // It is the responsibility of the person making the broadcast to keep SiteNode alive for this context
-    BroadcastReplyContextSPtr replyContext = make_shared<BroadcastReplyContext>(
+    BroadcastReplyContextSPtr replyContext = std::make_shared<BroadcastReplyContext>(
         *this,
         message->Clone(),
         header.BroadcastId,
@@ -177,7 +176,7 @@ void BroadcastManager::InternalBroadcast(MessageUPtr && message, BroadcastHeader
         header);
 
     this->BroadcastMessageToRange(message, NodeIdRange::Full, header);
-    auto from = dynamic_pointer_cast<PartnerNode>(this->siteNode_.shared_from_this());
+    auto from = std::dynamic_pointer_cast<PartnerNode>(this->siteNode_.shared_from_this());
     this->BroadcastToSuccessorAndPredecessor(message, from, 0, header);
     this->DispatchBroadcastMessage(message, header);
 }
@@ -247,7 +246,7 @@ bool BroadcastManager::DispatchBroadcastMessage(
         ASSERT_IFNOT(message->RelatesTo.IsEmpty(), "not a PToP request");
 
         auto context = CreateBroadcastRequestReceiverContext(
-            this->siteNode_.GetSiteNodeSPtr(), move(routedRequestContext), from, broadcastHeader.From, broadcastHeader.BroadcastId);
+            this->siteNode_.GetSiteNodeSPtr(), std::move(routedRequestContext), from, broadcastHeader.From, broadcastHeader.BroadcastId);
         this->siteNode_.GetPointToPointManager().ActorDispatchRequest(message, context);
     }
     else
@@ -259,7 +258,7 @@ bool BroadcastManager::DispatchBroadcastMessage(
         }
         else
         {
-            context = make_unique<OneWayReceiverContext>(from, broadcastHeader.From, broadcastHeader.BroadcastId);
+            context = std::make_unique<OneWayReceiverContext>(from, broadcastHeader.From, broadcastHeader.BroadcastId);
         }
 
         this->siteNode_.GetPointToPointManager().ActorDispatchOneWay(message, context);
@@ -284,7 +283,7 @@ void BroadcastManager::ForwardAndDispatch(
     {
         if (header.ExpectsAck)
         {
-            this->BroadcastWithAck(message, false, rangeHeader.Range, header, move(requestContext), nullptr);
+            this->BroadcastWithAck(message, false, rangeHeader.Range, header, std::move(requestContext), nullptr);
             return;
         }
         else
@@ -321,7 +320,7 @@ void BroadcastManager::ForwardAndDispatch(
         }
     }
 
-    this->DispatchBroadcastMessage(message, header, move(requestContext));
+    this->DispatchBroadcastMessage(message, header, std::move(requestContext));
 }
 
 void BroadcastManager::BroadcastToSuccessorAndPredecessor(MessageUPtr & message, PartnerNodeSPtr const & hopFrom, int broadcastStepCount, BroadcastHeader const & header)
@@ -383,8 +382,8 @@ void BroadcastManager::BroadcastMessageToRange(
         this->siteNode_.Id,
         this->siteNode_.Table.GetHoodRange());
 
-    vector<PartnerNodeSPtr> targets;
-    vector<NodeIdRange> subRanges;
+    std::vector<PartnerNodeSPtr> targets;
+    std::vector<NodeIdRange> subRanges;
 
     this->siteNode_.Table.PartitionRanges(range, targets, subRanges, true);
 
@@ -400,7 +399,7 @@ void BroadcastManager::BroadcastMessageToRange(
     }
 
     MessageHeadersCollection headersCollection(targets.size());
-    for (size_t i = 0; i < targets.size(); i++)
+    for (std::size_t i = 0; i < targets.size(); i++)
     {
         headersCollection[i].Add(BroadcastRangeHeader(subRanges[i]));
         WriteInfo(
@@ -434,9 +433,9 @@ bool BroadcastManager::BroadcastWithAck(
 
     MessageId broadcastId = header.BroadcastId;
 
-    vector<PartnerNodeSPtr> targets;
-    vector<NodeIdRange> subRanges;
-    vector<wstring> externalRings;
+    std::vector<PartnerNodeSPtr> targets;
+    std::vector<NodeIdRange> subRanges;
+    std::vector<std::wstring> externalRings;
 
     NodeIdRange localRange = this->siteNode_.Table.PartitionRanges(range, targets, subRanges, false);
     if (toAllRings)
@@ -456,12 +455,12 @@ bool BroadcastManager::BroadcastWithAck(
         auto it = reliableBroadcastContexts_.find(broadcastId);
         if (it == reliableBroadcastContexts_.end())
         {
-            vector<NodeIdRange> pending = subRanges;
+            std::vector<NodeIdRange> pending = subRanges;
             pending.push_back(localRange);
             
             bool added = this->reliableBroadcastContexts_.TryAdd(
                 header.BroadcastId,
-                BroadcastForwardContext(siteNode_.Id, broadcastId, range, move(pending), operation, move(requestContext), externalRings));
+                BroadcastForwardContext(siteNode_.Id, broadcastId, range, std::move(pending), operation, std::move(requestContext), externalRings));
             ASSERT_IF(!added, "Add multicast context failed");
 
             dispatch = true;
@@ -474,7 +473,7 @@ bool BroadcastManager::BroadcastWithAck(
         }
     }
 
-    for (size_t i = 0; i < subRanges.size(); i++)
+    for (std::size_t i = 0; i < subRanges.size(); i++)
     {
         NodeIdRange subRange = subRanges[i];
         MessageUPtr forwardMessage = message->Clone();
@@ -515,9 +514,9 @@ bool BroadcastManager::BroadcastWithAck(
             AsyncOperationSPtr());
     }
     
-    for (size_t i = 0; i < externalRings.size(); i++)
+    for (std::size_t i = 0; i < externalRings.size(); i++)
     {
-        wstring ringName = externalRings[i];
+        std::wstring ringName = externalRings[i];
         MessageUPtr forwardMessage = message->Clone();
         forwardMessage->Headers.Add(BroadcastRangeHeader(NodeIdRange::Full));
 
@@ -632,7 +631,7 @@ void BroadcastManager::OnRoutedBroadcastMessage(/* [in] */ MessageUPtr & message
         message->RetryCount,
         from);
 
-    this->ForwardAndDispatch(message, requestReceiverContext->From, header, move(requestReceiverContext));
+    this->ForwardAndDispatch(message, requestReceiverContext->From, header, std::move(requestReceiverContext));
 }
 
 void BroadcastManager::RouteBroadcastMessageToHole(MessageUPtr && message, MessageId const & broadcastId, NodeIdRange nodeIdRange, TimeSpan timeout)
@@ -697,7 +696,7 @@ void BroadcastManager::RouteBroadcastMessageToHole(MessageUPtr && message, Messa
         AsyncOperationSPtr());
 }
 
-void BroadcastManager::ProcessBroadcastAck(MessageId const & broadcastId, wstring const & ringName, NodeIdRange range, ErrorCode error)
+void BroadcastManager::ProcessBroadcastAck(MessageId const & broadcastId, std::wstring const & ringName, NodeIdRange range, ErrorCode error)
 {
     AcquireWriteLock grab(lock_);
     auto it = reliableBroadcastContexts_.find(broadcastId);

@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -33,8 +32,8 @@ void GetNetworkDeployedPackagesReply::WriteTo(TextWriter & w, FormatOptions cons
 
     for (auto const & network : networkDeployedPackages_)
     {
-        wstring networkName;
-        wstring servicePackageId;
+        std::wstring networkName;
+        std::wstring servicePackageId;
         StringUtility::SplitOnce(network.first, networkName, servicePackageId, L",");
         w.Write("NetworkName = {0} ", networkName);
         w.Write("ServicePackageId = {0} ", servicePackageId);
@@ -48,8 +47,8 @@ void GetNetworkDeployedPackagesReply::WriteTo(TextWriter & w, FormatOptions cons
 
     for (auto const & cp : codePackageInstanceIdentifierContainerInfoMap_)
     {
-        wstring codePackageInstanceIdentifier;
-        wstring containerId;
+        std::wstring codePackageInstanceIdentifier;
+        std::wstring containerId;
         StringUtility::SplitOnce(cp.first, codePackageInstanceIdentifier, containerId, L",");
         w.Write("CodePackageInstanceIdentifier = {0} ", codePackageInstanceIdentifier);
         w.Write("ContainerId = {0} ", containerId);

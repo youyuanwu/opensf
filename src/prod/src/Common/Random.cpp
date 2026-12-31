@@ -6,12 +6,12 @@
 #include "Common/Random.h"
 #include <cstdint>
 
-#include <atomic>
 #include <cstdlib>
 #include <stddef.h>
-#include <vector>
 #include "Common/Stopwatch.h"
 #include "Common/ThreadRandom.h"
+
+import std;
 
 namespace Common::ThreadRandom
 {

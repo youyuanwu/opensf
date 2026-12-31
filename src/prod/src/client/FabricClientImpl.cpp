@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 namespace Client
 {
-    using namespace std;
     using namespace Api;
     using namespace Common;
     using namespace Transport;
@@ -44,14 +43,14 @@ namespace Client
     StringLiteral const TraceComponent("FabricClientImpl");
 
     FabricClientImpl::FabricClientImpl(
-        vector<wstring> && gatewayAddresses,
+        std::vector<std::wstring> && gatewayAddresses,
         IServiceNotificationEventHandlerPtr const & serviceNotificationEventHandler,
         IClientConnectionEventHandlerPtr const & connectionEventHandler)
         : traceContext_(Guid::NewGuid().ToString())
         , securitySettingsUpdateLock_()
         , config_()
-        , settings_(make_shared<FabricClientInternalSettings>(traceContext_))
-        , gatewayAddresses_(move(gatewayAddresses))
+        , settings_(std::make_shared<FabricClientInternalSettings>(traceContext_))
+        , gatewayAddresses_(std::move(gatewayAddresses))
         , clientConnectionManager_()
         , connectionHandlersId_(0)
         , serviceNotificationEventHandler_(serviceNotificationEventHandler)
@@ -82,7 +81,7 @@ namespace Client
         : traceContext_(Guid::NewGuid().ToString())
         , securitySettingsUpdateLock_()
         , config_(config)
-        , settings_(make_shared<FabricClientInternalSettings>(traceContext_))
+        , settings_(std::make_shared<FabricClientInternalSettings>(traceContext_))
         , clientConnectionManager_()
         , connectionHandlersId_(0)
         , serviceNotificationEventHandler_(serviceNotificationEventHandler)
@@ -114,7 +113,7 @@ namespace Client
         : traceContext_(Guid::NewGuid().ToString())
         , securitySettingsUpdateLock_()
         , config_()
-        , settings_(make_shared<FabricClientInternalSettings>(traceContext_))
+        , settings_(std::make_shared<FabricClientInternalSettings>(traceContext_))
         , clientConnectionManager_()
         , connectionHandlersId_(0)
         , serviceNotificationEventHandler_(serviceNotificationEventHandler)
@@ -168,10 +167,10 @@ namespace Client
        // ClientConnectionManager must be available for applying security settings
        // before the client is opened.
        //
-       auto tempClientConnectionManager = make_shared<ClientConnectionManager>(
+       auto tempClientConnectionManager = std::make_shared<ClientConnectionManager>(
           this->TraceContext,
-          make_unique<FabricClientInternalSettingsHolder>(*this),
-          move(gatewayAddresses_),
+          std::make_unique<FabricClientInternalSettingsHolder>(*this),
+          std::move(gatewayAddresses_),
           namingMessageProcessorSPtr,
           *this);
 
@@ -183,7 +182,7 @@ namespace Client
        if (!settings_->ClientFriendlyName.empty())
        {
           // create a unique identifier that includes friendly name to eliminate potential naming collisions across clients...
-          wstring uniqueName = wformatString("{0}_{1}", settings_->ClientFriendlyName, traceContext_);
+          std::wstring uniqueName = wformatString("{0}_{1}", settings_->ClientFriendlyName, traceContext_);
 
           WriteInfo(
                Constants::FabricClientSource,
@@ -192,7 +191,7 @@ namespace Client
                settings_->ClientFriendlyName);
 
           // Guarded by EnsureOpened()
-          traceContext_ = move(uniqueName);
+          traceContext_ = std::move(uniqueName);
        }
     }
 
@@ -200,7 +199,7 @@ namespace Client
     {
         if (config_)
         {
-            weak_ptr<ComponentRoot> rootWPtr = shared_from_this();
+            std::weak_ptr<ComponentRoot> rootWPtr = shared_from_this();
 
             // Attach handlers to dynamic node-config-entries for default admin role client.
             config_->ClientAuthX509StoreNameEntry.AddHandler(
@@ -250,27 +249,27 @@ namespace Client
 
     void FabricClientImpl::InitializeInnerClients()
     {
-        auto tempLruCacheManager = make_unique<LruClientCacheManager>(*this, *settings_);
+        auto tempLruCacheManager = std::make_unique<LruClientCacheManager>(*this, *settings_);
 
-        auto tempNotificationClient = make_unique<ServiceNotificationClient>(
+        auto tempNotificationClient = std::make_unique<ServiceNotificationClient>(
             this->TraceContext,
-            make_unique<FabricClientInternalSettingsHolder>(*this),
+            std::make_unique<FabricClientInternalSettingsHolder>(*this),
             *clientConnectionManager_,
             *tempLruCacheManager,
-            [this](vector<ServiceNotificationResultSPtr> const & notificationResults) -> ErrorCode
+            [this](std::vector<ServiceNotificationResultSPtr> const & notificationResults) -> ErrorCode
         {
             return this->OnNotificationReceived(notificationResults);
         },
             *this);
 
-        auto tempFileTransferClient = make_unique<FileTransferClient>(clientConnectionManager_, true, *this);
+        auto tempFileTransferClient = std::make_unique<FileTransferClient>(clientConnectionManager_, true, *this);
 
-        auto tempHealthClient = make_shared<ClientHealthReporting>(
+        auto tempHealthClient = std::make_shared<ClientHealthReporting>(
             *this,
             *this,
             traceContext_);
 
-        auto tempServiceAddressManager = make_shared<ServiceAddressTrackerManager>(*this);
+        auto tempServiceAddressManager = std::make_shared<ServiceAddressTrackerManager>(*this);
 
         lruCacheManager_.swap(tempLruCacheManager);
         notificationClient_.swap(tempNotificationClient);
@@ -291,7 +290,7 @@ namespace Client
         {
             this->OnDisconnected(id, st, g, err);
         },
-            [this, root](ClientConnectionManager::HandlerId id, shared_ptr<ClaimsRetrievalMetadata> const & m, /* [out] */ wstring & t)
+            [this, root](ClientConnectionManager::HandlerId id, std::shared_ptr<ClaimsRetrievalMetadata> const & m, /* [out] */ std::wstring & t)
         {
             return this->OnClaimsRetrieval(id, m, t);
         });
@@ -548,7 +547,7 @@ namespace Client
 
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 appNameUri,
                 timeout,
                 callback,
@@ -613,11 +612,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             serviceNameUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalCreateService(AsyncOperationSPtr const & operation)
@@ -649,12 +648,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             serviceFromTemplateDesc.ApplicationName,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCreateServiceFromTemplate(
@@ -687,11 +686,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             serviceName,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpdateService(AsyncOperationSPtr const & operation)
@@ -714,7 +713,7 @@ namespace Client
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDeleteService(AsyncOperationSPtr const & operation)
@@ -738,7 +737,7 @@ namespace Client
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetServiceDescription(
@@ -764,7 +763,7 @@ namespace Client
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetCachedServiceDescription(
@@ -802,7 +801,7 @@ namespace Client
                 previousRsp = casted->ResolvedServicePartition;
                 if (previousRsp)
                 {
-                    previousRspMetadata = make_shared<ResolvedServicePartitionMetadata>(
+                    previousRspMetadata = std::make_shared<ResolvedServicePartitionMetadata>(
                         previousRsp->Locations.ConsistencyUnitId.Guid,
                         previousRsp->FMVersion,
                         previousRsp->StoreVersion,
@@ -868,7 +867,7 @@ namespace Client
             serviceName,
             request,
             previousRspMetadata,
-            move(activityHeader),
+            std::move(activityHeader),
             timeout,
             callback,
             parent);
@@ -882,7 +881,7 @@ namespace Client
         auto error = EndResolveServicePartition(operation, rsp);
         if (error.IsSuccess())
         {
-            auto rspResult = make_shared<ResolvedServicePartitionResult>(rsp);
+            auto rspResult = std::make_shared<ResolvedServicePartitionResult>(rsp);
             result = RootedObjectPointer<IResolvedServicePartitionResult>(
                 rspResult.get(),
                 rspResult->CreateComponentRoot());
@@ -939,8 +938,8 @@ namespace Client
             ServiceResolutionRequestData request(key);
             auto serviceResolutionMessageBody = std::make_unique<ServiceResolutionMessageBody>(
                 serviceName,
-                move(request));
-            message = NamingTcpMessage::GetResolveSystemService(Common::ActivityId(activityId), move(serviceResolutionMessageBody));
+                std::move(request));
+            message = NamingTcpMessage::GetResolveSystemService(Common::ActivityId(activityId), std::move(serviceResolutionMessageBody));
 
             Trace.BeginResolveSystemService(
                 traceContext_,
@@ -952,11 +951,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             serviceName,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndResolveSystemServicePartition(
@@ -971,7 +970,7 @@ namespace Client
             ResolvedServicePartition body;
             if (reply->GetBody(body))
             {
-                rsp = make_shared<ResolvedServicePartition>(move(body));
+                rsp = std::make_shared<ResolvedServicePartition>(std::move(body));
                 Trace.EndResolveSystemServiceSuccess(
                     traceContext_,
                     reply->ActivityId,
@@ -1055,7 +1054,7 @@ namespace Client
                 previousRsp = casted->ResolvedServicePartition;
                 if (previousRsp)
                 {
-                    previousRspMetadata = make_shared<ResolvedServicePartitionMetadata>(
+                    previousRspMetadata = std::make_shared<ResolvedServicePartitionMetadata>(
                         previousRsp->Locations.ConsistencyUnitId.Guid,
                         previousRsp->FMVersion,
                         previousRsp->StoreVersion,
@@ -1097,7 +1096,7 @@ namespace Client
             resolveRequest,
             previousRspMetadata,
             bypassCache,
-            move(activityHeader),
+            std::move(activityHeader),
             timeout,
             callback,
             parent);
@@ -1183,9 +1182,9 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetServiceManifest(
-        wstring const &applicationTypeName,
-        wstring const &applicationTypeVersion,
-        wstring const &serviceManifestName,
+        std::wstring const &applicationTypeName,
+        std::wstring const &applicationTypeVersion,
+        std::wstring const &serviceManifestName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -1214,7 +1213,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceManifest(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ wstring &serviceManifest)
+        /* [in][out] */ std::wstring &serviceManifest)
     {
         QueryResult queryResult;
         auto err = EndInternalQuery(operation, queryResult);
@@ -1226,7 +1225,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginReportFault(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         Guid const & partitionId,
         std::int64_t replicaId,
         FaultType::Enum faultType,
@@ -1249,11 +1248,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndReportFault(
@@ -1357,7 +1356,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginMovePrimary(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         Guid const & partitionId,
         bool ignoreConstraints,
         TimeSpan const timeout,
@@ -1399,8 +1398,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginMoveSecondary(
-        wstring const & currentNodeName,
-        wstring const & newNodeName,
+        std::wstring const & currentNodeName,
+        std::wstring const & newNodeName,
         Guid const & partitionId,
         bool ignoreConstraints,
         TimeSpan const timeout,
@@ -1453,7 +1452,7 @@ namespace Client
     //
 
     AsyncOperationSPtr FabricClientImpl::BeginInternalQuery(
-        wstring const & queryName,
+        std::wstring const & queryName,
         QueryArgumentMap const & queryArgs,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -1470,11 +1469,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             operationRoot,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalQuery(
@@ -1499,8 +1498,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetNodeList(
-        wstring const & nodeNameFilter,
-        wstring const & continuationToken,
+        std::wstring const & nodeNameFilter,
+        std::wstring const & continuationToken,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1509,10 +1508,10 @@ namespace Client
         queryDescription.NodeNameFilter = nodeNameFilter;
         QueryPagingDescription pagingDescription;
         pagingDescription.ContinuationToken = continuationToken;
-        queryDescription.PagingDescription = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryDescription.PagingDescription = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
 
         return this->BeginGetNodeList(
-            move(queryDescription),
+            std::move(queryDescription),
             false,
             timeout,
             callback,
@@ -1520,10 +1519,10 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetNodeList(
-        wstring const & nodeNameFilter,
+        std::wstring const & nodeNameFilter,
         Win32ULong nodeStatusFilter,
         bool excludeStoppedNodeInfo,
-        wstring const & continuationToken,
+        std::wstring const & continuationToken,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1533,10 +1532,10 @@ namespace Client
         queryDescription.NodeStatusFilter = nodeStatusFilter;
         QueryPagingDescription pagingDescription;
         pagingDescription.ContinuationToken = continuationToken;
-        queryDescription.PagingDescription = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryDescription.PagingDescription = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
 
         return this->BeginGetNodeList(
-            move(queryDescription),
+            std::move(queryDescription),
             excludeStoppedNodeInfo,
             timeout,
             callback,
@@ -1572,7 +1571,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNodeList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<NodeQueryResult> &nodeList,
+        /* [in][out] */ std::vector<NodeQueryResult> &nodeList,
         /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -1587,8 +1586,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetFMNodeList(
-        wstring const & nodeNameFilter,
-        wstring const & continuationToken,
+        std::wstring const & nodeNameFilter,
+        std::wstring const & continuationToken,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1654,7 +1653,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetComposeDeploymentStatusList(
         AsyncOperationSPtr const & operation,
-        /* [in][out] */ vector<ComposeDeploymentStatusQueryResult> & dockerComposeDeploymentList,
+        /* [in][out] */ std::vector<ComposeDeploymentStatusQueryResult> & dockerComposeDeploymentList,
         /* [in][out] */ PagingStatusUPtr & pagingStatus)
     {
         QueryResult queryResult;
@@ -1669,7 +1668,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetApplicationTypeList(
-        wstring const & applicationtypeNameFilter,
+        std::wstring const & applicationtypeNameFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1692,7 +1691,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationTypeList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ApplicationTypeQueryResult> &applicationtypeList)
+        /* [in][out] */ std::vector<ApplicationTypeQueryResult> &applicationtypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1762,7 +1761,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationTypePagedList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ApplicationTypeQueryResult> &applicationtypeList,
+        /* [in][out] */ std::vector<ApplicationTypeQueryResult> &applicationtypeList,
         /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -1777,9 +1776,9 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetServiceTypeList(
-        wstring const &applicationTypeName,
-        wstring const &applicationTypeVersion,
-        wstring const &serviceTypeNameFilter,
+        std::wstring const &applicationTypeName,
+        std::wstring const &applicationTypeVersion,
+        std::wstring const &serviceTypeNameFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1810,7 +1809,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceTypeList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ServiceTypeQueryResult> &servicetypeList)
+        /* [in][out] */ std::vector<ServiceTypeQueryResult> &servicetypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1823,9 +1822,9 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetServiceGroupMemberTypeList(
-        wstring const &applicationTypeName,
-        wstring const &applicationTypeVersion,
-        wstring const &serviceGroupTypeNameFilter,
+        std::wstring const &applicationTypeName,
+        std::wstring const &applicationTypeVersion,
+        std::wstring const &serviceGroupTypeNameFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1856,7 +1855,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceGroupMemberTypeList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ServiceGroupMemberTypeQueryResult> &servicegroupmembertypeList)
+        /* [in][out] */ std::vector<ServiceGroupMemberTypeQueryResult> &servicegroupmembertypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1889,7 +1888,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationList(
         AsyncOperationSPtr const & operation,
-        /* [in][out] */ vector<ApplicationQueryResult> &applicationList,
+        /* [in][out] */ std::vector<ApplicationQueryResult> &applicationList,
         /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -1959,7 +1958,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ServiceQueryResult> &serviceList,
+        /* [in][out] */ std::vector<ServiceQueryResult> &serviceList,
         /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -2006,7 +2005,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceGroupMemberList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ServiceGroupMemberQueryResult> &serviceGroupMemberList)
+        /* [in][out] */ std::vector<ServiceGroupMemberQueryResult> &serviceGroupMemberList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2021,7 +2020,7 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginGetPartitionList(
         NamingUri const &serviceName,
         Guid const &partitionIdFilter,
-        wstring const &continuationToken,
+        std::wstring const &continuationToken,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2059,7 +2058,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetPartitionList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ServicePartitionQueryResult> &partitionList,
+        /* [in][out] */ std::vector<ServicePartitionQueryResult> &partitionList,
         /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -2077,7 +2076,7 @@ namespace Client
         Guid const &partitionId,
         std::int64_t replicaOrInstanceIdFilter,
         Win32ULong replicaStatusFilter,
-        wstring const &continuationToken,
+        std::wstring const &continuationToken,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2119,7 +2118,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetReplicaList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ServiceReplicaQueryResult> &replicaList,
+        /* [in][out] */ std::vector<ServiceReplicaQueryResult> &replicaList,
         /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -2134,7 +2133,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetDeployedApplicationList(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         NamingUri const &applicationNameFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -2162,7 +2161,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedApplicationList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<DeployedApplicationQueryResult> &deployedApplicationList)
+        /* [in][out] */ std::vector<DeployedApplicationQueryResult> &deployedApplicationList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2195,7 +2194,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedApplicationPagedList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<DeployedApplicationQueryResult> &deployedApplicationList,
+        /* [in][out] */ std::vector<DeployedApplicationQueryResult> &deployedApplicationList,
         /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -2210,9 +2209,9 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetDeployedServicePackageList(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         NamingUri const &applicationName,
-        wstring const &serviceManifestNameFilter,
+        std::wstring const &serviceManifestNameFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2244,7 +2243,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedServicePackageList(
         AsyncOperationSPtr const &operation,
-        /* [out] */ vector<DeployedServiceManifestQueryResult> &deployedServiceManifestList)
+        /* [out] */ std::vector<DeployedServiceManifestQueryResult> &deployedServiceManifestList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2257,10 +2256,10 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetDeployedServiceTypeList(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         NamingUri const &applicationName,
-        wstring const &serviceManifestNameFilter,
-        wstring const &serviceTypeNameFilter,
+        std::wstring const &serviceManifestNameFilter,
+        std::wstring const &serviceTypeNameFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2299,7 +2298,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedServiceTypeList(
         AsyncOperationSPtr const &operation,
-        /* [out] */ vector<DeployedServiceTypeQueryResult> &deployedServiceTypeList)
+        /* [out] */ std::vector<DeployedServiceTypeQueryResult> &deployedServiceTypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2312,8 +2311,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginStopNode(
-        wstring const & nodeName,
-        wstring const & instanceId,
+        std::wstring const & nodeName,
+        std::wstring const & instanceId,
         bool restart,
         bool createFabricDump,
         TimeSpan const timeout,
@@ -2355,9 +2354,9 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginAddUnreliableTransportBehavior(
-        wstring const & nodeName,
-        wstring const & name,
-        wstring const & behaviorString,
+        std::wstring const & nodeName,
+        std::wstring const & name,
+        std::wstring const & behaviorString,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -2393,8 +2392,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginRemoveUnreliableTransportBehavior(
-        wstring const & nodeName,
-        wstring const & name,
+        std::wstring const & nodeName,
+        std::wstring const & name,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2456,13 +2455,13 @@ namespace Client
             return error;
         }
 
-        return queryResult.MoveList<wstring>(transportBehavior);
+        return queryResult.MoveList<std::wstring>(transportBehavior);
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginAddUnreliableLeaseBehavior(
-        wstring const & nodeName,
-        wstring const & behaviorString,
-        wstring const & alias,
+        std::wstring const & nodeName,
+        std::wstring const & behaviorString,
+        std::wstring const & alias,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -2498,8 +2497,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginRemoveUnreliableLeaseBehavior(
-        wstring const & nodeName,
-        wstring const & alias,
+        std::wstring const & nodeName,
+        std::wstring const & alias,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2531,9 +2530,9 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginStartNode(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         std::uint64_t instanceId,
-        wstring const & ipAddressOrFQDN,
+        std::wstring const & ipAddressOrFQDN,
         Win32ULong clusterConnectionPort,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -2559,11 +2558,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndStartNode(
@@ -2576,11 +2575,11 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginRestartDeployedCodePackage(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         NamingUri const & applicationName,
-        wstring const & serviceManifestName,
-        wstring const & codePackageName,
-        wstring const & instanceId,
+        std::wstring const & serviceManifestName,
+        std::wstring const & codePackageName,
+        std::wstring const & instanceId,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2624,10 +2623,10 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetDeployedCodePackageList(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         NamingUri const &applicationName,
-        wstring const &serviceManifestNameFilter,
-        wstring const &codePackageNameFilter,
+        std::wstring const &serviceManifestNameFilter,
+        std::wstring const &codePackageNameFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2666,7 +2665,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedCodePackageList(
         AsyncOperationSPtr const &operation,
-        /* [out] */ vector<DeployedCodePackageQueryResult> &deployedCodePackageList)
+        /* [out] */ std::vector<DeployedCodePackageQueryResult> &deployedCodePackageList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2679,9 +2678,9 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetDeployedReplicaList(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         NamingUri const &applicationName,
-        wstring const &serviceManifestNameFilter,
+        std::wstring const &serviceManifestNameFilter,
         Guid const &partitionIdFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -2721,7 +2720,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedReplicaList(
         AsyncOperationSPtr const &operation,
-        /* [out] */ vector<DeployedServiceReplicaQueryResult> &deployedReplicaList)
+        /* [out] */ std::vector<DeployedServiceReplicaQueryResult> &deployedReplicaList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2734,7 +2733,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetDeployedServiceReplicaDetail(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         Guid const &partitionId,
         FABRIC_REPLICA_ID replicaId,
         TimeSpan const timeout,
@@ -2840,7 +2839,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetProvisionedFabricCodeVersionList(
-        wstring const & codeVersionFilter,
+        std::wstring const & codeVersionFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2864,7 +2863,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetProvisionedFabricCodeVersionList(
         AsyncOperationSPtr const &operation,
-        /* [out] */ vector<ProvisionedFabricCodeVersionQueryResultItem> &codeVersionList)
+        /* [out] */ std::vector<ProvisionedFabricCodeVersionQueryResultItem> &codeVersionList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2877,7 +2876,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetProvisionedFabricConfigVersionList(
-        wstring const & configVersionFilter,
+        std::wstring const & configVersionFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -2901,7 +2900,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetProvisionedFabricConfigVersionList(
         AsyncOperationSPtr const &operation,
-        /* [out] */ vector<ProvisionedFabricConfigVersionQueryResultItem> &configVersionList)
+        /* [out] */ std::vector<ProvisionedFabricConfigVersionQueryResultItem> &configVersionList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2914,7 +2913,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetNodeLoadInformation(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -3031,7 +3030,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetApplicationLoadInformation(
-        wstring const &applicationName,
+        std::wstring const &applicationName,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -3150,19 +3149,19 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = ClusterManagerTcpMessage::GetProvisionApplicationType(make_unique<ProvisionApplicationTypeDescription>(description));
+            message = ClusterManagerTcpMessage::GetProvisionApplicationType(std::make_unique<ProvisionApplicationTypeDescription>(description));
 
             Trace.BeginProvisionApplicationType(traceContext_, message->ActivityId, description.ApplicationTypeBuildPath, description.ApplicationPackageDownloadUri);
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndProvisionApplicationType(AsyncOperationSPtr const &operation)
@@ -3173,10 +3172,10 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginCreateComposeDeployment(
         std::wstring const & deploymentName,
-        wstring const& composeFilePath,
-        wstring const& overridesFilePath,
-        wstring const &repositoryUserName,
-        wstring const &repositoryPassword,
+        std::wstring const& composeFilePath,
+        std::wstring const& overridesFilePath,
+        std::wstring const &repositoryUserName,
+        std::wstring const &repositoryPassword,
         bool const isPasswordEncrypted,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -3188,12 +3187,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         if (composeFilePath.empty() ||
@@ -3202,12 +3201,12 @@ namespace Client
             error = ErrorCodeValue::InvalidArgument;
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         ActivityId activityId;
@@ -3228,11 +3227,11 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginCreateComposeDeployment(
-        wstring const & deploymentName,
+        std::wstring const & deploymentName,
         Common::ByteBuffer && composeFile,
         Common::ByteBuffer && overridesFile,
-        wstring const &repositoryUserName,
-        wstring const &repositoryPassword,
+        std::wstring const &repositoryUserName,
+        std::wstring const &repositoryPassword,
         bool const isPasswordEncrypted,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -3244,12 +3243,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         if (composeFile.empty())
@@ -3257,12 +3256,12 @@ namespace Client
             error = ErrorCodeValue::InvalidArgument;
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         ActivityId activityId;
@@ -3270,8 +3269,8 @@ namespace Client
 
         return BeginInnerCreateComposeDeployment(
             deploymentName,
-            move(composeFile),
-            move(overridesFile),
+            std::move(composeFile),
+            std::move(overridesFile),
             repositoryUserName,
             repositoryPassword,
             isPasswordEncrypted,
@@ -3294,29 +3293,29 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginInnerCreateComposeDeployment(
-        wstring const &deploymentName,
+        std::wstring const &deploymentName,
         ByteBuffer && composeFile,
         ByteBuffer && overridesFile,
-        wstring const &repositoryUserName,
-        wstring const &repositoryPassword,
+        std::wstring const &repositoryUserName,
+        std::wstring const &repositoryPassword,
         bool const isPasswordEncrypted,
         ActivityId const &activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
     {
-        vector<ByteBuffer> composeFiles, sfSettingsFiles;
-        composeFiles.push_back(move(composeFile));
+        std::vector<ByteBuffer> composeFiles, sfSettingsFiles;
+        composeFiles.push_back(std::move(composeFile));
 
         if (!overridesFile.empty())
         {
-            composeFiles.push_back(move(overridesFile));
+            composeFiles.push_back(std::move(overridesFile));
         }
         auto message = ContainerOperationTcpMessage::GetCreateComposeDeploymentMessage(
             deploymentName,
             L"",
-            move(composeFiles),
-            move(sfSettingsFiles),
+            std::move(composeFiles),
+            std::move(sfSettingsFiles),
             repositoryUserName,
             repositoryPassword,
             isPasswordEncrypted,
@@ -3324,7 +3323,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3338,7 +3337,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginDeleteComposeDeployment(
-        wstring const & deploymentName,
+        std::wstring const & deploymentName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -3349,12 +3348,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         ActivityId activityId;
@@ -3367,7 +3366,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3392,12 +3391,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         ActivityId activityId;
@@ -3414,7 +3413,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3428,7 +3427,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetComposeDeploymentUpgradeProgress(
-        wstring const & deploymentName,
+        std::wstring const & deploymentName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3461,7 +3460,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginRollbackComposeDeployment(
-        wstring const & deploymentName,
+        std::wstring const & deploymentName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -3472,12 +3471,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         ActivityId activityId;
@@ -3489,7 +3488,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3515,12 +3514,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         error = description.TryValidate(L"");
@@ -3528,21 +3527,21 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
-        message = ClusterManagerTcpMessage::GetCreateApplicationResource(make_unique<CreateApplicationResourceMessageBody>(move(description)));
+        message = ClusterManagerTcpMessage::GetCreateApplicationResource(std::make_unique<CreateApplicationResourceMessageBody>(std::move(description)));
 
         Trace.BeginCreateOrUpdateApplicationResource(traceContext_, message->ActivityId, description.Name, description.Services.size());
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3580,7 +3579,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationResourceList(
         AsyncOperationSPtr const &operation,
-        vector<ModelV2::ApplicationDescriptionQueryResult> & list,
+        std::vector<ModelV2::ApplicationDescriptionQueryResult> & list,
         PagingStatusUPtr & pagingStatus)
     {
         QueryResult queryResult;
@@ -3629,7 +3628,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceResourceList(
         AsyncOperationSPtr const &operation,
-        vector<ModelV2::ContainerServiceQueryResult> & list,
+        std::vector<ModelV2::ContainerServiceQueryResult> & list,
         PagingStatusUPtr & pagingStatus)
     {
         QueryResult queryResult;
@@ -3677,7 +3676,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetReplicaResourceList(
         AsyncOperationSPtr const & operation,
-        vector<ReplicaResourceQueryResult> & list,
+        std::vector<ReplicaResourceQueryResult> & list,
         PagingStatusUPtr & pagingStatus)
     {
         QueryResult queryResult;
@@ -3694,8 +3693,8 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginGetContainerCodePackageLogs(
         NamingUri const & applicationName,
         NamingUri const & serviceName,
-        wstring replicaName,
-        wstring const & codePackageName,
+        std::wstring replicaName,
+        std::wstring const & codePackageName,
         ServiceModel::ContainerInfoArgMap & containerInfoArgMap,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -3719,7 +3718,7 @@ namespace Client
             QueryResourceProperties::CodePackage::CodePackageName,
             codePackageName);
 
-        wstring containerInfoArgMapString;
+        std::wstring containerInfoArgMapString;
         auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
         ASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
 
@@ -3737,7 +3736,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetContainerCodePackageLogs(
         AsyncOperationSPtr const & operation,
-        /* [in][out] */ wstring &containerInfo)
+        /* [in][out] */ std::wstring &containerInfo)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -3768,7 +3767,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3794,12 +3793,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         ActivityId activityId;
@@ -3809,7 +3808,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3842,7 +3841,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetVolumeResourceList(
         AsyncOperationSPtr const & operation,
-        vector<ServiceModel::ModelV2::VolumeQueryResult> & list,
+        std::vector<ServiceModel::ModelV2::VolumeQueryResult> & list,
         PagingStatusUPtr & pagingStatus)
     {
         QueryResult queryResult;
@@ -3857,7 +3856,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginDeleteVolume(
-        wstring const & volumeName,
+        std::wstring const & volumeName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -3868,12 +3867,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         ActivityId activityId;
@@ -3883,7 +3882,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -3902,7 +3901,7 @@ namespace Client
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
     {
-        map<wstring, wstring> applicationParametersMap;
+        std::map<std::wstring, std::wstring> applicationParametersMap;
         NamingUri applicationNameUri;
         ClientServerRequestMessageUPtr message;
 
@@ -3911,12 +3910,12 @@ namespace Client
         {
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         //
@@ -3933,7 +3932,7 @@ namespace Client
 
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
@@ -3956,12 +3955,12 @@ namespace Client
 
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
                 parent,
-                move(error));
+                std::move(error));
         }
 
         message = ClusterManagerTcpMessage::GetCreateApplication(
@@ -3976,7 +3975,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -4010,7 +4009,7 @@ namespace Client
 
             return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                 *this,
-                move(message),
+                std::move(message),
                 NamingUri(),
                 timeout,
                 callback,
@@ -4025,7 +4024,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -4063,7 +4062,7 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
@@ -4087,7 +4086,7 @@ namespace Client
         if (error.IsSuccess())
         {
             message = ClusterManagerTcpMessage::GetUnprovisionApplicationType(
-                make_unique<UnprovisionApplicationTypeDescription>(description));
+                std::make_unique<UnprovisionApplicationTypeDescription>(description));
 
             Trace.BeginUnprovisionApplicationType(
                 traceContext_,
@@ -4098,12 +4097,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUnprovisionApplicationType(AsyncOperationSPtr const &operation)
@@ -4133,12 +4132,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpgradeApplication(AsyncOperationSPtr const &operation)
@@ -4163,12 +4162,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetApplicationUpgradeProgress(
@@ -4183,7 +4182,7 @@ namespace Client
             if (reply->GetBody(body))
             {
                 ApplicationUpgradeProgressResultSPtr resultSPtr =
-                    make_shared<ApplicationUpgradeProgressResult>(move(body));
+                    std::make_shared<ApplicationUpgradeProgressResult>(std::move(body));
                 upgradeDescriptionPtr = RootedObjectPointer<IApplicationUpgradeProgressResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -4218,7 +4217,7 @@ namespace Client
 
                 return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
                     *this,
-                    move(message),
+                    std::move(message),
                     NamingUri(),
                     timeout,
                     callback,
@@ -4226,9 +4225,9 @@ namespace Client
                     ErrorCodeValue::InvalidNameUri);
             }
 
-            wstring inProgressDomain;
-            vector<wstring> pendingDomains;
-            vector<wstring> completedDomains;
+            std::wstring inProgressDomain;
+            std::vector<std::wstring> pendingDomains;
+            std::vector<std::wstring> completedDomains;
             error = progressPtr->GetUpgradeDomains(inProgressDomain, pendingDomains, completedDomains);
             if (error.IsSuccess())
             {
@@ -4236,7 +4235,7 @@ namespace Client
                 message = ClusterManagerTcpMessage::GetReportUpgradeHealth(
                     std::make_unique<ReportUpgradeHealthMessageBody>(
                         applicationNameUri,
-                        move(completedDomains),
+                        std::move(completedDomains),
                         upgradeInstance));
 
                 Trace.BeginMoveNextApplicationUpgradeDomain(traceContext_, message->ActivityId, applicationNameUri);
@@ -4245,12 +4244,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndMoveNextApplicationUpgradeDomain(AsyncOperationSPtr const &operation)
@@ -4261,7 +4260,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginMoveNextApplicationUpgradeDomain2(
         NamingUri const &applicationName,
-        wstring const &nextUpgradeDomain,
+        std::wstring const &nextUpgradeDomain,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4284,12 +4283,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndMoveNextApplicationUpgradeDomain2(AsyncOperationSPtr const &operation)
@@ -4299,8 +4298,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetApplicationManifest(
-        wstring const &applicationTypeName,
-        wstring const &applicationTypeVersion,
+        std::wstring const &applicationTypeName,
+        std::wstring const &applicationTypeVersion,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -4325,7 +4324,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationManifest(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ wstring &applicationManifest)
+        /* [in][out] */ std::wstring &applicationManifest)
     {
         QueryResult queryResult;
         auto err = EndInternalQuery(operation, queryResult);
@@ -4357,12 +4356,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             applicationName,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRollbackApplicationUpgrade(AsyncOperationSPtr const &operation)
@@ -4392,12 +4391,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpdateApplicationUpgrade(AsyncOperationSPtr const &operation)
@@ -4407,11 +4406,11 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginDeployServicePackageToNode(
-        wstring const & applicationTypeName,
-        wstring const & applicationTypeVersion,
-        wstring const & serviceManifestName,
-        wstring const & sharingPolicies,
-        wstring const & nodeName,
+        std::wstring const & applicationTypeName,
+        std::wstring const & applicationTypeVersion,
+        std::wstring const & serviceManifestName,
+        std::wstring const & sharingPolicies,
+        std::wstring const & nodeName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -4467,7 +4466,7 @@ namespace Client
     //
 
     AsyncOperationSPtr FabricClientImpl::BeginDeactivateNode(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         FABRIC_NODE_DEACTIVATION_INTENT const deactivationIntent,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -4485,11 +4484,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDeactivateNode(
@@ -4500,7 +4499,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginActivateNode(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4516,11 +4515,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndActivateNode(
@@ -4531,8 +4530,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginDeactivateNodesBatch(
-        map<Federation::NodeId, Reliability::NodeDeactivationIntent::Enum> const & deactivations,
-        wstring const & batchId,
+        std::map<Federation::NodeId, Reliability::NodeDeactivationIntent::Enum> const & deactivations,
+        std::wstring const & batchId,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4557,11 +4556,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDeactivateNodesBatch(
@@ -4572,7 +4571,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginRemoveNodeDeactivations(
-        wstring const & batchId,
+        std::wstring const & batchId,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4596,11 +4595,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRemoveNodeDeactivations(
@@ -4611,7 +4610,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetNodeDeactivationStatus(
-        wstring const & batchId,
+        std::wstring const & batchId,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4634,11 +4633,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetNodeDeactivationStatus(
@@ -4665,7 +4664,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginNodeStateRemoved(
-        wstring const &nodeName,
+        std::wstring const &nodeName,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4681,11 +4680,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndNodeStateRemoved(
@@ -4711,11 +4710,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRecoverPartitions(
@@ -4742,11 +4741,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRecoverPartition(
@@ -4757,7 +4756,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginRecoverServicePartitions(
-        wstring const& serviceName,
+        std::wstring const& serviceName,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4773,11 +4772,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRecoverServicePartitions(
@@ -4803,11 +4802,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRecoverSystemPartitions(
@@ -4818,8 +4817,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginProvisionFabric(
-        wstring const &codeFilePath,
-        wstring const &clusterManifestFilepath,
+        std::wstring const &codeFilePath,
+        std::wstring const &clusterManifestFilepath,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4834,12 +4833,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndProvisionFabric(
@@ -4874,12 +4873,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpgradeFabric(
@@ -4907,12 +4906,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRollbackFabricUpgrade(AsyncOperationSPtr const &operation)
@@ -4937,12 +4936,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpdateFabricUpgrade(
@@ -4967,12 +4966,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetFabricUpgradeProgress(
@@ -4987,7 +4986,7 @@ namespace Client
             if (reply->GetBody(body))
             {
                 UpgradeProgressResultSPtr resultSPtr =
-                    make_shared<UpgradeProgressResult>(move(body));
+                    std::make_shared<UpgradeProgressResult>(std::move(body));
                 result = RootedObjectPointer<IUpgradeProgressResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -5013,17 +5012,17 @@ namespace Client
             GetInvokeDataLossProgressMessageBody body(operationId);
 
             auto bdy = std::make_unique<GetInvokeDataLossProgressMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetGetPartitionDataLossProgress(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetGetPartitionDataLossProgress(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetInvokeDataLossProgress(
@@ -5043,17 +5042,17 @@ namespace Client
                 if (body.Progress.State == TestCommandProgressState::Completed
                     || body.Progress.State == TestCommandProgressState::Faulted)
                 {
-                    progress = InvokeDataLossProgress(move(body.Progress));
+                    progress = InvokeDataLossProgress(std::move(body.Progress));
                 }
                 else
                 {
                     progress = InvokeDataLossProgress(body.Progress.State, nullptr);
                 }
 
-                auto progressSPtr = make_shared<InvokeDataLossProgress>(move(progress));
+                auto progressSPtr = std::make_shared<InvokeDataLossProgress>(std::move(progress));
 
                 InvokeDataLossProgressResultSPtr resultSPtr =
-                    make_shared<InvokeDataLossProgressResult>(move(progressSPtr));
+                    std::make_shared<InvokeDataLossProgressResult>(std::move(progressSPtr));
 
                 result = RootedObjectPointer<IInvokeDataLossProgressResult>(
                     resultSPtr.get(),
@@ -5086,17 +5085,17 @@ namespace Client
             GetInvokeQuorumLossProgressMessageBody body(operationId);
 
             auto bdy = std::make_unique<GetInvokeQuorumLossProgressMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetGetPartitionQuorumLossProgress(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetGetPartitionQuorumLossProgress(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetInvokeQuorumLossProgress(
@@ -5116,17 +5115,17 @@ namespace Client
                 if (body.Progress.State == TestCommandProgressState::Completed
                     || body.Progress.State == TestCommandProgressState::Faulted)
                 {
-                    progress = InvokeQuorumLossProgress(move(body.Progress));
+                    progress = InvokeQuorumLossProgress(std::move(body.Progress));
                 }
                 else
                 {
                     progress = InvokeQuorumLossProgress(body.Progress.State, nullptr);
                 }
 
-                auto progressSPtr = make_shared<InvokeQuorumLossProgress>(move(progress));
+                auto progressSPtr = std::make_shared<InvokeQuorumLossProgress>(std::move(progress));
 
                 InvokeQuorumLossProgressResultSPtr resultSPtr =
-                    make_shared<InvokeQuorumLossProgressResult>(move(progressSPtr));
+                    std::make_shared<InvokeQuorumLossProgressResult>(std::move(progressSPtr));
 
                 result = RootedObjectPointer<IInvokeQuorumLossProgressResult>(
                     resultSPtr.get(),
@@ -5159,17 +5158,17 @@ namespace Client
             GetRestartPartitionProgressMessageBody body(operationId);
 
             auto bdy = std::make_unique<GetRestartPartitionProgressMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetGetPartitionRestartProgress(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetGetPartitionRestartProgress(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetRestartPartitionProgress(
@@ -5188,17 +5187,17 @@ namespace Client
                 if (body.Progress.State == TestCommandProgressState::Completed
                     || body.Progress.State == TestCommandProgressState::Faulted)
                 {
-                    progress = RestartPartitionProgress(move(body.Progress));
+                    progress = RestartPartitionProgress(std::move(body.Progress));
                 }
                 else
                 {
                     progress = RestartPartitionProgress(body.Progress.State, nullptr);
                 }
 
-                auto progressSPtr = make_shared<RestartPartitionProgress>(move(progress));
+                auto progressSPtr = std::make_shared<RestartPartitionProgress>(std::move(progress));
 
                 RestartPartitionProgressResultSPtr resultSPtr =
-                    make_shared<RestartPartitionProgressResult>(move(progressSPtr));
+                    std::make_shared<RestartPartitionProgressResult>(std::move(progressSPtr));
 
                 result = RootedObjectPointer<IRestartPartitionProgressResult>(
                     resultSPtr.get(),
@@ -5244,7 +5243,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetTestCommandStatusList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<TestCommandListQueryResult> &result)
+        /* [in][out] */ std::vector<TestCommandListQueryResult> &result)
     {
         QueryResult queryResult;
 
@@ -5294,17 +5293,17 @@ namespace Client
             GetNodeTransitionProgressMessageBody body(operationId);
 
             auto bdy = std::make_unique<GetNodeTransitionProgressMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetNodeTransitionProgress(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetNodeTransitionProgress(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetNodeTransitionProgress(
@@ -5323,17 +5322,17 @@ namespace Client
                 if (body.Progress.State == TestCommandProgressState::Completed
                     || body.Progress.State == TestCommandProgressState::Faulted)
                 {
-                    progress = NodeTransitionProgress(move(body.Progress));
+                    progress = NodeTransitionProgress(std::move(body.Progress));
                 }
                 else
                 {
                     progress = NodeTransitionProgress(body.Progress.State, nullptr);
                 }
 
-                auto progressSPtr = make_shared<NodeTransitionProgress>(move(progress));
+                auto progressSPtr = std::make_shared<NodeTransitionProgress>(std::move(progress));
 
                 NodeTransitionProgressResultSPtr resultSPtr =
-                    make_shared<NodeTransitionProgressResult>(move(progressSPtr));
+                    std::make_shared<NodeTransitionProgressResult>(std::move(progressSPtr));
 
                 result = RootedObjectPointer<INodeTransitionProgressResult>(
                     resultSPtr.get(),
@@ -5362,9 +5361,9 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            wstring inProgressDomain;
-            vector<wstring> pendingDomains;
-            vector<wstring> completedDomains;
+            std::wstring inProgressDomain;
+            std::vector<std::wstring> pendingDomains;
+            std::vector<std::wstring> completedDomains;
 
             error = progressPtr->GetUpgradeDomains(inProgressDomain, pendingDomains, completedDomains);
             if (error.IsSuccess())
@@ -5372,7 +5371,7 @@ namespace Client
                 message = ClusterManagerTcpMessage::GetReportFabricUpgradeHealth(
                     std::make_unique<ReportUpgradeHealthMessageBody>(
                         NamingUri::RootNamingUri,
-                        move(completedDomains),
+                        std::move(completedDomains),
                         progressPtr->GetUpgradeInstance()));
 
                 Trace.BeginMoveNextFabricUpgradeDomain(traceContext_, message->ActivityId, inProgressDomain);
@@ -5381,12 +5380,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndMoveNextFabricUpgradeDomain(
@@ -5413,12 +5412,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUnprovisionFabric(
@@ -5451,7 +5450,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetClusterManifest(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ wstring &clusterManifest)
+        /* [in][out] */ std::wstring &clusterManifest)
     {
         QueryResult queryResult;
         auto err = EndInternalQuery(operation, queryResult);
@@ -5506,11 +5505,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndResetPartitionLoad(
@@ -5536,11 +5535,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndToggleVerboseServicePlacementHealthReporting(
@@ -5551,7 +5550,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginMoveNextFabricUpgradeDomain2(
-        wstring const &nextDomain,
+        std::wstring const &nextDomain,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -5570,12 +5569,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndMoveNextFabricUpgradeDomain2(
@@ -5605,12 +5604,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndStartInfrastructureTask(AsyncOperationSPtr const &operation, /* [out] */ bool & isComplete)
@@ -5655,12 +5654,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri(),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndFinishInfrastructureTask(
@@ -5689,7 +5688,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetClusterConfiguration(
-        wstring const & apiVersion,
+        std::wstring const & apiVersion,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -5700,22 +5699,22 @@ namespace Client
         {
             GetClusterConfigurationMessageBody body(apiVersion);
             auto bdy = std::make_unique<GetClusterConfigurationMessageBody>(body);
-            message = UpgradeOrchestrationServiceTcpMessage::GetClusterConfiguration(move(bdy));
+            message = UpgradeOrchestrationServiceTcpMessage::GetClusterConfiguration(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetClusterConfiguration(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ wstring &clusterConfiguration)
+        /* [in][out] */ std::wstring &clusterConfiguration)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5725,7 +5724,7 @@ namespace Client
             GetClusterConfigurationReplyMessageBody body;
             if (reply->GetBody<GetClusterConfigurationReplyMessageBody>(body))
             {
-                clusterConfiguration = move(body.ClusterConfiguration);
+                clusterConfiguration = std::move(body.ClusterConfiguration);
             }
         }
 
@@ -5746,17 +5745,17 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetUpgradeOrchestrationServiceState(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ wstring &result)
+        /* [in][out] */ std::wstring &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5766,7 +5765,7 @@ namespace Client
             SystemServiceReplyMessageBody body;
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
-                result = move(body.Content);
+                result = std::move(body.Content);
             }
         }
 
@@ -5794,12 +5793,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndSetUpgradeOrchestrationServiceState(
@@ -5815,7 +5814,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 UpgradeOrchestrationServiceState state;
-                error = JsonHelper::Deserialize(state, move(body.Content));
+                error = JsonHelper::Deserialize(state, std::move(body.Content));
                 if (!error.IsSuccess())
                 {
                     WriteWarning(
@@ -5826,8 +5825,8 @@ namespace Client
                     return error;
                 }
 
-                auto stateSPtr = make_shared<UpgradeOrchestrationServiceState>(move(state));
-                UpgradeOrchestrationServiceStateResultSPtr resultSPtr = make_shared<UpgradeOrchestrationServiceStateResult>(move(stateSPtr));
+                auto stateSPtr = std::make_shared<UpgradeOrchestrationServiceState>(std::move(state));
+                UpgradeOrchestrationServiceStateResultSPtr resultSPtr = std::make_shared<UpgradeOrchestrationServiceStateResult>(std::move(stateSPtr));
                 result = RootedObjectPointer<IUpgradeOrchestrationServiceStateResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -5874,16 +5873,16 @@ namespace Client
         auto messageUPtr =
             CentralSecretServiceMessage::CreateRequestMessage(
                 CentralSecretServiceMessage::GetSecretsAction,
-                make_unique<GetSecretsDescription>(getSecretsDescription));
+                std::make_unique<GetSecretsDescription>(getSecretsDescription));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(messageUPtr),
+            std::move(messageUPtr),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetSecrets(
@@ -5945,16 +5944,16 @@ namespace Client
         ClientServerRequestMessageUPtr messageUPtr =
             CentralSecretServiceMessage::CreateRequestMessage(
                 CentralSecretServiceMessage::SetSecretsAction,
-                make_unique<SecretsDescription>(secretsDescription));
+                std::make_unique<SecretsDescription>(secretsDescription));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(messageUPtr),
+            std::move(messageUPtr),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndSetSecrets(
@@ -6015,16 +6014,16 @@ namespace Client
         ClientServerRequestMessageUPtr messageUPtr =
             CentralSecretServiceMessage::CreateRequestMessage(
                 CentralSecretServiceMessage::RemoveSecretsAction,
-                make_unique<SecretReferencesDescription>(secretReferencesDescription));
+                std::make_unique<SecretReferencesDescription>(secretReferencesDescription));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(messageUPtr),
+            std::move(messageUPtr),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRemoveSecrets(
@@ -6085,16 +6084,16 @@ namespace Client
         ClientServerRequestMessageUPtr messageUPtr =
             CentralSecretServiceMessage::CreateRequestMessage(
                 CentralSecretServiceMessage::GetSecretVersionsAction,
-                make_unique<SecretReferencesDescription>(secretReferencesDescription));
+                std::make_unique<SecretReferencesDescription>(secretReferencesDescription));
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(messageUPtr),
+            std::move(messageUPtr),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetSecretVersions(
@@ -6148,17 +6147,17 @@ namespace Client
         auto msgUPtr = ResourceManagerMessage::CreateRequestMessage(
             ResourceManagerMessage::ClaimResourceAction,
             claim.ResourceId,
-            make_unique<Management::ResourceManager::Claim>(claim),
+            std::make_unique<Management::ResourceManager::Claim>(claim),
             ActivityId());
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(msgUPtr),
+            std::move(msgUPtr),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndClaimResource(
@@ -6197,17 +6196,17 @@ namespace Client
         auto msgUPtr = ResourceManagerMessage::CreateRequestMessage(
             ResourceManagerMessage::ReleaseResourceAction,
             claim.ResourceId,
-            make_unique<Management::ResourceManager::Claim>(claim),
+            std::make_unique<Management::ResourceManager::Claim>(claim),
             ActivityId());
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(msgUPtr),
+            std::move(msgUPtr),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndReleaseResource(
@@ -6248,12 +6247,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCreateRepairTask(
@@ -6306,12 +6305,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCancelRepairTask(
@@ -6363,12 +6362,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndForceApproveRepairTask(
@@ -6420,12 +6419,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDeleteRepairTask(
@@ -6464,12 +6463,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpdateRepairExecutionState(
@@ -6503,9 +6502,9 @@ namespace Client
     // TODO: scope should be a const reference, but that requires making entire JSON writer const
     AsyncOperationSPtr FabricClientImpl::BeginGetRepairTaskList(
         RepairScopeIdentifierBase & scope,
-        wstring const & taskIdFilter,
+        std::wstring const & taskIdFilter,
         RepairTaskState::Enum stateFilter,
-        wstring const & executorFilter,
+        std::wstring const & executorFilter,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -6515,11 +6514,11 @@ namespace Client
         argMap.Insert(QueryResourceProperties::Repair::TaskIdPrefix, taskIdFilter);
         argMap.Insert(QueryResourceProperties::Repair::ExecutorName, executorFilter);
 
-        wstring stateFilterString;
+        std::wstring stateFilterString;
         StringWriter(stateFilterString).Write("{0}", stateFilter);
         argMap.Insert(QueryResourceProperties::Repair::StateMask, stateFilterString);
 
-        wstring scopeString;
+        std::wstring scopeString;
         auto error = JsonHelper::Serialize(scope, scopeString);
         if (error.IsSuccess())
         {
@@ -6536,7 +6535,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetRepairTaskList(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<RepairTask> & result)
+        /* [out] */ std::vector<RepairTask> & result)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -6570,12 +6569,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpdateRepairTaskHealthPolicy(
@@ -6629,11 +6628,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCreateNetwork(
@@ -6662,11 +6661,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDeleteNetwork(
@@ -6696,7 +6695,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNetworkList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
+        /* [in][out] */ std::vector<ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
         /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -6730,7 +6729,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNetworkApplicationList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<NetworkApplicationQueryResult> &networkApplicationList,
+        /* [in][out] */ std::vector<NetworkApplicationQueryResult> &networkApplicationList,
         /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -6764,7 +6763,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNetworkNodeList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<NetworkNodeQueryResult> &networkNodeList,
+        /* [in][out] */ std::vector<NetworkNodeQueryResult> &networkNodeList,
         /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -6798,7 +6797,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationNetworkList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<ApplicationNetworkQueryResult> &applicationNetworkList,
+        /* [in][out] */ std::vector<ApplicationNetworkQueryResult> &applicationNetworkList,
         /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -6832,7 +6831,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedNetworkList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<DeployedNetworkQueryResult> &deployedNetworkList,
+        /* [in][out] */ std::vector<DeployedNetworkQueryResult> &deployedNetworkList,
         /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -6866,7 +6865,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedNetworkCodePackageList(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ vector<DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
+        /* [in][out] */ std::vector<DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
         /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
@@ -6908,11 +6907,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             name,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCreateName(AsyncOperationSPtr const & operation)
@@ -6966,11 +6965,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             name,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalDeleteName(AsyncOperationSPtr const & operation)
@@ -7006,11 +7005,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             name,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndNameExists(AsyncOperationSPtr const & operation, /* [out] */ bool & nameExists)
@@ -7070,11 +7069,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             name,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndEnumerateSubNames(
@@ -7125,11 +7124,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             name,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndEnumerateProperties(
@@ -7176,11 +7175,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             batch.NamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndSubmitPropertyBatch(
@@ -7209,7 +7208,7 @@ namespace Client
         if (error.IsSuccess())
         {
             PropertyBatchResultSPtr resultSPtr =
-                make_shared<PropertyBatchResult>(move(result));
+                std::make_shared<PropertyBatchResult>(std::move(result));
             resultPtr = RootedObjectPointer<IPropertyBatchResult>(
                 resultSPtr.get(),
                 resultSPtr->CreateComponentRoot());
@@ -7220,7 +7219,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginPutProperty(
         NamingUri const & name,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         FABRIC_PROPERTY_TYPE_ID storageTypeId,
         ByteBuffer &&data,
         TimeSpan const timeout,
@@ -7231,11 +7230,11 @@ namespace Client
 
         batch.AddPutPropertyOperation(
             propertyName,
-            move(data),
+            std::move(data),
             storageTypeId);
 
         return BeginSubmitPropertyBatch(
-            move(batch),
+            std::move(batch),
             timeout,
             callback,
             parent);
@@ -7260,10 +7259,10 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginPutCustomProperty(
         NamingUri const & name,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         FABRIC_PROPERTY_TYPE_ID storageTypeId,
         ByteBuffer &&data,
-        wstring const& customTypeId,
+        std::wstring const& customTypeId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -7272,12 +7271,12 @@ namespace Client
 
         batch.AddPutCustomPropertyOperation(
             propertyName,
-            move(data),
+            std::move(data),
             storageTypeId,
-            move(wstring(customTypeId)));
+            std::move(std::wstring(customTypeId)));
 
         return BeginSubmitPropertyBatch(
-            move(batch),
+            std::move(batch),
             timeout,
             callback,
             parent);
@@ -7302,7 +7301,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginDeleteProperty(
         NamingUri const & name,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -7312,7 +7311,7 @@ namespace Client
         batch.AddDeletePropertyOperation(propertyName);
 
         return BeginSubmitPropertyBatch(
-            move(batch),
+            std::move(batch),
             timeout,
             callback,
             parent);
@@ -7337,7 +7336,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginGetProperty(
         NamingUri const & name,
-        wstring const   & propertyName,
+        std::wstring const   & propertyName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -7347,7 +7346,7 @@ namespace Client
         batch.AddGetPropertyOperation(propertyName);
 
         return BeginSubmitPropertyBatch(
-            move(batch),
+            std::move(batch),
             timeout,
             callback,
             parent);
@@ -7389,7 +7388,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginGetPropertyMetadata(
         NamingUri const & name,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -7399,7 +7398,7 @@ namespace Client
         batch.AddGetPropertyOperation(propertyName, false);
 
         return BeginSubmitPropertyBatch(
-            move(batch),
+            std::move(batch),
             timeout,
             callback,
             parent);
@@ -7554,7 +7553,7 @@ namespace Client
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetServiceGroupDescription(
@@ -7575,7 +7574,7 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginInvokeInfrastructureCommand(
         bool isAdminOperation,
         NamingUri const & serviceName,
-        wstring const & command,
+        std::wstring const & command,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -7600,17 +7599,17 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInvokeInfrastructureCommand(
         AsyncOperationSPtr const & operation,
-        /* [out] */ wstring & result)
+        /* [out] */ std::wstring & result)
     {
         ClientServerReplyMessageUPtr reply;
 
@@ -7620,7 +7619,7 @@ namespace Client
             RunCommandReplyMessageBody replyBody;
             if (reply->GetBody(replyBody))
             {
-                result = move(replyBody.Text);
+                result = std::move(replyBody.Text);
             }
         }
 
@@ -7633,8 +7632,8 @@ namespace Client
     // IFaultManagementClient
 
     AsyncOperationSPtr FabricClientImpl::BeginRestartNode(
-        wstring const & nodeName,
-        wstring const & instanceId,
+        std::wstring const & nodeName,
+        std::wstring const & instanceId,
         bool shouldCreateFabricDump,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -7668,8 +7667,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndRestartNode(
         AsyncOperationSPtr const & operation,
-        wstring const & nodeName,
-        wstring const & instanceId,
+        std::wstring const & nodeName,
+        std::wstring const & instanceId,
         /* [in][out] */ Api::IRestartNodeResultPtr &result)
     {
         QueryResult queryResult;
@@ -7686,9 +7685,9 @@ namespace Client
         }
 
         NodeResult nr(nodeName, id);
-        auto nrSPtr = make_shared<NodeResult>(nr);
-        RestartNodeStatus nodeStatus(move(nrSPtr));
-        RestartNodeResultSPtr resultSPtr = make_shared<RestartNodeResult>(move(nodeStatus));
+        auto nrSPtr = std::make_shared<NodeResult>(nr);
+        RestartNodeStatus nodeStatus(std::move(nrSPtr));
+        RestartNodeResultSPtr resultSPtr = std::make_shared<RestartNodeResult>(std::move(nodeStatus));
 
         result = RootedObjectPointer<IRestartNodeResult>(
             resultSPtr.get(),
@@ -7728,11 +7727,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndStartNode(
@@ -7745,11 +7744,11 @@ namespace Client
 
         NodeResult nr(description.NodeName, description.NodeInstanceId);
 
-        auto nrSPtr = make_shared<NodeResult>(nr);
+        auto nrSPtr = std::make_shared<NodeResult>(nr);
 
-        StartNodeStatus nodeStatus(move(nrSPtr));
+        StartNodeStatus nodeStatus(std::move(nrSPtr));
 
-        StartNodeResultSPtr resultSPtr = make_shared<StartNodeResult>(move(nodeStatus));
+        StartNodeResultSPtr resultSPtr = std::make_shared<StartNodeResult>(std::move(nodeStatus));
 
         result = RootedObjectPointer<IStartNodeResult>(
             resultSPtr.get(),
@@ -7759,8 +7758,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginStopNodeInternal(
-        wstring const & nodeName,
-        wstring const & instanceId,
+        std::wstring const & nodeName,
+        std::wstring const & instanceId,
         Win32ULong durationInSeconds,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -7838,11 +7837,11 @@ namespace Client
 
         NodeResult nr(description.NodeName, description.NodeInstanceId);
 
-        auto nrSPtr = make_shared<NodeResult>(nr);
+        auto nrSPtr = std::make_shared<NodeResult>(nr);
 
-        StopNodeStatus nodeStatus(move(nrSPtr));
+        StopNodeStatus nodeStatus(std::move(nrSPtr));
 
-        StopNodeResultSPtr resultSPtr = make_shared<StopNodeResult>(move(nodeStatus));
+        StopNodeResultSPtr resultSPtr = std::make_shared<StopNodeResult>(std::move(nodeStatus));
 
         result = RootedObjectPointer<IStopNodeResult>(
             resultSPtr.get(),
@@ -7907,11 +7906,11 @@ namespace Client
             description.CodePackageName,
             description.CodePackageInstanceId);
 
-        auto nrSPtr = make_shared<DeployedCodePackageResult>(nr);
+        auto nrSPtr = std::make_shared<DeployedCodePackageResult>(nr);
 
-        RestartDeployedCodePackageStatus status(move(nrSPtr));
+        RestartDeployedCodePackageStatus status(std::move(nrSPtr));
 
-        RestartDeployedCodePackageResultSPtr resultSPtr = make_shared<RestartDeployedCodePackageResult>(move(status));
+        RestartDeployedCodePackageResultSPtr resultSPtr = std::make_shared<RestartDeployedCodePackageResult>(std::move(status));
 
         result = RootedObjectPointer<IRestartDeployedCodePackageResult>(
             resultSPtr.get(),
@@ -7921,10 +7920,10 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginInvokeContainerApi(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         NamingUri const & applicationName,
-        wstring const & serviceManifestName,
-        wstring const & codePackageName,
+        std::wstring const & serviceManifestName,
+        std::wstring const & codePackageName,
         FABRIC_INSTANCE_ID codePackageInstance,
         ContainerInfoArgMap & containerInfoArgMap,
         TimeSpan const timeout,
@@ -7953,7 +7952,7 @@ namespace Client
             QueryResourceProperties::CodePackage::InstanceId,
             StringUtility::ToWString(codePackageInstance));
 
-        wstring containerInfoArgMapString;
+        std::wstring containerInfoArgMapString;
         auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
         TESTASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
         if (!error.IsSuccess())
@@ -7975,7 +7974,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInvokeContainerApi(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ wstring & result)
+        /* [in][out] */ std::wstring & result)
     {
         if (auto completedAsyncOperation = dynamic_cast<CompletedAsyncOperation*>(operation.get()))
         {
@@ -7993,11 +7992,11 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetContainerInfo(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         NamingUri const & applicationName,
-        wstring const & serviceManifestName,
-        wstring const & codePackageName,
-        wstring const & containerInfoType,
+        std::wstring const & serviceManifestName,
+        std::wstring const & codePackageName,
+        std::wstring const & containerInfoType,
         ContainerInfoArgMap & containerInfoArgMap,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -8025,7 +8024,7 @@ namespace Client
             QueryResourceProperties::ContainerInfo::InfoTypeFilter,
             containerInfoType);
 
-        wstring containerInfoArgMapString;
+        std::wstring containerInfoArgMapString;
         auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
         ASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
 
@@ -8043,7 +8042,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetContainerInfo(
         AsyncOperationSPtr const &operation,
-        /* [in][out] */ wstring &containerInfo)
+        /* [in][out] */ std::wstring &containerInfo)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -8097,11 +8096,11 @@ namespace Client
 
         PrimaryMoveResult pmr(description.NewPrimaryNodeName, description.ServiceName, description.PartitionId);
 
-        auto pmrSPtr = make_shared<PrimaryMoveResult>(pmr);
+        auto pmrSPtr = std::make_shared<PrimaryMoveResult>(pmr);
 
-        MovePrimaryStatus status(move(pmrSPtr));
+        MovePrimaryStatus status(std::move(pmrSPtr));
 
-        MovePrimaryResultSPtr resultSPtr = make_shared<MovePrimaryResult>(move(status));
+        MovePrimaryResultSPtr resultSPtr = std::make_shared<MovePrimaryResult>(std::move(status));
 
         result = RootedObjectPointer<IMovePrimaryResult>(
             resultSPtr.get(),
@@ -8155,11 +8154,11 @@ namespace Client
 
         SecondaryMoveResult pmr(description.CurrentSecondaryNodeName, description.NewSecondaryNodeName, description.ServiceName, description.PartitionId);
 
-        auto pmrSPtr = make_shared<SecondaryMoveResult>(pmr);
+        auto pmrSPtr = std::make_shared<SecondaryMoveResult>(pmr);
 
-        MoveSecondaryStatus status(move(pmrSPtr));
+        MoveSecondaryStatus status(std::move(pmrSPtr));
 
-        MoveSecondaryResultSPtr resultSPtr = make_shared<MoveSecondaryResult>(move(status));
+        MoveSecondaryResultSPtr resultSPtr = std::make_shared<MoveSecondaryResult>(std::move(status));
 
         result = RootedObjectPointer<IMoveSecondaryResult>(
             resultSPtr.get(),
@@ -8189,17 +8188,17 @@ namespace Client
         {
             StartUpgradeMessageBody body(startUpgradeDescription);
             auto bdy = std::make_unique<StartUpgradeMessageBody>(body);
-            message = UpgradeOrchestrationServiceTcpMessage::StartClusterConfigurationUpgrade(move(bdy));
+            message = UpgradeOrchestrationServiceTcpMessage::StartClusterConfigurationUpgrade(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndUpgradeConfiguration(
@@ -8230,12 +8229,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndGetClusterConfigurationUpgradeStatus(
@@ -8250,12 +8249,12 @@ namespace Client
             GetUpgradeStatusReplyMessageBody body;
             if (reply->GetBody<GetUpgradeStatusReplyMessageBody>(body))
             {
-                OrchestrationUpgradeProgress progress = OrchestrationUpgradeProgress(move(body.Progress));
+                OrchestrationUpgradeProgress progress = OrchestrationUpgradeProgress(std::move(body.Progress));
 
-                auto progressSPtr = make_shared<OrchestrationUpgradeProgress>(move(progress));
+                auto progressSPtr = std::make_shared<OrchestrationUpgradeProgress>(std::move(progress));
 
                 OrchestrationUpgradeStatusResultSPtr resultSPtr =
-                    make_shared<OrchestrationUpgradeStatusResult>(move(progressSPtr));
+                    std::make_shared<OrchestrationUpgradeStatusResult>(std::move(progressSPtr));
 
                 result = RootedObjectPointer<IOrchestrationUpgradeStatusResult>(
                     resultSPtr.get(),
@@ -8289,12 +8288,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndGetUpgradesPendingApproval(
@@ -8325,12 +8324,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndStartApprovedUpgrades(
@@ -8366,17 +8365,17 @@ namespace Client
         {
             InvokeDataLossMessageBody body(invokeDataLossDescription);
             auto bdy = std::make_unique<InvokeDataLossMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetStartPartitionDataLoss(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetStartPartitionDataLoss(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInvokeDataLoss(
@@ -8405,17 +8404,17 @@ namespace Client
         {
             InvokeQuorumLossMessageBody body(invokeQuorumLossDescription);
             auto bdy = std::make_unique<InvokeQuorumLossMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetStartPartitionQuorumLoss(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetStartPartitionQuorumLoss(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInvokeQuorumLoss(
@@ -8444,17 +8443,17 @@ namespace Client
         {
             RestartPartitionMessageBody body(restartPartitionDescription);
             auto bdy = std::make_unique<RestartPartitionMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetStartPartitionRestart(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetStartPartitionRestart(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRestartPartition(
@@ -8483,17 +8482,17 @@ namespace Client
         {
             CancelTestCommandMessageBody body(description);
             auto bdy = std::make_unique<CancelTestCommandMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetCancelTestCommand(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetCancelTestCommand(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCancelTestCommand(
@@ -8527,18 +8526,18 @@ namespace Client
 
             if (error.IsSuccess())
             {
-                message = FaultAnalysisServiceTcpMessage::GetStartChaos(make_unique<StartChaosMessageBody>(move(startChaosDescription)));
+                message = FaultAnalysisServiceTcpMessage::GetStartChaos(std::make_unique<StartChaosMessageBody>(std::move(startChaosDescription)));
             }
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndStartChaos(
@@ -8567,17 +8566,17 @@ namespace Client
         {
             StopChaosMessageBody body;
             auto b = std::make_unique<StopChaosMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetStopChaos(move(b));
+            message = FaultAnalysisServiceTcpMessage::GetStopChaos(std::move(b));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndStopChaos(
@@ -8616,12 +8615,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndGetChaos(
@@ -8638,7 +8637,7 @@ namespace Client
             {
                 ChaosDescription chaosDescription;
 
-                error = JsonHelper::Deserialize(chaosDescription, move(body.Content));
+                error = JsonHelper::Deserialize(chaosDescription, std::move(body.Content));
 
                 if (!error.IsSuccess())
                 {
@@ -8650,8 +8649,8 @@ namespace Client
                     return error;
                 }
 
-                auto descriptionSPtr = make_shared<ChaosDescription>(move(chaosDescription));
-                auto resultSPtr = make_shared<ChaosDescriptionResult>(move(descriptionSPtr));
+                auto descriptionSPtr = std::make_shared<ChaosDescription>(std::move(chaosDescription));
+                auto resultSPtr = std::make_shared<ChaosDescriptionResult>(std::move(descriptionSPtr));
                 result = RootedObjectPointer<IChaosDescriptionResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -8682,7 +8681,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 CallSystemServiceResultSPtr resultSPtr =
-                    make_shared<CallSystemServiceResult>(move(body.Content));
+                    std::make_shared<CallSystemServiceResult>(std::move(body.Content));
 
                 result = RootedObjectPointer<ISystemServiceApiResult>(
                     resultSPtr.get(),
@@ -8714,17 +8713,17 @@ namespace Client
         {
             GetChaosReportMessageBody body(getChaosReportDescription);
             auto b = std::make_unique<GetChaosReportMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetChaosReport(move(b));
+            message = FaultAnalysisServiceTcpMessage::GetChaosReport(std::move(b));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndGetChaosReport(
@@ -8738,7 +8737,7 @@ namespace Client
             GetChaosReportReplyMessageBody body;
             if (reply->GetBody<GetChaosReportReplyMessageBody>(body))
             {
-                ChaosReport report(move(body.Report));
+                ChaosReport report(std::move(body.Report));
 
                 FabricClientImpl::WriteWarning(
                     Constants::FabricClientSource,
@@ -8746,10 +8745,10 @@ namespace Client
                     "Inside FabricClientImpl's EndGetChaosReport, continuationToken {0}",
                     report.ContinuationToken);
 
-                auto reportSPtr = make_shared<ChaosReport>(move(report));
+                auto reportSPtr = std::make_shared<ChaosReport>(std::move(report));
 
                 ChaosReportResultSPtr resultSPtr =
-                    make_shared<ChaosReportResult>(move(reportSPtr));
+                    std::make_shared<ChaosReportResult>(std::move(reportSPtr));
 
                 result = RootedObjectPointer<IChaosReportResult>(
                     resultSPtr.get(),
@@ -8784,14 +8783,14 @@ namespace Client
                 parent);
         }
 
-        wstring getChaosEventsJson;
+        std::wstring getChaosEventsJson;
 
-        auto filterSPtr = make_shared<ChaosEventsFilter>(getChaosEventsDescription.FilterSPtr->StartTimeUtc, getChaosEventsDescription.FilterSPtr->EndTimeUtc);
-        auto pagingDescriptionSPtr = make_shared<QueryPagingDescription>();
-        wstring continuationToken(getChaosEventsDescription.PagingDescription->ContinuationToken);
-        pagingDescriptionSPtr->ContinuationToken = move(continuationToken);
+        auto filterSPtr = std::make_shared<ChaosEventsFilter>(getChaosEventsDescription.FilterSPtr->StartTimeUtc, getChaosEventsDescription.FilterSPtr->EndTimeUtc);
+        auto pagingDescriptionSPtr = std::make_shared<QueryPagingDescription>();
+        std::wstring continuationToken(getChaosEventsDescription.PagingDescription->ContinuationToken);
+        pagingDescriptionSPtr->ContinuationToken = std::move(continuationToken);
         pagingDescriptionSPtr->MaxResults = getChaosEventsDescription.PagingDescription->MaxResults;
-        wstring clientType(getChaosEventsDescription.ClientType);
+        std::wstring clientType(getChaosEventsDescription.ClientType);
 
         GetChaosEventsDescription chaosEventsDescription(filterSPtr, pagingDescriptionSPtr, clientType);
         error = JsonHelper::Serialize(chaosEventsDescription, getChaosEventsJson, JsonSerializerFlags::DateTimeInIsoFormat);
@@ -8808,12 +8807,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndGetChaosEvents(
@@ -8828,7 +8827,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 ChaosEventsSegment events;
-                error = JsonHelper::Deserialize(events, move(body.Content));
+                error = JsonHelper::Deserialize(events, std::move(body.Content));
 
                 if (!error.IsSuccess())
                 {
@@ -8840,8 +8839,8 @@ namespace Client
                     return error;
                 }
 
-                auto eventsSPtr = make_shared<ChaosEventsSegment>(move(events));
-                auto resultSPtr = make_shared<ChaosEventsSegmentResult>(move(eventsSPtr));
+                auto eventsSPtr = std::make_shared<ChaosEventsSegment>(std::move(events));
+                auto resultSPtr = std::make_shared<ChaosEventsSegmentResult>(std::move(eventsSPtr));
                 result = RootedObjectPointer<IChaosEventsSegmentResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -8872,7 +8871,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 CallSystemServiceResultSPtr resultSPtr =
-                    make_shared<CallSystemServiceResult>(move(body.Content));
+                    std::make_shared<CallSystemServiceResult>(std::move(body.Content));
 
                 result = RootedObjectPointer<ISystemServiceApiResult>(
                     resultSPtr.get(),
@@ -8919,12 +8918,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndGetChaosSchedule(
@@ -8940,7 +8939,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 ChaosScheduleDescription chaosScheduleDescription;
-                error = JsonHelper::Deserialize(chaosScheduleDescription, move(body.Content));
+                error = JsonHelper::Deserialize(chaosScheduleDescription, std::move(body.Content));
 
                 if (!error.IsSuccess())
                 {
@@ -8952,8 +8951,8 @@ namespace Client
                     return error;
                 }
 
-                auto descriptionSPtr = make_shared<ChaosScheduleDescription>(move(chaosScheduleDescription));
-                auto resultSPtr = make_shared<ChaosScheduleDescriptionResult>(move(descriptionSPtr));
+                auto descriptionSPtr = std::make_shared<ChaosScheduleDescription>(std::move(chaosScheduleDescription));
+                auto resultSPtr = std::make_shared<ChaosScheduleDescriptionResult>(std::move(descriptionSPtr));
                 result = RootedObjectPointer<IChaosScheduleDescriptionResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -8984,7 +8983,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 CallSystemServiceResultSPtr resultSPtr =
-                    make_shared<CallSystemServiceResult>(move(body.Content));
+                    std::make_shared<CallSystemServiceResult>(std::move(body.Content));
 
                 result = RootedObjectPointer<ISystemServiceApiResult>(
                     resultSPtr.get(),
@@ -9024,7 +9023,7 @@ namespace Client
             "Enter FabricClientImpl::BeginSetChaosSchedule timeout={0}",
             timeout);
 
-        wstring scheduleString;
+        std::wstring scheduleString;
         error = JsonHelper::Serialize(*(setChaosScheduleDescription.ChaosScheduleDescriptionUPtr), scheduleString, JsonSerializerFlags::DateTimeInIsoFormat);
 
         WriteInfo(
@@ -9039,12 +9038,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::AsyncOperationSPtr FabricClientImpl::BeginSetChaosSchedule(
@@ -9075,12 +9074,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     Common::ErrorCode FabricClientImpl::EndSetChaosSchedule(
@@ -9119,17 +9118,17 @@ namespace Client
 
             StartNodeTransitionMessageBody body(description);
             auto bdy = std::make_unique<StartNodeTransitionMessageBody>(body);
-            message = FaultAnalysisServiceTcpMessage::GetStartNodeTransition(move(bdy));
+            message = FaultAnalysisServiceTcpMessage::GetStartNodeTransition(std::move(bdy));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndStartNodeTransition(
@@ -9153,7 +9152,7 @@ namespace Client
     // IInternalInfrastructureServiceClient methods.
     //
     AsyncOperationSPtr FabricClientImpl::BeginRunCommand(
-        wstring const &command,
+        std::wstring const &command,
         Guid const & targetPartitionId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -9173,17 +9172,17 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndRunCommand(
         AsyncOperationSPtr const & operation,
-        wstring & result)
+        std::wstring & result)
     {
         ClientServerReplyMessageUPtr reply;
 
@@ -9193,7 +9192,7 @@ namespace Client
             RunCommandReplyMessageBody replyBody;
             if (reply->GetBody(replyBody))
             {
-                result = move(replyBody.Text);
+                result = std::move(replyBody.Text);
             }
         }
 
@@ -9201,7 +9200,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginReportStartTaskSuccess(
-        wstring const &taskId,
+        std::wstring const &taskId,
         std::uint64_t instanceId,
         Guid const & targetPartitionId,
         TimeSpan const timeout,
@@ -9222,12 +9221,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndReportStartTaskSuccess(AsyncOperationSPtr const &operation)
@@ -9237,7 +9236,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginReportFinishTaskSuccess(
-        wstring const &taskId,
+        std::wstring const &taskId,
         std::uint64_t instanceId,
         Guid const & targetPartitionId,
         TimeSpan const timeout,
@@ -9258,12 +9257,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndReportFinishTaskSuccess(AsyncOperationSPtr const &operation)
@@ -9273,7 +9272,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginReportTaskFailure(
-        wstring const &taskId,
+        std::wstring const &taskId,
         std::uint64_t instanceId,
         Guid const & targetPartitionId,
         TimeSpan const timeout,
@@ -9294,12 +9293,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndReportTaskFailure(AsyncOperationSPtr const &operation)
@@ -9317,9 +9316,9 @@ namespace Client
     //
 
     ErrorCode FabricClientImpl::Upload(
-        wstring const & imageStoreConnectionString,
-        wstring const & sourceFullpath,
-        wstring const & destinationRelativePath,
+        std::wstring const & imageStoreConnectionString,
+        std::wstring const & sourceFullpath,
+        std::wstring const & destinationRelativePath,
         bool const shouldOverwrite)
     {
         if (sourceFullpath.empty())
@@ -9349,8 +9348,8 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::Delete(
-        wstring const & imageStoreConnectionString,
-        wstring const & relativePath)
+        std::wstring const & imageStoreConnectionString,
+        std::wstring const & relativePath)
     {
         if (relativePath.empty())
         {
@@ -9381,9 +9380,9 @@ namespace Client
     // IFileStoreServiceClient methods.
     //
     AsyncOperationSPtr FabricClientImpl::BeginUploadFile(
-        wstring const & serviceName,
-        wstring const & sourceFullPath,
-        wstring const & storeRelativePath,
+        std::wstring const & serviceName,
+        std::wstring const & sourceFullPath,
+        std::wstring const & storeRelativePath,
         bool shouldOverwrite,
         IFileStoreServiceClientProgressEventHandlerPtr && progressHandler,
         TimeSpan const timeout,
@@ -9397,7 +9396,7 @@ namespace Client
             sourceFullPath,
             storeRelativePath,
             shouldOverwrite,
-            move(progressHandler),
+            std::move(progressHandler),
             timeout,
             callback,
             parent,
@@ -9410,11 +9409,11 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginDownloadFile(
-        wstring const & serviceName,
-        wstring const & storeRelativePath,
-        wstring const & destinationFullPath,
+        std::wstring const & serviceName,
+        std::wstring const & storeRelativePath,
+        std::wstring const & destinationFullPath,
         StoreFileVersion const & version,
-        vector<wstring> const & availableShares,
+        std::vector<std::wstring> const & availableShares,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -9462,17 +9461,17 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetStagingLocation(
         AsyncOperationSPtr const & operation,
-        /* [out] */ wstring & stagingLocationShare)
+        /* [out] */ std::wstring & stagingLocationShare)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9497,8 +9496,8 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginUpload(
         Guid const & targetPartitionId,
-        wstring const & stagingRelativePath,
-        wstring const & storeRelativePath,
+        std::wstring const & stagingRelativePath,
+        std::wstring const & storeRelativePath,
         bool shouldOverwrite,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -9517,12 +9516,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUpload(
@@ -9539,9 +9538,9 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginCopy(
         Guid const & targetPartitionId,
-        wstring const & sourceStoreRelativePath,
+        std::wstring const & sourceStoreRelativePath,
         Management::FileStoreService::StoreFileVersion sourceVersion,
-        wstring const & destinationStoreRelativePath,
+        std::wstring const & destinationStoreRelativePath,
         bool shouldOverwrite,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -9567,12 +9566,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCopy(
@@ -9589,7 +9588,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginCheckExistence(
         Guid const & targetPartitionId,
-        wstring const & storeRelativePath,
+        std::wstring const & storeRelativePath,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -9605,12 +9604,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCheckExistence(
@@ -9643,8 +9642,8 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginListFiles(
         Guid const & targetPartitionId,
-        wstring const & storeRelativePath,
-        wstring const & continuationToken,
+        std::wstring const & storeRelativePath,
+        std::wstring const & continuationToken,
         bool shouldIncludeDetails,
         bool isRecursive,
         bool isPaging,
@@ -9663,20 +9662,20 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndListFiles(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<StoreFileInfo> & availableFiles,
-        /* [out] */ vector<StoreFolderInfo> & availableFolders,
-        /* [out] */ vector<wstring> & availableShares,
-        /* [out] */ wstring & continuationToken)
+        /* [out] */ std::vector<StoreFileInfo> & availableFiles,
+        /* [out] */ std::vector<StoreFolderInfo> & availableFolders,
+        /* [out] */ std::vector<std::wstring> & availableShares,
+        /* [out] */ std::wstring & continuationToken)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9713,7 +9712,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginDelete(
         Guid const & targetPartitionId,
-        wstring const & storeRelativePath,
+        std::wstring const & storeRelativePath,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -9729,12 +9728,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDelete(
@@ -9770,16 +9769,16 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalGetStoreLocation(
         AsyncOperationSPtr const & operation,
-        /* [out] */ wstring & storeLocationShare)
+        /* [out] */ std::wstring & storeLocationShare)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9819,17 +9818,17 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalGetStoreLocations(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<wstring> & secondaryShares)
+        /* [out] */ std::vector<std::wstring> & secondaryShares)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9859,7 +9858,7 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginInternalListFile(
         NamingUri const & serviceName,
         Guid const & targetPartitionId,
-        wstring const & storeRelativePath,
+        std::wstring const & storeRelativePath,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -9878,11 +9877,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalListFile(
@@ -9890,7 +9889,7 @@ namespace Client
         /* [out] */ bool & isPresent,
         /* [out] */ Management::FileStoreService::FileState::Enum & currentState,
         /* [out] */ Management::FileStoreService::StoreFileVersion & currentVersion,
-        /* [out] */ wstring & storeShareLocation)
+        /* [out] */ std::wstring & storeShareLocation)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9935,12 +9934,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndListUploadSession(
@@ -9986,12 +9985,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCreateUploadSession(
@@ -10029,12 +10028,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUploadChunk(
@@ -10068,7 +10067,7 @@ namespace Client
             auto endPosition = uploadChunkContentDescription.EndPosition;
             auto size = uploadChunkContentDescription.StartPosition == uploadChunkContentDescription.EndPosition ? 0 : (uploadChunkContentDescription.EndPosition - uploadChunkContentDescription.StartPosition + 1);
 
-            auto uploadChunkContentRequest = std::make_unique<UploadChunkContentRequest>(move(chunkContentMessage_), move(uploadChunkContentDescription));
+            auto uploadChunkContentRequest = std::make_unique<UploadChunkContentRequest>(std::move(chunkContentMessage_), std::move(uploadChunkContentDescription));
             error = uploadChunkContentRequest->InitializeBuffer();
             if (!error.IsSuccess())
             {
@@ -10077,19 +10076,19 @@ namespace Client
                     callback,
                     parent);
             }
-            message = FileStoreServiceTcpMessage::GetUploadChunkContent(move(uploadChunkContentRequest));
+            message = FileStoreServiceTcpMessage::GetUploadChunkContent(std::move(uploadChunkContentRequest));
             Trace.BeginUploadChunkContent(TraceContext, message->ActivityId, sessionId, startPosition, endPosition, size, targetPartitionId);
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndUploadChunkContent(
@@ -10122,12 +10121,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDeleteUploadSession(
@@ -10163,12 +10162,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCommitUploadSession(
@@ -10208,11 +10207,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetMetadata(AsyncOperationSPtr const &operation, /* [out] */ TokenValidationServiceMetadata &metadata)
@@ -10231,7 +10230,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginValidateToken(
-        wstring const &token,
+        std::wstring const &token,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -10258,17 +10257,17 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndValidateToken(
         AsyncOperationSPtr const &operation,
         /* [out] */ TimeSpan &expirationTime,
-        /* [out] */ vector<ServiceModel::Claim> &claimsList)
+        /* [out] */ std::vector<ServiceModel::Claim> &claimsList)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = RequestReplyAsyncOperation::End(operation, reply);
@@ -10279,7 +10278,7 @@ namespace Client
             if (reply->GetBody(body))
             {
                 error = body.Error;
-                claimsList = move(body.ClaimsResult.ClaimsList);
+                claimsList = std::move(body.ClaimsResult.ClaimsList);
                 expirationTime = body.TokenExpiryTime;
             }
             else
@@ -10296,7 +10295,7 @@ namespace Client
 #pragma region IGatewayResourceManager client methods
 
     AsyncOperationSPtr FabricClientImpl::BeginCreateOrUpdateGatewayResource(
-        wstring && descriptionStr,
+        std::wstring && descriptionStr,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -10305,18 +10304,18 @@ namespace Client
         auto error = EnsureOpened();
         if (error.IsSuccess())
         {
-            message = GatewayResourceManagerTcpMessage::GetCreateGatewayResource(std::make_unique<CreateGatewayResourceMessageBody>(move(descriptionStr)));
+            message = GatewayResourceManagerTcpMessage::GetCreateGatewayResource(std::make_unique<CreateGatewayResourceMessageBody>(std::move(descriptionStr)));
             Trace.BeginCreateOrUpdateGatewayResource(traceContext_, message->ActivityId);
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndCreateOrUpdateGatewayResource(
@@ -10361,7 +10360,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetGatewayResourceList(
         AsyncOperationSPtr const & operation,
-        vector<wstring> & list,
+        std::vector<std::wstring> & list,
         ServiceModel::PagingStatusUPtr & pagingStatus)
     {
         QueryResult queryResult;
@@ -10372,11 +10371,11 @@ namespace Client
         }
 
         pagingStatus = queryResult.MovePagingStatus();
-        return queryResult.MoveList<wstring>(list);
+        return queryResult.MoveList<std::wstring>(list);
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginDeleteGatewayResource(
-        wstring const & name,
+        std::wstring const & name,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -10391,12 +10390,12 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             NamingUri::RootNamingUri,
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndDeleteGatewayResource(AsyncOperationSPtr const &operation)
@@ -10443,11 +10442,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndResolvePartition(
@@ -10459,7 +10458,7 @@ namespace Client
         if (error.IsSuccess())
         {
             ResolvedServicePartitionResultSPtr resultSPtr =
-                make_shared<ResolvedServicePartitionResult>(rspSPtr);
+                std::make_shared<ResolvedServicePartitionResult>(rspSPtr);
             result = RootedObjectPointer<IResolvedServicePartitionResult>(
                 resultSPtr.get(),
                 resultSPtr->CreateComponentRoot());
@@ -10480,7 +10479,7 @@ namespace Client
             if (reply->GetBody(entry))
             {
                 ResolvedServicePartitionSPtr rspSPtr;
-                rspSPtr = make_shared<ResolvedServicePartition>(
+                rspSPtr = std::make_shared<ResolvedServicePartition>(
                     false, // isServiceGroup
                     entry,
                     PartitionInfo(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_SINGLETON),
@@ -10488,7 +10487,7 @@ namespace Client
                     -1,
                     nullptr); // psd
 
-                result = move(rspSPtr);
+                result = std::move(rspSPtr);
             }
             else
             {
@@ -10515,11 +10514,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndResolveNameOwner(
@@ -10534,7 +10533,7 @@ namespace Client
             if (reply->GetBody(entry))
             {
                 ResolvedServicePartitionSPtr rspSPtr;
-                rspSPtr = make_shared<ResolvedServicePartition>(
+                rspSPtr = std::make_shared<ResolvedServicePartition>(
                     false, // isServiceGroup
                     entry,
                     PartitionInfo(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_SINGLETON),
@@ -10542,7 +10541,7 @@ namespace Client
                     -1,
                     nullptr);
                 ResolvedServicePartitionResultSPtr resultSPtr =
-                    make_shared<ResolvedServicePartitionResult>(rspSPtr);
+                    std::make_shared<ResolvedServicePartitionResult>(rspSPtr);
                 result = RootedObjectPointer<IResolvedServicePartitionResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -10557,7 +10556,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::NodeIdFromNameOwnerAddress(
-        wstring const& address,
+        std::wstring const& address,
         Federation::NodeId & federationNodeId)
     {
         auto error = EnsureOpened();
@@ -10574,7 +10573,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::NodeIdFromFMAddress(
-        wstring const& address,
+        std::wstring const& address,
         Federation::NodeId & federationNodeId)
     {
         auto error = EnsureOpened();
@@ -10591,7 +10590,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::GetCurrentGatewayAddress(
-        /* [in][out] */ wstring &result)
+        /* [in][out] */ std::wstring &result)
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess()) { return error; }
@@ -10637,11 +10636,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             nameUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalGetServiceDescription(
@@ -10711,11 +10710,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalForwardToService(AsyncOperationSPtr const & operation, /* [in][out] */ ClientServerReplyMessageUPtr & reply)
@@ -10742,7 +10741,7 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             description.ServiceName,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent);
@@ -10806,11 +10805,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             name,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalDeleteSystemService(AsyncOperationSPtr const & operation)
@@ -10830,7 +10829,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginInternalLocationChangeNotificationRequest(
-        vector<ServiceLocationNotificationRequestData> && requests,
+        std::vector<ServiceLocationNotificationRequestData> && requests,
         FabricActivityHeader && activityHeader,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -10839,19 +10838,19 @@ namespace Client
 
         return AsyncOperation::CreateAndStart<LocationChangeNotificationAsyncOperation>(
             *this,
-            move(requests),
-            move(activityHeader),
+            std::move(requests),
+            std::move(activityHeader),
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndInternalLocationChangeNotificationRequest(
         AsyncOperationSPtr const & operation,
-        /* [in][out] */ vector<ResolvedServicePartitionSPtr> & addresses,
-        /* [in][out] */ vector<AddressDetectionFailureSPtr> & failures,
+        /* [in][out] */ std::vector<ResolvedServicePartitionSPtr> & addresses,
+        /* [in][out] */ std::vector<AddressDetectionFailureSPtr> & failures,
         /* [out] */ bool & updateNonProcessedRequest,
-        /* [in][out] */ unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
+        /* [in][out] */ std::unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
         /* [in][out] */ FabricActivityHeader & activityHeader)
     {
         return LocationChangeNotificationAsyncOperation::End(
@@ -10868,7 +10867,7 @@ namespace Client
     //
 
     AsyncOperationSPtr FabricClientImpl::Test_BeginCreateNamespaceManager(
-        wstring const & svcName,
+        std::wstring const & svcName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -10890,7 +10889,7 @@ namespace Client
 
         ServiceDescription svcDescription;
 
-        svcDescription.Name = wstring(svcName);
+        svcDescription.Name = std::wstring(svcName);
 
         svcDescription.Type = ServiceTypeIdentifier(
             ServicePackageIdentifier(),
@@ -10904,11 +10903,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::Test_EndCreateNamespaceManager(AsyncOperationSPtr const &operation)
@@ -10924,7 +10923,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::Test_BeginResolveNamespaceManager(
-        wstring const & svcName,
+        std::wstring const & svcName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const &parent)
@@ -10946,16 +10945,16 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             NamingUri::RootNamingUri,
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::Test_EndResolveNamespaceManager(
         AsyncOperationSPtr const &operation,
-        /* [out] */ wstring & result)
+        /* [out] */ std::wstring & result)
     {
         if (operation->FailedSynchronously)
         {
@@ -10983,8 +10982,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::Test_BeginTestNamespaceManager(
-        wstring const & svcName,
-        size_t byteCount,
+        std::wstring const & svcName,
+        std::size_t byteCount,
         ISendTarget::SPtr const & directTarget,
         SystemServiceLocation const & primaryLocation,
         bool gatewayProxy,
@@ -11006,7 +11005,7 @@ namespace Client
             parent);
     }
 
-    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, /* [out] */ vector<::byte> & result)
+    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, /* [out] */ std::vector<::byte> & result)
     {
         (void)result;
         if (operation->FailedSynchronously)
@@ -11017,7 +11016,7 @@ namespace Client
         return CompletedAsyncOperation::End(operation);
     }
 
-    void FabricClientImpl::UpdateSecurityFromConfig(weak_ptr<ComponentRoot> const & rootWPtr)
+    void FabricClientImpl::UpdateSecurityFromConfig(std::weak_ptr<ComponentRoot> const & rootWPtr)
     {
         auto rootSPtr = rootWPtr.lock();
         if (rootSPtr)
@@ -11110,7 +11109,7 @@ namespace Client
         {
             WriteInfo(LifeCycleTraceComponent, traceContext_, "SetSecurityFromConfig(): Settings - {0}", clientSecuritySettings);
 
-            error = this->SetSecurity(move(clientSecuritySettings));
+            error = this->SetSecurity(std::move(clientSecuritySettings));
 
             if (!error.IsSuccess())
             {
@@ -11171,7 +11170,7 @@ namespace Client
 
         // Mark the settings as stale to let other users know that they should get the latest value
         settings_->MarkAsStale();
-        settings_ = make_shared<FabricClientInternalSettings>(traceContext_, keepAliveIntervalInSeconds);
+        settings_ = std::make_shared<FabricClientInternalSettings>(traceContext_, keepAliveIntervalInSeconds);
 
         if (clientConnectionManager_)
         {
@@ -11213,7 +11212,7 @@ namespace Client
 
         // Mark the settings as stale to let other users know that they should get the latest value
         settings_->MarkAsStale();
-        settings_ = make_shared<FabricClientInternalSettings>(traceContext_, move(newSettings));
+        settings_ = std::make_shared<FabricClientInternalSettings>(traceContext_, std::move(newSettings));
 
         return ErrorCode(ErrorCodeValue::Success);
     }
@@ -11224,7 +11223,7 @@ namespace Client
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess()) { return error; }
-        return healthClient_->HealthReportingClient.AddHealthReport(move(healthReport), move(sendOptions));
+        return healthClient_->HealthReportingClient.AddHealthReport(std::move(healthReport), std::move(sendOptions));
     }
 
     // GetClusterHealth
@@ -11525,16 +11524,16 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::InternalReportHealth(
-        vector<HealthReport> && reports,
+        std::vector<HealthReport> && reports,
         ServiceModel::HealthReportSendOptionsUPtr && sendOptions)
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess()) { return error; }
-        return healthClient_->HealthReportingClient.AddHealthReports(move(reports), move(sendOptions));
+        return healthClient_->HealthReportingClient.AddHealthReports(std::move(reports), std::move(sendOptions));
     }
 
     ErrorCode FabricClientImpl::HealthPreInitialize(
-        wstring const & sourceId,
+        std::wstring const & sourceId,
         FABRIC_HEALTH_REPORT_KIND kind,
         FABRIC_INSTANCE_ID instance)
     {
@@ -11544,7 +11543,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::HealthPostInitialize(
-        wstring const & sourceId,
+        std::wstring const & sourceId,
         FABRIC_HEALTH_REPORT_KIND kind,
         FABRIC_SEQUENCE_NUMBER sequence,
         FABRIC_SEQUENCE_NUMBER invalidateSequence)
@@ -11555,7 +11554,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::HealthGetProgress(
-        wstring const & sourceId,
+        std::wstring const & sourceId,
         FABRIC_HEALTH_REPORT_KIND kind,
         /* [in][out] */ FABRIC_SEQUENCE_NUMBER & progress)
     {
@@ -11565,7 +11564,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::HealthSkipSequence(
-        wstring const & sourceId,
+        std::wstring const & sourceId,
         FABRIC_HEALTH_REPORT_KIND kind,
         FABRIC_SEQUENCE_NUMBER sequence)
     {
@@ -11597,11 +11596,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             resource.FabricUri(),
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndSetAcl(
@@ -11632,11 +11631,11 @@ namespace Client
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
             *this,
             resource.FabricUri(),
-            move(message),
+            std::move(message),
             timeout,
             callback,
             parent,
-            move(error));
+            std::move(error));
     }
 
     ErrorCode FabricClientImpl::EndGetAcl(
@@ -11683,12 +11682,12 @@ namespace Client
         }
         else
         {
-            size_t instances = result->Locations.ServiceReplicaSet.ReplicaLocations.size();
+            std::size_t instances = result->Locations.ServiceReplicaSet.ReplicaLocations.size();
             return instances > 0;
         }
     }
 
-    bool FabricClientImpl::GetFabricUri(wstring const& uriString, /* [out] */ NamingUri &uri, bool allowSystemApplication)
+    bool FabricClientImpl::GetFabricUri(std::wstring const& uriString, /* [out] */ NamingUri &uri, bool allowSystemApplication)
     {
         if (!allowSystemApplication)
         {
@@ -11702,7 +11701,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::GetImageStoreClient(
-        wstring const & imageStoreConnectionString,
+        std::wstring const & imageStoreConnectionString,
         /* [out] */ RootedObjectPointer<IImageStore> & imageStore)
     {
         AcquireExclusiveLock lock(mapLock_);
@@ -11715,7 +11714,7 @@ namespace Client
         else
         {
             IClientFactoryPtr clientFactoryPtr;
-            FabricClientImplSPtr self = dynamic_pointer_cast<FabricClientImpl>(this->shared_from_this());
+            FabricClientImplSPtr self = std::dynamic_pointer_cast<FabricClientImpl>(this->shared_from_this());
             auto error = ClientFactory::CreateClientFactory(
                 self,
                 clientFactoryPtr);
@@ -11737,7 +11736,7 @@ namespace Client
                 return error;
             }
 
-            imageStoreClientsMap_.insert(make_pair(imageStoreConnectionString, move(store)));
+            imageStoreClientsMap_.insert(std::make_pair(imageStoreConnectionString, std::move(store)));
 
             iter = imageStoreClientsMap_.find(imageStoreConnectionString);
 
@@ -11826,8 +11825,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::OnClaimsRetrieval(
         ClientConnectionManager::HandlerId,
-        shared_ptr<ClaimsRetrievalMetadata> const & metadata,
-        /* [out] */ wstring & token)
+        std::shared_ptr<ClaimsRetrievalMetadata> const & metadata,
+        /* [out] */ std::wstring & token)
     {
         IClientConnectionEventHandlerPtr handler;
         {
@@ -11848,7 +11847,7 @@ namespace Client
         }
     }
 
-    ErrorCode FabricClientImpl::OnNotificationReceived(vector<ServiceNotificationResultSPtr> const & notificationResults)
+    ErrorCode FabricClientImpl::OnNotificationReceived(std::vector<ServiceNotificationResultSPtr> const & notificationResults)
     {
         IServiceNotificationEventHandlerPtr snap;
         {
@@ -11882,7 +11881,7 @@ namespace Client
         return error.ReadValue() == ErrorCodeValue::HostingDeploymentInProgress || error.ReadValue() == ErrorCodeValue::HostingServiceTypeNotRegistered;
     }
 
-    wstring FabricClientImpl::GetLocalGatewayAddress()
+    std::wstring FabricClientImpl::GetLocalGatewayAddress()
     {
         //
         // For fabricclient created inside the container needs to talk to the gateway running in the host.
@@ -11893,13 +11892,13 @@ namespace Client
         // fixed, this code works around by addressing the HOST using the default gateway address.
         //
 #if !defined(PLATFORM_UNIX)
-        wstring isContainerHostString;
+        std::wstring isContainerHostString;
         bool isContainerHost = ContainerEnvironment::IsContainerHost();
         if (isContainerHost)
         {
             if (!NetworkType::IsMultiNetwork(ContainerEnvironment::GetContainerNetworkingMode()))
             {
-                    map<wstring, vector<wstring>> gatewayAddressPerAdapter;
+                    std::map<std::wstring, std::vector<std::wstring>> gatewayAddressPerAdapter;
                     auto error = IpUtility::GetGatewaysPerAdapter(gatewayAddressPerAdapter);
 
                     ASSERT_IF(!error.IsSuccess(), "Getting HOST IP failed - {0}", error);

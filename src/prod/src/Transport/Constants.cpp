@@ -12,16 +12,15 @@ import std;
 namespace Transport
 {
     using namespace Common;
-    using namespace std;
 
     StringLiteral const Constants::TcpTrace("Tcp");
     StringLiteral const Constants::MemoryTrace("Memory");
     StringLiteral const Constants::DemuxerTrace("Demuxer");
     StringLiteral const Constants::ConfigTrace("Config");
-    Global<wstring> const Constants::ClaimsTokenError = make_global<wstring>(L"ClaimsTokenError");
-    Global<wstring> const Constants::ConnectionAuth = make_global<wstring>(L"ConnectionAuth");
+    Global<std::wstring> const Constants::ClaimsTokenError = make_global<std::wstring>(L"ClaimsTokenError");
+    Global<std::wstring> const Constants::ConnectionAuth = make_global<std::wstring>(L"ConnectionAuth");
     StringLiteral const Constants::PartitionIdString("PartitionId");
-    Global<wstring> const Constants::PartitionIdWString = make_global<wstring>(L"PartitionId");
-    Global<wstring> const Constants::ClaimsMessageAction = make_global<wstring>(L"Claims");
-    Global<wstring> const Constants::ReconnectAction = make_global<wstring>(L"Reconnect");
+    Global<std::wstring> const Constants::PartitionIdWString = make_global<std::wstring>(L"PartitionId");
+    Global<std::wstring> const Constants::ClaimsMessageAction = make_global<std::wstring>(L"Claims");
+    Global<std::wstring> const Constants::ReconnectAction = make_global<std::wstring>(L"Reconnect");
 }

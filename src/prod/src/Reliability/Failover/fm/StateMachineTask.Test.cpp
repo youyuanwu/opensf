@@ -23,6 +23,7 @@
 #include "StateUpdateTask.h"
 #include "StatelessCheckTask.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -36,7 +37,6 @@ namespace FailoverManagerUnitTest
     using namespace Federation;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
-    using namespace std;
 
     class TestStateMachineTask
     {
@@ -49,32 +49,32 @@ namespace FailoverManagerUnitTest
         bool ClassCleanup();
 
         void CheckState(
-            wstring const &testName,
-            wstring inputFailoverUnitStr,
-            wstring expectedOutputFailoverUnitStr,
-            wstring expectedActions,
+            std::wstring const &testName,
+            std::wstring inputFailoverUnitStr,
+            std::wstring expectedOutputFailoverUnitStr,
+            std::wstring expectedActions,
             int expectedReplicaDifference = 0);
 
         void CheckMessage(
-            wstring const & testName,
-            wstring const& msgAction,
-            wstring msgBodyStr,
-            wstring inputFailoverUnitStr,
-            wstring expectedOutputFailoverUnitStr,
-            wstring expectedActionsStr,
-            wstring fromNode);
+            std::wstring const & testName,
+            std::wstring const& msgAction,
+            std::wstring msgBodyStr,
+            std::wstring inputFailoverUnitStr,
+            std::wstring expectedOutputFailoverUnitStr,
+            std::wstring expectedActionsStr,
+            std::wstring fromNode);
 
         void CheckPlbMovement(
-            wstring const& testName,
-            wstring movementStr,
-            wstring inputFailoverUnitStr,
-            wstring expectedOutputFailoverUnitStr,
-            wstring expectedActionsStr,
+            std::wstring const& testName,
+            std::wstring movementStr,
+            std::wstring inputFailoverUnitStr,
+            std::wstring expectedOutputFailoverUnitStr,
+            std::wstring expectedActionsStr,
             int expectedReplicaDifference);
 
         void CheckPlbAutoScale(
-            wstring const& testName,
-            wstring inputFailoverUnitStr,
+            std::wstring const& testName,
+            std::wstring inputFailoverUnitStr,
             int expectedTargetCount,
             int expectedReplicaDifference
         );
@@ -82,15 +82,15 @@ namespace FailoverManagerUnitTest
         ComponentRootSPtr root_;
         FailoverManagerSPtr fm_;
 
-        vector<StateMachineTaskUPtr> statelessTasks_;
-        vector<StateMachineTaskUPtr> statefulTasks_;
+        std::vector<StateMachineTaskUPtr> statelessTasks_;
+        std::vector<StateMachineTaskUPtr> statefulTasks_;
     };
 
     void TestStateMachineTask::CheckState(
-        wstring const & testName,
-        wstring inputFailoverUnitStr,
-        wstring expectedOutputFailoverUnitStr,
-        wstring expectedActions,
+        std::wstring const & testName,
+        std::wstring inputFailoverUnitStr,
+        std::wstring expectedOutputFailoverUnitStr,
+        std::wstring expectedActions,
         int expectedReplicaDifference)
     {
         Trace.WriteInfo("StateMachineTaskTestSource", "{0}", testName);
@@ -107,13 +107,13 @@ namespace FailoverManagerUnitTest
 
         ServiceDescription serviceDescription = ft->ServiceInfoObj->ServiceDescription;
 
-        FailoverUnitCacheEntrySPtr entry = make_shared<FailoverUnitCacheEntry>(*fm_, move(ft));
+        FailoverUnitCacheEntrySPtr entry = std::make_shared<FailoverUnitCacheEntry>(*fm_, std::move(ft));
         bool isDeleted;
         entry->Lock(TimeSpan::Zero, true, isDeleted);
         LockedFailoverUnitPtr failoverUnit(entry);
 
-        vector<StateMachineActionUPtr> actions;
-        vector<StateMachineTaskUPtr> const & tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
+        std::vector<StateMachineActionUPtr> actions;
+        std::vector<StateMachineTaskUPtr> const & tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
 
         failoverUnit->UpdatePointers(*fm_, fm_->NodeCacheObj, fm_->ServiceCacheObj);
 
@@ -122,17 +122,17 @@ namespace FailoverManagerUnitTest
             task->CheckFailoverUnit(failoverUnit, actions);
         }
 
-        wstring actualOutputFailoverUnitStr = TestHelper::FailoverUnitToString(failoverUnit.Current, serviceDescription);
+        std::wstring actualOutputFailoverUnitStr = TestHelper::FailoverUnitToString(failoverUnit.Current, serviceDescription);
 
-        vector<wstring> expectedActionVector;
-        StringUtility::Split<wstring>(expectedActions, expectedActionVector, L"|");
-        sort(expectedActionVector.begin(), expectedActionVector.end());
-        vector<wstring> actualActionVector = TestHelper::ActionsToString(actions);
+        std::vector<std::wstring> expectedActionVector;
+        StringUtility::Split<std::wstring>(expectedActions, expectedActionVector, L"|");
+        std::sort(expectedActionVector.begin(), expectedActionVector.end());
+        std::vector<std::wstring> actualActionVector = TestHelper::ActionsToString(actions);
 
         if (failoverUnit->IsQuorumLost())
         {
             actualActionVector.push_back(L"QuorumLost");
-            sort(actualActionVector.begin(), actualActionVector.end());
+            std::sort(actualActionVector.begin(), actualActionVector.end());
         }
 
         int actualReplicaDifference = failoverUnit->ReplicaDifference;
@@ -152,13 +152,13 @@ namespace FailoverManagerUnitTest
     }
 
     void TestStateMachineTask::CheckMessage(
-        wstring const & testName,
-        wstring const& msgAction,
-        wstring msgBodyStr,
-        wstring inputFailoverUnitStr,
-        wstring expectedOutputFailoverUnitStr,
-        wstring expectedActionsStr,
-        wstring fromNode)
+        std::wstring const & testName,
+        std::wstring const& msgAction,
+        std::wstring msgBodyStr,
+        std::wstring inputFailoverUnitStr,
+        std::wstring expectedOutputFailoverUnitStr,
+        std::wstring expectedActionsStr,
+        std::wstring fromNode)
     {
         Trace.WriteInfo("StateMachineTaskTestSource", "{0}", testName);
 
@@ -169,14 +169,14 @@ namespace FailoverManagerUnitTest
         TestHelper::TrimExtraSpaces(expectedActionsStr);
 
         FailoverUnitUPtr fuTemp = TestHelper::FailoverUnitFromString(inputFailoverUnitStr);
-        FailoverUnitCacheEntrySPtr entry = make_shared<FailoverUnitCacheEntry>(*fm_, move(fuTemp));
+        FailoverUnitCacheEntrySPtr entry = std::make_shared<FailoverUnitCacheEntry>(*fm_, std::move(fuTemp));
         bool isDeleted;
         entry->Lock(TimeSpan::Zero, true, isDeleted);
         LockedFailoverUnitPtr failoverUnit(entry);
 
         FailoverUnitUPtr msgFailoverUnit = TestHelper::FailoverUnitFromString(msgBodyStr);
 
-        vector<ReplicaDescription> msgReplicaDescriptions;
+        std::vector<ReplicaDescription> msgReplicaDescriptions;
         msgFailoverUnit->ForEachReplica([&](Replica& replica)
         {
             msgReplicaDescriptions.push_back(replica.ReplicaDescription);
@@ -184,13 +184,13 @@ namespace FailoverManagerUnitTest
 
         NodeId fromNodeId;
         NodeId::TryParse(fromNode, fromNodeId);
-        auto it = find_if(
+        auto it = std::find_if(
             msgReplicaDescriptions.begin(),
             msgReplicaDescriptions.end(),
             [fromNodeId](ReplicaDescription const& replicaDescription) { return (replicaDescription.FederationNodeId == fromNodeId); });
         NodeInstance from = it->FederationNodeInstance;
 
-        vector<StateMachineActionUPtr> actions;
+        std::vector<StateMachineActionUPtr> actions;
 
         if (msgAction == RSMessage::GetAddInstanceReply().Action ||
             msgAction == RSMessage::GetRemoveInstanceReply().Action ||
@@ -201,51 +201,51 @@ namespace FailoverManagerUnitTest
         {
             expect(msgReplicaDescriptions.size() == 1u) << fatal;
 
-            auto body = make_unique<ReplicaReplyMessageBody>(
+            auto body = std::make_unique<ReplicaReplyMessageBody>(
                 msgFailoverUnit->FailoverUnitDescription,
-                move(msgReplicaDescriptions.front()),
+                std::move(msgReplicaDescriptions.front()),
                 ErrorCode(ErrorCodeValue::Success));
 
-            FailoverUnitMessageTask<ReplicaReplyMessageBody> task(msgAction, move(body), *fm_, from);
+            FailoverUnitMessageTask<ReplicaReplyMessageBody> task(msgAction, std::move(body), *fm_, from);
             task.CheckFailoverUnit(failoverUnit, actions);
         }
         else if (msgAction == RSMessage::GetDoReconfigurationReply().Action)
         {
-            auto body = make_unique<ConfigurationReplyMessageBody>(
+            auto body = std::make_unique<ConfigurationReplyMessageBody>(
                 msgFailoverUnit->FailoverUnitDescription,
-                move(msgReplicaDescriptions),
+                std::move(msgReplicaDescriptions),
                 ErrorCode(ErrorCodeValue::Success));
 
-            FailoverUnitMessageTask<ConfigurationReplyMessageBody> task(msgAction, move(body), *fm_, from);
+            FailoverUnitMessageTask<ConfigurationReplyMessageBody> task(msgAction, std::move(body), *fm_, from);
             task.CheckFailoverUnit(failoverUnit, actions);
         }
         else if (msgAction == RSMessage::GetChangeConfiguration().Action)
         {
-            auto body = make_unique<ConfigurationMessageBody>(
+            auto body = std::make_unique<ConfigurationMessageBody>(
                 msgFailoverUnit->FailoverUnitDescription,
                 msgFailoverUnit->ServiceInfoObj->ServiceDescription,
-                move(msgReplicaDescriptions));
+                std::move(msgReplicaDescriptions));
 
-            FailoverUnitMessageTask<ConfigurationMessageBody> task(msgAction, move(body), *fm_, from);
+            FailoverUnitMessageTask<ConfigurationMessageBody> task(msgAction, std::move(body), *fm_, from);
             task.CheckFailoverUnit(failoverUnit, actions);
         }
 
-        wstring actualOutputFailoverUnitStr = TestHelper::FailoverUnitToString(failoverUnit.Current);
-        vector<wstring> expectedActionsVector;
-        StringUtility::Split<wstring>(expectedActionsStr, expectedActionsVector, L"|");
-        sort(expectedActionsVector.begin(), expectedActionsVector.end());
-        vector<wstring> actualActionsVector = TestHelper::ActionsToString(actions);
+        std::wstring actualOutputFailoverUnitStr = TestHelper::FailoverUnitToString(failoverUnit.Current);
+        std::vector<std::wstring> expectedActionsVector;
+        StringUtility::Split<std::wstring>(expectedActionsStr, expectedActionsVector, L"|");
+        std::sort(expectedActionsVector.begin(), expectedActionsVector.end());
+        std::vector<std::wstring> actualActionsVector = TestHelper::ActionsToString(actions);
 
         TestHelper::AssertEqual(expectedOutputFailoverUnitStr, actualOutputFailoverUnitStr, testName);
         TestHelper::AssertEqual(expectedActionsVector, actualActionsVector, testName);
     }
 
     void TestStateMachineTask::CheckPlbMovement(
-        wstring const& testName,
-        wstring movementStr,
-        wstring inputFailoverUnitStr,
-        wstring expectedOutputFailoverUnitStr,
-        wstring expectedActionsStr,
+        std::wstring const& testName,
+        std::wstring movementStr,
+        std::wstring inputFailoverUnitStr,
+        std::wstring expectedOutputFailoverUnitStr,
+        std::wstring expectedActionsStr,
         int expectedReplicaDifference)
     {
         Trace.WriteInfo("StateMachineTaskTestSource", "{0}", testName);
@@ -262,7 +262,7 @@ namespace FailoverManagerUnitTest
 
         ServiceDescription serviceDescription = ft->ServiceInfoObj->ServiceDescription;
 
-        FailoverUnitCacheEntrySPtr entry = make_shared<FailoverUnitCacheEntry>(*fm_, move(ft));
+        FailoverUnitCacheEntrySPtr entry = std::make_shared<FailoverUnitCacheEntry>(*fm_, std::move(ft));
         bool isDeleted;
         entry->Lock(TimeSpan::Zero, true, isDeleted);
         LockedFailoverUnitPtr failoverUnit(entry);
@@ -275,7 +275,7 @@ namespace FailoverManagerUnitTest
                 NodeInfoSPtr nodeInfo = replica.NodeInfoObj;
 
                 FabricVersionInstance versionInstance;
-                fm_->NodeCacheObj.NodeUp(move(nodeInfo), true /* IsVersionGatekeepingNeeded */, versionInstance);
+                fm_->NodeCacheObj.NodeUp(std::move(nodeInfo), true /* IsVersionGatekeepingNeeded */, versionInstance);
             }
             else
             {
@@ -283,17 +283,17 @@ namespace FailoverManagerUnitTest
             }
         });
 
-        vector<wstring> plbActionsStr;
-        StringUtility::Split<wstring>(movementStr, plbActionsStr, L"[");
+        std::vector<std::wstring> plbActionsStr;
+        StringUtility::Split<std::wstring>(movementStr, plbActionsStr, L"[");
 
-        vector<LoadBalancingComponent::FailoverUnitMovement::PLBAction> plbActions;
-        for (size_t i = 0; i < plbActionsStr.size(); i++)
+        std::vector<LoadBalancingComponent::FailoverUnitMovement::PLBAction> plbActions;
+        for (std::size_t i = 0; i < plbActionsStr.size(); i++)
         {
             StringUtility::TrimSpaces(plbActionsStr[i]);
-            StringUtility::TrimTrailing<wstring>(plbActionsStr[i], L"]");
+            StringUtility::TrimTrailing<std::wstring>(plbActionsStr[i], L"]");
 
-            vector<wstring> tokens;
-            StringUtility::Split<wstring>(plbActionsStr[i], tokens, L" ");
+            std::vector<std::wstring> tokens;
+            StringUtility::Split<std::wstring>(plbActionsStr[i], tokens, L" ");
 
             LoadBalancingComponent::FailoverUnitMovementType::Enum plbActionType = TestHelper::PlbMovementActionTypeFromString(tokens[0]);
             NodeId sourceNodeId = TestHelper::CreateNodeId(Int32_Parse(tokens[1]));
@@ -309,42 +309,42 @@ namespace FailoverManagerUnitTest
                 plbActionType,
                 Reliability::LoadBalancingComponent::PLBSchedulerActionType::None);
 
-            plbActions.push_back(move(plbAction));
+            plbActions.push_back(std::move(plbAction));
         }
 
         // Get the movement
-        wstring serviceName = failoverUnit->ServiceName;
+        std::wstring serviceName = failoverUnit->ServiceName;
         LoadBalancingComponent::FailoverUnitMovement movement(
             failoverUnit->Id.Guid,
-            move(serviceName),
+            std::move(serviceName),
             failoverUnit->IsStateful,
             failoverUnit->UpdateVersion,
             false, // IsFailoverUnitInTransition
-            move(plbActions));
+            std::move(plbActions));
 
-        vector<StateMachineActionUPtr> actions;
+        std::vector<StateMachineActionUPtr> actions;
 
         DynamicStateMachineTaskUPtr movementTask(
-            new MovementTask(*fm_, fm_->NodeCacheObj, move(movement), move(LoadBalancingComponent::DecisionToken(Guid::Empty(), 0))));
+            new MovementTask(*fm_, fm_->NodeCacheObj, std::move(movement), std::move(LoadBalancingComponent::DecisionToken(Guid::Empty(), 0))));
         movementTask->CheckFailoverUnit(failoverUnit, actions);
 
-        vector<StateMachineTaskUPtr> const& tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
+        std::vector<StateMachineTaskUPtr> const& tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
         for (StateMachineTaskUPtr const& task : tasks)
         {
             task->CheckFailoverUnit(failoverUnit, actions);
         }
 
-        wstring actualOutputFailoverUnitStr = TestHelper::FailoverUnitToString(failoverUnit.Current, serviceDescription);
+        std::wstring actualOutputFailoverUnitStr = TestHelper::FailoverUnitToString(failoverUnit.Current, serviceDescription);
 
-        vector<wstring> expectedActionVector;
-        StringUtility::Split<wstring>(expectedActionsStr, expectedActionVector, L"|");
-        sort(expectedActionVector.begin(), expectedActionVector.end());
-        vector<wstring> actualActionVector = TestHelper::ActionsToString(actions);
+        std::vector<std::wstring> expectedActionVector;
+        StringUtility::Split<std::wstring>(expectedActionsStr, expectedActionVector, L"|");
+        std::sort(expectedActionVector.begin(), expectedActionVector.end());
+        std::vector<std::wstring> actualActionVector = TestHelper::ActionsToString(actions);
 
         if (failoverUnit->IsQuorumLost())
         {
             actualActionVector.push_back(L"QuorumLost");
-            sort(actualActionVector.begin(), actualActionVector.end());
+            std::sort(actualActionVector.begin(), actualActionVector.end());
         }
 
         int actualReplicaDifference = failoverUnit->ReplicaDifference;
@@ -364,8 +364,8 @@ namespace FailoverManagerUnitTest
     }
 
     void TestStateMachineTask::CheckPlbAutoScale(
-        wstring const& testName,
-        wstring inputFailoverUnitStr,
+        std::wstring const& testName,
+        std::wstring inputFailoverUnitStr,
         int expectedTargetCount,
         int expectedReplicaDifference)
     {
@@ -375,9 +375,9 @@ namespace FailoverManagerUnitTest
         TestHelper::TrimExtraSpaces(inputFailoverUnitStr);
 
         //create a scaling policy
-        vector<ServiceScalingPolicyDescription> scalingPolicies;
-        ScalingMechanismSPtr mechanism = make_shared<Reliability::InstanceCountScalingMechanism>(1, 2, 1);
-        ScalingTriggerSPtr trigger = make_shared<Reliability::AveragePartitionLoadScalingTrigger>(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 100, 200, 40);
+        std::vector<ServiceScalingPolicyDescription> scalingPolicies;
+        ScalingMechanismSPtr mechanism = std::make_shared<Reliability::InstanceCountScalingMechanism>(1, 2, 1);
+        ScalingTriggerSPtr trigger = std::make_shared<Reliability::AveragePartitionLoadScalingTrigger>(*ServiceModel::Constants::SystemMetricNameMemoryInMB, 100, 200, 40);
         scalingPolicies.push_back(ServiceScalingPolicyDescription(trigger, mechanism));
 
         FailoverUnitUPtr ft = TestHelper::FailoverUnitFromString(inputFailoverUnitStr, scalingPolicies);
@@ -386,20 +386,20 @@ namespace FailoverManagerUnitTest
 
         ServiceDescription serviceDescription = ft->ServiceInfoObj->ServiceDescription;
 
-        FailoverUnitCacheEntrySPtr entry = make_shared<FailoverUnitCacheEntry>(*fm_, move(ft));
+        FailoverUnitCacheEntrySPtr entry = std::make_shared<FailoverUnitCacheEntry>(*fm_, std::move(ft));
         bool isDeleted;
         entry->Lock(TimeSpan::Zero, true, isDeleted);
         LockedFailoverUnitPtr failoverUnit(entry);
         failoverUnit->UpdatePointers(*fm_, fm_->NodeCacheObj, fm_->ServiceCacheObj);
 
-        vector<StateMachineActionUPtr> actions;
+        std::vector<StateMachineActionUPtr> actions;
 
         DynamicStateMachineTaskUPtr autoscaleTask(
             new AutoScalingTask(expectedTargetCount));
 
         autoscaleTask->CheckFailoverUnit(failoverUnit, actions);
 
-        vector<StateMachineTaskUPtr> const& tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
+        std::vector<StateMachineTaskUPtr> const& tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
         for (StateMachineTaskUPtr const& task : tasks)
         {
             task->CheckFailoverUnit(failoverUnit, actions);
@@ -437,15 +437,15 @@ namespace FailoverManagerUnitTest
         // test if the text parser works
         ServiceModel::ApplicationIdentifier appId;
         ServiceModel::ApplicationIdentifier::FromString(L"TestApp_App0", appId);
-        ApplicationInfoSPtr applicationInfo = make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
-        ApplicationEntrySPtr applicationEntry = make_shared<CacheEntry<ApplicationInfo>>(move(applicationInfo));
-        wstring serviceTypeName = L"TestServiceType";
+        ApplicationInfoSPtr applicationInfo = std::make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
+        ApplicationEntrySPtr applicationEntry = std::make_shared<CacheEntry<ApplicationInfo>>(std::move(applicationInfo));
+        std::wstring serviceTypeName = L"TestServiceType";
         ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), serviceTypeName);
-        wstring placementConstraints = L"";
+        std::wstring placementConstraints = L"";
         int scaleoutCount = 0;
-        auto serviceType = make_shared<ServiceType>(typeId, applicationEntry);
-        ServiceInfoSPtr serviceInfo = make_shared<ServiceInfo>(
-            ServiceDescription(L"TestService", 0, 0, 1, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>()),
+        auto serviceType = std::make_shared<ServiceType>(typeId, applicationEntry);
+        ServiceInfoSPtr serviceInfo = std::make_shared<ServiceInfo>(
+            ServiceDescription(L"TestService", 0, 0, 1, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<::byte>()),
             serviceType,
             FABRIC_INVALID_SEQUENCE_NUMBER,
             false);
@@ -465,10 +465,10 @@ namespace FailoverManagerUnitTest
                 PersistenceState::NoChange));
 
         NodeInstance nodeInstance = TestHelper::CreateNodeInstance(0, 1);
-        NodeInfoSPtr nodeInfo = make_shared<NodeInfo>(nodeInstance, NodeDescription(), true, true, false, DateTime::Now());
+        NodeInfoSPtr nodeInfo = std::make_shared<NodeInfo>(nodeInstance, NodeDescription(), true, true, false, DateTime::Now());
 
         failoverUnit1->AddReplica(
-            move(nodeInfo),
+            std::move(nodeInfo),
             0, // ReplicaId
             1, // InstanceId
             ReplicaStates::Ready,
@@ -484,7 +484,7 @@ namespace FailoverManagerUnitTest
         failoverUnit1->PostUpdate(DateTime::Now());
         failoverUnit1->PostCommit(failoverUnit1->OperationLSN + 1);
 
-        wstring str = TestHelper::FailoverUnitToString(failoverUnit1);
+        std::wstring str = TestHelper::FailoverUnitToString(failoverUnit1);
 
         FailoverUnitUPtr failoverUnit2 = TestHelper::FailoverUnitFromString(str);
 
@@ -1588,17 +1588,17 @@ namespace FailoverManagerUnitTest
         config_plb.PLBRefreshInterval = (TimeSpan::MaxValue); //set so that PLB won't spawn threads to balance empty data structures in functional tests
         config_plb.ProcessPendingUpdatesInterval = (TimeSpan::MaxValue);//set so that PLB won't spawn threads to balance empty data structures in functional tests
 
-        root_ = make_shared<ComponentRoot>();
+        root_ = std::make_shared<ComponentRoot>();
         fm_ = TestHelper::CreateFauxFM(*root_);
 
-        statelessTasks_.push_back(make_unique<StateUpdateTask>(*fm_, fm_->NodeCacheObj));
-        statelessTasks_.push_back(make_unique<StatelessCheckTask>(*fm_, fm_->NodeCacheObj));
-        statelessTasks_.push_back(make_unique<PendingTask>(*fm_));
+        statelessTasks_.push_back(std::make_unique<StateUpdateTask>(*fm_, fm_->NodeCacheObj));
+        statelessTasks_.push_back(std::make_unique<StatelessCheckTask>(*fm_, fm_->NodeCacheObj));
+        statelessTasks_.push_back(std::make_unique<PendingTask>(*fm_));
 
-        statefulTasks_.push_back(make_unique<StateUpdateTask>(*fm_, fm_->NodeCacheObj));
-        statefulTasks_.push_back(make_unique<ReconfigurationTask>(fm_.get()));
-        statefulTasks_.push_back(make_unique<PlacementTask>(*fm_));
-        statefulTasks_.push_back(make_unique<PendingTask>(*fm_));
+        statefulTasks_.push_back(std::make_unique<StateUpdateTask>(*fm_, fm_->NodeCacheObj));
+        statefulTasks_.push_back(std::make_unique<ReconfigurationTask>(fm_.get()));
+        statefulTasks_.push_back(std::make_unique<PlacementTask>(*fm_));
+        statefulTasks_.push_back(std::make_unique<PendingTask>(*fm_));
 
         return true;
     }

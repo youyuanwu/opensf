@@ -9,15 +9,14 @@ import std;
 import opensf.store.diagnostics;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
-const size_t CopyStatistics::PartialCopyIndex = 0;
-const size_t CopyStatistics::FullCopyIndex = 1;
-const size_t CopyStatistics::FileStreamCopyIndex = 2;
-const size_t CopyStatistics::FileStreamRebuildCopyIndex = 3;
-const size_t CopyStatistics::FalseProgressIndex = 4;
-const size_t CopyStatistics::StaleSecondaryIndex = 5;
+const std::size_t CopyStatistics::PartialCopyIndex = 0;
+const std::size_t CopyStatistics::FullCopyIndex = 1;
+const std::size_t CopyStatistics::FileStreamCopyIndex = 2;
+const std::size_t CopyStatistics::FileStreamRebuildCopyIndex = 3;
+const std::size_t CopyStatistics::FalseProgressIndex = 4;
+const std::size_t CopyStatistics::StaleSecondaryIndex = 5;
 
 CopyStatistics::CopyStatistics()
     : stats_()
@@ -92,14 +91,14 @@ std::uint64_t CopyStatistics::GetStaleSecondaryCount()
     return GetCount(StaleSecondaryIndex);
 }
 
-std::uint64_t CopyStatistics::IncrementCount(size_t index)
+std::uint64_t CopyStatistics::IncrementCount(std::size_t index)
 {
     AcquireWriteLock lock(statsLock_);
 
     return ++stats_[index];
 }
 
-std::uint64_t CopyStatistics::GetCount(size_t index)
+std::uint64_t CopyStatistics::GetCount(std::size_t index)
 {
     AcquireReadLock lock(statsLock_);
 

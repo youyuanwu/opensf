@@ -10,7 +10,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
 

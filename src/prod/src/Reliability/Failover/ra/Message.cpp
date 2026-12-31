@@ -9,7 +9,6 @@
 import std;
 import opensf.failover.ra.routing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;

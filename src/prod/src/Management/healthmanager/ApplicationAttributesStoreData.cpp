@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringUtility.h"
@@ -16,7 +15,6 @@ import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Query;
@@ -75,7 +73,7 @@ void ApplicationAttributesStoreData::SetAppHealthPolicy(ServiceModel::Applicatio
 { 
     appHealthPolicyString_ = policy.ToString(); 
     attributeFlags_.SetAppHealthPolicy();
-    appHealthPolicy_ = make_shared<ApplicationHealthPolicy>(move(policy));
+    appHealthPolicy_ = std::make_shared<ApplicationHealthPolicy>(std::move(policy));
 }
 
 void ApplicationAttributesStoreData::OnCompleteLoadFromStore()
@@ -85,7 +83,7 @@ void ApplicationAttributesStoreData::OnCompleteLoadFromStore()
         ApplicationHealthPolicy policy;
         auto error = ApplicationHealthPolicy::FromString(appHealthPolicyString_, policy);
         ASSERT_IFNOT(error.IsSuccess(), "{0}: error parsing app health policy: {1}", this->ReplicaActivityId.TraceId, appHealthPolicyString_);
-        appHealthPolicy_ = make_shared<ApplicationHealthPolicy>(move(policy));
+        appHealthPolicy_ = std::make_shared<ApplicationHealthPolicy>(std::move(policy));
     }
 }
 
@@ -148,7 +146,7 @@ void ApplicationAttributesStoreData::SetAttributes(
             {
                 appHealthPolicyString_ = it->second;
                 attributeFlags_.SetAppHealthPolicy();
-                appHealthPolicy_ = make_shared<ApplicationHealthPolicy>(move(policy));
+                appHealthPolicy_ = std::make_shared<ApplicationHealthPolicy>(std::move(policy));
             }
             else
             {

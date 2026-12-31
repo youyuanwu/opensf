@@ -11,13 +11,12 @@
 #include "Test.Utility.TestLog.h"
 #include "Test.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 using namespace Common;
 using namespace Reliability;
@@ -55,13 +54,13 @@ void ReliabilityUnitTest::VerifyWithinConfidenceInterval(
     double upperBoundMultiplier
     )
 {
-    wstring text = L"VerifyWithinConfidenceInterval: " + wformatString(expected * lowerBoundMultiplier) + L" <= " + wformatString(actual) + L" <= " + wformatString(expected * upperBoundMultiplier);
+    std::wstring text = L"VerifyWithinConfidenceInterval: " + wformatString(expected * lowerBoundMultiplier) + L" <= " + wformatString(actual) + L" <= " + wformatString(expected * upperBoundMultiplier);
     TestLog::WriteInfo(text);
     expect(expected * lowerBoundMultiplier <= actual) << fatal;
     expect(actual <= expected * upperBoundMultiplier) << fatal;
 }
 
-wstring ReliabilityUnitTest::GetRandomString(wstring const & prefix, Random& random)
+std::wstring ReliabilityUnitTest::GetRandomString(std::wstring const & prefix, Random& random)
 {
     wchar_t charTable[] = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'};
 
@@ -69,7 +68,7 @@ wstring ReliabilityUnitTest::GetRandomString(wstring const & prefix, Random& ran
     // Good enough for our tests
     int length = random.Next(1, 20);
 
-    wstring rv;
+    std::wstring rv;
     for(int i = 0; i < length; i++)
     {
         int index = random.Next(std::size(charTable));

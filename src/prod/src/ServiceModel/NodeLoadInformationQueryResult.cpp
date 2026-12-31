@@ -14,7 +14,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,7 +25,7 @@ NodeLoadInformationQueryResult::NodeLoadInformationQueryResult(
     std::wstring const & nodeName,
     std::vector<ServiceModel::NodeLoadMetricInformation> && nodeLoadMetricInformation):
     nodeName_(nodeName),
-    nodeLoadMetricInformation_(move(nodeLoadMetricInformation))
+    nodeLoadMetricInformation_(std::move(nodeLoadMetricInformation))
 {
 }
 
@@ -68,11 +67,11 @@ void NodeLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common::Form
 
 std::wstring NodeLoadInformationQueryResult::ToString() const
 {    
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<NodeLoadInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

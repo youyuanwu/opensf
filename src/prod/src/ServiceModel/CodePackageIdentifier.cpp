@@ -13,11 +13,10 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-GlobalWString CodePackageIdentifier::EnvVarName_CodePackageName = make_global<wstring>(L"Fabric_CodePackageName");
+GlobalWString CodePackageIdentifier::EnvVarName_CodePackageName = make_global<std::wstring>(L"Fabric_CodePackageName");
 
 CodePackageIdentifier::CodePackageIdentifier()
     : servicePackageId_(),
@@ -27,7 +26,7 @@ CodePackageIdentifier::CodePackageIdentifier()
 
 CodePackageIdentifier::CodePackageIdentifier(
     ServicePackageIdentifier const& servicePackageId, 
-    wstring const & codePackageName)
+    std::wstring const & codePackageName)
     : servicePackageId_(servicePackageId),
     codePackageName_(codePackageName)
 {
@@ -40,8 +39,8 @@ CodePackageIdentifier::CodePackageIdentifier(CodePackageIdentifier const & other
 }
 
 CodePackageIdentifier::CodePackageIdentifier(CodePackageIdentifier && other)
-    : servicePackageId_(move(other.servicePackageId_)),
-    codePackageName_(move(other.codePackageName_))
+    : servicePackageId_(std::move(other.servicePackageId_)),
+    codePackageName_(std::move(other.codePackageName_))
 {
 }
 
@@ -60,8 +59,8 @@ CodePackageIdentifier const & CodePackageIdentifier::operator = (CodePackageIden
 {
     if (this != &other)
     {
-        this->servicePackageId_ = move(other.servicePackageId_);
-        this->codePackageName_ = move(other.codePackageName_);
+        this->servicePackageId_ = std::move(other.servicePackageId_);
+        this->codePackageName_ = std::move(other.codePackageName_);
     }
 
     return *this;
@@ -109,7 +108,7 @@ void CodePackageIdentifier::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write("}");
 }
 
-wstring CodePackageIdentifier::ToString() const
+std::wstring CodePackageIdentifier::ToString() const
 {
     return (ServicePackageId.ToString() + L":" + CodePackageName);
 }
@@ -151,7 +150,7 @@ void CodePackageIdentifier::ToEnvironmentMap(EnvironmentMap & envMap) const
 std::string CodePackageIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "CodePackageIdentifier {ServicePackageId = {0}, CodePackageName = {1}}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ServiceModel::ServicePackageIdentifier>(format, name + ".servicePackageId", index);
     traceEvent.AddEventField<std::wstring>(format, name + ".codePackageName", index);

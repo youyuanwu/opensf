@@ -12,7 +12,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Query;
-using namespace std;
 using namespace Management::FaultAnalysisService;
 
 StringLiteral const TraceComponent("FaultAnalysisServiceAgentQueryMessageHandler");
@@ -27,8 +26,8 @@ FaultAnalysisServiceAgentQueryMessageHandler::FaultAnalysisServiceAgentQueryMess
     AsyncOperationSPtr const & root)
     : ClientRequestAsyncOperation(
     owner,
-    move(request),
-    move(requestContext),
+    std::move(request),
+    std::move(requestContext),
     timeout,
     callback,
     root)
@@ -53,7 +52,7 @@ ErrorCode FaultAnalysisServiceAgentQueryMessageHandler::EndAcceptRequest(AsyncOp
     ErrorCode error = queryMessageHandler_->EndProcessQueryMessage(operation, reply);
     if (error.IsSuccess())
     {
-        SetReply(move(reply));
+        SetReply(std::move(reply));
     }
 
     return error;

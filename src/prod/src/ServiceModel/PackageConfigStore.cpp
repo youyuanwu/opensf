@@ -15,7 +15,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -24,8 +23,8 @@ using namespace ServiceModel;
 //
 
 PackageConfigStore::PackageConfigStore(
-    wstring const & servicePackageFileName, 
-    wstring const & configPackageName,
+    std::wstring const & servicePackageFileName,
+    std::wstring const & configPackageName,
     ConfigSettingsConfigStore::Preprocessor const & preprocessor)
     : MonitoredConfigSettingsConfigStore(servicePackageFileName, preprocessor),
     servicePackageFileName_(servicePackageFileName),
@@ -39,11 +38,11 @@ PackageConfigStore::~PackageConfigStore()
 }
 
 PackageConfigStoreSPtr PackageConfigStore::Create(
-    wstring const & servicePackageFileName, 
-    wstring const & configPackageName,
+    std::wstring const & servicePackageFileName,
+    std::wstring const & configPackageName,
     PackageConfigStore::Preprocessor const & preprocessor)
 {
-    auto store = make_shared<PackageConfigStore>(servicePackageFileName, configPackageName, preprocessor);
+    auto store = std::make_shared<PackageConfigStore>(servicePackageFileName, configPackageName, preprocessor);
     auto error = store->EnableChangeMonitoring();
     if (!error.IsSuccess())
     {
@@ -66,7 +65,7 @@ ErrorCode PackageConfigStore::LoadConfigSettings(/* [out] */ ConfigSettings & se
         return error; 
     }
 
-    wstring configPackageVersion;
+    std::wstring configPackageVersion;
     bool found = false;
     for(auto iter = packageDescription.DigestedConfigPackages.begin(); 
         iter != packageDescription.DigestedConfigPackages.end(); 
@@ -85,9 +84,9 @@ ErrorCode PackageConfigStore::LoadConfigSettings(/* [out] */ ConfigSettings & se
         return ErrorCode(ErrorCodeValue::NotFound); 
     }
 
-    wstring appFolderPath = Path::GetDirectoryName(servicePackageFileName_);
-    wstring configPackageFolder = Path::Combine(appFolderPath, wformatString("{0}.{1}", configPackageName_, configPackageVersion));
-    wstring configSettingsFile = Path::Combine(configPackageFolder, L"Settings.xml");
+    std::wstring appFolderPath = Path::GetDirectoryName(servicePackageFileName_);
+    std::wstring configPackageFolder = Path::Combine(appFolderPath, wformatString("{0}.{1}", configPackageName_, configPackageVersion));
+    std::wstring configSettingsFile = Path::Combine(configPackageFolder, L"Settings.xml");
 
     error = ServiceModel::Parser::ParseConfigSettings(configSettingsFile, settings);
     if (!error.IsSuccess()) 

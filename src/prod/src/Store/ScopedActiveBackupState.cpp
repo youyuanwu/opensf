@@ -11,7 +11,6 @@ import std;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {

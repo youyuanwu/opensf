@@ -23,6 +23,8 @@ Revision History:
 #include <ktl.h>
 #include <ktrace.h>
 
+import std;
+
 
 KCachedBlockFile::~KCachedBlockFile() = default;
 

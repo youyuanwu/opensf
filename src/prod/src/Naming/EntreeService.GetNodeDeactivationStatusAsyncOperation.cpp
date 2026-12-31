@@ -12,7 +12,6 @@ import opensf.naming.gateway;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -63,14 +62,14 @@ namespace Naming
         auto const & thisSPtr = operation->Parent;
 
         NodeDeactivationStatus::Enum status;
-        vector<NodeProgress> progressDetails;
+        std::vector<NodeProgress> progressDetails;
         auto error = this->Properties.AdminClient.EndGetNodeDeactivationsStatus(operation, status, progressDetails);
 
         if (error.IsSuccess())
         {
             this->SetReplyAndComplete(
                 thisSPtr, 
-                NamingMessage::GetNodeDeactivationStatusReply(NodeDeactivationStatusReplyMessageBody(error.ReadValue(), status, move(progressDetails))), 
+                NamingMessage::GetNodeDeactivationStatusReply(NodeDeactivationStatusReplyMessageBody(error.ReadValue(), status, std::move(progressDetails))),
                 error);
         }
         else if (this->IsRetryable(error))

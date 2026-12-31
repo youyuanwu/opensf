@@ -22,8 +22,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace Common
 {
     template <typename TBuf>
@@ -75,9 +73,9 @@ namespace Common
 
     static const FormatOptions hexByteFormat(2, true, "x");
 
-    wstring ByteBufferToString(ByteBuffer const & buf)
+    std::wstring ByteBufferToString(ByteBuffer const & buf)
     {
-        wstring str;
+        std::wstring str;
         StringWriter w(str);
         for (auto b : buf)
         {
@@ -161,7 +159,7 @@ namespace Common
         return bio; 
     }
 
-    BioUPtr CreateBioMemFromBufferAndSize(unsigned char const* buffer, size_t size)
+    BioUPtr CreateBioMemFromBufferAndSize(unsigned char const* buffer, std::size_t size)
     {
         BioUPtr bio(BIO_new(BIO_s_mem()));
         if (!bio)
@@ -242,7 +240,7 @@ namespace Common
     }
 
     template <typename T>
-    CryptObjContext<T>::CryptObjContext(T* obj, string const & filePath) : obj_(obj), filePath_(move(filePath))
+    CryptObjContext<T>::CryptObjContext(T* obj, std::string const & filePath) : obj_(obj), filePath_(std::move(filePath))
     {
         assert(!deleter_);
         Trace.WriteNoise(CryptObjContextTrace, "{0}: ctor: obj_ = {1}, filePath_ = {2}", TextTraceThis, TextTracePtr(obj_), filePath_);
@@ -251,7 +249,7 @@ namespace Common
 
     template <typename T>
     CryptObjContext<T>::CryptObjContext(CryptObjContext && other)
-        : obj_(other.obj_), deleter_(other.deleter_), filePath_(move(other.filePath_))
+        : obj_(other.obj_), deleter_(other.deleter_), filePath_(std::move(other.filePath_))
     {
         Trace.WriteNoise(CryptObjContextTrace, "{0}: ctor: obj_ = {1}, filePath_ = {2}", TextTraceThis, TextTracePtr(obj_), filePath_);
         other.obj_ = nullptr;
@@ -294,7 +292,7 @@ namespace Common
         deleter_ = other.deleter_;
         other.deleter_ = nullptr;
 
-        filePath_ = move(other.filePath_);
+        filePath_ = std::move(other.filePath_);
 
         return *this;
     }
@@ -310,12 +308,12 @@ namespace Common
         return obj;
     }
 
-    X509Context::X509Context(X509* obj, string const & filePath) : CryptObjContext(obj, filePath)
+    X509Context::X509Context(X509* obj, std::string const & filePath) : CryptObjContext(obj, filePath)
     {
         deleter_ = X509_free;
     }
 
-    PrivKeyContext::PrivKeyContext(EVP_PKEY* obj, string const & filePath) : CryptObjContext(obj, filePath)
+    PrivKeyContext::PrivKeyContext(EVP_PKEY* obj, std::string const & filePath) : CryptObjContext(obj, filePath)
     {
         deleter_ = EVP_PKEY_free;
     }

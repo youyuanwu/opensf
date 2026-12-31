@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;
@@ -21,7 +20,7 @@ NodeEntity::NodeEntity(
     /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
-        move(attributes), 
+        std::move(attributes),
         healthManagerReplica, 
         true /*considerSystemErrorUnhealthy*/, 
         true /*expectSystemReports*/, 
@@ -61,7 +60,7 @@ Common::ErrorCode NodeEntity::UpdateContextHealthPoliciesCallerHoldsLock(
 {
     if (!context.ClusterPolicy)
     {
-        shared_ptr<ClusterHealthPolicy> policy;
+        std::shared_ptr<ClusterHealthPolicy> policy;
         auto error = this->EntityManager->Cluster.GetClusterHealthPolicy(policy);
 
         if (!error.IsSuccess())
@@ -69,7 +68,7 @@ Common::ErrorCode NodeEntity::UpdateContextHealthPoliciesCallerHoldsLock(
             return error;
         }
         
-        context.ClusterPolicy = move(policy);
+        context.ClusterPolicy = std::move(policy);
     }
     
     return ErrorCode(ErrorCodeValue::Success);
@@ -85,11 +84,11 @@ Common::ErrorCode NodeEntity::SetDetailQueryResult(
     auto & castedAttributes = GetCastedAttributes(attributes);
 
     // Create node health without passing the unhealthy evaluations.
-    auto health = make_unique<NodeHealth>(
+    auto health = std::make_unique<NodeHealth>(
         castedAttributes.NodeName,
-        move(queryEvents),
+        std::move(queryEvents),
         entityEventsState,
-        move(unhealthyEvaluations));
+        std::move(unhealthyEvaluations));
 
     auto error = health->UpdateUnhealthyEvalautionsPerMaxAllowedSize(QueryRequestContext::GetMaxAllowedSize());
     if (!error.IsSuccess())

@@ -10,7 +10,6 @@ import std;
 import opensf.win32.errors;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace FileStoreService;
@@ -20,7 +19,7 @@ StringLiteral const TraceComponent("ImpersonatedSMBCopyContext");
 ImpersonatedSMBCopyContext::ImpersonatedSMBCopyContext(
     AccessTokensCollection && accessTokens,
     GetAccessTokensCallback getAccessTokensCallback)
-    : accessTokens_(move(accessTokens))
+    : accessTokens_(std::move(accessTokens))
     , getAccessTokensCallback_(getAccessTokensCallback)
     , lastTokenRefreshTime_(Stopwatch::Now())
     , lock_()
@@ -64,10 +63,10 @@ ErrorCode ImpersonatedSMBCopyContext::Create(/* [in][out] */ ImpersonatedSMBCopy
     if (FileStoreServiceConfig::GetConfig().AnonymousAccessEnabled || tokenMap.empty())
     {
         // Adding empty AccessToken to access share as current process user
-        tokenMap.insert(make_pair(L"CurrentUser", AccessTokenSPtr()));
+        tokenMap.insert(std::make_pair(L"CurrentUser", AccessTokenSPtr()));
     }
 
-    smbCopyContext = make_shared<ImpersonatedSMBCopyContext>(move(tokenMap), failureCallback);
+    smbCopyContext = std::make_shared<ImpersonatedSMBCopyContext>(std::move(tokenMap), failureCallback);
 
     return ErrorCodeValue::Success;
 }
@@ -87,7 +86,7 @@ ErrorCode ImpersonatedSMBCopyContext::CopyFileW(std::wstring const & sourcePath,
         }
     }
 
-    size_t currentTokenCount = currentTokens.size();
+    std::size_t currentTokenCount = currentTokens.size();
 
     // Try the current tokens
     auto error = ImpersonateAndCopyFile(sourcePath, destinationPath, currentTokens);
@@ -126,7 +125,7 @@ ErrorCode ImpersonatedSMBCopyContext::CopyFileW(std::wstring const & sourcePath,
         {
             for (auto const & entry : accessTokens_)
             {
-                if (find(currentTokens.begin(), currentTokens.end(), entry.second) == currentTokens.end())
+                if (std::find(currentTokens.begin(), currentTokens.end(), entry.second) == currentTokens.end())
                 {
                     newTokens.push_back(entry.second);
                 }
@@ -163,8 +162,8 @@ ErrorCode ImpersonatedSMBCopyContext::CopyFileW(std::wstring const & sourcePath,
 }
 
 ErrorCode ImpersonatedSMBCopyContext::ImpersonateAndCopyFile(
-    wstring const & sourcePath,
-    wstring const & destinationPath,
+    std::wstring const & sourcePath,
+    std::wstring const & destinationPath,
     AccessTokensList const & accessTokens)
 {
     ASSERT_IF(accessTokens.empty(), "ImpersonateAndCopyFile: no tokens to impersonate");
@@ -209,8 +208,8 @@ ErrorCode ImpersonatedSMBCopyContext::ImpersonateAndCopyFile(
 }
 
 ErrorCode ImpersonatedSMBCopyContext::ImpersonateAndCopyFile(
-    wstring const & sourcePath,
-    wstring const & destinationPath,
+    std::wstring const & sourcePath,
+    std::wstring const & destinationPath,
     AccessTokenSPtr const & accessToken)
 {
     ImpersonationContextUPtr impersonationContext;
@@ -232,7 +231,7 @@ ErrorCode ImpersonatedSMBCopyContext::ImpersonateAndCopyFile(
         }
     }
 #else
-    string accountName, password;
+    std::string accountName, password;
     if(accessToken != nullptr && !accessToken->AccountName.empty())
         StringUtility::Utf16ToUtf8(accessToken->AccountName, accountName);
     if(accessToken!= nullptr && !accessToken->Password.empty())
@@ -242,9 +241,9 @@ ErrorCode ImpersonatedSMBCopyContext::ImpersonateAndCopyFile(
         return ErrorCodeValue::AccessDenied;
     }
 
-    wstring directory = Path::GetDirectoryName(destinationPath);
+    std::wstring directory = Path::GetDirectoryName(destinationPath);
 
-    if(!Directory::Exists(directory) && directory.find(L":/")==wstring::npos)
+    if(!Directory::Exists(directory) && directory.find(L":/")==std::wstring::npos)
     {
         auto error = Directory::Create2(directory);
         if(!error.IsSuccess())

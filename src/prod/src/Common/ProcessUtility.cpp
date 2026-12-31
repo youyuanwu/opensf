@@ -20,7 +20,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral TraceType_ProcessUtility = "ProcessUtility";
@@ -70,9 +69,9 @@ std::uint32_t ProcessUtility::GetThreadId()
 }
 
 ErrorCode ProcessUtility::CreateProcessW(
-    wstring const & commandLine,
-    wstring const & workingDirectory,
-    vector<wchar_t> & environmentBlock,
+    std::wstring const & commandLine,
+    std::wstring const & workingDirectory,
+    std::vector<wchar_t> & environmentBlock,
     std::uint32_t dwCreationFlags,
     /* [out] */ HandleUPtr & processHandle,
     /* [out] */ HandleUPtr & threadHandle)
@@ -109,7 +108,7 @@ void ProcessUtility::TerminateProcess(NativeHandle processHandle)
     }
 }
 
-ErrorCode ProcessUtility::ParseCommandLine(wstring const & commandLine, wstring & exePath, wstring & arguments)
+ErrorCode ProcessUtility::ParseCommandLine(std::wstring const & commandLine, std::wstring & exePath, std::wstring & arguments)
 {
     if (commandLine.empty())
     {
@@ -124,8 +123,8 @@ ErrorCode ProcessUtility::ParseCommandLine(wstring const & commandLine, wstring 
     if (commandLine[0] == L'"')
     {
         // find next quote
-        size_t i = commandLine.find_first_of(L'"', 1);
-        if (i == string::npos)
+        std::size_t i = commandLine.find_first_of(L'"', 1);
+        if (i == std::string::npos)
         {
              WriteWarning(
                 TraceType_ProcessUtility,
@@ -143,8 +142,8 @@ ErrorCode ProcessUtility::ParseCommandLine(wstring const & commandLine, wstring 
     }
     else
     {
-        size_t i = commandLine.find_first_of(L' ', 1);
-        if (i == string::npos)
+        std::size_t i = commandLine.find_first_of(L' ', 1);
+        if (i == std::string::npos)
         {
             exePath = commandLine;
         }
@@ -162,19 +161,19 @@ ErrorCode ProcessUtility::ParseCommandLine(wstring const & commandLine, wstring 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-wstring ProcessUtility::GetCommandLineW(wstring const & exePath, wstring const & arguments)
+std::wstring ProcessUtility::GetCommandLineW(std::wstring const & exePath, std::wstring const & arguments)
 {
-    wstring commandLine = L"";
+    std::wstring commandLine = L"";
 
     if (arguments.length() == 0)
     {
-        if (!StringUtility::StartsWith<wstring>(exePath, L"\""))
+        if (!StringUtility::StartsWith<std::wstring>(exePath, L"\""))
         {
             commandLine.append(L"\"");
         }
         commandLine.append(exePath);
 
-        if (!StringUtility::EndsWith<wstring>(exePath, L"\""))
+        if (!StringUtility::EndsWith<std::wstring>(exePath, L"\""))
         {
             commandLine.append(L"\"");
         }
@@ -182,13 +181,13 @@ wstring ProcessUtility::GetCommandLineW(wstring const & exePath, wstring const &
     }
     else
     {
-        if (!StringUtility::StartsWith<wstring>(exePath, L"\""))
+        if (!StringUtility::StartsWith<std::wstring>(exePath, L"\""))
         {
             commandLine.append(L"\"");
         }
         commandLine.append(exePath);
 
-        if (!StringUtility::EndsWith<wstring>(exePath, L"\""))
+        if (!StringUtility::EndsWith<std::wstring>(exePath, L"\""))
         {
             commandLine.append(L"\"");
         }
@@ -199,13 +198,13 @@ wstring ProcessUtility::GetCommandLineW(wstring const & exePath, wstring const &
     return commandLine;
 }
 
-ErrorCode ProcessUtility::CreateDefaultEnvironmentBlock(/* [out] */ vector<wchar_t> & envBlock)
+ErrorCode ProcessUtility::CreateDefaultEnvironmentBlock(/* [out] */ std::vector<wchar_t> & envBlock)
 {
     EnvironmentMap envMap;
     if (!Environment::GetEnvironmentMap(envMap)) { return ErrorCode(ErrorCodeValue::OperationFailed); }
 
-    wstring configStoreEnvVarName;
-    wstring configStoreEnvVarValue;
+    std::wstring configStoreEnvVarName;
+    std::wstring configStoreEnvVarValue;
 
     auto error = ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(configStoreEnvVarName, configStoreEnvVarValue);
     if (!error.IsSuccess()) { return error; }

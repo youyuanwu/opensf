@@ -8,6 +8,7 @@
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Common/XmlException.h"
 
+import std;
 import boost.ut;
 import opensf.hosting.addresses;
 import opensf.hosting.nat;
@@ -15,7 +16,6 @@ import opensf.hosting.nat;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -43,7 +43,7 @@ struct Cases : FlatIPConfigurationTest
 
 void Cases::InitialLoadTest()
 {
-    static const wstring testData = 
+    static const std::wstring testData =
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
             L"<IPSubnet Prefix=\"10.0.0.0 / 24\">"
                 L"<IPAddress Address=\"10.0.0.4\" IsPrimary=\"true\"/>"
@@ -73,7 +73,7 @@ void Cases::InitialLoadTest()
 
 void Cases::DuplicateIPAddressTest()
 {
-    static const wstring testData = 
+    static const std::wstring testData =
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
             L"<IPSubnet Prefix=\"10.0.0.0 / 24\">"
                 L"<IPAddress Address=\"10.0.0.4\" IsPrimary=\"true\"/>"
@@ -86,7 +86,7 @@ void Cases::DuplicateIPAddressTest()
             L"</IPSubnet>"
         L"</Interface></Interfaces>";
 
-    static const wstring testData2 = 
+    static const std::wstring testData2 =
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
             L"<IPSubnet Prefix=\"10.0.0.0 / 24\">"
                 L"<IPAddress Address=\"10.0.0.4\" IsPrimary=\"true\"/>"
@@ -99,7 +99,7 @@ void Cases::DuplicateIPAddressTest()
             L"</IPSubnet>"
         L"</Interface></Interfaces>";
 
-    static const wstring testData3 = 
+    static const std::wstring testData3 =
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
             L"<IPSubnet Prefix=\"10.0.0.0 / 24\">"
                 L"<IPAddress Address=\"10.0.0.4\" IsPrimary=\"true\"/>"
@@ -118,7 +118,7 @@ void Cases::DuplicateIPAddressTest()
 
 void Cases::DuplicateSubnetTest()
 {
-    static const wstring testData = 
+    static const std::wstring testData =
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\">"
             L"<IPSubnet Prefix=\"10.0.0.0 / 24\">"
                 L"<IPAddress Address=\"10.0.0.4\" IsPrimary=\"true\"/>"
@@ -138,7 +138,7 @@ void Cases::DuplicateSubnetTest()
 
 void Cases::InputToleranceTest()
 {
-    static const wstring testData = 
+    static const std::wstring testData =
         L"<Interfaces><Interface MacAddress=\"000D3A73F074\" IsPrimary=\"true\" SomeOtherAttribute=\"SomeValue\">"
             L"<IPSubnet Prefix=\"10.0.0.0 / 24\" SomeOtherAttribute=\"SomeValue\">"
                 L"<IPAddress Address=\"10.0.0.4\" IsPrimary=\"true\" SomeOtherAttribute=\"SomeValue\"/>"
@@ -171,7 +171,7 @@ void Cases::NatNetworkJson()
 {
     NetworkConfig network(L"test", L"nat", true,
         NetworkIPAM({NetworkIPAMConfig(L"10.0.0.0/24", L"10.0.0.1")}));
-    wstring json;
+    std::wstring json;
     expect(Common::JsonHelper::Serialize(network, json).IsSuccess()) << fatal;
     expect(json == LR"({"Name":"test","Driver":"nat","CheckDuplicate":true,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24","Gateway":"10.0.0.1"}]}})") << fatal;
 }

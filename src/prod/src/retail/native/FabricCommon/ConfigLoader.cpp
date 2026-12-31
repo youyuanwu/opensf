@@ -33,7 +33,6 @@ import opensf.servicemodel.configstores;
 import opensf.servicemodel.federation;
 import opensf.transport.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Federation;
@@ -83,8 +82,8 @@ HRESULT ConfigLoader::FabricGetConfigStoreEnvironmentVariable(
 
     ConfigLoader & loader = ConfigLoader::GetConfigLoader();
 
-    wstring envVariableNameStr;
-    wstring envVariableValueStr;
+    std::wstring envVariableNameStr;
+    std::wstring envVariableValueStr;
     loader.FabricGetConfigStoreEnvironmentVariable(envVariableNameStr, envVariableValueStr);
 
     ComPointer<IFabricStringResult> envVariableNameResult = make_com<ComStringResult, IFabricStringResult>(envVariableNameStr);
@@ -124,7 +123,7 @@ void ConfigLoader::FabricGetConfigStoreEnvironmentVariable(/* [out] */ std::wstr
 ErrorCode ConfigLoader::CreateConfigStore_CallerHoldsLock(HMODULE dllModule)
 {
     ConfigStoreType::Enum storeType;
-    wstring storeLocation;
+    std::wstring storeLocation;
 
     auto error = FabricEnvironment::GetStoreTypeAndLocation(dllModule, storeType, storeLocation);
     if (!error.IsSuccess()) { return error; }
@@ -133,8 +132,8 @@ ErrorCode ConfigLoader::CreateConfigStore_CallerHoldsLock(HMODULE dllModule)
 
     if (storeType == ConfigStoreType::Cfg)
     {
-        this->store_ = make_shared<FileConfigStore>(storeLocation);
-        this->storeEnvironmentVariableName_ = (const wstring) FabricEnvironment::FileConfigStoreEnvironmentVariable;
+        this->store_ = std::make_shared<FileConfigStore>(storeLocation);
+        this->storeEnvironmentVariableName_ = (const std::wstring) FabricEnvironment::FileConfigStoreEnvironmentVariable;
         this->storeEnvironmentVariableValue_ = storeLocation;
 
         return ErrorCode(ErrorCodeValue::Success);
@@ -167,7 +166,7 @@ ErrorCode ConfigLoader::CreateConfigStore_CallerHoldsLock(HMODULE dllModule)
 
     if (storeType == ConfigStoreType::None)
     {
-        this->store_ = make_shared<ConfigSettingsConfigStore>(move(ConfigSettings()));
+        this->store_ = std::make_shared<ConfigSettingsConfigStore>(std::move(ConfigSettings()));
         this->storeEnvironmentVariableName_ = L"";
         this->storeEnvironmentVariableValue_ = L"";
 
@@ -177,11 +176,11 @@ ErrorCode ConfigLoader::CreateConfigStore_CallerHoldsLock(HMODULE dllModule)
     return ErrorCode(ErrorCodeValue::NotImplemented);
 }
 
-void ConfigLoader::MakeAbsolute(wstring & storeLocation)
+void ConfigLoader::MakeAbsolute(std::wstring & storeLocation)
 {
     if (Path::IsPathRooted(storeLocation)) { return; }
 
-    wstring path(Directory::GetCurrentDirectory());
+    std::wstring path(Directory::GetCurrentDirectory());
     Path::CombineInPlace(path, storeLocation);
     if (File::Exists(path))
     {
@@ -208,7 +207,7 @@ void ConfigLoader::ProcessFabricConfigSettings(ConfigSettings & configSettings)
     ASSERT_IFNOT(error.IsSuccess(), "IPAddress replcement failed with error {0}", error.ToHResult());
 }
 
-void ConfigLoader::GetNodeIdGeneratorConfig(ConfigSettings & configSettings, wstring & rolesForWhichToUseV1NodIdGenerator, bool & useV2NodeIdGenerator, wstring & nodeIdGeneratorVersion)
+void ConfigLoader::GetNodeIdGeneratorConfig(ConfigSettings & configSettings, std::wstring & rolesForWhichToUseV1NodIdGenerator, bool & useV2NodeIdGenerator, std::wstring & nodeIdGeneratorVersion)
 {
     useV2NodeIdGenerator = false;
     nodeIdGeneratorVersion = L"";
@@ -242,8 +241,8 @@ void ConfigLoader::GetNodeIdGeneratorConfig(ConfigSettings & configSettings, wst
 ErrorCode ConfigLoader::GenerateNodeIds(ConfigSettings & configSettings)
 {
     bool useV2NodeIdGenerator = false;
-    wstring nodeIdGeneratorVersion = L"";
-    wstring rolesForWhichToUseV1NodeIdGeneraor = L"";
+    std::wstring nodeIdGeneratorVersion = L"";
+    std::wstring rolesForWhichToUseV1NodeIdGeneraor = L"";
     ConfigLoader::GetNodeIdGeneratorConfig(configSettings, rolesForWhichToUseV1NodeIdGeneraor, useV2NodeIdGenerator, nodeIdGeneratorVersion);
 
     // process FabricNode section and generate node id
@@ -294,7 +293,7 @@ ErrorCode ConfigLoader::GenerateNodeIds(ConfigSettings & configSettings)
         {
 
             ConfigParameter vote;
-            if (StringUtility::Contains<wstring>(voteIter->second.Name, Federation::Constants::SqlServerVoteType))
+            if (StringUtility::Contains<std::wstring>(voteIter->second.Name, Federation::Constants::SqlServerVoteType))
             {
                 vote.Name = voteIter->second.Name;
             }
@@ -318,9 +317,9 @@ ErrorCode ConfigLoader::GenerateNodeIds(ConfigSettings & configSettings)
 
 ErrorCode ConfigLoader::ReplaceIPAddresses(ConfigSettings & configSettings)
 {
-    wstring ipAddressOrFqdn = GetIPAddressOrFQDN(configSettings);
-    wstring ipv4Address;
-    wstring ipv6Address;
+    std::wstring ipAddressOrFqdn = GetIPAddressOrFQDN(configSettings);
+    std::wstring ipv4Address;
+    std::wstring ipv6Address;
 
     for(auto sectionIter = configSettings.Sections.begin();
         sectionIter != configSettings.Sections.end();
@@ -330,15 +329,15 @@ ErrorCode ConfigLoader::ReplaceIPAddresses(ConfigSettings & configSettings)
             paramIter != sectionIter->second.Parameters.end();
             ++paramIter)
         {
-            wstring name = paramIter->second.Name;
-            wstring value = paramIter->second.Value;
+            std::wstring name = paramIter->second.Name;
+            std::wstring value = paramIter->second.Value;
 
             if(name == L"IPAddressOrFQDN")
             {
                 continue;
             }
 
-            else if ((name.find(L"Address") != wstring::npos) && (value.find(L":") == wstring::npos))
+            else if ((name.find(L"Address") != std::wstring::npos) && (value.find(L":") == std::wstring::npos))
             {
                 if (name == L"RuntimeServiceAddress" || name == L"RuntimeSslServiceAddress")
                 {
@@ -347,7 +346,7 @@ ErrorCode ConfigLoader::ReplaceIPAddresses(ConfigSettings & configSettings)
                 // this is a non-qualified address parameter, convert the value from port to fully qualified address
                 else if (ipAddressOrFqdn.empty())
                 {
-                    wstring outValue;
+                    std::wstring outValue;
                     auto error = ReplaceIPAddress(ipv4Address, ipv6Address, value, outValue);
                     if (!error.IsSuccess()) { return error; }
 
@@ -355,7 +354,7 @@ ErrorCode ConfigLoader::ReplaceIPAddresses(ConfigSettings & configSettings)
                 }
                 else
                 {
-                    wstring outValue;
+                    std::wstring outValue;
                     ReplaceSpecifiedAddressOrFQDN(ipAddressOrFqdn, value, outValue);                    
                     paramIter->second.Value = outValue;
                 }
@@ -367,9 +366,9 @@ ErrorCode ConfigLoader::ReplaceIPAddresses(ConfigSettings & configSettings)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(wstring const & ipAddressOrFQDN, wstring const & input, /* [out] */ wstring & output)
+void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(std::wstring const & ipAddressOrFQDN, std::wstring const & input, /* [out] */ std::wstring & output)
 {
-    if (input.find(L"[") == wstring::npos)
+    if (input.find(L"[") == std::wstring::npos)
     {
         output = ipAddressOrFQDN + L":" + input;
     }
@@ -388,7 +387,7 @@ ErrorCode ConfigLoader::ReplaceIPAddress(
 {
     output = input;
 
-    if (input.find(L"[") == wstring::npos)
+    if (input.find(L"[") == std::wstring::npos)
     {
         if (ipv4Address.empty())
         {
@@ -413,9 +412,9 @@ ErrorCode ConfigLoader::ReplaceIPAddress(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ConfigLoader::GetIPv4Address(/* [out] */ wstring & ipv4Address)
+ErrorCode ConfigLoader::GetIPv4Address(/* [out] */ std::wstring & ipv4Address)
 {
-    vector<Endpoint> ipv4Endpoints;
+    std::vector<Endpoint> ipv4Endpoints;
     auto error = Transport::TcpTransportUtility::GetLocalAddresses(ipv4Endpoints, ResolveOptions::IPv4);
     if (!error.IsSuccess())
     {
@@ -441,9 +440,9 @@ ErrorCode ConfigLoader::GetIPv4Address(/* [out] */ wstring & ipv4Address)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ConfigLoader::GetIPv6Address(/* [out] */ wstring & ipv6Address)
+ErrorCode ConfigLoader::GetIPv6Address(/* [out] */ std::wstring & ipv6Address)
 {
-    vector<Endpoint> ipv6Endpoints;
+    std::vector<Endpoint> ipv6Endpoints;
     auto error = Transport::TcpTransportUtility::GetLocalAddresses(ipv6Endpoints, ResolveOptions::IPv6);
     if (!error.IsSuccess())
     {
@@ -469,9 +468,9 @@ ErrorCode ConfigLoader::GetIPv6Address(/* [out] */ wstring & ipv6Address)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-wstring ConfigLoader::GetIPAddressOrFQDN(ConfigSettings & configSettings)
+std::wstring ConfigLoader::GetIPAddressOrFQDN(ConfigSettings & configSettings)
 {
-    wstring ipAddrOrFqdn = L"";
+    std::wstring ipAddrOrFqdn = L"";
 
     // check if the FabricNode section has IPAddressOrFQDN parameter, if so use that
     auto fabricNodeSection = configSettings.Sections.find(L"FabricNode");

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TextWriter.h"
@@ -18,7 +17,6 @@ import opensf.common.xml;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -78,7 +76,7 @@ void ApplicationHealthPolicy::ReadFromXml(XmlReaderUPtr const & xmlReader)
     {
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_ConsiderWarningAsError))
         {
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ConsiderWarningAsError);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ConsiderWarningAsError);
             if (!StringUtility::TryFromWString<bool>(attrValue, this->ConsiderWarningAsError))
             {
                 Parser::ThrowInvalidContent(xmlReader, L"true/false", attrValue);
@@ -139,7 +137,7 @@ void ApplicationHealthPolicy::ReadServiceTypeHealthPolicyMap(XmlReaderUPtr const
             *SchemaNames::Element_ServiceTypeHealthPolicy,
             *SchemaNames::Namespace))
         {
-            wstring serviceTypeName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ServiceTypeName);
+            std::wstring serviceTypeName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ServiceTypeName);
             ServiceTypeHealthPolicy serviceTypeHealthPolicy;
 
             serviceTypeHealthPolicy.ReadFromXml(xmlReader);
@@ -153,7 +151,7 @@ void ApplicationHealthPolicy::ReadServiceTypeHealthPolicyMap(XmlReaderUPtr const
                 xmlReader->ReadEndElement();
             }
 
-            this->ServiceTypeHealthPolicies.insert(make_pair(serviceTypeName, move(serviceTypeHealthPolicy)));
+            this->ServiceTypeHealthPolicies.insert(std::make_pair(serviceTypeName, std::move(serviceTypeHealthPolicy)));
         }
         else
         {
@@ -162,7 +160,7 @@ void ApplicationHealthPolicy::ReadServiceTypeHealthPolicyMap(XmlReaderUPtr const
     }
 }
 
-ServiceTypeHealthPolicy const & ApplicationHealthPolicy::GetServiceTypeHealthPolicy(wstring const & serviceTypeName) const 
+ServiceTypeHealthPolicy const & ApplicationHealthPolicy::GetServiceTypeHealthPolicy(std::wstring const & serviceTypeName) const
 {
     auto iter  = this->ServiceTypeHealthPolicies.find(serviceTypeName);
     if (iter == this->ServiceTypeHealthPolicies.end())
@@ -180,19 +178,19 @@ void ApplicationHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) con
    w.Write("ApplicationHealthPolicy = {0}", ToString());
 }
 
-wstring ApplicationHealthPolicy::ToString() const
+std::wstring ApplicationHealthPolicy::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ApplicationHealthPolicy&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
-ErrorCode ApplicationHealthPolicy::FromString(wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicy & applicationHealthPolicy)
+ErrorCode ApplicationHealthPolicy::FromString(std::wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicy & applicationHealthPolicy)
 {
     return opensf::deserialize_json(applicationHealthPolicy, applicationHealthPolicyStr);
 }
@@ -209,9 +207,9 @@ ErrorCode ApplicationHealthPolicy::FromPublicApi(FABRIC_APPLICATION_HEALTH_POLIC
     {
         auto serviceTypeHealthPolicyMap = publicAppHealthPolicy.ServiceTypeHealthPolicyMap;
 
-        for (size_t i = 0; i < serviceTypeHealthPolicyMap->Count; ++i)
+        for (std::size_t i = 0; i < serviceTypeHealthPolicyMap->Count; ++i)
         {
-            wstring serviceTypeName;
+            std::wstring serviceTypeName;
             ServiceTypeHealthPolicy item;
 
             auto error = item.FromPublicApi(serviceTypeHealthPolicyMap->Items[i], serviceTypeName);
@@ -273,7 +271,7 @@ void ApplicationHealthPolicy::ToPublicApi(
 
 void ApplicationHealthPolicy::ToPublicApiMapItem(
     /* [in] */ ScopedHeap & heap,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const
 {
     auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
@@ -282,7 +280,7 @@ void ApplicationHealthPolicy::ToPublicApiMapItem(
     publicApplicationHealthPolicyItem.ApplicationName = heap.AddString(applicationName);
 }
 
-bool ApplicationHealthPolicy::TryValidate(/* [out] */ wstring & validationErrorMessage) const
+bool ApplicationHealthPolicy::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyDeployedApplications, Constants::MaxPercentUnhealthyDeployedApplications);
     if (!error.IsSuccess())
@@ -291,7 +289,7 @@ bool ApplicationHealthPolicy::TryValidate(/* [out] */ wstring & validationErrorM
         return false;
     }
 
-    wstring tempMessage;
+    std::wstring tempMessage;
     if (!DefaultServiceTypeHealthPolicy.TryValidate(tempMessage))
     {
         validationErrorMessage = wformatString("{0} (Default)", tempMessage);

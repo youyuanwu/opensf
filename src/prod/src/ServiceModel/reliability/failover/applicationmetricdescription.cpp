@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.error;
 import opensf.common.formatting;
@@ -11,7 +10,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -98,7 +96,7 @@ Common::ErrorCode ApplicationMetricDescription::FromPublicApi(/* [in] */ FABRIC_
     return ErrorCode::Success();
 }
 
-bool ApplicationMetricDescription::TryValidate(/* [out] */ wstring & validationErrorMessage, unsigned int maximumNodes) const
+bool ApplicationMetricDescription::TryValidate(/* [out] */ std::wstring & validationErrorMessage, unsigned int maximumNodes) const
 {
     if (name_.size() == 0)
     {

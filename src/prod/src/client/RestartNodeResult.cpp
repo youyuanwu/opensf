@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IRestartNodeResult.h"
 #include "RestartNodeResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 RestartNodeResult::RestartNodeResult(
     RestartNodeStatus && nodeStatus)
-    : nodeStatus_(move(nodeStatus))
+    : nodeStatus_(std::move(nodeStatus))
 {
 }
 
-shared_ptr<NodeResult> const & RestartNodeResult::GetNodeResult()
+std::shared_ptr<NodeResult> const & RestartNodeResult::GetNodeResult()
 {
     return nodeStatus_.GetNodeResult();
 }

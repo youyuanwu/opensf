@@ -1,6 +1,4 @@
-#include <ostream>
-#include <string>
-
+import std;
 import boost.ut;
 import opensf.servicemodel.management;
 

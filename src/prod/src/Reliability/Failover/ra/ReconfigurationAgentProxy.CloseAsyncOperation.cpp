@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -35,7 +34,7 @@ void ReconfigurationAgentProxy::CloseAsyncOperation::OnStart(AsyncOperationSPtr 
     owner_.LocalMessageSenderComponentObj.Close();
     owner_.LocalHealthReportingComponentObj.Close();
     
-    map<FailoverUnitId, FailoverUnitProxySPtr> lfupmContents(owner_.LocalFailoverUnitProxyMapObj.PrivatizeLFUPM());
+    std::map<FailoverUnitId, FailoverUnitProxySPtr> lfupmContents(owner_.LocalFailoverUnitProxyMapObj.PrivatizeLFUPM());
 
     for(auto iter = lfupmContents.begin(); iter != lfupmContents.end(); ++iter)
     {

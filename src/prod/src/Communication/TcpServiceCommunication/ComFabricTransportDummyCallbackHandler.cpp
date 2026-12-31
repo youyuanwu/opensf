@@ -7,7 +7,6 @@
 #include "ComFabricTransportDummyCallbackHandler.h"
 
 using namespace Common;
-using namespace std;
 using  namespace Communication::TcpServiceCommunication;
 
 ComFabricTransportDummyCallbackHandler::ComFabricTransportDummyCallbackHandler()

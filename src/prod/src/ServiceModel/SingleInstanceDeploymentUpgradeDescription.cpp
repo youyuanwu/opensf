@@ -9,7 +9,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,13 +24,13 @@ SingleInstanceDeploymentUpgradeDescription::SingleInstanceDeploymentUpgradeDescr
     bool isHealthPolicyValid,
     ServiceModel::ApplicationHealthPolicy &&healthPolicy,
     Common::TimeSpan const &replicaSetCheckTimeout)
-    : deploymentName_(move(deploymentName))
-    , applicationName_(move(applicationName))
+    : deploymentName_(std::move(deploymentName))
+    , applicationName_(std::move(applicationName))
     , upgradeType_(upgradeType)
     , rollingUpgradeMode_(upgradeMode)
     , forceRestart_(forceRestart)
-    , monitoringPolicy_(move(monitoringPolicy))
-    , healthPolicy_(move(healthPolicy))
+    , monitoringPolicy_(std::move(monitoringPolicy))
+    , healthPolicy_(std::move(healthPolicy))
     , isHealthPolicyValid_(isHealthPolicyValid)
     , replicaSetCheckTimeout_(replicaSetCheckTimeout)
 {

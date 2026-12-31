@@ -14,9 +14,8 @@ import opensf.common.strings;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
-ErrorCode ThumbprintSet::Add(wstring const & thumbprintString)
+ErrorCode ThumbprintSet::Add(std::wstring const & thumbprintString)
 {
     Thumbprint thumbprint;
     auto error = thumbprint.Initialize(thumbprintString);
@@ -31,7 +30,7 @@ ErrorCode ThumbprintSet::Add(wstring const & thumbprintString)
 
 ErrorCode ThumbprintSet::Add(wchar_t const * thumbprintptr)
 {
-    wstring thumbprintString;
+    std::wstring thumbprintString;
     auto hr = StringUtility::LpcwstrToWstring(thumbprintptr, false, thumbprintString);
     if (hr < 0)
     {
@@ -44,7 +43,7 @@ ErrorCode ThumbprintSet::Add(wchar_t const * thumbprintptr)
 
 void ThumbprintSet::Add(Thumbprint const& thumbprint)
 {
-    value_.emplace(move(thumbprint));
+    value_.emplace(std::move(thumbprint));
 }
 
 void ThumbprintSet::Add(ThumbprintSet const & other)
@@ -52,7 +51,7 @@ void ThumbprintSet::Add(ThumbprintSet const & other)
     value_.insert(other.value_.cbegin(), other.value_.cend());
 }
 
-ErrorCode ThumbprintSet::Set(wstring const & thumbprints)
+ErrorCode ThumbprintSet::Set(std::wstring const & thumbprints)
 {
     value_.clear();
 
@@ -63,8 +62,8 @@ ErrorCode ThumbprintSet::Set(wstring const & thumbprints)
         return ErrorCode();
     }
 
-    vector<wstring> thumbprintList;
-    StringUtility::Split<wstring>(thumbprintsCopy, thumbprintList, L",", true);
+    std::vector<std::wstring> thumbprintList;
+    StringUtility::Split<std::wstring>(thumbprintsCopy, thumbprintList, L",", true);
     if (thumbprintList.empty())
     {
         return ErrorCodeValue::InvalidArgument;
@@ -83,7 +82,7 @@ ErrorCode ThumbprintSet::Set(wstring const & thumbprints)
     return ErrorCode();
 }
 
-set<Thumbprint> const & ThumbprintSet::Value() const
+std::set<Thumbprint> const & ThumbprintSet::Value() const
 {
     return value_;
 }
@@ -133,9 +132,9 @@ void ThumbprintSet::WriteTo(TextWriter & w, FormatOptions const &) const
     }
 }
 
-wstring ThumbprintSet::ToString() const
+std::wstring ThumbprintSet::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }

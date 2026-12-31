@@ -13,9 +13,10 @@
 
 #include <cstdlib>
 #include <cstring>
-#include <new>
 #include <unistd.h>
 #include <ktl.h>
+
+import std;
 
 //** KtlCoreAllocator implementation
 KtlCoreAllocator::KtlCoreAllocator(KtlSystemBase* const System)

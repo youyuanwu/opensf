@@ -9,7 +9,6 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,7 +18,7 @@ PartitionPlacement::PartitionPlacement()
 }
 
 PartitionPlacement::PartitionPlacement(PartitionPlacement && other)
-    : LazyMap<PartitionEntry const*, ReplicaPlacement>(move(other))
+    : LazyMap<PartitionEntry const*, ReplicaPlacement>(std::move(other))
 {
 }
 
@@ -30,7 +29,7 @@ PartitionPlacement::PartitionPlacement(PartitionPlacement const& other)
 
 PartitionPlacement & PartitionPlacement::operator = (PartitionPlacement && other)
 {
-    return (PartitionPlacement &)LazyMap<PartitionEntry const*, ReplicaPlacement>::operator = (move(other));
+    return (PartitionPlacement &)LazyMap<PartitionEntry const*, ReplicaPlacement>::operator = (std::move(other));
 }
 
 PartitionPlacement::PartitionPlacement(PartitionPlacement const* basePlacement)

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ErrorCodeValue.h"
 #include "Common/Threadpool.h"
 #include "Common/macro.h"
@@ -15,7 +14,6 @@ import opensf.clustermanager.operations;
 #include "ProcessApplicationTypeContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -38,7 +36,7 @@ ProcessApplicationTypeContextAsyncOperation::ProcessApplicationTypeContextAsyncO
     , imageBuilderAsyncOperationExecutor_()
     , applicationManifestId_()
 {
-    imageBuilderAsyncOperationExecutor_ = make_unique<ImageBuilderAsyncOperationExecutor>(*this);
+    imageBuilderAsyncOperationExecutor_ = std::make_unique<ImageBuilderAsyncOperationExecutor>(*this);
 }
 
 ErrorCode ProcessApplicationTypeContextAsyncOperation::End(AsyncOperationSPtr const & operation)
@@ -94,7 +92,7 @@ void ProcessApplicationTypeContextAsyncOperation::StartProvisioning(AsyncOperati
             this->AppTypeContext.ApplicationPackageDownloadUri,
             this->AppTypeContext.TypeName,
             this->AppTypeContext.TypeVersion,
-            [this, thisSPtr](wstring const & details) { this->OnUpdateProgressDetails(thisSPtr, details); },
+            [this, thisSPtr](std::wstring const & details) { this->OnUpdateProgressDetails(thisSPtr, details); },
             this->AppTypeContext.IsAsync ? TimeSpan::MaxValue : this->RemainingTimeout,
             [this](AsyncOperationSPtr const & operation) { this->OnBuildApplicationTypeComplete(operation, false); },
             thisSPtr);
@@ -119,11 +117,11 @@ void ProcessApplicationTypeContextAsyncOperation::OnBuildApplicationTypeComplete
 
     auto const & thisSPtr = operation->Parent;
 
-    vector<ServiceModelServiceManifestDescription> manifests;
-    wstring applicationManifestId;
-    wstring applicationManifest;
+    std::vector<ServiceModelServiceManifestDescription> manifests;
+    std::wstring applicationManifestId;
+    std::wstring applicationManifest;
     ApplicationHealthPolicy healthPolicy;
-    map<wstring, wstring> defaultParamList;
+    std::map<std::wstring, std::wstring> defaultParamList;
 
     auto error = this->Replica.ImageBuilder.EndBuildApplicationType(
         operation,
@@ -137,17 +135,17 @@ void ProcessApplicationTypeContextAsyncOperation::OnBuildApplicationTypeComplete
     {
         applicationManifestId_ = applicationManifestId;
 
-        appManifest_ = make_shared<StoreDataApplicationManifest>(
+        appManifest_ = std::make_shared<StoreDataApplicationManifest>(
             this->AppTypeContext.TypeName, 
             this->AppTypeContext.TypeVersion, 
-            move(applicationManifest), 
-            move(healthPolicy), 
-            move(defaultParamList));
+            std::move(applicationManifest),
+            std::move(healthPolicy),
+            std::move(defaultParamList));
 
-        svcManifest_ = make_shared<StoreDataServiceManifest>(
+        svcManifest_ = std::make_shared<StoreDataServiceManifest>(
             this->AppTypeContext.TypeName, 
             this->AppTypeContext.TypeVersion,
-            move(manifests));
+            std::move(manifests));
     }
     else
     {
@@ -202,7 +200,7 @@ void ProcessApplicationTypeContextAsyncOperation::FinishBuildApplicationType(Asy
     if (error.IsSuccess())
     {
         auto innerOperation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             this->AppTypeContext,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -228,11 +226,11 @@ void ProcessApplicationTypeContextAsyncOperation::FinishBuildApplicationType(Asy
             this->TraceId,
             error);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
-void ProcessApplicationTypeContextAsyncOperation::OnUpdateProgressDetails(AsyncOperationSPtr const & thisSPtr, wstring const & details)
+void ProcessApplicationTypeContextAsyncOperation::OnUpdateProgressDetails(AsyncOperationSPtr const & thisSPtr, std::wstring const & details)
 {
     if (!imageBuilderAsyncOperationExecutor_->OnUpdateProgressDetails(details))
     {
@@ -268,7 +266,7 @@ void ProcessApplicationTypeContextAsyncOperation::OnUpdateProgressDetails(AsyncO
             error);
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             this->AppTypeContext,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitProgressDetailsComplete(operation, false); },
             thisSPtr);

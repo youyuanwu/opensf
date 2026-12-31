@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 
 namespace Management
@@ -93,7 +92,7 @@ namespace Management
             }
 
             // TODO Replace with a macro, or generate a map
-            bool TryParseValue(wstring const & input, Enum & value)
+            bool TryParseValue(std::wstring const & input, Enum & value)
             {
                 if (input == L"Invalid")
                 {
@@ -135,12 +134,12 @@ namespace Management
                 return true;
             }
 
-            ErrorCode ParseStateMask(wstring const & input, Enum & value)
+            ErrorCode ParseStateMask(std::wstring const & input, Enum & value)
             {
                 Enum result = Invalid;
 
-                vector<wstring> tokens;
-                StringUtility::Split(input, tokens, wstring(L"|"));
+                std::vector<std::wstring> tokens;
+                StringUtility::Split(input, tokens, std::wstring(L"|"));
 
                 for (auto it = tokens.begin(); it != tokens.end(); ++it)
                 {

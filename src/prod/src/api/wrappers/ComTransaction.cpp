@@ -73,7 +73,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -211,7 +210,7 @@ HRESULT ComTransaction::BeginCommit(
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<CommitOperationContext> operation 
         = make_com<CommitOperationContext>(*this);
@@ -221,7 +220,7 @@ HRESULT ComTransaction::BeginCommit(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComTransaction::EndCommit( 

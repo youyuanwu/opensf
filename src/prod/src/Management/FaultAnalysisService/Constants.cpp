@@ -6,7 +6,8 @@
 #include "Common/Utility.h"
 #include "Constants.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 using namespace Management::FaultAnalysisService;
 
@@ -14,5 +15,5 @@ using namespace Management::FaultAnalysisService;
 // Service Description
 // -------------------------------
 
-GlobalWString Constants::FaultAnalysisServicePrimaryCountName = make_global<wstring>(L"__FaultAnalysisServicePrimaryCount__");
-GlobalWString Constants::FaultAnalysisServiceReplicaCountName = make_global<wstring>(L"__FaultAnalysisServiceReplicaCount__");
+GlobalWString Constants::FaultAnalysisServicePrimaryCountName = make_global<std::wstring>(L"__FaultAnalysisServicePrimaryCount__");
+GlobalWString Constants::FaultAnalysisServiceReplicaCountName = make_global<std::wstring>(L"__FaultAnalysisServiceReplicaCount__");

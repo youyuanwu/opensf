@@ -27,6 +27,7 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
+import std;
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServer::OpenAsync(
     /* [in] */ std::uint64_t SocketAddress,

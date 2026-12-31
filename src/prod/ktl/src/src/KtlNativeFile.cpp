@@ -1,9 +1,8 @@
 #include "KtlNativeFile.h"
 #include <cstdio>
-#include <memory>
 #include <sys/stat.h>
-#include <utility>
 
+import std;
 import opensf.os.error;
 
 namespace ktl::file

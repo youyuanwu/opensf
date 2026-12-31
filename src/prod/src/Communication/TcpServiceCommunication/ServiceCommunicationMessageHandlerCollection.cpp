@@ -15,7 +15,6 @@ using namespace Api;
 using namespace Common;
 using namespace Transport;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 
 static const StringLiteral ServiceCommunicationMessageHandlerCollectionTraceType("ServiceCommunicationMessageHandlerCollection");
 

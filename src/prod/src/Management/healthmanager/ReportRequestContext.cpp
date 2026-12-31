@@ -14,7 +14,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -28,7 +27,7 @@ ReportRequestContext::ReportRequestContext(
     FABRIC_SEQUENCE_NUMBER sequenceStreamFromLsn,
     FABRIC_SEQUENCE_NUMBER sequenceStreamUpToLsn)
     : RequestContext(replicaActivityId, owner)
-    , report_(move(report))
+    , report_(std::move(report))
     , requestProcessor_(requestProcessor)
     , requestId_(requestId)
     , sequenceStreamFromLsn_(sequenceStreamFromLsn)
@@ -38,13 +37,13 @@ ReportRequestContext::ReportRequestContext(
 }
 
 ReportRequestContext::ReportRequestContext(ReportRequestContext && other)
-    : RequestContext(move(other))
-    , report_(move(other.report_))
+    : RequestContext(std::move(other))
+    , report_(std::move(other.report_))
     , requestProcessor_(other.requestProcessor_)
-    , requestId_(move(other.requestId_))
-    , sequenceStreamFromLsn_(move(other.sequenceStreamFromLsn_))
-    , sequenceStreamUpToLsn_(move(other.sequenceStreamUpToLsn_))
-    , previousState_(move(other.previousState_))
+    , requestId_(std::move(other.requestId_))
+    , sequenceStreamFromLsn_(std::move(other.sequenceStreamFromLsn_))
+    , sequenceStreamUpToLsn_(std::move(other.sequenceStreamUpToLsn_))
+    , previousState_(std::move(other.previousState_))
 {
 }
 
@@ -52,15 +51,15 @@ ReportRequestContext & ReportRequestContext::operator = (ReportRequestContext &&
 {
     if (this != &other)
     {
-        report_ = move(other.report_);
+        report_ = std::move(other.report_);
         requestProcessor_ = other.requestProcessor_;
-        requestId_ = move(other.requestId_);
-        sequenceStreamFromLsn_ = move(other.sequenceStreamFromLsn_);
-        sequenceStreamUpToLsn_ = move(other.sequenceStreamUpToLsn_);
-        previousState_ = move(other.previousState_);
+        requestId_ = std::move(other.requestId_);
+        sequenceStreamFromLsn_ = std::move(other.sequenceStreamFromLsn_);
+        sequenceStreamUpToLsn_ = std::move(other.sequenceStreamUpToLsn_);
+        previousState_ = std::move(other.previousState_);
     }
 
-    RequestContext::operator=(move(other));
+    RequestContext::operator=(std::move(other));
     return *this;
 }
 
@@ -105,7 +104,7 @@ void ReportRequestContext::WriteToEtw(std::uint16_t contextSequenceId) const
         report_);
 }
 
-size_t ReportRequestContext::EstimateSize() const
+std::size_t ReportRequestContext::EstimateSize() const
 {
     return report_.EstimateSize();
 }

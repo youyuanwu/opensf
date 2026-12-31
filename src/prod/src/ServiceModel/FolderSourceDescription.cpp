@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,11 +32,11 @@ FolderSourceDescription::FolderSourceDescription(
 }
 
 FolderSourceDescription::FolderSourceDescription(FolderSourceDescription && other) 
-    : IsEnabled(move(other.IsEnabled)),
-    RelativeFolderPath(move(other.RelativeFolderPath)),
-    DataDeletionAgeInDays(move(other.DataDeletionAgeInDays)),
-    Destinations(move(other.Destinations)),
-    Parameters(move(other.Parameters))
+    : IsEnabled(std::move(other.IsEnabled)),
+    RelativeFolderPath(std::move(other.RelativeFolderPath)),
+    DataDeletionAgeInDays(std::move(other.DataDeletionAgeInDays)),
+    Destinations(std::move(other.Destinations)),
+    Parameters(std::move(other.Parameters))
 {
 }
 
@@ -58,11 +57,11 @@ FolderSourceDescription const & FolderSourceDescription::operator = (FolderSourc
 {
     if (this != &other)
     {
-        this->IsEnabled = move(other.IsEnabled);
-        this->RelativeFolderPath = move(other.RelativeFolderPath);
-        this->DataDeletionAgeInDays = move(other.DataDeletionAgeInDays);
-        this->Destinations = move(other.Destinations);
-        this->Parameters = move(other.Parameters);
+        this->IsEnabled = std::move(other.IsEnabled);
+        this->RelativeFolderPath = std::move(other.RelativeFolderPath);
+        this->DataDeletionAgeInDays = std::move(other.DataDeletionAgeInDays);
+        this->Destinations = std::move(other.Destinations);
+        this->Parameters = std::move(other.Parameters);
     }
     return *this;
 }

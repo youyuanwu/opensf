@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -51,19 +50,19 @@ ApplicationManifestDescription::ApplicationManifestDescription(
 }
 
 ApplicationManifestDescription::ApplicationManifestDescription(ApplicationManifestDescription && other) 
-: Name(move(other.Name)),
-Version(move(other.Version)),
-ManifestId(move(other.ManifestId)),
-Description(move(other.Description)),
-ApplicationParameters(move(other.ApplicationParameters)),
-ServiceManifestImports(move(other.ServiceManifestImports)),
-ServiceTemplates(move(other.ServiceTemplates)),
-DefaultServices(move(other.DefaultServices)),
-Principals(move(other.Principals)),
-Policies(move(other.Policies)),
-Diagnostics(move(other.Diagnostics)),
-Certificates(move(other.Certificates)),
-EndpointCertificates(move(other.EndpointCertificates))
+: Name(std::move(other.Name)),
+Version(std::move(other.Version)),
+ManifestId(std::move(other.ManifestId)),
+Description(std::move(other.Description)),
+ApplicationParameters(std::move(other.ApplicationParameters)),
+ServiceManifestImports(std::move(other.ServiceManifestImports)),
+ServiceTemplates(std::move(other.ServiceTemplates)),
+DefaultServices(std::move(other.DefaultServices)),
+Principals(std::move(other.Principals)),
+Policies(std::move(other.Policies)),
+Diagnostics(std::move(other.Diagnostics)),
+Certificates(std::move(other.Certificates)),
+EndpointCertificates(std::move(other.EndpointCertificates))
 {
 }
 
@@ -93,19 +92,19 @@ ApplicationManifestDescription const & ApplicationManifestDescription::operator 
 {
     if (this != &other)
     {
-		Name = (move(other.Name));
-		Version = (move(other.Version));
-		ManifestId = (move(other.ManifestId));
-		Description = (move(other.Description));
-		ApplicationParameters = (move(other.ApplicationParameters));
-		ServiceManifestImports = (move(other.ServiceManifestImports));
-		ServiceTemplates = (move(other.ServiceTemplates));
-		DefaultServices = (move(other.DefaultServices));
-		Principals = (move(other.Principals));
-		Policies = (move(other.Policies));
-		Diagnostics = (move(other.Diagnostics));
-		Certificates = (move(other.Certificates));
-        EndpointCertificates = (move(other.EndpointCertificates));
+		Name = (std::move(other.Name));
+		Version = (std::move(other.Version));
+		ManifestId = (std::move(other.ManifestId));
+		Description = (std::move(other.Description));
+		ApplicationParameters = (std::move(other.ApplicationParameters));
+		ServiceManifestImports = (std::move(other.ServiceManifestImports));
+		ServiceTemplates = (std::move(other.ServiceTemplates));
+		DefaultServices = (std::move(other.DefaultServices));
+		Principals = (std::move(other.Principals));
+		Policies = (std::move(other.Policies));
+		Diagnostics = (std::move(other.Diagnostics));
+		Certificates = (std::move(other.Certificates));
+        EndpointCertificates = (std::move(other.EndpointCertificates));
     }
 
     return *this;
@@ -158,7 +157,7 @@ void ApplicationManifestDescription::WriteTo(TextWriter & w, FormatOptions const
     w.Write("}");
 }
 
-ErrorCode ApplicationManifestDescription::FromXml(wstring const & fileName)
+ErrorCode ApplicationManifestDescription::FromXml(std::wstring const & fileName)
 {
     return Parser::ParseApplicationManifest(fileName, *this);
 }
@@ -272,8 +271,8 @@ void ApplicationManifestDescription::ParseApplicationDefaultParameterElements(Xm
         xmlReader->StartElement(
             *SchemaNames::Element_Parameter,
             *SchemaNames::Namespace);
-        wstring name = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
-        wstring defValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultValue);
+        std::wstring name = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
+        std::wstring defValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultValue);
         ApplicationParameters[name] = defValue;
 
         xmlReader->ReadElement();
@@ -303,7 +302,7 @@ void ApplicationManifestDescription::ParseDefaultServices(XmlReaderUPtr const & 
 
 			ApplicationDefaultServiceDescription description;
 			description.ReadFromXml(xmlReader);
-			this->DefaultServices.push_back(move(description));
+			this->DefaultServices.push_back(std::move(description));
 		}
 		else
 		{
@@ -356,7 +355,7 @@ void ApplicationManifestDescription::ParseServiceTemplates(XmlReaderUPtr const &
 		{
 			ApplicationServiceTemplateDescription description;
 			description.ReadFromXml(xmlReader, isStateful, isServiceGroup);
-			this->ServiceTemplates.push_back(move(description));
+			this->ServiceTemplates.push_back(std::move(description));
 		}
 	}
 	xmlReader->ReadEndElement();
@@ -402,13 +401,13 @@ void ApplicationManifestDescription::ParseCertificates(XmlReaderUPtr const & xml
 		{
 			SecretsCertificateDescription description;
 			description.ReadFromXml(xmlReader);
-			this->Certificates.push_back(move(description));
+			this->Certificates.push_back(std::move(description));
 		}
         else if (xmlReader->IsStartElement(*SchemaNames::Element_EndpointCertificate, *SchemaNames::Namespace))
         {
             EndpointCertificateDescription description;
             description.ReadFromXml(xmlReader);
-            this->EndpointCertificates.push_back(move(description));
+            this->EndpointCertificates.push_back(std::move(description));
         }
 		else
 		{
@@ -526,7 +525,7 @@ ErrorCode ApplicationManifestDescription::WriteParameters(XmlWriterUPtr const & 
 	{
 		return er;
 	}
-	for (map<wstring, wstring>::iterator it = this->ApplicationParameters.begin(); it != this->ApplicationParameters.end(); ++it)
+	for (std::map<std::wstring, std::wstring>::iterator it = this->ApplicationParameters.begin(); it != this->ApplicationParameters.end(); ++it)
 	{
 		er = xmlWriter->WriteStartElement(*SchemaNames::Element_Parameter, L"", *SchemaNames::Namespace);
 		if (!er.IsSuccess())

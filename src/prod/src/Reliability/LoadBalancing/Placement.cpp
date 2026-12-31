@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <numeric>
 #include "PlacementEntryTypes.h"
 #include "Placement.h"
 
@@ -12,38 +11,37 @@ import opensf.common.formatting;
 import opensf.loadbalancing.constraints;
 import opensf.loadbalancing.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 Placement::Placement(
     BalanceCheckerUPtr && balanceChecker,
-    vector<ServiceEntry> && services,
-    vector<PartitionEntry> && partitions,
-    vector<ApplicationEntry> && applications,
-    vector<ServicePackageEntry> && servicePackages,
-    vector<std::unique_ptr<PlacementReplica>> && allReplicas,
-    vector<std::unique_ptr<PlacementReplica>> && standByReplicas,
+    std::vector<ServiceEntry> && services,
+    std::vector<PartitionEntry> && partitions,
+    std::vector<ApplicationEntry> && applications,
+    std::vector<ServicePackageEntry> && servicePackages,
+    std::vector<std::unique_ptr<PlacementReplica>> && allReplicas,
+    std::vector<std::unique_ptr<PlacementReplica>> && standByReplicas,
     ApplicationReservedLoad && applicationReservedLoads,
     InBuildCountPerNode && ibCountsPerNode,
-    size_t partitionsInUpgradeCount,
+    std::size_t partitionsInUpgradeCount,
     bool isSingletonReplicaMoveAllowedDuringUpgrade,
     int randomSeed,
     PLBSchedulerAction const& schedulerAction,
     PartitionClosureType::Enum partitionClosureType,
-    set<Common::Guid> const& partialClosureFTs,
+    std::set<Common::Guid> const& partialClosureFTs,
     ServicePackagePlacement && servicePackagePlacement,
-    size_t quorumBasedServicesCount,
-    size_t quorumBasedPartitionsCount,
+    std::size_t quorumBasedServicesCount,
+    std::size_t quorumBasedPartitionsCount,
     std::set<std::uint64_t> && quorumBasedServicesTempCache)
-    : balanceChecker_(move(balanceChecker)),
-    services_(move(services)),
-    partitions_(move(partitions)),
-    applications_(move(applications)),
-    servicePackages_(move(servicePackages)),
+    : balanceChecker_(std::move(balanceChecker)),
+    services_(std::move(services)),
+    partitions_(std::move(partitions)),
+    applications_(std::move(applications)),
+    servicePackages_(std::move(servicePackages)),
     parentPartitions_(),
-    allReplicas_(move(allReplicas)),
-    standByReplicas_(move(standByReplicas)),
+    allReplicas_(std::move(allReplicas)),
+    standByReplicas_(std::move(standByReplicas)),
     movableReplicas_(),
     beneficialReplicas_(),
     beneficialDefragReplicas_(),
@@ -60,7 +58,7 @@ Placement::Placement(
     applicationNodeCount_(),
     applicationTotalLoad_(GlobalMetricCount, TotalMetricCount),
     applicationNodeLoads_(GlobalMetricCount, TotalMetricCount - GlobalMetricCount),
-    applicationReservedLoads_(move(applicationReservedLoads)),
+    applicationReservedLoads_(std::move(applicationReservedLoads)),
     faultDomainStructures_(true),
     upgradeDomainStructures_(false),
     beneficialTargetNodesPerMetric_(),
@@ -72,11 +70,11 @@ Placement::Placement(
     random_(randomSeed),
     settings_(balanceChecker_->Settings),
     partitionClosureType_(partitionClosureType),
-    servicePackagePlacements_(move(servicePackagePlacement)),
-    inBuildCountPerNode_(move(ibCountsPerNode)),
+    servicePackagePlacements_(std::move(servicePackagePlacement)),
+    inBuildCountPerNode_(std::move(ibCountsPerNode)),
     quorumBasedServicesCount_(quorumBasedServicesCount),
     quorumBasedPartitionsCount_(quorumBasedPartitionsCount),
-    quorumBasedServicesTempCache_(move(quorumBasedServicesTempCache)),
+    quorumBasedServicesTempCache_(std::move(quorumBasedServicesTempCache)),
     throttlingConstraintPriority_(-1)
 {
     // Remove down and deactivated nodes from eligible nodes!
@@ -158,10 +156,10 @@ void Placement::WriteToEtw(std::uint16_t contextSequenceId) const
         );
 }
 
-wstring Placement::GetImbalancedServices() const
+std::wstring Placement::GetImbalancedServices() const
 {
     ServiceEntry const* firstImbalancedService = nullptr;
-    size_t imbalanceCount = 0;
+    std::size_t imbalanceCount = 0;
     for (auto itService = Services.begin(); itService != Services.end(); ++itService)
     {
         if (!itService->IsBalanced)
@@ -174,7 +172,7 @@ wstring Placement::GetImbalancedServices() const
         }
     }
 
-    wstring result;
+    std::wstring result;
     StringWriter writer(result);
     if (imbalanceCount == 0)
     {
@@ -196,13 +194,13 @@ wstring Placement::GetImbalancedServices() const
     return result;
 }
 
-NodeSet const* Placement::GetBeneficialTargetNodesForMetric(size_t globalMetricIndex) const
+NodeSet const* Placement::GetBeneficialTargetNodesForMetric(std::size_t globalMetricIndex) const
 {
     auto it = beneficialTargetNodesPerMetric_.find(globalMetricIndex);
     return it == beneficialTargetNodesPerMetric_.end() ? nullptr : &it->second;
 }
 
-NodeSet const* Placement::GetBeneficialTargetNodesForPlacementForMetric(size_t globalMetricIndex) const
+NodeSet const* Placement::GetBeneficialTargetNodesForPlacementForMetric(std::size_t globalMetricIndex) const
 {
     auto it = beneficialTargetNodesForPlacementPerMetric_.find(globalMetricIndex);
     return it == beneficialTargetNodesForPlacementPerMetric_.end() ? nullptr : &it->second;
@@ -233,7 +231,7 @@ PlacementReplica const* Placement::SelectRandomExistingReplica(Common::Random & 
     else
     {
         bool usePartialClosureReplicas = usePartialClosure && !partialClosureReplicas_.empty();
-        size_t replicasSize = usePartialClosureReplicas ? partialClosureReplicas_.size() : allReplicas_.size();
+        std::size_t replicasSize = usePartialClosureReplicas ? partialClosureReplicas_.size() : allReplicas_.size();
         int index = random.Next(static_cast<int>(replicasSize));
         auto r = usePartialClosureReplicas ? partialClosureReplicas_[index] : allReplicas_[index].get();
         if (r->IsNew || r->IsNone || !r->IsMovable)
@@ -263,9 +261,9 @@ PlacementReplica const* Placement::SelectRandomPrimary(Common::Random & random, 
     }
 }
 
-size_t Placement::GetThrottledMoveCount() const
+std::size_t Placement::GetThrottledMoveCount() const
 {
-    size_t availableSlots = 0;
+    std::size_t availableSlots = 0;
     for (auto const& node : balanceChecker_->Nodes)
     {
         if (node.IsValid)
@@ -348,7 +346,7 @@ void Placement::UpdateAction(PLBSchedulerActionType::Enum action, bool construct
                 break;
             }
 
-            maxConcurrentBuilds = min(globalConcurrentBuilds, phaseConcurrentBuilds);
+            maxConcurrentBuilds = std::min(globalConcurrentBuilds, phaseConcurrentBuilds);
             if (maxConcurrentBuilds != INT_MAX)
             {
                 // If this node already had throttling or node capacity, node placements were created.
@@ -383,18 +381,18 @@ void Placement::PrepareServices()
 
 void Placement::PreparePartitions()
 {
-    sort(partitions_.begin(), partitions_.end(), [](PartitionEntry const& p1, PartitionEntry const& p2) -> bool
+    std::sort(partitions_.begin(), partitions_.end(), [](PartitionEntry const& p1, PartitionEntry const& p2) -> bool
     {
         return p1.Order < p2.Order;
     });
 
     extraReplicasCount_ = 0;
 
-    size_t newReplicaBatchCount(0);
+    std::size_t newReplicaBatchCount(0);
     int configBatchReplicaCount = PLBConfig::GetConfig().PlacementReplicaCountPerBatch;
 
-    size_t tempUpgradeIndex(0);
-    for (size_t i = 0; i < partitions_.size(); i++)
+    std::size_t tempUpgradeIndex(0);
+    for (std::size_t i = 0; i < partitions_.size(); i++)
     {
         PartitionEntry & partition = partitions_[i];
 
@@ -473,7 +471,7 @@ void Placement::PreparePartitions()
                 PartitionDomainTree & structure = faultDomainStructures_[&partition];
                 if (structure.IsEmpty)
                 {
-                    structure.SetRoot(make_unique<PartitionDomainTree::Node>(PartitionDomainTree::Node::Create<BalanceChecker::DomainData>(
+                    structure.SetRoot(std::make_unique<PartitionDomainTree::Node>(PartitionDomainTree::Node::Create<BalanceChecker::DomainData>(
                         balanceChecker_->FaultDomainStructure.Root, [](BalanceChecker::DomainData const&) -> PartitionDomainData
                     {
                         return PartitionDomainData();
@@ -499,7 +497,7 @@ void Placement::PreparePartitions()
                 PartitionDomainTree & structure = upgradeDomainStructures_[&partition];
                 if (structure.IsEmpty)
                 {
-                    structure.SetRoot(make_unique<PartitionDomainTree::Node>(PartitionDomainTree::Node::Create<BalanceChecker::DomainData>(
+                    structure.SetRoot(std::make_unique<PartitionDomainTree::Node>(PartitionDomainTree::Node::Create<BalanceChecker::DomainData>(
                         balanceChecker_->UpgradeDomainStructure.Root, [](BalanceChecker::DomainData const&) -> PartitionDomainData
                     {
                         return PartitionDomainData();
@@ -525,7 +523,7 @@ void Placement::PreparePartitions()
     if (settings_.CheckAlignedAffinityForUpgrade)
     {
         // Update partitions in aligned affinity with upgrade index
-        for (size_t i = 0; i < partitions_.size(); i++)
+        for (std::size_t i = 0; i < partitions_.size(); i++)
         {
             PartitionEntry & partition = partitions_[i];
 
@@ -559,9 +557,9 @@ void Placement::PreparePartitions()
 
 }
 
-void Placement::PrepareReplicas(set<Common::Guid>const& partialClosureFTs)
+void Placement::PrepareReplicas(std::set<Common::Guid>const& partialClosureFTs)
 {
-    vector<std::int64_t> moveCosts(BalanceCheckerObj->Nodes.size(), 0);
+    std::vector<std::int64_t> moveCosts(BalanceCheckerObj->Nodes.size(), 0);
 
     for (auto itReplica = allReplicas_.begin(); itReplica != allReplicas_.end(); ++itReplica)
     {
@@ -600,7 +598,7 @@ void Placement::PrepareReplicas(set<Common::Guid>const& partialClosureFTs)
 
     auto defragType = Metric::DefragDistributionType::NumberOfEmptyNodes;
     std::int32_t numberOfEmptyNodes = 0;
-    size_t totalMetricIndex = 0;
+    std::size_t totalMetricIndex = 0;
     for (auto it = BalanceCheckerObj->LBDomains.begin(); it != BalanceCheckerObj->LBDomains.end(); ++it)
     {
         for (auto metric = it->Metrics.begin(); metric != it->Metrics.end(); ++metric, ++totalMetricIndex)
@@ -630,7 +628,7 @@ void Placement::PrepareReplicas(set<Common::Guid>const& partialClosureFTs)
         bool isBeneficialReplica = false;
         bool isBeneficialReplicaForDefrag = false;
         bool isBeneficialReplicaRestrictedDefrag = false;
-        replica->ForEachBeneficialMetric([&](size_t metricIndex, bool forDefrag) -> bool
+        replica->ForEachBeneficialMetric([&](std::size_t metricIndex, bool forDefrag) -> bool
         {
             metricIndex;
             isBeneficialReplica = true;
@@ -684,21 +682,21 @@ void Placement::PrepareReplicas(set<Common::Guid>const& partialClosureFTs)
 
 void Placement::ComputeBeneficialTargetNodesPerMetric()
 {
-    std::map<size_t, std::vector<NodeEntry const*>> beneficialTargetNodesPerMetric;
-    vector<LoadBalancingDomainEntry> const& lbDomainEntries = balanceChecker_->LBDomains;
+    std::map<std::size_t, std::vector<NodeEntry const*>> beneficialTargetNodesPerMetric;
+    std::vector<LoadBalancingDomainEntry> const& lbDomainEntries = balanceChecker_->LBDomains;
     for (auto it = lbDomainEntries.begin(); it != lbDomainEntries.end(); ++it)
     {
         auto & lbDomain = *it;
-        for (size_t metricIndex = 0; metricIndex < lbDomain.MetricCount; metricIndex++)
+        for (std::size_t metricIndex = 0; metricIndex < lbDomain.MetricCount; metricIndex++)
         {
             auto & metric = lbDomain.Metrics[metricIndex];
 
             if (!metric.IsBalanced)
             {
-                vector<NodeEntry const*> beneficialTargetNodes;
-                size_t globalIndex = lbDomain.MetricStartIndex + metricIndex;
+                std::vector<NodeEntry const*> beneficialTargetNodes;
+                std::size_t globalIndex = lbDomain.MetricStartIndex + metricIndex;
                 int coefficient = metric.IsDefrag ? (metric.DefragmentationScopedAlgorithmEnabled ? 1 : -1) : 1;
-                for (size_t i = 0; i < balanceChecker_->Nodes.size(); i++)
+                for (std::size_t i = 0; i < balanceChecker_->Nodes.size(); i++)
                 {
                     auto & node = balanceChecker_->Nodes[i];
                     auto & loadStat = lbDomain.GetLoadStat(metricIndex);
@@ -743,7 +741,7 @@ void Placement::ComputeBeneficialTargetNodesPerMetric()
 
                 if (!beneficialTargetNodes.empty())
                 {
-                    beneficialTargetNodesPerMetric.insert(make_pair(globalIndex, move(beneficialTargetNodes)));
+                    beneficialTargetNodesPerMetric.insert(std::make_pair(globalIndex, std::move(beneficialTargetNodes)));
                 }
             }
         }
@@ -751,7 +749,7 @@ void Placement::ComputeBeneficialTargetNodesPerMetric()
 
     for (auto it = beneficialTargetNodesPerMetric.begin(); it != beneficialTargetNodesPerMetric.end(); ++it)
     {
-        NodeSet & nodeSet = beneficialTargetNodesPerMetric_.insert(make_pair(it->first, NodeSet(this, false))).first->second;
+        NodeSet & nodeSet = beneficialTargetNodesPerMetric_.insert(std::make_pair(it->first, NodeSet(this, false))).first->second;
         auto & nodes = it->second;
         for (auto nodeIt = nodes.begin(); nodeIt != nodes.end(); ++nodeIt)
         {
@@ -763,16 +761,16 @@ void Placement::ComputeBeneficialTargetNodesPerMetric()
 
 void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
 {
-    std::map<size_t, std::vector<NodeEntry const*>> beneficialTargetNodesForPlacementPerMetric;
-    vector<LoadBalancingDomainEntry> const& lbDomainEntries = balanceChecker_->LBDomains;
+    std::map<std::size_t, std::vector<NodeEntry const*>> beneficialTargetNodesForPlacementPerMetric;
+    std::vector<LoadBalancingDomainEntry> const& lbDomainEntries = balanceChecker_->LBDomains;
 
     auto& globalLBDomainEntry = balanceChecker_->LBDomains.back();
-    std::map<std::wstring, size_t> metricNameToGlobalIndex;
+    std::map<std::wstring, std::size_t> metricNameToGlobalIndex;
     bool shouldCaluclateBeneficialNodes = false;
-    for (size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
+    for (std::size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
     {
         metricNameToGlobalIndex.insert(
-            make_pair(globalLBDomainEntry.Metrics[i].Name,
+            std::make_pair(globalLBDomainEntry.Metrics[i].Name,
                 i));
 
         if (globalLBDomainEntry.Metrics[i].ShouldCalculateBeneficialNodesForPlacement)
@@ -790,23 +788,23 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
     for (auto it = lbDomainEntries.begin(); it != lbDomainEntries.end(); ++it)
     {
         auto & lbDomain = *it;
-        for (size_t metricIndex = 0; metricIndex < lbDomain.MetricCount; metricIndex++)
+        for (std::size_t metricIndex = 0; metricIndex < lbDomain.MetricCount; metricIndex++)
         {
             auto & metric = lbDomain.Metrics[metricIndex];
 
             // Run calculation only for defrag metrics with defined config parameters
             if (metric.ShouldCalculateBeneficialNodesForPlacement)
             {
-                size_t globalMetricStartIndex = TotalMetricCount - GlobalMetricCount;
-                size_t totalIndex = lbDomain.MetricStartIndex + metricIndex;
+                std::size_t globalMetricStartIndex = TotalMetricCount - GlobalMetricCount;
+                std::size_t totalIndex = lbDomain.MetricStartIndex + metricIndex;
                 auto itCapacityIndex = metricNameToGlobalIndex.find(metric.Name);
                 ASSERT_IF(itCapacityIndex == metricNameToGlobalIndex.end(), "Global metric index should exist");
-                size_t capacityIndex = itCapacityIndex->second;
+                std::size_t capacityIndex = itCapacityIndex->second;
 
-                vector<NodeEntry> const& nodes = balanceChecker_->Nodes;
-                vector<NodeEntry const*> beneficialTargetNodesForPlacement;
+                std::vector<NodeEntry> const& nodes = balanceChecker_->Nodes;
+                std::vector<NodeEntry const*> beneficialTargetNodesForPlacement;
 
-                vector<bool> isConsideredBeneficialForScopedDefrag;
+                std::vector<bool> isConsideredBeneficialForScopedDefrag;
                 isConsideredBeneficialForScopedDefrag.reserve(nodes.size());
 
                 auto & dynamicNodeLoads = balanceChecker_->DynamicNodeLoads;
@@ -822,12 +820,12 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                         metric.ReservationLoad);
                 }
 
-                vector<NodeEntry const*> sortedNodes;
+                std::vector<NodeEntry const*> sortedNodes;
                 std::int64_t totalEmptyLoad = 0;
 
                 // Filter avaliable nodes for placement and calculate empty space
                 sortedNodes.reserve(nodes.size());
-                for (size_t nodeIndex = 0; nodeIndex < nodes.size(); nodeIndex++)
+                for (std::size_t nodeIndex = 0; nodeIndex < nodes.size(); nodeIndex++)
                 {
                     // although we allow placement of some services on deactivated nodes while safety checks are in progress
                     // we eliminate deactivated nodes as most of the services should not be placed on them 
@@ -911,21 +909,21 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
 
                 std::int64_t replicasIncomingBufferedLoad = static_cast<std::int64_t>(static_cast<double>(incomingReplicaLoad) * metric.PlacementHeuristicIncomingLoadFactor);
                 std::int64_t emptySpaceLoad = static_cast<std::int64_t>(static_cast<double>(totalEmptyLoad) * metric.PlacementHeuristicEmptySpacePercent);
-                std::int64_t goalEmptyLoad = max(replicasIncomingBufferedLoad, emptySpaceLoad);
+                std::int64_t goalEmptyLoad = std::max(replicasIncomingBufferedLoad, emptySpaceLoad);
 
                 // Choose beneficial nodes for scoped defrag with packing placement strategy or old defrag
                 if (!metric.DefragmentationScopedAlgorithmEnabled ||
                     (metric.DefragmentationScopedAlgorithmEnabled && metric.placementStrategy == Metric::PlacementStrategy::ReservationAndPack))
                 {
                     // shuffle the nodes so we can randomize node choosing in order to increase the chances to take nodes from different domains
-                    auto myFunc = [&](size_t n) -> int
+                    auto myFunc = [&](std::size_t n) -> int
                     {
                         return random_.Next(static_cast<int>(n));
                     };
                     random_shuffle(sortedNodes.begin(), sortedNodes.end(), myFunc);
 
                     // sort the nodes
-                    stable_sort(sortedNodes.begin(), sortedNodes.end(), [&](NodeEntry const* n1, NodeEntry const* n2) -> bool
+                    std::stable_sort(sortedNodes.begin(), sortedNodes.end(), [&](NodeEntry const* n1, NodeEntry const* n2) -> bool
                     {
                         return n1->GetLoadLevel(totalIndex) > n2->GetLoadLevel(totalIndex);
                     });
@@ -933,7 +931,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                     // Select most loaded nodes with empty space greater than goalEmptyLoad
                     // And make sure that there are at least maximumServiceReplicaCount number of nodes (so all replicas can be placed)
                     std::int64_t currentEmptyLoad = 0;
-                    for (size_t i = 0; i < sortedNodes.size() && (currentEmptyLoad < goalEmptyLoad ||
+                    for (std::size_t i = 0; i < sortedNodes.size() && (currentEmptyLoad < goalEmptyLoad ||
                         static_cast<std::int64_t>(beneficialTargetNodesForPlacement.size()) < maximumServiceReplicaCount); i++)
                     {
                         auto node = sortedNodes[i];
@@ -1007,7 +1005,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
 
                 if (!beneficialTargetNodesForPlacement.empty())
                 {
-                    beneficialTargetNodesForPlacementPerMetric.insert(make_pair(totalIndex, move(beneficialTargetNodesForPlacement)));
+                    beneficialTargetNodesForPlacementPerMetric.insert(std::make_pair(totalIndex, std::move(beneficialTargetNodesForPlacement)));
                 }
             }
         }
@@ -1015,7 +1013,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
 
     for (auto it = beneficialTargetNodesForPlacementPerMetric.begin(); it != beneficialTargetNodesForPlacementPerMetric.end(); ++it)
     {
-        NodeSet & nodeSet = beneficialTargetNodesForPlacementPerMetric_.insert(make_pair(it->first, NodeSet(this, false))).first->second;
+        NodeSet & nodeSet = beneficialTargetNodesForPlacementPerMetric_.insert(std::make_pair(it->first, NodeSet(this, false))).first->second;
         auto & nodes = it->second;
         for (auto nodeIt = nodes.begin(); nodeIt != nodes.end(); ++nodeIt)
         {
@@ -1034,11 +1032,11 @@ bool Placement::IsSwapBeneficial(PlacementReplica const* replica)
         partition->GetReplicaEntry(ReplicaRole::Secondary) :
         partition->GetReplicaEntry(ReplicaRole::Secondary, true, replica->Node->NodeId);
 
-    size_t metricCount = partition->Service->MetricCount;
+    std::size_t metricCount = partition->Service->MetricCount;
     ASSERT_IFNOT(metricCount == primaryEntry.Values.size() && metricCount == secondaryEntry.Values.size(), "Metric count not same");
 
     bool isSwapBeneficial = false;
-    for (size_t metricIndex = 0; metricIndex < metricCount; ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < metricCount; ++metricIndex)
     {
         std::int64_t primaryLoad = primaryEntry.Values[metricIndex];
         std::int64_t secondaryLoad = secondaryEntry.Values[metricIndex];
@@ -1055,7 +1053,7 @@ bool Placement::IsSwapBeneficial(PlacementReplica const* replica)
             LoadBalancingDomainEntry const* lbDomain = partition->Service->LBDomain;
             if (lbDomain != nullptr)
             {
-                size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
+                std::size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
                 auto metric = lbDomain->Metrics[metricIndex];
                 auto loadStat = lbDomain->GetLoadStat(metricIndex);
                 std::int64_t defragCoefficient = metric.IsDefrag ? -1 : 1;
@@ -1082,9 +1080,9 @@ bool Placement::IsSwapBeneficial(PlacementReplica const* replica)
                 }
             }
 
-            size_t totalMetricIndexInGlobalDomain = partition->Service->GlobalMetricIndices[metricIndex];
+            std::size_t totalMetricIndexInGlobalDomain = partition->Service->GlobalMetricIndices[metricIndex];
             LoadBalancingDomainEntry const* globalDomain = partition->Service->GlobalLBDomain;
-            size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
+            std::size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
             auto metric = globalDomain->Metrics[metricIndexInGlobalDomain];
             auto loadStat = globalDomain->GetLoadStat(metricIndexInGlobalDomain);
             std::int64_t defragCoefficient = metric.IsDefrag ? -1 : 1;
@@ -1200,7 +1198,7 @@ void Placement::PrepareApplications()
 {
     ASSERT_IFNOT(TotalMetricCount >= GlobalMetricCount, "Invalid metric count");
 
-    size_t globalMetricCount = GlobalMetricCount;
+    std::size_t globalMetricCount = GlobalMetricCount;
     ASSERT_IFNOT(TotalMetricCount >= globalMetricCount, "Invalid metric count");
 
     for (ApplicationEntry & application : applications_)
@@ -1220,7 +1218,7 @@ void Placement::PrepareApplications()
                 load.Set(i, nodeLoad.second.Values[i]);
             }
 
-            appNodeLoads.insert(make_pair(node, move(load)));
+            appNodeLoads.insert(std::make_pair(node, std::move(load)));
         }
 
         // Add application entry total load
@@ -1233,7 +1231,7 @@ void Placement::PrepareApplications()
             applicationNodeCount_.SetCount(&application, node, nodeCount.second);
         }
 
-        applicationNodeLoads_.SetNodeLoadsForApplication(&application, move(appNodeLoads));
+        applicationNodeLoads_.SetNodeLoadsForApplication(&application, std::move(appNodeLoads));
 
         // If application has singleton replicas in upgrade,
         // and appropriate configuration is set,
@@ -1259,7 +1257,7 @@ void Placement::PrepareApplications()
 
 bool Placement::CanNewReplicasBePlaced() const
 {
-    for (size_t i = 0; i < NewReplicaCount; ++i)
+    for (std::size_t i = 0; i < NewReplicaCount; ++i)
     {
         if (!newReplicas_[i]->Partition->Service->OnEveryNode)
         {
@@ -1309,11 +1307,11 @@ void Placement::VerifyApplicationEntries()
                     auto nodeLoadIt = appsReservedLoad.find(node);
                     if (nodeLoadIt == appsReservedLoad.end())
                     {
-                        appsReservedLoad.insert(make_pair(node, move(appMinNodeLoadDiff)));
+                        appsReservedLoad.insert(std::make_pair(node, std::move(appMinNodeLoadDiff)));
                     }
                     else
                     {
-                        nodeLoadIt->second += move(appMinNodeLoadDiff);
+                        nodeLoadIt->second += std::move(appMinNodeLoadDiff);
                     }
                 }
             }
@@ -1322,7 +1320,7 @@ void Placement::VerifyApplicationEntries()
 
     for (auto it : appsReservedLoad)
     {
-        controlApplicationReservedLoads.Set(it.first, move(it.second));
+        controlApplicationReservedLoads.Set(it.first, std::move(it.second));
     }
 
     ASSERT_IF(applicationReservedLoads_.DataSize() != controlApplicationReservedLoads.DataSize(), "Sizes do not match");

@@ -12,14 +12,13 @@ import opensf.common.formatting;
 import opensf.hosting.registration;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
-GlobalWString CodePackageContext::EnvVarName_ServicePackageInstanceSeqNum = make_global<wstring>(L"Fabric_ServicePackageInstanceSeqNum");
-GlobalWString CodePackageContext::EnvVarName_CodePackageInstanceSeqNum = make_global<wstring>(L"Fabric_CodePackageInstanceSeqNum");
-GlobalWString CodePackageContext::EnvVarName_ApplicationName = make_global<wstring>(L"Fabric_ApplicationName");
+GlobalWString CodePackageContext::EnvVarName_ServicePackageInstanceSeqNum = make_global<std::wstring>(L"Fabric_ServicePackageInstanceSeqNum");
+GlobalWString CodePackageContext::EnvVarName_CodePackageInstanceSeqNum = make_global<std::wstring>(L"Fabric_CodePackageInstanceSeqNum");
+GlobalWString CodePackageContext::EnvVarName_ApplicationName = make_global<std::wstring>(L"Fabric_ApplicationName");
 
 CodePackageContext::CodePackageContext()
     : codePackageInstanceId_()
@@ -35,7 +34,7 @@ CodePackageContext::CodePackageContext(
     std::int64_t codePackageInstanceSeqNum,
     std::int64_t servicePackageInstanceSeqNum,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
-    wstring const & applicationName)
+    std::wstring const & applicationName)
     : codePackageInstanceId_(codePackageInstanceId)
     , codePackageInstanceSeqNum_(codePackageInstanceSeqNum)
     , servicePackageInstanceSeqNum_(servicePackageInstanceSeqNum)
@@ -54,11 +53,11 @@ CodePackageContext::CodePackageContext(CodePackageContext const & other)
 }
 
 CodePackageContext::CodePackageContext(CodePackageContext && other)
-    : codePackageInstanceId_(move(other.codePackageInstanceId_))
+    : codePackageInstanceId_(std::move(other.codePackageInstanceId_))
     , codePackageInstanceSeqNum_(other.codePackageInstanceSeqNum_)
     , servicePackageInstanceSeqNum_(other.servicePackageInstanceSeqNum_)
-    , servicePackageVersionInstance_(move(other.servicePackageVersionInstance_))
-    , applicationName_(move(other.applicationName_))
+    , servicePackageVersionInstance_(std::move(other.servicePackageVersionInstance_))
+    , applicationName_(std::move(other.applicationName_))
 {
 }
 
@@ -80,11 +79,11 @@ CodePackageContext const & CodePackageContext::operator = (CodePackageContext &&
 {
     if (this != &other)
     {
-        this->codePackageInstanceId_ = move(other.codePackageInstanceId_);
+        this->codePackageInstanceId_ = std::move(other.codePackageInstanceId_);
         this->codePackageInstanceSeqNum_ = other.codePackageInstanceSeqNum_;
         this->servicePackageInstanceSeqNum_ = other.servicePackageInstanceSeqNum_;
-        this->servicePackageVersionInstance_ = move(other.servicePackageVersionInstance_);
-        this->applicationName_ = move(other.applicationName_);
+        this->servicePackageVersionInstance_ = std::move(other.servicePackageVersionInstance_);
+        this->applicationName_ = std::move(other.applicationName_);
     }
 
     return *this;
@@ -186,14 +185,14 @@ ErrorCode CodePackageContext::FromEnvironmentMap(EnvironmentMap const & envMap, 
 
 void CodePackageContext::ToEnvironmentMap(EnvironmentMap & envMap) const
 {
-    wstring codePackageInstanceSeqNumStr;
+    std::wstring codePackageInstanceSeqNumStr;
     {
         StringWriter writer(codePackageInstanceSeqNumStr);
         writer.Write("{0}", codePackageInstanceSeqNum_);
         writer.Flush();
     }
 
-    wstring servicePackageInstanceSeqNumStr;
+    std::wstring servicePackageInstanceSeqNumStr;
     {
         StringWriter writer(servicePackageInstanceSeqNumStr);
         writer.Write("{0}", servicePackageInstanceSeqNum_);

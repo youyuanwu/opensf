@@ -13,7 +13,6 @@ import opensf.api.agents;
 
 #include "api/wrappers/ComContainerActivatorServiceAgent.h"
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
@@ -50,7 +49,7 @@ HRESULT STDMETHODCALLTYPE ComContainerActivatorServiceAgent::ProcessContainerEve
         return ComUtility::OnPublicApiReturn(error);
     }
 
-    impl_->ProcessContainerEvents(move(notification));
+    impl_->ProcessContainerEvents(std::move(notification));
 
     return ComUtility::OnPublicApiReturn(S_OK);
 }

@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ::Query;
@@ -18,8 +17,8 @@ using namespace ReconfigurationAgentComponent::Query;
 using namespace Infrastructure;
 using namespace ServiceModel;
 
-const wstring MissingParameterMessage = L"Query parameter {0} not found.";
-const wstring InvalidParameterValueMessage = L"Query parameter {0} has invalid value {1}.";
+const std::wstring MissingParameterMessage = L"Query parameter {0} not found.";
+const std::wstring InvalidParameterValueMessage = L"Query parameter {0} has invalid value {1}.";
 
 ReplicaListQueryHandler::ReplicaListQueryHandler(
     ReconfigurationAgent & ra,
@@ -41,10 +40,10 @@ ReplicaListQueryHandler::ReplicaListQueryHandler(const ReplicaListQueryHandler &
 void ReplicaListQueryHandler::ProcessQuery(
     RequestReceiverContextUPtr && context,
     QueryArgumentMap const & queryArgs,
-    wstring const & activityId)
+    std::wstring const & activityId)
 {
-    wstring applicationName = L"";
-    wstring serviceManifestName = L"";
+    std::wstring applicationName = L"";
+    std::wstring serviceManifestName = L"";
     FailoverUnitId failoverUnitId;
     auto isFailoverUnitProvided = false;
     auto parameterValidationError = ValidateAndGetParameters(
@@ -60,7 +59,7 @@ void ReplicaListQueryHandler::ProcessQuery(
         return;
     }
 
-    vector<EntityEntryBaseSPtr> entityEntries;
+    std::vector<EntityEntryBaseSPtr> entityEntries;
     if(isFailoverUnitProvided)
     {
         entityEntries = queryUtility_.GetEntityEntriesByFailoverUnitId(ra_, failoverUnitId);
@@ -70,24 +69,24 @@ void ReplicaListQueryHandler::ProcessQuery(
         entityEntries = queryUtility_.GetAllEntityEntries(ra_);
     }
 
-    vector<DeployedServiceReplicaQueryResult> results;
+    std::vector<DeployedServiceReplicaQueryResult> results;
     for (auto entityEntry : entityEntries)
     {
         DeployedServiceReplicaQueryResult replicaQueryResult;
         auto error = deployedServiceReplicaUtility_.GetReplicaQueryResult(entityEntry, applicationName, serviceManifestName, replicaQueryResult);
         if (error.IsSuccess())
         {
-            results.push_back(move(replicaQueryResult));
+            results.push_back(std::move(replicaQueryResult));
         }
     }
 
-    queryUtility_.SendResponseForGetServiceReplicaListDeployedOnNodeQuery(ra_, activityId, move(results), *context);
+    queryUtility_.SendResponseForGetServiceReplicaListDeployedOnNodeQuery(ra_, activityId, std::move(results), *context);
 }
 
 ErrorCode ReplicaListQueryHandler::ValidateAndGetParameters(
     QueryArgumentMap const & queryArgs,
-    /* [out] */ wstring & applicationName,
-    /* [out] */ wstring & serviceManifestName,
+    /* [out] */ std::wstring & applicationName,
+    /* [out] */ std::wstring & serviceManifestName,
     /* [out] */ FailoverUnitId & failoverUnitId,
     /* [out] */ bool & isFailoverUnitProvided)
 {

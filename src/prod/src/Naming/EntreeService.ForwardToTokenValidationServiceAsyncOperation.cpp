@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Naming;
 using namespace Common;
 using namespace Transport;
@@ -93,7 +92,7 @@ void EntreeService::ForwardToTokenValidationServiceAsyncOperation::GetServicePar
     MessageUPtr queryMessage = QueryTcpMessage::GetQueryRequest(std::move(body))->GetTcpMessage();
     AsyncOperation::CreateAndStart<QueryRequestOperation>(
         this->Properties,
-        move(queryMessage),
+        std::move(queryMessage),
         RemainingTime,
         [this](AsyncOperationSPtr const& operation) { this->OnGetServicePartitionReplicaListCompleted(operation); },
         thisSPtr);
@@ -131,7 +130,7 @@ void EntreeService::ForwardToTokenValidationServiceAsyncOperation::OnGetServiceP
         return;
     }
 
-    vector<DeployedServiceReplicaQueryResult> replicaList;
+    std::vector<DeployedServiceReplicaQueryResult> replicaList;
     result.MoveList<DeployedServiceReplicaQueryResult>(replicaList);
     Guid partitionId;
     for(auto iter = replicaList.begin(); iter != replicaList.end(); ++iter)
@@ -173,7 +172,7 @@ void EntreeService::ForwardToTokenValidationServiceAsyncOperation::OnComplete(As
     }
     else
     {
-        this->SetReplyAndComplete(operation->Parent, move(reply), error);
+        this->SetReplyAndComplete(operation->Parent, std::move(reply), error);
     }    
 }
 
@@ -208,7 +207,7 @@ void EntreeService::ForwardToTokenValidationServiceAsyncOperation::OnForwardToSe
     }
 
     this->Properties.Gateway.BeginDispatchGatewayMessage(
-        move(ReceivedMessage->Clone()),
+        std::move(ReceivedMessage->Clone()),
         RemainingTime,
         [this](AsyncOperationSPtr const& operation) { this->OnComplete(operation); },
         operation);

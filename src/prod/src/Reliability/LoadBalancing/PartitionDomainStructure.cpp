@@ -8,7 +8,6 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -18,7 +17,7 @@ PartitionDomainStructure::PartitionDomainStructure(bool isFaultDomain)
 }
 
 PartitionDomainStructure::PartitionDomainStructure(PartitionDomainStructure && other)
-    : LazyMap<PartitionEntry const*, PartitionDomainTree>(move(other)), isFaultDomain_(other.isFaultDomain_)
+    : LazyMap<PartitionEntry const*, PartitionDomainTree>(std::move(other)), isFaultDomain_(other.isFaultDomain_)
 {
 }
 
@@ -29,7 +28,7 @@ PartitionDomainStructure::PartitionDomainStructure(PartitionDomainStructure cons
 
 PartitionDomainStructure & PartitionDomainStructure::operator = (PartitionDomainStructure && other)
 {
-    return (PartitionDomainStructure &)LazyMap<PartitionEntry const*, PartitionDomainTree>::operator = (move(other));
+    return (PartitionDomainStructure &)LazyMap<PartitionEntry const*, PartitionDomainTree>::operator = (std::move(other));
 }
 
 PartitionDomainStructure::PartitionDomainStructure(PartitionDomainStructure const* basePlacement, bool isFaultDomain)
@@ -139,7 +138,7 @@ void PartitionDomainStructure::DeleteReplica(PartitionDomainTree & tree, TreeNod
         --n.DataRef.ReplicaCount;
         if (n.Children.empty())
         {
-            auto it = find(n.Data.Replicas.begin(), n.Data.Replicas.end(), replica);
+            auto it = std::find(n.Data.Replicas.begin(), n.Data.Replicas.end(), replica);
             ASSERT_IF(it == n.Data.Replicas.end(), "Replica not found in partition domain tree");
             n.DataRef.Replicas.erase(it);
         }
@@ -153,10 +152,10 @@ void PartitionDomainStructure::SwapReplica(PartitionDomainTree & tree, TreeNodeI
 
     ASSERT_IFNOT(node1.Children.empty() && node2.Children.empty(), "Nodes should be leaf nodes");
 
-    vector<PlacementReplica const*>::iterator it1 = find(node1.DataRef.Replicas.begin(), node1.DataRef.Replicas.end(), replica1);
+    std::vector<PlacementReplica const*>::iterator it1 = std::find(node1.DataRef.Replicas.begin(), node1.DataRef.Replicas.end(), replica1);
     ASSERT_IF(it1 == node1.Data.Replicas.end(), "Replica {0} not found in partition domain tree", *replica1);
 
-    vector<PlacementReplica const*>::iterator it2 = find(node2.DataRef.Replicas.begin(), node2.DataRef.Replicas.end(), replica2);
+    std::vector<PlacementReplica const*>::iterator it2 = std::find(node2.DataRef.Replicas.begin(), node2.DataRef.Replicas.end(), replica2);
     ASSERT_IF(it2 == node2.Data.Replicas.end(), "Replica {0} not found in partition domain tree", *replica2);
 
     (*it1) = replica2;

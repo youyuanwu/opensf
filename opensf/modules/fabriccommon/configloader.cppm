@@ -10,6 +10,7 @@ module;
 #include "Common/RwLock.h"
 
 export module opensf.fabriccommon.configloader;
+import std;
 
 import opensf.fabriccommon.internal;
 import opensf.win32.scalars;

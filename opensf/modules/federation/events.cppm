@@ -19,6 +19,7 @@ namespace Federation
 }
 
 export module opensf.federation.events;
+import std;
 
 export namespace Federation
 {

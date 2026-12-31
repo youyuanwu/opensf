@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -21,7 +20,6 @@ import opensf.hosting.accounts;
 import opensf.hosting.config;
 import opensf.hosting.process;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -96,7 +94,7 @@ private:
         {
             AcquireWriteLock lock(owner_.Lock);      
 
-            this->hostedServiceInstance_ = move(owner_.hostedServiceInstance_);
+            this->hostedServiceInstance_ = std::move(owner_.hostedServiceInstance_);
         }
         {
             AcquireWriteLock lock(owner_.timerLock_);
@@ -184,7 +182,7 @@ class HostedService::UpdateAsyncOperation
 public:
     UpdateAsyncOperation(        
         /* [in] */ HostedService & HostedService,
-        wstring const & section,
+        std::wstring const & section,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -247,8 +245,8 @@ private:
         bool thumbprintUpdated = false;
         bool argumentsUpdated = false;
         SecurityUserSPtr secUser;
-        wstring thumbprint;
-        wstring arguments;
+        std::wstring thumbprint;
+        std::wstring arguments;
         ErrorCode error;
 
         if (! section_.empty())
@@ -346,10 +344,10 @@ private:
         if (argumentsUpdated)
         {
             EnvironmentMap envMap;
-            vector<wchar_t> envBlock = owner_.processDescription_->EnvironmentBlock;
+            std::vector<wchar_t> envBlock = owner_.processDescription_->EnvironmentBlock;
             Environment::FromEnvironmentBlock(envBlock.data(), envMap);
 
-            owner_.processDescription_ = make_unique<ProcessDescription>(
+            owner_.processDescription_ = std::make_unique<ProcessDescription>(
                 owner_.processDescription_->ExePath,
                 arguments,
                 owner_.processDescription_->WorkDirectory,
@@ -381,7 +379,7 @@ private:
             {
                 AcquireWriteLock lock(owner_.Lock);      
 
-                this->hostedServiceInstance_ = move(owner_.hostedServiceInstance_);
+                this->hostedServiceInstance_ = std::move(owner_.hostedServiceInstance_);
             }        
 
             WriteNoise(
@@ -504,7 +502,7 @@ private:
     TimeoutHelper timeoutHelper_;
     HostedService & owner_;    
     HostedServiceInstanceSPtr hostedServiceInstance_;
-    wstring section_;
+    std::wstring section_;
     HostedServiceParameters params_;
 };
 
@@ -608,10 +606,10 @@ HostedService::HostedService(
     bool ctrlCSpecified, 
     std::wstring const & serviceNodeName,
     std::uint32_t port,
-    wstring const & protocol,
+    std::wstring const & protocol,
     SecurityUserSPtr const & runAs,
-    wstring const & sslCertificateFindValue,
-    wstring const & sslCertStoreLocation,
+    std::wstring const & sslCertificateFindValue,
+    std::wstring const & sslCertStoreLocation,
     X509FindType::Enum sslCertificateFindType,
     ServiceModel::ResourceGovernancePolicyDescription const & rgPolicyDescription)
     : ComponentRoot(),
@@ -665,12 +663,12 @@ HostedService::HostedService(
 
         Environment::GetEnvironmentMap(envMap);
 
-        envMap.insert(make_pair(FabricEnvironment::HostedServiceNameEnvironmentVariable, serviceName_));
+        envMap.insert(std::make_pair(FabricEnvironment::HostedServiceNameEnvironmentVariable, serviceName_));
 
         if (!environment.empty())
         {
-            vector<wstring> envTokens;
-            StringUtility::Split<wstring>(environment, envTokens, L"=");
+            std::vector<std::wstring> envTokens;
+            StringUtility::Split<std::wstring>(environment, envTokens, L"=");
             if (envTokens.size() > 2)
             {
                 WriteWarning(
@@ -685,7 +683,7 @@ HostedService::HostedService(
                 auto iter = envMap.find(envTokens[0]);
                 if (iter == envMap.end())
                 {
-                    envMap.insert(make_pair(envTokens[0], envTokens[1]));
+                    envMap.insert(std::make_pair(envTokens[0], envTokens[1]));
                 }
                 else
                 {
@@ -701,7 +699,7 @@ HostedService::HostedService(
     }
     else
     {
-        envMap.insert(make_pair(Constants::FabricActivatorAddressEnvVariable, this->ActivationManager.TransportAddress));
+        envMap.insert(std::make_pair(Constants::FabricActivatorAddressEnvVariable, this->ActivationManager.TransportAddress));
     }
     if(!protocol.empty())
     {
@@ -727,7 +725,7 @@ HostedService::HostedService(
     }
 
 
-    processDescription_ = make_unique<ProcessDescription>(
+    processDescription_ = std::make_unique<ProcessDescription>(
         exeName, 
         arguments, 
         workingDirectory,
@@ -770,15 +768,15 @@ void HostedService::Create(
     bool ctrlCSpecified, 
     std::wstring const & serviceNodeName,
     std::uint32_t port,
-    wstring const & protocol,
+    std::wstring const & protocol,
     SecurityUserSPtr const & runAs,
-    wstring const & sslCertificateFindValue,
-    wstring const & sslCertStoreLocation,
+    std::wstring const & sslCertificateFindValue,
+    std::wstring const & sslCertStoreLocation,
     X509FindType::Enum sslCertificateFindType,
     ServiceModel::ResourceGovernancePolicyDescription const & rgPolicyDescription,
     /* [out] */ HostedServiceSPtr & hostedService)
 {
-    hostedService = make_shared<HostedService>(
+    hostedService = std::make_shared<HostedService>(
         activatorHolder,
         serviceName,
         exeName,
@@ -853,10 +851,10 @@ TimeSpan HostedService::GetDueTime(RunStats stats, TimeSpan runInterval)
     return dueTime;
 }
 
-wstring HostedService::GetServiceNameForCGroupOrJobObject()
+std::wstring HostedService::GetServiceNameForCGroupOrJobObject()
 {
 #if !defined(PLATFORM_UNIX)
-    wstring::size_type position = serviceName_.find(HOSTED_SERVICE_NAME_PREFIX);
+    std::wstring::size_type position = serviceName_.find(HOSTED_SERVICE_NAME_PREFIX);
     if (position != std::string::npos)
     {
         return serviceName_.substr(HOSTED_SERVICE_NAME_PREFIX_SIZE, std::wstring::npos);
@@ -934,7 +932,7 @@ ErrorCode HostedService::EndDeactivate(
 }
 
 AsyncOperationSPtr HostedService::BeginUpdate(
-    wstring const & section,
+    std::wstring const & section,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -979,7 +977,7 @@ void HostedService::OnAbort()
 
         {
             AcquireWriteLock lock(Lock);
-            hostedServiceInstance = move(hostedServiceInstance_);
+            hostedServiceInstance = std::move(hostedServiceInstance_);
         }
         hostedServiceInstance->AbortAndWaitForTermination();
     }
@@ -1020,7 +1018,7 @@ ErrorCode HostedService::CreateAndStartHostedServiceInstance()
     }
 
 
-    hostedServiceInstance_ = make_shared<HostedServiceInstance>(
+    hostedServiceInstance_ = std::make_shared<HostedServiceInstance>(
         HostedServiceHolder(*this, this->CreateComponentRoot()),
         serviceName_,
         runInterval_,
@@ -1239,7 +1237,7 @@ void HostedService::UpdateRGPolicy()
     isInRgPolicyUpdate_ = false;
 }
 
-bool HostedService::IsUpdateNeeded(SecurityUserSPtr const & secUser, wstring const & thumbprint, wstring const & arguments)
+bool HostedService::IsUpdateNeeded(SecurityUserSPtr const & secUser, std::wstring const & thumbprint, std::wstring const & arguments)
 {
     if (RequireServiceRestart(secUser))
     {
@@ -1289,7 +1287,7 @@ bool HostedService::IsSecurityUserUpdated(SecurityUserSPtr const & secUser)
     return false;
 }
 
-bool HostedService::IsThumbprintUpdated(wstring const & thumbprint)
+bool HostedService::IsThumbprintUpdated(std::wstring const & thumbprint)
 {
     if (this->sslCertFindValue_ != thumbprint)
     {
@@ -1298,7 +1296,7 @@ bool HostedService::IsThumbprintUpdated(wstring const & thumbprint)
     return false;
 }
 
-bool HostedService::IsArgumentsUpdated(wstring const & arguments)
+bool HostedService::IsArgumentsUpdated(std::wstring const & arguments)
 {
     if (this->processDescription_->Arguments != arguments)
     {
@@ -1341,7 +1339,7 @@ ErrorCode HostedService::UpdateCredentials()
     ErrorCode error;
     if(this->securityUser_->AccountType == SecurityPrincipalAccountType::DomainUser)
     {
-        auto domUser = shared_ptr<DomainUser>(dynamic_pointer_cast<DomainUser>(securityUser_));
+        auto domUser = std::shared_ptr<DomainUser>(std::dynamic_pointer_cast<DomainUser>(securityUser_));
         error = domUser->UpdateCachedCredentials();
         if(!error.IsSuccess())
         {
@@ -1377,7 +1375,7 @@ bool HostedService::CanScheduleUpdate()
     return true;
 }
 
-ErrorCode HostedService::AddChildService(wstring const & childServiceName)
+ErrorCode HostedService::AddChildService(std::wstring const & childServiceName)
 {
     AcquireWriteLock loc(childServiceLock_);
     auto currentState = this->GetState();
@@ -1391,7 +1389,7 @@ ErrorCode HostedService::AddChildService(wstring const & childServiceName)
     return ErrorCodeValue::Success;
 }
 
-void HostedService::ClearChildServices(vector<wstring> & childServiceNames)
+void HostedService::ClearChildServices(std::vector<std::wstring> & childServiceNames)
 {
     AcquireWriteLock lock(childServiceLock_);
     for (auto it = childServiceNames_.begin(); it != childServiceNames_.end(); it++)

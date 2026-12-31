@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <set>
 #include "Common/DateTime.h"
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
@@ -21,14 +19,13 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.hosting.proxies;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
 StringLiteral const TraceType("ServiceTypeStateManager");
 
-GlobalWString ServiceTypeStateManager::AdhocServiceType = make_global<wstring>(L"AdhocServiceType");
+GlobalWString ServiceTypeStateManager::AdhocServiceType = make_global<std::wstring>(L"AdhocServiceType");
 
 // ********************************************************************************************************************
 // ServiceTypeStateManager::Entry Implementation
@@ -39,7 +36,7 @@ struct ServiceTypeStateManager::Entry
     DENY_COPY(Entry)
 
 public:
-    Entry(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, wstring const & applicationName)
+    Entry(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, std::wstring const & applicationName)
         : ServiceTypeInstanceId(serviceTypeInstanceId),
         ApplicationName(applicationName),
         State(),
@@ -55,7 +52,7 @@ public:
 
     Entry(
         ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, 
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         ServiceTypeStatus::Enum initialStatus, 
         std::uint64_t lastSequenceNumber)
         : ServiceTypeInstanceId(serviceTypeInstanceId),
@@ -91,11 +88,11 @@ public:
 
 public:
     ServiceTypeInstanceIdentifier const ServiceTypeInstanceId;
-    wstring const ApplicationName;
+    std::wstring const ApplicationName;
     ServiceTypeState State;
     TimerSPtr DisableTimer;
     TimerSPtr DisabledRecoveryTimer;  
-    set<wstring> RegisteredComponents;
+    std::set<std::wstring> RegisteredComponents;
 };
 
 // ********************************************************************************************************************
@@ -171,7 +168,7 @@ ErrorCode ServiceTypeStateManager::GetState(ServiceTypeInstanceIdentifier const 
 
 ErrorCode ServiceTypeStateManager::CreateNewServiceTypeEntry_CallerHoldsLock(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, 
-    wstring const & applicationName, 
+    std::wstring const & applicationName,
     /* [out] */ EntrySPtr & entry)
 {    
     WriteNoise(                
@@ -201,8 +198,8 @@ ErrorCode ServiceTypeStateManager::CreateNewServiceTypeEntry_CallerHoldsLock(
         }
     }    
 
-    entry = make_shared<Entry>(serviceTypeInstanceId, applicationName, ServiceTypeStatus::NotRegistered_Enabled, GetNextSequenceNumber_CallerHoldsLock());
-    map_.insert(make_pair(serviceTypeInstanceId, entry));
+    entry = std::make_shared<Entry>(serviceTypeInstanceId, applicationName, ServiceTypeStatus::NotRegistered_Enabled, GetNextSequenceNumber_CallerHoldsLock());
+    map_.insert(std::make_pair(serviceTypeInstanceId, entry));
 
     if (serviceTypeInstanceId.ApplicationId.IsAdhoc())
     {        
@@ -212,7 +209,7 @@ ErrorCode ServiceTypeStateManager::CreateNewServiceTypeEntry_CallerHoldsLock(
     return ErrorCodeValue::Success;
 }
 
-void ServiceTypeStateManager::SetFailureId_CallerHoldsLock(EntrySPtr const & entry, wstring const & failureId)
+void ServiceTypeStateManager::SetFailureId_CallerHoldsLock(EntrySPtr const & entry, std::wstring const & failureId)
 {
     // FailureId is empty for adhoc ServiceType
     if(!failureId.empty())
@@ -231,7 +228,7 @@ void ServiceTypeStateManager::SetFailureId_CallerHoldsLock(EntrySPtr const & ent
 
 void ServiceTypeStateManager::ResetFailureId_CallerHoldsLock(EntrySPtr const & entry)
 {
-    wstring failureId = entry->State.FailureId;
+    std::wstring failureId = entry->State.FailureId;
     // FailureId is empty for adhoc ServiceType
     if(!failureId.empty())
     {
@@ -249,7 +246,7 @@ void ServiceTypeStateManager::ResetFailureId_CallerHoldsLock(EntrySPtr const & e
     }    
 }
 
-void ServiceTypeStateManager::RegisterSource_CallerHoldsLock(EntrySPtr const & entry, wstring const & componentId)
+void ServiceTypeStateManager::RegisterSource_CallerHoldsLock(EntrySPtr const & entry, std::wstring const & componentId)
 {           
     ASSERT_IF(componentId.empty(), "ComponentId cannot be empty. Entry: {0}", *entry);
     ASSERT_IF(entry->RegisteredComponents.find(componentId) != entry->RegisteredComponents.end(), "ComponentId {0} is already registered", componentId);       
@@ -264,7 +261,7 @@ void ServiceTypeStateManager::RegisterSource_CallerHoldsLock(EntrySPtr const & e
         *entry);    
 }
 
-void ServiceTypeStateManager::UnregisterSource_CallerHoldsLock(EntrySPtr const & entry, wstring const & componentId)
+void ServiceTypeStateManager::UnregisterSource_CallerHoldsLock(EntrySPtr const & entry, std::wstring const & componentId)
 {
     ASSERT_IF(componentId.empty(), "ComponentId cannot be empty. Entry: {0}", *entry);
 
@@ -319,7 +316,7 @@ void ServiceTypeStateManager::UnregisterSource_CallerHoldsLock(EntrySPtr const &
 void ServiceTypeStateManager::ReportServiceTypeHealth(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, 
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
     // No health reports for Adhoc application
@@ -336,12 +333,12 @@ void ServiceTypeStateManager::ReportServiceTypeHealth(
         sequenceNumber);
 }
 
-vector<DeployedServiceTypeQueryResult> ServiceTypeStateManager::GetDeployedServiceTypeQueryResult(
+std::vector<DeployedServiceTypeQueryResult> ServiceTypeStateManager::GetDeployedServiceTypeQueryResult(
     ApplicationIdentifier const & applicationId, 
-    wstring const & filterServiceManifestName,
-    wstring const & filterServiceTypeName)
+    std::wstring const & filterServiceManifestName,
+    std::wstring const & filterServiceTypeName)
 {
-    vector<DeployedServiceTypeQueryResult> serviceTypeQueryResult;
+    std::vector<DeployedServiceTypeQueryResult> serviceTypeQueryResult;
     {
         AcquireReadLock lock(lock_);
         if (isClosed_) { return serviceTypeQueryResult; }
@@ -377,7 +374,7 @@ vector<DeployedServiceTypeQueryResult> ServiceTypeStateManager::GetDeployedServi
                             serviceTypeEntry->ServiceTypeInstanceId.ServicePackageInstanceId.PublicActivationId,
                             ServiceTypeStatus::ToPublicRegistrationStatus(serviceTypeEntry->State.Status));
 
-                        serviceTypeQueryResult.push_back(move(queryResult));                       
+                        serviceTypeQueryResult.push_back(std::move(queryResult));
                     }
                 }                
             }
@@ -395,7 +392,7 @@ vector<DeployedServiceTypeQueryResult> ServiceTypeStateManager::GetDeployedServi
 }
 
 
-void ServiceTypeStateManager::Test_GetServiceTypeEntryInStoredOrder(vector<ServiceTypeInstanceIdentifier> & svcTypeEntries)
+void ServiceTypeStateManager::Test_GetServiceTypeEntryInStoredOrder(std::vector<ServiceTypeInstanceIdentifier> & svcTypeEntries)
 {
     for (auto iter = map_.begin(); iter != map_.end(); ++iter)
     {
@@ -438,7 +435,7 @@ bool ServiceTypeStateManager::Test_IsDisabled(ServiceTypeInstanceIdentifier cons
     }
 }
 
-ErrorCode ServiceTypeStateManager::StartRegister(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, wstring const & applicationName, wstring const & runtimeId,  wstring const & codePackageName, wstring const & hostId)
+ErrorCode ServiceTypeStateManager::StartRegister(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, std::wstring const & applicationName, std::wstring const & runtimeId,  std::wstring const & codePackageName, std::wstring const & hostId)
 {
     WriteNoise(
         TraceType,
@@ -490,7 +487,7 @@ ErrorCode ServiceTypeStateManager::StartRegister(ServiceTypeInstanceIdentifier c
     } // end of lock
 }
 
-ErrorCode ServiceTypeStateManager::ProcessStartRegister(EntrySPtr const & entry, wstring const & runtimeId, wstring const & codePackageName, wstring const & hostId)
+ErrorCode ServiceTypeStateManager::ProcessStartRegister(EntrySPtr const & entry, std::wstring const & runtimeId, std::wstring const & codePackageName, std::wstring const & hostId)
 {
     ErrorCode retval;
 
@@ -555,9 +552,9 @@ ErrorCode ServiceTypeStateManager::ProcessStartRegister(EntrySPtr const & entry,
 
 void ServiceTypeStateManager::ProcessStartRegister_NotRegistered_Enabled(
     EntrySPtr const & entry, 
-    wstring const & runtimeId, 
-    wstring const & codePackageName,
-    wstring const & hostId)
+    std::wstring const & runtimeId,
+    std::wstring const & codePackageName,
+    std::wstring const & hostId)
 {
     ASSERT_IFNOT(entry->DisableTimer == nullptr, "DisableTimer for must be null for entry {0}.", *entry);
     ASSERT_IFNOT(entry->DisabledRecoveryTimer == nullptr, "DisableRecoveryTimer for must be null for entry {0}.", *entry);
@@ -575,9 +572,9 @@ void ServiceTypeStateManager::ProcessStartRegister_NotRegistered_Enabled(
 
 void ServiceTypeStateManager::ProcessStartRegister_NotRegistered_Disabled(
     EntrySPtr const & entry, 
-    wstring const & runtimeId, 
-    wstring const & codePackageName,
-    wstring const & hostId)
+    std::wstring const & runtimeId,
+    std::wstring const & codePackageName,
+    std::wstring const & hostId)
 {
     ASSERT_IFNOT(entry->DisableTimer == nullptr, "DisableTimer for must be null for entry {0}.", *entry);
     ASSERT_IFNOT(entry->State.RuntimeId.empty(), "RuntimeId for must be empty for entry {0}.", *entry);
@@ -598,9 +595,9 @@ void ServiceTypeStateManager::ProcessStartRegister_NotRegistered_Disabled(
 
 void ServiceTypeStateManager::ProcessStartRegister_NotRegistered_DisableScheduled(
     EntrySPtr const & entry, 
-    wstring const & runtimeId, 
-    wstring const & codePackageName,
-    wstring const & hostId)
+    std::wstring const & runtimeId,
+    std::wstring const & codePackageName,
+    std::wstring const & hostId)
 {
     ASSERT_IFNOT(entry->DisabledRecoveryTimer == nullptr, "DisableRecoveryTimer for must be null for entry {0}.", *entry);
     ASSERT_IFNOT(entry->State.RuntimeId.empty(), "RuntimeId for must be empty for entry {0}.", *entry);
@@ -809,7 +806,7 @@ void ServiceTypeStateManager::ProcessFinishRegisterFailure_InProgress_Disabled(E
     CreateAndStartRecoveryTimerIfNeeded(entry);
 }
 
-ErrorCode ServiceTypeStateManager::OnServicePackageActivated(vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds, wstring const & applicationName, wstring const & componentId)
+ErrorCode ServiceTypeStateManager::OnServicePackageActivated(std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds, std::wstring const & applicationName, std::wstring const & componentId)
 {
     ASSERT_IF(serviceTypeInstanceIds.empty(), "OnServicePackageActivating: Atleast one serviceTypeInstanceId is required");
 
@@ -854,7 +851,7 @@ ErrorCode ServiceTypeStateManager::OnServicePackageActivated(vector<ServiceTypeI
     return ErrorCodeValue::Success;
 }
 
-void ServiceTypeStateManager::OnServicePackageDeactivated(vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds, wstring const & componentId)
+void ServiceTypeStateManager::OnServicePackageDeactivated(std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds, std::wstring const & componentId)
 {        
     {
         AcquireWriteLock lock(lock_);
@@ -908,7 +905,7 @@ void ServiceTypeStateManager::OnServiceTypeRegistrationNotFoundAfterTimeout(Serv
 }
 
 void ServiceTypeStateManager::ReportHealth(
-    vector<ServiceTypeInstanceIdentifier> && serviceTypeInstanceIds,
+    std::vector<ServiceTypeInstanceIdentifier> && serviceTypeInstanceIds,
     FABRIC_SEQUENCE_NUMBER healthSequence)
 {
     for (auto const& svcTypeInstanceId : serviceTypeInstanceIds)
@@ -928,7 +925,7 @@ void ServiceTypeStateManager::ReportHealth(
     }
 }
 
-void ServiceTypeStateManager::DisableAdhocTypes(vector<ServiceTypeInstanceIdentifier> && adhocDisableList)
+void ServiceTypeStateManager::DisableAdhocTypes(std::vector<ServiceTypeInstanceIdentifier> && adhocDisableList)
 {
     for (auto const & adhocType : adhocDisableList)
     {
@@ -938,14 +935,14 @@ void ServiceTypeStateManager::DisableAdhocTypes(vector<ServiceTypeInstanceIdenti
 
 void ServiceTypeStateManager::ProcessServiceTypeUnregistered_CallerHoldsLock(
     bool isRuntimeClosed,
-    wstring const & runtimeOrHostId,
+    std::wstring const & runtimeOrHostId,
     std::uint64_t sequenceNumber,
-    /* [out] */ vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
-    /* [out] */ vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
-    /* [out] */ vector<ServiceTypeIdentifier> & serviceTypeIds,
+    /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
+    /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
+    /* [out] */ std::vector<ServiceTypeIdentifier> & serviceTypeIds,
     /* [out] */ ServicePackageInstanceIdentifier & servicePackageInstanceId,
     /* [out] */ ServicePackageActivationContext & activationContext,
-    /* [out] */ wstring & servicePackageActivationId)
+    /* [out] */ std::wstring & servicePackageActivationId)
 {
     for (auto const & kvPair : map_)
     {
@@ -971,7 +968,7 @@ void ServiceTypeStateManager::ProcessServiceTypeUnregistered_CallerHoldsLock(
     }
 }
 
-void ServiceTypeStateManager::OnRuntimeClosed(wstring const & runtimeId, wstring const & hostId)
+void ServiceTypeStateManager::OnRuntimeClosed(std::wstring const & runtimeId, std::wstring const & hostId)
 {
     WriteNoise(
         TraceType,
@@ -980,15 +977,15 @@ void ServiceTypeStateManager::OnRuntimeClosed(wstring const & runtimeId, wstring
         runtimeId,
         hostId);
 
-     vector<ServiceTypeInstanceIdentifier> adhocDisableList;
-     vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
-     vector<ServiceTypeIdentifier> serviceTypeIds;
+     std::vector<ServiceTypeInstanceIdentifier> adhocDisableList;
+     std::vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
+     std::vector<ServiceTypeIdentifier> serviceTypeIds;
      FABRIC_SEQUENCE_NUMBER healthSequence;
      std::uint64_t sequenceNumber = 0;
      ApplicationIdentifier applicationId;
      ServicePackageInstanceIdentifier servicePackageInstanceId;
      ServicePackageActivationContext activationContext;
-     wstring servicePackageActivationId;
+     std::wstring servicePackageActivationId;
 
     {
         AcquireWriteLock lock(lock_);
@@ -1023,14 +1020,14 @@ void ServiceTypeStateManager::OnRuntimeClosed(wstring const & runtimeId, wstring
         healthSequence = SequenceNumber::GetNext();
     }
 
-    this->ReportHealth(move(serviceTypeInstanceIds), healthSequence);
+    this->ReportHealth(std::move(serviceTypeInstanceIds), healthSequence);
 
-    this->DisableAdhocTypes(move(adhocDisableList));
+    this->DisableAdhocTypes(std::move(adhocDisableList));
 }
 
 void ServiceTypeStateManager::OnApplicationHostClosed(
     ActivityDescription const & activityDescription, 
-    wstring const & hostId)
+    std::wstring const & hostId)
 {
     WriteInfo(
         TraceType,
@@ -1039,15 +1036,15 @@ void ServiceTypeStateManager::OnApplicationHostClosed(
         hostId,
         activityDescription);
 
-    vector<ServiceTypeInstanceIdentifier> adhocDisableList;
-    vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
-    vector<ServiceTypeIdentifier> serviceTypeIds;
+    std::vector<ServiceTypeInstanceIdentifier> adhocDisableList;
+    std::vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
+    std::vector<ServiceTypeIdentifier> serviceTypeIds;
     FABRIC_SEQUENCE_NUMBER healthSequence;
     std::uint64_t sequenceNumber = 0;
     ApplicationIdentifier applicationId;
     ServicePackageInstanceIdentifier servicePackageInstanceId;
     ServicePackageActivationContext activationContext;
-    wstring servicePackageActivationId;
+    std::wstring servicePackageActivationId;
 
     {
         AcquireWriteLock lock(lock_);
@@ -1078,15 +1075,15 @@ void ServiceTypeStateManager::OnApplicationHostClosed(
         healthSequence = SequenceNumber::GetNext();
     }
 
-    this->ReportHealth(move(serviceTypeInstanceIds), healthSequence);
+    this->ReportHealth(std::move(serviceTypeInstanceIds), healthSequence);
 
-    this->DisableAdhocTypes(move(adhocDisableList));
+    this->DisableAdhocTypes(std::move(adhocDisableList));
 }
 
 void ServiceTypeStateManager::ProcessApplicationHostOrRuntimeClosed(
     EntrySPtr const & entry, 
     std::uint64_t sequenceNumber,
-    /* [out] */ vector<ServiceTypeInstanceIdentifier> & adhocDisableList)
+    /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList)
 {
     WriteNoise(
         TraceType,
@@ -1155,7 +1152,7 @@ void ServiceTypeStateManager::Disable(ServiceTypeInstanceIdentifier const & serv
     this->Disable(serviceTypeInstanceId, L"", L"");
 }
 
-void ServiceTypeStateManager::Disable(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, wstring const & applicationName, wstring const & failureId)
+void ServiceTypeStateManager::Disable(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, std::wstring const & applicationName, std::wstring const & failureId)
 {
     WriteNoise(
         TraceType,
@@ -1203,7 +1200,7 @@ void ServiceTypeStateManager::Disable(ServiceTypeInstanceIdentifier const & serv
     }
 }
 
-void ServiceTypeStateManager::ProcessDisable(EntrySPtr const & entry, wstring const & failureId, Common::TimeSpan const graceInterval)
+void ServiceTypeStateManager::ProcessDisable(EntrySPtr const & entry, std::wstring const & failureId, Common::TimeSpan const graceInterval)
 {
     WriteNoise(
         TraceType,
@@ -1410,7 +1407,7 @@ void ServiceTypeStateManager::CreateAndStartRecoveryTimerIfNeeded(EntrySPtr cons
     }
 }
 
-void ServiceTypeStateManager::RegisterFailure(wstring const & failureId)
+void ServiceTypeStateManager::RegisterFailure(std::wstring const & failureId)
 {
     WriteNoise(TraceType, Root.TraceId, "RegisterFailure: FailureId={0}", failureId);
 
@@ -1421,12 +1418,12 @@ void ServiceTypeStateManager::RegisterFailure(wstring const & failureId)
         auto iter = registeredFailuresMap_.find(failureId);
         if (iter == registeredFailuresMap_.end())
         {
-            registeredFailuresMap_.insert(make_pair(failureId, move(set<ServiceTypeInstanceIdentifier>())));
+            registeredFailuresMap_.insert(std::make_pair(failureId, std::move(std::set<ServiceTypeInstanceIdentifier>())));
         }
     }
 }
 
-void ServiceTypeStateManager::UnregisterFailure(wstring const & failureId)
+void ServiceTypeStateManager::UnregisterFailure(std::wstring const & failureId)
 {
     WriteNoise(TraceType, Root.TraceId, "UnregisterFailure: FailureId={0}", failureId);
     
@@ -1437,7 +1434,7 @@ void ServiceTypeStateManager::UnregisterFailure(wstring const & failureId)
         auto registeredFailureIter = registeredFailuresMap_.find(failureId);
         if(registeredFailureIter != registeredFailuresMap_.end())
         {      
-            set<ServiceTypeInstanceIdentifier> disabledServiceTypes = registeredFailureIter->second;
+            std::set<ServiceTypeInstanceIdentifier> disabledServiceTypes = registeredFailureIter->second;
             for(auto disabledTypeIter = disabledServiceTypes.begin(); disabledTypeIter != disabledServiceTypes.end(); ++disabledTypeIter)
             {
                 auto iter = map_.find(*disabledTypeIter);
@@ -1603,7 +1600,7 @@ void ServiceTypeStateManager::RaiseServiceTypeRegisteredEvent_CallerHoldsLock(En
         runtimeContext);
     
     ServiceTypeRegistrationEventArgs eventArgs(entry->State.LastSequenceNumber, registration);
-    hosting_.EventDispatcherObj->EnqueueServiceTypeRegisteredEvent(move(eventArgs));
+    hosting_.EventDispatcherObj->EnqueueServiceTypeRegisteredEvent(std::move(eventArgs));
 }
 
 void ServiceTypeStateManager::RaiseServiceTypeEnabledEvent_CallerHoldsLock(EntrySPtr const & entry)
@@ -1614,7 +1611,7 @@ void ServiceTypeStateManager::RaiseServiceTypeEnabledEvent_CallerHoldsLock(Entry
         entry->ServiceTypeInstanceId.ActivationContext,
         entry->ServiceTypeInstanceId.PublicActivationId);
 
-    hosting_.EventDispatcherObj->EnqueueServiceTypeEnabledEvent(move(eventArgs));
+    hosting_.EventDispatcherObj->EnqueueServiceTypeEnabledEvent(std::move(eventArgs));
 }
 
 void ServiceTypeStateManager::RaiseServiceTypeDisabledEvent_CallerHoldsLock(EntrySPtr const & entry)
@@ -1625,34 +1622,34 @@ void ServiceTypeStateManager::RaiseServiceTypeDisabledEvent_CallerHoldsLock(Entr
         entry->ServiceTypeInstanceId.ActivationContext,
         entry->ServiceTypeInstanceId.PublicActivationId);
 
-    hosting_.EventDispatcherObj->EnqueueServiceTypeDisabledEvent(move(eventArgs));
+    hosting_.EventDispatcherObj->EnqueueServiceTypeDisabledEvent(std::move(eventArgs));
 }
 
 void ServiceTypeStateManager::RaiseApplicationHostClosedEvent_CallerHoldsLock(
     Common::ActivityDescription const & activityDescription,
     std::wstring const & hostId, 
-    vector<ServiceTypeIdentifier> const & serviceTypes, 
+    std::vector<ServiceTypeIdentifier> const & serviceTypes,
     std::uint64_t sequenceNumber,
     ServicePackageActivationContext const & activationContext,
-    wstring const & servicePackageActivationId)
+    std::wstring const & servicePackageActivationId)
 {
     ApplicationHostClosedEventArgs eventArgs(sequenceNumber, hostId, serviceTypes, activationContext, servicePackageActivationId, activityDescription);
-    hosting_.EventDispatcherObj->EnqueueApplicationHostClosedEvent(move(eventArgs));
+    hosting_.EventDispatcherObj->EnqueueApplicationHostClosedEvent(std::move(eventArgs));
 }
 
 void ServiceTypeStateManager::RaiseRuntimeClosedEvent_CallerHoldsLock(
     std::wstring const & runtimeId, 
     std::wstring const & hostId, 
-    vector<ServiceTypeIdentifier> const & serviceTypes, 
+    std::vector<ServiceTypeIdentifier> const & serviceTypes,
     std::uint64_t sequenceNumber,
     ServicePackageActivationContext const & activationContext,
-    wstring const & servicePackageActivationId)
+    std::wstring const & servicePackageActivationId)
 {
     RuntimeClosedEventArgs eventArgs(sequenceNumber, hostId, runtimeId, serviceTypes, activationContext, servicePackageActivationId);
-    hosting_.EventDispatcherObj->EnqueueRuntimeClosedEvent(move(eventArgs));
+    hosting_.EventDispatcherObj->EnqueueRuntimeClosedEvent(std::move(eventArgs));
 }
 
-wstring ServiceTypeStateManager::GetHealthPropertyId(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId)
+std::wstring ServiceTypeStateManager::GetHealthPropertyId(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId)
 {
     return wformatString("ServiceTypeRegistration:{0}", serviceTypeInstanceId.ServiceTypeName);
 }

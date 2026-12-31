@@ -4,9 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ApiMonitoring.MonitoringComponent.h"
-#include <algorithm>
-#include <functional>
-#include <memory>
 #include <stddef.h>
 #include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
 #include "Common/ApiMonitoring.Pointers.h"
@@ -20,6 +17,7 @@
 
 #include "Common/ApiMonitoring.MonitoringTesting.h"
 
+import std;
 import boost.ut;
 import opensf.fabrictypes;
 
@@ -27,7 +25,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 using namespace ApiMonitoring;
 using namespace MonitoringTesting;
 
@@ -53,11 +50,11 @@ namespace
 
         if (shouldExpire)
         {
-            return max(firstExpiry, secondExpiry) + TimeSpan::FromSeconds(1);
+            return std::max(firstExpiry, secondExpiry) + TimeSpan::FromSeconds(1);
         }
         else
         {
-            return min(firstExpiry, secondExpiry) - TimeSpan::FromSeconds(1);
+            return std::min(firstExpiry, secondExpiry) - TimeSpan::FromSeconds(1);
         }
     }
 
@@ -76,7 +73,7 @@ namespace
     struct Event
     {
         EventName::Enum Name;
-        shared_ptr<MonitoringData> Data;
+        std::shared_ptr<MonitoringData> Data;
 
         FABRIC_SEQUENCE_NUMBER SequenceNumber;
         TimeSpan Elapsed;
@@ -91,7 +88,7 @@ namespace
             expect(expected == events_.size()) << "Size" << fatal;
         }
 
-        void VerifySequenceNumberIsGreater(size_t earlierEventIndex, size_t laterEventIndex)
+        void VerifySequenceNumberIsGreater(std::size_t earlierEventIndex, std::size_t laterEventIndex)
         {
             auto const & earlierEvent = GetEvent(earlierEventIndex);
             auto const & laterEvent = GetEvent(laterEventIndex);
@@ -112,7 +109,7 @@ namespace
             {
                 Event e;
                 e.Name = name;
-                e.Data = make_shared<MonitoringData>(*i.first);
+                e.Data = std::make_shared<MonitoringData>(*i.first);
                 e.SequenceNumber = i.second;
                 events_.push_back(e);
             }
@@ -122,34 +119,34 @@ namespace
         {
             Event e;
             e.Name = name;
-            e.Data = make_shared<MonitoringData>(monitoringData);
+            e.Data = std::make_shared<MonitoringData>(monitoringData);
             e.SequenceNumber = 0;
             e.Elapsed = elapsed;
 			e.Error = error;
             events_.push_back(e);
         }
 
-        void VerifyHealthSlow(size_t index, ApiCallDescriptionSPtr const & expected)
+        void VerifyHealthSlow(std::size_t index, ApiCallDescriptionSPtr const & expected)
         {
             VerifyEvent(index, EventName::HealthSlow, expected);
         }
 
-        void VerifyClearHealthSlow(size_t index, ApiCallDescriptionSPtr const & expected)
+        void VerifyClearHealthSlow(std::size_t index, ApiCallDescriptionSPtr const & expected)
         {
             VerifyEvent(index, EventName::ClearHealthSlow, expected);
         }
 
-        void VerifyApiStart(size_t index, ApiCallDescriptionSPtr const & expected)
+        void VerifyApiStart(std::size_t index, ApiCallDescriptionSPtr const & expected)
         {
             VerifyEvent(index, EventName::TraceStart, expected);
         }
 
-        void VerifyApiEnd(size_t index, ApiCallDescriptionSPtr const & expected)
+        void VerifyApiEnd(std::size_t index, ApiCallDescriptionSPtr const & expected)
         {
             VerifyEvent(index, EventName::TraceEnd, expected);
         }
 
-        void VerifyApiSlow(size_t index, ApiCallDescriptionSPtr const & expected)
+        void VerifyApiSlow(std::size_t index, ApiCallDescriptionSPtr const & expected)
         {
             VerifyEvent(index, EventName::TraceSlow, expected);
         }
@@ -159,7 +156,7 @@ namespace
             expect(0 == events_.size()) << "EventSize" << fatal;
         }
 
-        Event const & GetEvent(size_t index) const
+        Event const & GetEvent(std::size_t index) const
         {
             return events_[index];
         }
@@ -167,7 +164,7 @@ namespace
     private:
 
         void VerifyEvent(
-            size_t index, 
+            std::size_t index,
             EventName::Enum expectedName, 
             ApiCallDescriptionSPtr const & expected)
         {
@@ -178,7 +175,7 @@ namespace
             expect(expected->Data.ReplicaId == actual.Data->ReplicaId) << "ReplicaId" << fatal;
         }
 
-        vector<Event> events_;
+        std::vector<Event> events_;
     };
 }
 
@@ -195,7 +192,7 @@ protected:
     void CreateComponent();
 
     ApiCallDescriptionSPtr Start(
-        function<ApiCallDescriptionSPtr ()> factory);
+        std::function<ApiCallDescriptionSPtr ()> factory);
 
     ApiCallDescriptionSPtr Start(
         ApiCallDescriptionSPtr const & description);
@@ -236,7 +233,7 @@ protected:
 		TimeSpan duration,
 		TimeSpan interval);
 
-    shared_ptr<MyRoot> root_;
+    std::shared_ptr<MyRoot> root_;
     EventList eventList_;
     MonitoringComponentUPtr component_;
 };
@@ -304,7 +301,7 @@ void TestMonitoringComponent::RunMultipleOnTimerScenario(
 
 void TestMonitoringComponent::CreateComponent()
 {
-    root_ = make_shared<MyRoot>();
+    root_ = std::make_shared<MyRoot>();
 
     MonitoringComponentConstructorParameters parameters;
     parameters.ClearSlowHealthReportCallback = [this](MonitoringHealthEventList const & events, MonitoringComponentMetadata const &) { eventList_.HealthCallback(EventName::ClearHealthSlow, events); };
@@ -312,7 +309,7 @@ void TestMonitoringComponent::CreateComponent()
     parameters.Root = root_.get();
     parameters.ScanInterval = TimeSpan::FromMinutes(20); // high value - dont want timer to actually fire in the test
 
-    component_ = make_unique<MonitoringComponent>(
+    component_ = std::make_unique<MonitoringComponent>(
         parameters,
         [this](MonitoringData const & data, MonitoringComponentMetadata const &) { eventList_.ApiTrace(EventName::TraceStart, data, TimeSpan::Zero, ErrorCodeValue::Success); },
         [this](MonitoringData const & data, MonitoringComponentMetadata const &) { eventList_.ApiTrace(EventName::TraceSlow, data, TimeSpan::Zero, ErrorCodeValue::Success); },
@@ -364,7 +361,7 @@ void TestMonitoringComponent::VerifyTimerIsNull()
     expect(component_->Test_GetTimer == nullptr) << "Timer: IsNull" << fatal;
 }
 
-ApiCallDescriptionSPtr TestMonitoringComponent::Start(function<ApiCallDescriptionSPtr()> factory)
+ApiCallDescriptionSPtr TestMonitoringComponent::Start(std::function<ApiCallDescriptionSPtr()> factory)
 {
     return Start(factory());
 }

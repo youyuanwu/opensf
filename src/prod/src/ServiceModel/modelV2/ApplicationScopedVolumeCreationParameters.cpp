@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include <memory>
 #include "Common/AssertWF.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
@@ -15,7 +14,6 @@ import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
@@ -77,9 +75,9 @@ ApplicationScopedVolumeCreationParametersSPtr ApplicationScopedVolumeCreationPar
     switch (provider)
     {
     case ApplicationScopedVolumeProvider::Enum::ServiceFabricVolumeDisk:
-        return make_shared<ApplicationScopedVolumeCreationParametersVolumeDisk>();
+        return std::make_shared<ApplicationScopedVolumeCreationParametersVolumeDisk>();
     default:
-        return make_shared<ApplicationScopedVolumeCreationParameters>();
+        return std::make_shared<ApplicationScopedVolumeCreationParameters>();
     }
 }
 

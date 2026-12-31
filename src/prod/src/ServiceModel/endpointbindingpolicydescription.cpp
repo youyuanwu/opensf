@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -27,8 +26,8 @@ EndpointBindingPolicyDescription::EndpointBindingPolicyDescription(EndpointBindi
 }
 
 EndpointBindingPolicyDescription::EndpointBindingPolicyDescription(EndpointBindingPolicyDescription && other)
-    : EndpointRef(move(other.EndpointRef)),
-    CertificateRef(move(other.CertificateRef))
+    : EndpointRef(std::move(other.EndpointRef)),
+    CertificateRef(std::move(other.CertificateRef))
 {
 }
 
@@ -47,8 +46,8 @@ EndpointBindingPolicyDescription const & EndpointBindingPolicyDescription::opera
 {
     if (this != &other)
     {
-        this->EndpointRef = move(other.EndpointRef);
-        this->CertificateRef = move(other.CertificateRef);
+        this->EndpointRef = std::move(other.EndpointRef);
+        this->CertificateRef = std::move(other.CertificateRef);
     }
 
     return *this;

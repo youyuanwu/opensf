@@ -49,7 +49,6 @@ namespace Federation
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 RoutedOneWayReceiverContext::RoutedOneWayReceiverContext(
     SiteNodeSPtr siteNode,
@@ -61,7 +60,7 @@ RoutedOneWayReceiverContext::RoutedOneWayReceiverContext(
     bool isIdempotent)
     :   OneWayReceiverContext(from, fromInstance, relatesToId),
         siteNode_(siteNode),
-        requestContext_(move(requestContext)),
+        requestContext_(std::move(requestContext)),
         sendAckToPreviousHop_(sendAckToPreviousHop),
         isIdempotent_(isIdempotent)
 {
@@ -76,7 +75,7 @@ void RoutedOneWayReceiverContext::Accept()
     // 'from' is the original sender
     auto ack = FederationMessage::GetRoutingAck().CreateMessage();
     ack->Headers.Add(RelatesToHeader(this->RelatesToId));
-    this->SendReply(move(ack));
+    this->SendReply(std::move(ack));
 }
 
 void RoutedOneWayReceiverContext::Reject(ErrorCode const & error, ActivityId const & activityId)
@@ -89,12 +88,12 @@ void RoutedOneWayReceiverContext::Reject(ErrorCode const & error, ActivityId con
         nack->Headers.Add(FabricActivityHeader(activityId));
     }
 
-    this->SendReply(move(nack));
+    this->SendReply(std::move(nack));
 }
 
 void RoutedOneWayReceiverContext::SendReply(Transport::MessageUPtr && reply) const
 {
-    this->siteNode_->GetRoutingManager().SendReply(move(reply), this->From, this->RelatesToId, requestContext_, sendAckToPreviousHop_, isIdempotent_);
+    this->siteNode_->GetRoutingManager().SendReply(std::move(reply), this->From, this->RelatesToId, requestContext_, sendAckToPreviousHop_, isIdempotent_);
 }
 
 void RoutedOneWayReceiverContext::Ignore()

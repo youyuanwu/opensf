@@ -3,14 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <deque>
 #include "Common/AssertWF.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.counters;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -30,7 +28,7 @@ IntervalCounter::IntervalCounter(IntervalCounter const& other)
 }
 
 IntervalCounter::IntervalCounter(IntervalCounter && other)
-    : counts_(move(other.counts_)),
+    : counts_(std::move(other.counts_)),
     totalCount_(other.totalCount_),
     intervalTicks_(other.intervalTicks_)
 {
@@ -42,7 +40,7 @@ void IntervalCounter::Reset()
     totalCount_ = 0;
 }
 
-void IntervalCounter::Record(size_t count, StopwatchTime now)
+void IntervalCounter::Record(std::size_t count, StopwatchTime now)
 {
     if (!counts_.empty() && counts_.back().second > now.Ticks)
     {
@@ -55,7 +53,7 @@ void IntervalCounter::Record(size_t count, StopwatchTime now)
     }
     else
     {
-        counts_.push_back(make_pair(count, now.Ticks));
+        counts_.push_back(std::make_pair(count, now.Ticks));
     }
     totalCount_ += count;
     AdjustWindow(now);
@@ -66,12 +64,12 @@ void IntervalCounter::Refresh(StopwatchTime now)
     AdjustWindow(now);
 }
 
-size_t IntervalCounter::GetCount() const
+std::size_t IntervalCounter::GetCount() const
 {
     return totalCount_;
 }
 
-size_t IntervalCounter::GetCountsSize() const
+std::size_t IntervalCounter::GetCountsSize() const
 {
     return counts_.size();
 }

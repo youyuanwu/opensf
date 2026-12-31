@@ -13,7 +13,6 @@ import opensf.clustermanager.rollout;
 #include "DockerComposeAppTypeNameVersionGenerator.h"
 
 using namespace Common;
-using namespace std;
 using namespace Management::ClusterManager;
 
 ErrorCode DockerComposeAppTypeNameVersionGenerator::GetTypeNameAndVersion(
@@ -29,7 +28,7 @@ ErrorCode DockerComposeAppTypeNameVersionGenerator::GetTypeNameAndVersion(
 
 ErrorCode DockerComposeAppTypeNameVersionGenerator::GetNextVersion(
     Store::StoreTransaction const &storeTx,
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     ServiceModelVersion const & currentTypeVersion,
     /* [out] */ ServiceModelVersion &typeVersion)
 {
@@ -62,9 +61,9 @@ ErrorCode DockerComposeAppTypeNameVersionGenerator::GetNextVersion(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode DockerComposeAppTypeNameVersionGenerator::GetPreviousTargetVersion(Store::StoreTransaction const &storeTx, wstring const &deploymentName, /* [out] */ ServiceModelVersion &previousTargetVersion)
+ErrorCode DockerComposeAppTypeNameVersionGenerator::GetPreviousTargetVersion(Store::StoreTransaction const &storeTx, std::wstring const &deploymentName, /* [out] */ ServiceModelVersion &previousTargetVersion)
 {
-    unique_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = make_unique<ComposeDeploymentUpgradeContext>(deploymentName);
+    std::unique_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = std::make_unique<ComposeDeploymentUpgradeContext>(deploymentName);
 
     auto error = storeTx.ReadExact(*composeUpgradeContext);
     if (!error.IsSuccess())

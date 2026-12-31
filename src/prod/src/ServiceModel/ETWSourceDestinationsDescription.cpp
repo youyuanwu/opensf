@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -29,9 +28,9 @@ ETWSourceDestinationsDescription::ETWSourceDestinationsDescription(
 }
 
 ETWSourceDestinationsDescription::ETWSourceDestinationsDescription(ETWSourceDestinationsDescription && other) 
-    : LocalStore(move(other.LocalStore)),
-    FileStore(move(other.FileStore)),
-    AzureBlob(move(other.AzureBlob))
+    : LocalStore(std::move(other.LocalStore)),
+    FileStore(std::move(other.FileStore)),
+    AzureBlob(std::move(other.AzureBlob))
 {
 }
 
@@ -50,9 +49,9 @@ ETWSourceDestinationsDescription const & ETWSourceDestinationsDescription::opera
 {
     if (this != &other)
     {
-        this->LocalStore = move(other.LocalStore);
-        this->FileStore = move(other.FileStore);
-        this->AzureBlob = move(other.AzureBlob);
+        this->LocalStore = std::move(other.LocalStore);
+        this->FileStore = std::move(other.FileStore);
+        this->AzureBlob = std::move(other.AzureBlob);
     }
     return *this;
 }
@@ -64,7 +63,7 @@ bool ETWSourceDestinationsDescription::operator == (ETWSourceDestinationsDescrip
     equals = this->LocalStore.size() == other.LocalStore.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->LocalStore.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->LocalStore.size(); ++ix)
     {
         equals = this->LocalStore[ix] == other.LocalStore[ix];
         if (!equals) { return equals; }
@@ -73,7 +72,7 @@ bool ETWSourceDestinationsDescription::operator == (ETWSourceDestinationsDescrip
     equals = this->FileStore.size() == other.FileStore.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->FileStore.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->FileStore.size(); ++ix)
     {
         equals = this->FileStore[ix] == other.FileStore[ix];
         if (!equals) { return equals; }
@@ -82,7 +81,7 @@ bool ETWSourceDestinationsDescription::operator == (ETWSourceDestinationsDescrip
     equals = this->AzureBlob.size() == other.AzureBlob.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->AzureBlob.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->AzureBlob.size(); ++ix)
     {
         equals = this->AzureBlob[ix] == other.AzureBlob[ix];
         if (!equals) { return equals; }
@@ -144,7 +143,7 @@ void ETWSourceDestinationsDescription::ReadFromXml(
         {
             LocalStoreETWDescription localStore;
             localStore.ReadFromXml(xmlReader);
-            this->LocalStore.push_back(move(localStore));
+            this->LocalStore.push_back(std::move(localStore));
         }
         else
         {
@@ -162,7 +161,7 @@ void ETWSourceDestinationsDescription::ReadFromXml(
         {
             FileStoreETWDescription fileStore;
             fileStore.ReadFromXml(xmlReader);
-            this->FileStore.push_back(move(fileStore));
+            this->FileStore.push_back(std::move(fileStore));
         }
         else
         {
@@ -180,7 +179,7 @@ void ETWSourceDestinationsDescription::ReadFromXml(
         {
             AzureBlobETWDescription azureBlob;
             azureBlob.ReadFromXml(xmlReader);
-            this->AzureBlob.push_back(move(azureBlob));
+            this->AzureBlob.push_back(std::move(azureBlob));
         }
         else
         {

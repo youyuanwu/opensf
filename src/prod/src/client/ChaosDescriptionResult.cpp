@@ -10,13 +10,12 @@ import opensf.servicemodel.chaos;
 #include "api/definitions/IChaosDescriptionResult.h"
 #include "ChaosDescriptionResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 ChaosDescriptionResult::ChaosDescriptionResult(
-    shared_ptr<ChaosDescription> && chaosDescription)
-    : chaosDescription_(move(chaosDescription))
+    std::shared_ptr<ChaosDescription> && chaosDescription)
+    : chaosDescription_(std::move(chaosDescription))
 {
 }
 

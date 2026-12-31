@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StringUtility.h"
-#include <map>
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
 
@@ -14,7 +13,6 @@ import opensf.hosting.subsystem;
 
 #include "Hosting2/ServicePackageMap.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -31,9 +29,9 @@ ServicePackage2Map::~ServicePackage2Map()
 {
 }
 
-vector<ServicePackage2SPtr> ServicePackage2Map::Close()
+std::vector<ServicePackage2SPtr> ServicePackage2Map::Close()
 {
-    vector<ServicePackage2SPtr> retval;
+    std::vector<ServicePackage2SPtr> retval;
 
     {
         AcquireWriteLock writelock(lock_);
@@ -43,7 +41,7 @@ vector<ServicePackage2SPtr> ServicePackage2Map::Close()
             {
                 for (auto iter = entry.second->begin(); iter != entry.second->end(); ++iter)
                 {
-                    retval.push_back(move(iter->second));
+                    retval.push_back(std::move(iter->second));
                 }
             }
 
@@ -54,7 +52,7 @@ vector<ServicePackage2SPtr> ServicePackage2Map::Close()
         }
     }
 
-    return move(retval);
+    return std::move(retval);
 }
 
 ErrorCode ServicePackage2Map::Add(ServicePackage2SPtr const & servicePackage)
@@ -66,13 +64,13 @@ ErrorCode ServicePackage2Map::Add(ServicePackage2SPtr const & servicePackage)
         auto iter = map_.find(servicePackage->ServicePackageName);
         if (iter == map_.end())
         {
-            auto innerMap = make_shared<ServicePackageInstanceMap>();
-            innerMap->insert(make_pair(servicePackage->Id.ActivationContext, servicePackage));
+            auto innerMap = std::make_shared<ServicePackageInstanceMap>();
+            innerMap->insert(std::make_pair(servicePackage->Id.ActivationContext, servicePackage));
 			
 			auto key = this->GetActivationIdMapKey(servicePackage->Id.ServicePackageName, servicePackage->Id.PublicActivationId);
-			activationIdToContextMap_.insert(make_pair(key, servicePackage->Id.ActivationContext));
+			activationIdToContextMap_.insert(std::make_pair(key, servicePackage->Id.ActivationContext));
 
-            map_.insert(make_pair(servicePackage->ServicePackageName, innerMap));
+            map_.insert(std::make_pair(servicePackage->ServicePackageName, innerMap));
         }
         else
         {
@@ -84,10 +82,10 @@ ErrorCode ServicePackage2Map::Add(ServicePackage2SPtr const & servicePackage)
                 return ErrorCode(ErrorCodeValue::AlreadyExists);
             }
 
-            innerMap->insert(make_pair(servicePackage->Id.ActivationContext, servicePackage));
+            innerMap->insert(std::make_pair(servicePackage->Id.ActivationContext, servicePackage));
 			
 			auto key = this->GetActivationIdMapKey(servicePackage->Id.ServicePackageName, servicePackage->Id.PublicActivationId);
-			activationIdToContextMap_.insert(make_pair(key, servicePackage->Id.ActivationContext));
+			activationIdToContextMap_.insert(std::make_pair(key, servicePackage->Id.ActivationContext));
         }
     }
 
@@ -95,7 +93,7 @@ ErrorCode ServicePackage2Map::Add(ServicePackage2SPtr const & servicePackage)
 }
 
 ErrorCode ServicePackage2Map::Remove(
-    wstring const & servicePackageName,
+    std::wstring const & servicePackageName,
     ServicePackageActivationContext const & activationContext,
     std::int64_t const instanceId,
     /* [out] */ ServicePackage2SPtr & servicePackage)
@@ -145,8 +143,8 @@ ErrorCode ServicePackage2Map::Find(
 }
 
 ErrorCode ServicePackage2Map::GetInstancesOfServicePackage(
-    wstring const & servicePackageName,
-    /* [out] */ vector<ServicePackage2SPtr> & servicePackageInstances) const
+    std::wstring const & servicePackageName,
+    /* [out] */ std::vector<ServicePackage2SPtr> & servicePackageInstances) const
 {
     {
         AcquireReadLock readlock(lock_);
@@ -169,7 +167,7 @@ ErrorCode ServicePackage2Map::GetInstancesOfServicePackage(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ServicePackage2Map::GetAllServicePackageInstances(/* [out] */ vector<ServicePackage2SPtr> & servicePackageInstances) const
+ErrorCode ServicePackage2Map::GetAllServicePackageInstances(/* [out] */ std::vector<ServicePackage2SPtr> & servicePackageInstances) const
 {
     {
         AcquireReadLock readlock(lock_);
@@ -190,7 +188,7 @@ ErrorCode ServicePackage2Map::GetAllServicePackageInstances(/* [out] */ vector<S
 }
 
 ErrorCode ServicePackage2Map::Find(
-    wstring const & servicePackageName,
+    std::wstring const & servicePackageName,
     ServicePackageVersion const & version,
     /* [out] */ ServicePackage2SPtr & servicePackageInstance) const
 {
@@ -220,8 +218,8 @@ ErrorCode ServicePackage2Map::Find(
 }
 
 ErrorCode ServicePackage2Map::Find(
-	wstring const & servicePackageName,
-	wstring const & publicActivationId,
+	std::wstring const & servicePackageName,
+	std::wstring const & publicActivationId,
 	/* [out] */ ServicePackage2SPtr & servicePackage) const
 {
 	{
@@ -242,7 +240,7 @@ ErrorCode ServicePackage2Map::Find(
 }
 
 ErrorCode ServicePackage2Map::Find(
-	wstring const & servicePackageName,
+	std::wstring const & servicePackageName,
 	ServicePackageActivationContext const & activationContext,
 	/* [out] */ ServicePackage2SPtr & servicePackage) const
 {
@@ -256,7 +254,7 @@ ErrorCode ServicePackage2Map::Find(
 }
 
 ErrorCode ServicePackage2Map::Find_CallerHoldsLock(
-    wstring const & servicePackageName,
+    std::wstring const & servicePackageName,
     ServicePackageActivationContext const & activationContext,
     /* [out] */ ServicePackage2SPtr & servicePackage) const
 {
@@ -279,9 +277,9 @@ ErrorCode ServicePackage2Map::Find_CallerHoldsLock(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-wstring ServicePackage2Map::GetActivationIdMapKey(
-	wstring const & servicePackageName, 	
-	wstring const & publicActivationId) const
+std::wstring ServicePackage2Map::GetActivationIdMapKey(
+	std::wstring const & servicePackageName,
+	std::wstring const & publicActivationId) const
 {
 	return wformatString("{0}_{1}", servicePackageName, publicActivationId);
 }

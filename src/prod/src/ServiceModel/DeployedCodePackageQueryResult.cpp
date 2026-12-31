@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -56,8 +55,8 @@ DeployedCodePackageQueryResult::DeployedCodePackageQueryResult(
     , deployedCodePackageStatus_(deployedCodePackageStatus)
     , runFrequencyInterval_(runFrequencyInterval)
     , hasSetupEntryPoint_(hasSetupEntryPoint)
-    , setupEntryPoint_(move(setupEntryPoint))
-    , mainEntryPoint_(move(mainEntryPoint))
+    , setupEntryPoint_(std::move(setupEntryPoint))
+    , mainEntryPoint_(std::move(mainEntryPoint))
     , nodeName_()
     , serviceNameInternalUseOnly_(serviceNameInternalUseOnly)
 {
@@ -104,11 +103,11 @@ void DeployedCodePackageQueryResult::WriteTo(Common::TextWriter& w, Common::Form
 
 std::wstring DeployedCodePackageQueryResult::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<DeployedCodePackageQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

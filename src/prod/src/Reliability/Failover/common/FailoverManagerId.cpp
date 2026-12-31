@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.failover.requests;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -43,8 +42,8 @@ bool FailoverManagerId::IsOwnerOf(Common::Guid const & ftId) const
 
 std::string FailoverManagerId::AddField(Common::TraceEvent& traceEvent, std::string const& name)
 {
-    string format = "IsFmm = {0}";
-    size_t index = 0;
+    std::string format = "IsFmm = {0}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<bool>(format, name + ".isFmm", index);
 
@@ -61,7 +60,7 @@ void FailoverManagerId::WriteTo(Common::TextWriter& w, Common::FormatOptions con
     w << wformatString("IsFmm = {0}", isFmm_);
 }
 
-wstring FailoverManagerId::ToDisplayString() const
+std::wstring FailoverManagerId::ToDisplayString() const
 {
     return isFmm_ ? L"Fmm" : L"FM";
 }

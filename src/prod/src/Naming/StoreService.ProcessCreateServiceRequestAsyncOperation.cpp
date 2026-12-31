@@ -19,7 +19,6 @@ namespace Naming
     using namespace Transport;
     using namespace Federation;
     using namespace Reliability;
-    using namespace std;
     using namespace Store;
 
     StringLiteral const TraceComponent("ProcessCreateService");
@@ -50,7 +49,7 @@ namespace Naming
         {
             this->SetName(this->RequestBody.NamingUri);
 
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -88,7 +87,7 @@ namespace Naming
         
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -135,7 +134,7 @@ namespace Naming
 
         if (this->IsLocalRetryable(error))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartCreateService(thisSPtr); });
         }
         else if (error.IsError(ErrorCodeValue::NameNotFound))
@@ -144,7 +143,7 @@ namespace Naming
         }
         else if (!error.IsSuccess())
         {
-            this->CompleteOrRecoverPrimary(thisSPtr, move(error),
+            this->CompleteOrRecoverPrimary(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartCreateService(thisSPtr); });
         }
         else
@@ -159,7 +158,7 @@ namespace Naming
         innerRequest->Headers.Replace(this->ActivityHeader);
 
         auto inner = AsyncOperation::CreateAndStart<ProcessCreateNameRequestAsyncOperation>(
-            move(innerRequest),
+            std::move(innerRequest),
             this->Store,
             this->Properties,
             false,  // don't need to re-acquire named lock since we are already holding it to create the service
@@ -187,7 +186,7 @@ namespace Naming
         //
         if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NameAlreadyExists))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartRecursiveCreateName(thisSPtr); });
         }
         else
@@ -220,7 +219,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -291,7 +290,7 @@ namespace Naming
         }
         else if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -329,7 +328,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->FinishCreateService(thisSPtr); });
         }
         else
@@ -346,7 +345,7 @@ namespace Naming
                 this->Reply = NamingMessage::GetServiceOperationReply(); 
             }
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 
@@ -384,7 +383,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->RevertTentativeCreate(thisSPtr); });
         }
         else

@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -82,8 +81,8 @@ class FileStoreClient::UploadAsyncOperation : public ClientBaseAsyncOperation
 public:
     UploadAsyncOperation(
         FileStoreClient & owner,
-        wstring const & sourceFullPath,
-        wstring const & storeRelativePath,
+        std::wstring const & sourceFullPath,
+        std::wstring const & storeRelativePath,
         bool shouldOverwrite,
         IFileStoreServiceClientProgressEventHandlerPtr && progressHandler,
         TimeSpan timeout,
@@ -93,7 +92,7 @@ public:
         , sourceFullPath_(sourceFullPath)
         , storeRelativePath_(storeRelativePath)
         , shouldOverwrite_(shouldOverwrite)
-        , progressHandler_(move(progressHandler))
+        , progressHandler_(std::move(progressHandler))
     {
     }
 
@@ -134,7 +133,7 @@ protected:
             sourceFullPath_,
             storeRelativePath_,
             shouldOverwrite_,
-            move(progressHandler_),
+            std::move(progressHandler_),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { this->OnUploadComplete(operation, false); },
             thisSPtr);
@@ -162,8 +161,8 @@ protected:
     }
     
 private:
-    wstring const sourceFullPath_;
-    wstring const storeRelativePath_;
+    std::wstring const sourceFullPath_;
+    std::wstring const storeRelativePath_;
     bool const shouldOverwrite_;
     IFileStoreServiceClientProgressEventHandlerPtr progressHandler_;
 };
@@ -173,10 +172,10 @@ class FileStoreClient::DownloadAsyncOperation : public ClientBaseAsyncOperation
 public:
     DownloadAsyncOperation(
         FileStoreClient & owner,
-        wstring const & storeRelativePath,
-        wstring const & destinationFullPath,
+        std::wstring const & storeRelativePath,
+        std::wstring const & destinationFullPath,
         StoreFileVersion const version,
-        vector<wstring> const & availableShares,
+        std::vector<std::wstring> const & availableShares,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -247,14 +246,14 @@ protected:
     }
 
 private:
-    wstring const destinationFullPath_;
-    wstring const storeRelativePath_;
+    std::wstring const destinationFullPath_;
+    std::wstring const storeRelativePath_;
     StoreFileVersion const version_;
-    vector<wstring> const availableShares_;
+    std::vector<std::wstring> const availableShares_;
 };
 
 FileStoreClient::FileStoreClient(    
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     IClientFactoryPtr const & clientFactory) 
     : serviceName_(serviceName)
     , clientFactory_(clientFactory)
@@ -262,7 +261,7 @@ FileStoreClient::FileStoreClient(
     , lock_()
     , opened_(false)
 {
-    internalFileStoreClient_ = make_shared<InternalFileStoreClient>(
+    internalFileStoreClient_ = std::make_shared<InternalFileStoreClient>(
         serviceName,
         clientFactory,
         false /*shouldImpersonate*/);
@@ -275,7 +274,7 @@ FileStoreClient::~FileStoreClient()
 ErrorCode FileStoreClient::SetSecurity(Transport::SecuritySettings && securitySettings)
 {
     SecuritySettings securitySettingsForInternalStoreClient = securitySettings;
-    auto error = internalFileStoreClient_->SetSecurity(move(securitySettingsForInternalStoreClient));
+    auto error = internalFileStoreClient_->SetSecurity(std::move(securitySettingsForInternalStoreClient));
     if(!error.IsSuccess())
     {
         return error;
@@ -293,15 +292,15 @@ ErrorCode FileStoreClient::SetSecurity(Transport::SecuritySettings && securitySe
 
     if (error.IsSuccess())
     {
-        clientSettings->SetSecurity(move(securitySettings));
+        clientSettings->SetSecurity(std::move(securitySettings));
     }    
 
     return error;
 }
 
 AsyncOperationSPtr FileStoreClient::BeginUpload(
-    wstring const & sourceFullPath,
-    wstring const & storeRelativePath,
+    std::wstring const & sourceFullPath,
+    std::wstring const & storeRelativePath,
     bool shouldOverwrite,
     IFileStoreServiceClientProgressEventHandlerPtr && progressHandler,
     TimeSpan const timeout,
@@ -313,7 +312,7 @@ AsyncOperationSPtr FileStoreClient::BeginUpload(
         sourceFullPath,
         storeRelativePath,
         shouldOverwrite,
-        move(progressHandler),
+        std::move(progressHandler),
         timeout,
         callback,
         parent);
@@ -325,9 +324,9 @@ ErrorCode FileStoreClient::EndUpload(AsyncOperationSPtr const & operation)
 }
 
 AsyncOperationSPtr FileStoreClient::BeginCopy(
-    wstring const & sourceStoreRelativePath,
+    std::wstring const & sourceStoreRelativePath,
     StoreFileVersion const sourceVersion,
-    wstring const & destinationStoreRelativePath,
+    std::wstring const & destinationStoreRelativePath,
     bool shouldOverwrite,
     TimeSpan const timeout,
     AsyncCallback const &callback,
@@ -350,10 +349,10 @@ ErrorCode FileStoreClient::EndCopy(
 }
 
 AsyncOperationSPtr FileStoreClient::BeginDownload(
-    wstring const & storeRelativePath,
-    wstring const & destinationFullPath,
+    std::wstring const & storeRelativePath,
+    std::wstring const & destinationFullPath,
     StoreFileVersion const version,
-    vector<wstring> const & availableShares,
+    std::vector<std::wstring> const & availableShares,
     IFileStoreServiceClientProgressEventHandlerPtr &&,
     TimeSpan const timeout,
     AsyncCallback const &callback,
@@ -396,8 +395,8 @@ ErrorCode FileStoreClient::EndCheckExistence(
 }
 
 AsyncOperationSPtr FileStoreClient::BeginList(
-    wstring const & storeRelativePath,
-    wstring const & continuationToken,
+    std::wstring const & storeRelativePath,
+    std::wstring const & continuationToken,
     bool shouldIncludeDetails,
     bool isRecursive,
     bool isPaging,
@@ -419,15 +418,15 @@ AsyncOperationSPtr FileStoreClient::BeginList(
 ErrorCode FileStoreClient::EndList(
     AsyncOperationSPtr const &operation,
     /* [out] */ StoreFileInfoMap & availableFiles,
-    /* [out] */ vector<StoreFolderInfo> & availableFolders,
-    /* [out] */ vector<wstring> & availableShares,
-    /* [out] */ wstring & continuationToken)
+    /* [out] */ std::vector<StoreFolderInfo> & availableFolders,
+    /* [out] */ std::vector<std::wstring> & availableShares,
+    /* [out] */ std::wstring & continuationToken)
 {
     return internalFileStoreClient_->EndList(operation, availableFiles, availableFolders, availableShares, continuationToken);
 }
 
 AsyncOperationSPtr FileStoreClient::BeginDelete(
-    wstring const & storeRelativePath,
+    std::wstring const & storeRelativePath,
     TimeSpan const timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)

@@ -1,6 +1,7 @@
 include_directories("./inc")
 add_definitions(-DTESTNAME=L"NA")
 if (BUILD_SF_NATIVE)
+    set(CMAKE_CXX_SCAN_FOR_MODULES ON)
     foreach(test KTimerAwaitable KThreading KCompletionQueue KCore KText KVolumeNamespace KBlockFile KLogPath)
         add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
         set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
@@ -10,13 +11,11 @@ if (BUILD_SF_NATIVE)
         set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${test}Test)
     endforeach()
     # Compare native behavior with SDK types, HRESULTs and KXM sentinels.
-    set_target_properties(KCoreTest KTextTest KCompletionQueueTest PROPERTIES CXX_SCAN_FOR_MODULES ON)
     target_link_libraries(KCoreTest PRIVATE opensf::win32_scalars_module)
     target_link_libraries(KTextTest PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
     target_link_libraries(KCompletionQueueTest PRIVATE opensf::win32_records_module opensf::win32_errors_module)
 
     # The legacy test harness still declares its entry points in SDK types.
-    set(CMAKE_CXX_SCAN_FOR_MODULES ON)
     link_libraries(opensf::win32_scalars_module opensf::win32_errors_module)
     add_subdirectory(tests/userlib)
     add_subdirectory(tests/kbufferuser)

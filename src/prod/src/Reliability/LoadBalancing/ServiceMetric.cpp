@@ -12,18 +12,17 @@ import opensf.common.strings;
 import opensf.loadbalancing.config;
 import opensf.loadbalancing.metrics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString ServiceMetric::PrimaryCountName = make_global<wstring>(L"PrimaryCount");
-GlobalWString ServiceMetric::SecondaryCountName = make_global<wstring>(L"SecondaryCount");
-GlobalWString ServiceMetric::ReplicaCountName = make_global<wstring>(L"ReplicaCount");
-GlobalWString ServiceMetric::InstanceCountName = make_global<wstring>(L"InstanceCount");
-GlobalWString ServiceMetric::CountName = make_global<wstring>(L"Count");
+GlobalWString ServiceMetric::PrimaryCountName = make_global<std::wstring>(L"PrimaryCount");
+GlobalWString ServiceMetric::SecondaryCountName = make_global<std::wstring>(L"SecondaryCount");
+GlobalWString ServiceMetric::ReplicaCountName = make_global<std::wstring>(L"ReplicaCount");
+GlobalWString ServiceMetric::InstanceCountName = make_global<std::wstring>(L"InstanceCount");
+GlobalWString ServiceMetric::CountName = make_global<std::wstring>(L"Count");
 
-ServiceMetric::ServiceMetric(wstring && name, double weight, unsigned int primaryDefaultLoad, unsigned int secondaryDefaultLoad, bool isRGMetric)
-    : name_(move(name)), 
+ServiceMetric::ServiceMetric(std::wstring && name, double weight, unsigned int primaryDefaultLoad, unsigned int secondaryDefaultLoad, bool isRGMetric)
+    : name_(std::move(name)),
       builtInType_(ParseName(name_)), 
       weight_(weight), 
       primaryDefaultLoad_(primaryDefaultLoad), 
@@ -46,7 +45,7 @@ ServiceMetric::ServiceMetric(ServiceMetric const & other)
 }
 
 ServiceMetric::ServiceMetric(ServiceMetric && other)
-    : name_(move(other.name_)), 
+    : name_(std::move(other.name_)),
       builtInType_(other.builtInType_), 
       weight_(other.weight_), 
       primaryDefaultLoad_(other.primaryDefaultLoad_),
@@ -59,7 +58,7 @@ ServiceMetric & ServiceMetric::operator = (ServiceMetric && other)
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         builtInType_ = other.builtInType_;
         weight_ = other.weight_;
         primaryDefaultLoad_ = other.primaryDefaultLoad_;
@@ -85,7 +84,7 @@ bool ServiceMetric::operator != (ServiceMetric const & other ) const
     return !(*this == other);
 }
 
-ServiceMetric::BuiltInType ServiceMetric::ParseName(wstring const& name)
+ServiceMetric::BuiltInType ServiceMetric::ParseName(std::wstring const& name)
 {
     if (name == PrimaryCountName)
     {
@@ -117,7 +116,7 @@ bool ServiceMetric::IsMetricOfDefaultServices() const
 {
     for (auto serviceName : Constants::DefaultServicesNameList)
     {
-        wstring const & temp = serviceName;
+        std::wstring const & temp = serviceName;
         if (name_.find(temp) != -1)
         {
             return true;

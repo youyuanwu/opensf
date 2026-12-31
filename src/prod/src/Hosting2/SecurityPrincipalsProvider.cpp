@@ -13,7 +13,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.principals;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -33,7 +32,7 @@ SecurityPrincipalsProvider::~SecurityPrincipalsProvider()
 }
 
 ErrorCode SecurityPrincipalsProvider::AddGetNodeEnvManager(
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     /* [out] */ NodeEnvironmentManagerSPtr & envMgr)
 {
     auto error = this->envManagerMap_.Get(nodeId, envMgr);
@@ -43,7 +42,7 @@ ErrorCode SecurityPrincipalsProvider::AddGetNodeEnvManager(
     }
     if(error.IsError(ErrorCodeValue::NotFound))
     {
-        envMgr = make_shared<NodeEnvironmentManager>(this->Root, nodeId);
+        envMgr = std::make_shared<NodeEnvironmentManager>(this->Root, nodeId);
         AcquireWriteLock lock(lock_);
         error = this->envManagerMap_.Add(nodeId, envMgr);
         if(!error.IsSuccess())
@@ -59,7 +58,7 @@ ErrorCode SecurityPrincipalsProvider::AddGetNodeEnvManager(
 
 ErrorCode SecurityPrincipalsProvider::Setup(
     ConfigureSecurityPrincipalRequest && request,
-    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ std::vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     if (State.Value != FabricComponentState::Opened)
     {
@@ -90,13 +89,13 @@ ErrorCode SecurityPrincipalsProvider::Setup(
         return error;
     }
 
-    error = envMgr->SetupSecurityPrincipals(move(request), principalInformation);
+    error = envMgr->SetupSecurityPrincipals(std::move(request), principalInformation);
     return error;
 }
 
 ErrorCode SecurityPrincipalsProvider::Cleanup(
-    wstring const & nodeId,
-    wstring const & applicationId,
+    std::wstring const & nodeId,
+    std::wstring const & applicationId,
     bool const cleanupForNode)
 {
     NodeEnvironmentManagerSPtr envMgr;
@@ -162,9 +161,9 @@ ErrorCode SecurityPrincipalsProvider::Cleanup(
 }
 
 ErrorCode SecurityPrincipalsProvider::GetSecurityUser(
-    wstring const & nodeId,
-    wstring const & applicationId,
-    wstring const & name,
+    std::wstring const & nodeId,
+    std::wstring const & applicationId,
+    std::wstring const & name,
     /* [out] */ SecurityUserSPtr & secUser)
 {
     NodeEnvironmentManagerSPtr envMgr;
@@ -183,9 +182,9 @@ ErrorCode SecurityPrincipalsProvider::GetSecurityUser(
 }
 
 ErrorCode SecurityPrincipalsProvider::GetSecurityGroup(
-    wstring const & nodeId,
-    wstring const & applicationId,
-    wstring const & name,
+    std::wstring const & nodeId,
+    std::wstring const & applicationId,
+    std::wstring const & name,
     /* [out] */ SecurityGroupSPtr & secGroup)
 {
     NodeEnvironmentManagerSPtr envMgr;
@@ -214,7 +213,7 @@ ErrorCode SecurityPrincipalsProvider::OnOpen()
 
 ErrorCode SecurityPrincipalsProvider::OnClose()
 {
-    vector<NodeEnvironmentManagerSPtr> envMgrs = envManagerMap_.Close(); 
+    std::vector<NodeEnvironmentManagerSPtr> envMgrs = envManagerMap_.Close();
     for(auto iter = envMgrs.begin(); iter != envMgrs.end(); ++iter)
     {
         (*iter)->Cleanup(true);
@@ -225,7 +224,7 @@ ErrorCode SecurityPrincipalsProvider::OnClose()
 
 void SecurityPrincipalsProvider::OnAbort()
 {
-    vector<NodeEnvironmentManagerSPtr> envMgrs = envManagerMap_.Close(); 
+    std::vector<NodeEnvironmentManagerSPtr> envMgrs = envManagerMap_.Close();
     for(auto iter = envMgrs.begin(); iter != envMgrs.end(); ++iter)
     {
         (*iter)->Cleanup();

@@ -1,6 +1,8 @@
 #include "KxmFile.h"
 #include "KXMApi.h"
 
+import std;
+
 namespace ktl
 {
     bool KxmFile::Open(int fd, const char* path, Access access, bool writeThrough)

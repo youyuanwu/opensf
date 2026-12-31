@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
@@ -18,7 +17,7 @@ using namespace ServiceModel::ModelV2;
 StringLiteral const TraceType("GetServiceResourceListQuerySpecification");
 
 GetServiceResourceListQuerySpecification::GetServiceResourceListQuerySpecification()
-    : AggregateHealthParallelQuerySpecificationBase<ContainerServiceQueryResult, wstring>(
+    : AggregateHealthParallelQuerySpecificationBase<ContainerServiceQueryResult, std::wstring>(
         QueryNames::GetServiceResourceList,
         QueryAddresses::GetGateway(),
         QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, true),
@@ -26,7 +25,7 @@ GetServiceResourceListQuerySpecification::GetServiceResourceListQuerySpecificati
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false))
 {
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetApplicationServiceList,
             QueryAddresses::GetFM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, true),
@@ -34,7 +33,7 @@ GetServiceResourceListQuerySpecification::GetServiceResourceListQuerySpecificati
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false)));
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetServiceResourceList,
             QueryAddresses::GetCM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, true),
@@ -42,7 +41,7 @@ GetServiceResourceListQuerySpecification::GetServiceResourceListQuerySpecificati
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false)));
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetAggregatedServiceHealthList,
             Query::QueryAddresses::GetHM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -58,16 +57,16 @@ bool GetServiceResourceListQuerySpecification::IsEntityInformationQuery(Query::Q
 
 ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComplete(
     Common::ActivityId const & activityId,
-    map<QuerySpecificationSPtr, QueryResult> & queryResults,
+    std::map<QuerySpecificationSPtr, QueryResult> & queryResults,
     /* [out] */ Transport::MessageUPtr & replyMessage)
 {
-    vector<ServiceQueryResult> fmResultList;
-    vector<ContainerServiceQueryResult> cmResultList;
-    vector<ServiceAggregatedHealthState> hmResultList;
+    std::vector<ServiceQueryResult> fmResultList;
+    std::vector<ContainerServiceQueryResult> cmResultList;
+    std::vector<ServiceAggregatedHealthState> hmResultList;
 
     ErrorCode error;
     // For all inner queries, look if there is continuation token.
-    MergedQueryListPager<wstring, ContainerServiceQueryResult> resultsPager;
+    MergedQueryListPager<std::wstring, ContainerServiceQueryResult> resultsPager;
     for (auto itQueryResult = queryResults.begin(); itQueryResult != queryResults.end(); ++itQueryResult)
     {
         ErrorCode e(ErrorCodeValue::InvalidAddress);
@@ -115,12 +114,12 @@ ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComp
         hmResultList.size(),
         resultsPager.ContinuationToken);
 
-    map<wstring, ServiceQueryResult> fmResultMap = CreateServiceResultMap(move(fmResultList));
+    std::map<std::wstring, ServiceQueryResult> fmResultMap = CreateServiceResultMap(std::move(fmResultList));
 
-    map<wstring, FABRIC_HEALTH_STATE> hmResultMap;
+    std::map<std::wstring, FABRIC_HEALTH_STATE> hmResultMap;
     for (auto itHmResultItem = hmResultList.begin(); itHmResultItem != hmResultList.end(); ++itHmResultItem)
     {
-        hmResultMap.insert(make_pair(move(itHmResultItem->ServiceName), itHmResultItem->AggregatedHealthState));
+        hmResultMap.insert(std::make_pair(std::move(itHmResultItem->ServiceName), itHmResultItem->AggregatedHealthState));
     }
 
     if (!cmResultList.empty())
@@ -140,7 +139,7 @@ ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComp
     // Check CM results against FM and HM
     for (auto itCmResultItem = cmResultList.begin(); itCmResultItem != cmResultList.end(); ++itCmResultItem)
     {
-        wstring serviceUri = itCmResultItem->ServiceUri;
+        std::wstring serviceUri = itCmResultItem->ServiceUri;
         auto itFmFind = fmResultMap.find(serviceUri);
         if (itFmFind == fmResultMap.end())
         {
@@ -161,7 +160,7 @@ ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComp
             fmResultMap.erase(itFmFind);
         }
 
-        resultsPager.Add(move(serviceUri), move(*itCmResultItem));
+        resultsPager.Add(std::move(serviceUri), std::move(*itCmResultItem));
     }
 
     resultsPager.UpdateHealthStates(activityId, hmResultMap);
@@ -172,9 +171,9 @@ ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComp
 
 ErrorCode GetServiceResourceListQuerySpecification::AddEntityKeyFromHealthResult(
     /* [in] */ ServiceModel::QueryResult & queryResult,
-    /* [in][out] */ std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    /* [in][out] */ std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
-    vector<ServiceAggregatedHealthState> healthQueryResult;
+    std::vector<ServiceAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);
     if (!error.IsSuccess())
     {
@@ -183,27 +182,27 @@ ErrorCode GetServiceResourceListQuerySpecification::AddEntityKeyFromHealthResult
 
     for (auto itHealthInfo = healthQueryResult.begin(); itHealthInfo != healthQueryResult.end(); ++itHealthInfo)
     {
-        healthStateMap.insert(std::make_pair(move(itHealthInfo->ServiceName), itHealthInfo->AggregatedHealthState));
+        healthStateMap.insert(std::make_pair(std::move(itHealthInfo->ServiceName), itHealthInfo->AggregatedHealthState));
     }
 
     return error;
 }
 
-wstring GetServiceResourceListQuerySpecification::GetEntityKeyFromEntityResult(ContainerServiceQueryResult const & entityInformation)
+std::wstring GetServiceResourceListQuerySpecification::GetEntityKeyFromEntityResult(ContainerServiceQueryResult const & entityInformation)
 {
     return entityInformation.ServiceUri;
 }
 
 
-map<wstring, ServiceQueryResult> GetServiceResourceListQuerySpecification::CreateServiceResultMap(
-    vector<ServiceQueryResult> && serviceQueryResults)
+std::map<std::wstring, ServiceQueryResult> GetServiceResourceListQuerySpecification::CreateServiceResultMap(
+    std::vector<ServiceQueryResult> && serviceQueryResults)
 {
-    map<wstring, ServiceQueryResult> resultMap;
+    std::map<std::wstring, ServiceQueryResult> resultMap;
     for (auto itResultItem = serviceQueryResults.begin(); itResultItem != serviceQueryResults.end(); ++itResultItem)
     {
         auto serviceName = itResultItem->ServiceName.ToString();
-        resultMap.insert(make_pair(move(serviceName), move(*itResultItem)));
+        resultMap.insert(std::make_pair(std::move(serviceName), std::move(*itResultItem)));
     }
 
-    return move(resultMap);
+    return std::move(resultMap);
 }

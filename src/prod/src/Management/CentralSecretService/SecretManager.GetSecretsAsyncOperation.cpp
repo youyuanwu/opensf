@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::CentralSecretService;
@@ -17,7 +16,7 @@ SecretManager::GetSecretsAsyncOperation::GetSecretsAsyncOperation(
     Crypto const & crypto,
     IReplicatedStore * replicatedStore,
     Store::PartitionedReplicaId const & partitionedReplicaId,
-    vector<SecretReference> const & secretReferences,
+    std::vector<SecretReference> const & secretReferences,
     bool const & includeValue,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
@@ -65,7 +64,7 @@ void SecretManager::GetSecretsAsyncOperation::OnStart(AsyncOperationSPtr const &
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, this->ActivityId);
-    vector<Secret> readSecrets;
+    std::vector<Secret> readSecrets;
 
     //
     // For the time being (Ignite release), this API (and a several others of the SecretManager) serve
@@ -160,7 +159,7 @@ void SecretManager::GetSecretsAsyncOperation::OnStart(AsyncOperationSPtr const &
 
 ErrorCode SecretManager::GetSecretsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<Secret> & secrets)
+    /* [out] */ std::vector<Secret> & secrets)
 {
     auto getOperation = AsyncOperation::End<SecretManager::GetSecretsAsyncOperation>(operationSPtr);
 
@@ -174,9 +173,9 @@ ErrorCode SecretManager::GetSecretsAsyncOperation::End(
 
 ErrorCode SecretManager::GetSecretsAsyncOperation::ListSecrets(
     Store::StoreTransaction const & storeTx,
-    vector<Secret> & retrievedSecrets)
+    std::vector<Secret> & retrievedSecrets)
 {
-    vector<SecretMetadataDataItem> retrievedSecretResources;
+    std::vector<SecretMetadataDataItem> retrievedSecretResources;
 
     auto error = storeTx.ReadPrefix(Constants::StoreType::SecretsMetadata, L"", retrievedSecretResources);
     if (error.IsSuccess())

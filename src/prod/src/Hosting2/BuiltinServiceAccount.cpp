@@ -11,7 +11,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.accounts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -19,7 +18,7 @@ using namespace ServiceModel;
 StringLiteral const TraceBuiltinServiceAccount("BuiltinServiceAccount");
 
 BuiltinServiceAccount::BuiltinServiceAccount(
-    wstring const& applicationId, 
+    std::wstring const& applicationId,
     SecurityUserDescription const & userDescription)
     : SecurityUser(applicationId, userDescription),
     configured_(false)
@@ -28,15 +27,15 @@ BuiltinServiceAccount::BuiltinServiceAccount(
 }
 
 BuiltinServiceAccount::BuiltinServiceAccount(
-    wstring const & applicationId,
-    wstring const & name,
-    wstring const & accountName,
-    wstring const & password,
+    std::wstring const & applicationId,
+    std::wstring const & name,
+    std::wstring const & accountName,
+    std::wstring const & password,
     bool isPasswordEncrypted,
     bool loadProfile,
     SecurityPrincipalAccountType::Enum accountType,
-    vector<wstring> parentApplicationGroups,
-    vector<wstring> parentSystemGroups)
+    std::vector<std::wstring> parentApplicationGroups,
+    std::vector<std::wstring> parentSystemGroups)
     : SecurityUser(
         applicationId,
         name,
@@ -55,7 +54,7 @@ BuiltinServiceAccount::~BuiltinServiceAccount()
 {
 }
 
-ErrorCode BuiltinServiceAccount::LoadAccount(wstring const &)
+ErrorCode BuiltinServiceAccount::LoadAccount(std::wstring const &)
 {
     if(sid_)
     {

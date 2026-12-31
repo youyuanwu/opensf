@@ -9,7 +9,6 @@ import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 NodeProgress::NodeProgress()
 {
@@ -18,8 +17,8 @@ NodeProgress::NodeProgress()
 
 NodeProgress::NodeProgress(
     Federation::NodeId nodeId,
-    wstring const& nodeName,
-    vector<SafetyCheckWrapper> const& safetyChecks)
+    std::wstring const& nodeName,
+    std::vector<SafetyCheckWrapper> const& safetyChecks)
     : nodeId_(nodeId)
     , nodeName_(nodeName)
     , safetyChecks_(safetyChecks)
@@ -28,7 +27,7 @@ NodeProgress::NodeProgress(
 
 NodeProgress::NodeProgress(NodeProgress && other)
     : nodeId_(other.nodeId_)
-    , nodeName_(move(other.nodeName_))
+    , nodeName_(std::move(other.nodeName_))
     , safetyChecks_(other.safetyChecks_)
 {
 }

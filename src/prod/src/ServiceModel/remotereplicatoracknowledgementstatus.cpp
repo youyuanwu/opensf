@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -24,14 +23,14 @@ RemoteReplicatorAcknowledgementStatus::RemoteReplicatorAcknowledgementStatus()
 RemoteReplicatorAcknowledgementStatus::RemoteReplicatorAcknowledgementStatus(
     RemoteReplicatorAcknowledgementDetail && replicationStreamAcknowledgementDetail,
     RemoteReplicatorAcknowledgementDetail && copyStreamAcknowledgementDetail)
-    : replicationStreamAcknowledgementDetail_(move(replicationStreamAcknowledgementDetail))
-    , copyStreamAcknowledgementDetail_(move(copyStreamAcknowledgementDetail))
+    : replicationStreamAcknowledgementDetail_(std::move(replicationStreamAcknowledgementDetail))
+    , copyStreamAcknowledgementDetail_(std::move(copyStreamAcknowledgementDetail))
 {
 }
 
 RemoteReplicatorAcknowledgementStatus::RemoteReplicatorAcknowledgementStatus(RemoteReplicatorAcknowledgementStatus && other)
-    : replicationStreamAcknowledgementDetail_(move(other.replicationStreamAcknowledgementDetail_))
-    , copyStreamAcknowledgementDetail_(move(other.copyStreamAcknowledgementDetail_))
+    : replicationStreamAcknowledgementDetail_(std::move(other.replicationStreamAcknowledgementDetail_))
+    , copyStreamAcknowledgementDetail_(std::move(other.copyStreamAcknowledgementDetail_))
 {
 }
 
@@ -39,8 +38,8 @@ RemoteReplicatorAcknowledgementStatus & RemoteReplicatorAcknowledgementStatus::o
 {
     if (this != &other)
     {
-        this->replicationStreamAcknowledgementDetail_ = move(other.replicationStreamAcknowledgementDetail_);
-        this->copyStreamAcknowledgementDetail_ = move(other.copyStreamAcknowledgementDetail_);
+        this->replicationStreamAcknowledgementDetail_ = std::move(other.replicationStreamAcknowledgementDetail_);
+        this->copyStreamAcknowledgementDetail_ = std::move(other.copyStreamAcknowledgementDetail_);
     }
 
     return *this;

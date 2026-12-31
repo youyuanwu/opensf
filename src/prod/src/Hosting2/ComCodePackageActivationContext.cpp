@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.hosting.hosts;
 import opensf.hosting.packages;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -104,7 +103,7 @@ SfResult ComCodePackageActivationContext::GetCodePackageNames(
 {
     StringCollection nameCollection;
     codePackageActivationContextSPtr_->GetCodePackageNames(nameCollection);
-    return ComStringCollectionResult::ReturnStringCollectionResult(move(nameCollection), names);
+    return ComStringCollectionResult::ReturnStringCollectionResult(std::move(nameCollection), names);
 }
 
 SfResult ComCodePackageActivationContext::GetDataPackageNames(
@@ -112,7 +111,7 @@ SfResult ComCodePackageActivationContext::GetDataPackageNames(
 {
     StringCollection nameCollection;
     codePackageActivationContextSPtr_->GetDataPackageNames(nameCollection);
-    return ComStringCollectionResult::ReturnStringCollectionResult(move(nameCollection), names);
+    return ComStringCollectionResult::ReturnStringCollectionResult(std::move(nameCollection), names);
 }
 
 SfResult ComCodePackageActivationContext::GetConfigurationPackageNames(
@@ -120,7 +119,7 @@ SfResult ComCodePackageActivationContext::GetConfigurationPackageNames(
 {
     StringCollection nameCollection;
     codePackageActivationContextSPtr_->GetConfigurationPackageNames(nameCollection);
-    return ComStringCollectionResult::ReturnStringCollectionResult(move(nameCollection), names);
+    return ComStringCollectionResult::ReturnStringCollectionResult(std::move(nameCollection), names);
 }
 
 SfResult ComCodePackageActivationContext::GetCodePackage(
@@ -130,7 +129,7 @@ SfResult ComCodePackageActivationContext::GetCodePackage(
     if (codePackageName == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     if (codePackage == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    wstring codePackageNameString(codePackageName);
+    std::wstring codePackageNameString(codePackageName);
     ComPointer<IFabricCodePackage> comCodePackage;
     ErrorCode error = codePackageActivationContextSPtr_->GetCodePackage(codePackageNameString, comCodePackage);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
@@ -144,7 +143,7 @@ SfResult ComCodePackageActivationContext::GetConfigurationPackage(
     if (configPackageName == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     if (configPackage == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    wstring configPackageNameString(configPackageName);
+    std::wstring configPackageNameString(configPackageName);
     ComPointer<IFabricConfigurationPackage> comConfigPackage;
     ErrorCode error = codePackageActivationContextSPtr_->GetConfigurationPackage(configPackageNameString, comConfigPackage);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
@@ -158,7 +157,7 @@ SfResult ComCodePackageActivationContext::GetDataPackage(
     if (dataPackageName == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     if (dataPackage == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    wstring dataPackageNameString(dataPackageName);
+    std::wstring dataPackageNameString(dataPackageName);
     ComPointer<IFabricDataPackage> comDataPackage;
     ErrorCode error = codePackageActivationContextSPtr_->GetDataPackage(dataPackageNameString, comDataPackage);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
@@ -172,11 +171,11 @@ SfResult ComCodePackageActivationContext::GetServiceEndpointResource(
     if (serviceEndpointResourceName == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     if (bufferedValue == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
-    wstring endpointResourceNameString(serviceEndpointResourceName);
+    std::wstring endpointResourceNameString(serviceEndpointResourceName);
 
     for (Win32ULong i = 0; i < codePackageActivationContextSPtr_->EndpointResourceList->Count; ++i)
     {
-        if (StringUtility::AreEqualCaseInsensitive(endpointResourceNameString, wstring(codePackageActivationContextSPtr_->EndpointResourceList->Items[i].Name)))
+        if (StringUtility::AreEqualCaseInsensitive(endpointResourceNameString, std::wstring(codePackageActivationContextSPtr_->EndpointResourceList->Items[i].Name)))
         {
             *bufferedValue = &(codePackageActivationContextSPtr_->EndpointResourceList->Items[i]);
             return HResultValues::Success;
@@ -276,7 +275,7 @@ wchar_t const * ComCodePackageActivationContext::get_ApplicationTypeName(void)
 SfResult ComCodePackageActivationContext::GetServiceManifestName(
     /* [retval][out] */ IFabricStringResult **serviceManifestName)
 {
-    wstring result;
+    std::wstring result;
     codePackageActivationContextSPtr_->GetServiceManifestName(result);
     return ComUtility::OnPublicApiReturn(ComStringResult::ReturnStringResult(result, serviceManifestName));
 }
@@ -284,7 +283,7 @@ SfResult ComCodePackageActivationContext::GetServiceManifestName(
 SfResult ComCodePackageActivationContext::GetServiceManifestVersion(
     /* [retval][out] */ IFabricStringResult **serviceManifestVersion)
 {
-    wstring result;
+    std::wstring result;
     codePackageActivationContextSPtr_->GetServiceManifestVersion(result);
     return ComUtility::OnPublicApiReturn(ComStringResult::ReturnStringResult(result, serviceManifestVersion));
 }
@@ -317,22 +316,22 @@ SfResult ComCodePackageActivationContext::ReportApplicationHealth2(
     auto error = healthInfoObj.FromCommonPublicApi(*healthInformation);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptionsObj;
     if (sendOptions != nullptr)
     {
-        sendOptionsObj = make_unique<HealthReportSendOptions>();
+        sendOptionsObj = std::make_unique<HealthReportSendOptions>();
         error = sendOptionsObj->FromPublicApi(*sendOptions);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
-    error = codePackageActivationContextSPtr_->ReportApplicationHealth(move(healthInfoObj), move(sendOptionsObj));
-    return ComUtility::OnPublicApiReturn(move(error));
+    error = codePackageActivationContextSPtr_->ReportApplicationHealth(std::move(healthInfoObj), std::move(sendOptionsObj));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 SfResult ComCodePackageActivationContext::ReportDeployedApplicationHealth2(
@@ -348,22 +347,22 @@ SfResult ComCodePackageActivationContext::ReportDeployedApplicationHealth2(
     auto error = healthInfoObj.FromCommonPublicApi(*healthInformation);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptionsObj;
     if (sendOptions != nullptr)
     {
-        sendOptionsObj = make_unique<HealthReportSendOptions>();
+        sendOptionsObj = std::make_unique<HealthReportSendOptions>();
         error = sendOptionsObj->FromPublicApi(*sendOptions);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
-    error = codePackageActivationContextSPtr_->ReportDeployedApplicationHealth(move(healthInfoObj), move(sendOptionsObj));
-    return ComUtility::OnPublicApiReturn(move(error));
+    error = codePackageActivationContextSPtr_->ReportDeployedApplicationHealth(std::move(healthInfoObj), std::move(sendOptionsObj));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 SfResult ComCodePackageActivationContext::ReportDeployedServicePackageHealth2(
@@ -379,37 +378,37 @@ SfResult ComCodePackageActivationContext::ReportDeployedServicePackageHealth2(
     auto error = healthInfoObj.FromCommonPublicApi(*healthInformation);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptionsObj;
     if (sendOptions != nullptr)
     {
-        sendOptionsObj = make_unique<HealthReportSendOptions>();
+        sendOptionsObj = std::make_unique<HealthReportSendOptions>();
         error = sendOptionsObj->FromPublicApi(*sendOptions);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
-    error = codePackageActivationContextSPtr_->ReportDeployedServicePackageHealth(move(healthInfoObj), move(sendOptionsObj));
-    return ComUtility::OnPublicApiReturn(move(error));
+    error = codePackageActivationContextSPtr_->ReportDeployedServicePackageHealth(std::move(healthInfoObj), std::move(sendOptionsObj));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 SfResult ComCodePackageActivationContext::GetDirectory(
     /* [in] */ wchar_t const * logicalDirectoryName,
     /* [out, retval] */ IFabricStringResult **directoryPath)
 {
-    wstring logicalDirectoryNameStr;
+    std::wstring logicalDirectoryNameStr;
     SfResult hr = StringUtility::LpcwstrToWstring(logicalDirectoryName, false /* acceptsNull */, logicalDirectoryNameStr);
     if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    wstring directoryNameString(logicalDirectoryNameStr);
-    wstring result;
+    std::wstring directoryNameString(logicalDirectoryNameStr);
+    std::wstring result;
     auto error = codePackageActivationContextSPtr_->GetDirectory(directoryNameString, result);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
     return ComUtility::OnPublicApiReturn(ComStringResult::ReturnStringResult(result, directoryPath));

@@ -12,7 +12,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
-using namespace std;
 using namespace Store;
 using namespace SystemServices;
 using namespace Transport;
@@ -135,7 +134,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -194,7 +193,7 @@ namespace Naming
 
         if (!accepted)
         {
-            this->Reply = move(failureReply);
+            this->Reply = std::move(failureReply);
 
             this->TryComplete(thisSPtr, ErrorCodeValue::Success);
         }
@@ -214,7 +213,7 @@ namespace Naming
 
         if (!accepted)
         {
-            this->Reply = move(failureReply);
+            this->Reply = std::move(failureReply);
 
             this->TryComplete(thisSPtr, ErrorCodeValue::Success);
         }
@@ -252,7 +251,7 @@ namespace Naming
     {
         if (error.IsSuccess() || !namingStore_.IsRepairable(error))
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else if (properties_.Router.ShouldAbortProcessing())
         {
@@ -295,11 +294,11 @@ namespace Naming
     {
         if (this->IsPrimaryRecovery)
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), callback);
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error), callback);
         }
         else
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 

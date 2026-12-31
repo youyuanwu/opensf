@@ -7,6 +7,9 @@
 #define TESTCHANGEROLE_H
 
 #include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
 #include "Common/Config.h"
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
@@ -15,7 +18,6 @@
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     typedef std::shared_ptr<REConfig> REConfigSPtr;
@@ -60,12 +62,12 @@ namespace ReplicationUnitTest
 
         static void AddReplicaInfo(
             FABRIC_REPLICA_ID replicaId,
-            wstring const & endpoint,
+            std::wstring const & endpoint,
             FABRIC_REPLICA_ROLE role,
-            /* [in] */ vector<ReplicaInformation> & replicas,
+            /* [in] */ std::vector<ReplicaInformation> & replicas,
             FABRIC_SEQUENCE_NUMBER progressLSN = Constants::InvalidLSN);
 
-        static void Copy(/* [in] */ Replicator & repl, vector<ReplicaInformation> const & replicas);
+        static void Copy(/* [in] */ Replicator & repl, std::vector<ReplicaInformation> const & replicas);
 
         static void Replicate(/* [in] */ Replicator & repl, FABRIC_SEQUENCE_NUMBER expectedSequenceNumber);
         static void Replicate(/* [in] */ Replicator & repl, const ErrorCode expectedErrorCode);
@@ -83,11 +85,11 @@ namespace ReplicationUnitTest
 
         static void UpdateCatchUpReplicaSetConfiguration(
             /* [in] */ Replicator & repl,
-            vector<ReplicaInformation> const & replicas);
+            std::vector<ReplicaInformation> const & replicas);
 
         static void CheckProgressVector(
             /* [in] */ ComPointer<ComTestStateProvider> & sp,
-            wstring const & expectedProgressVector);
+            std::wstring const & expectedProgressVector);
 
         static void ReplicatorUpdateEpoch(
             Replicator & replicator,

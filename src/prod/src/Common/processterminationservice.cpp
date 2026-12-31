@@ -5,14 +5,12 @@
 
 #include "Common/ProcessTerminationService.h"
 #include <cstdlib>
-#include <mutex>
-#include <memory>
-#include <string>
 #include <ktl.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/GeneralEventSource.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 ProcessTerminationService::ProcessTerminationService()
@@ -24,9 +22,9 @@ ProcessTerminationService::ProcessTerminationService(ExitProcessHandler const & 
 {
 }
 
-shared_ptr<ProcessTerminationService> ProcessTerminationService::Create()
+std::shared_ptr<ProcessTerminationService> ProcessTerminationService::Create()
 {
-    return make_shared<ProcessTerminationService>();
+    return std::make_shared<ProcessTerminationService>();
 }
 
 void ProcessTerminationService::ExitProcess(std::wstring const & reason)

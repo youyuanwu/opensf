@@ -16,14 +16,13 @@ import opensf.query.specifications;
 
 #include "GetUnplacedReplicaInformationQuerySpecificationHelper.h"
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
 
 bool GetUnplacedReplicaInformationQuerySpecificationHelper::ShouldSendToFMM(ServiceModel::QueryArgumentMap const & queryArgs)
 {
-    wstring serviceName;
+    std::wstring serviceName;
 
     if (queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, serviceName))
     {
@@ -35,12 +34,12 @@ bool GetUnplacedReplicaInformationQuerySpecificationHelper::ShouldSendToFMM(Serv
     return false;
 }
 
-wstring GetUnplacedReplicaInformationQuerySpecificationHelper::GetSpecificationId(QueryArgumentMap const& queryArgs, QueryNames::Enum const & queryName)
+std::wstring GetUnplacedReplicaInformationQuerySpecificationHelper::GetSpecificationId(QueryArgumentMap const& queryArgs, QueryNames::Enum const & queryName)
 {
     return GetInternalSpecificationId(ShouldSendToFMM(queryArgs), queryName);
 }
 
-wstring GetUnplacedReplicaInformationQuerySpecificationHelper::GetInternalSpecificationId(bool sendToFMM, QueryNames::Enum const & queryName)
+std::wstring GetUnplacedReplicaInformationQuerySpecificationHelper::GetInternalSpecificationId(bool sendToFMM, QueryNames::Enum const & queryName)
 {
     if (sendToFMM)
     {

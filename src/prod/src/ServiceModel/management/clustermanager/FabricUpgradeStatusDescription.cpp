@@ -15,7 +15,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -38,20 +37,20 @@ FabricUpgradeStatusDescription::FabricUpgradeStatusDescription()
 }
 
 FabricUpgradeStatusDescription::FabricUpgradeStatusDescription(FabricUpgradeStatusDescription && other) 
-    : targetVersion_(move(other.targetVersion_))
-    , upgradeState_(move(other.upgradeState_))
-    , inProgressUpgradeDomain_(move(other.inProgressUpgradeDomain_))
-    , nextUpgradeDomain_(move(other.nextUpgradeDomain_))
-    , completedUpgradeDomains_(move(other.completedUpgradeDomains_))
-    , pendingUpgradeDomains_(move(other.pendingUpgradeDomains_))
-    , upgradeInstance_(move(other.upgradeInstance_))
-    , rollingUpgradeMode_(move(other.rollingUpgradeMode_))
-    , upgradeDescription_(move(other.upgradeDescription_))
-    , upgradeDuration_(move(other.upgradeDuration_))
-    , currentUpgradeDomainDuration_(move(other.currentUpgradeDomainDuration_))
-    , unhealthyEvaluations_(move(other.unhealthyEvaluations_))
-    , currentUpgradeDomainProgress_(move(other.currentUpgradeDomainProgress_))
-    , commonUpgradeContextData_(move(other.commonUpgradeContextData_))
+    : targetVersion_(std::move(other.targetVersion_))
+    , upgradeState_(std::move(other.upgradeState_))
+    , inProgressUpgradeDomain_(std::move(other.inProgressUpgradeDomain_))
+    , nextUpgradeDomain_(std::move(other.nextUpgradeDomain_))
+    , completedUpgradeDomains_(std::move(other.completedUpgradeDomains_))
+    , pendingUpgradeDomains_(std::move(other.pendingUpgradeDomains_))
+    , upgradeInstance_(std::move(other.upgradeInstance_))
+    , rollingUpgradeMode_(std::move(other.rollingUpgradeMode_))
+    , upgradeDescription_(std::move(other.upgradeDescription_))
+    , upgradeDuration_(std::move(other.upgradeDuration_))
+    , currentUpgradeDomainDuration_(std::move(other.currentUpgradeDomainDuration_))
+    , unhealthyEvaluations_(std::move(other.unhealthyEvaluations_))
+    , currentUpgradeDomainProgress_(std::move(other.currentUpgradeDomainProgress_))
+    , commonUpgradeContextData_(std::move(other.commonUpgradeContextData_))
 { 
 }
 
@@ -59,20 +58,20 @@ FabricUpgradeStatusDescription & FabricUpgradeStatusDescription::operator=(Fabri
 {
     if (this != &other)
     {
-        targetVersion_ = move(other.targetVersion_);
-        upgradeState_ = move(other.upgradeState_);
-        inProgressUpgradeDomain_ = move(other.inProgressUpgradeDomain_);
-        nextUpgradeDomain_ = move(other.nextUpgradeDomain_);
-        completedUpgradeDomains_ = move(other.completedUpgradeDomains_);
-        pendingUpgradeDomains_ = move(other.pendingUpgradeDomains_);
-        upgradeInstance_ = move(other.upgradeInstance_);
-        rollingUpgradeMode_ = move(other.rollingUpgradeMode_);
-        upgradeDescription_ = move(other.upgradeDescription_);
-        upgradeDuration_ = move(other.upgradeDuration_);
-        currentUpgradeDomainDuration_ = move(other.currentUpgradeDomainDuration_);
-        unhealthyEvaluations_ = move(other.unhealthyEvaluations_);
-        currentUpgradeDomainProgress_ = move(other.currentUpgradeDomainProgress_);
-        commonUpgradeContextData_ = move(other.commonUpgradeContextData_);
+        targetVersion_ = std::move(other.targetVersion_);
+        upgradeState_ = std::move(other.upgradeState_);
+        inProgressUpgradeDomain_ = std::move(other.inProgressUpgradeDomain_);
+        nextUpgradeDomain_ = std::move(other.nextUpgradeDomain_);
+        completedUpgradeDomains_ = std::move(other.completedUpgradeDomains_);
+        pendingUpgradeDomains_ = std::move(other.pendingUpgradeDomains_);
+        upgradeInstance_ = std::move(other.upgradeInstance_);
+        rollingUpgradeMode_ = std::move(other.rollingUpgradeMode_);
+        upgradeDescription_ = std::move(other.upgradeDescription_);
+        upgradeDuration_ = std::move(other.upgradeDuration_);
+        currentUpgradeDomainDuration_ = std::move(other.currentUpgradeDomainDuration_);
+        unhealthyEvaluations_ = std::move(other.unhealthyEvaluations_);
+        currentUpgradeDomainProgress_ = std::move(other.currentUpgradeDomainProgress_);
+        commonUpgradeContextData_ = std::move(other.commonUpgradeContextData_);
     }
 
     return *this;
@@ -96,16 +95,16 @@ FabricUpgradeStatusDescription::FabricUpgradeStatusDescription(
     , upgradeState_(upgradeState)
     , inProgressUpgradeDomain_(inProgressUpgradeDomain)
     , nextUpgradeDomain_(pendingUpgradeDomains.empty() ? L"" : pendingUpgradeDomains.front())
-    , completedUpgradeDomains_(move(completedUpgradeDomains))
-    , pendingUpgradeDomains_(move(pendingUpgradeDomains))
+    , completedUpgradeDomains_(std::move(completedUpgradeDomains))
+    , pendingUpgradeDomains_(std::move(pendingUpgradeDomains))
     , upgradeInstance_(upgradeInstance)
     , rollingUpgradeMode_(rollingUpgradeMode)
-    , upgradeDescription_(move(upgradeDescription))
+    , upgradeDescription_(std::move(upgradeDescription))
     , upgradeDuration_(upgradeDuration)
     , currentUpgradeDomainDuration_(currentUpgradeDomainDuration)
-    , unhealthyEvaluations_(move(unhealthyEvaluations))
-    , currentUpgradeDomainProgress_(move(currentUpgradeDomainProgress))
-    , commonUpgradeContextData_(move(commonUpgradeContextData))
+    , unhealthyEvaluations_(std::move(unhealthyEvaluations))
+    , currentUpgradeDomainProgress_(std::move(currentUpgradeDomainProgress))
+    , commonUpgradeContextData_(std::move(commonUpgradeContextData))
 { 
 }
 
@@ -125,9 +124,9 @@ FabricUpgradeState::Enum FabricUpgradeStatusDescription::GetUpgradeState() const
 }
 
 void FabricUpgradeStatusDescription::GetUpgradeDomains(
-    /* [out] */ wstring &inProgressDomain,
-    /* [out] */ vector<wstring> &pendingDomains,
-    /* [out] */ vector<wstring> &completedDomains) const
+    /* [out] */ std::wstring &inProgressDomain,
+    /* [out] */ std::vector<std::wstring> &pendingDomains,
+    /* [out] */ std::vector<std::wstring> &completedDomains) const
 {
     inProgressDomain = inProgressUpgradeDomain_;
     pendingDomains = pendingUpgradeDomains_;
@@ -135,10 +134,10 @@ void FabricUpgradeStatusDescription::GetUpgradeDomains(
 }
 
 void FabricUpgradeStatusDescription::GetChangedUpgradeDomains(
-    wstring const & prevInProgress,
-    vector<wstring> const & prevCompleted,
-    /* [out] */ wstring &changedInProgressDomain,
-    /* [out] */ vector<wstring> &changedCompletedDomains) const
+    std::wstring const & prevInProgress,
+    std::vector<std::wstring> const & prevCompleted,
+    /* [out] */ std::wstring &changedInProgressDomain,
+    /* [out] */ std::vector<std::wstring> &changedCompletedDomains) const
 {
     UpgradeHelper::GetChangedUpgradeDomains(
         inProgressUpgradeDomain_,
@@ -154,7 +153,7 @@ RollingUpgradeMode::Enum FabricUpgradeStatusDescription::GetRollingUpgradeMode()
     return rollingUpgradeMode_;
 }
 
-wstring const& FabricUpgradeStatusDescription::GetNextUpgradeDomain() const
+std::wstring const& FabricUpgradeStatusDescription::GetNextUpgradeDomain() const
 {
     return nextUpgradeDomain_;
 }
@@ -164,7 +163,7 @@ std::uint64_t FabricUpgradeStatusDescription::GetUpgradeInstance() const
     return upgradeInstance_;
 }
 
-shared_ptr<FabricUpgradeDescription> const & FabricUpgradeStatusDescription::GetUpgradeDescription() const
+std::shared_ptr<FabricUpgradeDescription> const & FabricUpgradeStatusDescription::GetUpgradeDescription() const
 {
     return upgradeDescription_;
 }
@@ -179,7 +178,7 @@ TimeSpan const FabricUpgradeStatusDescription::GetCurrentUpgradeDomainDuration()
     return currentUpgradeDomainDuration_;
 }
 
-vector<HealthEvaluation> const & FabricUpgradeStatusDescription::GetHealthEvaluations() const
+std::vector<HealthEvaluation> const & FabricUpgradeStatusDescription::GetHealthEvaluations() const
 {
     return unhealthyEvaluations_;
 }
@@ -270,8 +269,8 @@ ErrorCode FabricUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
     /* [in] */ ScopedHeap & heap,
     FabricCodeVersion const & prevTargetCodeVersion,
     FabricConfigVersion const & prevTargetConfigVersion,
-    wstring const & prevInProgress,
-    vector<wstring> const & prevCompleted,
+    std::wstring const & prevInProgress,
+    std::vector<std::wstring> const & prevCompleted,
     /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     if (prevTargetCodeVersion != this->GetTargetCodeVersion())
@@ -284,8 +283,8 @@ ErrorCode FabricUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring changedInProgressDomain;
-    vector<wstring> changedCompletedDomains;
+    std::wstring changedInProgressDomain;
+    std::vector<std::wstring> changedCompletedDomains;
 
     this->GetChangedUpgradeDomains(
         prevInProgress,

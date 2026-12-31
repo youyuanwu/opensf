@@ -8,18 +8,17 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-ApplicationTotalLoad::ApplicationTotalLoad(size_t globalMetricCount, size_t totalMetricCount)
+ApplicationTotalLoad::ApplicationTotalLoad(std::size_t globalMetricCount, std::size_t totalMetricCount)
     : LazyMap < ApplicationEntry const*, LoadEntry> (LoadEntry(globalMetricCount)),
     totalMetricCount_ (totalMetricCount)
 {
 }
 
 ApplicationTotalLoad::ApplicationTotalLoad(ApplicationTotalLoad && other)
-    : LazyMap < ApplicationEntry const*, LoadEntry>(move(other)),
+    : LazyMap < ApplicationEntry const*, LoadEntry>(std::move(other)),
     totalMetricCount_(other.totalMetricCount_)
 {
 }
@@ -40,7 +39,7 @@ ApplicationTotalLoad & ApplicationTotalLoad::operator = (ApplicationTotalLoad &&
 {
     if (this != &other)
     {
-        LazyMap<ApplicationEntry const*, LoadEntry>::operator = (move(other));
+        LazyMap<ApplicationEntry const*, LoadEntry>::operator = (std::move(other));
         totalMetricCount_ = other.totalMetricCount_;
     }
 
@@ -132,12 +131,12 @@ void ApplicationTotalLoad::AddSbLoad(NodeEntry const* node, PartitionEntry const
         {
             LoadEntry const& standByReplicaLoad = partition->GetReplicaEntry(ReplicaRole::Enum::StandBy, true /* useNodeId */, nodeEntry->NodeId);
             LoadEntry& appLoad = this->operator[](partition->Service->Application);
-            for (size_t i = 0; i < partition->Service->MetricCount; i++)
+            for (std::size_t i = 0; i < partition->Service->MetricCount; i++)
             {
                 std::int64_t metricValue = standByReplicaLoad.Values[i];
                 if (metricValue != 0)
                 {
-                    size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
+                    std::size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
                     appLoad.AddLoad(globalIndex, metricValue);
                 }
             }
@@ -154,12 +153,12 @@ void ApplicationTotalLoad::DeleteSbLoad(NodeEntry const* node, PartitionEntry co
         {
             LoadEntry const& standByReplicaLoad = partition->GetReplicaEntry(ReplicaRole::Enum::StandBy, true /* useNodeId */, nodeEntry->NodeId);
             LoadEntry& appLoad = this->operator[](partition->Service->Application);
-            for (size_t i = 0; i < partition->Service->MetricCount; i++)
+            for (std::size_t i = 0; i < partition->Service->MetricCount; i++)
             {
                 std::int64_t metricValue = standByReplicaLoad.Values[i];
                 if (metricValue != 0)
                 {
-                    size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
+                    std::size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
                     appLoad.AddLoad(globalIndex, -metricValue);
                 }
             }
@@ -173,12 +172,12 @@ void ApplicationTotalLoad::AddLoad(ApplicationEntry const* application, Partitio
     if(application && partition && load)
     {
         LoadEntry& appLoad = this->operator[](application);
-        for (size_t i = 0; i < partition->Service->MetricCount; i++)
+        for (std::size_t i = 0; i < partition->Service->MetricCount; i++)
         {
             std::int64_t metricValue = load->Values[i];
             if (metricValue != 0)
             {
-                size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
+                std::size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
                 appLoad.AddLoad(globalIndex, metricValue);
             }
         }
@@ -190,12 +189,12 @@ void ApplicationTotalLoad::DeleteLoad(ApplicationEntry const* application, Parti
     if(application && partition && load)
     {
         LoadEntry& appLoad = this->operator[](application);
-        for (size_t i = 0; i < partition->Service->MetricCount; i++)
+        for (std::size_t i = 0; i < partition->Service->MetricCount; i++)
         {
             std::int64_t metricValue = load->Values[i];
             if (metricValue != 0)
             {
-                size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
+                std::size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
                 appLoad.AddLoad(globalIndex, -metricValue);
             }
         }

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
 #include "Common/AssertWF.h"
 #include "Common/TextWriter.h"
 #include "NodeTypes.h"
@@ -15,14 +14,13 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const ServiceDomainMetric::FormatHeader = make_global<wstring>(L"Loads/DisappearingLoads/TotalCapacities");
+GlobalWString const ServiceDomainMetric::FormatHeader = make_global<std::wstring>(L"Loads/DisappearingLoads/TotalCapacities");
 
-ServiceDomainMetric::ServiceDomainMetric(wstring && name)
-    : name_(move(name)),
+ServiceDomainMetric::ServiceDomainMetric(std::wstring && name)
+    : name_(std::move(name)),
     serviceCount_(0),
     notAffectingBalancingServiceCount_(0),
     applicationCount_(0),
@@ -48,15 +46,15 @@ ServiceDomainMetric::ServiceDomainMetric(ServiceDomainMetric const& other)
 }
 
 ServiceDomainMetric::ServiceDomainMetric(ServiceDomainMetric && other)
-    : name_(move(other.name_)),
+    : name_(std::move(other.name_)),
     serviceCount_(other.serviceCount_),
     notAffectingBalancingServiceCount_(other.notAffectingBalancingServiceCount_),
     applicationCount_(other.applicationCount_),
     totalWeight_(other.totalWeight_),
-    nodeLoads_(move(other.nodeLoads_)),
-    shouldDisappearNodeLoads_(move(other.shouldDisappearNodeLoads_)),
-    nodeLoadSum_(move(other.nodeLoadSum_)),
-    blockNodeMap_(move(other.blockNodeMap_))
+    nodeLoads_(std::move(other.nodeLoads_)),
+    shouldDisappearNodeLoads_(std::move(other.shouldDisappearNodeLoads_)),
+    nodeLoadSum_(std::move(other.nodeLoadSum_)),
+    blockNodeMap_(std::move(other.blockNodeMap_))
 {
 }
 
@@ -115,7 +113,7 @@ void ServiceDomainMetric::AddLoadInternal(Federation::NodeId node, unsigned int 
     auto itNode = loads.find(node);
     if (itNode == loads.end())
     {
-        itNode = loads.insert(make_pair(node, 0)).first;
+        itNode = loads.insert(std::make_pair(node, 0)).first;
     }
 
     itNode->second += load;
@@ -185,7 +183,7 @@ void ServiceDomainMetric::UpdateBlockNodeServiceCount(std::uint64_t nodeIndex, i
     if (it == blockNodeMap_.end())
     {
         ASSERT_IF(delta < 0, "delta shouldn't be negative when blockNodeMap_ dosen't contain the block node {0}; {1} received", nodeIndex, delta);
-        it = blockNodeMap_.insert(make_pair(nodeIndex, 0)).first;
+        it = blockNodeMap_.insert(std::make_pair(nodeIndex, 0)).first;
     }
 
     ASSERT_IF(it->second + delta < 0, "The end result of block node service count should not be negative: {0}, {1}", it->second, delta);
@@ -247,7 +245,7 @@ bool ServiceDomainMetric::WriteFor(Node node, StringWriterA& w) const
     w.Write(" ");
     if (totalCapacity < 0)
     {
-        w.Write(Common::StringLiteral("{0}/{1}/-"), move(load), move(shouldDisappearLoad));
+        w.Write(Common::StringLiteral("{0}/{1}/-"), std::move(load), std::move(shouldDisappearLoad));
     }
     else if (load <= totalCapacity && shouldDisappearLoad <= totalCapacity)
     {

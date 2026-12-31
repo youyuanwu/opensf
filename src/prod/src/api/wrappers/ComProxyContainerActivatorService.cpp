@@ -108,7 +108,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
@@ -348,7 +347,7 @@ class ComProxyContainerActivatorService::DownloadContainerImagesAsyncOperation :
 public:
     DownloadContainerImagesAsyncOperation(
         IFabricContainerActivatorService2 & comImpl,
-        vector<ContainerImageDescription> const& images,
+        std::vector<ContainerImageDescription> const& images,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -403,7 +402,7 @@ protected:
 
 private:
     IFabricContainerActivatorService2 & comImpl_;
-    vector<ContainerImageDescription> images_;
+    std::vector<ContainerImageDescription> images_;
     TimeSpan timeout_;
 };
 
@@ -414,7 +413,7 @@ class ComProxyContainerActivatorService::DeleteContainerImagesAsyncOperation : p
 public:
     DeleteContainerImagesAsyncOperation(
         IFabricContainerActivatorService2 & comImpl,
-        vector<wstring> const& images,
+        std::vector<std::wstring> const& images,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -457,7 +456,7 @@ protected:
 
 private:
     IFabricContainerActivatorService2 & comImpl_;
-    vector<wstring> images_;
+    std::vector<std::wstring> images_;
     TimeSpan timeout_;
 };
 
@@ -474,7 +473,7 @@ public:
         AsyncOperationSPtr const & parent)
         : ComProxyAsyncOperation(callback, parent)
         , comImpl_(comImpl)
-        , updateRoutesRequest_(move(updateRoutesRequest))
+        , updateRoutesRequest_(std::move(updateRoutesRequest))
         , timeout_(timeout)
     {
     }
@@ -592,7 +591,7 @@ ErrorCode ComProxyContainerActivatorService::EndDeactivateContainer(
 }
 
 AsyncOperationSPtr ComProxyContainerActivatorService::BeginDownloadImages(
-    vector<ContainerImageDescription> const & images,
+    std::vector<ContainerImageDescription> const & images,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -614,7 +613,7 @@ ErrorCode ComProxyContainerActivatorService::EndDownloadImages(
 }
 
 AsyncOperationSPtr ComProxyContainerActivatorService::BeginDeleteImages(
-    vector<wstring> const & images,
+    std::vector<std::wstring> const & images,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)

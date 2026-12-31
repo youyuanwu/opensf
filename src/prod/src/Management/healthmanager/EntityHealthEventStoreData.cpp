@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -44,8 +43,8 @@ EntityHealthEventStoreData<T>::EntityHealthEventStoreData(
 
 template <class T>
 EntityHealthEventStoreData<T>::EntityHealthEventStoreData(EntityHealthEventStoreData && other)
-    : HealthEventStoreData(move(other))
-    , entityId_(move(other.entityId_))
+    : HealthEventStoreData(std::move(other))
+    , entityId_(std::move(other.entityId_))
 {
 }
 
@@ -54,10 +53,10 @@ EntityHealthEventStoreData<T> & EntityHealthEventStoreData<T>::operator = (Entit
 {
     if (this != &other)
     {
-        entityId_ = move(other.entityId_);
+        entityId_ = std::move(other.entityId_);
     }
 
-    HealthEventStoreData::operator=(move(other));
+    HealthEventStoreData::operator=(std::move(other));
     return *this;
 }
 
@@ -71,7 +70,7 @@ void EntityHealthEventStoreData<T>::GetDiffEvent(
     Store::ReplicaActivityId const & replicaActivityId,
     HealthEventStoreDataUPtr & newEvent) const
 {
-    newEvent = make_unique<EntityHealthEventStoreData<T>>(*this, replicaActivityId);
+    newEvent = std::make_unique<EntityHealthEventStoreData<T>>(*this, replicaActivityId);
 }
 
 template <class T>

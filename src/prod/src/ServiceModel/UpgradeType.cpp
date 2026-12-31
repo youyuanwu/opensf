@@ -10,8 +10,6 @@ import std;
 import opensf.common.tracing;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
-
 namespace ServiceModel
 {
     namespace UpgradeType

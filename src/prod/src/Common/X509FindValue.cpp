@@ -25,7 +25,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static const StringLiteral TraceType("X509FindValue");
 
@@ -56,7 +55,7 @@ ErrorCode X509FindValue::Create(X509FindType::Enum type, wchar_t const * value, 
 #endif
     }
 
-    return Create(type, wstring(value), result);
+    return Create(type, std::wstring(value), result);
 }
 
 ErrorCode X509FindValue::Create(X509FindType::Enum type, std::wstring const & value, SPtr & result)
@@ -115,16 +114,16 @@ ErrorCode X509FindValue::Create(X509FindType::Enum type, std::wstring const & va
         case X509FindType::FindByExtension:
         {
             auto pos = value.find_first_of(L':');
-            if (pos == wstring::npos) return ErrorCodeValue::InvalidArgument;
+            if (pos == std::wstring::npos) return ErrorCodeValue::InvalidArgument;
 
-            wstring oid = value.substr(0, pos);
-            string oidAnsi;
+            std::wstring oid = value.substr(0, pos);
+            std::string oidAnsi;
             StringUtility::UnicodeToAnsi(oid, oidAnsi);
             if (!StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), opensf::win32::LegacySubjectAltNameOid) &&
                 !StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), opensf::win32::SubjectAltNameOid))
                 return Common::NtStatusInterop::ToErrorCode(ktl::status::not_supported);
 
-            wstring extensionValue = value.substr(pos + 1, value.size() - pos - 1);
+            std::wstring extensionValue = value.substr(pos + 1, value.size() - pos - 1);
             X509FindSubjectAltName::SPtr altName;
             auto error = X509FindSubjectAltName::Create(extensionValue, altName);
             result = altName;
@@ -147,7 +146,7 @@ ErrorCode X509FindValue::Create(
 
     X509FindValue::SPtr secondary;
     error = Create(type, secondaryValue, secondary);
-    result->SetSecondary(move(secondary));
+    result->SetSecondary(std::move(secondary));
     return error;
 }
 
@@ -169,7 +168,7 @@ ErrorCode X509FindValue::Create(
 
         X509FindSubjectAltName::SPtr altName;
         error = X509FindSubjectAltName::Create(*((CERT_ALT_NAME_ENTRY const*)value), altName);
-        result = move(altName);
+        result = std::move(altName);
         if (!error.IsSuccess() || (secondaryValue == nullptr)) return error;
     }
     else
@@ -180,7 +179,7 @@ ErrorCode X509FindValue::Create(
 
     X509FindValue::SPtr secondary;
     error = Create(type, secondaryValue, nullptr, secondary);
-    result->SetSecondary(move(secondary));
+    result->SetSecondary(std::move(secondary));
     return error;
 }
 
@@ -215,7 +214,7 @@ X509FindValue::SPtr const & X509FindValue::Secondary() const
 
 void X509FindValue::SetSecondary(SPtr && secondary)
 {
-    secondary_ = move(secondary);
+    secondary_ = std::move(secondary);
 }
 
 void X509FindValue::WriteTo(TextWriter & w, FormatOptions const & f) const
@@ -229,9 +228,9 @@ void X509FindValue::WriteTo(TextWriter & w, FormatOptions const & f) const
     }
 }
 
-pair<wstring, wstring> X509FindValue::ToStrings() const
+std::pair<std::wstring, std::wstring> X509FindValue::ToStrings() const
 {
-    pair<wstring, wstring> result;
+    std::pair<std::wstring, std::wstring> result;
     result.first = PrimaryToString();
 
     if (!secondary_) return result;
@@ -240,9 +239,9 @@ pair<wstring, wstring> X509FindValue::ToStrings() const
     return result;
 }
 
-wstring X509FindValue::PrimaryToString() const
+std::wstring X509FindValue::PrimaryToString() const
 {
-    wstring str;
+    std::wstring str;
     StringWriter w(str);
     OnWriteTo(w, null_format);
     return str;

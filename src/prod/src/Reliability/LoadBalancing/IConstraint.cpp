@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -140,10 +139,10 @@ bool ISubspace::FilterCandidateNodesForCapacityConstraints(
     bool forApplicationCapacity) const
 {
 
-    size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
-    size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
+    std::size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
+    std::size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
     ASSERT_IFNOT(totalMetricCount >= globalMetricCount, "Invalid metric count");
-    size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
+    std::size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
 
     bool ret = true;
     LoadEntry loadDifference(globalMetricCount);
@@ -193,21 +192,21 @@ bool ISubspace::FilterCandidateNodesForCapacityConstraints(
 
         if (appIterator == applicationLoads.end())
         {
-            appIterator = applicationLoads.insert(make_pair(application, LoadEntry(globalMetricCount))).first;
+            appIterator = applicationLoads.insert(std::make_pair(application, LoadEntry(globalMetricCount))).first;
         }
 
-        for (size_t metricIndex = 0; metricIndex < replicaService->MetricCount; ++metricIndex)
+        for (std::size_t metricIndex = 0; metricIndex < replicaService->MetricCount; ++metricIndex)
         {
             ASSERT_IFNOT(metricIndex < replica->ReplicaEntry->Length,
                 "Metric index should be < replica entry size: {0} {1}",
                 metricIndex,
                 replica->ReplicaEntry->Length);
 
-            size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex];
+            std::size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex];
 
             std::int64_t loadValue(0);
-            vector<NodeEntry const*> const& SBLocations = replica->Partition->StandByLocations;
-            if (find(SBLocations.begin(), SBLocations.end(), node) != SBLocations.end())
+            std::vector<NodeEntry const*> const& SBLocations = replica->Partition->StandByLocations;
+            if (std::find(SBLocations.begin(), SBLocations.end(), node) != SBLocations.end())
             {
                 LoadEntry const& standByEntry = replica->Partition->GetReplicaEntry(ReplicaRole::Secondary, true, node->NodeId);
                 loadValue = replica->ReplicaEntry->Values[metricIndex] - standByEntry.Values[metricIndex];
@@ -223,7 +222,7 @@ bool ISubspace::FilterCandidateNodesForCapacityConstraints(
 
     for (auto newApplicationLoad : applicationLoads)
     {
-        for (size_t capacityIndex = 0; capacityIndex < globalMetricCount; ++capacityIndex)
+        for (std::size_t capacityIndex = 0; capacityIndex < globalMetricCount; ++capacityIndex)
         {
             std::int64_t loadValue = newApplicationLoad.second.Values[capacityIndex];
 
@@ -255,9 +254,9 @@ bool ISubspace::FilterCandidateNodesForCapacityConstraints(
         }
     }
 
-    for (size_t metricIndex = 0; metricIndex < globalMetricCount; ++metricIndex)
+    for (std::size_t metricIndex = 0; metricIndex < globalMetricCount; ++metricIndex)
     {
-        size_t capacityIndex = metricIndex;
+        std::size_t capacityIndex = metricIndex;
 
         ASSERT_IFNOT(capacityIndex < node->TotalCapacities.Length,
             "Global metric index index should be < total diff size: {0} {1}",
@@ -290,8 +289,8 @@ bool ISubspace::FilterByNodeCapacity(
     std::vector<PlacementReplica const*> const& replicas,
     std::int64_t replicaLoadValue,
     bool useNodeBufferCapacity,
-    size_t capacityIndex,
-    size_t globalMetricIndex,
+    std::size_t capacityIndex,
+    std::size_t globalMetricIndex,
     IConstraintDiagnosticsDataSPtr const constraintDiagnosticsDataSPtr /* = nullptr */) const
 {
     (void)node;
@@ -344,7 +343,7 @@ IViolationUPtr IStaticConstraint::GetViolations(
 {
     (void)useNodeBufferCapacity;
     (void)random;
-    return make_unique<ReplicaSetViolation>(GetInvalidReplicas(tempSolution, changedOnly, relaxed));
+    return std::make_unique<ReplicaSetViolation>(GetInvalidReplicas(tempSolution, changedOnly, relaxed));
 }
 
 ConstraintCheckResult IStaticConstraint::CheckSolutionAndGenerateSubspace(
@@ -384,17 +383,17 @@ ConstraintCheckResult IStaticConstraint::CheckSolutionAndGenerateSubspace(
 
             if (rxS != nullptr)
             {
-                rxS->AddBasicDiagnosticsInfo(move(info));
+                rxS->AddBasicDiagnosticsInfo(std::move(info));
             }
             else if (nC != nullptr)
             {
                 info.miscellanious_ = r->Partition->Service->DiagnosticsData.placementConstraints_;
-                nC->AddBasicDiagnosticsInfo(move(info));
+                nC->AddBasicDiagnosticsInfo(std::move(info));
             }
         }
     }
 
-    return ConstraintCheckResult(make_unique<StaticSubspace>(this, relaxed), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<StaticSubspace>(this, relaxed), std::move(invalidReplicas));
 }
 
 bool IStaticConstraint::AllowedPlacementOnDeactivatedNode(
@@ -402,12 +401,12 @@ bool IStaticConstraint::AllowedPlacementOnDeactivatedNode(
     NodeEntry const* currentNode,
     PlacementReplica const* replica) const
 {
-    vector<int> const& deactivatedNodes = solution.OriginalPlacement->BalanceCheckerObj->DeactivatedNodes;
-    vector<int> const& deactivatingNodesAllowPlacement = solution.OriginalPlacement->BalanceCheckerObj->DeactivatingNodesAllowPlacement;
-    vector<int> const& deactivatingNodesAllowServiceOnEveryNode =
+    std::vector<int> const& deactivatedNodes = solution.OriginalPlacement->BalanceCheckerObj->DeactivatedNodes;
+    std::vector<int> const& deactivatingNodesAllowPlacement = solution.OriginalPlacement->BalanceCheckerObj->DeactivatingNodesAllowPlacement;
+    std::vector<int> const& deactivatingNodesAllowServiceOnEveryNode =
         solution.OriginalPlacement->BalanceCheckerObj->DeactivatingNodesAllowServiceOnEveryNode;
 
-    if (find(deactivatedNodes.begin(), deactivatedNodes.end(), currentNode->NodeIndex) != deactivatedNodes.end())
+    if (std::find(deactivatedNodes.begin(), deactivatedNodes.end(), currentNode->NodeIndex) != deactivatedNodes.end())
     {
         // No replica cannot be placed or moved to Deactivated nodes
         return false;
@@ -415,10 +414,10 @@ bool IStaticConstraint::AllowedPlacementOnDeactivatedNode(
     else if (!replica->IsNew)
     {
         // Existing replica cannot be placed or moved to nodes with any deactivation intent
-        if (find(deactivatingNodesAllowPlacement.begin(),
+        if (std::find(deactivatingNodesAllowPlacement.begin(),
                 deactivatingNodesAllowPlacement.end(),
                 currentNode->NodeIndex) != deactivatingNodesAllowPlacement.end() ||
-            find(deactivatingNodesAllowServiceOnEveryNode.begin(),
+            std::find(deactivatingNodesAllowServiceOnEveryNode.begin(),
                 deactivatingNodesAllowServiceOnEveryNode.end(),
                 currentNode->NodeIndex) != deactivatingNodesAllowServiceOnEveryNode.end())
         {
@@ -432,7 +431,7 @@ bool IStaticConstraint::AllowedPlacementOnDeactivatedNode(
         if (replica->Partition->IsTargetOne && solution.OriginalPlacement->IsSingletonReplicaMoveAllowedDuringUpgrade)
         {
             // New replicas for stateful volatile services with only one replica should not be created on deactivating nodes
-            if (find(deactivatingNodesAllowPlacement.begin(),
+            if (std::find(deactivatingNodesAllowPlacement.begin(),
                 deactivatingNodesAllowPlacement.end(),
                 currentNode->NodeIndex) != deactivatingNodesAllowPlacement.end())
             {
@@ -444,7 +443,7 @@ bool IStaticConstraint::AllowedPlacementOnDeactivatedNode(
         {
             // Only stateless service with replicas on every node can be placed or moved to deactivatingNodesAllowServiceOnEveryNode nodes.
             // Statefull or stateless services with specified number of replicas should not.
-            if (find(deactivatingNodesAllowServiceOnEveryNode.begin(),
+            if (std::find(deactivatingNodesAllowServiceOnEveryNode.begin(),
                 deactivatingNodesAllowServiceOnEveryNode.end(),
                 currentNode->NodeIndex) != deactivatingNodesAllowServiceOnEveryNode.end())
             {
@@ -563,10 +562,10 @@ bool StaticSubspace::PromoteSecondary(TempSolution const& tempSolution, Partitio
 {
     (void)tempSolution;
 
-    size_t secondaryCandidates = 0;
-    size_t deactivatedReplicas = 0;
+    std::size_t secondaryCandidates = 0;
+    std::size_t deactivatedReplicas = 0;
 
-    candidateNodes.Intersect([&](function<void(NodeEntry const *)> f)
+    candidateNodes.Intersect([&](std::function<void(NodeEntry const *)> f)
     {
         partition->ForEachExistingReplica([&](PlacementReplica const* r)
         {
@@ -601,7 +600,7 @@ void StaticSubspace::PromoteSecondary(
     switch(filter)
     {
         case ISubspace::Enum::OnlySecondaries:
-            candidateNodes.Intersect([=](function<void(NodeEntry const *)> f)
+            candidateNodes.Intersect([=](std::function<void(NodeEntry const *)> f)
             {
                 partition->ForEachExistingReplica([&f](PlacementReplica const* r)
                 {
@@ -614,7 +613,7 @@ void StaticSubspace::PromoteSecondary(
         break;
 
         case ISubspace::Enum::IsInTransition:
-            candidateNodes.Intersect([=](function<void(NodeEntry const *)> f)
+            candidateNodes.Intersect([=](std::function<void(NodeEntry const *)> f)
             {
                 partition->ForEachExistingReplica([&f](PlacementReplica const* r)
                 {
@@ -627,7 +626,7 @@ void StaticSubspace::PromoteSecondary(
         break;
 
         case ISubspace::Enum::NodeBlockList:
-            candidateNodes.Intersect([=](function<void(NodeEntry const *)> f)
+            candidateNodes.Intersect([=](std::function<void(NodeEntry const *)> f)
             {
                 partition->ForEachExistingReplica([&f](PlacementReplica const* r)
                 {

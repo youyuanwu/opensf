@@ -18,7 +18,6 @@ import opensf.servicemodel.upgrades;
 
 #include "ServiceModel/QueryResultHelpers.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace ServiceModel::QueryResultHelpers;

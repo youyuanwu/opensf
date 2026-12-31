@@ -9,20 +9,19 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 ServiceEntry::ServiceEntry(
-    wstring && name,
+    std::wstring && name,
     ServicePackageEntry const* servicePackage,
     bool isStateful,
     bool hasPersistedState,
     int targetReplicaSetSize,
     DynamicBitSet && blockList,
     DynamicBitSet && primaryBlockList,
-    size_t serviceBlockListCount,
-    vector<size_t> && globalMetricIndices,
+    std::size_t serviceBlockListCount,
+    std::vector<std::size_t> && globalMetricIndices,
     bool onEveryNode,
     Service::Type::Enum distribution,
     BalanceChecker::DomainTree && faultDomainStructure,
@@ -33,14 +32,14 @@ ServiceEntry::ServiceEntry(
     bool metricHasCapacity,
     bool autoSwitchToQuorumBasedLogic
     )
-    : name_(move(name)),
+    : name_(std::move(name)),
     servicePackage_(servicePackage),
     isStateful_(isStateful),
     hasPersistedState_(hasPersistedState),
     targetReplicaSetSize_(targetReplicaSetSize),
     zero_(globalMetricIndices.size()),
-    blockList_(move(blockList)),
-    primaryReplicaBlockList_(move(primaryBlockList)),
+    blockList_(std::move(blockList)),
+    primaryReplicaBlockList_(std::move(primaryBlockList)),
     serviceBlockListCount_(serviceBlockListCount),
     replicaCount_(0),
     lbDomain_(nullptr),
@@ -49,12 +48,12 @@ ServiceEntry::ServiceEntry(
     alignedAffinity_(true),
     dependentServices_(),
     isBalanced_(false),
-    globalMetricIndices_(move(globalMetricIndices)),
+    globalMetricIndices_(std::move(globalMetricIndices)),
     onEveryNode_(onEveryNode),
     FDDistribution_(distribution),
-    faultDomainStructure_(move(faultDomainStructure)),
-    upgradeDomainStructure_(move(upgradeDomainStructure)),
-    diagnosticsData_(move(diagnosticsData)),
+    faultDomainStructure_(std::move(faultDomainStructure)),
+    upgradeDomainStructure_(std::move(upgradeDomainStructure)),
+    diagnosticsData_(std::move(diagnosticsData)),
     hasAffinity_(false),
     partiallyPlace_(partiallyPlace),
     application_(application),
@@ -67,34 +66,34 @@ ServiceEntry::ServiceEntry(
 }
 
 ServiceEntry::ServiceEntry(ServiceEntry && other)
-    : name_(move(other.name_)),
+    : name_(std::move(other.name_)),
     servicePackage_(other.servicePackage_),
     isStateful_(other.isStateful_),
     hasPersistedState_(other.hasPersistedState_),
     targetReplicaSetSize_(other.targetReplicaSetSize_),
-    zero_(move(other.zero_)),
-    blockList_(move(other.blockList_)),
-    primaryReplicaBlockList_(move(other.primaryReplicaBlockList_)),
+    zero_(std::move(other.zero_)),
+    blockList_(std::move(other.blockList_)),
+    primaryReplicaBlockList_(std::move(other.primaryReplicaBlockList_)),
     serviceBlockListCount_(other.serviceBlockListCount_),
     replicaCount_(other.replicaCount_),
-    partitions_(move(other.partitions_)),
+    partitions_(std::move(other.partitions_)),
     lbDomain_(other.lbDomain_),
     globalLBDomain_(other.globalLBDomain_),
     dependedService_(other.dependedService_),
     alignedAffinity_(other.alignedAffinity_),
-    dependentServices_(move(other.dependentServices_)),
+    dependentServices_(std::move(other.dependentServices_)),
     isBalanced_(other.isBalanced_),
-    globalMetricIndices_(move(other.globalMetricIndices_)),
+    globalMetricIndices_(std::move(other.globalMetricIndices_)),
     onEveryNode_(other.onEveryNode_),
     FDDistribution_(other.FDDistribution_),
-    faultDomainStructure_(move(other.faultDomainStructure_)),
-    upgradeDomainStructure_(move(other.upgradeDomainStructure_)),
-    diagnosticsData_(move(other.diagnosticsData_)),
+    faultDomainStructure_(std::move(other.faultDomainStructure_)),
+    upgradeDomainStructure_(std::move(other.upgradeDomainStructure_)),
+    diagnosticsData_(std::move(other.diagnosticsData_)),
     hasAffinity_(other.hasAffinity_),
     partiallyPlace_(other.partiallyPlace_),
     application_(other.application_),
     metricHasCapacity_(other.metricHasCapacity_),
-    alignedAffinityAssociatedPartitions_(move(other.alignedAffinityAssociatedPartitions_)),
+    alignedAffinityAssociatedPartitions_(std::move(other.alignedAffinityAssociatedPartitions_)),
     hasInUpgradePartition_(other.hasInUpgradePartition_),
     hasAffinityAssociatedSingletonReplicaInUpgrade_(other.hasAffinityAssociatedSingletonReplicaInUpgrade_),
     autoSwitchToQuorumBasedLogic_(other.autoSwitchToQuorumBasedLogic_)
@@ -105,29 +104,29 @@ ServiceEntry & ServiceEntry::operator = (ServiceEntry && other)
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         servicePackage_ = other.servicePackage_;
         isStateful_ = other.isStateful_;
         hasPersistedState_ = other.hasPersistedState_;
         targetReplicaSetSize_ = other.targetReplicaSetSize_;
-        zero_ = move(other.zero_);
-        blockList_ = move(other.blockList_);
-        primaryReplicaBlockList_ = move(other.primaryReplicaBlockList_);
+        zero_ = std::move(other.zero_);
+        blockList_ = std::move(other.blockList_);
+        primaryReplicaBlockList_ = std::move(other.primaryReplicaBlockList_);
         serviceBlockListCount_ = other.serviceBlockListCount_;
         replicaCount_ = other.replicaCount_;
-        partitions_ = move(other.partitions_);
+        partitions_ = std::move(other.partitions_);
         lbDomain_ = other.lbDomain_;
         globalLBDomain_ = other.globalLBDomain_;
         dependedService_ = other.dependedService_;
         alignedAffinity_ = other.alignedAffinity_;
-        dependentServices_ = move(other.dependentServices_);
+        dependentServices_ = std::move(other.dependentServices_);
         isBalanced_ = other.isBalanced_;
-        globalMetricIndices_ = move(other.globalMetricIndices_);
+        globalMetricIndices_ = std::move(other.globalMetricIndices_);
         onEveryNode_ = other.onEveryNode_;
         FDDistribution_ = other.FDDistribution_;
-        faultDomainStructure_ = move(other.faultDomainStructure_);
-        upgradeDomainStructure_ = move(other.upgradeDomainStructure_);
-        diagnosticsData_ = move(other.diagnosticsData_);
+        faultDomainStructure_ = std::move(other.faultDomainStructure_);
+        upgradeDomainStructure_ = std::move(other.upgradeDomainStructure_);
+        diagnosticsData_ = std::move(other.diagnosticsData_);
         hasAffinity_ = other.hasAffinity_;
         partiallyPlace_ = other.partiallyPlace_;
         application_ = other.application_;
@@ -186,13 +185,13 @@ void ServiceEntry::RefreshIsBalanced()
     // However we consider this situation rare and even if it happens we just obtain a less optimal solution and we prefer not moving services.
     if (isBalanced_)
     {
-        size_t globalStartIndex = globalLBDomain_->MetricStartIndex;
-        for (size_t i = 0; i < MetricCount; i++)
+        std::size_t globalStartIndex = globalLBDomain_->MetricStartIndex;
+        for (std::size_t i = 0; i < MetricCount; i++)
         {
-            size_t globalMetricIndex = globalMetricIndices_[i];
+            std::size_t globalMetricIndex = globalMetricIndices_[i];
             ASSERT_IFNOT(globalMetricIndex >= globalStartIndex, "Global metric index invalid {0} {1}", globalMetricIndex, globalStartIndex);
 
-            size_t metricIndex = globalMetricIndex - globalStartIndex;
+            std::size_t metricIndex = globalMetricIndex - globalStartIndex;
             ASSERT_IFNOT(metricIndex < globalLBDomain_->Metrics.size(), "Metric index invalid {0} {1}", metricIndex, globalLBDomain_->Metrics.size());
             if (!globalLBDomain_->Metrics[metricIndex].IsBalanced)
             {
@@ -311,13 +310,13 @@ std::vector<PlacementReplica const*> ServiceEntry::AllAffinityAssociatedReplicas
     return result;
 }
 
-GlobalWString const ServiceEntry::TraceDescription = make_global<wstring>(L"[Services]\r\n#serviceName stateful persisted targetReplicaSetSize "
+GlobalWString const ServiceEntry::TraceDescription = make_global<std::wstring>(L"[Services]\r\n#serviceName stateful persisted targetReplicaSetSize "
     "applicationName globalMetricIndices blockList primaryBlockList dependedService onEveryNode "
     "fdDistribution isBalanced partiallyPlace hasInUpgradePartition AutoSwitchToQuorumBasedLogic");
 
 void ServiceEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
 {
-    wstring appName = L"";
+    std::wstring appName = L"";
     if (application_)
     {
         appName = application_->Name;
@@ -326,7 +325,7 @@ void ServiceEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
         name_, isStateful_, hasPersistedState_, targetReplicaSetSize_, appName, globalMetricIndices_);
 
     bool first = true;
-    blockList_.ForEach([&first, &writer](size_t nodeIndex) -> void
+    blockList_.ForEach([&first, &writer](std::size_t nodeIndex) -> void
     {
         if (!first)
         {
@@ -338,7 +337,7 @@ void ServiceEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
     writer.Write(") (");
 
     first = true;
-    primaryReplicaBlockList_.ForEach([&first, &writer](size_t nodeIndex) -> void
+    primaryReplicaBlockList_.ForEach([&first, &writer](std::size_t nodeIndex) -> void
     {
         if (!first)
         {

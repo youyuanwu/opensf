@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "DeleteComposeDeploymentAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -27,7 +26,7 @@ AsyncOperationSPtr DeleteComposeDeploymentAsyncOperation::BeginAcceptRequest(
         return this->Replica.BeginAcceptDeleteComposeDeployment(
             body.DeploymentName,
             body.ApplicationName,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -35,7 +34,7 @@ AsyncOperationSPtr DeleteComposeDeploymentAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

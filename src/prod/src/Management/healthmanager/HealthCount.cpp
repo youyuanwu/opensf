@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
 
@@ -29,10 +28,10 @@ HealthCount::~HealthCount()
 }
 
 HealthCount::HealthCount(HealthCount && other)
-    : okCount_(move(other.okCount_))
-    , warningCount_(move(other.warningCount_))
-    , errorCount_(move(other.errorCount_))
-    , totalCount_(move(other.totalCount_))
+    : okCount_(std::move(other.okCount_))
+    , warningCount_(std::move(other.warningCount_))
+    , errorCount_(std::move(other.errorCount_))
+    , totalCount_(std::move(other.totalCount_))
 {
 }
             
@@ -40,10 +39,10 @@ HealthCount & HealthCount::operator = (HealthCount && other)
 {
     if (this != &other)
     {
-        okCount_ = move(other.okCount_);
-        warningCount_ = move(other.warningCount_);
-        errorCount_ = move(other.errorCount_);
-        totalCount_ = move(other.totalCount_);
+        okCount_ = std::move(other.okCount_);
+        warningCount_ = std::move(other.warningCount_);
+        errorCount_ = std::move(other.errorCount_);
+        totalCount_ = std::move(other.totalCount_);
     }
 
     return *this;

@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -16,8 +15,8 @@ ClaimsCollection::ClaimsCollection()
 {
 }
 
-ClaimsCollection::ClaimsCollection(vector<Claim> && claimsList)
-    : claimsList_(move(claimsList))
+ClaimsCollection::ClaimsCollection(std::vector<Claim> && claimsList)
+    : claimsList_(std::move(claimsList))
 {
 }
 

@@ -12,6 +12,7 @@ module;
 #include "ServiceModel/naming/PropertyBatchInfoType.h"
 
 export module opensf.servicemodel.naming;
+import std;
 
 // Parse the delayed templates used by importers while their dependencies are visible.
 template void Common::StringUtility::Split(

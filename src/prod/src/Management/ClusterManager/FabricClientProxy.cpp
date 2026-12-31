@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Common::ErrorCodeValue;
-using namespace std;
 using namespace Store;
 using namespace Naming;
 using namespace Management::ClusterManager;
@@ -28,7 +27,7 @@ class FabricClientProxy::ServiceAsyncOperationBase
 public:
     ServiceAsyncOperationBase(
         /* [in] */ FabricClientProxy const & owner,
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         Common::ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -45,7 +44,7 @@ protected:
 
     TimeSpan GetRemainingTime() { return timeoutHelper_.GetRemainingTime(); }
 
-    virtual void OnGetExistingApplicationNameComplete(AsyncOperationSPtr const &, wstring const & existingApplicationName) = 0;
+    virtual void OnGetExistingApplicationNameComplete(AsyncOperationSPtr const &, std::wstring const & existingApplicationName) = 0;
 
     void StartGetExistingApplicationName(AsyncOperationSPtr const & thisSPtr)
     {
@@ -94,7 +93,7 @@ protected:
     FabricClientProxy const & owner_;
 
 private:
-    wstring serviceName_;
+    std::wstring serviceName_;
     TimeoutHelper timeoutHelper_;
 };
 
@@ -157,7 +156,7 @@ private:
         }
     }
 
-    void OnGetExistingApplicationNameComplete(AsyncOperationSPtr const & thisSPtr, wstring const & existingApplicationName) override
+    void OnGetExistingApplicationNameComplete(AsyncOperationSPtr const & thisSPtr, std::wstring const & existingApplicationName) override
     {
         if (existingApplicationName == psd_.Service.ApplicationName)
         {
@@ -172,9 +171,9 @@ private:
 
             WriteWarning(TraceComponent, "{0}: {1}", this->TraceId, msg);
 
-            ErrorCode error(ErrorCodeValue::InvalidNameUri, move(msg));
+            ErrorCode error(ErrorCodeValue::InvalidNameUri, std::move(msg));
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 
@@ -220,7 +219,7 @@ public:
 
 private:
 
-    void OnGetExistingApplicationNameComplete(AsyncOperationSPtr const & thisSPtr, wstring const & existingApplicationName) override
+    void OnGetExistingApplicationNameComplete(AsyncOperationSPtr const & thisSPtr, std::wstring const & existingApplicationName) override
     {
         if (existingApplicationName == appName_.ToString())
         {
@@ -381,7 +380,7 @@ Common::AsyncOperationSPtr FabricClientProxy::BeginSubmitPropertyBatch(
     CMEvents::Trace->InnerSubmitPropertyBatch(ReplicaActivityId(this->PartitionedReplicaId, activityId), batch.ToString());
 
     return propertyMgmtClient_->BeginSubmitPropertyBatch(
-        move(batch),
+        std::move(batch),
         timeout,
         callback,
         root);
@@ -507,8 +506,8 @@ ErrorCode FabricClientProxy::EndGetServiceDescription(
 
 AsyncOperationSPtr FabricClientProxy::BeginPutProperty(
     NamingUri const & name,
-    wstring const & propertyName,
-    vector<::byte> const & data,
+    std::wstring const & propertyName,
+    std::vector<::byte> const & data,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -519,12 +518,12 @@ AsyncOperationSPtr FabricClientProxy::BeginPutProperty(
         name.ToString(),
         propertyName);
 
-    vector<::byte> temp = data;
+    std::vector<::byte> temp = data;
     return propertyMgmtClient_->BeginPutProperty(
         name,
         propertyName,
         FABRIC_PROPERTY_TYPE_BINARY,
-        move(temp),
+        std::move(temp),
         timeout,
         callback,
         root);
@@ -537,7 +536,7 @@ ErrorCode FabricClientProxy::EndPutProperty(AsyncOperationSPtr const & operation
 
 AsyncOperationSPtr FabricClientProxy::BeginDeleteProperty(
     NamingUri const & name,
-    wstring const & propertyName,
+    std::wstring const & propertyName,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -562,8 +561,8 @@ ErrorCode FabricClientProxy::EndDeleteProperty(AsyncOperationSPtr const & operat
 }
 
 AsyncOperationSPtr FabricClientProxy::BeginDeactivateNodesBatch(
-    map<Federation::NodeId, Reliability::NodeDeactivationIntent::Enum> const & deactivations,
-    wstring const & batchId,
+    std::map<Federation::NodeId, Reliability::NodeDeactivationIntent::Enum> const & deactivations,
+    std::wstring const & batchId,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -587,7 +586,7 @@ ErrorCode FabricClientProxy::EndDeactivateNodesBatch(AsyncOperationSPtr const & 
 }
 
 AsyncOperationSPtr FabricClientProxy::BeginRemoveNodeDeactivations(
-    wstring const & batchId,
+    std::wstring const & batchId,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -610,7 +609,7 @@ ErrorCode FabricClientProxy::EndRemoveNodeDeactivations(AsyncOperationSPtr const
 }
 
 AsyncOperationSPtr FabricClientProxy::BeginGetNodeDeactivationStatus(
-    wstring const & batchId,
+    std::wstring const & batchId,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -635,7 +634,7 @@ ErrorCode FabricClientProxy::EndGetNodeDeactivationStatus(
 }
 
 AsyncOperationSPtr FabricClientProxy::BeginNodeStateRemoved(
-    wstring const & nodeName,
+    std::wstring const & nodeName,
     Federation::NodeId const& nodeId,
     ActivityId const & activityId,
     TimeSpan const timeout,

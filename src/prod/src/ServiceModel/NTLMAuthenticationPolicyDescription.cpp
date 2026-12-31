@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -41,11 +40,11 @@ X509Thumbprint(other.X509Thumbprint)
 
 NTLMAuthenticationPolicyDescription::NTLMAuthenticationPolicyDescription(NTLMAuthenticationPolicyDescription && other)
 : IsEnabled(other.IsEnabled),
-PasswordSecret(move(other.PasswordSecret)),
+PasswordSecret(std::move(other.PasswordSecret)),
 IsPasswordSecretEncrypted(other.IsPasswordSecretEncrypted),
-X509StoreLocation(move(other.X509StoreLocation)),
-X509StoreName(move(other.X509StoreName)),
-X509Thumbprint(move(other.X509Thumbprint))
+X509StoreLocation(std::move(other.X509StoreLocation)),
+X509StoreName(std::move(other.X509StoreName)),
+X509Thumbprint(std::move(other.X509Thumbprint))
 {
 }
 
@@ -69,11 +68,11 @@ NTLMAuthenticationPolicyDescription const & NTLMAuthenticationPolicyDescription:
     if(this != &other)
     {
         this->IsEnabled = other.IsEnabled;
-        this->PasswordSecret = move(other.PasswordSecret);
+        this->PasswordSecret = std::move(other.PasswordSecret);
         this->IsPasswordSecretEncrypted = other.IsPasswordSecretEncrypted;
-        this->X509StoreLocation = move(other.X509StoreLocation);
-        this->X509StoreName = move(other.X509StoreName);
-        this->X509Thumbprint = move(other.X509Thumbprint);
+        this->X509StoreLocation = std::move(other.X509StoreLocation);
+        this->X509StoreName = std::move(other.X509StoreName);
+        this->X509Thumbprint = std::move(other.X509Thumbprint);
     }
 
     return *this;
@@ -133,7 +132,7 @@ void NTLMAuthenticationPolicyDescription::ReadFromXml(
     if(xmlReader->HasAttribute(
         *SchemaNames::Attribute_IsEnabled))
     {
-        wstring isEnabledString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsEnabled);
+        std::wstring isEnabledString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsEnabled);
         bool success = StringUtility::TryFromWString<bool>(isEnabledString, this->IsEnabled);
         ASSERT_IFNOT(success, "FromString: Invalid argument {0}", isEnabledString);
     }
@@ -157,7 +156,7 @@ void NTLMAuthenticationPolicyDescription::ReadFromXml(
     if(xmlReader->HasAttribute(
         *SchemaNames::Attribute_PasswordSecretEncrypted))
     {
-        wstring isPasswordSecretEncryptedString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PasswordSecretEncrypted);
+        std::wstring isPasswordSecretEncryptedString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PasswordSecretEncrypted);
         bool success = StringUtility::TryFromWString<bool>(isPasswordSecretEncryptedString, this->IsPasswordSecretEncrypted);
         ASSERT_IFNOT(success, "FromString: Invalid argument {0}", isPasswordSecretEncryptedString);
     }
@@ -216,7 +215,7 @@ ErrorCode NTLMAuthenticationPolicyDescription::WriteToXml(XmlWriterUPtr const & 
 
     if(this->X509StoreLocation != X509Default::StoreLocation())
     {
-        wstring x509StoreLocation = wformatString("{0}", this->X509StoreLocation);
+        std::wstring x509StoreLocation = wformatString("{0}", this->X509StoreLocation);
         er = xmlWriter->WriteAttribute(*SchemaNames::Attribute_X509StoreLocation, x509StoreLocation);
         if(!er.IsSuccess())
         {

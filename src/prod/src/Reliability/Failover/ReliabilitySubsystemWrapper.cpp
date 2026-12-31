@@ -15,7 +15,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -52,7 +51,7 @@ void ReliabilitySubsystemWrapper::UploadLFUM(
     std::vector<Reliability::FailoverUnitInfo> && failoverUnitInfo,
     bool anyReplicaFound)
 {
-    reliability_->UploadLFUM(generation, move(failoverUnitInfo), anyReplicaFound);
+    reliability_->UploadLFUM(generation, std::move(failoverUnitInfo), anyReplicaFound);
 }
 
 void ReliabilitySubsystemWrapper::UploadLFUMForFMReplicaSet(
@@ -60,34 +59,34 @@ void ReliabilitySubsystemWrapper::UploadLFUMForFMReplicaSet(
     std::vector<Reliability::FailoverUnitInfo> && failoverUnitInfo,
     bool anyReplicaFound)
 {
-    reliability_->UploadLFUMForFMReplicaSet(generation, move(failoverUnitInfo), anyReplicaFound);
+    reliability_->UploadLFUMForFMReplicaSet(generation, std::move(failoverUnitInfo), anyReplicaFound);
 }
 
 ErrorCode ReliabilitySubsystemWrapper::AddHealthReport(ServiceModel::HealthReport && healthReport)
 {
-    return reliability_->HealthClient->AddHealthReport(move(healthReport));
+    return reliability_->HealthClient->AddHealthReport(std::move(healthReport));
 }
 
 void ReliabilitySubsystemWrapper::ForwardHealthReportFromRAPToHealthManager(
     MessageUPtr && messagePtr,
     IpcReceiverContextUPtr && ipcTransportContext)
 {
-    MessageUPtr msgPtr = move(messagePtr);
+    MessageUPtr msgPtr = std::move(messagePtr);
 
     // Ensure HM header is set
     msgPtr->Headers.Replace(ActorHeader(Actor::HM));
 
-    MoveUPtr<IpcReceiverContext> contextMover(move(ipcTransportContext));
+    MoveUPtr<IpcReceiverContext> contextMover(std::move(ipcTransportContext));
 
     AsyncOperationSPtr sendToHealthManager = 
         reliability_->HealthClient->HealthReportingTransportObj.BeginReport(
-            move(msgPtr),
+            std::move(msgPtr),
             Client::ClientConfig::GetConfig().HealthOperationTimeout,
             [this, contextMover](AsyncOperationSPtr const & operation) mutable
             { 
                 IpcReceiverContextUPtr context = contextMover.TakeUPtr();
 
-                this->SendToHealthManagerCompletedCallback(operation, move(context)); 
+                this->SendToHealthManagerCompletedCallback(operation, std::move(context));
             },
             reliability_->Root.CreateAsyncOperationRoot());
 }
@@ -102,7 +101,7 @@ void ReliabilitySubsystemWrapper::SendToHealthManagerCompletedCallback(AsyncOper
 	if (reply != nullptr)
 	{
 		// No error check needed as errors will be sent back to RAP as part of reply.
-		context->Reply(move(reply));
+		context->Reply(std::move(reply));
 	}
 }
 

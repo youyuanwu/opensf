@@ -60,7 +60,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -77,7 +76,7 @@ class ComProxyGatewayResourceManager::CreateGatewayResourceAsyncOperation : publ
 public:
     CreateGatewayResourceAsyncOperation(
         /* [in] */ IFabricGatewayResourceManager & comImpl,
-        wstring const & resourceDescription,
+        std::wstring const & resourceDescription,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -95,7 +94,7 @@ public:
         auto casted = AsyncOperation::End<CreateGatewayResourceAsyncOperation>(operation);
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result_);
+            *reply = std::move(casted->result_);
         }
         return casted->get_Error();
     }
@@ -118,7 +117,7 @@ protected:
     }
 
     IFabricGatewayResourceManager & comImpl_;
-    wstring const resourceDescription_;
+    std::wstring const resourceDescription_;
     IFabricStringResult * result_;
     TimeSpan const timeout_;
 };
@@ -130,7 +129,7 @@ class ComProxyGatewayResourceManager::DeleteGatewayResourceAsyncOperation : publ
 public:
     DeleteGatewayResourceAsyncOperation(
         /* [in] */ IFabricGatewayResourceManager & comImpl,
-        wstring const & resourceName,
+        std::wstring const & resourceName,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -167,7 +166,7 @@ protected:
     }
 
     IFabricGatewayResourceManager & comImpl_;
-    wstring const resourceName_;
+    std::wstring const resourceName_;
     TimeSpan const timeout_;
 };
 
@@ -178,7 +177,7 @@ class ComProxyGatewayResourceManager::ProcessQueryAsyncOperation : public ComPro
 public:
     ProcessQueryAsyncOperation(
         /* [in] */ IFabricGatewayResourceManager & comImpl,
-        wstring const & queryDescription,
+        std::wstring const & queryDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -196,7 +195,7 @@ public:
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(operation);
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result_);
+            *reply = std::move(casted->result_);
         }
         return casted->get_Error();
     }
@@ -219,7 +218,7 @@ protected:
     }
 
     IFabricGatewayResourceManager & comImpl_;
-    wstring const queryDescription_;
+    std::wstring const queryDescription_;
     IFabricStringListResult * result_;
     TimeSpan const timeout_;
 };
@@ -239,7 +238,7 @@ ComProxyGatewayResourceManager::~ComProxyGatewayResourceManager()
 }
 
 AsyncOperationSPtr ComProxyGatewayResourceManager::BeginCreateOrUpdateGatewayResource(
-    wstring const & resourceDescription,
+    std::wstring const & resourceDescription,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -263,7 +262,7 @@ ErrorCode ComProxyGatewayResourceManager::EndCreateOrUpdateGatewayResource(
 }
 
 AsyncOperationSPtr ComProxyGatewayResourceManager::BeginGetGatewayResourceList(
-    wstring const & queryDescription,
+    std::wstring const & queryDescription,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)

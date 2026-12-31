@@ -60,7 +60,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Transport;
@@ -80,7 +79,7 @@ ComProxyFabricTransportCallbackMessageHandler::~ComProxyFabricTransportCallbackM
 {
 }
 AsyncOperationSPtr ComProxyFabricTransportCallbackMessageHandler::BeginProcessRequest(
-    wstring const &,
+    std::wstring const &,
     MessageUPtr &&,
     TimeSpan const &,
     AsyncCallback const & callback,
@@ -99,11 +98,11 @@ ErrorCode ComProxyFabricTransportCallbackMessageHandler::EndProcessRequest(
 }
 
 ErrorCode ComProxyFabricTransportCallbackMessageHandler::HandleOneWay(
-    wstring const & ,
+    std::wstring const & ,
     MessageUPtr && message)
 {
     ComPointer<IFabricTransportMessage> msgCPointer;
-    auto hr = ComFabricTransportMessage::Create(move(message), msgCPointer.InitializationAddress());
+    auto hr = ComFabricTransportMessage::Create(std::move(message), msgCPointer.InitializationAddress());
     if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
 
     hr = comImpl_->HandleOneWay(

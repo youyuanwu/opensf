@@ -15,7 +15,6 @@ import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::UpgradeOrchestrationService;
 
@@ -30,10 +29,10 @@ OrchestrationUpgradeProgress::OrchestrationUpgradeProgress()
 }
 
 OrchestrationUpgradeProgress::OrchestrationUpgradeProgress(OrchestrationUpgradeProgress && other)
-    : state_(move(other.state_)),
-    progressStatus_(move(other.progressStatus_)),
-	configVersion_(move(other.configVersion_)),
-    details_(move(other.details_))
+    : state_(std::move(other.state_)),
+    progressStatus_(std::move(other.progressStatus_)),
+	configVersion_(std::move(other.configVersion_)),
+    details_(std::move(other.details_))
 { 
 }
 
@@ -41,10 +40,10 @@ OrchestrationUpgradeProgress & OrchestrationUpgradeProgress::operator=(Orchestra
 {
     if (this != &other)
     {
-        state_ = move(other.state_);
-        progressStatus_ = move(other.progressStatus_);
-		configVersion_ = move(other.configVersion_);
-        details_ = move(other.details_);
+        state_ = std::move(other.state_);
+        progressStatus_ = std::move(other.progressStatus_);
+		configVersion_ = std::move(other.configVersion_);
+        details_ = std::move(other.details_);
     }
 
     return *this;

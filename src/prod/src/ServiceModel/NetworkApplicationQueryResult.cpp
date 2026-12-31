@@ -11,7 +11,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,7 +25,7 @@ NetworkApplicationQueryResult::NetworkApplicationQueryResult(std::wstring const 
 }
 
 NetworkApplicationQueryResult::NetworkApplicationQueryResult(NetworkApplicationQueryResult && other)
-    : applicationName_(move(other.applicationName_))
+    : applicationName_(std::move(other.applicationName_))
 {
 }
 
@@ -34,7 +33,7 @@ NetworkApplicationQueryResult const & NetworkApplicationQueryResult::operator = 
 {
     if (this != &other)
     {
-        applicationName_ = move(other.applicationName_);
+        applicationName_ = std::move(other.applicationName_);
     }
 
     return *this;

@@ -9,7 +9,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,13 +24,13 @@ PartitionHealthStatisticsFilter::PartitionHealthStatisticsFilter(
 }
 
 PartitionHealthStatisticsFilter::PartitionHealthStatisticsFilter(PartitionHealthStatisticsFilter && other)
-    : HealthStatisticsFilter(move(other))
+    : HealthStatisticsFilter(std::move(other))
 {
 }
 
 PartitionHealthStatisticsFilter & PartitionHealthStatisticsFilter::operator =(PartitionHealthStatisticsFilter && other)
 {
-    HealthStatisticsFilter::operator=(move(other));
+    HealthStatisticsFilter::operator=(std::move(other));
     return *this;
 }
 
@@ -46,20 +45,20 @@ ErrorCode PartitionHealthStatisticsFilter::FromPublicApi(FABRIC_PARTITION_HEALTH
     return ErrorCode::Success();
 }
 
-wstring PartitionHealthStatisticsFilter::ToString() const
+std::wstring PartitionHealthStatisticsFilter::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<PartitionHealthStatisticsFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
 ErrorCode PartitionHealthStatisticsFilter::FromString(
-    wstring const & str,
+    std::wstring const & str,
     /* [out] */ PartitionHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);

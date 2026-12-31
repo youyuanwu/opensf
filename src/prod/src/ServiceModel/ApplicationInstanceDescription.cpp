@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -42,15 +41,15 @@ ApplicationInstanceDescription::ApplicationInstanceDescription(
 }
 
 ApplicationInstanceDescription::ApplicationInstanceDescription(ApplicationInstanceDescription && other) 
-    : ApplicationId(move(other.ApplicationId)),    
-    Version(move(other.Version)),
-    ApplicationTypeName(move(other.ApplicationTypeName)),
-    ApplicationTypeVersion(move(other.ApplicationTypeVersion)),    
+    : ApplicationId(std::move(other.ApplicationId)),
+    Version(std::move(other.Version)),
+    ApplicationTypeName(std::move(other.ApplicationTypeName)),
+    ApplicationTypeVersion(std::move(other.ApplicationTypeVersion)),
 	NameUri(other.NameUri),
-    ApplicationPackageReference(move(other.ApplicationPackageReference)),
-    ServicePackageReferences(move(other.ServicePackageReferences)),
-    ServiceTemplates(move(other.ServiceTemplates)),
-    DefaultServices(move(other.DefaultServices))    
+    ApplicationPackageReference(std::move(other.ApplicationPackageReference)),
+    ServicePackageReferences(std::move(other.ServicePackageReferences)),
+    ServiceTemplates(std::move(other.ServiceTemplates)),
+    DefaultServices(std::move(other.DefaultServices))
 {
 }
 
@@ -76,15 +75,15 @@ ApplicationInstanceDescription const & ApplicationInstanceDescription::operator 
 {
     if (this != &other)
     {
-        this->ApplicationId = move(other.ApplicationId);        
-        this->Version = move(other.Version);
-        this->ApplicationTypeName = move(other.ApplicationTypeName);
-        this->ApplicationTypeVersion = move(other.ApplicationTypeVersion);        
-        this->ApplicationPackageReference = move(other.ApplicationPackageReference);
-        this->ServicePackageReferences = move(other.ServicePackageReferences);
-        this->ServiceTemplates = move(other.ServiceTemplates);
-        this->DefaultServices = move(other.DefaultServices);      
-		this->NameUri = move(other.NameUri);
+        this->ApplicationId = std::move(other.ApplicationId);
+        this->Version = std::move(other.Version);
+        this->ApplicationTypeName = std::move(other.ApplicationTypeName);
+        this->ApplicationTypeVersion = std::move(other.ApplicationTypeVersion);
+        this->ApplicationPackageReference = std::move(other.ApplicationPackageReference);
+        this->ServicePackageReferences = std::move(other.ServicePackageReferences);
+        this->ServiceTemplates = std::move(other.ServiceTemplates);
+        this->DefaultServices = std::move(other.DefaultServices);
+		this->NameUri = std::move(other.NameUri);
     }
 
     return *this;
@@ -124,7 +123,7 @@ void ApplicationInstanceDescription::WriteTo(/* [in] */ TextWriter & w, FormatOp
     w.Write("}");
 }
 
-ErrorCode ApplicationInstanceDescription::FromXml(wstring const & fileName)
+ErrorCode ApplicationInstanceDescription::FromXml(std::wstring const & fileName)
 {
     return Parser::ParseApplicationInstance(fileName, *this);
 }
@@ -146,7 +145,7 @@ void ApplicationInstanceDescription::ReadFromXml(
 		this->NameUri = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_NameUri);
 	}
         
-    wstring applicationInstanceVersion = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Version);    
+    std::wstring applicationInstanceVersion = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Version);
     if (!StringUtility::TryFromWString<int>(
         applicationInstanceVersion, 
         this->Version))
@@ -168,7 +167,7 @@ void ApplicationInstanceDescription::ReadFromXml(
         {
             ServicePackageReference servicePackageReference;
             servicePackageReference.ReadFromXml(xmlReader);
-            this->ServicePackageReferences.push_back(move(servicePackageReference));
+            this->ServicePackageReferences.push_back(std::move(servicePackageReference));
         }
         else
         {
@@ -349,7 +348,7 @@ void ApplicationInstanceDescription::ParseServiceTemplates(XmlReaderUPtr const &
             {
                 ApplicationServiceDescription serviceDescription;                
                 serviceDescription.ReadFromXml(xmlReader, isStateful, isServiceGroup);
-                this->ServiceTemplates.push_back(move(serviceDescription));
+                this->ServiceTemplates.push_back(std::move(serviceDescription));
             }
         }while(!done);
 
@@ -383,7 +382,7 @@ void ApplicationInstanceDescription::ParseDefaultServices(XmlReaderUPtr const & 
             {
                 DefaultServiceDescription defaultServiceDescription;                
                 defaultServiceDescription.ReadFromXml(xmlReader);
-                this->DefaultServices.push_back(move(defaultServiceDescription));
+                this->DefaultServices.push_back(std::move(defaultServiceDescription));
             }
             else
             {

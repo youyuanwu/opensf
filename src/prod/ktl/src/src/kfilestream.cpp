@@ -2,9 +2,10 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include <limits>
 #include <ktl.h>
 #include <ktrace.h>
+
+import std;
 
 #if defined(K_UseResumable)
 

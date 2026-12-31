@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <set>
 #include "Common/TimeoutHelper.h"
 #include "Common/AsyncOperation.h"
 #include "Common/Atomics.h"
@@ -22,7 +20,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -41,7 +38,7 @@ public:
     {
     }
 
-    void Reset(vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+    void Reset(std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
     {
         AcquireWriteLock writeLock(lock_);
 
@@ -53,7 +50,7 @@ public:
         }
     }
 
-    bool HasRegistrationTimedout(wstring const & serviceTypeName)
+    bool HasRegistrationTimedout(std::wstring const & serviceTypeName)
     {
         AcquireReadLock readLock(lock_);
 
@@ -73,10 +70,10 @@ public:
     }
 
     void OnServiceTypesUnregistered(
-        vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+        std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
     {
-        wstring serviceTypeNames;
-        wstring unexpectedServiceTypeNames;
+        std::wstring serviceTypeNames;
+        std::wstring unexpectedServiceTypeNames;
 
         {
             AcquireWriteLock writeLock(lock_);
@@ -125,7 +122,7 @@ public:
 private:
     VersionedServicePackage & owner_;
     mutable RwLock lock_;
-    map<wstring, DateTime, IsLessCaseInsensitiveComparer<wstring>> map_;
+    std::map<std::wstring, DateTime, IsLessCaseInsensitiveComparer<std::wstring>> map_;
 };
 
 class VersionedServicePackage::ActivatorCodePackageOperationTracker
@@ -228,7 +225,7 @@ public:
             }
 
             operationId = owner_.Hosting.GetNextSequenceNumber();
-            map_.insert(make_pair(operationId, operation));
+            map_.insert(std::make_pair(operationId, operation));
         }
 
         return true;
@@ -266,7 +263,7 @@ public:
 private:
     VersionedServicePackage & owner_;
     mutable RwLock lock_;
-    map<std::uint64_t, AsyncOperationSPtr> map_;
+    std::map<std::uint64_t, AsyncOperationSPtr> map_;
     AsyncOperationSPtr drainWaiter_;
 };
 
@@ -279,7 +276,7 @@ class VersionedServicePackage::ApplicationHostActivateCodePackageAsyncOperation
 public:
     ApplicationHostActivateCodePackageAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
-        wstring const & codePackageName,
+        std::wstring const & codePackageName,
         std::vector<wchar_t> const & envBlock,
         ApplicationHostContext const & appHostContext,
         CodePackageContext const & codePackageContext,
@@ -422,7 +419,7 @@ private:
                 return error;
             }
 
-            owner_.activeCodePackages_.insert(make_pair(codePackageName_, codePackage_));
+            owner_.activeCodePackages_.insert(std::make_pair(codePackageName_, codePackage_));
 
             return error;
         }
@@ -458,10 +455,10 @@ private:
         {
             if (dcpDesc.Name == codePackageName_)
             {
-                wstring userId;
+                std::wstring userId;
                 owner_.GetUserId(dcpDesc.CodePackage.Name, dcpDesc.RunAsPolicy, false, userId);
 
-                wstring setuppointRunas;
+                std::wstring setuppointRunas;
                 owner_.GetUserId(dcpDesc.CodePackage.Name, dcpDesc.SetupRunAsPolicy, true, setuppointRunas);
 
                 ProcessDebugParameters debugParameters;
@@ -473,7 +470,7 @@ private:
                     Environment::FromEnvironmentBlock(envBlock_.data(), envMap);
                 }
 
-                codePackage_ = make_shared<CodePackage>(
+                codePackage_ = std::make_shared<CodePackage>(
                     owner_.ServicePackageObj.HostingHolder,
                     VersionedServicePackageHolder(owner_, owner_.CreateComponentRoot()),
                     dcpDesc,
@@ -484,7 +481,7 @@ private:
                     dcpDesc.RolloutVersionValue,
                     owner_.environmentContext__,
                     activatorInstanceId,
-                    move(envMap),
+                    std::move(envMap),
                     userId,
                     setuppointRunas,
                     dcpDesc.IsShared,
@@ -515,7 +512,7 @@ private:
 
 private:
     VersionedServicePackage & owner_;
-    wstring codePackageName_;
+    std::wstring codePackageName_;
     std::vector<wchar_t> envBlock_;
     ApplicationHostContext  appHostContext_;
     CodePackageContext codePackageContext_;
@@ -533,7 +530,7 @@ class VersionedServicePackage::ApplicationHostDeactivateCodePackageAsyncOperatio
 public:
     ApplicationHostDeactivateCodePackageAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
-        wstring const & codePackageName,
+        std::wstring const & codePackageName,
         ApplicationHostContext const & appHostContext,
         CodePackageContext const & codePackageContext,
         TimeSpan const timeout,
@@ -670,7 +667,7 @@ private:
 
 private:
     VersionedServicePackage & owner_;
-    wstring codePackageName_;
+    std::wstring codePackageName_;
     ApplicationHostContext  appHostContext_;
     CodePackageContext codePackageContext_;
     TimeSpan timeout_;
@@ -687,7 +684,7 @@ class VersionedServicePackage::ApplicationHostAbortCodePackageAsyncOperation
 public:
     ApplicationHostAbortCodePackageAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
-        wstring const & codePackageName,
+        std::wstring const & codePackageName,
         ApplicationHostContext const & appHostContext,
         CodePackageContext const & codePackageContext,
         TimeSpan const timeout,
@@ -807,7 +804,7 @@ private:
 
 private:
     VersionedServicePackage & owner_;
-    wstring codePackageName_;
+    std::wstring codePackageName_;
     ApplicationHostContext  appHostContext_;
     CodePackageContext codePackageContext_;
     TimeSpan timeout_;
@@ -930,7 +927,7 @@ private:
     }
 
     AsyncOperationSPtr BeginCodePackageOperation(
-        wstring const & codePackageName,
+        std::wstring const & codePackageName,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
@@ -1130,7 +1127,7 @@ private:
     VersionedServicePackage & owner_;
     ApplicationHostCodePackageOperationRequest request_;
     std::int64_t requestorInstanceId_;
-    vector<wstring> codePackageNames_;
+    std::vector<std::wstring> codePackageNames_;
     TimeoutHelper timeoutHelper_;
     RwLock lock_;
     ErrorCode lastError_;
@@ -1179,8 +1176,8 @@ protected:
 
         {
             AcquireWriteLock lock(thisPtr->lock_);
-            failed = move(thisPtr->failed_);
-            completed = move(thisPtr->completed_);
+            failed = std::move(thisPtr->failed_);
+            completed = std::move(thisPtr->completed_);
         }
 
         return thisPtr->Error;
@@ -1249,7 +1246,7 @@ protected:
                     codePackage->Description.Name);
 
                 failed_.erase(iter);
-                completed_.insert(make_pair(codePackage->Description.Name, codePackage));
+                completed_.insert(std::make_pair(codePackage->Description.Name, codePackage));
             }
         }
 
@@ -1413,7 +1410,7 @@ protected:
         }
 
         //Skip BlockStoreService and ImplicitHost code packages as they are not part of the digested set.
-        if (!StringUtility::AreEqualCaseInsensitive(codePackage->Description.CodePackage.Name, (wstring)Constants::ImplicitTypeHostCodePackageName) && !StringUtility::AreEqualCaseInsensitive(codePackage->Description.CodePackage.Name, (wstring)Constants::BlockStoreServiceCodePackageName))
+        if (!StringUtility::AreEqualCaseInsensitive(codePackage->Description.CodePackage.Name, (std::wstring)Constants::ImplicitTypeHostCodePackageName) && !StringUtility::AreEqualCaseInsensitive(codePackage->Description.CodePackage.Name, (std::wstring)Constants::BlockStoreServiceCodePackageName))
         {
             ASSERT_IF(newRolloutVersion == RolloutVersion::Invalid, "The CodePackage that needs to be updated should be present in the NewPackageDescription. CodePackage={0}", codePackage->Description);
         }
@@ -1722,7 +1719,7 @@ private:
 
             owner_.activeCodePackages_.clear();
             owner_.activeCodePackages_.insert(
-                make_pair(owner_.activatorCodePackageName_, activatorCodePackage));
+                std::make_pair(owner_.activatorCodePackageName_, activatorCodePackage));
         }
     }
 
@@ -1971,7 +1968,7 @@ private:
 
     void SetupSMBSharesForFileStoreService(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<wstring> sidStrings;
+        std::vector<std::wstring> sidStrings;
         if (Management::FileStoreService::Utility::HasAccountsConfigured())
         {
             auto groupName = AccountHelper::GetAccountName(
@@ -1995,7 +1992,7 @@ private:
                 return;
             }
 
-            wstring sidStr;
+            std::wstring sidStr;
             error = groupSid->ToString(sidStr);
             if (!error.IsSuccess())
             {
@@ -2044,7 +2041,7 @@ private:
                 return;
             }
 
-            wstring anonymousSidStr, everyoneSidStr;
+            std::wstring anonymousSidStr, everyoneSidStr;
             error = anonymousSid->ToString(anonymousSidStr);
             if (!error.IsSuccess())
             {
@@ -2071,10 +2068,10 @@ private:
             packageVersionInstance_,
             timeoutHelper_.GetRemainingTime());
 
-        wstring storeLocalFullPath = Path::Combine(
+        std::wstring storeLocalFullPath = Path::Combine(
             owner_.ServicePackageObj.runLayout_.GetApplicationWorkFolder(owner_.ServicePackageObj.Id.ApplicationId.ToString()),
             Management::FileStoreService::Constants::StoreRootDirectoryName);
-        wstring storeShareName = wformatString("{0}_{1}", Management::FileStoreService::Constants::StoreShareName, owner_.ServicePackageObj.HostingHolder.Value.NodeName);
+        std::wstring storeShareName = wformatString("{0}_{1}", Management::FileStoreService::Constants::StoreShareName, owner_.ServicePackageObj.HostingHolder.Value.NodeName);
         auto operation = owner_.ServicePackageObj.HostingHolder.Value.FabricActivatorClientObj->BeginConfigureSMBShare(
             sidStrings,
             ShareReadExecuteAccess,
@@ -2086,7 +2083,7 @@ private:
         FinishConfigureStoreShare(operation, true, sidStrings);
     }
 
-    void FinishConfigureStoreShare(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously, vector<wstring> const & sidStrings)
+    void FinishConfigureStoreShare(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously, std::vector<std::wstring> const & sidStrings)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynhronously)
         {
@@ -2119,10 +2116,10 @@ private:
             packageVersionInstance_,
             timeoutHelper_.GetRemainingTime());
 
-        wstring stagingLocalFullPath = Path::Combine(
+        std::wstring stagingLocalFullPath = Path::Combine(
             owner_.ServicePackageObj.runLayout_.GetApplicationWorkFolder(owner_.ServicePackageObj.Id.ApplicationId.ToString()),
             Management::FileStoreService::Constants::StagingRootDirectoryName);
-        wstring stagingShareName = wformatString("{0}_{1}", Management::FileStoreService::Constants::StagingShareName, owner_.ServicePackageObj.HostingHolder.Value.NodeName);
+        std::wstring stagingShareName = wformatString("{0}_{1}", Management::FileStoreService::Constants::StagingShareName, owner_.ServicePackageObj.HostingHolder.Value.NodeName);
         auto configureOperation = owner_.ServicePackageObj.HostingHolder.Value.FabricActivatorClientObj->BeginConfigureSMBShare(
             sidStrings,
             GenericAllAccess,
@@ -2518,19 +2515,19 @@ private:
                     //
                     if (!owner_.isOnDemandActivationEnabled_)
                     {
-                        codePackagesToActivate_.insert(make_pair(newCp.first, newCp.second));
+                        codePackagesToActivate_.insert(std::make_pair(newCp.first, newCp.second));
                     }
                 }
                 else
                 {
                     if (newCp.second->RolloutVersionValue != iterCurrent->second->RolloutVersionValue)
                     {
-                        codePackagesToDeactivate_.insert(make_pair(iterCurrent->first, iterCurrent->second));
-                        codePackagesToActivate_.insert(make_pair(newCp.first, newCp.second));
+                        codePackagesToDeactivate_.insert(std::make_pair(iterCurrent->first, iterCurrent->second));
+                        codePackagesToActivate_.insert(std::make_pair(newCp.first, newCp.second));
                     }
                     else
                     {
-                        codePackagesToUpdate_.insert(make_pair(iterCurrent->first, iterCurrent->second));
+                        codePackagesToUpdate_.insert(std::make_pair(iterCurrent->first, iterCurrent->second));
                     }
                 }
             }
@@ -2542,7 +2539,7 @@ private:
                     auto iter = newCodePackages_.find(kvPair.first);
                     if (iter == newCodePackages_.end())
                     {
-                        codePackagesToDeactivate_.insert(make_pair(kvPair.first, kvPair.second));
+                        codePackagesToDeactivate_.insert(std::make_pair(kvPair.first, kvPair.second));
                     }
                 }
             }
@@ -2694,7 +2691,7 @@ private:
                 CodePackageMap codePackagesToAbort = failed;
                 for (auto const & cp : completed)
                 {
-                    codePackagesToAbort.insert(make_pair(cp.first, cp.second));
+                    codePackagesToAbort.insert(std::make_pair(cp.first, cp.second));
                 }
 
                 AbortUpdateFailedOldCodePackages(operation->Parent, codePackagesToAbort);
@@ -2723,9 +2720,9 @@ private:
             {
                 auto newCodePackage = this->CreateCodePackageForNewVersion(iter->second);
                 codePackagesToActivate_.insert(
-                    make_pair(
+                    std::make_pair(
                         iter->second->Description.Name,
-                        move(newCodePackage)));
+                        std::move(newCodePackage)));
             }
         }
         else
@@ -2735,9 +2732,9 @@ private:
                 auto newCodePackage = this->CreateCodePackageForNewVersion(kvPair.second);
 
                 codePackagesToActivate_.insert(
-                    make_pair(
+                    std::make_pair(
                         kvPair.second->Description.Name,
-                        move(newCodePackage)));
+                        std::move(newCodePackage)));
             }
         }
 
@@ -2803,8 +2800,8 @@ private:
 
     void ChangeOwnedCodePackages()
     {
-        size_t prevActiveCpCount;
-        size_t newActiveCpCount;
+        std::size_t prevActiveCpCount;
+        std::size_t newActiveCpCount;
 
         {
             AcquireWriteLock lock(owner_.Lock);
@@ -2815,12 +2812,12 @@ private:
 
             for (auto kvPair : codePackagesToUpdate_)
             {
-                owner_.activeCodePackages_.insert(make_pair(kvPair.first, kvPair.second));
+                owner_.activeCodePackages_.insert(std::make_pair(kvPair.first, kvPair.second));
             }
 
             for (auto kvPair : codePackagesToActivate_)
             {
-                owner_.activeCodePackages_.insert(make_pair(kvPair.first, kvPair.second));
+                owner_.activeCodePackages_.insert(std::make_pair(kvPair.first, kvPair.second));
             }
 
             newActiveCpCount = owner_.activeCodePackages_.size();
@@ -2867,7 +2864,7 @@ private:
         CodePackageMap existingCodePackages;
         {
             AcquireWriteLock lock(owner_.Lock);
-            existingCodePackages = move(owner_.activeCodePackages_);
+            existingCodePackages = std::move(owner_.activeCodePackages_);
             owner_.activeCodePackages_.clear();
         }
 
@@ -2885,7 +2882,7 @@ private:
 
     CodePackageSPtr CreateCodePackageForNewVersion(CodePackageSPtr oldVersionCp)
     {
-        return make_shared<CodePackage>(
+        return std::make_shared<CodePackage>(
             owner_.ServicePackageObj.HostingHolder,
             VersionedServicePackageHolder(owner_, owner_.CreateComponentRoot()),
             oldVersionCp->Description,
@@ -2896,7 +2893,7 @@ private:
             oldVersionCp->RolloutVersionValue,
             owner_.environmentContext__,
             oldVersionCp->ActivatorCodePackageInstanceId,
-            move(EnvironmentMap()),
+            std::move(EnvironmentMap()),
             oldVersionCp->RunAsId,
             oldVersionCp->SetupRunAs,
             oldVersionCp->IsShared,
@@ -3018,8 +3015,8 @@ protected:
         {
             AcquireReadLock lock(owner_.Lock);
             packageVersionInstance_ = owner_.currentVersionInstance__;
-            activateOperation = move(owner_.eventWaitAsyncOperation_);
-            deactivateOperation = move(owner_.deactivateAsyncOperation_);
+            activateOperation = std::move(owner_.eventWaitAsyncOperation_);
+            deactivateOperation = std::move(owner_.deactivateAsyncOperation_);
         }
         if (activateOperation)
         {
@@ -3041,10 +3038,10 @@ private:
         CodePackageMap existingCodePackages;
         {
             AcquireWriteLock lock(owner_.Lock);
-            existingCodePackages = move(owner_.activeCodePackages_);
+            existingCodePackages = std::move(owner_.activeCodePackages_);
             owner_.activeCodePackages_.clear();
-            activateEventHandler = move(owner_.activateEventHandler_);
-            deactivateEventHandler = move(owner_.deactivateEventHandler_);
+            activateEventHandler = std::move(owner_.activateEventHandler_);
+            deactivateEventHandler = std::move(owner_.deactivateEventHandler_);
         }
 
         if (activateEventHandler)
@@ -3054,7 +3051,7 @@ private:
         if (deactivateEventHandler)
         {
             //deactivateEventHandler->Cancel();
-            existingCodePackages = move(owner_.activeCodePackages_);
+            existingCodePackages = std::move(owner_.activeCodePackages_);
             owner_.activeCodePackages_.clear();
         }
 
@@ -3103,7 +3100,7 @@ private:
 
         {
             AcquireWriteLock lock(owner_.Lock);
-            packageEnvironment = move(owner_.environmentContext__);
+            packageEnvironment = std::move(owner_.environmentContext__);
         }
 
         WriteNoise(
@@ -3323,7 +3320,7 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::int64_t & instanceId)
     {
         auto thisPtr = AsyncOperation::End<TerminateFabricTypeHostAsyncOperation>(operation);
-        instanceId = move(thisPtr->instanceId_);
+        instanceId = std::move(thisPtr->instanceId_);
         return thisPtr->Error;
     }
 
@@ -3440,7 +3437,7 @@ class VersionedServicePackage::RestartCodePackageInstanceAsyncOperation
 public:
     RestartCodePackageInstanceAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
-        wstring const & codePackageName,
+        std::wstring const & codePackageName,
         std::int64_t instanceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -3545,7 +3542,7 @@ private:
 
 private:
     VersionedServicePackage & owner_;
-    wstring codePackageName_;
+    std::wstring codePackageName_;
     std::int64_t instanceId_;
     TimeSpan timeout_;
 };
@@ -3557,7 +3554,7 @@ VersionedServicePackage::VersionedServicePackage(
     ServicePackage2Holder const & servicePackageHolder,
     ServicePackageVersionInstance const & versionInstance,
     ServicePackageDescription const & servicePackageDescription,
-    vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+    std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
     : ComponentRoot(),
     StateMachine(Created),
     servicePackageHolder_(servicePackageHolder),
@@ -3587,13 +3584,13 @@ VersionedServicePackage::VersionedServicePackage(
 {
     this->SetTraceId(servicePackageHolder_.Root->TraceId);
 
-    auto registrationTracker = make_shared<ServiceTypeRegistrationTimeoutTracker>(*this);
-    registrationTimeoutTracker_ = move(registrationTracker);
+    auto registrationTracker = std::make_shared<ServiceTypeRegistrationTimeoutTracker>(*this);
+    registrationTimeoutTracker_ = std::move(registrationTracker);
 
     this->InitializeOnDemandActivationInfo();
 
-    auto operationTracker = make_shared<ActivatorCodePackageOperationTracker>(*this);
-    operationTracker_ = move(operationTracker);
+    auto operationTracker = std::make_shared<ActivatorCodePackageOperationTracker>(*this);
+    operationTracker_ = std::move(operationTracker);
 
     WriteNoise(
         TraceType, TraceId,
@@ -3680,10 +3677,10 @@ void VersionedServicePackage::OnAbort()
     AsyncOperationSPtr deactivateOperation;
     {
         AcquireWriteLock lock(this->Lock);
-        codePackages = move(this->activeCodePackages_);
-        packageEnvironment = move(this->environmentContext__);
-        waitOperation = move(eventWaitAsyncOperation_);
-        deactivateOperation = move(deactivateAsyncOperation_);
+        codePackages = std::move(this->activeCodePackages_);
+        packageEnvironment = std::move(this->environmentContext__);
+        waitOperation = std::move(eventWaitAsyncOperation_);
+        deactivateOperation = std::move(deactivateAsyncOperation_);
     }
 
     if (waitOperation)
@@ -3793,9 +3790,9 @@ std::uint32_t VersionedServicePackage::GetFailureCount() const
     return maxFailureCount;
 }
 
-vector<CodePackageSPtr> VersionedServicePackage::GetCodePackages(wstring const & filterCodePackageName)
+std::vector<CodePackageSPtr> VersionedServicePackage::GetCodePackages(std::wstring const & filterCodePackageName)
 {
-    vector<CodePackageSPtr> codePackages;
+    std::vector<CodePackageSPtr> codePackages;
     {
         AcquireReadLock lock(this->Lock);
         for (auto const & kvPair : activeCodePackages_)
@@ -3936,12 +3933,12 @@ ErrorCode VersionedServicePackage::AnalyzeApplicationUpgrade(
 ErrorCode VersionedServicePackage::WriteCurrentPackageFile(
     ServicePackageVersion const & packageVersion)
 {
-    wstring currentPackageFilePath = runLayout_.GetCurrentServicePackageFile(
+    std::wstring currentPackageFilePath = runLayout_.GetCurrentServicePackageFile(
         this->ServicePackageObj.Id.ApplicationId.ToString(),
         this->ServicePackageObj.ServicePackageName,
         this->ServicePackageObj.Id.PublicActivationId);
 
-    wstring packageFilePath = runLayout_.GetServicePackageFile(
+    std::wstring packageFilePath = runLayout_.GetServicePackageFile(
         this->ServicePackageObj.Id.ApplicationId.ToString(),
         this->ServicePackageObj.ServicePackageName,
         packageVersion.RolloutVersionValue.ToString());
@@ -3993,16 +3990,16 @@ ErrorCode VersionedServicePackage::LoadCodePackages(
             return error;
         }
 
-        wstring userId;
+        std::wstring userId;
         this->GetUserId(dcpDesc.CodePackage.Name, dcpDesc.RunAsPolicy, false, userId);
 
-        wstring setuppointRunas;
+        std::wstring setuppointRunas;
         this->GetUserId(dcpDesc.CodePackage.Name, dcpDesc.SetupRunAsPolicy, true, setuppointRunas);
 
         ProcessDebugParameters debugParameters;
         this->GetProcessDebugParams(dcpDesc, debugParameters);
 
-        auto codePackage = make_shared<CodePackage>(
+        auto codePackage = std::make_shared<CodePackage>(
             this->ServicePackageObj.HostingHolder,
             VersionedServicePackageHolder(*this, this->CreateComponentRoot()),
             dcpDesc,
@@ -4013,7 +4010,7 @@ ErrorCode VersionedServicePackage::LoadCodePackages(
             dcpDesc.RolloutVersionValue,
             envContext,
             activatorInstanceId,
-            move(EnvironmentMap()),
+            std::move(EnvironmentMap()),
             userId,
             setuppointRunas,
             dcpDesc.IsShared,
@@ -4022,9 +4019,9 @@ ErrorCode VersionedServicePackage::LoadCodePackages(
             removeServiceFabricRuntimeAccess);
 
         codePackages.insert(
-            make_pair(
+            std::make_pair(
                 codePackage->Description.Name,
-                move(codePackage)));
+                std::move(codePackage)));
 
         if (onlyActivatorCodePackage)
         {
@@ -4040,14 +4037,14 @@ ErrorCode VersionedServicePackage::LoadCodePackages(
     }
 
     // check for guest service types
-    vector<GuestServiceTypeInfo> guestServiceTypes;
+    std::vector<GuestServiceTypeInfo> guestServiceTypes;
 
     for (auto const & serviceType : packageDescription.DigestedServiceTypes.ServiceTypes)
     {
         if (serviceType.UseImplicitHost)
         {
             GuestServiceTypeInfo typeInfo(serviceType.ServiceTypeName, serviceType.IsStateful);
-            guestServiceTypes.push_back(move(typeInfo));
+            guestServiceTypes.push_back(std::move(typeInfo));
         }
     }
 
@@ -4068,23 +4065,23 @@ ErrorCode VersionedServicePackage::LoadCodePackages(
         }
 
         codePackages.insert(
-            make_pair(
+            std::make_pair(
                 typeHostCodePackage->Description.Name,
-                move(typeHostCodePackage)));
+                std::move(typeHostCodePackage)));
     }
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode VersionedServicePackage::CreateImplicitTypeHostCodePackage(
-    wstring const & codePackageVersion,
+    std::wstring const & codePackageVersion,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
-    vector<GuestServiceTypeInfo> const & serviceTypes,
+    std::vector<GuestServiceTypeInfo> const & serviceTypes,
     ServicePackageInstanceEnvironmentContextSPtr const & envContext,
     bool useSFReplicatedStore,
     /* [out] */ CodePackageSPtr & typeHostCodePackage)
 {
-    wstring typeHostPath;
+    std::wstring typeHostPath;
 
     //no need to set this if we do not use FabricTypeHost.exe
     if (!HostingConfig::GetConfig().HostGuestServiceTypeInProc ||
@@ -4094,7 +4091,7 @@ ErrorCode VersionedServicePackage::CreateImplicitTypeHostCodePackage(
         if (!error.IsSuccess()) { return error; }
     }
 
-    wstring arguments = L"";
+    std::wstring arguments = L"";
     for (auto serviceType : serviceTypes)
     {
         arguments = wformatString("{0} -type:{1}", arguments, serviceType.ServiceTypeName);
@@ -4103,11 +4100,11 @@ ErrorCode VersionedServicePackage::CreateImplicitTypeHostCodePackage(
     DigestedCodePackageDescription codePackageDescription;
     if (useSFReplicatedStore)
     {
-        codePackageDescription.CodePackage.Name = (wstring)Constants::BlockStoreServiceCodePackageName;
+        codePackageDescription.CodePackage.Name = (std::wstring)Constants::BlockStoreServiceCodePackageName;
     }
     else
     {
-        codePackageDescription.CodePackage.Name = (wstring)Constants::ImplicitTypeHostCodePackageName;
+        codePackageDescription.CodePackage.Name = (std::wstring)Constants::ImplicitTypeHostCodePackageName;
     }
 
     std::int64_t activatorInstanceId;
@@ -4134,7 +4131,7 @@ ErrorCode VersionedServicePackage::CreateImplicitTypeHostCodePackage(
 
     RolloutVersion rolloutVersion = RolloutVersion::Invalid;
 
-    typeHostCodePackage = make_shared<CodePackage>(
+    typeHostCodePackage = std::make_shared<CodePackage>(
         this->ServicePackageObj.HostingHolder,
         VersionedServicePackageHolder(*this, this->CreateComponentRoot()),
         codePackageDescription,
@@ -4145,12 +4142,12 @@ ErrorCode VersionedServicePackage::CreateImplicitTypeHostCodePackage(
         rolloutVersion,
         envContext,
         activatorInstanceId,
-        move(EnvironmentMap()),
+        std::move(EnvironmentMap()),
         L"" /* runAsId */,
         L"" /* setupRunas */,
         false /* isShared */,
         ProcessDebugParameters(),
-        map<wstring, wstring>(),
+        std::map<std::wstring, std::wstring>(),
         false /* removeServiceFabricRuntimeAccess */,
         serviceTypes);
 
@@ -4477,7 +4474,7 @@ ErrorCode VersionedServicePackage::GetActivatorCodePackage(CodePackageSPtr & act
 }
 
 void VersionedServicePackage::OnServiceTypesUnregistered(
-    vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+    std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
 {
     registrationTimeoutTracker_->OnServiceTypesUnregistered(serviceTypeInstanceIds);
 }
@@ -4535,11 +4532,11 @@ void VersionedServicePackage::OnServiceTypeRegistrationNotFound(
     }
 }
 
-map<wstring, wstring> VersionedServicePackage::GetCodePackagePortMappings(
+std::map<std::wstring, std::wstring> VersionedServicePackage::GetCodePackagePortMappings(
     ContainerPoliciesDescription const & description,
     ServicePackageInstanceEnvironmentContextSPtr const & envContext)
 {
-    map<wstring, wstring> portBindings;
+    std::map<std::wstring, std::wstring> portBindings;
     for (auto iter = description.PortBindings.begin(); iter != description.PortBindings.end(); iter++)
     {
         auto internalPort = iter->ContainerPort;
@@ -4555,7 +4552,7 @@ map<wstring, wstring> VersionedServicePackage::GetCodePackagePortMappings(
                 auto containerProtocolType = ((*it)->Protocol == ProtocolType::Udp) ? ProtocolType::Udp : ProtocolType::Tcp;
 
                 auto containerPort = wformatString("{0}/{1}", StringUtility::ToWString(internalPort), ProtocolType::EnumToString(containerProtocolType));
-                portBindings.insert(make_pair(containerPort, StringUtility::ToWString((*it)->Port)));
+                portBindings.insert(std::make_pair(containerPort, StringUtility::ToWString((*it)->Port)));
                 break;
             }
         }
@@ -4605,7 +4602,7 @@ ErrorCode VersionedServicePackage::EndTerminateFabricTypeHostCodePackage(
 }
 
 AsyncOperationSPtr VersionedServicePackage::BeginRestartCodePackageInstance(
-    wstring const & codePackageName,
+    std::wstring const & codePackageName,
     std::int64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -4625,7 +4622,7 @@ ErrorCode VersionedServicePackage::EndRestartCodePackageInstance(AsyncOperationS
     return RestartCodePackageInstanceAsyncOperation::End(operation);
 }
 
-void VersionedServicePackage::OnDockerHealthCheckUnhealthy(wstring const & codePackageName, std::int64_t instanceId)
+void VersionedServicePackage::OnDockerHealthCheckUnhealthy(std::wstring const & codePackageName, std::int64_t instanceId)
 {
     auto operation = this->BeginRestartCodePackageInstance(
         codePackageName,
@@ -4734,14 +4731,14 @@ void VersionedServicePackage::InitializeOnDemandActivationInfo()
 
         if (!hasActivatorCp)
         {
-            activatorCodePackageName_ = move(this->GetImplicitTypeHostName());
+            activatorCodePackageName_ = std::move(this->GetImplicitTypeHostName());
             activatorCodePackageRolloutVersion_ = RolloutVersion::Invalid;
         }
     }
 }
 
 ErrorCode VersionedServicePackage::GetActivatorCodePackageInstanceId(
-    wstring const & codePackageName,
+    std::wstring const & codePackageName,
     /* [out] */ std::int64_t & instanceId)
 {
     if (!isOnDemandActivationEnabled_ || codePackageName == activatorCodePackageName_)
@@ -4768,7 +4765,7 @@ std::int64_t VersionedServicePackage::GetActivatorCodePackageInstanceId()
     return activatorCodePackageInstanceId_;
 }
 
-wstring VersionedServicePackage::GetImplicitTypeHostName()
+std::wstring VersionedServicePackage::GetImplicitTypeHostName()
 {
     auto useSfReplicatedStore = false;
 
@@ -4781,14 +4778,14 @@ wstring VersionedServicePackage::GetImplicitTypeHostName()
         *Constants::BlockStoreServiceCodePackageName :
         *Constants::ImplicitTypeHostCodePackageName;
 
-    return move(typeHostName);
+    return std::move(typeHostName);
 }
 
 void VersionedServicePackage::GetUserId(
-    wstring const & codePackageName,
+    std::wstring const & codePackageName,
     RunAsPolicyDescription const & runAsPolicyDesc,
     bool isSetupRunAsPolicy,
-    /* [out] */ wstring & userId)
+    /* [out] */ std::wstring & userId)
 {
     if (!runAsPolicyDesc.CodePackageRef.empty())
     {

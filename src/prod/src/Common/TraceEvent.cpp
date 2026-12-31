@@ -29,8 +29,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace Common
 {
     // Every major release, this is incremented by 10. For CU's, it's incremented by 1.
@@ -108,7 +106,7 @@ namespace Common
         if (eventName.size() == 0 || eventId >= (PerTaskEvents) || level < LogLevel::Critical || level > LogLevel::Noise 
             || channel < TraceChannelType::Admin || channel > TraceChannelType::Debug)
         {
-            throw runtime_error("Invalid TraceEvent parameters");
+            throw std::runtime_error("Invalid TraceEvent parameters");
         }
 
         // We need to apply a keyword mask to the keyword in order for it to show up
@@ -148,7 +146,7 @@ namespace Common
 
         if (isText_)
         {
-            size_t index;
+            std::size_t index;
             AddEventField<std::wstring>(GetIdFieldName(), index);
             AddEventField<StringLiteral>(GetTypeFieldName(), index);
             AddEventField<std::wstring>(GetTextFieldName(), index);
@@ -161,7 +159,7 @@ namespace Common
     {
         if (name.size() == 0)
         {
-            throw runtime_error("Field name can not be empty");
+            throw std::runtime_error("Field name can not be empty");
         }
 
         if (fields_.size() == 0)
@@ -178,7 +176,7 @@ namespace Common
 
         if (fields_.size() >= MaxFieldsPerEvent)
         {
-            throw runtime_error("Too many fields");
+            throw std::runtime_error("Too many fields");
         }
 
         fields_.push_back(FieldDescription(name, inType, outType, mapName));
@@ -189,14 +187,14 @@ namespace Common
         AddFieldDescription("contextSequenceId_" + name, "win:UInt16", "xs:unsignedShort");
     }
 
-    size_t TraceEvent::CountArguments(std::string const & format)
+    std::size_t TraceEvent::CountArguments(std::string const & format)
     {
-        size_t maxIndex = 0;
+        std::size_t maxIndex = 0;
 
-        for (size_t i = 0; i < MaxFieldsPerEvent; i++)
+        for (std::size_t i = 0; i < MaxFieldsPerEvent; i++)
         {
-            string arg = "{" + Common::formatString(i) + "}";
-            string hexArg = "{" + Common::formatString(i) + ":x}";
+            std::string arg = "{" + Common::formatString(i) + "}";
+            std::string hexArg = "{" + Common::formatString(i) + ":x}";
             if (StringUtility::Contains(format, arg) || StringUtility::Contains(format, hexArg))
             {
                 maxIndex = (i + 1);
@@ -206,18 +204,18 @@ namespace Common
         return maxIndex;
     }
 
-    void TraceEvent::UpdateArgument(string & format, size_t oldIndex, size_t newIndex)
+    void TraceEvent::UpdateArgument(std::string & format, std::size_t oldIndex, std::size_t newIndex)
     {
-        string arg = "{" + Common::formatString(oldIndex) + "}";
-        string newArg = "{" + Common::formatString(newIndex) + "}";
+        std::string arg = "{" + Common::formatString(oldIndex) + "}";
+        std::string newArg = "{" + Common::formatString(newIndex) + "}";
         StringUtility::Replace(format, arg, newArg);
 
-        string hexArg = "{" + Common::formatString(oldIndex) + ":x}";
-        string newHexArg = "{" + Common::formatString(newIndex) + ":x}";
+        std::string hexArg = "{" + Common::formatString(oldIndex) + ":x}";
+        std::string newHexArg = "{" + Common::formatString(newIndex) + ":x}";
         StringUtility::Replace(format, hexArg, newHexArg);
     }
 
-    void TraceEvent::ExpandArgument(std::string & format, std::string const & innerFormat, size_t & index)
+    void TraceEvent::ExpandArgument(std::string & format, std::string const & innerFormat, std::size_t & index)
     {
         if (innerFormat.size() == 0)
         {
@@ -225,21 +223,21 @@ namespace Common
             return;
         }
 
-        size_t currentCount = CountArguments(format);
-        size_t innerCount = CountArguments(innerFormat);
+        std::size_t currentCount = CountArguments(format);
+        std::size_t innerCount = CountArguments(innerFormat);
 
         for (int i = static_cast<int>(currentCount) - 1; i > static_cast<int>(index); i--)
         {
             UpdateArgument(format, i, i + innerCount - 1);
         }
 
-        string newFormat = innerFormat;
+        std::string newFormat = innerFormat;
         for (int i = static_cast<int>(innerCount) - 1; i >= 0; i--)
         {
             UpdateArgument(newFormat, i, index + i);
         }
 
-        string currentArg = "{" + Common::formatString(index) + "}";
+        std::string currentArg = "{" + Common::formatString(index) + "}";
         StringUtility::Replace(format, currentArg, newFormat);
 
         index += innerCount;
@@ -247,13 +245,13 @@ namespace Common
 
     void TraceEvent::ConvertEtwFormatString()
     {
-        for (size_t i = 0; i < MaxFieldsPerEvent; i++)
+        for (std::size_t i = 0; i < MaxFieldsPerEvent; i++)
         {
-            string arg = "{" + Common::formatString(i) + "}";
-            string newArg = "%" + Common::formatString(i + 1);
+            std::string arg = "{" + Common::formatString(i) + "}";
+            std::string newArg = "%" + Common::formatString(i + 1);
             StringUtility::Replace(etwFormat_, arg, newArg);
 
-            string hexArg = "{" + Common::formatString(i) + ":x}";
+            std::string hexArg = "{" + Common::formatString(i) + ":x}";
             if (StringUtility::Contains(etwFormat_, hexArg))
             {
                 fields_[i].SetHexFormat();
@@ -301,11 +299,11 @@ namespace Common
         case LogLevel::Noise:
             return "win:Verbose";
         default:
-            throw runtime_error("Invalid level");
+            throw std::runtime_error("Invalid level");
         }
     }
 
-    void TraceEvent::WriteTextEvent(StringLiteral type, wstring const & id, wstring const & text, bool useETW, bool useFile, bool useConsole)
+    void TraceEvent::WriteTextEvent(StringLiteral type, std::wstring const & id, std::wstring const & text, bool useETW, bool useFile, bool useConsole)
     {
         if (useETW)
         {
@@ -325,10 +323,10 @@ namespace Common
             }
             else
             {
-                string taskName;
+                std::string taskName;
                 StringWriterA w1(taskName);
                 w1.Write(taskName_);
-                string eventName;
+                std::string eventName;
                 StringWriterA w2(eventName);
                 w2.Write(type);
 
@@ -370,10 +368,10 @@ namespace Common
         if (useETW)
         {
 #if defined(PLATFORM_UNIX)
-            string taskName;
+            std::string taskName;
             StringWriterA w1(taskName);
             w1.Write(taskName_);
-            string eventName;
+            std::string eventName;
             StringWriterA w2(eventName);
             w2.Write(eventName_);
 
@@ -404,7 +402,7 @@ namespace Common
         std::uint64_t keywordWithoutMask = descriptor_.Keyword & ~(TraceEvent::AdminChannelKeywordMask | TraceEvent::OperationalChannelKeywordMask | TraceEvent::AnalyticChannelKeywordMask | TraceEvent::DebugChannelKeywordMask);
         if (keywordWithoutMask != 0)
         {
-            string keywordNames;
+            std::string keywordNames;
             StringWriterA keywordNamesWriter(keywordNames);
             std::uint64_t currentKeyword = 1;
             bool insertSpaceBeforeKeyword = false;

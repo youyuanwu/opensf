@@ -8,7 +8,6 @@
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 using namespace Transport;
 using namespace Api;
 

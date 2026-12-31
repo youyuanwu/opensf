@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -24,7 +23,7 @@ InfrastructureDescription::InfrastructureDescription(InfrastructureDescription c
 }
 
 InfrastructureDescription::InfrastructureDescription(InfrastructureDescription && other) 
-    : NodeList(move(other.NodeList))
+    : NodeList(std::move(other.NodeList))
 {
 }
 
@@ -42,7 +41,7 @@ InfrastructureDescription const & InfrastructureDescription::operator = (Infrast
 {
     if (this != & other)
     {
-        this->NodeList = move(other.NodeList);
+        this->NodeList = std::move(other.NodeList);
     }
 
     return *this;
@@ -55,9 +54,9 @@ bool InfrastructureDescription::operator == (InfrastructureDescription const & o
     equals = this->NodeList.size() == other.NodeList.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->NodeList.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->NodeList.size(); ++ix)
     {
-        auto it = find(other.NodeList.begin(), other.NodeList.end(), this->NodeList[ix]);
+        auto it = std::find(other.NodeList.begin(), other.NodeList.end(), this->NodeList[ix]);
         equals = it != other.NodeList.end();
         if (!equals) { return equals; }
     }
@@ -83,7 +82,7 @@ void InfrastructureDescription::WriteTo(TextWriter & w, FormatOptions const &) c
     w.Write("}");
 }
 
-ErrorCode InfrastructureDescription::FromXml(wstring const & fileName)
+ErrorCode InfrastructureDescription::FromXml(std::wstring const & fileName)
 {
     return Parser::ParseInfrastructureDescription(fileName, *this);
 }
@@ -129,7 +128,7 @@ void InfrastructureDescription::ParseNodeList(
         {
             InfrastructureNodeDescription node;
             node.ReadFromXml(xmlReader);
-            this->NodeList.push_back(move(node));
+            this->NodeList.push_back(std::move(node));
         }
         else
         {

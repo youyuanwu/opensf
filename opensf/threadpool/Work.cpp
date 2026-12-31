@@ -1,7 +1,7 @@
 #include "WorkerPool.h"
-#include <condition_variable>
-#include <mutex>
 #include "Common/ThreadpoolWork.h"
+
+import std;
 
 struct _TP_CALLBACK_INSTANCE
 {

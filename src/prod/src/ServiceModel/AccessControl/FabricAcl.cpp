@@ -18,7 +18,6 @@ import opensf.servicemodel.security;
 
 using namespace AccessControl;
 using namespace Common;
-using namespace std;
 
 namespace AccessControl
 {
@@ -96,7 +95,7 @@ void FabricAce::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) c
     w.Write("{0},{1},{2:x}", type_, *principal_, accessMask_);
 }
 
-string FabricAce::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+std::string FabricAce::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     FabricAceType::Trace::AddField(traceEvent, name + ".type");
     SecurityPrincipal::AddField(traceEvent, name + ".principal");
@@ -132,7 +131,7 @@ ErrorCode FabricAcl::FromPublic(const FABRIC_SECURITY_ACL * acl, FabricAcl & res
             return error;
         }
 
-        result.aceList_.emplace_back(move(ace));
+        result.aceList_.emplace_back(std::move(ace));
     }
 
     return ErrorCodeValue::Success;
@@ -151,7 +150,7 @@ void FabricAcl::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_ACL & fabricAcl) con
     }
 }
 
-bool FabricAcl::AccessCheckX509(wstring const & commonName, std::uint32_t desiredAccess) const
+bool FabricAcl::AccessCheckX509(std::wstring const & commonName, std::uint32_t desiredAccess) const
 {
     std::uint32_t accessGranted = 0;
     for (auto const & ace : aceList_)
@@ -207,7 +206,7 @@ bool FabricAcl::AccessCheckWindows(TokenHandle token, std::uint32_t desiredAcces
     return false;
 }
 
-vector<FabricAce> const & FabricAcl::AceList() const
+std::vector<FabricAce> const & FabricAcl::AceList() const
 {
     return aceList_;
 }
@@ -222,7 +221,7 @@ void FabricAcl::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) c
 
 void FabricAcl::WriteToEtw(std::uint16_t contextSequenceId) const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter(temp).Write(*this);
     CommonEventSource::Events->TraceDynamicWString(contextSequenceId, temp);
 }

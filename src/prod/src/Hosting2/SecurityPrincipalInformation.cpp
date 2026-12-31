@@ -13,7 +13,6 @@ import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -26,9 +25,9 @@ SecurityPrincipalInformation::SecurityPrincipalInformation()
 }
 
 SecurityPrincipalInformation::SecurityPrincipalInformation(
-    wstring const & name,
-    wstring const & principalId,
-    wstring const & sid,
+    std::wstring const & name,
+    std::wstring const & principalId,
+    std::wstring const & sid,
     bool isLocal) 
     : name_(name),
     principalId_(principalId),
@@ -47,9 +46,9 @@ SecurityPrincipalInformation::SecurityPrincipalInformation(
 }
 
 SecurityPrincipalInformation::SecurityPrincipalInformation(SecurityPrincipalInformation && other) 
-    : name_(move(other.name_)),
-    principalId_(move(other.principalId_)),
-    sid_(move(other.sid_)),
+    : name_(std::move(other.name_)),
+    principalId_(std::move(other.principalId_)),
+    sid_(std::move(other.sid_)),
     isLocal_(other.isLocal_)
 {
 }
@@ -71,9 +70,9 @@ SecurityPrincipalInformation const & SecurityPrincipalInformation::operator = (S
 {
     if (this != &other)
     {
-        this->name_ = move(other.name_);
-        this->principalId_ = move(other.principalId_);
-        this->sid_ = move(other.sid_);
+        this->name_ = std::move(other.name_);
+        this->principalId_ = std::move(other.principalId_);
+        this->sid_ = std::move(other.sid_);
         this->isLocal_ = other.isLocal_;
     }
 

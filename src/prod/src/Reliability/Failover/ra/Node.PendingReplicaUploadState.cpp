@@ -17,7 +17,6 @@ import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.retry;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -40,7 +39,7 @@ PendingReplicaUploadState::PendingReplicaUploadState(
 }
 
 PendingReplicaUploadState::Action PendingReplicaUploadState::OnNodeUpAckProcessed(
-    wstring const & activityId,
+    std::wstring const & activityId,
     StopwatchTime now,
     bool isDeferredUploadRequired)
 {    
@@ -81,7 +80,7 @@ PendingReplicaUploadState::Action PendingReplicaUploadState::OnTimer(
         else
         {
             hasUploadBeenRequested_ = true;
-            return CreateMarkForUploadAction(move(entities), now);
+            return CreateMarkForUploadAction(std::move(entities), now);
         }
     }
     else
@@ -119,14 +118,14 @@ bool PendingReplicaUploadState::IsLastReplicaUpMessage(
 }
 
 void PendingReplicaUploadState::AssertIfNodeUpAckNotProcessed(
-    wstring const & activityId,
+    std::wstring const & activityId,
     Common::StringLiteral const & tag) const
 {
     ASSERT_IF(!HasNodeUpAckBeenProcessed, "Activity: {2}. NodeUpAckNotProcessed {0} {1}", tag, FailoverManager, activityId);
 }
 
 void PendingReplicaUploadState::AssertIfNodeUpAckProcessed(
-    wstring const & activityId,
+    std::wstring const & activityId,
     Common::StringLiteral const & tag) const
 {
     ASSERT_IF(HasNodeUpAckBeenProcessed, "Activity: {2}. NodeUpAckProcessed {0} {1}", tag, FailoverManager, activityId);
@@ -145,7 +144,7 @@ PendingReplicaUploadState::Action PendingReplicaUploadState::CreateMarkForUpload
 {
     auto rv = CreateNoOpAction(now);
     rv.InvokeUploadOnEntities = true;
-    rv.Entities = move(entities);
+    rv.Entities = std::move(entities);
     return rv;
 }
 
@@ -161,8 +160,8 @@ PendingReplicaUploadState::Action PendingReplicaUploadState::CreateNoOpAction(St
 
 std::string PendingReplicaUploadTraceData::AddField(Common::TraceEvent& traceEvent, std::string const& name)
 {
-    string format = "LastReplicaUpState {0}. Pending Count = {1}. IsComplete = {2}. Elapsed = {3}. Random Pending Entity Id = {4}";
-    size_t index = 0;
+    std::string format = "LastReplicaUpState {0}. Pending Count = {1}. IsComplete = {2}. Elapsed = {3}. Random Pending Entity Id = {4}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<FailoverManagerId>(format, name + ".owner", index);
     traceEvent.AddEventField<std::int64_t>(format, name + ".pendingCount", index);

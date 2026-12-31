@@ -7,7 +7,6 @@ import std;
 import opensf.hosting.registration;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace ServiceModel;
 using namespace Hosting2;
 
@@ -18,10 +17,10 @@ ServicePackageInstanceContext::ServicePackageInstanceContext()
 }
 
 ServicePackageInstanceContext::ServicePackageInstanceContext(
-    wstring const & servicePackageName,
+    std::wstring const & servicePackageName,
     ServicePackageActivationContext activationContext,
-	wstring const & servicePackagePublicActivationId,
-    wstring const & applicationName,
+	std::wstring const & servicePackagePublicActivationId,
+    std::wstring const & applicationName,
     ApplicationIdentifier const & applicationId,    
     ApplicationEnvironmentContextSPtr const & applicationEnvironment)
     : servicePackageInstanceId_(ServicePackageIdentifier(applicationId, servicePackageName), activationContext, servicePackagePublicActivationId),
@@ -38,9 +37,9 @@ ServicePackageInstanceContext::ServicePackageInstanceContext(ServicePackageInsta
 }
 
 ServicePackageInstanceContext::ServicePackageInstanceContext(ServicePackageInstanceContext && other)
-    : servicePackageInstanceId_(move(other.servicePackageInstanceId_)),
-    applicationEnvironment_(move(other.applicationEnvironment_)),
-    applicationName_(move(other.applicationName_))
+    : servicePackageInstanceId_(std::move(other.servicePackageInstanceId_)),
+    applicationEnvironment_(std::move(other.applicationEnvironment_)),
+    applicationName_(std::move(other.applicationName_))
 {
 }
 
@@ -60,9 +59,9 @@ ServicePackageInstanceContext const & ServicePackageInstanceContext::operator = 
 {
     if (this != &other)
     {
-        this->servicePackageInstanceId_ = move(other.servicePackageInstanceId_);        
-        this->applicationEnvironment_ = move(other.applicationEnvironment_);
-        this->applicationName_ = move(other.applicationName_);
+        this->servicePackageInstanceId_ = std::move(other.servicePackageInstanceId_);
+        this->applicationEnvironment_ = std::move(other.applicationEnvironment_);
+        this->applicationName_ = std::move(other.applicationName_);
     }
 
     return *this;

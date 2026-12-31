@@ -5,6 +5,7 @@
 
 #include "TestFM.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -13,7 +14,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
     using namespace Reliability::LoadBalancingComponent;
@@ -37,7 +37,7 @@ namespace PlacementAndLoadBalancingUnitTest
         bool ClassCleanup();
         bool TestSetup();
 
-        shared_ptr<TestFM> fm_;
+        std::shared_ptr<TestFM> fm_;
     };
 
     namespace TestFailoverUnitSuite
@@ -58,7 +58,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::CreateServiceDefaultMoveCostTest()
     {
-        wstring const testName = L"CreateServiceDefaultMoveCostTest";
+        std::wstring const testName = L"CreateServiceDefaultMoveCostTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -68,15 +68,15 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - two replicas with low default move cost
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
@@ -87,7 +87,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::UpdateServiceDefaultMoveCostTest()
     {
-        wstring const testName = L"UpdateServiceDefaultMoveCostTest";
+        std::wstring const testName = L"UpdateServiceDefaultMoveCostTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -97,15 +97,15 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - two replicas with low default move cost
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
@@ -121,7 +121,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ReportMoveCostWithoutUseSeparateSecondaryLoadTest()
     {
-        wstring const testName = L"ReportMoveCostWithoutUseSeparateSecondaryLoadTest";
+        std::wstring const testName = L"ReportMoveCostWithoutUseSeparateSecondaryLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, false);
@@ -133,15 +133,15 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - two replicas with low default move cost
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -159,7 +159,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ReportMoveCostWithUseSeparateSecondaryLoadTest()
     {
-        wstring const testName = L"ReportMoveCostWithUseSeparateSecondaryLoadTest";
+        std::wstring const testName = L"ReportMoveCostWithUseSeparateSecondaryLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, true);
@@ -171,22 +171,22 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - two replicas with low default move cost
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report move cost: primary - high, secondary - medium. Move cost doesn't have UseSeparateSecondaryLoad supported, but it
         // requires that LoadOrMoveCostDescription use secondaryLoads map.
         std::map<Federation::NodeId, unsigned int> secondaryMoveCost;
-        secondaryMoveCost.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), FABRIC_MOVE_COST_MEDIUM));
+        secondaryMoveCost.insert(std::make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), FABRIC_MOVE_COST_MEDIUM));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(
             0, serviceName, *Reliability::LoadBalancingComponent::Constants::MoveCostMetricName,
@@ -201,7 +201,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::UpdateServiceDefaultMoveCostAfterReportMoveCostTest()
     {
-        wstring const testName = L"UpdateServiceDefaultMoveCostAfterReportMoveCostTest";
+        std::wstring const testName = L"UpdateServiceDefaultMoveCostAfterReportMoveCostTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, false);
@@ -213,15 +213,15 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - two replicas with low default move cost
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(L""), FABRIC_MOVE_COST_LOW));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -244,28 +244,28 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ServiceLoadTest()
     {
-        wstring const testName = L"ServiceLoadTest";
+        std::wstring const testName = L"ServiceLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, false);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
-        wstring metric = L"MyMetric";
+        std::wstring metric = L"MyMetric";
 
         for (int i = 0; i < 2; i++)
         {
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - two replicas; Default loads are set
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/11/12", metric))));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -311,37 +311,37 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ReportedLoadChangeSeparateSecondaryLoadTest()
     {
-        wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTest";
+        std::wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, true);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
-        wstring metric = L"MyMetric";
-        wstring metric2 = L"MyMetric2";
-        wstring metric3 = L"MyMetric3";
+        std::wstring metric = L"MyMetric";
+        std::wstring metric2 = L"MyMetric2";
+        std::wstring metric3 = L"MyMetric3";
 
         for (int i = 0; i < 4; i++)
         {
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - three replicas; Default loads are set; Two metrics
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/11/12,{1}/2.0/11/12", metric, metric2))));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report loads with same values as defaults
         std::map<Federation::NodeId, unsigned int> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 12));
-        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(2), 12));
+        SecondaryLoad.insert(std::make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 12));
+        SecondaryLoad.insert(std::make_pair<Federation::NodeId, unsigned int>(CreateNodeId(2), 12));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 11, SecondaryLoad));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric2, 11, SecondaryLoad));
@@ -387,37 +387,37 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ReportedLoadChangeSeparateSecondaryLoadTestWithMovements()
     {
-        wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTestWithMovements";
+        std::wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTestWithMovements";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, true);
         PLBConfigScopeChange(DummyPLBEnabled, bool, true);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
-        wstring metric = L"MyMetric";
-        wstring metric2 = L"MyMetric2";
-        wstring metric3 = L"MyMetric3";
+        std::wstring metric = L"MyMetric";
+        std::wstring metric2 = L"MyMetric2";
+        std::wstring metric3 = L"MyMetric3";
 
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(0, wformatString("{0}/100", metric)));
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(1, wformatString("{0}/100", metric)));
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(2, wformatString("{0}/100", metric)));
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(3, wformatString("{0}/100", metric)));
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - three replicas; Default loads are set
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/0/0", metric))));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report load values
         std::map<Federation::NodeId, unsigned int> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 22));
+        SecondaryLoad.insert(std::make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 22));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 21, SecondaryLoad));
 
@@ -431,11 +431,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Move secondary 1->3
         NodeId newSecondary = CreateNodeId(3);
-        expect(fm_->PLBTestHelper.TriggerMoveSecondary(wstring(serviceName), ftId, CreateNodeId(1), newSecondary, true).IsSuccess()) << fatal;
+        expect(fm_->PLBTestHelper.TriggerMoveSecondary(std::wstring(serviceName), ftId, CreateNodeId(1), newSecondary, true).IsSuccess()) << fatal;
 
         // Apply move 1->3
         plb.UpdateFailoverUnit(FailoverUnitDescription(
-            ftId, wstring(serviceName), 1, CreateReplicas(L"P/0,S/1/D,S/2,I/3/B"), 0));
+            ftId, std::wstring(serviceName), 1, CreateReplicas(L"P/0,S/1/D,S/2,I/3/B"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check loads after move 1->3:
@@ -444,7 +444,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
         expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 2, CreateReplicas(L"P/0,S/2,S/3"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 2, CreateReplicas(L"P/0,S/2,S/3"), 1));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check loads after applyping move 1->3:
@@ -456,9 +456,9 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->ClearMoveActions();
 
         NodeId newPrimary = CreateNodeId(2);
-        expect(fm_->PLBTestHelper.TriggerSwapPrimary(wstring(serviceName), ftId, CreateNodeId(0), newPrimary, true).IsSuccess()) << fatal;
+        expect(fm_->PLBTestHelper.TriggerSwapPrimary(std::wstring(serviceName), ftId, CreateNodeId(0), newPrimary, true).IsSuccess()) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 3, CreateReplicas(L"S/0,P/2,S/3"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 3, CreateReplicas(L"S/0,P/2,S/3"), 0));
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Check loads after swapping primary 0->2:
@@ -468,7 +468,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 22, CreateNodeId(3))) << fatal;
 
         // Update Failover Unit - add secondary replica
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 4, CreateReplicas(L"S/0,S/1,P/2,S/3"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 4, CreateReplicas(L"S/0,S/1,P/2,S/3"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check loads after adding secondary replica:
@@ -480,35 +480,35 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions()
     {
-        wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions";
+        std::wstring const testName = L"ReportedLoadChangeSeparateSecondaryLoadTestPrimaryActions";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, true);
         PLBConfigScopeChange(DummyPLBEnabled, bool, true);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
-        wstring metric = L"MyMetric";
+        std::wstring metric = L"MyMetric";
 
         for (int i = 0; i < 4; i++)
         {
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - three replicas; Default loads are set
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/0/0", metric))));
 
         Guid ftId = CreateGuid(0);
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"S/0, S/1, P/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"S/0, S/1, P/2"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report load values
         std::map<Federation::NodeId, unsigned int> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 22));
+        SecondaryLoad.insert(std::make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 22));
         //SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(2), 13));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 21, SecondaryLoad));
@@ -524,12 +524,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Promote replica at 0 to primary (swap primary secondary)
         NodeId newPrimary = CreateNodeId(0);
-        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(std::wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         expect(1u == CountIf(actionList, ActionMatch(L"0 swap primary 2<=>0", value))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 1, CreateReplicas(L"P/0,S/1,S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 1, CreateReplicas(L"P/0,S/1,S/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
@@ -538,9 +538,9 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
 
         // Drop primary replica
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 2, CreateReplicas(L"P/0/D, S/1, S/2"), -1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 2, CreateReplicas(L"P/0/D, S/1, S/2"), -1));
         fm_->RefreshPLB(Stopwatch::Now());
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 3, CreateReplicas(L"S/1,S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 3, CreateReplicas(L"S/1,S/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values primary drop :
@@ -552,12 +552,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Promote replica at 1 to primary
         newPrimary = CreateNodeId(1);
-        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(std::wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
         actionList = GetActionListString(fm_->MoveActions);
         expect(1u == CountIf(actionList, ActionMatch(L"0 promote secondary 1", value))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 4, CreateReplicas(L"P/1,S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 4, CreateReplicas(L"P/1,S/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
@@ -565,22 +565,22 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
 
         // Add replica
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 5, CreateReplicas(L"P/1,S/2,N/3/B"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 5, CreateReplicas(L"P/1,S/2,N/3/B"), 1));
         fm_->RefreshPLB(Stopwatch::Now());
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 6, CreateReplicas(L"P/1,S/2,N/3"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 6, CreateReplicas(L"P/1,S/2,N/3"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         fm_->ClearMoveActions();
 
         // Move primary to 3 (promote replica at 3 to primary)
         newPrimary = CreateNodeId(3);
-        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(std::wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
         actionList = GetActionListString(fm_->MoveActions);
         expect(1u == CountIf(actionList, ActionMatch(L"0 move primary 1=>3", value))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 7, CreateReplicas(L"S/2,P/3"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 7, CreateReplicas(L"S/2,P/3"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
@@ -588,28 +588,28 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(fm_->PLBTestHelper.CheckLoadValue(serviceName, ftId, metric, ReplicaRole::Secondary, 0, CreateNodeId(2))) << fatal;
 
         // Drop primary replica
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 8, CreateReplicas(L"P/0/D,S/2"), -1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 8, CreateReplicas(L"P/0/D,S/2"), -1));
         fm_->RefreshPLB(Stopwatch::Now());
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 9, CreateReplicas(L"S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 9, CreateReplicas(L"S/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Add replica
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 10, CreateReplicas(L"S/2,N/1/B"), 1));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 10, CreateReplicas(L"S/2,N/1/B"), 1));
         fm_->RefreshPLB(Stopwatch::Now());
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 11, CreateReplicas(L"S/2,N/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 11, CreateReplicas(L"S/2,N/1"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         fm_->ClearMoveActions();
 
         // Promote secondary replica to primary
         newPrimary = CreateNodeId(1);
-        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
+        expect(fm_->PLBTestHelper.TriggerPromoteToPrimary(std::wstring(serviceName), ftId, newPrimary).IsSuccess()) << fatal;
 
         actionList = GetActionListString(fm_->MoveActions);
         expect(1u == CountIf(actionList, ActionMatch(L"0 add primary 1", value))) << fatal;
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, wstring(serviceName), 12, CreateReplicas(L"S/2,P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(ftId, std::wstring(serviceName), 12, CreateReplicas(L"S/2,P/1"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Check load values after promotion :
@@ -618,38 +618,38 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ResetPartitionLoadTest()
     {
-        wstring const testName = L"ResetPartitionLoadTest";
+        std::wstring const testName = L"ResetPartitionLoadTest";
         Trace.WriteInfo(TestFailoverUnitSource, "{0}", testName);
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, true);
         PLBConfigScopeChange(DummyPLBEnabled, bool, true);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
-        wstring metric = L"MyMetric";
+        std::wstring metric = L"MyMetric";
 
         for (int i = 0; i < 3; i++)
         {
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceType = wformatString("{0}Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceType), set<NodeId>()));
+        std::wstring serviceType = wformatString("{0}Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceType), std::set<NodeId>()));
 
         // Create one service with one partition - three replicas; Default loads are set
-        wstring serviceName = wformatString("{0}Service", testName);
+        std::wstring serviceName = wformatString("{0}Service", testName);
         plb.UpdateService(CreateServiceDescription(serviceName, serviceType, true, CreateMetrics(wformatString("{0}/1.0/10/10", metric))));
 
         Guid ftId = CreateGuid(0);
 
-        FailoverUnitDescription ft1 = FailoverUnitDescription(ftId, wstring(serviceName), 0, CreateReplicas(L"S/0, S/1, P/2"), 0);
-        plb.UpdateFailoverUnit(move(FailoverUnitDescription(ft1)));
+        FailoverUnitDescription ft1 = FailoverUnitDescription(ftId, std::wstring(serviceName), 0, CreateReplicas(L"S/0, S/1, P/2"), 0);
+        plb.UpdateFailoverUnit(std::move(FailoverUnitDescription(ft1)));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report load values
         std::map<Federation::NodeId, unsigned int> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(0), 22));
-        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 23));
+        SecondaryLoad.insert(std::make_pair<Federation::NodeId, unsigned int>(CreateNodeId(0), 22));
+        SecondaryLoad.insert(std::make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 23));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 21, SecondaryLoad));
 
@@ -699,7 +699,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("TestFailoverUnitSource", "Random seed: {0}", PLBConfig::GetConfig().InitialRandomSeed);
 
-        fm_ = make_shared<TestFM>();
+        fm_ = std::make_shared<TestFM>();
 
         return true;
     }

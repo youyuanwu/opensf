@@ -20,7 +20,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -42,7 +41,7 @@ public:
 
     virtual BackgroundThreadContextUPtr CreateNewContext() const
     {
-        return make_unique<FailoverUnitHealthReportContext>(failoverManager_, ackedSequence_, initialSequence_);
+        return std::make_unique<FailoverUnitHealthReportContext>(failoverManager_, ackedSequence_, initialSequence_);
     }
 
     virtual void Process(FailoverManager const& fm, FailoverUnit const& failoverUnit)
@@ -111,8 +110,8 @@ LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext()
 
 LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext(/* [out] */ bool & result, FailoverUnitId & failoverUnitId)
 {
-    size_t index;
-    while ((index = static_cast<size_t>(++index_)) < shuffleTable_.size())
+    std::size_t index;
+    while ((index = static_cast<std::size_t>(++index_)) < shuffleTable_.size())
     {
         failoverUnitId = shuffleTable_[index];
 
@@ -147,7 +146,7 @@ void FailoverUnitCache::Visitor::Reset()
 
 FailoverUnitCache::FailoverUnitCache(
     FailoverManager& fm,
-    vector<FailoverUnitUPtr> & failoverUnits,
+    std::vector<FailoverUnitUPtr> & failoverUnits,
     std::int64_t savedLookupVersion,
     Common::ComponentRoot const & root)
     : fm_(fm),
@@ -166,7 +165,7 @@ FailoverUnitCache::FailoverUnitCache(
 {
     FABRIC_SEQUENCE_NUMBER nextSequence = 0;
     std::int64_t plbElapsedMilliseconds;
-    for (size_t i = 0; i < failoverUnits.size(); i++)
+    for (std::size_t i = 0; i < failoverUnits.size(); i++)
     {
         if (failoverUnits[i]->HealthSequence >= nextSequence)
         {
@@ -179,7 +178,7 @@ FailoverUnitCache::FailoverUnitCache(
         }
 
         FailoverUnitId failoverUnitId = failoverUnits[i]->Id;
-        failoverUnits_.insert(make_pair(failoverUnitId, make_shared<FailoverUnitCacheEntry>(fm_, move(failoverUnits[i]))));
+        failoverUnits_.insert(std::make_pair(failoverUnitId, std::make_shared<FailoverUnitCacheEntry>(fm_, std::move(failoverUnits[i]))));
     }
 
     fm_.InBuildFailoverUnitCacheObj.InitializeHealthSequence(nextSequence);
@@ -196,7 +195,7 @@ FailoverUnitCache::FailoverUnitCache(
     }
 }
 
-size_t FailoverUnitCache::get_Count() const
+std::size_t FailoverUnitCache::get_Count() const
 {
     AcquireReadLock grab(lock_);
     return failoverUnits_.size(); 
@@ -215,8 +214,8 @@ void FailoverUnitCache::InsertFailoverUnitInCache(FailoverUnitUPtr && failoverUn
         return;
     }
 
-    auto failoverUnitCacheEntry = make_shared<FailoverUnitCacheEntry>(fm_, move(failoverUnit));
-    auto result = failoverUnits_.insert(make_pair(failoverUnitId, failoverUnitCacheEntry));
+    auto failoverUnitCacheEntry = std::make_shared<FailoverUnitCacheEntry>(fm_, std::move(failoverUnit));
+    auto result = failoverUnits_.insert(std::make_pair(failoverUnitId, failoverUnitCacheEntry));
 
     FailoverUnit & insertedFailoverUnit = *(result.first->second->FailoverUnit);
 
@@ -243,7 +242,7 @@ void FailoverUnitCache::InsertFailoverUnitInCache(FailoverUnitUPtr && failoverUn
     std::int64_t plbElapsedMilliseconds;
     plb_.UpdateFailoverUnit(insertedFailoverUnit.GetPLBFailoverUnitDescription(Stopwatch::Now()), plbElapsedMilliseconds);
 
-    vector<StateMachineActionUPtr> noActions;
+    std::vector<StateMachineActionUPtr> noActions;
     fm_.FTEvents.FTUpdateBackground(failoverUnitId.Guid, *(failoverUnitCacheEntry->FailoverUnit), noActions, insertedFailoverUnit.ReplicaDifference, 0, plbElapsedMilliseconds);
 
     insertedFailoverUnit.ReplicaDifference = 0;   
@@ -405,7 +404,7 @@ ErrorCode FailoverUnitCache::PostUpdateFailoverUnit(
         if (failoverUnit.Old->CurrentConfigurationVersion < failoverUnit->CurrentConfigurationVersion ||
             failoverUnit.Old->IsChangingConfiguration && !failoverUnit->IsChangingConfiguration)
         {
-            wstring secondaryReplicas;
+            std::wstring secondaryReplicas;
             for (auto replica : failoverUnit->CurrentConfiguration.Replicas)
             {
                 if (replica->CurrentConfigurationRole == ReplicaRole::Secondary)
@@ -439,7 +438,7 @@ ErrorCode FailoverUnitCache::PostUpdateFailoverUnit(
         
         if (!failoverUnit->IsStateful && failoverUnit.Old->LookupVersion < failoverUnit->LookupVersion)
         {
-            wstring replicas;
+            std::wstring replicas;
             for (auto replica = failoverUnit->BeginIterator; replica != failoverUnit->EndIterator; replica++)
             {
                 replicas.append(replica->FederationNodeId.ToString());
@@ -541,7 +540,7 @@ ErrorCode FailoverUnitCache::UpdateFailoverUnit(LockedFailoverUnitPtr & failover
 
 void FailoverUnitCache::UpdateFailoverUnitAsync(
     LockedFailoverUnitPtr && failoverUnit,
-    vector<StateMachineActionUPtr> && actions,
+    std::vector<StateMachineActionUPtr> && actions,
     bool isBackground)
 {
     TESTASSERT_IF(
@@ -554,7 +553,7 @@ void FailoverUnitCache::UpdateFailoverUnitAsync(
 
     PreUpdateFailoverUnit(failoverUnit, persistenceState, shouldUpdateLooupVersion, shouldReportHealth);
 
-    FailoverUnitCommitJobItem * commitJobItem = new FailoverUnitCommitJobItem(move(failoverUnit), persistenceState, shouldUpdateLooupVersion, shouldReportHealth, move(actions), isBackground);
+    FailoverUnitCommitJobItem * commitJobItem = new FailoverUnitCommitJobItem(std::move(failoverUnit), persistenceState, shouldUpdateLooupVersion, shouldReportHealth, std::move(actions), isBackground);
 
     fmStore_.BeginUpdateData(
         *(commitJobItem->GetFailoverUnit()),
@@ -566,7 +565,7 @@ void FailoverUnitCache::UpdateFailoverUnitAsync(
             FailoverUnitCommitJobItemUPtr commitJobItemUPtr(commitJobItem);
             commitJobItemUPtr->SetCommitError(error);
             commitJobItemUPtr->SetCommitDuration(commitDuration);
-            fm_.CommitQueue.Enqueue(move(commitJobItemUPtr));
+            fm_.CommitQueue.Enqueue(std::move(commitJobItemUPtr));
         },
         fm_.CreateAsyncOperationRoot());
 }
@@ -575,7 +574,7 @@ void FailoverUnitCache::UpdatePlacementAndLoadBalancer(LockedFailoverUnitPtr & f
 {
     if (failoverUnit.Current->IsOrphaned && !failoverUnit.Old->IsOrphaned)
     {
-        plb_.DeleteFailoverUnit(wstring(failoverUnit->ServiceName), failoverUnit->FailoverUnitDescription.FailoverUnitId.Guid, plbDuration);
+        plb_.DeleteFailoverUnit(std::wstring(failoverUnit->ServiceName), failoverUnit->FailoverUnitDescription.FailoverUnitId.Guid, plbDuration);
         loadCache_.DeleteLoads(failoverUnit->FailoverUnitDescription.FailoverUnitId);
     }
     else if (persistenceState != PersistenceState::ToBeDeleted && !failoverUnit.Current->IsOrphaned)
@@ -604,7 +603,7 @@ FailoverUnitCache::VisitorSPtr FailoverUnitCache::CreateVisitor(bool randomAcces
 FailoverUnitCache::VisitorSPtr FailoverUnitCache::CreateVisitor(bool randomAccess, TimeSpan timeout, bool executeStateMachine) const
 {
     AcquireReadLock grab(lock_);
-    return make_shared<Visitor>(*this, randomAccess, timeout, executeStateMachine);
+    return std::make_shared<Visitor>(*this, randomAccess, timeout, executeStateMachine);
 }
 
 bool FailoverUnitCache::TryProcessTaskAsync(FailoverUnitId failoverUnitId, DynamicStateMachineTaskUPtr & task, Federation::NodeInstance const & from, bool const isFromPLB) const
@@ -623,7 +622,7 @@ bool FailoverUnitCache::TryProcessTaskAsync(FailoverUnitId failoverUnitId, Dynam
         entry = it->second;
     }
 
-    entry->ProcessTaskAsync(move(task), from, isFromPLB);
+    entry->ProcessTaskAsync(std::move(task), from, isFromPLB);
 
     return true;
 }
@@ -740,8 +739,8 @@ void FailoverUnitCache::SaveLookupVersion(std::int64_t lookupVersion)
 }
 
 ErrorCode FailoverUnitCache::GetConsistencyUnitDescriptions(
-    wstring const& serviceName,
-    vector<ConsistencyUnitDescription> & consistencyUnitDescriptions) const
+    std::wstring const& serviceName,
+    std::vector<ConsistencyUnitDescription> & consistencyUnitDescriptions) const
 {
     return fm_.ServiceCacheObj.IterateOverFailoverUnits(
         serviceName,
@@ -805,7 +804,7 @@ void FailoverUnitCache::AddThreadContexts()
         }
         else
         {
-            fm_.BackgroundManagerObj.AddThreadContext(make_unique<FailoverUnitHealthReportContext>(fm_, ackedSequence_, initialSequence_));
+            fm_.BackgroundManagerObj.AddThreadContext(std::make_unique<FailoverUnitHealthReportContext>(fm_, ackedSequence_, initialSequence_));
             addedHealthReportContext = true;
         }
     }

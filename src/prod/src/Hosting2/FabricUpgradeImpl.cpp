@@ -19,7 +19,6 @@ import std;
 import opensf.common.tracing;
 import opensf.win32.errors;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -85,10 +84,10 @@ protected:
         {
             HandleUPtr fabricDeployerThreadHandle;           
 
-            wstring tempOutputFile = File::GetTempFileNameW(owner_.hosting_.NodeWorkFolder);
-            wstring tempErrorFile = File::GetTempFileNameW(owner_.hosting_.NodeWorkFolder);
+            std::wstring tempOutputFile = File::GetTempFileNameW(owner_.hosting_.NodeWorkFolder);
+            std::wstring tempErrorFile = File::GetTempFileNameW(owner_.hosting_.NodeWorkFolder);
 
-            wstring commandLineArguments = wformatString(
+            std::wstring commandLineArguments = wformatString(
                 Constants::FabricDeployer::ValidateAndAnalyzeArguments, 
                 owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(fabricUpgradeSpec_.Version.ConfigVersion.ToString()),                
                 owner_.hosting_.NodeName,
@@ -102,8 +101,8 @@ protected:
                 "ValidateAndAnalyzeFabricUpgradeImpl: FabricDeployerProcess called with {0}",
                 commandLineArguments);
 
-            wstring deployerPath = Path::Combine(Environment::GetExecutablePath(), Constants::FabricDeployer::ExeName);
-            vector<wchar_t> envBlock(0);
+            std::wstring deployerPath = Path::Combine(Environment::GetExecutablePath(), Constants::FabricDeployer::ExeName);
+            std::vector<wchar_t> envBlock(0);
 
 #if defined(PLATFORM_UNIX)   
             // Environment map is only needed in linux since the environment is not 
@@ -163,8 +162,8 @@ protected:
         AsyncOperationSPtr const & thisSPtr,
         Common::ErrorCode const & waitResult,
         std::uint32_t fabricDeployerExitCode,
-        wstring const & tempOutputFile, 
-        wstring const & tempErrorFile)
+        std::wstring const & tempOutputFile,
+        std::wstring const & tempErrorFile)
     {
         if(!waitResult.IsSuccess())
         {
@@ -178,11 +177,11 @@ protected:
         ErrorCode error;
         if (fabricDeployerExitCode != 0 && fabricDeployerExitCode != Constants::FabricDeployer::ExitCode_RestartRequired && fabricDeployerExitCode != Constants::FabricDeployer::ExitCode_RestartNotRequired)
         {
-            wstring fileContent;
+            std::wstring fileContent;
             error = owner_.ReadFabricDeployerTempFile(tempErrorFile, fileContent);
             if(error.IsSuccess())
             {
-                error = ErrorCode(ErrorCodeValue::FabricNotUpgrading, move(fileContent));
+                error = ErrorCode(ErrorCodeValue::FabricNotUpgrading, std::move(fileContent));
             }
             else
             {
@@ -242,11 +241,11 @@ protected:
         TryComplete(thisSPtr, ErrorCodeValue::Success);
     }
 
-    ErrorCode CheckIfRestartRequired(wstring const & validateOutputFileName, /* [out] */ bool & staticParameterModified)
+    ErrorCode CheckIfRestartRequired(std::wstring const & validateOutputFileName, /* [out] */ bool & staticParameterModified)
     {
         staticParameterModified = false;
 
-        wstring fileContent;
+        std::wstring fileContent;
         auto error = owner_.ReadFabricDeployerTempFile(validateOutputFileName, fileContent);
         if(!error.IsSuccess())
         {
@@ -258,11 +257,11 @@ protected:
             return error;
         }
 
-        vector<wstring> tokens;
+        std::vector<std::wstring> tokens;
 #ifdef PLATFORM_UNIX
-        StringUtility::SplitOnString<wstring>(StringUtility::ToWString(fileContent), tokens, L"\n", false);
+        StringUtility::SplitOnString<std::wstring>(StringUtility::ToWString(fileContent), tokens, L"\n", false);
 #else
-		StringUtility::SplitOnString<wstring>(StringUtility::ToWString(fileContent), tokens, L"\r\n", false);
+		StringUtility::SplitOnString<std::wstring>(StringUtility::ToWString(fileContent), tokens, L"\r\n", false);
 #endif
 
         ASSERT_IF(tokens.size() == 0 || tokens.size() % 4 != 0, "The fileContent is invalid : {0}", fileContent);
@@ -270,9 +269,9 @@ protected:
         int index = 0;
         do
         {
-            wstring section = tokens[index++];
-            wstring key = tokens[index++];
-            wstring value = tokens[index++];
+            std::wstring section = tokens[index++];
+            std::wstring key = tokens[index++];
+            std::wstring value = tokens[index++];
             bool isEncrypted = StringUtility::AreEqualCaseInsensitive(tokens[index++], L"true");
 
             auto configStore = ComProxyConfigStore::Create();
@@ -395,7 +394,7 @@ protected:
 
     void CodeUpgrade(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring dataRoot, logRoot;
+        std::wstring dataRoot, logRoot;
         auto error = FabricEnvironment::GetFabricDataRoot(dataRoot);
         if(!error.IsSuccess())
         {
@@ -426,13 +425,13 @@ protected:
         // Write the installer script only if the target code package is a MSI or Cab File
         bool useFabricInstallerService = false;
         bool isCabFilePresent = false;
-		wstring installerFilePath = owner_.fabricUpgradeRunLayout_.GetPatchFile(fabricUpgradeSpec_.Version.CodeVersion.ToString());
+		std::wstring installerFilePath = owner_.fabricUpgradeRunLayout_.GetPatchFile(fabricUpgradeSpec_.Version.CodeVersion.ToString());
         bool isInstallerFilePresent = File::Exists(installerFilePath);
-        wstring downloadedFabricPackage(L"");
+        std::wstring downloadedFabricPackage(L"");
         if (isInstallerFilePresent)
         {
 #if defined(PLATFORM_UNIX)
-			downloadedFabricPackage = move(installerFilePath);
+			downloadedFabricPackage = std::move(installerFilePath);
 #else
             std::uint32_t useFabricInstallerSvc;
             RegistryKey regKey(FabricConstants::FabricRegistryKeyPath, true, true);
@@ -440,7 +439,7 @@ protected:
                 && regKey.GetValue(FabricConstants::UseFabricInstallerSvcKeyName, useFabricInstallerSvc)
                 && useFabricInstallerSvc == 1UL)
             {
-                downloadedFabricPackage = move(installerFilePath);
+                downloadedFabricPackage = std::move(installerFilePath);
                 useFabricInstallerService = true;
                 WriteInfo(
                     TraceType,
@@ -452,7 +451,7 @@ protected:
         }
         else
         {
-            downloadedFabricPackage = move(owner_.fabricUpgradeRunLayout_.GetCabPatchFile(fabricUpgradeSpec_.Version.CodeVersion.ToString()));
+            downloadedFabricPackage = std::move(owner_.fabricUpgradeRunLayout_.GetCabPatchFile(fabricUpgradeSpec_.Version.CodeVersion.ToString()));
             isCabFilePresent = File::Exists(downloadedFabricPackage);
             if (isCabFilePresent)
             {
@@ -481,7 +480,7 @@ protected:
             }
         }
         
-        wstring installationScriptFilePath(L"");
+        std::wstring installationScriptFilePath(L"");
         if (useFabricInstallerService)
         {
             // If Fabric installer service is running, wait till it stops
@@ -504,7 +503,7 @@ protected:
         else
         {
             installationScriptFilePath = fabricDeploymentSpec.GetInstallerScriptFile(owner_.hosting_.NodeName);
-            wstring installationLogFilePath = fabricDeploymentSpec.GetInstallerLogFile(owner_.hosting_.NodeName, fabricUpgradeSpec_.Version.CodeVersion.ToString());
+            std::wstring installationLogFilePath = fabricDeploymentSpec.GetInstallerLogFile(owner_.hosting_.NodeName, fabricUpgradeSpec_.Version.CodeVersion.ToString());
             error = WriteInstallationScriptFile(installationScriptFilePath, installationLogFilePath, isCabFilePresent);
             WriteTrace(
                 error.ToLogLevel(),
@@ -519,7 +518,7 @@ protected:
             }
         }
 
-        wstring targetInformationFilePath = fabricDeploymentSpec.GetTargetInformationFile();
+        std::wstring targetInformationFilePath = fabricDeploymentSpec.GetTargetInformationFile();
         error = WriteTargetInformationFile(targetInformationFilePath, downloadedFabricPackage, useFabricInstallerService);
         WriteTrace(
             error.ToLogLevel(),
@@ -534,9 +533,9 @@ protected:
         }
 
 #if defined(PLATFORM_UNIX)    
-		wstring upgradeArgs = targetInformationFilePath;/* arguments */
+		std::wstring upgradeArgs = targetInformationFilePath;/* arguments */
 #else
-        wstring upgradeArgs = L"" /* arguments */;
+        std::wstring upgradeArgs = L"" /* arguments */;
 #endif
 
         if (!useFabricInstallerService)
@@ -597,10 +596,10 @@ protected:
         TryComplete(operation->Parent, error);        
     }
 
-    ErrorCode WriteTargetInformationFile(wstring const & targetInformationFilePath, wstring const & targetPackagePath, bool)
+    ErrorCode WriteTargetInformationFile(std::wstring const & targetInformationFilePath, std::wstring const & targetPackagePath, bool)
     {
-        wstring currentInstallationElement(L"");
-        wstring currentClusterManifestFile = move(owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(currentFabricVersionInstance_.Version.ConfigVersion.ToString()));
+        std::wstring currentInstallationElement(L"");
+        std::wstring currentClusterManifestFile = std::move(owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(currentFabricVersionInstance_.Version.ConfigVersion.ToString()));
         bool isCurrentMsi = false;
         bool isCurrentCab = false;
         bool isWindowsUpdate = false;
@@ -609,10 +608,10 @@ protected:
         // Current Installation element is set only if both the cluster manifest and MSI/CodePackage are present
         if (File::Exists(currentClusterManifestFile))
         {
-	        wstring currentCodeVersion = move(currentFabricVersionInstance_.Version.CodeVersion.ToString());
-	        wstring currentMsiPackagePath = move(owner_.fabricUpgradeRunLayout_.GetPatchFile(currentCodeVersion));
-            wstring currentCabPackagePath = move(owner_.fabricUpgradeRunLayout_.GetCabPatchFile(currentCodeVersion));
-            wstring currentPackagePath(L"");
+	        std::wstring currentCodeVersion = std::move(currentFabricVersionInstance_.Version.CodeVersion.ToString());
+	        std::wstring currentMsiPackagePath = std::move(owner_.fabricUpgradeRunLayout_.GetPatchFile(currentCodeVersion));
+            std::wstring currentCabPackagePath = std::move(owner_.fabricUpgradeRunLayout_.GetCabPatchFile(currentCodeVersion));
+            std::wstring currentPackagePath(L"");
             if (File::Exists(currentMsiPackagePath))
             {
                 currentPackagePath = currentMsiPackagePath;
@@ -674,8 +673,8 @@ protected:
             }
         }
 
-        wstring targetInstallationElement(L"");
-        wstring targetCodeVersion = fabricUpgradeSpec_.Version.CodeVersion.ToString();
+        std::wstring targetInstallationElement(L"");
+        std::wstring targetCodeVersion = fabricUpgradeSpec_.Version.CodeVersion.ToString();
         if (!isWindowsUpdate && Path::GetExtension(targetPackagePath) == L".cab")
         {
             // Target code package is a XCOPY package
@@ -703,13 +702,13 @@ protected:
         }
 
 #if defined(PLATFORM_UNIX)
-       wstring targetInformationContentUtf16 = wformatString(
+       std::wstring targetInformationContentUtf16 = wformatString(
             Constants::FabricUpgrade::TargetInformationXmlContent,
             currentInstallationElement,
             targetInstallationElement);
-        string targetInformationContent = StringUtility::Utf16ToUtf8(targetInformationContentUtf16);
+        std::string targetInformationContent = StringUtility::Utf16ToUtf8(targetInformationContentUtf16);
 #else
-        wstring targetInformationContent = wformatString(
+        std::wstring targetInformationContent = wformatString(
             Constants::FabricUpgrade::TargetInformationXmlContent,
             currentInstallationElement,
             targetInstallationElement);
@@ -728,7 +727,7 @@ protected:
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode WriteInstallationScriptFile(wstring const & installationScriptFilePath, wstring const & installationLogFilePath, bool const & useCabFile)
+    ErrorCode WriteInstallationScriptFile(std::wstring const & installationScriptFilePath, std::wstring const & installationLogFilePath, bool const & useCabFile)
     {
         if (File::Exists(installationScriptFilePath))
         {
@@ -736,7 +735,7 @@ protected:
         }
 
 #if defined(PLATFORM_UNIX)
-        wstring installerFile = Path::Combine(Environment::GetExecutablePath(), Constants::FabricUpgrade::LinuxPackageInstallerScriptFileName);
+        std::wstring installerFile = Path::Combine(Environment::GetExecutablePath(), Constants::FabricUpgrade::LinuxPackageInstallerScriptFileName);
         return File::Copy(installerFile, installationScriptFilePath);
 #else
 
@@ -747,14 +746,14 @@ protected:
             return error;
         }                        
 
-        wstring installCommand = L"";
-        wstring execCommand = L"";
+        std::wstring installCommand = L"";
+        std::wstring execCommand = L"";
         if (useCabFile)
         {
-            wstring currentFabricCodeVersion = currentFabricVersionInstance_.Version.CodeVersion.ToString();
-            wstring upgradeCodeVersion = fabricUpgradeSpec_.Version.CodeVersion.ToString();
+            std::wstring currentFabricCodeVersion = currentFabricVersionInstance_.Version.CodeVersion.ToString();
+            std::wstring upgradeCodeVersion = fabricUpgradeSpec_.Version.CodeVersion.ToString();
 
-            string stopFabricHostSvcAnsi;
+            std::string stopFabricHostSvcAnsi;
             StringUtility::UnicodeToAnsi(*Constants::FabricUpgrade::StopFabricHostServiceCommand, stopFabricHostSvcAnsi);
             fileWriter.WriteLine(stopFabricHostSvcAnsi);
 
@@ -781,10 +780,10 @@ protected:
                 installationLogFilePath);         
         }
 
-        string installCommandAnsi;        
+        std::string installCommandAnsi;
         StringUtility::UnicodeToAnsi(installCommand, installCommandAnsi);
 
-        string startFabricHostSvcAnsi;
+        std::string startFabricHostSvcAnsi;
         StringUtility::UnicodeToAnsi(*Constants::FabricUpgrade::StartFabricHostServiceCommand, startFabricHostSvcAnsi);
 
         fileWriter.WriteLine(installCommandAnsi);
@@ -797,7 +796,7 @@ protected:
     }
 
 #if defined(PLATFORM_UNIX)
-    ErrorCode SwapUpdaterService(wstring const& fabricPackagePath, FabricDeploymentSpecification & fabricDeploymentSpec)
+    ErrorCode SwapUpdaterService(std::wstring const& fabricPackagePath, FabricDeploymentSpecification & fabricDeploymentSpec)
     {
         Common::LinuxPackageManagerType::Enum packageManagerType;
         auto error = FabricEnvironment::GetLinuxPackageManagerType(packageManagerType);
@@ -805,12 +804,12 @@ protected:
         CODING_ERROR_ASSERT(packageManagerType != Common::LinuxPackageManagerType::Enum::Unknown);
 
         std::uint32_t dwErr = 0;
-        string command;
+        std::string command;
 
         // Extract doupgrade.sh to [DataRoot]/doupgrade.sh
-        wstring const & filename = Constants::FabricUpgrade::LinuxUpgradeScriptFileName;
-        wstring metaDirectory = Path::Combine(fabricDeploymentSpec.DataRoot, Constants::FabricUpgrade::LinuxUpgradeMetadataDirectoryName);
-        wstring upgradeScriptMetaPath = Path::Combine(metaDirectory, filename);
+        std::wstring const & filename = Constants::FabricUpgrade::LinuxUpgradeScriptFileName;
+        std::wstring metaDirectory = Path::Combine(fabricDeploymentSpec.DataRoot, Constants::FabricUpgrade::LinuxUpgradeMetadataDirectoryName);
+        std::wstring upgradeScriptMetaPath = Path::Combine(metaDirectory, filename);
 
         if (!Directory::Exists(metaDirectory))
         {
@@ -827,9 +826,9 @@ protected:
             case Common::LinuxPackageManagerType::Enum::Deb:
             {
                 // Write debian control data file to [DataRoot]/meta/
-                wstring metaFilename = wformatString(Constants::FabricUpgrade::LinuxUpgradeScriptMetaFileNameFormat, Constants::FabricUpgrade::LinuxUpgradeScript_RollbackCutoffVersion);
-                string metaFilePathInArchive = formatString("./{0}", metaFilename);
-                wstring metaFilePath = Path::Combine(metaDirectory, metaFilename);
+                std::wstring metaFilename = wformatString(Constants::FabricUpgrade::LinuxUpgradeScriptMetaFileNameFormat, Constants::FabricUpgrade::LinuxUpgradeScript_RollbackCutoffVersion);
+                std::string metaFilePathInArchive = formatString("./{0}", metaFilename);
+                std::wstring metaFilePath = Path::Combine(metaDirectory, metaFilename);
 
                 command = formatString(
                     "dpkg-deb --ctrl-tarfile '{0}' | tar --directory '{1}' -x '{2}'",
@@ -866,16 +865,16 @@ protected:
             }
             case Common::LinuxPackageManagerType::Enum::Rpm:
             {
-                string filenameEscaped = formatString("{0}", filename);
-                StringUtility::Replace(filenameEscaped, string("."), string("\\."));
+                std::string filenameEscaped = formatString("{0}", filename);
+                StringUtility::Replace(filenameEscaped, std::string("."), std::string("\\."));
 
-                string metaPayloadExtractPathEscaped = Constants::FabricUpgrade::MetaPayloadDefaultExtractPath;
-                StringUtility::Replace(metaPayloadExtractPathEscaped, string("."), string("\\."));
-                StringUtility::Replace(metaPayloadExtractPathEscaped, string("/"), string("\\/"));
+                std::string metaPayloadExtractPathEscaped = Constants::FabricUpgrade::MetaPayloadDefaultExtractPath;
+                StringUtility::Replace(metaPayloadExtractPathEscaped, std::string("."), std::string("\\."));
+                StringUtility::Replace(metaPayloadExtractPathEscaped, std::string("/"), std::string("\\/"));
 
-                string metaFileWritePathEscaped = formatString("{0}", upgradeScriptMetaPath);
-                StringUtility::Replace(metaFileWritePathEscaped, string("."), string("\\."));
-                StringUtility::Replace(metaFileWritePathEscaped, string("/"), string("\\/"));
+                std::string metaFileWritePathEscaped = formatString("{0}", upgradeScriptMetaPath);
+                StringUtility::Replace(metaFileWritePathEscaped, std::string("."), std::string("\\."));
+                StringUtility::Replace(metaFileWritePathEscaped, std::string("/"), std::string("\\/"));
 
                 command = formatString(
                     "rpm -qp --scripts \"{0}\" | sed '/^#FilePayload: {1}/,/^#EndFilePayload/!d;//d' | sed 's/{2}/\"{3}\"/g' | xargs -0 bash -c && chmod +x \"{4}\"",
@@ -914,7 +913,7 @@ protected:
         }
 
         // Move [DataRoot]/meta/doupgrade.sh to data root base
-        wstring newServiceScriptFilePath = fabricDeploymentSpec.GetUpgradeScriptFile(owner_.hosting_.NodeName);
+        std::wstring newServiceScriptFilePath = fabricDeploymentSpec.GetUpgradeScriptFile(owner_.hosting_.NodeName);
         error = File::MoveTransacted(upgradeScriptMetaPath, newServiceScriptFilePath, true);
         if (!error.IsSuccess())
         {
@@ -923,11 +922,11 @@ protected:
         }
 
         // Swap the upgrade service line to use the doupgrade.sh script of the new deb/rpm installer package
-        wstring servicePath; 
+        std::wstring servicePath;
         error = FabricEnvironment::GetUpdaterServicePath(servicePath);
         ASSERT_IF(!error.IsSuccess(), "GetUpdaterServicePath failed. Error: {0}", error);
 
-        wstring tmpServicePath = Path::Combine(fabricDeploymentSpec.DataRoot, L"tmpUpdaterService.service");
+        std::wstring tmpServicePath = Path::Combine(fabricDeploymentSpec.DataRoot, L"tmpUpdaterService.service");
         if (File::Exists(tmpServicePath))
         {
             error = File::Delete2(tmpServicePath, true);
@@ -937,8 +936,8 @@ protected:
             }
         }
 
-        string replacementExecStart = formatString("ExecStart={0} \\$PathToTargetInfoFile", newServiceScriptFilePath);
-        StringUtility::Replace(replacementExecStart, string("/"), string("\\/")); // escape slashes for sed call
+        std::string replacementExecStart = formatString("ExecStart={0} \\$PathToTargetInfoFile", newServiceScriptFilePath);
+        StringUtility::Replace(replacementExecStart, std::string("/"), std::string("\\/")); // escape slashes for sed call
 
         command = formatString("cat \"{0}\" | sed \"s/^ExecStart=.*/{1}/g\" > \"{2}\"", servicePath, replacementExecStart, tmpServicePath);
 
@@ -985,10 +984,10 @@ protected:
 
     void ConfigUpgrade(AsyncOperationSPtr const & thisSPtr, bool instanceIdOnlyUpgrade)
     {                
-        wstring tempErrorFile = File::GetTempFileNameW(owner_.hosting_.NodeWorkFolder);
-        wstring pathToClusterManifest = owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(fabricUpgradeSpec_.Version.ConfigVersion.ToString());            
+        std::wstring tempErrorFile = File::GetTempFileNameW(owner_.hosting_.NodeWorkFolder);
+        std::wstring pathToClusterManifest = owner_.fabricUpgradeRunLayout_.GetClusterManifestFile(fabricUpgradeSpec_.Version.ConfigVersion.ToString());
         
-        wstring upgradeArgument;
+        std::wstring upgradeArgument;
         if(instanceIdOnlyUpgrade)
         {
             upgradeArgument = wformatString(
@@ -1009,7 +1008,7 @@ protected:
                 tempErrorFile);
         }
 
-        wstring deployerPath = Path::Combine(Environment::GetExecutablePath(), Constants::FabricDeployer::ExeName);
+        std::wstring deployerPath = Path::Combine(Environment::GetExecutablePath(), Constants::FabricDeployer::ExeName);
 
         WriteInfo(                        
             TraceType,
@@ -1028,7 +1027,7 @@ protected:
         FinishConfigUpgrade(operation, true, tempErrorFile);
     }
 
-    void FinishConfigUpgrade(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously, wstring const & tempErrorFile)
+    void FinishConfigUpgrade(AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously, std::wstring const & tempErrorFile)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynhronously)
         {
@@ -1038,11 +1037,11 @@ protected:
         auto error = owner_.hosting_.FabricActivatorClientObj->EndFabricUpgrade(operation);        
         if(!error.IsSuccess())
         {
-            wstring fileContent;
+            std::wstring fileContent;
             auto fileReadError = owner_.ReadFabricDeployerTempFile(tempErrorFile, fileContent);
             if(fileReadError.IsSuccess())
             {
-                error = ErrorCode(error.ReadValue(), move(fileContent));
+                error = ErrorCode(error.ReadValue(), std::move(fileContent));
             }
             else
             {
@@ -1160,7 +1159,7 @@ ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & fil
 
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
-    vector<::byte> buffer(fileSize);
+    std::vector<::byte> buffer(fileSize);
 
     if((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
     {
@@ -1168,7 +1167,7 @@ ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & fil
         buffer.push_back(0);
 
         // skip byte-order mark
-        fileContent = wstring(reinterpret_cast<wchar_t *>(&buffer[2]));
+        fileContent = std::wstring(reinterpret_cast<wchar_t *>(&buffer[2]));
         error = ErrorCodeValue::Success;
     }
     else

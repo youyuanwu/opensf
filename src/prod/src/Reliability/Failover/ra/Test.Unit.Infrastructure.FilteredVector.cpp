@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+import std;
 import boost.ut;
 import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.testing;
@@ -13,7 +14,6 @@ using boost::ut::fatal;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -27,15 +27,15 @@ typedef Infrastructure::FilteredVector<int, Functor> FilteredVectorType;
 class TestFilteredVector
 {
 protected:    
-    void RunAndVerify(initializer_list<int> initialE, initializer_list<int> expectedE)
+    void RunAndVerify(std::initializer_list<int> initialE, std::initializer_list<int> expectedE)
     {
-        vector<int> initial(initialE.begin(), initialE.end());
-        vector<int> expected(expectedE.begin(), expectedE.end());
+        std::vector<int> initial(initialE.begin(), initialE.end());
+        std::vector<int> expected(expectedE.begin(), expectedE.end());
 
         Functor f;
         FilteredVectorType obj(initial, f);
 
-        vector<int> actual;
+        std::vector<int> actual;
         for (auto it : obj.View())
         {
             actual.push_back(it);
@@ -44,17 +44,17 @@ protected:
         Verify::VectorStrict(expected, actual);
     }
 
-    void ClearAndVerify(initializer_list<int> initialE, initializer_list<int> finalE)
+    void ClearAndVerify(std::initializer_list<int> initialE, std::initializer_list<int> finalE)
     {
-        vector<int> initial(initialE.begin(), initialE.end());
-        vector<int> expected(finalE.begin(), finalE.end());
+        std::vector<int> initial(initialE.begin(), initialE.end());
+        std::vector<int> expected(finalE.begin(), finalE.end());
 
         Functor f;
         FilteredVectorType obj(initial, f);
 
         obj.Clear();
 
-        vector<int> filtered;
+        std::vector<int> filtered;
         for (auto it : obj.View())
         {
             filtered.push_back(it);
@@ -64,9 +64,9 @@ protected:
         Verify::VectorStrict(expected, initial);
     }
 
-    void VerifyIsEmpty(initializer_list<int> initialE, bool expected)
+    void VerifyIsEmpty(std::initializer_list<int> initialE, bool expected)
     {
-        vector<int> initial(initialE.begin(), initialE.end());
+        std::vector<int> initial(initialE.begin(), initialE.end());
 
         Functor f;
         FilteredVectorType obj(initial, f);
@@ -132,16 +132,16 @@ void Cases::IntermediateElement()
 
 void Cases::ConstVector()
 {
-    vector<int> initial;
+    std::vector<int> initial;
     initial.push_back(0); initial.push_back(1);
 
-    vector<int> expected;
+    std::vector<int> expected;
     expected.push_back(0);
 
     Functor f;
     const FilteredVectorType obj(initial, f);
 
-    vector<int> actual;
+    std::vector<int> actual;
     for (auto const & item : obj.View())
     {
         actual.push_back(item);
@@ -157,7 +157,7 @@ void Cases::ClearEmpty()
 
 void Cases::RepeatedTraversalReflectsChangesToTheVector()
 {
-    vector<int> values{1, 2, 4, 5};
+    std::vector<int> values{1, 2, 4, 5};
     FilteredVectorType filtered(values, Functor{});
     auto const & readOnly = filtered;
     static_assert(std::is_same_v<decltype(readOnly.View().front()), int const &>);

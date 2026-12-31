@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -21,17 +20,17 @@ ActivateContainerReply::ActivateContainerReply()
 
 ActivateContainerReply::ActivateContainerReply(
     ErrorCode const & error,
-    wstring const & errorMessage,
-    wstring const & containerId)
+    std::wstring const & errorMessage,
+    std::wstring const & containerId)
     : error_(error)
     , errorMessage_(errorMessage)
     , containerId_(containerId)
 {
 }
 
-wstring && ActivateContainerReply::TakeErrorMessage()
+std::wstring && ActivateContainerReply::TakeErrorMessage()
 {
-    return move(errorMessage_);
+    return std::move(errorMessage_);
 }
 
 void ActivateContainerReply::WriteTo(TextWriter & w, FormatOptions const &) const

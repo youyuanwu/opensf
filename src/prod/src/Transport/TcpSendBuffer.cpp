@@ -19,7 +19,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -27,8 +26,8 @@ namespace
 
     atomic_uint64 frameCount(0);
 
-    const static size_t FrameQueueBiqueChunkSize = (1024 * 32) / sizeof(TcpSendBuffer::Frame);
-    const static size_t SendBatchBufferCountLimit = 1024; // writev on Linux limit buffer count to 1024
+    const static std::size_t FrameQueueBiqueChunkSize = (1024 * 32) / sizeof(TcpSendBuffer::Frame);
+    const static std::size_t SendBatchBufferCountLimit = 1024; // writev on Linux limit buffer count to 1024
 }
 
 TcpSendBuffer::Frame::Frame(
@@ -64,7 +63,7 @@ TcpSendBuffer::Frame::~Frame()
     TcpConnection::WriteNoise(TraceType, "Frame dtor: count = {0}", count);
 }
 
-size_t TcpSendBuffer::Frame::FrameLength() const
+std::size_t TcpSendBuffer::Frame::FrameLength() const
 {
     if (encrypted_.empty())
     {
@@ -77,7 +76,7 @@ size_t TcpSendBuffer::Frame::FrameLength() const
 
 MessageUPtr TcpSendBuffer::Frame::Dispose()
 {
-    auto message = move(message_);
+    auto message = std::move(message_);
     Frame::~Frame();
     return message; 
 }
@@ -280,7 +279,7 @@ TcpSendBuffer::TcpSendBuffer(TcpConnection* connectionPtr)
 {
 }
 
-size_t TcpSendBuffer::MessageCount() const
+std::size_t TcpSendBuffer::MessageCount() const
 {
     return messageQueue_.size();
 }
@@ -306,7 +305,7 @@ void TcpSendBuffer::DropExpiredMessage(Frame & frame)
     if (frame.Message()->HasSendStatusCallback())
     {
         auto msg = frame.Dispose();
-        msg->OnSendStatus(ErrorCodeValue::MessageExpired, move(msg));
+        msg->OnSendStatus(ErrorCodeValue::MessageExpired, std::move(msg));
     }
     else
     {
@@ -358,21 +357,21 @@ ErrorCode TcpSendBuffer::Prepare()
     return error;
 }
 
-void TcpSendBuffer::Consume(size_t length)
+void TcpSendBuffer::Consume(std::size_t length)
 {
     if (length == 0)
     {
         return;
     }
 
-    Invariant(totalBufferedBytes_ > 0 && (size_t)totalBufferedBytes_ >= length);
+    Invariant(totalBufferedBytes_ > 0 && (std::size_t)totalBufferedBytes_ >= length);
     Invariant(length == sendingLength_);
 
     auto messageCountBefore = MessageCount();
     auto totalBufferedBytesBefore = totalBufferedBytes_;
 
     FrameQueue::iterator frame = messageQueue_.begin();
-    size_t consumedBytes = 0;
+    std::size_t consumedBytes = 0;
     while ((consumedBytes < length) && (frame != messageQueue_.end()))
     {
         if (frame->Message())
@@ -392,7 +391,7 @@ void TcpSendBuffer::Consume(size_t length)
             if (frame->Message()->HasSendStatusCallback())
             {
                 auto msg = frame->Dispose();
-                msg->OnSendStatus(ErrorCodeValue::Success, move(msg));
+                msg->OnSendStatus(ErrorCodeValue::Success, std::move(msg));
             }
             else
             {
@@ -445,7 +444,7 @@ void TcpSendBuffer::Abort()
 
         if (message->HasSendStatusCallback())
         {
-            message->OnSendStatus(sendError, move(message));
+            message->OnSendStatus(sendError, std::move(message));
         }
     }
 
@@ -466,7 +465,7 @@ void TcpSendBuffer::Abort()
             if (frame->Message()->HasSendStatusCallback())
             {
                 auto msg = frame->Dispose();
-                msg->OnSendStatus(sendError, move(msg));
+                msg->OnSendStatus(sendError, std::move(msg));
             }
             else
             {
@@ -508,7 +507,7 @@ void TcpSendBuffer::EnqueueImpl(MessageUPtr && message, TimeSpan expiration, boo
             (std::uint32_t)totalBufferedBytes_);
     }
 
-    messageQueue_.emplace_back(move(message), securityProviderMask_, expiration, shouldEncrypt);
+    messageQueue_.emplace_back(std::move(message), securityProviderMask_, expiration, shouldEncrypt);
     totalBufferedBytes_ += messageQueue_.back().FrameLength();
 }
 

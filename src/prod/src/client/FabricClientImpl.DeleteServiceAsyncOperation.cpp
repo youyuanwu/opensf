@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Client
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
     using namespace Management::ClusterManager;
@@ -25,7 +24,7 @@ namespace Client
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent,
         /* [in][optional] */ ErrorCode && passThroughError)
-        : ClientAsyncOperationBase(client, FabricActivityHeader(Guid::NewGuid()), move(passThroughError), timeout, callback, parent)
+        : ClientAsyncOperationBase(client, FabricActivityHeader(Guid::NewGuid()), std::move(passThroughError), timeout, callback, parent)
         , description_(description)
         , activityHeader_(Common::Guid::NewGuid())
     {
@@ -110,7 +109,7 @@ namespace Client
         request->Headers.Replace(activityHeader_);
 
         auto inner = this->Client.BeginInternalForwardToService(
-            move(request),
+            std::move(request),
             this->RemainingTime,
             [this](AsyncOperationSPtr const & operation) 
             {

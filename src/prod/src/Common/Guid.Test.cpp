@@ -5,6 +5,7 @@
 
 #include "Common/Guid.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -12,7 +13,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     class GuidTests
     {
@@ -29,7 +29,7 @@ namespace Common
     void Cases::TestGuidSerializeDeserialize()
     {
         Guid g1 = Guid::NewGuid();
-        wstring str = g1.ToString();
+        std::wstring str = g1.ToString();
         Guid g2;
         Guid::TryParse(str, g2);
         expect(g1.ToStringA() == g2.ToStringA()) << fatal;
@@ -37,20 +37,20 @@ namespace Common
 
     void Cases::ToString_Format_N_Success()
     {
-        wstring expectedString(L"000007c300060010000102040810217f");
+        std::wstring expectedString(L"000007c300060010000102040810217f");
 
         Guid inputGuid(1987, 6, 16, 0, 1, 2, 4, 8, 16, 33, 127);
-        wstring outputString = inputGuid.ToString('N');
+        std::wstring outputString = inputGuid.ToString('N');
 
         expect(expectedString == outputString) << fatal;
     }
 
     void Cases::ToString_Format_D_Success()
     {
-        wstring expectedString(L"000007c3-0006-0010-0001-02040810217f");
+        std::wstring expectedString(L"000007c3-0006-0010-0001-02040810217f");
 
         Guid inputGuid(1987, 6, 16, 0, 1, 2, 4, 8, 16, 33, 127);
-        wstring outputString = inputGuid.ToString('D');
+        std::wstring outputString = inputGuid.ToString('D');
 
         expect(expectedString == outputString) << fatal;
     }

@@ -6,10 +6,10 @@
 #include "Test.Utility.ContextTypes.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -107,7 +107,7 @@ namespace
 class TestRunner
 {
 public:
-    typedef function<FabricUpgradeStalenessCheckResult::Enum(FabricVersionInstance const &, FabricVersionInstance const&)> CheckFunctionPtr;
+    typedef std::function<FabricUpgradeStalenessCheckResult::Enum(FabricVersionInstance const &, FabricVersionInstance const&)> CheckFunctionPtr;
 
     TestRunner(CheckFunctionPtr func)
         : func_(func)
@@ -124,13 +124,13 @@ public:
         FabricUpgradeStalenessCheckResult::Enum expected);
 
     void ExecuteAndVerifyAllCodeVersionsForIncoming(
-        wstring const & log,
+        std::wstring const & log,
         std::uint64_t nodeInstance,
         FabricVersionInstance const & incoming,
         FabricUpgradeStalenessCheckResult::Enum expected);
 
     void ExecuteAndVerifyAllCodeVersionsForIncoming(
-        wstring const & log,
+        std::wstring const & log,
         std::uint64_t nodeInstance,
         FabricVersionInstance const & incoming,
         FabricUpgradeStalenessCheckResult::Enum expectedVnMinusOne,
@@ -159,7 +159,7 @@ void TestRunner::ExecuteAndVerifyWithBaselineAndWithoutBaseline(
 }
 
 void TestRunner::ExecuteAndVerifyAllCodeVersionsForIncoming(
-    wstring const & log,
+    std::wstring const & log,
     std::uint64_t nodeInstance,
     FabricVersionInstance const & incoming,
     FabricUpgradeStalenessCheckResult::Enum expected)
@@ -174,7 +174,7 @@ void TestRunner::ExecuteAndVerifyAllCodeVersionsForIncoming(
 }
 
 void TestRunner::ExecuteAndVerifyAllCodeVersionsForIncoming(
-    wstring const & log,
+    std::wstring const & log,
     std::uint64_t nodeInstance,
     FabricVersionInstance const & incoming,
     FabricUpgradeStalenessCheckResult::Enum expectedVnMinusOne,

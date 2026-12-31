@@ -3,17 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.hosting.activation;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 using namespace Hosting2;
-using namespace std;
 
 ConfigureSecurityPrincipalRequest::ConfigureSecurityPrincipalRequest()
     : nodeId_(),
@@ -27,8 +24,8 @@ ConfigureSecurityPrincipalRequest::ConfigureSecurityPrincipalRequest()
 }
 
 ConfigureSecurityPrincipalRequest::ConfigureSecurityPrincipalRequest(
-    wstring const & nodeId,
-    wstring const & applicationId,
+    std::wstring const & nodeId,
+    std::wstring const & applicationId,
     std::uint32_t applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     int const allowedUserCreationFailureCount,
@@ -45,13 +42,13 @@ ConfigureSecurityPrincipalRequest::ConfigureSecurityPrincipalRequest(
 }
 
 ConfigureSecurityPrincipalRequest::ConfigureSecurityPrincipalRequest(ConfigureSecurityPrincipalRequest && other)
-    : nodeId_(move(other.nodeId_)),
-    applicationId_(move(other.applicationId_)),
-    applicationPackageCounter_(move(other.applicationPackageCounter_)),
-    principalsDescription_(move(other.principalsDescription_)),
-    allowedUserCreationFailureCount_(move(other.allowedUserCreationFailureCount_)),
-    configureForNode_(move(other.configureForNode_)),
-    updateExisting_(move(other.updateExisting_))
+    : nodeId_(std::move(other.nodeId_)),
+    applicationId_(std::move(other.applicationId_)),
+    applicationPackageCounter_(std::move(other.applicationPackageCounter_)),
+    principalsDescription_(std::move(other.principalsDescription_)),
+    allowedUserCreationFailureCount_(std::move(other.allowedUserCreationFailureCount_)),
+    configureForNode_(std::move(other.configureForNode_)),
+    updateExisting_(std::move(other.updateExisting_))
 {
 }
 
@@ -60,13 +57,13 @@ ConfigureSecurityPrincipalRequest & ConfigureSecurityPrincipalRequest::operator=
 {
     if (this != &other)
     {
-        nodeId_ = move(other.nodeId_);
-        applicationId_ = move(other.applicationId_);
-        applicationPackageCounter_ = move(other.applicationPackageCounter_);
-        principalsDescription_ = move(other.principalsDescription_);
-        allowedUserCreationFailureCount_ = move(other.allowedUserCreationFailureCount_);
-        configureForNode_ = move(other.configureForNode_);
-        updateExisting_ = move(other.updateExisting_);
+        nodeId_ = std::move(other.nodeId_);
+        applicationId_ = std::move(other.applicationId_);
+        applicationPackageCounter_ = std::move(other.applicationPackageCounter_);
+        principalsDescription_ = std::move(other.principalsDescription_);
+        allowedUserCreationFailureCount_ = std::move(other.allowedUserCreationFailureCount_);
+        configureForNode_ = std::move(other.configureForNode_);
+        updateExisting_ = std::move(other.updateExisting_);
     }
 
     return *this;

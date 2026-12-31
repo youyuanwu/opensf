@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -21,9 +20,9 @@ ConfigureCrashDumpRequest::ConfigureCrashDumpRequest()
 
 ConfigureCrashDumpRequest::ConfigureCrashDumpRequest(
     bool enable,
-    wstring const & nodeId,
-    wstring const & servicePackageId,
-    vector<wstring> const & exeNames)
+    std::wstring const & nodeId,
+    std::wstring const & servicePackageId,
+    std::vector<std::wstring> const & exeNames)
     : enable_(enable),
     nodeId_(nodeId),
     servicePackageId_(servicePackageId),

@@ -9,29 +9,28 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace SystemServices;
 
 StringLiteral const TraceComponent("ServiceRoutingAgentMessage");
 
-GlobalWString ServiceRoutingAgentMessage::IpcFailureAction = make_global<wstring>(L"IpcFailureAction");
+GlobalWString ServiceRoutingAgentMessage::IpcFailureAction = make_global<std::wstring>(L"IpcFailureAction");
 
-GlobalWString ServiceRoutingAgentMessage::ServiceRouteRequestAction = make_global<wstring>(L"ServiceRouteRequest");
+GlobalWString ServiceRoutingAgentMessage::ServiceRouteRequestAction = make_global<std::wstring>(L"ServiceRouteRequest");
 
-GlobalWString ServiceRoutingAgentMessage::ForwardMessageAction = make_global<wstring>(L"ForwardMessage");
+GlobalWString ServiceRoutingAgentMessage::ForwardMessageAction = make_global<std::wstring>(L"ForwardMessage");
 
-GlobalWString ServiceRoutingAgentMessage::ForwardToFileStoreMessageAction = make_global<wstring>(L"ForwardToFileStoreMessage");
+GlobalWString ServiceRoutingAgentMessage::ForwardToFileStoreMessageAction = make_global<std::wstring>(L"ForwardToFileStoreMessage");
 
-GlobalWString ServiceRoutingAgentMessage::ForwardToTvsMessageAction = make_global<wstring>(L"ForwardToTvsMessage");
+GlobalWString ServiceRoutingAgentMessage::ForwardToTvsMessageAction = make_global<std::wstring>(L"ForwardToTvsMessage");
 
 void ServiceRoutingAgentMessage::WrapForIpc(/* [in][out] */ Message & message)
 {
     WrapForIpc(message, message.Actor, message.Action);
 }
 
-void ServiceRoutingAgentMessage::WrapForIpc(/* [in][out] */ Message & message, Actor::Enum const actor, wstring const & action)
+void ServiceRoutingAgentMessage::WrapForIpc(/* [in][out] */ Message & message, Actor::Enum const actor, std::wstring const & action)
 {
     message.Headers.Replace(ServiceRoutingAgentProxyHeader(actor, action));
     SetRoutingAgentHeaders(message, ServiceRouteRequestAction);
@@ -208,20 +207,20 @@ ErrorCode ServiceRoutingAgentMessage::ValidateIpcReply(/* [in] */ Message & repl
 
 MessageUPtr ServiceRoutingAgentMessage::CreateMessage(std::wstring const & action)
 {
-    MessageUPtr message(make_unique<Message>());
+    MessageUPtr message(std::make_unique<Message>());
 
     SetRoutingAgentHeaders(*message, action);
 
     return message;
 }
 
-void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(/* [in][out] */ Message & message, wstring const & action)
+void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(/* [in][out] */ Message & message, std::wstring const & action)
 {
     message.Headers.Replace(ActorHeader(Actor::ServiceRoutingAgent));
     message.Headers.Replace(ActionHeader(action));
 }
 
-void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(/* [in][out] */ Client::ClientServerRequestMessage & message, wstring const & action)
+void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(/* [in][out] */ Client::ClientServerRequestMessage & message, std::wstring const & action)
 {
     message.Headers.Replace(ActorHeader(Actor::ServiceRoutingAgent));
     message.Headers.Replace(ActionHeader(action));
@@ -230,7 +229,7 @@ void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(/* [in][out] */ Client::
 void ServiceRoutingAgentMessage::SetForwardingHeaders(
     /* [in][out] */ Message & message,
     Actor::Enum const actor,
-    wstring const & action,
+    std::wstring const & action,
     ServiceModel::ServiceTypeIdentifier const & typeId)
 {
     message.Headers.Replace(ServiceRoutingAgentHeader(actor, action, typeId));

@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
-#include <vector>
 #include "Common/macro.h"
 #include "ServiceModel/federation/NodeInstance.h"
 #include "Common/Guid.h"
@@ -17,25 +15,24 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 FailoverUnitDescription::FailoverUnitDescription(
     Common::Guid fuId,
-    wstring && serviceName,
+    std::wstring && serviceName,
     std::int64_t version,
-    vector<ReplicaDescription> && replicas,
+    std::vector<ReplicaDescription> && replicas,
     int replicaDifference,
     Reliability::FailoverUnitFlags::Flags flags,
     bool isReconfigurationInProgress,
     bool isInQuorumLost,
     int targetReplicaSetSize)
     : fuId_(fuId),
-    serviceName_(move(serviceName)),
+    serviceName_(std::move(serviceName)),
     version_(version),
     primaryReplicaIndex_(-1),
-    replicas_(move(replicas)),
+    replicas_(std::move(replicas)),
     replicaDifference_(replicaDifference),
     serviceId_(0),
     flags_(flags),
@@ -48,9 +45,9 @@ FailoverUnitDescription::FailoverUnitDescription(
     Initialize();
 }
 
-FailoverUnitDescription::FailoverUnitDescription(Common::Guid fuId, wstring && serviceName, std::uint64_t serviceId)
+FailoverUnitDescription::FailoverUnitDescription(Common::Guid fuId, std::wstring && serviceName, std::uint64_t serviceId)
     : fuId_(fuId),
-    serviceName_(move(serviceName)),
+    serviceName_(std::move(serviceName)),
     version_(-1),
     primaryReplicaIndex_(-1),
     replicaDifference_(0),
@@ -78,9 +75,9 @@ FailoverUnitDescription::FailoverUnitDescription(FailoverUnitDescription const &
 
 FailoverUnitDescription::FailoverUnitDescription(FailoverUnitDescription && other)
     : fuId_(other.fuId_),
-    serviceName_(move(other.serviceName_)),
+    serviceName_(std::move(other.serviceName_)),
     version_(other.version_),
-    replicas_(move(other.replicas_)),
+    replicas_(std::move(other.replicas_)),
     primaryReplicaIndex_(other.primaryReplicaIndex_),
     replicaDifference_(other.replicaDifference_),
     serviceId_(other.serviceId_),
@@ -95,9 +92,9 @@ FailoverUnitDescription & FailoverUnitDescription::operator = (FailoverUnitDescr
     if (this != &other)
     {
         fuId_ = other.fuId_; 
-        serviceName_ = move(other.serviceName_);
+        serviceName_ = std::move(other.serviceName_);
         version_ = other.version_;
-        replicas_ = move(other.replicas_);
+        replicas_ = std::move(other.replicas_);
         replicaDifference_ = other.replicaDifference_;
         primaryReplicaIndex_ = other.primaryReplicaIndex_;
         serviceId_ = other.serviceId_;
@@ -109,19 +106,19 @@ FailoverUnitDescription & FailoverUnitDescription::operator = (FailoverUnitDescr
     return *this;
 }
 
-size_t FailoverUnitDescription::get_MovableReplicaCount() const
+std::size_t FailoverUnitDescription::get_MovableReplicaCount() const
 {
     return plbFlags_.IsInQuorumLost() ?
         0 :
-        count_if(
+        std::count_if(
             replicas_.begin(),
             replicas_.end(),
             [&](ReplicaDescription const& r) { return r.CurrentState != ReplicaRole::None && !r.IsInTransition; });
 }
 
-size_t FailoverUnitDescription::get_InBuildReplicaCount() const
+std::size_t FailoverUnitDescription::get_InBuildReplicaCount() const
 {
-    return count_if(replicas_.begin(), replicas_.end(), [&](ReplicaDescription const& r) { return r.IsInBuild; });
+    return std::count_if(replicas_.begin(), replicas_.end(), [&](ReplicaDescription const& r) { return r.IsInBuild; });
 }
 
 bool FailoverUnitDescription::HasAnyReplicaOnNode(Federation::NodeId nodeId) const
@@ -212,7 +209,7 @@ void FailoverUnitDescription::Initialize()
 
 void FailoverUnitDescription::ForEachReplica(std::function<void(ReplicaDescription const &)> processor) const
 {
-    for_each(replicas_.begin(), replicas_.end(), [&](ReplicaDescription const& replica)
+    std::for_each(replicas_.begin(), replicas_.end(), [&](ReplicaDescription const& replica)
     {
         processor(replica);
     });

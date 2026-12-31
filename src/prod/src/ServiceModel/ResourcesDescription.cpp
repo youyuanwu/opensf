@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ ResourcesDescription::ResourcesDescription(
 }
 
 ResourcesDescription::ResourcesDescription(ResourcesDescription && other) 
-    : Endpoints(move(other.Endpoints))
+    : Endpoints(std::move(other.Endpoints))
 {
 }
 
@@ -43,7 +42,7 @@ ResourcesDescription const & ResourcesDescription::operator = (ResourcesDescript
 {
     if (this != &other)
     {
-        this->Endpoints = move(other.Endpoints);
+        this->Endpoints = std::move(other.Endpoints);
     }
 
     return *this;
@@ -56,9 +55,9 @@ bool ResourcesDescription::operator == (ResourcesDescription const & other) cons
     equals = this->Endpoints.size() == other.Endpoints.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->Endpoints.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->Endpoints.size(); ++ix)
     {
-        auto it = find(other.Endpoints.begin(), other.Endpoints.end(), this->Endpoints[ix]);
+        auto it = std::find(other.Endpoints.begin(), other.Endpoints.end(), this->Endpoints[ix]);
         equals = it != other.Endpoints.end();
         if (!equals) { return equals; }
     }
@@ -151,7 +150,7 @@ ErrorCode ResourcesDescription::WriteEndpoints(XmlWriterUPtr const & xmlWriter)
 	{
 		return er;
 	}
-	for (vector<EndpointDescription>::iterator it = Endpoints.begin(); it != Endpoints.end(); ++it)
+	for (std::vector<EndpointDescription>::iterator it = Endpoints.begin(); it != Endpoints.end(); ++it)
 	{
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
@@ -214,7 +213,7 @@ void ResourcesDescription::ParseEndpoints(XmlReaderUPtr const & xmlReader)
             {
                 EndpointDescription endpoint;
                 endpoint.ReadFromXml(xmlReader);
-                this->Endpoints.push_back(move(endpoint));
+                this->Endpoints.push_back(std::move(endpoint));
                 done = false;
             }
         }

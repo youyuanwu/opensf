@@ -11,7 +11,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 
 ServiceType::ServiceType()
     : StoreData(),
@@ -64,7 +63,7 @@ ServiceType::ServiceType(
 {
     if (serviceTypeUpdateEvent == ServiceTypeUpdateKind::Enabled)
     {
-        auto it = remove_if(
+        auto it = std::remove_if(
             serviceTypeDisabledNodes_.begin(),
             serviceTypeDisabledNodes_.end(),
             [&nodeId] (NodeId const& id) { return (id == nodeId); });
@@ -72,7 +71,7 @@ ServiceType::ServiceType(
     }
     else
     {
-        auto it = find(serviceTypeDisabledNodes_.begin(), serviceTypeDisabledNodes_.end(), nodeId);
+        auto it = std::find(serviceTypeDisabledNodes_.begin(), serviceTypeDisabledNodes_.end(), nodeId);
         if (it == serviceTypeDisabledNodes_.end())
         {
             serviceTypeDisabledNodes_.push_back(nodeId);
@@ -84,7 +83,7 @@ ServiceType::ServiceType(
 ServiceType::ServiceType(
     ServiceType const& other,
     ServiceModel::ServicePackageVersionInstance const& versionInstance,
-    wstring const& codePackageName)
+    std::wstring const& codePackageName)
     : StoreData(other.OperationLSN, PersistenceState::ToBeUpdated)
     , type_(other.type_)
     , serviceTypeDisabledNodes_(other.serviceTypeDisabledNodes_)
@@ -98,12 +97,12 @@ ServiceType::ServiceType(
     codePackages_[versionInstance] = codePackageName;
 }
 
-wstring const& ServiceType::GetStoreType()
+std::wstring const& ServiceType::GetStoreType()
 {
     return FailoverManagerStore::ServiceTypeType;
 }
 
-wstring const& ServiceType::GetStoreKey() const
+std::wstring const& ServiceType::GetStoreKey() const
 {
     if (idString_.empty())
     {
@@ -115,18 +114,18 @@ wstring const& ServiceType::GetStoreKey() const
 
 Reliability::LoadBalancingComponent::ServiceTypeDescription ServiceType::GetPLBServiceTypeDescription() const
 {
-    set<NodeId> disabledNodes;
+    std::set<NodeId> disabledNodes;
     for (auto it = serviceTypeDisabledNodes_.begin(); it != serviceTypeDisabledNodes_.end(); ++it)
     {
         disabledNodes.insert(*it);
     }
 
-    return Reliability::LoadBalancingComponent::ServiceTypeDescription(wstring(type_.QualifiedServiceTypeName), move(disabledNodes));
+    return Reliability::LoadBalancingComponent::ServiceTypeDescription(std::wstring(type_.QualifiedServiceTypeName), std::move(disabledNodes));
 }
 
 bool ServiceType::IsServiceTypeDisabled(NodeId const& nodeId) const
 {
-    auto it = find(serviceTypeDisabledNodes_.begin(), serviceTypeDisabledNodes_.end(), nodeId);
+    auto it = std::find(serviceTypeDisabledNodes_.begin(), serviceTypeDisabledNodes_.end(), nodeId);
     if (it != serviceTypeDisabledNodes_.end())
     {
         return true;
@@ -135,7 +134,7 @@ bool ServiceType::IsServiceTypeDisabled(NodeId const& nodeId) const
     return false;
 }
 
-bool ServiceType::TryGetCodePackageName(/* [out] */ wstring & codePackageName) const
+bool ServiceType::TryGetCodePackageName(/* [out] */ std::wstring & codePackageName) const
 {
     if (codePackages_.empty())
     {

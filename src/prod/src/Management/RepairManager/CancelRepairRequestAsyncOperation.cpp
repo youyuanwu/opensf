@@ -14,7 +14,6 @@ using namespace Federation;
 using namespace Transport;
 using namespace Reliability;
 using namespace Naming;
-using namespace std;
 using namespace ClientServerTransport;
 
 using namespace Management::RepairManager;
@@ -30,8 +29,8 @@ CancelRepairRequestAsyncOperation::CancelRepairRequestAsyncOperation(
     AsyncOperationSPtr const & root)
     : ClientRequestAsyncOperation(
         owner,
-        move(request),
-        move(receiverContext),
+        std::move(request),
+        std::move(receiverContext),
         timeout,
         callback,
         root)
@@ -50,7 +49,7 @@ AsyncOperationSPtr CancelRepairRequestAsyncOperation::BeginAcceptRequest(
         if (!body.Scope)
         {
             return this->Replica.RejectInvalidMessage(
-                move(clientRequest),
+                std::move(clientRequest),
                 callback,
                 root);
         }
@@ -60,7 +59,7 @@ AsyncOperationSPtr CancelRepairRequestAsyncOperation::BeginAcceptRequest(
             body.TaskId,
             body.Version,
             body.RequestAbort,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -68,7 +67,7 @@ AsyncOperationSPtr CancelRepairRequestAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
@@ -82,7 +81,7 @@ ErrorCode CancelRepairRequestAsyncOperation::EndAcceptRequest(AsyncOperationSPtr
     if (error.IsSuccess())
     {
         auto body = std::make_unique<UpdateRepairTaskReplyMessageBody>(commitVersion);
-        this->SetReply(move(RepairManagerTcpMessage::GetClientOperationSuccess(std::move(body))->GetTcpMessage()));
+        this->SetReply(std::move(RepairManagerTcpMessage::GetClientOperationSuccess(std::move(body))->GetTcpMessage()));
     }
 
     return error;

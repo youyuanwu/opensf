@@ -1,5 +1,7 @@
 #include "KtlLogShimKernel.h"
 
+import std;
+
 static void CheckIdOrder()
 {
     // Data2 outweighs Data1 in the first native word; the second word breaks ties.

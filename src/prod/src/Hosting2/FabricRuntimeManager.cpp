@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
 #include "Common/TimeSpan.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -18,7 +17,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.proxies;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -38,11 +36,11 @@ FabricRuntimeManager::FabricRuntimeManager(
     runtimeRegistrationTable_(),
     serviceTypeStateManager_()
 {
-    auto runtimeRegistrationTable = make_unique<RuntimeRegistrationTable>(root);
-    auto serviceTypeStateManager = make_unique<ServiceTypeStateManager>(root, hosting_);
+    auto runtimeRegistrationTable = std::make_unique<RuntimeRegistrationTable>(root);
+    auto serviceTypeStateManager = std::make_unique<ServiceTypeStateManager>(root, hosting_);
 
-    runtimeRegistrationTable_ = move(runtimeRegistrationTable);
-    serviceTypeStateManager_ = move(serviceTypeStateManager);
+    runtimeRegistrationTable_ = std::move(runtimeRegistrationTable);
+    serviceTypeStateManager_ = std::move(serviceTypeStateManager);
 }
 
 FabricRuntimeManager::~FabricRuntimeManager()
@@ -90,8 +88,8 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
 
 ErrorCode FabricRuntimeManager::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
-    wstring const & applicationName,
-    /* [out] */ wstring & hostId)
+    std::wstring const & applicationName,
+    /* [out] */ std::wstring & hostId)
 {
     return GetHostId(
       	versionedServiceTypeId,
@@ -102,9 +100,9 @@ ErrorCode FabricRuntimeManager::GetHostId(
 
 ErrorCode FabricRuntimeManager::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     ServicePackageActivationContext const & activationContext,
-    /* [out] */ wstring & hostId)
+    /* [out] */ std::wstring & hostId)
 {
     static_cast<void>(applicationName);
     
@@ -138,7 +136,7 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
     serviceTypeRegistration = ServiceTypeRegistrationSPtr();
     ServiceTypeState serviceTypeState;
 
-    wstring svcPkgPublicActivationId;
+    std::wstring svcPkgPublicActivationId;
 
     if (shouldActivate)
     {
@@ -264,7 +262,7 @@ ErrorCode FabricRuntimeManager::GetRuntimeIds(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     /* [out] */ CaseInsensitiveStringSet & runtimeIds)
 {
-    vector<RuntimeRegistrationSPtr> registrations;
+    std::vector<RuntimeRegistrationSPtr> registrations;
     auto error = this->runtimeRegistrationTable_->Find(servicePackageInstanceId, registrations);
     if (!error.IsSuccess())
     {
@@ -273,7 +271,7 @@ ErrorCode FabricRuntimeManager::GetRuntimeIds(
 
     for (auto iter = registrations.begin(); iter != registrations.end(); ++iter)
     {
-        wstring runtimeId = (*iter)->RuntimeContext.RuntimeId;
+        std::wstring runtimeId = (*iter)->RuntimeContext.RuntimeId;
         if (runtimeIds.find(runtimeId) == runtimeIds.end())
         {
             runtimeIds.insert(runtimeId);
@@ -287,7 +285,7 @@ ErrorCode FabricRuntimeManager::GetRuntimeIds(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     /* [out] */ CaseInsensitiveStringSet & runtimeIds)
 {
-    vector<RuntimeRegistrationSPtr> registrations;
+    std::vector<RuntimeRegistrationSPtr> registrations;
     auto error = this->runtimeRegistrationTable_->Find(codePackageInstanceId, registrations);
     if (!error.IsSuccess())
     {
@@ -296,7 +294,7 @@ ErrorCode FabricRuntimeManager::GetRuntimeIds(
 
     for (auto iter = registrations.begin(); iter != registrations.end(); ++iter)
     {
-        wstring runtimeId = (*iter)->RuntimeContext.RuntimeId;
+        std::wstring runtimeId = (*iter)->RuntimeContext.RuntimeId;
         if (runtimeIds.find(runtimeId) == runtimeIds.end())
         {
             runtimeIds.insert(runtimeId);
@@ -310,8 +308,8 @@ ErrorCode FabricRuntimeManager::DownloadAndActivate(
     std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & servicePackagePublicActivationId,
-    wstring const & applicationName)
+    std::wstring const & servicePackagePublicActivationId,
+    std::wstring const & applicationName)
 {
     WriteNoise(
         TraceType,
@@ -359,7 +357,7 @@ void FabricRuntimeManager::OnDownloadAndActivateCompleted(
     std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & servicePackagePublicActivationId)
+    std::wstring const & servicePackagePublicActivationId)
 {
     if (!operation->CompletedSynchronously)
     {
@@ -377,7 +375,7 @@ ErrorCode FabricRuntimeManager::FinishDownloadAndActivate(
     std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & servicePackagePublicActivationId)
+    std::wstring const & servicePackagePublicActivationId)
 {
     auto error = hosting_.ApplicationManagerObj->EndDownloadAndActivate(operation);
     WriteTrace(
@@ -442,10 +440,10 @@ ErrorCode FabricRuntimeManager::EnsureReturnedServiceTypeVersion(
 }
 
 ErrorCode FabricRuntimeManager::CreateServiceTypeRegistration(
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & servicePackagePublicActivationId,
+    std::wstring const & servicePackagePublicActivationId,
     /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration)
 {
     RuntimeRegistrationSPtr runtimeRegistration;
@@ -488,7 +486,7 @@ void FabricRuntimeManager::ProcessIpcMessage(
     /* [in] */ Transport::Message & message,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    wstring const & action = message.Action;
+    std::wstring const & action = message.Action;
     if (action == Hosting2::Protocol::Actions::RegisterServiceTypeRequest)
     {
         this->ProcessRegisterServiceTypeRequest(message, context);
@@ -572,8 +570,8 @@ void FabricRuntimeManager::SendRegisterFabricRuntimeReply(
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterFabricRuntimeReply replybody(error);
-    MessageUPtr reply = make_unique<Message>(replybody);
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>(replybody);
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -596,7 +594,7 @@ ErrorCode FabricRuntimeManager::AddRuntimeRegistrationEntry(FabricRuntimeContext
     return error;
 }
 
-ErrorCode FabricRuntimeManager::EnsureValidApplicationHostRegistration(wstring const & hostId)
+ErrorCode FabricRuntimeManager::EnsureValidApplicationHostRegistration(std::wstring const & hostId)
 {
     bool isHostRegistered = false;
     auto error = hosting_.ApplicationHostManagerObj->IsRegistered(hostId, isHostRegistered);
@@ -615,7 +613,7 @@ ErrorCode FabricRuntimeManager::EnsureValidApplicationHostRegistration(wstring c
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void FabricRuntimeManager::CleanRuntimeRegistrationEntry(wstring const & runtimeId)
+void FabricRuntimeManager::CleanRuntimeRegistrationEntry(std::wstring const & runtimeId)
 {
     RuntimeRegistrationSPtr registration;
     auto error = this->runtimeRegistrationTable_->Remove(runtimeId, registration);
@@ -630,7 +628,7 @@ void FabricRuntimeManager::CleanRuntimeRegistrationEntry(wstring const & runtime
 }
 
 ErrorCode FabricRuntimeManager::ValidateRuntimeRegistrationEntry(
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     auto error = this->runtimeRegistrationTable_->Validate(runtimeId, registration);
@@ -677,7 +675,7 @@ void FabricRuntimeManager::ProcessUnregisterFabricRuntimeRequest(
 }
 
 ErrorCode FabricRuntimeManager::RemoveRuntimeRegistrationEntry(
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     // remove entry from the runtime registration table
@@ -698,8 +696,8 @@ void FabricRuntimeManager::SendUnregisterFabricRuntimeReply(
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     UnregisterFabricRuntimeReply replybody(error);
-    MessageUPtr reply = make_unique<Message>(replybody);
-    context->Reply(move(reply));
+    MessageUPtr reply = std::make_unique<Message>(replybody);
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -770,9 +768,9 @@ void FabricRuntimeManager::SendRegisterServiceTypeReply(
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterServiceTypeReply replybody(error);
-    MessageUPtr reply = make_unique<Message>(replybody);
+    MessageUPtr reply = std::make_unique<Message>(replybody);
     reply->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::RegisterServiceTypeReply));
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
     WriteNoise(
         TraceType,
         Root.TraceId,
@@ -883,10 +881,10 @@ ErrorCode FabricRuntimeManager::ValidateServiceTypeRegistrationEntry(
 }
 
 // this method is called when an application host is unregistered
-void FabricRuntimeManager::OnApplicationHostUnregistered(ActivityDescription const & activityDescription, wstring const & hostId)
+void FabricRuntimeManager::OnApplicationHostUnregistered(ActivityDescription const & activityDescription, std::wstring const & hostId)
 {
     // remove runtime registrations associated with the unregistered host
-    vector<RuntimeRegistrationSPtr> runtimeRegistrationRemoved;
+    std::vector<RuntimeRegistrationSPtr> runtimeRegistrationRemoved;
 
     auto error = runtimeRegistrationTable_->RemoveRegistrationsFromHost(
         hostId,
@@ -919,7 +917,7 @@ void FabricRuntimeManager::OnServicePackageClosed(
     std::int64_t const instanceId)
 {
     // remove runtime registrations from this service package
-    vector<RuntimeRegistrationSPtr> runtimeRegistrationsRemoved;
+    std::vector<RuntimeRegistrationSPtr> runtimeRegistrationsRemoved;
 
     auto error = runtimeRegistrationTable_->RemoveRegistrationsFromServicePackage(
         servicePackageInstanceId,
@@ -949,7 +947,7 @@ void FabricRuntimeManager::OnCodePackageClosed(
     std::int64_t const instanceId)
 {
     // remove runtime registrations from this service package
-    vector<RuntimeRegistrationSPtr> runtimeRegistrationsRemoved;
+    std::vector<RuntimeRegistrationSPtr> runtimeRegistrationsRemoved;
 
     auto error = runtimeRegistrationTable_->RemoveRegistrationsFromCodePackage(
         codePackageInstanceId,

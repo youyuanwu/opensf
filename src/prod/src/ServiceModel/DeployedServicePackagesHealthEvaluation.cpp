@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,7 +32,7 @@ DeployedServicePackagesHealthEvaluation::DeployedServicePackagesHealthEvaluation
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
     std::uint32_t totalCount)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_SERVICE_PACKAGES, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_SERVICE_PACKAGES, aggregatedHealthState, std::move(unhealthyEvaluations))
     , totalCount_(totalCount)
 {
 }
@@ -94,7 +93,7 @@ Common::ErrorCode DeployedServicePackagesHealthEvaluation::FromPublicApi(
 
 void DeployedServicePackagesHealthEvaluation::SetDescription()
 {
-    size_t unhealthyCount = unhealthyEvaluations_.size();
+    std::size_t unhealthyCount = unhealthyEvaluations_.size();
     description_ = wformatString(
         HMResource::GetResources().HealthEvaluationUnhealthyDeployedServicePackages,
         GetUnhealthyPercent(unhealthyCount, totalCount_),

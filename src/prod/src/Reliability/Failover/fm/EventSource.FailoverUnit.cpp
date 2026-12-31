@@ -11,7 +11,6 @@ import std;
 import opensf.failover.config;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -87,7 +86,7 @@ void FTEventSource::TraceFTUpdateReplicaDown(LockedFailoverUnitPtr & failoverUni
     }
 }
 
-void FTEventSource::TraceFTAction(FailoverUnit const& failoverUnit, vector<StateMachineActionUPtr> const& actions, std::int32_t replicaDifference) const
+void FTEventSource::TraceFTAction(FailoverUnit const& failoverUnit, std::vector<StateMachineActionUPtr> const& actions, std::int32_t replicaDifference) const
 {
     if (HasDcaTraceIntervalExpired(failoverUnit))
     {

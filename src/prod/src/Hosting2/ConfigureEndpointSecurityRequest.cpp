@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -25,12 +23,12 @@ ConfigureEndpointSecurityRequest::ConfigureEndpointSecurityRequest()
 }
 
 ConfigureEndpointSecurityRequest::ConfigureEndpointSecurityRequest(
-    wstring const & principalSid,
+    std::wstring const & principalSid,
     unsigned int port,
     bool isHttps,
-    wstring const & prefix,
-    wstring const & servicePackageId,
-    wstring const & nodeId,
+    std::wstring const & prefix,
+    std::wstring const & servicePackageId,
+    std::wstring const & nodeId,
     bool isSharedPort)
     : principalSid_(principalSid),
     port_(port),

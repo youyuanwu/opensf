@@ -14,7 +14,6 @@
 import std;
 
 using namespace Common;
-using namespace std;
 using namespace Transport;
 
 DuplexRequestReply::DuplexRequestReply(ComponentRoot const & root, IDatagramTransportSPtr const & datagramTransport)
@@ -53,7 +52,7 @@ bool DuplexRequestReply::OnReplyMessage(Message & reply, ISendTarget::SPtr const
 
         if (handler)
         {
-            auto receiverContext = make_unique<ReceiverContext>(
+            auto receiverContext = std::make_unique<ReceiverContext>(
                 reply.MessageId, 
                 sendTarget, 
                 this->GetDatagramTransport());
@@ -61,7 +60,7 @@ bool DuplexRequestReply::OnReplyMessage(Message & reply, ISendTarget::SPtr const
             if (!dispatchOnTransportThread_)
             {
                 MoveUPtr<Message> messageMover(reply.Clone());
-                MoveUPtr<ReceiverContext> contextMover(move(receiverContext));
+                MoveUPtr<ReceiverContext> contextMover(std::move(receiverContext));
 
                 Threadpool::Post([handler, messageMover, contextMover] () mutable
                 {

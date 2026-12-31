@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -29,8 +28,8 @@ StoreContentInfo & StoreContentInfo::operator = (StoreContentInfo && other)
 {
     if (this != &other)
     {
-        this->storeFiles_ = move(other.storeFiles_);
-        this->storeFolders_ = move(other.storeFolders_);
+        this->storeFiles_ = std::move(other.storeFiles_);
+        this->storeFolders_ = std::move(other.storeFolders_);
     }
 
     return *this;
@@ -41,7 +40,7 @@ void StoreContentInfo::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring StoreContentInfo::ToString() const
+std::wstring StoreContentInfo::ToString() const
 {
     return wformatString("StoreFilesCount={0}, StoreFoldersCount={1}", this->storeFiles_.size(), this->storeFolders_.size());
 }

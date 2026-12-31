@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/FormatHandler.h"
 #include "Common/RwLock.h"
 #include "Common/StringResource.h"
@@ -15,7 +14,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -33,10 +31,10 @@ PortAclMap::~PortAclMap()
 }
 
 ErrorCode PortAclMap::GetOrAdd(
-    wstring const & principalSid,
+    std::wstring const & principalSid,
     unsigned int port,
     bool isHttps,
-    vector<wstring> const & prefixes,
+    std::vector<std::wstring> const & prefixes,
     PortAclRefSPtr & portAclRef)
 {
     {
@@ -55,12 +53,12 @@ ErrorCode PortAclMap::GetOrAdd(
         }
         else
         {
-            portAclRef = make_shared<PortAclRef>(
+            portAclRef = std::make_shared<PortAclRef>(
                 principalSid,
                 port,
                 isHttps, 
                 prefixes);
-            map_.insert(make_pair(port, portAclRef));
+            map_.insert(std::make_pair(port, portAclRef));
         }
     }
 
@@ -68,7 +66,7 @@ ErrorCode PortAclMap::GetOrAdd(
 }
 
 ErrorCode PortAclMap::Find(
-    wstring const & principalSid,
+    std::wstring const & principalSid,
     unsigned int port,
     /* [out] */ PortAclRefSPtr & portAclRef) const
 {
@@ -113,9 +111,9 @@ ErrorCode PortAclMap::Remove(unsigned int port)
 
 ErrorCode PortAclMap::GetOrAddCertRef(
     unsigned int port,
-    wstring const & principalSid,
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & principalSid,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     Common::X509FindType::Enum x509FindType,
     PortCertRefSPtr & portCertRef)
 {
@@ -136,13 +134,13 @@ ErrorCode PortAclMap::GetOrAddCertRef(
         }
         else
         {
-            portCertRef = make_shared<PortCertRef>(
+            portCertRef = std::make_shared<PortCertRef>(
                 principalSid,
                 port,
                 x509FindValue,
                 x509StoreName,
                 x509FindType);
-            certRefMap_.insert(make_pair(port, portCertRef));
+            certRefMap_.insert(std::make_pair(port, portCertRef));
         }
     }
 
@@ -151,9 +149,9 @@ ErrorCode PortAclMap::GetOrAddCertRef(
 
 ErrorCode PortAclMap::GetCertRef(
     unsigned int port,
-    wstring const &,
-    wstring const & x509FindValue,
-    wstring const &,
+    std::wstring const &,
+    std::wstring const & x509FindValue,
+    std::wstring const &,
     Common::X509FindType::Enum,
     PortCertRefSPtr & portCertRef)
 {
@@ -219,9 +217,9 @@ ErrorCode PortAclMap::RemoveCertRef(unsigned int port)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<PortAclRefSPtr> PortAclMap::Close()
+std::vector<PortAclRefSPtr> PortAclMap::Close()
 {
-     vector<PortAclRefSPtr> retval;
+     std::vector<PortAclRefSPtr> retval;
 
      {
         AcquireWriteLock writelock(lock_);
@@ -229,7 +227,7 @@ vector<PortAclRefSPtr> PortAclMap::Close()
         {
             for(auto iter = map_.begin(); iter != map_.end(); ++iter)
             {
-                retval.push_back(move(iter->second));
+                retval.push_back(std::move(iter->second));
             }
 
             map_.clear();
@@ -240,8 +238,8 @@ vector<PortAclRefSPtr> PortAclMap::Close()
 }
 
 void PortAclMap::GetAllPortRefs(
-    vector<PortAclRefSPtr> & portAcls,
-    vector<PortCertRefSPtr> & portCertRefs)
+    std::vector<PortAclRefSPtr> & portAcls,
+    std::vector<PortCertRefSPtr> & portCertRefs)
 {
     {
         AcquireReadLock lock(lock_);

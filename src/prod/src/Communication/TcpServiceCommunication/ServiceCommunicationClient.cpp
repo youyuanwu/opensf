@@ -21,7 +21,6 @@ import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 using namespace Transport;
 using namespace Api;
 
@@ -35,7 +34,7 @@ class ServiceCommunicationClient::ProcessRequestAsyncOperation
 public:
     ProcessRequestAsyncOperation(
         /* [in] */ IServiceCommunicationMessageHandlerPtr const & service,
-        wstring const & clientId,
+        std::wstring const & clientId,
         MessageUPtr && message,
         ReceiverContextUPtr && receiverContext,
         TimeSpan const & timeout,
@@ -43,8 +42,8 @@ public:
         AsyncOperationSPtr const & parent)
         : TimedAsyncOperation(timeout, callback, parent)
         , messageHandler_(service)
-        , request_(move(message))
-        , receiverContext_(move(receiverContext))
+        , request_(std::move(message))
+        , receiverContext_(std::move(receiverContext))
         , clientId_(clientId)
     {
     }
@@ -62,9 +61,9 @@ public:
         auto casted = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
-        receiverContext = move(casted->receiverContext_);
+        receiverContext = std::move(casted->receiverContext_);
 
         return casted->Error;
     }
@@ -77,7 +76,7 @@ protected:
         {
             auto operation = this->MessageHandler->BeginProcessRequest(
                 clientId_,
-                move(request_),
+                std::move(request_),
                 this->RemainingTime,
                 [this](AsyncOperationSPtr const & operation) { this->OnProcessRequestComplete(operation, false); },
                 thisSPtr);
@@ -88,7 +87,7 @@ protected:
         {
             auto error = this->MessageHandler->HandleOneWay(
                 clientId_,
-                move(request_));
+                std::move(request_));
 
             this->TryComplete(thisSPtr, error);
         }
@@ -109,13 +108,13 @@ private:
 
     IServiceCommunicationMessageHandlerPtr  messageHandler_;
     MessageUPtr request_;
-    wstring clientId_;
+    std::wstring clientId_;
     ReceiverContextUPtr receiverContext_;
     MessageUPtr reply_;
 };
 
 ServiceCommunicationClient::ServiceCommunicationClient(ServiceCommunicationTransportSettingsUPtr  const & settings,
-                                                       wstring const & serverAddress,
+                                                       std::wstring const & serverAddress,
                                                        IServiceCommunicationMessageHandlerPtr const &  messageHandler,
                                                        IServiceConnectionEventHandlerPtr const & eventHandler,
                                                         bool explicitConnect)
@@ -123,7 +122,7 @@ ServiceCommunicationClient::ServiceCommunicationClient(ServiceCommunicationTrans
                                                        , connectError_()
                                                        ,clientId_(Guid::NewGuid().ToString())
                                                        ,transport_(DatagramTransportFactory::CreateTcpClient(clientId_, L"ServiceCommunicationClient"))
-                                                       , demuxer_(make_unique<Demuxer>(*this, transport_))
+                                                       , demuxer_(std::make_unique<Demuxer>(*this, transport_))
                                                        , requestReply_(*this, transport_, false /* dispatchOnTransportThread */)
                                                        , serverAddress_(serverAddress)
                                                        , eventHandler_(eventHandler)
@@ -195,7 +194,7 @@ ErrorCode ServiceCommunicationClient::OnOpen()
 {
     requestReply_.Open();
 
-    wstring transportAddress;
+    std::wstring transportAddress;
     auto errorCode = this->SetServiceLocation(transportAddress);
     if (!errorCode.IsSuccess())
     {
@@ -294,7 +293,7 @@ AsyncOperationSPtr ServiceCommunicationClient::BeginRequest(
     this->OnSending(message, timeout);
     return AsyncOperation::CreateAndStart<SendRequestAsyncOperation>(
         *this,
-       move(message),
+       std::move(message),
         timeout,
         callback,
         parent);
@@ -311,7 +310,7 @@ ErrorCode ServiceCommunicationClient::SendOneWay(
     Transport::MessageUPtr && message)
 {
     OnSending(message, TimeSpan::MaxValue);
-    auto errorcode = transport_->SendOneWay(serverSendTarget_, move(message));
+    auto errorcode = transport_->SendOneWay(serverSendTarget_, std::move(message));
 
     if (!errorcode.IsSuccess() && (ServiceCommunicationHelper::IsCannotConnectErrorDuringUserRequest(errorcode)))
     {
@@ -334,13 +333,13 @@ void ServiceCommunicationClient::ProcessRequest(
         timeout = timeoutHeader.Timeout;
     }
 
-    wstring clientId;
+    std::wstring clientId;
     Protocol::TryReadClientId(message->Headers, clientId);
     auto operation = AsyncOperation::CreateAndStart<ProcessRequestAsyncOperation>(
         handler,
         clientId,
-        move(message),
-        move(context),
+        std::move(message),
+        std::move(context),
         timeout,
         [this](AsyncOperationSPtr const & operation) { return this->OnProcessRequestComplete(operation, false); },
         handler.get_Root()->CreateAsyncOperationRoot());
@@ -365,7 +364,7 @@ void ServiceCommunicationClient::OnProcessRequestComplete(
     {
         if (!reply)
         {
-            reply = make_unique<Transport::Message>();
+            reply = std::make_unique<Transport::Message>();
         }
 
         Protocol::AddError(reply->Headers, ErrorCodeValue::Success);
@@ -374,12 +373,12 @@ void ServiceCommunicationClient::OnProcessRequestComplete(
     {
         if (!reply)
         {
-            reply = make_unique<Transport::Message>();
+            reply = std::make_unique<Transport::Message>();
         }
 
         Protocol::AddError(reply->Headers, error.ReadValue());
     }
-    receiverContext->Reply(move(reply));
+    receiverContext->Reply(std::move(reply));
 }
 
 
@@ -433,11 +432,11 @@ void ServiceCommunicationClient::OnSending(MessageUPtr & message, TimeSpan const
     }
 }
 
-ErrorCode ServiceCommunicationClient::SetServiceLocation(/* [out] */ wstring & transportAddress)
+ErrorCode ServiceCommunicationClient::SetServiceLocation(/* [out] */ std::wstring & transportAddress)
 {
     auto index = serverAddress_.find(Constants::ListenAddressPathDelimiter);
 
-    if (index != wstring::npos)
+    if (index != std::wstring::npos)
     {
         transportAddress = serverAddress_.substr(0, index);
         this->serviceLocation_ = serverAddress_.substr(index + 1);

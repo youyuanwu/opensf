@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -37,12 +36,12 @@ RolloutVersionValue(other.RolloutVersionValue),
 }
 
 DigestedConfigPackageDescription::DigestedConfigPackageDescription(DigestedConfigPackageDescription && other) :
-RolloutVersionValue(move(other.RolloutVersionValue)),
-    ConfigPackage(move(other.ConfigPackage)),
-    ConfigOverrides(move(other.ConfigOverrides)),
-    ContentChecksum(move(other.ContentChecksum)),
-    DebugParameters(move(other.DebugParameters)),
-    IsShared(move(other.IsShared))
+RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    ConfigPackage(std::move(other.ConfigPackage)),
+    ConfigOverrides(std::move(other.ConfigOverrides)),
+    ContentChecksum(std::move(other.ContentChecksum)),
+    DebugParameters(std::move(other.DebugParameters)),
+    IsShared(std::move(other.IsShared))
 {
 }
 
@@ -65,11 +64,11 @@ DigestedConfigPackageDescription const & DigestedConfigPackageDescription::opera
 {
     if (this != & other)
     {
-        this->RolloutVersionValue = move(other.RolloutVersionValue);
-        this->ConfigPackage = move(other.ConfigPackage);
-        this->ConfigOverrides = move(other.ConfigOverrides);
-        this->ContentChecksum = move(other.ContentChecksum);
-        this->DebugParameters = move(other.DebugParameters);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
+        this->ConfigPackage = std::move(other.ConfigPackage);
+        this->ConfigOverrides = std::move(other.ConfigOverrides);
+        this->ContentChecksum = std::move(other.ContentChecksum);
+        this->DebugParameters = std::move(other.DebugParameters);
         this->IsShared = other.IsShared;
     }
 
@@ -136,7 +135,7 @@ void DigestedConfigPackageDescription::ReadFromXml(
         *SchemaNames::Element_DigestedConfigPackage,
         *SchemaNames::Namespace);
 
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);
@@ -148,7 +147,7 @@ void DigestedConfigPackageDescription::ReadFromXml(
     }
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_IsShared))
     {
-        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsShared);
+        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsShared);
         if (!StringUtility::TryFromWString<bool>(
             attrValue, 
             this->IsShared))

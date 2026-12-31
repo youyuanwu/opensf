@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
 #include "Common/TimeoutHelper.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -16,7 +15,6 @@ import opensf.common.tracing;
 import opensf.hosting.events;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -146,7 +144,7 @@ protected:
             return;
         }
 
-        versionedApplication_ = make_shared<VersionedApplication>(
+        versionedApplication_ = std::make_shared<VersionedApplication>(
             Application2Holder(owner_, owner_.CreateComponentRoot()),
             version_,
             packageDescription_);
@@ -436,7 +434,7 @@ private:
 
     void OpenNewVersionedApplication(AsyncOperationSPtr const & thisSPtr)
     {
-        toVersionedApplication_ = make_shared<VersionedApplication>(
+        toVersionedApplication_ = std::make_shared<VersionedApplication>(
             Application2Holder(owner_, owner_.CreateComponentRoot()),
             toVersion_,
             toPackageDescription_);
@@ -525,7 +523,7 @@ private:
         VersionedApplicationSPtr versionedApplication;
         {
             AcquireWriteLock lock(owner_.Lock);
-            versionedApplication = move(owner_.versionedApplication__);
+            versionedApplication = std::move(owner_.versionedApplication__);
         }
 
         if (versionedApplication)
@@ -607,7 +605,7 @@ protected:
 
         {
             AcquireReadLock lock(owner_.Lock);
-            versionedApplication_ = move(owner_.versionedApplication__);
+            versionedApplication_ = std::move(owner_.versionedApplication__);
             version_ = owner_.version__;
         }
 
@@ -712,7 +710,7 @@ class Application2::ServicePackagesAsyncOperationBase
 public:
     ServicePackagesAsyncOperationBase(
         /* [in] */ Application2 & owner,
-        vector<OperationType> && packageInstanceOperations,
+        std::vector<OperationType> && packageInstanceOperations,
         bool isUpgradeOperation,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -720,7 +718,7 @@ public:
         : AsyncOperation(callback, parent),
         owner_(owner),
         timeout_(timeout),
-        packageOperations_(move(packageInstanceOperations)),
+        packageOperations_(std::move(packageInstanceOperations)),
         isUpgradeOperation_(isUpgradeOperation),
         statusMap_(),
         versionedApplication_()
@@ -740,7 +738,7 @@ public:
 
 protected:
     virtual AsyncOperationSPtr BeginServicePackagesOperation(
-        vector<OperationType> && packageOperations,
+        std::vector<OperationType> && packageOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent) = 0;
@@ -780,7 +778,7 @@ private:
     void PerformServicePackageOperations(AsyncOperationSPtr const & thisSPtr)
     {
         auto operation = this->BeginServicePackagesOperation(
-            move(packageOperations_),
+            std::move(packageOperations_),
             timeout_,
             [this](AsyncOperationSPtr const & operation) { this->FinishServicePackagesOperation(operation, false); },
             thisSPtr);
@@ -830,7 +828,7 @@ private:
         VersionedApplicationSPtr versionedApplication;
         {
             AcquireWriteLock lock(owner_.Lock);
-            versionedApplication = move(owner_.versionedApplication__);
+            versionedApplication = std::move(owner_.versionedApplication__);
         }
 
         if (versionedApplication)
@@ -856,7 +854,7 @@ protected:
 
 private:
     TimeSpan const timeout_;
-    vector<OperationType> packageOperations_;
+    std::vector<OperationType> packageOperations_;
     bool isUpgradeOperation_;
     OperationStatusMapSPtr statusMap_;
 };
@@ -872,14 +870,14 @@ class Application2::ActivateServicePackageInstancesAsyncOperation
 public:
     ActivateServicePackageInstancesAsyncOperation(
         /* [in] */ Application2 & owner,
-        vector<ServicePackageInstanceOperation> && packageActivations,
+        std::vector<ServicePackageInstanceOperation> && packageActivations,
         bool ensureLatestVersion,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : ServicePackagesAsyncOperationBase(
         owner,
-        move(packageActivations),
+        std::move(packageActivations),
         false,
         timeout,
         callback,
@@ -899,13 +897,13 @@ public:
 
 protected:
     virtual AsyncOperationSPtr BeginServicePackagesOperation(
-        vector<ServicePackageInstanceOperation> && packageOperations,
+        std::vector<ServicePackageInstanceOperation> && packageOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
         return versionedApplication_->BeginActivateServicePackageInstances(
-            move(packageOperations),
+            std::move(packageOperations),
             ensureLatestVersion_,
             timeout,
             callback,
@@ -934,13 +932,13 @@ class Application2::UpgradeServicePackagesAsyncOperation
 public:
     UpgradeServicePackagesAsyncOperation(
         /* [in] */ Application2 & owner,
-        vector<ServicePackageOperation> && packageUpgrades,
+        std::vector<ServicePackageOperation> && packageUpgrades,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : ServicePackagesAsyncOperationBase(
         owner,
-        move(packageUpgrades),
+        std::move(packageUpgrades),
         true,
         timeout,
         callback,
@@ -959,12 +957,12 @@ public:
 
 protected:
     virtual AsyncOperationSPtr BeginServicePackagesOperation(
-        vector<ServicePackageOperation> && packageOperations,
+        std::vector<ServicePackageOperation> && packageOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return versionedApplication_->BeginUpgradeServicePackages(move(packageOperations), timeout, callback, parent);
+        return versionedApplication_->BeginUpgradeServicePackages(std::move(packageOperations), timeout, callback, parent);
     }
 
     virtual ErrorCode EndServicePackagesOperation(
@@ -986,13 +984,13 @@ class Application2::DeactivateServicePackageInstancesAsyncOperation
 public:
     DeactivateServicePackageInstancesAsyncOperation(
         /* [in] */ Application2 & owner,
-        vector<ServicePackageInstanceOperation> && packageDeactivations,
+        std::vector<ServicePackageInstanceOperation> && packageDeactivations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : ServicePackagesAsyncOperationBase(
         owner,
-        move(packageDeactivations),
+        std::move(packageDeactivations),
         false,
         timeout,
         callback,
@@ -1011,12 +1009,12 @@ public:
 
 protected:
     virtual AsyncOperationSPtr BeginServicePackagesOperation(
-        vector<ServicePackageInstanceOperation> && packageOperations,
+        std::vector<ServicePackageInstanceOperation> && packageOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return versionedApplication_->BeginDeactivateServicePackageInstances(move(packageOperations), timeout, callback, parent);
+        return versionedApplication_->BeginDeactivateServicePackageInstances(std::move(packageOperations), timeout, callback, parent);
     }
 
     virtual ErrorCode EndServicePackagesOperation(
@@ -1033,7 +1031,7 @@ protected:
 Application2::Application2(
     HostingSubsystemHolder const & hostingHolder,
     ApplicationIdentifier const & applicationId,
-    wstring const & applicationName)
+    std::wstring const & applicationName)
     : StateMachine(Inactive),
     hostingHolder_(hostingHolder),
     id_(applicationId),
@@ -1097,7 +1095,7 @@ ErrorCode Application2::EndUpgrade(
 }
 
 AsyncOperationSPtr Application2::BeginActivateServicePackageInstances(
-    vector<ServicePackageInstanceOperation> && packageActivations,
+    std::vector<ServicePackageInstanceOperation> && packageActivations,
     bool ensureLatestVersion,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -1105,7 +1103,7 @@ AsyncOperationSPtr Application2::BeginActivateServicePackageInstances(
 {
     return AsyncOperation::CreateAndStart<ActivateServicePackageInstancesAsyncOperation>(
         *this,
-        move(packageActivations),
+        std::move(packageActivations),
         ensureLatestVersion,
         timeout,
         callback,
@@ -1120,14 +1118,14 @@ ErrorCode Application2::EndActivateServicePackages(
 }
 
 AsyncOperationSPtr Application2::BeginUpgradeServicePackages(
-    vector<ServicePackageOperation> && packageUpgrades,
+    std::vector<ServicePackageOperation> && packageUpgrades,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<UpgradeServicePackagesAsyncOperation>(
         *this,
-        move(packageUpgrades),
+        std::move(packageUpgrades),
         timeout,
         callback,
         parent);
@@ -1141,14 +1139,14 @@ ErrorCode Application2::EndUpgradeServicePackages(
 }
 
 AsyncOperationSPtr Application2::BeginDeactivateServicePackageInstances(
-    vector<ServicePackageInstanceOperation> && packageDeactivations,
+    std::vector<ServicePackageInstanceOperation> && packageDeactivations,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<DeactivateServicePackageInstancesAsyncOperation>(
         *this,
-        move(packageDeactivations),
+        std::move(packageDeactivations),
         timeout,
         callback,
         parent);
@@ -1186,7 +1184,7 @@ void Application2::OnAbort()
     VersionedApplicationSPtr versionedApplication = nullptr;
     {
         AcquireWriteLock lock(this->Lock);
-        versionedApplication = move(this->versionedApplication__);
+        versionedApplication = std::move(this->versionedApplication__);
         version = this->version__;
     }
 
@@ -1208,7 +1206,7 @@ std::int64_t const Application2::get_InstanceId() const
     return this->instanceId_;
 }
 
-wstring const & Application2::get_AppName() const
+std::wstring const & Application2::get_AppName() const
 {
     return this->appName_;
 }
@@ -1253,7 +1251,7 @@ HostingSubsystemHolder const & Application2::get_HostingHolder() const
 
 ErrorCode Application2::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    /* [out] */ set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    /* [out] */ std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if(!error.IsSuccess())
@@ -1277,7 +1275,7 @@ ErrorCode Application2::AnalyzeApplicationUpgrade(
 
 void Application2::OnServiceTypesUnregistered(
     ServicePackageInstanceIdentifier const servicePackageInstanceId,
-    vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+    std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
 {
     auto versionedApp = this->GetVersionedApplication();
     if (versionedApp != nullptr)
@@ -1318,7 +1316,7 @@ ErrorCode Application2::LoadApplicationPackageDescription(
     ApplicationVersion const & appVersion,
     /* [out] */ ApplicationPackageDescription & appPackageDescription)
 {
-    wstring packageFilePath = runLayout_.GetApplicationPackageFile(
+    std::wstring packageFilePath = runLayout_.GetApplicationPackageFile(
         this->Id.ToString(),
         appVersion.ToString());
 

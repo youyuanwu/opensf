@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
@@ -21,7 +20,6 @@ import opensf.servicemodel.security;
 using namespace AccessControl;
 using namespace Common;
 using namespace Serialization;
-using namespace std;
 
 static GlobalWString AccessControlNamespace = Common::make_global<std::wstring>(L"/system/AccessControl/");
 
@@ -53,23 +51,23 @@ ErrorCode ResourceIdentifier::FromPublic(const FABRIC_SECURITY_RESOURCE_IDENTIFI
     switch (resource->Kind)
     {
     case ResourceType::PathInImageStore:
-        result = make_shared<ResourceIdentifierPathInImageStore>(((FABRIC_SECURITY_IMAGESTORE_PATH_RESOURCE_IDENTIFIER*)resource->Value)->Path);
+        result = std::make_shared<ResourceIdentifierPathInImageStore>(((FABRIC_SECURITY_IMAGESTORE_PATH_RESOURCE_IDENTIFIER*)resource->Value)->Path);
         return result->Status();
 
     case ResourceType::ApplicationType:
-        result = make_shared<ResourceIdentifierApplicationType>(((FABRIC_SECURITY_APPLICATION_TYPE_RESOURCE_IDENTIFIER*)resource->Value)->ApplicationTypeName);
+        result = std::make_shared<ResourceIdentifierApplicationType>(((FABRIC_SECURITY_APPLICATION_TYPE_RESOURCE_IDENTIFIER*)resource->Value)->ApplicationTypeName);
         return result->Status();
 
     case ResourceType::Application:
-        result = make_shared<ResourceIdentifierApplication>(((FABRIC_SECURITY_APPLICATION_RESOURCE_IDENTIFIER*)resource->Value)->ApplicationName);
+        result = std::make_shared<ResourceIdentifierApplication>(((FABRIC_SECURITY_APPLICATION_RESOURCE_IDENTIFIER*)resource->Value)->ApplicationName);
         return result->Status();
 
     case ResourceType::Service:
-        result = make_shared<ResourceIdentifierService>(((FABRIC_SECURITY_SERVICE_RESOURCE_IDENTIFIER*)resource->Value)->ServiceName);
+        result = std::make_shared<ResourceIdentifierService>(((FABRIC_SECURITY_SERVICE_RESOURCE_IDENTIFIER*)resource->Value)->ServiceName);
         return result->Status();
 
     case ResourceType::Name:
-        result = make_shared<ResourceIdentifierName>(((FABRIC_SECURITY_NAME_RESOURCE_IDENTIFIER*)resource->Value)->Name);
+        result = std::make_shared<ResourceIdentifierName>(((FABRIC_SECURITY_NAME_RESOURCE_IDENTIFIER*)resource->Value)->Name);
         return result->Status();
 
     default:
@@ -120,7 +118,7 @@ IFabricSerializable * ResourceIdentifier::FabricSerializerActivator(FabricTypeIn
     }
 }
 
-wstring ResourceIdentifier::StripAclNamespace(wstring const & aclNamespace) const
+std::wstring ResourceIdentifier::StripAclNamespace(std::wstring const & aclNamespace) const
 {
     if (StringUtility::StartsWith(fabricUri_.Path, aclNamespace))
     {
@@ -142,7 +140,7 @@ ResourceIdentifierPathInImageStore::ResourceIdentifierPathInImageStore()
 static GlobalWString PathInImageStoreAclNamespace = Common::make_global<std::wstring>(
     *AccessControlNamespace + L"PathInImageStore/");
 
-ResourceIdentifierPathInImageStore::ResourceIdentifierPathInImageStore(wstring const & path)
+ResourceIdentifierPathInImageStore::ResourceIdentifierPathInImageStore(std::wstring const & path)
 {
     fabricUri_ = NamingUri(*PathInImageStoreAclNamespace + path);
 }
@@ -162,7 +160,7 @@ ResourceIdentifierApplicationType::ResourceIdentifierApplicationType()
 static GlobalWString ApplicationTypeAclNamespace = Common::make_global<std::wstring>(
     *AccessControlNamespace + L"ApplicationType/");
 
-ResourceIdentifierApplicationType::ResourceIdentifierApplicationType(wstring const & applicationType)
+ResourceIdentifierApplicationType::ResourceIdentifierApplicationType(std::wstring const & applicationType)
 {
     fabricUri_ = NamingUri(*ApplicationTypeAclNamespace + applicationType);
 }
@@ -181,7 +179,7 @@ ResourceIdentifierApplication::ResourceIdentifierApplication()
 
 static GlobalWString ApplicationAclNamespace = Common::make_global<std::wstring>(*AccessControlNamespace + L"Application/");
 
-ResourceIdentifierApplication::ResourceIdentifierApplication(wstring const & application)
+ResourceIdentifierApplication::ResourceIdentifierApplication(std::wstring const & application)
 {
     fabricUri_ = NamingUri(*ApplicationAclNamespace + application);
 }
@@ -200,7 +198,7 @@ ResourceIdentifierService::ResourceIdentifierService()
 
 static GlobalWString ServiceAclNamespace = Common::make_global<std::wstring>(*AccessControlNamespace + L"Service/");
 
-ResourceIdentifierService::ResourceIdentifierService(wstring const & service)
+ResourceIdentifierService::ResourceIdentifierService(std::wstring const & service)
 {
     fabricUri_ = NamingUri(*ServiceAclNamespace + service);
 }
@@ -217,7 +215,7 @@ ResourceIdentifierName::ResourceIdentifierName()
 {
 }
 
-ResourceIdentifierName::ResourceIdentifierName(wstring const & name)
+ResourceIdentifierName::ResourceIdentifierName(std::wstring const & name)
 {
     if (!NamingUri::TryParse(name, fabricUri_))
     {

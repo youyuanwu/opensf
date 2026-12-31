@@ -16,12 +16,11 @@ import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::UpgradeOrchestrationService;
 
 StringLiteral const TraceComponent("StartUpgradeDescription");
-static const size_t MaxJsonConfigSize = 4 * 1024 * 1024;
+static const std::size_t MaxJsonConfigSize = 4 * 1024 * 1024;
 
 StartUpgradeDescription::StartUpgradeDescription()
     : clusterConfig_()
@@ -60,7 +59,7 @@ StartUpgradeDescription::StartUpgradeDescription(
     , maxPercentUnhealthyNodes_(maxPercentUnhealthyNodes)
     , maxPercentDeltaUnhealthyNodes_(maxPercentDeltaUnhealthyNodes)
     , maxPercentUpgradeDomainDeltaUnhealthyNodes_(maxPercentUpgradeDomainDeltaUnhealthyNodes)
-    , applicationHealthPolicies_(move(applicationHealthPolicies))
+    , applicationHealthPolicies_(std::move(applicationHealthPolicies))
 {
 }
 
@@ -80,17 +79,17 @@ StartUpgradeDescription::StartUpgradeDescription(StartUpgradeDescription const &
 }
 
 StartUpgradeDescription::StartUpgradeDescription(StartUpgradeDescription && other)
-    : clusterConfig_(move(other.clusterConfig_))
-    , healthCheckRetryTimeout_(move(other.healthCheckRetryTimeout_))
-    , healthCheckWaitDuration_(move(other.healthCheckWaitDuration_))
-    , healthCheckStableDuration_(move(other.healthCheckStableDuration_))
-    , upgradeDomainTimeout_(move(other.upgradeDomainTimeout_))
-    , upgradeTimeout_(move(other.upgradeTimeout_))
-    , maxPercentUnhealthyApplications_(move(other.maxPercentUnhealthyApplications_))
-    , maxPercentUnhealthyNodes_(move(other.maxPercentUnhealthyNodes_))
-    , maxPercentDeltaUnhealthyNodes_(move(other.maxPercentDeltaUnhealthyNodes_))
-    , maxPercentUpgradeDomainDeltaUnhealthyNodes_(move(other.maxPercentUpgradeDomainDeltaUnhealthyNodes_))
-    , applicationHealthPolicies_(move(other.applicationHealthPolicies_))
+    : clusterConfig_(std::move(other.clusterConfig_))
+    , healthCheckRetryTimeout_(std::move(other.healthCheckRetryTimeout_))
+    , healthCheckWaitDuration_(std::move(other.healthCheckWaitDuration_))
+    , healthCheckStableDuration_(std::move(other.healthCheckStableDuration_))
+    , upgradeDomainTimeout_(std::move(other.upgradeDomainTimeout_))
+    , upgradeTimeout_(std::move(other.upgradeTimeout_))
+    , maxPercentUnhealthyApplications_(std::move(other.maxPercentUnhealthyApplications_))
+    , maxPercentUnhealthyNodes_(std::move(other.maxPercentUnhealthyNodes_))
+    , maxPercentDeltaUnhealthyNodes_(std::move(other.maxPercentDeltaUnhealthyNodes_))
+    , maxPercentUpgradeDomainDeltaUnhealthyNodes_(std::move(other.maxPercentUpgradeDomainDeltaUnhealthyNodes_))
+    , applicationHealthPolicies_(std::move(other.applicationHealthPolicies_))
 {
 }
 

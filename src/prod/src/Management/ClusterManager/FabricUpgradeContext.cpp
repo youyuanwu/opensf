@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Store;
@@ -53,27 +52,27 @@ FabricUpgradeContext::FabricUpgradeContext()
 
 FabricUpgradeContext::FabricUpgradeContext(
     FabricUpgradeContext && other)
-    : RolloutContext(move(other))
-    , upgradeDescription_(move(other.upgradeDescription_))
-    , upgradeState_(move(other.upgradeState_))
-    , currentVersion_(move(other.currentVersion_))
-    , inProgressUpgradeDomain_(move(other.inProgressUpgradeDomain_))
-    , completedUpgradeDomains_(move(other.completedUpgradeDomains_))
-    , pendingUpgradeDomains_(move(other.pendingUpgradeDomains_))
-    , upgradeInstance_(move(other.upgradeInstance_))
-    , isInterrupted_(move(other.isInterrupted_))
-    , isPreparingUpgrade_(move(other.isPreparingUpgrade_))
-    , healthCheckElapsedTime_(move(other.healthCheckElapsedTime_))
-    , overallUpgradeElapsedTime_(move(other.overallUpgradeElapsedTime_))
-    , upgradeDomainElapsedTime_(move(other.upgradeDomainElapsedTime_))
-    , manifestHealthPolicy_(move(other.manifestHealthPolicy_))
-    , manifestUpgradeHealthPolicy_(move(other.manifestUpgradeHealthPolicy_))
-    , lastHealthCheckResult_(move(other.lastHealthCheckResult_))
-    , isFMRequestModified_(move(other.isFMRequestModified_))
-    , isHealthPolicyModified_(move(other.isHealthPolicyModified_))
-    , unhealthyEvaluations_(move(other.unhealthyEvaluations_))
-    , currentUpgradeDomainProgress_(move(other.currentUpgradeDomainProgress_))
-    , commonUpgradeContextData_(move(other.commonUpgradeContextData_))
+    : RolloutContext(std::move(other))
+    , upgradeDescription_(std::move(other.upgradeDescription_))
+    , upgradeState_(std::move(other.upgradeState_))
+    , currentVersion_(std::move(other.currentVersion_))
+    , inProgressUpgradeDomain_(std::move(other.inProgressUpgradeDomain_))
+    , completedUpgradeDomains_(std::move(other.completedUpgradeDomains_))
+    , pendingUpgradeDomains_(std::move(other.pendingUpgradeDomains_))
+    , upgradeInstance_(std::move(other.upgradeInstance_))
+    , isInterrupted_(std::move(other.isInterrupted_))
+    , isPreparingUpgrade_(std::move(other.isPreparingUpgrade_))
+    , healthCheckElapsedTime_(std::move(other.healthCheckElapsedTime_))
+    , overallUpgradeElapsedTime_(std::move(other.overallUpgradeElapsedTime_))
+    , upgradeDomainElapsedTime_(std::move(other.upgradeDomainElapsedTime_))
+    , manifestHealthPolicy_(std::move(other.manifestHealthPolicy_))
+    , manifestUpgradeHealthPolicy_(std::move(other.manifestUpgradeHealthPolicy_))
+    , lastHealthCheckResult_(std::move(other.lastHealthCheckResult_))
+    , isFMRequestModified_(std::move(other.isFMRequestModified_))
+    , isHealthPolicyModified_(std::move(other.isHealthPolicyModified_))
+    , unhealthyEvaluations_(std::move(other.unhealthyEvaluations_))
+    , currentUpgradeDomainProgress_(std::move(other.currentUpgradeDomainProgress_))
+    , commonUpgradeContextData_(std::move(other.commonUpgradeContextData_))
     , isAutoBaseline_(false)
 {
 }
@@ -83,28 +82,28 @@ FabricUpgradeContext & FabricUpgradeContext::operator=(
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        upgradeDescription_ = move(other.upgradeDescription_);
-        upgradeState_ = move(other.upgradeState_);
-        currentVersion_ = move(other.currentVersion_);
-        inProgressUpgradeDomain_ = move(other.inProgressUpgradeDomain_);
-        completedUpgradeDomains_ = move(other.completedUpgradeDomains_);
-        pendingUpgradeDomains_ = move(other.pendingUpgradeDomains_);
-        upgradeInstance_ = move(other.upgradeInstance_);
-        isInterrupted_ = move(other.isInterrupted_);
-        isPreparingUpgrade_ = move(other.isPreparingUpgrade_);
-        healthCheckElapsedTime_ = move(other.healthCheckElapsedTime_);
-        overallUpgradeElapsedTime_ = move(other.overallUpgradeElapsedTime_);
-        upgradeDomainElapsedTime_ = move(other.upgradeDomainElapsedTime_);
-        manifestHealthPolicy_ = move(other.manifestHealthPolicy_);
-        manifestUpgradeHealthPolicy_ = move(other.manifestUpgradeHealthPolicy_);
-        lastHealthCheckResult_ = move(other.lastHealthCheckResult_);
-        isFMRequestModified_ = move(other.isFMRequestModified_);
-        isHealthPolicyModified_ = move(other.isHealthPolicyModified_);
-        unhealthyEvaluations_ = move(other.unhealthyEvaluations_);
-        currentUpgradeDomainProgress_ = move(other.currentUpgradeDomainProgress_);
-        commonUpgradeContextData_ = move(other.commonUpgradeContextData_);
-        isAutoBaseline_ = move(other.isAutoBaseline_);
+        __super::operator = (std::move(other));
+        upgradeDescription_ = std::move(other.upgradeDescription_);
+        upgradeState_ = std::move(other.upgradeState_);
+        currentVersion_ = std::move(other.currentVersion_);
+        inProgressUpgradeDomain_ = std::move(other.inProgressUpgradeDomain_);
+        completedUpgradeDomains_ = std::move(other.completedUpgradeDomains_);
+        pendingUpgradeDomains_ = std::move(other.pendingUpgradeDomains_);
+        upgradeInstance_ = std::move(other.upgradeInstance_);
+        isInterrupted_ = std::move(other.isInterrupted_);
+        isPreparingUpgrade_ = std::move(other.isPreparingUpgrade_);
+        healthCheckElapsedTime_ = std::move(other.healthCheckElapsedTime_);
+        overallUpgradeElapsedTime_ = std::move(other.overallUpgradeElapsedTime_);
+        upgradeDomainElapsedTime_ = std::move(other.upgradeDomainElapsedTime_);
+        manifestHealthPolicy_ = std::move(other.manifestHealthPolicy_);
+        manifestUpgradeHealthPolicy_ = std::move(other.manifestUpgradeHealthPolicy_);
+        lastHealthCheckResult_ = std::move(other.lastHealthCheckResult_);
+        isFMRequestModified_ = std::move(other.isFMRequestModified_);
+        isHealthPolicyModified_ = std::move(other.isHealthPolicyModified_);
+        unhealthyEvaluations_ = std::move(other.unhealthyEvaluations_);
+        currentUpgradeDomainProgress_ = std::move(other.currentUpgradeDomainProgress_);
+        commonUpgradeContextData_ = std::move(other.commonUpgradeContextData_);
+        isAutoBaseline_ = std::move(other.isAutoBaseline_);
     }
 
     return *this;
@@ -255,7 +254,7 @@ void FabricUpgradeContext::UpdatePendingUpgradeDomains(std::vector<std::wstring>
 
 void FabricUpgradeContext::UpdateUpgradeProgress(Reliability::UpgradeDomainProgress && currentUpgradeDomainProgress)
 {
-    currentUpgradeDomainProgress_ = move(currentUpgradeDomainProgress);
+    currentUpgradeDomainProgress_ = std::move(currentUpgradeDomainProgress);
 }
 
 ErrorCode FabricUpgradeContext::StartUpgrading(
@@ -371,7 +370,7 @@ bool FabricUpgradeContext::TryUpdateHealthPolicies(FabricUpgradeDescription cons
         overallUpgradeElapsedTime_ = TimeSpan::Zero;
         upgradeDomainElapsedTime_ = TimeSpan::Zero;
 
-        upgradeDescription_ = move(description);
+        upgradeDescription_ = std::move(description);
 
         return true;
     }
@@ -381,7 +380,7 @@ bool FabricUpgradeContext::TryUpdateHealthPolicies(FabricUpgradeDescription cons
 
 bool FabricUpgradeContext::TryModifyUpgrade(
     FabricUpgradeUpdateDescription const & update,
-    /* [out] */ wstring & validationErrorMessage)
+    /* [out] */ std::wstring & validationErrorMessage)
 {
     // Converting from public to internal API already performs these
     // checks, but serializing from JSON does not.
@@ -505,7 +504,7 @@ void FabricUpgradeContext::MarkAsBaseline()
 
 void FabricUpgradeContext::UpdateHealthEvaluationReasons(std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)
 {
-    unhealthyEvaluations_ = move(unhealthyEvaluations);
+    unhealthyEvaluations_ = std::move(unhealthyEvaluations);
 }
 
 void FabricUpgradeContext::ClearHealthEvaluationReasons()

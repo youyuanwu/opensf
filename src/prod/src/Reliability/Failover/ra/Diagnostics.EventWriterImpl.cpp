@@ -6,7 +6,6 @@
 import std;
 import opensf.failover.ra.events;
 
-using namespace std;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Infrastructure;
@@ -15,5 +14,5 @@ using namespace Diagnostics;
 
 void EventWriterImpl::Trace(IEventData const && eventData)
 {
-    RAEventSource::Events->TraceEventData(move(eventData), nodeName_);
+    RAEventSource::Events->TraceEventData(std::move(eventData), nodeName_);
 }

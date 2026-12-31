@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::FailoverManagerComponent;
 using namespace Reliability::LoadBalancingComponent;
@@ -22,7 +21,7 @@ using namespace Reliability::LoadBalancingComponent;
 InstrumentedPLB::InstrumentedPLB(
     FailoverManager const& fm,
     IPlacementAndLoadBalancingUPtr && plb)
-    : fm_(fm), plb_(move(plb))
+    : fm_(fm), plb_(std::move(plb))
 {
 }
 
@@ -34,7 +33,7 @@ InstrumentedPLBUPtr InstrumentedPLB::CreateInstrumentedPLB(
     FailoverManager const& fm,
     IPlacementAndLoadBalancingUPtr && plb)
 {
-    return make_unique<InstrumentedPLB>(fm, move(plb));
+    return std::make_unique<InstrumentedPLB>(fm, std::move(plb));
 }
 
 void InstrumentedPLB::SetMovementEnabled(bool constraintCheckEnabled, bool balancingEnabled)
@@ -57,7 +56,7 @@ void InstrumentedPLB::SetMovementEnabled(bool constraintCheckEnabled, bool balan
 
 void InstrumentedPLB::UpdateNode(Reliability::LoadBalancingComponent::NodeDescription && nodeDescription)
 {
-    plb_->UpdateNode(move(nodeDescription));
+    plb_->UpdateNode(std::move(nodeDescription));
 }
 
 void InstrumentedPLB::UpdateNode(Reliability::LoadBalancingComponent::NodeDescription && nodeDescription, std::int64_t & plbElapsedMilliseconds)
@@ -65,7 +64,7 @@ void InstrumentedPLB::UpdateNode(Reliability::LoadBalancingComponent::NodeDescri
     Stopwatch sw;
     sw.Start();
 
-    UpdateNode(move(nodeDescription));
+    UpdateNode(std::move(nodeDescription));
 
     sw.Stop();
     plbElapsedMilliseconds = sw.ElapsedMilliseconds;
@@ -81,7 +80,7 @@ void InstrumentedPLB::UpdateNode(Reliability::LoadBalancingComponent::NodeDescri
 
 void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDescription)
 {
-    plb_->UpdateServiceType(move(serviceTypeDescription));
+    plb_->UpdateServiceType(std::move(serviceTypeDescription));
 }
 
 void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDescription, /* [out] */ std::int64_t & plbElapsedMilliseconds)
@@ -89,7 +88,7 @@ void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDes
     Stopwatch sw;
     sw.Start();
 
-    UpdateServiceType(move(serviceTypeDescription));
+    UpdateServiceType(std::move(serviceTypeDescription));
 
     sw.Stop();
 
@@ -105,12 +104,12 @@ void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDes
 }
 
 
-void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName)
+void InstrumentedPLB::DeleteServiceType(std::wstring const& serviceTypeName)
 {
     plb_->DeleteServiceType(serviceTypeName);
 }
 
-void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName, /* [out] */ std::int64_t & plbElapsedMilliseconds)
+void InstrumentedPLB::DeleteServiceType(std::wstring const& serviceTypeName, /* [out] */ std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
@@ -132,7 +131,7 @@ void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName, /* [out]
 
 Common::ErrorCode InstrumentedPLB::UpdateApplication(ApplicationDescription && applicationDescription, bool forceUpdate)
 {
-    Common::ErrorCode error = plb_->UpdateApplication(move(applicationDescription), forceUpdate);
+    Common::ErrorCode error = plb_->UpdateApplication(std::move(applicationDescription), forceUpdate);
 
     return error;
 }
@@ -142,7 +141,7 @@ Common::ErrorCode InstrumentedPLB::UpdateApplication(ApplicationDescription && a
     Stopwatch sw;
     sw.Start();
 
-    Common::ErrorCode error = UpdateApplication(move(applicationDescription), forceUpdate);
+    Common::ErrorCode error = UpdateApplication(std::move(applicationDescription), forceUpdate);
 
     sw.Stop();
 
@@ -186,7 +185,7 @@ void InstrumentedPLB::DeleteApplication(std::wstring const& applicationName, std
 
 ErrorCode InstrumentedPLB::UpdateService(Reliability::LoadBalancingComponent::ServiceDescription && serviceDescription, bool forceUpdate)
 {
-    ErrorCode ret = plb_->UpdateService(move(serviceDescription), forceUpdate);
+    ErrorCode ret = plb_->UpdateService(std::move(serviceDescription), forceUpdate);
     return ret;
 }
 
@@ -195,7 +194,7 @@ ErrorCode InstrumentedPLB::UpdateService(Reliability::LoadBalancingComponent::Se
     Stopwatch sw;
     sw.Start();
 
-    ErrorCode ret = plb_->UpdateService(move(serviceDescription), forceUpdate);
+    ErrorCode ret = plb_->UpdateService(std::move(serviceDescription), forceUpdate);
 
     sw.Stop();
 
@@ -240,7 +239,7 @@ void InstrumentedPLB::DeleteService(std::wstring const& serviceName, std::int64_
 
 void InstrumentedPLB::UpdateFailoverUnit(Reliability::LoadBalancingComponent::FailoverUnitDescription && failoverUnitDescription)
 {
-    plb_->UpdateFailoverUnit(move(failoverUnitDescription));
+    plb_->UpdateFailoverUnit(std::move(failoverUnitDescription));
 }
 
 void InstrumentedPLB::UpdateFailoverUnit(Reliability::LoadBalancingComponent::FailoverUnitDescription && failoverUnitDescription, std::int64_t & plbElapsedMilliseconds)
@@ -248,7 +247,7 @@ void InstrumentedPLB::UpdateFailoverUnit(Reliability::LoadBalancingComponent::Fa
     Stopwatch sw;
     sw.Start();
 
-    UpdateFailoverUnit(move(failoverUnitDescription));
+    UpdateFailoverUnit(std::move(failoverUnitDescription));
 
     sw.Stop();
 
@@ -263,17 +262,17 @@ void InstrumentedPLB::UpdateFailoverUnit(Reliability::LoadBalancingComponent::Fa
     }
 }
 
-void InstrumentedPLB::DeleteFailoverUnit(wstring && serviceName, Common::Guid failoverUnitId)
+void InstrumentedPLB::DeleteFailoverUnit(std::wstring && serviceName, Common::Guid failoverUnitId)
 {
-    plb_->DeleteFailoverUnit(move(serviceName), failoverUnitId);
+    plb_->DeleteFailoverUnit(std::move(serviceName), failoverUnitId);
 }
 
-void InstrumentedPLB::DeleteFailoverUnit(wstring && serviceName, Common::Guid failoverUnitId, std::int64_t & plbElapsedMilliseconds)
+void InstrumentedPLB::DeleteFailoverUnit(std::wstring && serviceName, Common::Guid failoverUnitId, std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
 
-    DeleteFailoverUnit(move(serviceName), failoverUnitId);
+    DeleteFailoverUnit(std::move(serviceName), failoverUnitId);
 
     sw.Stop();
 
@@ -293,7 +292,7 @@ void InstrumentedPLB::UpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMo
     Stopwatch sw;
     sw.Start();
 
-    plb_->UpdateLoadOrMoveCost(move(loadOrMoveCost));
+    plb_->UpdateLoadOrMoveCost(std::move(loadOrMoveCost));
 
     sw.Stop();
 
@@ -311,7 +310,7 @@ void InstrumentedPLB::UpdateClusterUpgrade(bool isUpgradeInProgress, std::set<st
     Stopwatch sw;
     sw.Start();
 
-    plb_->UpdateClusterUpgrade(isUpgradeInProgress, move(completedUDs));
+    plb_->UpdateClusterUpgrade(isUpgradeInProgress, std::move(completedUDs));
 
     sw.Stop();
 
@@ -324,7 +323,7 @@ void InstrumentedPLB::UpdateClusterUpgrade(bool isUpgradeInProgress, std::set<st
     }
 }
 
-Common::ErrorCode InstrumentedPLB::ResetPartitionLoad(Reliability::FailoverUnitId const & failoverUnitId, wstring const & serviceName, bool isStateful)
+Common::ErrorCode InstrumentedPLB::ResetPartitionLoad(Reliability::FailoverUnitId const & failoverUnitId, std::wstring const & serviceName, bool isStateful)
 {
     Stopwatch sw;
     sw.Start();
@@ -344,7 +343,7 @@ Common::ErrorCode InstrumentedPLB::ResetPartitionLoad(Reliability::FailoverUnitI
     return ret;
 }
 
-int InstrumentedPLB::CompareNodeForPromotion(wstring const& serviceName, Common::Guid failoverUnitId, Federation::NodeId node1, Federation::NodeId node2)
+int InstrumentedPLB::CompareNodeForPromotion(std::wstring const& serviceName, Common::Guid failoverUnitId, Federation::NodeId node1, Federation::NodeId node2)
 {
     Stopwatch sw;
     sw.Start();
@@ -571,11 +570,11 @@ void InstrumentedPLB::OnDroppedPLBMovement(Common::Guid const& failoverUnitId, R
 
 void InstrumentedPLB::OnDroppedPLBMovements(std::map<Common::Guid, FailoverUnitMovement> && droppedMovements, Reliability::PlbMovementIgnoredReasons::Enum reason, Common::Guid const& decisionId)
 {
-    size_t numberofDroppedMovements = droppedMovements.size();
+    std::size_t numberofDroppedMovements = droppedMovements.size();
     Stopwatch sw;
     sw.Start();
 
-    plb_->OnDroppedPLBMovements(move(droppedMovements), reason, decisionId);
+    plb_->OnDroppedPLBMovements(std::move(droppedMovements), reason, decisionId);
 
     sw.Stop();
 

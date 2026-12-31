@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -20,7 +19,7 @@ ConfigureSecurityPrincipalReply::ConfigureSecurityPrincipalReply()
 }
 
 ConfigureSecurityPrincipalReply::ConfigureSecurityPrincipalReply(
-    vector<SecurityPrincipalInformationSPtr> const & principalsInformation,
+    std::vector<SecurityPrincipalInformationSPtr> const & principalsInformation,
     ErrorCode const & error)
     : error_(error),
     principalsInformation_()

@@ -8,7 +8,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -73,7 +72,7 @@ AsyncOperationSPtr VolumeManager::BeginCreateVolume(
             "{0} Rejecting volume creation request because volume description was not provided.",
             clientRequest->ReplicaActivityId);
         ErrorCode errorNoVolDesc(ErrorCodeValue::InvalidArgument, GET_CM_RC(VolumeDescriptionMissing));
-        return RejectRequest(move(clientRequest), move(errorNoVolDesc), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(errorNoVolDesc), callback, root);
     }
     ErrorCode error = volumeDescription->Validate();
     if (!error.IsSuccess())
@@ -85,7 +84,7 @@ AsyncOperationSPtr VolumeManager::BeginCreateVolume(
             volumeDescription->VolumeName,
             error,
             error.Message);
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     auto storeTx = StoreTransaction::Create(this->owner_.ReplicatedStore, this->owner_.PartitionedReplicaId, clientRequest->ActivityId);
 
@@ -101,11 +100,11 @@ AsyncOperationSPtr VolumeManager::BeginCreateVolume(
             volumeDescription->VolumeName,
             error,
             error.Message);
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
     if (!inserted)
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::VolumeAlreadyExists, callback, root);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::VolumeAlreadyExists, callback, root);
     }
 
     WriteInfo(
@@ -115,16 +114,16 @@ AsyncOperationSPtr VolumeManager::BeginCreateVolume(
         volumeDescription->VolumeName);
 
     return AsyncOperation::CreateAndStart<FinishVolumeRequestAsyncOperation>(
-        move(storeTx),
-        move(clientRequest),
+        std::move(storeTx),
+        std::move(clientRequest),
         timeout,
-        move(error),
+        std::move(error),
         callback,
         root);
 }
 
 AsyncOperationSPtr VolumeManager::BeginDeleteVolume(
-    wstring const & volumeName,
+    std::wstring const & volumeName,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -150,7 +149,7 @@ AsyncOperationSPtr VolumeManager::BeginDeleteVolume(
                 error,
                 error.Message);
         }
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     error = storeTx.Delete(volumeData);
@@ -163,7 +162,7 @@ AsyncOperationSPtr VolumeManager::BeginDeleteVolume(
             volumeName,
             error,
             error.Message);
-        return RejectRequest(move(clientRequest), move(error), callback, root);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, root);
     }
 
     WriteInfo(
@@ -173,10 +172,10 @@ AsyncOperationSPtr VolumeManager::BeginDeleteVolume(
         volumeName);
 
     return AsyncOperation::CreateAndStart<FinishVolumeRequestAsyncOperation>(
-        move(storeTx),
-        move(clientRequest),
+        std::move(storeTx),
+        std::move(clientRequest),
         timeout,
-        move(error),
+        std::move(error),
         callback,
         root);
 }
@@ -200,7 +199,7 @@ AsyncOperationSPtr VolumeManager::RejectRequest(
             error);
     }
     return AsyncOperation::CreateAndStart<FinishVolumeRequestNoopAsyncOperation>(
-        move(error),
+        std::move(error),
         callback,
         root);
 }
@@ -210,7 +209,7 @@ VolumeManager::FinishVolumeRequestNoopAsyncOperation::FinishVolumeRequestNoopAsy
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : AsyncOperation(callback, root)
-    , error_(move(error))
+    , error_(std::move(error))
 {
 }
 
@@ -236,9 +235,9 @@ VolumeManager::FinishVolumeRequestAsyncOperation::FinishVolumeRequestAsyncOperat
     ErrorCode && error,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
-    : FinishVolumeRequestNoopAsyncOperation(move(error), callback, root)
-    , storeTx_(move(storeTx))
-    , clientRequest_(move(clientRequest))
+    : FinishVolumeRequestNoopAsyncOperation(std::move(error), callback, root)
+    , storeTx_(std::move(storeTx))
+    , clientRequest_(std::move(clientRequest))
     , timeoutHelper_(timeout)
 {
 }
@@ -246,7 +245,7 @@ VolumeManager::FinishVolumeRequestAsyncOperation::FinishVolumeRequestAsyncOperat
 void VolumeManager::FinishVolumeRequestAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx_),
+        std::move(storeTx_),
         timeoutHelper_.GetRemainingTime(),
         [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
         thisSPtr);

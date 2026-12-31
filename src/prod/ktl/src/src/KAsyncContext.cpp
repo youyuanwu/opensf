@@ -17,6 +17,8 @@
 #include "KAsyncLock.h"
 #include "KAsyncContext.h"
 
+import std;
+
 //*** KAsyncContextBase Implementation
 //
 // Non-inline implementation

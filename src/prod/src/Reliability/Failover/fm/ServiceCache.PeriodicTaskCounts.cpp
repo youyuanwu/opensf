@@ -7,7 +7,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.diagnostics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -17,12 +16,12 @@ ServicePeriodicTaskCounts::ServicePeriodicTaskCounts()
 {
 }
 
-string ServicePeriodicTaskCounts::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ServicePeriodicTaskCounts::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "ServicesUpdateHealthSequenceStarted={0}";
-    size_t index = 0;
+    std::string format = "ServicesUpdateHealthSequenceStarted={0}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<size_t>(format, name + ".servicesUpdateHealthSequenceStarted", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".servicesUpdateHealthSequenceStarted", index);
 
     return format;
 }

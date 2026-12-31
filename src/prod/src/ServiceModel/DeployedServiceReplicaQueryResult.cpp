@@ -11,7 +11,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,7 +25,7 @@ DeployedServiceReplicaQueryResult::DeployedServiceReplicaQueryResult(
     std::wstring const & serviceName,
     std::wstring const & serviceTypeName,
     std::wstring const & serviceManifestName,
-	std::shared_ptr<wstring> const & servicePackageActivationIdFilterSPtr,
+	std::shared_ptr<std::wstring> const & servicePackageActivationIdFilterSPtr,
     std::wstring const & codePackageName,
     Common::Guid const & partitionId,
     std::int64_t replicaId,
@@ -56,7 +55,7 @@ DeployedServiceReplicaQueryResult::DeployedServiceReplicaQueryResult(
     std::wstring const & serviceName,
     std::wstring const & serviceTypeName,
     std::wstring const & serviceManifestName,
-	std::shared_ptr<wstring> const & servicePackageActivationIdFilterSPtr,
+	std::shared_ptr<std::wstring> const & servicePackageActivationIdFilterSPtr,
     std::wstring const & codePackageName,
     Common::Guid const & partitionId,
     std::int64_t instanceId,
@@ -173,7 +172,7 @@ void DeployedServiceReplicaQueryResult::WriteTo(Common::TextWriter& w, Common::F
 
 std::wstring DeployedServiceReplicaQueryResult::ToString() const
 {
-    wstring replicaString = L"";
+    std::wstring replicaString = L"";
 
     replicaString = wformatString("PartitionId = {0}, Name = {1}, TypeName = {2}, ManifestVersion = {3}, CodePackageName = {4}, ReplicaId = {5}, InstanceId = {6}, ReplicaStatus = {7}, ReplicaRole = {8}, Address = {9}, ManifestName = {10}",
         partitionId_,

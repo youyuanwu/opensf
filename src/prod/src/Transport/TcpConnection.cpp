@@ -6,9 +6,9 @@
 #include <cerrno>
 #include <netinet/tcp.h>
 #include <sys/epoll.h>
+#include "Common/ThreadRandom.h"
 #include "Transport/ComponentImports.h"
 #include "Common/NtStatusInterop.h"
-#include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
@@ -28,7 +28,6 @@ import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 bool TcpConnection::Test_IdleTimeoutHappened = false;
 
@@ -52,7 +51,7 @@ ErrorCode TcpConnection::Create(
     Socket* acceptedSocket,
     IDatagramTransport::MessageHandlerWPtr const & msgHandlerWPtr,
     TransportSecuritySPtr const & transportSecurity,
-    wstring const & sspiTarget,
+    std::wstring const & sspiTarget,
     TransportPriority::Enum priority,
     TransportFlags const & flags,
     Common::TimeSpan openTimeout,
@@ -65,7 +64,7 @@ ErrorCode TcpConnection::Create(
     }
 
     Invariant(*msgHandlerSPtr);
-    tcpConnection = make_shared<TcpConnection>(owner, *msgHandlerSPtr, priority, flags, openTimeout, acceptedSocket);
+    tcpConnection = std::make_shared<TcpConnection>(owner, *msgHandlerSPtr, priority, flags, openTimeout, acceptedSocket);
     if (!tcpConnection->Initialize(transport, tcpConnection, transportSecurity, sspiTarget))
     {
         tcpConnection->AbortWithRetryableError();
@@ -114,7 +113,7 @@ TcpConnection::TcpConnection(
     , traceId_(wformatString("{0:x}", TextTracePtrAs(this, IConnection)))
     , instance_(target->Instance())
     , inbound_(acceptedSocket != nullptr)
-    , socket_((acceptedSocket == nullptr) ? Socket() : move(*acceptedSocket))
+    , socket_((acceptedSocket == nullptr) ? Socket() : std::move(*acceptedSocket))
     , state_(TcpConnectionState::Created)
     , listenSideNonce_((acceptedSocket == nullptr) ? Guid() : Guid::NewGuid())
     , localAddress_(target->LocalAddress().empty() ? L"client" : target->LocalAddress())
@@ -377,7 +376,7 @@ void TcpConnection::Test_ResetConnectionFailureCount()
     connectionFailureCount_.store(0);
 }
 
-bool TcpConnection::TrySetOutgoingFrameSizeLimit(size_t value, bool force)
+bool TcpConnection::TrySetOutgoingFrameSizeLimit(std::size_t value, bool force)
 {
     if (!force && outgoingFrameSizeLimitUpdatedForRemote_)
     {
@@ -394,7 +393,7 @@ bool TcpConnection::TrySetOutgoingFrameSizeLimit(size_t value, bool force)
     return true;
 }
 
-void TcpConnection::OnRemoteFrameSizeLimit(size_t remoteIncomingMax)
+void TcpConnection::OnRemoteFrameSizeLimit(std::size_t remoteIncomingMax)
 {
     WriteInfo(
         TraceType,
@@ -448,7 +447,7 @@ bool TcpConnection::OutgoingFrameSizeLimitDisabled() const
     return maxOutgoingFrameSizeInBytes_ == TcpFrameHeader::FrameSizeHardLimit();
 }
 
-size_t TcpConnection::ToInternalFrameSizeLimit(unsigned int value)
+std::size_t TcpConnection::ToInternalFrameSizeLimit(unsigned int value)
 {
     return value ? value :
         // use FrameSizeHardLimit - 1 instead of TcpFrameHeader::FrameSizeHardLimit() as default
@@ -485,7 +484,7 @@ ISendTarget::SPtr TcpConnection::SetTarget(ISendTarget::SPtr const & target)
     AcquireWriteLock grab(lock_);
 
     auto oldValue = std::move(target_);
-    this->tcpTarget_ = static_pointer_cast<TcpSendTarget>(target);
+    this->tcpTarget_ = std::static_pointer_cast<TcpSendTarget>(target);
     this->target_ = target;
     this->targetAddress_ = target->Address();
     trace.ConnectionSetTarget(traceId_, target_->TraceId(), localAddress_, targetAddress_);
@@ -497,7 +496,7 @@ ErrorCode TcpConnection::SendOneWay_Dedicated(MessageUPtr && message, TimeSpan e
 {
     Invariant(message != nullptr);
     ++pendingSend_;
-    return SendOneWay(move(message), expiration);
+    return SendOneWay(std::move(message), expiration);
 }
 
 ErrorCode TcpConnection::SendOneWay(MessageUPtr && message, TimeSpan expiration)
@@ -512,13 +511,13 @@ ErrorCode TcpConnection::SendOneWay(MessageUPtr && message, TimeSpan expiration)
     if (!message->IsValid)
     {
         trace.DroppingInvalidMessage(TracePtr(message.get()), message->Status);
-        message->OnSendStatus(ErrorCodeValue::InvalidMessage, move(message));
+        message->OnSendStatus(ErrorCodeValue::InvalidMessage, std::move(message));
         return ErrorCodeValue::InvalidMessage;
     }
 
     message->Headers.CompactIfNeeded();
 
-    size_t outgoingFrameSize = sizeof(TcpFrameHeader) + message->SerializedHeaderSize() + message->SerializedBodySize();
+    std::size_t outgoingFrameSize = sizeof(TcpFrameHeader) + message->SerializedHeaderSize() + message->SerializedBodySize();
     if (!IsOutgoingFrameSizeWithinLimit(outgoingFrameSize))
     {
         if (securityContext_ && IsConfirmed()) //outgoing message size limit may change during security negotiation, e.g. admin client has no outgoing message size limit
@@ -538,13 +537,13 @@ ErrorCode TcpConnection::SendOneWay(MessageUPtr && message, TimeSpan expiration)
             if (message->IsReply())
             {
                 //Send fault back in place of reply
-                auto faultMsg = make_unique<Message>();
+                auto faultMsg = std::make_unique<Message>();
                 faultMsg->Headers.Add(RelatesToHeader(message->RelatesTo));
                 faultMsg->Headers.Add(FaultHeader(ErrorCodeValue::MessageTooLarge));
-                Send(move(faultMsg), expiration, securityContext_ != nullptr);
+                Send(std::move(faultMsg), expiration, securityContext_ != nullptr);
             }
 
-            message->OnSendStatus(ErrorCodeValue::MessageTooLarge, move(message));
+            message->OnSendStatus(ErrorCodeValue::MessageTooLarge, std::move(message));
             return ErrorCodeValue::MessageTooLarge;
         }
     }
@@ -555,7 +554,7 @@ ErrorCode TcpConnection::SendOneWay(MessageUPtr && message, TimeSpan expiration)
         return Common::NtStatusInterop::ToErrorCode(status);
     }
 
-    return Send(move(message), expiration, securityContext_ != nullptr);
+    return Send(std::move(message), expiration, securityContext_ != nullptr);
 }
 
 bool TcpConnection::Open()
@@ -566,7 +565,7 @@ bool TcpConnection::Open()
         SecurityStatus status = securityContext_->NegotiateSecurityContext(nullptr, negoMessageToSend);
         if (securityContext_->NegotiationSucceeded())
         {
-            OnSessionSecured(move(negoMessageToSend), false);
+            OnSessionSecured(std::move(negoMessageToSend), false);
         }
         else
         {
@@ -602,7 +601,7 @@ bool TcpConnection::Open()
     }
 
     // Start send pump
-    auto error = Send(move(negoMessageToSend), TimeSpan::MaxValue, false);
+    auto error = Send(std::move(negoMessageToSend), TimeSpan::MaxValue, false);
     if (!error.IsSuccess())
     {
         WriteError(
@@ -768,7 +767,7 @@ void TcpConnection::OnCloseTimeout()
 void TcpConnection::SetReadyCallback(ReadyCallback && readyCallback)
 {
     Invariant(!readyCallback_);
-    readyCallback_ = move(readyCallback);
+    readyCallback_ = std::move(readyCallback);
 }
 
 void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
@@ -800,7 +799,7 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
         return;
     }
 
-    wstring lastDispatchedMessages = wformatString(
+    std::wstring lastDispatchedMessages = wformatString(
         "({0}, Actor = {1}) ({2}, Actor = {3})",
         lastReceivedMessages_[0].Id,
         lastReceivedMessages_[0].Actor,
@@ -894,9 +893,9 @@ void TcpConnection::UpdateInstance(ListenInstance const & remoteListenInstance)
     trace.ConnectionInstanceConfirmed(traceId_, currentInstance, remoteListenInstance);
 }
 
-wstring TcpConnection::ToStringChl() const
+std::wstring TcpConnection::ToStringChl() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(
         "{0}: ({1}-{2}, Passive={3}, Instance={4}, Confirmed={5}, Nonce={6})",
         traceId_, 
@@ -910,7 +909,7 @@ wstring TcpConnection::ToStringChl() const
     return result;
 }
 
-wstring TcpConnection::ToString() const
+std::wstring TcpConnection::ToString() const
 {
     AcquireReadLock lockInScope(lock_);
     return ToStringChl();
@@ -978,7 +977,7 @@ void TcpConnection::CloseInternal(bool abort, ErrorCode const & fault)
     Close_CallerHoldingLock(abort, fault);
 }
 
-wstring const & TcpConnection::TraceId() const
+std::wstring const & TcpConnection::TraceId() const
 {
     return traceId_;
 }
@@ -1038,7 +1037,7 @@ void TcpConnection::ScheduleCleanup_CallerHoldingLock()
                 // This must be called under lock as outgoing message purging timer may be active
                 tcpConnectionSPtr->sendBuffer_->Abort();
 
-                tcpSendTarget = move(tcpConnectionSPtr->tcpTarget_);
+                tcpSendTarget = std::move(tcpConnectionSPtr->tcpTarget_);
                 tcpConnectionSPtr->target_ = nullptr;
                 tcpConnectionSPtr->onSuspendingReceive_ = nullptr;
 
@@ -1130,7 +1129,7 @@ void TcpConnection::Connect()
     if (error.IsSuccess())
     {
         // Target address has IP address
-        targetEndpoints_.emplace_back(move(connectTo));
+        targetEndpoints_.emplace_back(std::move(connectTo));
         SubmitConnect();
         return;
     }
@@ -1396,12 +1395,12 @@ void TcpConnection::EnqueueListenInstanceMessage(TcpDatagramTransportSPtr const 
         localListenInstance_,
         traceId_);
 
-    MessageUPtr listenInstanceMessage = make_unique<Message>(localListenInstance_);
+    MessageUPtr listenInstanceMessage = std::make_unique<Message>(localListenInstance_);
     listenInstanceMessage->Headers.Add(MessageIdHeader());
     listenInstanceMessage->Headers.Add(ActorHeader(Actor::Transport));
     listenInstanceMessage->Headers.Add(HighPriorityHeader()); // Should not throttle on this message
 
-    sendBuffer_->EnqueueMessage(move(listenInstanceMessage), TimeSpan::MaxValue, securityContext_ != nullptr);
+    sendBuffer_->EnqueueMessage(std::move(listenInstanceMessage), TimeSpan::MaxValue, securityContext_ != nullptr);
 }
 
 void TcpConnection::EnqueueClaimsMessageIfNeeded()
@@ -1415,13 +1414,13 @@ void TcpConnection::EnqueueClaimsMessageIfNeeded()
 
     // ClaimsMessage must be the first message to send once the channel is secured
     Invariant(sendBuffer_->HasNoMessageDelayedBySecurityNeogtiation());
-    sendBuffer_->EnqueueMessage(move(claimsMessage), TimeSpan::MaxValue, true);
+    sendBuffer_->EnqueueMessage(std::move(claimsMessage), TimeSpan::MaxValue, true);
 }
 
 std::unique_ptr<Message> TcpConnection::CreateClaimsMessage(std::wstring const & claimsToken)
 {
     ClaimsMessage claimsMessageBody(claimsToken);
-    auto claimsMessage = make_unique<Message>(claimsMessageBody);
+    auto claimsMessage = std::make_unique<Message>(claimsMessageBody);
     claimsMessage->Headers.Add(ActorHeader(Actor::Transport));
     claimsMessage->Headers.Add(ActionHeader(*Constants::ClaimsMessageAction));
     claimsMessage->Headers.Add(MessageIdHeader());
@@ -1487,16 +1486,16 @@ void TcpConnection::CompleteClaimsRetrieval(ErrorCode const & error, std::wstrin
 
     WriteInfo(TraceType, traceId_, "CompleteClaimsRetrieval success");
 
-    unique_ptr<Message> claimsMessage;
+    std::unique_ptr<Message> claimsMessage;
     if (!claimsToken.empty())
     {
         claimsMessage = CreateClaimsMessage(claimsToken);
     }
 
-    sendBuffer_->EnqueueMessagesDelayedBySecurityNegotiation(move(claimsMessage));
+    sendBuffer_->EnqueueMessagesDelayedBySecurityNegotiation(std::move(claimsMessage));
 }
 
-void TcpConnection::ReceiveComplete(ErrorCode const & error, size_t bytesTransferred)
+void TcpConnection::ReceiveComplete(ErrorCode const & error, std::size_t bytesTransferred)
 {
     lastReceiveCompleteTime_ = Stopwatch::Now();
     receivePending_ = false;
@@ -1545,7 +1544,7 @@ void TcpConnection::ReceiveComplete(ErrorCode const & error, size_t bytesTransfe
     }
 
     trace.ReceivedData(traceId_, bytesTransferred, receiveBuffer_->ReceivedByteTotal());
-    receiveBuffer_->Commit(static_cast<size_t>(bytesTransferred));
+    receiveBuffer_->Commit(static_cast<std::size_t>(bytesTransferred));
 
     ProcessReceivedBytes();
 }
@@ -1613,7 +1612,7 @@ void TcpConnection::ConnectComplete(ErrorCode const & error)
         return;
     }
 
-    wstring targetTcpAddress = IDatagramTransport::TargetAddressToTransportAddress(targetAddress_);
+    std::wstring targetTcpAddress = IDatagramTransport::TargetAddressToTransportAddress(targetAddress_);
     auto failureCount = ++connectFailureCount_;
     trace.FailedToConnect(
         traceId_,
@@ -1674,7 +1673,7 @@ ErrorCode TcpConnection::Send(MessageUPtr && message, TimeSpan expiration, bool 
                     message->Actor,
                     message->Action);
 
-                message->OnSendStatus(errorCode, move(message));
+                message->OnSendStatus(errorCode, std::move(message));
             }
             else
             {
@@ -1750,7 +1749,7 @@ ErrorCode TcpConnection::Send(MessageUPtr && message, TimeSpan expiration, bool 
     return errorCode;
 }
 
-void TcpConnection::SendComplete(ErrorCode const & error, size_t bytesTransferred)
+void TcpConnection::SendComplete(ErrorCode const & error, std::size_t bytesTransferred)
 {
     // Upon overlapped IO completion, WSASend either has sent all the bytes successfully, or a failure
     // has occurred. Successful partial send can never occur, no need to handle partial send completion.
@@ -1814,12 +1813,12 @@ void TcpConnection::SendComplete(ErrorCode const & error, size_t bytesTransferre
     Send(nullptr, TimeSpan::MaxValue, false);
 }
 
-bool TcpConnection::IsOutgoingFrameSizeWithinLimit(size_t frameSize) const
+bool TcpConnection::IsOutgoingFrameSizeWithinLimit(std::size_t frameSize) const
 {
     return frameSize <= maxOutgoingFrameSizeInBytes_;
 }
 
-bool TcpConnection::IsIncomingFrameSizeWithinLimit(size_t frameSize) const
+bool TcpConnection::IsIncomingFrameSizeWithinLimit(std::size_t frameSize) const
 {
     return frameSize <= maxIncomingFrameSizeInBytes_;
 }
@@ -1829,7 +1828,7 @@ std::uint32_t TcpConnection::BytesPendingForSend() const
     return sendBuffer_->BytesPendingForSend();
 }
 
-size_t TcpConnection::MessagesPendingForSend() const
+std::size_t TcpConnection::MessagesPendingForSend() const
 {
     return sendBuffer_->MessageCount();
 }
@@ -1905,11 +1904,11 @@ void TcpConnection::OnSessionExpired()
         WriteInfo(TraceType, traceId_, "OnSessionExpired: notify client side for connection refresh");
 
         //Notify client side to reconnect to avoid message loss
-        auto reconnectMsg = make_unique<Message>();
+        auto reconnectMsg = std::make_unique<Message>();
         reconnectMsg->Headers.Add(ActorHeader(Actor::TransportSendTarget));
         reconnectMsg->Headers.Add(ActionHeader(*Constants::ReconnectAction));
         reconnectMsg->Headers.Add(MessageIdHeader());
-        SendOneWay_Dedicated(move(reconnectMsg), TimeSpan::MaxValue);
+        SendOneWay_Dedicated(std::move(reconnectMsg), TimeSpan::MaxValue);
 
         //Schedule final session expiration in case connection refresh above failed
         //Use a longer timeout value on server side to avoid losing reply message for "long" reqeust&reply
@@ -1956,7 +1955,7 @@ void TcpConnection::ScheduleSessionExpiration(Common::TimeSpan newExpiration, bo
     securityContext_->ScheduleSessionExpiration(newExpiration);
 }
 
-void TcpConnection::SetSecurityContext(TransportSecuritySPtr const & transportSecurity, wstring const & sspiTarget)
+void TcpConnection::SetSecurityContext(TransportSecuritySPtr const & transportSecurity, std::wstring const & sspiTarget)
 {
     Invariant(!securityContext_);
     securityContext_ = SecurityContext::Create(
@@ -1968,11 +1967,11 @@ void TcpConnection::SetSecurityContext(TransportSecuritySPtr const & transportSe
     if (securityContext_)
     {
         sendBuffer_->SetSecurityProviderMask(transportSecurity->SecurityProvider);
-        incomingMessageHandler_ = [this](MessageUPtr & message) { OnNegotiationMessageReceived(move(message)); };
+        incomingMessageHandler_ = [this](MessageUPtr & message) { OnNegotiationMessageReceived(std::move(message)); };
     }
     else
     {
-        incomingMessageHandler_ = [this](MessageUPtr & message) { OnUnsecuredMessageReceived(move(message)); };
+        incomingMessageHandler_ = [this](MessageUPtr & message) { OnUnsecuredMessageReceived(std::move(message)); };
     }
 }
 
@@ -1987,7 +1986,7 @@ void TcpConnection::OnSessionSecured(MessageUPtr && finalNegoMessage, bool start
         if (finalNegoMessage)
         {
             trace.SecurityNegotiationSend(traceId_, finalNegoMessage->TraceId());
-            error = sendBuffer_->EnqueueMessage(move(finalNegoMessage), TimeSpan::MaxValue, false);
+            error = sendBuffer_->EnqueueMessage(std::move(finalNegoMessage), TimeSpan::MaxValue, false);
             Invariant((finalNegoMessage == nullptr) || !error.IsSuccess());
         }
 
@@ -2008,7 +2007,7 @@ void TcpConnection::OnSessionSecured(MessageUPtr && finalNegoMessage, bool start
             }
             else
             {
-                incomingMessageHandler_ = [this](MessageUPtr & message) { OnSecuredMessageReceived(move(message)); };
+                incomingMessageHandler_ = [this](MessageUPtr & message) { OnSecuredMessageReceived(std::move(message)); };
                 if (inbound_ && sendBuffer_->CanSendAuthStatusMessage())
                 {
                     error = sendBuffer_->EnqueueMessage(
@@ -2058,11 +2057,11 @@ void TcpConnection::OnNegotiationMessageReceived(MessageUPtr && message)
     RecordMessageDispatching(message);
     trace.SecurityNegotiationDispatch(traceId_, message->TraceId(), message->IsReply(), message->Actor);
 
-    unique_ptr<Message> negoMessageToSend;
+    std::unique_ptr<Message> negoMessageToSend;
     SecurityStatus status = securityContext_->NegotiateSecurityContext(message, negoMessageToSend);
     if (securityContext_->NegotiationSucceeded())
     {
-        OnSessionSecured(move(negoMessageToSend), true);
+        OnSessionSecured(std::move(negoMessageToSend), true);
         if (securityContext_->ConnectionAuthorizationFailed())
         {
             if (inbound_)
@@ -2081,7 +2080,7 @@ void TcpConnection::OnNegotiationMessageReceived(MessageUPtr && message)
 
     if (negoMessageToSend)
     {
-        auto error = Send(move(negoMessageToSend), TimeSpan::MaxValue, false);
+        auto error = Send(std::move(negoMessageToSend), TimeSpan::MaxValue, false);
         if (!error.IsSuccess())
         {
             WriteWarning(TraceType, traceId_, "failed to send negotiation message: {0}", error);
@@ -2122,13 +2121,13 @@ void TcpConnection::OnSecuredMessageReceived(MessageUPtr && message)
 
     if (message) // claims message is consumed inside ProcessClaimsMessage/DecodeMessage
     {
-        DispatchIncomingMessages(move(message));
+        DispatchIncomingMessages(std::move(message));
     }
 }
 
 void TcpConnection::OnUnsecuredMessageReceived(MessageUPtr && message)
 {
-    DispatchIncomingMessages(move(message));
+    DispatchIncomingMessages(std::move(message));
 }
 
 void TcpConnection::DispatchIncomingMessages(MessageUPtr && message)
@@ -2178,7 +2177,7 @@ void TcpConnection::DispatchIncomingMessages(MessageUPtr && message)
         // No need to lock to read owner_/target_, because, while threadpool IO is active for this connection,
         // owner_/target_ is only updated once in receive complete callback (TcpSendTarget::AcquireConnection),
         // and we never start multiple async receive operations in parallel
-        tcpTarget_->OnMessageReceived(move(message), *this, target_);
+        tcpTarget_->OnMessageReceived(std::move(message), *this, target_);
         return;
     }
 
@@ -2345,7 +2344,7 @@ void TcpConnection::UnregisterEvtLoopOut(bool waitForCallback)
     fdCtxOut_ = nullptr;
 }
 
-int TcpConnection::get_iov_count(size_t bufferCount)
+int TcpConnection::get_iov_count(std::size_t bufferCount)
 {
     if (bufferCount > IOV_MAX)
     {

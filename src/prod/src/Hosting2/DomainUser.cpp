@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.hosting.accounts;
 import opensf.os.system;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -20,7 +19,7 @@ using namespace ServiceModel;
 StringLiteral const TraceDomainUser("DomainUser");
 
 DomainUser::DomainUser(
-    wstring const& applicationId, 
+    std::wstring const& applicationId,
     SecurityUserDescription const & userDescription)
     : SecurityUser(applicationId, userDescription),
     username_(),
@@ -37,16 +36,16 @@ DomainUser::DomainUser(
 }
 
 DomainUser::DomainUser(
-    wstring const & applicationId,
-    wstring const & name,
-    wstring const & accountName,
-    wstring const & password,
+    std::wstring const & applicationId,
+    std::wstring const & name,
+    std::wstring const & accountName,
+    std::wstring const & password,
     bool isPasswordEncrypted,
     bool loadProfile,
     bool performInteractiveLogon,
     SecurityPrincipalAccountType::Enum accountType,
-    vector<wstring> parentApplicationGroups,
-    vector<wstring> parentSystemGroups) 
+    std::vector<std::wstring> parentApplicationGroups,
+    std::vector<std::wstring> parentSystemGroups)
     : SecurityUser
     (
         applicationId,
@@ -80,7 +79,7 @@ ErrorCode DomainUser::CreateLogonToken(/* [out] */ AccessTokenSPtr & userToken)
 {
 //LINUXTODO
 #if defined(PLATFORM_UNIX)
-    userToken = make_shared<AccessToken>();
+    userToken = std::make_shared<AccessToken>();
     return ErrorCode::Success();
 #else       
     AcquireExclusiveLock grab(userLock_);
@@ -150,7 +149,7 @@ ErrorCode DomainUser::UpdateCachedCredentials()
 #if defined(PLATFORM_UNIX)
     return ErrorCode::Success();
 #else
-    wstring password;
+    std::wstring password;
     if(isPasswordEncrypted_)
     {
         SecureString decryptedPassword;

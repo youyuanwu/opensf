@@ -16,10 +16,9 @@ import opensf.common.strings;
 import opensf.os.identity;
 import opensf.os.process;
 
-using namespace std;
 using namespace Common;
 
-string SecurityPrincipalHelper::LookupName(wstring const & name)
+std::string SecurityPrincipalHelper::LookupName(std::wstring const & name)
 {
     // Match the byte limit used when SF provisions Linux users and groups.
     return StringUtility::Utf16ToUtf8(name).substr(0, 32);
@@ -30,7 +29,7 @@ ErrorCode SecurityPrincipalHelper::MissingMembershipError()
     return ErrorCode::FromWin32Error(opensf::win32::InvalidParameter);
 }
 
-void SecurityPrincipalHelper::SetupServiceAccount(wstring const &, wstring const &)
+void SecurityPrincipalHelper::SetupServiceAccount(std::wstring const &, std::wstring const &)
 {
     Assert::CodingError("not implemented");
 }
@@ -39,23 +38,23 @@ namespace
 {
     LinuxAccounts Accounts()
     {
-        return {[](LinuxAccounts::Arguments const & args, string_view input) {
+        return {[](LinuxAccounts::Arguments const & args, std::string_view input) {
             return opensf::os::run_process(args, {}, {}, input);
         }};
     }
 
-    ErrorCode CheckGroup(string const & group)
+    ErrorCode CheckGroup(std::string const & group)
     {
         auto members = opensf::os::group_members(group);
         if (members) return ErrorCodeValue::Success;
-        if (members.error() == errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
+        if (members.error() == std::errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
         return ErrorCode::FromErrno(members.error().value());
     }
 
-    ErrorCode RemoveProfile(string const & name, SidSPtr const & sid, bool ignoreProfileError)
+    ErrorCode RemoveProfile(std::string const & name, SidSPtr const & sid, bool ignoreProfileError)
     {
         // A stale SID must not remove a new account that reused the same name.
-        vector<char> storage(1024);
+        std::vector<char> storage(1024);
         passwd entry{}, *user = nullptr;
         int rc;
         while ((rc = ::getpwnam_r(name.c_str(), &entry, storage.data(), storage.size(), &user)) == ERANGE)
@@ -72,37 +71,37 @@ namespace
     }
 }
 
-ErrorCode SecurityPrincipalHelper::CreateUserAccount(wstring const & name, wstring const & password, wstring const & comment)
+ErrorCode SecurityPrincipalHelper::CreateUserAccount(std::wstring const & name, std::wstring const & password, std::wstring const & comment)
 {
     return Accounts().CreateUser(LookupName(name), password, StringUtility::Utf16ToUtf8(comment));
 }
 
-ErrorCode SecurityPrincipalHelper::CreateGroupAccount(wstring const & name, wstring const & comment)
+ErrorCode SecurityPrincipalHelper::CreateGroupAccount(std::wstring const & name, std::wstring const & comment)
 {
     return Accounts().CreateGroup(LookupName(name), StringUtility::Utf16ToUtf8(comment));
 }
 
-ErrorCode SecurityPrincipalHelper::DeleteUserAccount(wstring const & name)
+ErrorCode SecurityPrincipalHelper::DeleteUserAccount(std::wstring const & name)
 {
     return Accounts().DeleteUser(LookupName(name));
 }
 
-ErrorCode SecurityPrincipalHelper::DeleteUserProfile(wstring const & name, SidSPtr const & sid)
+ErrorCode SecurityPrincipalHelper::DeleteUserProfile(std::wstring const & name, SidSPtr const & sid)
 {
     return RemoveProfile(LookupName(name), sid, false);
 }
 
-ErrorCode SecurityPrincipalHelper::DeleteUserAccountIgnoreDeleteProfileError(wstring const & name, SidSPtr const & sid)
+ErrorCode SecurityPrincipalHelper::DeleteUserAccountIgnoreDeleteProfileError(std::wstring const & name, SidSPtr const & sid)
 {
     return RemoveProfile(LookupName(name), sid, true);
 }
 
-ErrorCode SecurityPrincipalHelper::DeleteGroupAccount(wstring const & name)
+ErrorCode SecurityPrincipalHelper::DeleteGroupAccount(std::wstring const & name)
 {
     return Accounts().DeleteGroup(LookupName(name));
 }
 
-ErrorCode SecurityPrincipalHelper::GetGroupComment(wstring const & accountName, /* [out] */ wstring & comment)
+ErrorCode SecurityPrincipalHelper::GetGroupComment(std::wstring const & accountName, /* [out] */ std::wstring & comment)
 {
     auto name = LookupName(accountName);
     auto error = CheckGroup(name);
@@ -112,19 +111,19 @@ ErrorCode SecurityPrincipalHelper::GetGroupComment(wstring const & accountName, 
     {
         // NotFound tells Hosting to create a new group. This group already exists,
         // but without its metadata we cannot establish SF ownership.
-        if (result.error() == errc::no_such_file_or_directory) return ErrorCodeValue::InvalidState;
+        if (result.error() == std::errc::no_such_file_or_directory) return ErrorCodeValue::InvalidState;
         return ErrorCode::FromErrno(result.error().value());
     }
     comment = StringUtility::Utf8ToUtf16(*result);
     return ErrorCodeValue::Success;
 }
 
-ErrorCode SecurityPrincipalHelper::UpdateUserComment(wstring const & name, wstring const & comment)
+ErrorCode SecurityPrincipalHelper::UpdateUserComment(std::wstring const & name, std::wstring const & comment)
 {
     return Accounts().UpdateComment(LookupName(name), StringUtility::Utf16ToUtf8(comment));
 }
 
-ErrorCode SecurityPrincipalHelper::UpdateGroupComment(wstring const & accountName, wstring const & comment)
+ErrorCode SecurityPrincipalHelper::UpdateGroupComment(std::wstring const & accountName, std::wstring const & comment)
 {
     auto name = LookupName(accountName);
     auto error = CheckGroup(name);
@@ -132,22 +131,22 @@ ErrorCode SecurityPrincipalHelper::UpdateGroupComment(wstring const & accountNam
     return Accounts().UpdateComment(LinuxAccounts::ShadowUser(name), StringUtility::Utf16ToUtf8(comment));
 }
 
-ErrorCode SecurityPrincipalHelper::AddMemberToLocalGroup(wstring const & group, wstring const & user)
+ErrorCode SecurityPrincipalHelper::AddMemberToLocalGroup(std::wstring const & group, std::wstring const & user)
 {
     return Accounts().AddMember(LookupName(group), LookupName(user));
 }
 
-ErrorCode SecurityPrincipalHelper::RemoveMemberFromLocalGroup(wstring const & group, wstring const & user)
+ErrorCode SecurityPrincipalHelper::RemoveMemberFromLocalGroup(std::wstring const & group, std::wstring const & user)
 {
     return Accounts().RemoveMember(LookupName(group), LookupName(user));
 }
 
-ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupName, vector<PSID> const & membersToSet)
+ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(std::wstring const & groupName, std::vector<PSID> const & membersToSet)
 {
     if (membersToSet.empty() || groupName.empty()) return ErrorCodeValue::InvalidArgument;
     auto name = LookupName(groupName);
-    set<string> requested;
-    vector<char> storage(16384);
+    std::set<std::string> requested;
+    std::vector<char> storage(16384);
     for (auto sid : membersToSet)
     {
         if (!Sid::IsValid(sid)) return ErrorCodeValue::InvalidArgument;
@@ -162,7 +161,7 @@ ErrorCode SecurityPrincipalHelper::SetLocalGroupMembers(wstring const & groupNam
     auto current = opensf::os::group_members(name);
     if (!current)
     {
-        if (current.error() == errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
+        if (current.error() == std::errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
         return ErrorCode::FromErrno(current.error().value());
     }
     auto accounts = Accounts();

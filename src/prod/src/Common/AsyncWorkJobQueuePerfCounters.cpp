@@ -13,8 +13,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
-
 namespace Common
 {
     INITIALIZE_COUNTER_SET(AsyncWorkJobQueuePerfCounters)

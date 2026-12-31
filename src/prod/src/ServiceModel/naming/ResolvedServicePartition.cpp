@@ -19,7 +19,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -56,7 +55,7 @@ namespace Naming
         ResolvedServicePartition const & other,
         ServiceTableEntry && locations)
       : isServiceGroup_(other.isServiceGroup_)
-      , locations_(move(locations))
+      , locations_(std::move(locations))
       , partitionData_(other.partitionData_)
       , storeVersion_(other.storeVersion_)
       , generation_(other.generation_)
@@ -228,9 +227,9 @@ namespace Naming
         return NamingUri::TryParse(locations_.get_ServiceName(), name);
     }
 
-    size_t ResolvedServicePartition::GetEndpointCount() const
+    std::size_t ResolvedServicePartition::GetEndpointCount() const
     {
-        size_t count = 0;
+        std::size_t count = 0;
         if (IsStateful)
         {
             if (locations_.get_ServiceReplicaSet().get_IsPrimaryLocationValid())
@@ -252,7 +251,7 @@ namespace Naming
         /* [in][out] */ Common::ScopedHeap & heap,
         /* [out] */ FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const
     {
-        wstring name = L"";
+        std::wstring name = L"";
         NamingUri nativeServiceName;
         if (this->TryGetName(nativeServiceName))
         {
@@ -277,7 +276,7 @@ namespace Naming
 
     void ResolvedServicePartition::ToWrapper(ResolvedServicePartitionWrapper & rspWrapper)
     {
-        wstring name;
+        std::wstring name;
         NamingUri nativeServiceName;
         if (this->TryGetName(nativeServiceName))
         {
@@ -286,8 +285,8 @@ namespace Naming
             name = nativeServiceName.ToString();
         }
 
-        size_t endpointsCount = this->GetEndpointCount();
-        vector<ServiceEndpointInformationWrapper> endpoints;
+        std::size_t endpointsCount = this->GetEndpointCount();
+        std::vector<ServiceEndpointInformationWrapper> endpoints;
         if (endpointsCount > 0)
         {
             if (this->IsStateful)
@@ -301,7 +300,7 @@ namespace Naming
                 }
 
                 endpoint.Kind = FABRIC_SERVICE_ENDPOINT_ROLE::FABRIC_SERVICE_ROLE_STATEFUL_SECONDARY;
-                for (size_t i = 0; i < this->Locations.get_ServiceReplicaSet().get_SecondaryLocations().size(); ++i)
+                for (std::size_t i = 0; i < this->Locations.get_ServiceReplicaSet().get_SecondaryLocations().size(); ++i)
                 {
                     endpoint.Kind = FABRIC_SERVICE_ENDPOINT_ROLE::FABRIC_SERVICE_ROLE_STATEFUL_SECONDARY;
                     endpoint.Address = this->Locations.get_ServiceReplicaSet().get_SecondaryLocations()[i];
@@ -312,7 +311,7 @@ namespace Naming
             {
                 ServiceEndpointInformationWrapper endpoint;
                 endpoint.Kind = FABRIC_SERVICE_ENDPOINT_ROLE::FABRIC_SERVICE_ROLE_STATELESS;
-                for (size_t i = 0; i < this->Locations.get_ServiceReplicaSet().get_ReplicaLocations().size(); ++i)
+                for (std::size_t i = 0; i < this->Locations.get_ServiceReplicaSet().get_ReplicaLocations().size(); ++i)
                 {
                     endpoint.Address = this->Locations.get_ServiceReplicaSet().get_ReplicaLocations()[i];
                     endpoints.push_back(endpoint);
@@ -326,17 +325,17 @@ namespace Naming
             this->FMVersion,
             storeVersion_,
             generation_);
-        wstring version;
+        std::wstring version;
         opensf::serialize_json(rspMetadata, version);
         servicePartitionInfo.FromPartitionInfo(Locations.get_ConsistencyUnitId().get_Guid(), PartitionData);
 
         ResolvedServicePartitionWrapper rsp(
-            move(name),
-            move(servicePartitionInfo),
-            move(endpoints),
-            move(version));
+            std::move(name),
+            std::move(servicePartitionInfo),
+            std::move(endpoints),
+            std::move(version));
 
-        rspWrapper = move(rsp);
+        rspWrapper = std::move(rsp);
     }
     
     bool ResolvedServicePartition::IsMoreRecent(ServiceLocationVersion const & prev)
@@ -367,7 +366,7 @@ namespace Naming
             isServiceGroup_);
     }
 
-    wstring ResolvedServicePartition::ToString() const
+    std::wstring ResolvedServicePartition::ToString() const
     {
         std::wstring product;
         Common::StringWriter writer(product);

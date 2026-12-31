@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -47,7 +46,7 @@ public:
         /* [out] */ std::shared_ptr<TReply> & reply)
     {
         auto thisPtr = AsyncOperation::End<InvokeActionAsyncOperation>(operation);
-        reply = move(thisPtr->reply_);
+        reply = std::move(thisPtr->reply_);
         return thisPtr->Error;
     }
 
@@ -59,7 +58,7 @@ protected:
 
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        this->reply_ = make_shared<TReply>();
+        this->reply_ = std::make_shared<TReply>();
         auto error = this->invokeMethod_(request_, this->reply_, thisSPtr);
         if (!error.IsSuccess())
         {
@@ -95,10 +94,10 @@ Common::ErrorCode NetworkManager::Initialize(NIMNetworkDefinitionStoreDataSPtr n
     {
         //--------
         // Initialize the IPv4 pool.
-        auto ipPool = make_shared<NIMIPv4AllocationPool>();
+        auto ipPool = std::make_shared<NIMIPv4AllocationPool>();
         ipPool->Initialize(network->NetworkDefinition->Subnet, network->NetworkDefinition->Prefix, 4);
 
-        this->ipPool_ = make_shared<NIMNetworkIPv4AddressPoolStoreData>(ipPool, network->NetworkDefinition->NetworkId, network->NetworkDefinition->Subnet);
+        this->ipPool_ = std::make_shared<NIMNetworkIPv4AddressPoolStoreData>(ipPool, network->NetworkDefinition->NetworkId, network->NetworkDefinition->Subnet);
         this->ipPool_->PersistenceState = PersistenceState::ToBeInserted;
     }
 
@@ -203,8 +202,8 @@ NIMNetworkNodeAllocationStoreDataSPtr NetworkManager::GetOrCreateNodeAllocationM
         }
         else
         {
-            auto innerNodeEntry = make_shared<std::map<std::wstring, NetworkAllocationEntrySPtr>>();
-            nodeEntry = make_shared<NIMNetworkNodeAllocationStoreData>(innerNodeEntry, networkId, nodeName, nodeInstance);
+            auto innerNodeEntry = std::make_shared<std::map<std::wstring, NetworkAllocationEntrySPtr>>();
+            nodeEntry = std::make_shared<NIMNetworkNodeAllocationStoreData>(innerNodeEntry, networkId, nodeName, nodeInstance);
             nodeEntry->PersistenceState = PersistenceState::ToBeInserted;
 
             this->nodeAllocationMap_.emplace(nodeKey, nodeEntry);
@@ -244,8 +243,8 @@ ErrorCode NetworkManager::AcquireIPBlockAsync(
     int batchLen = NetworkInventoryManagerConfig::GetConfig().NIMAllocationRequestBatchSize;
 
     auto networkMgr = shared_from_this();
-    auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-    auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+    auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+    auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
     error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
     if (!error.IsSuccess())
@@ -309,7 +308,7 @@ ErrorCode NetworkManager::AcquireIPBlockAsync(
 
         for (int i = 0; i < batchLen; i++, ipIter++, macIter++)
         {
-            NetworkAllocationEntrySPtr entry = make_shared<NetworkAllocationEntry>();
+            NetworkAllocationEntrySPtr entry = std::make_shared<NetworkAllocationEntry>();
             entry->IpAddress = this->ipPool_->IpPool->GetIpString(*ipIter);
             entry->MacAddress = this->macPool_->MacPool->GetMacString(*macIter);
             entry->InfraIpAddress = allocationRequest.InfraIpAddress;
@@ -388,8 +387,8 @@ ErrorCode NetworkManager::PersistData()
     //--------
     // Persist the modified objects.
     auto networkMgr = shared_from_this();
-    auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-    auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+    auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+    auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
     ErrorCode error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
     if (!error.IsSuccess())
@@ -399,7 +398,7 @@ ErrorCode NetworkManager::PersistData()
         return error;
     }
 
-    auto completed = make_shared<ManualResetEvent>();
+    auto completed = std::make_shared<ManualResetEvent>();
     std::vector<NIMNetworkNodeAllocationStoreDataSPtr> nodeEntries;
 
     auto a = this->BeginUpdatePersistentData(nodeEntries,
@@ -537,8 +536,8 @@ ErrorCode NetworkManager::ReleaseAllIpsForNodeAsync(
     bool needToUpdate = false;
     {
         auto networkMgr = shared_from_this();
-        auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-        auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+        auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+        auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
         error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
         if (!error.IsSuccess())
@@ -690,8 +689,8 @@ ErrorCode NetworkManager::UpdatePersistentDataAsync(const std::vector<NIMNetwork
     }
 
     auto macPool = macPool_;
-    auto macPoolCache = make_shared<FailoverManagerComponent::CacheEntry<NIMNetworkMACAddressPoolStoreData>>(move(macPool));
-    auto lockedMacPool = make_shared<LockedNetworkMACAddressPool>();
+    auto macPoolCache = std::make_shared<FailoverManagerComponent::CacheEntry<NIMNetworkMACAddressPoolStoreData>>(std::move(macPool));
+    auto lockedMacPool = std::make_shared<LockedNetworkMACAddressPool>();
 
     error = macPoolCache->Lock(macPoolCache, *lockedMacPool);
     if (!error.IsSuccess())
@@ -731,7 +730,7 @@ ErrorCode NetworkManager::UpdatePersistentDataAsync(const std::vector<NIMNetwork
 
     auto ipPool = ipPool_;
     auto network = network_;
-    auto completed = make_shared<ManualResetEvent>();
+    auto completed = std::make_shared<ManualResetEvent>();
 
     auto t = transactionSPtr->BeginCommit(
         TimeSpan::MaxValue,

@@ -19,7 +19,6 @@ import opensf.fabrictypes;
 import opensf.common.xml;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,7 +33,7 @@ ConfigSettings::ConfigSettings(ConfigSettings const & other)
 }
 
 ConfigSettings::ConfigSettings(ConfigSettings && other)
-    : Sections(move(other.Sections))
+    : Sections(std::move(other.Sections))
 {
 }
 
@@ -52,7 +51,7 @@ ConfigSettings const & ConfigSettings::operator = (ConfigSettings && other)
 {
     if (this != &other)
     {
-        this->Sections = move(other.Sections);
+        this->Sections = std::move(other.Sections);
     }
 
     return *this;
@@ -127,9 +126,9 @@ void ConfigSettings::ReadFromXml(XmlReaderUPtr const & xmlReader)
                 ConfigSection section;
                 section.ReadFromXml(xmlReader);
 
-                wstring sectionName(section.Name);
+                std::wstring sectionName(section.Name);
 
-                if (!TryAddSection(move(section)))
+                if (!TryAddSection(std::move(section)))
                 {
                     Trace.WriteError(
                         "Common",
@@ -167,7 +166,7 @@ void ConfigSettings::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRI
         auto publicItems = heap.AddArray<FABRIC_CONFIGURATION_SECTION>(sectionCount);
         publicSectionList->Items = publicItems.GetRawArray();
 
-        size_t ix = 0;
+        std::size_t ix = 0;
         for(auto iter = this->Sections.cbegin(); iter != this->Sections.cend(); ++iter)
         {
             iter->second.ToPublicApi(heap, publicItems[ix]);
@@ -178,7 +177,7 @@ void ConfigSettings::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRI
 
 bool ConfigSettings::TryAddSection(ConfigSection && section)
 {
-    wstring sectionName(section.Name);
+    std::wstring sectionName(section.Name);
 
     auto iter = this->Sections.find(sectionName);
     if (iter != this->Sections.end())
@@ -187,7 +186,7 @@ bool ConfigSettings::TryAddSection(ConfigSection && section)
     }
     else
     {
-        this->Sections.insert(make_pair(move(sectionName), move(section)));
+        this->Sections.insert(std::make_pair(std::move(sectionName), std::move(section)));
         return true;
     }
 }
@@ -232,27 +231,27 @@ void ConfigSettings::Merge(ConfigSettings const & other)
         }
         else
         {
-            this->Sections.insert(make_pair(otherSectionIter->first, otherSectionIter->second));
+            this->Sections.insert(std::make_pair(otherSectionIter->first, otherSectionIter->second));
         }
     }
 }
 
-void ConfigSettings::Set(wstring const & sectionName, ConfigParameter && parameter)
+void ConfigSettings::Set(std::wstring const & sectionName, ConfigParameter && parameter)
 {
     auto it = this->Sections.find(sectionName);
     if (it == this->Sections.end())
     {
         ConfigSection section;
-        section.Set(move(parameter));
-        this->Sections.insert(make_pair(sectionName, move(section)));
+        section.Set(std::move(parameter));
+        this->Sections.insert(std::make_pair(sectionName, std::move(section)));
     }
     else
     {
-        it->second.Set(move(parameter));
+        it->second.Set(std::move(parameter));
     }
 }
 
-void ConfigSettings::Remove(wstring const & sectionName)
+void ConfigSettings::Remove(std::wstring const & sectionName)
 {
     auto it = this->Sections.find(sectionName);
     if (it != this->Sections.end())

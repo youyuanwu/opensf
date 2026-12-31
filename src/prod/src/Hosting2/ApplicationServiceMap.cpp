@@ -3,14 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/RwLock.h"
 
 import std;
 import opensf.common.error;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -44,14 +42,14 @@ ErrorCode ApplicationServiceMap::Add(ApplicationServiceSPtr const & applicationS
 
 ErrorCode ApplicationServiceMap::AddCallerHoldsLock(
     ApplicationServiceSPtr const & applicationService,
-    map<wstring, map<std::wstring, ApplicationServiceSPtr>> & map)
+    std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> & map)
 {
     if (isClosed_) { return ErrorCode(ErrorCodeValue::ObjectClosed); }
 
     auto iter = map.find(applicationService->ParentId);
     if (iter == map.end())
     {
-        map.insert(make_pair(applicationService->ParentId, std::map<wstring, ApplicationServiceSPtr>()));
+        map.insert(std::make_pair(applicationService->ParentId, std::map<std::wstring, ApplicationServiceSPtr>()));
     }
     else
     {
@@ -61,14 +59,14 @@ ErrorCode ApplicationServiceMap::AddCallerHoldsLock(
             return ErrorCode(ErrorCodeValue::UserServiceAlreadyExists);
         }
     }
-    map[applicationService->ParentId].insert(make_pair(applicationService->ApplicationServiceId, applicationService));
+    map[applicationService->ParentId].insert(std::make_pair(applicationService->ApplicationServiceId, applicationService));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode ApplicationServiceMap::Contains(
-    wstring const & parentId,
-    wstring const & applicationId,
+    std::wstring const & parentId,
+    std::wstring const & applicationId,
     /* [out] */ bool & contains)
 {
     ApplicationServiceSPtr appService;
@@ -91,7 +89,7 @@ ErrorCode ApplicationServiceMap::Contains(
 }
 
 ErrorCode ApplicationServiceMap::ContainsParentId(
-    wstring const & parentId,
+    std::wstring const & parentId,
     /* [out] */ bool & contains)
 {
     {
@@ -122,9 +120,9 @@ ErrorCode ApplicationServiceMap::ContainsParentId(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<ApplicationServiceSPtr> ApplicationServiceMap::RemoveAllByParentId(wstring const & parentId)
+std::vector<ApplicationServiceSPtr> ApplicationServiceMap::RemoveAllByParentId(std::wstring const & parentId)
 {
-    vector<ApplicationServiceSPtr> applicationServices;
+    std::vector<ApplicationServiceSPtr> applicationServices;
     {
         AcquireWriteLock lock(lock_);
         if (!isClosed_)
@@ -159,8 +157,8 @@ vector<ApplicationServiceSPtr> ApplicationServiceMap::RemoveAllByParentId(wstrin
 }
 
 ErrorCode ApplicationServiceMap::Get(
-    wstring const & parentId,
-    wstring const & applicationId,
+    std::wstring const & parentId,
+    std::wstring const & applicationId,
     /* [out] */ ApplicationServiceSPtr & appService)
 {
     {
@@ -186,9 +184,9 @@ ErrorCode ApplicationServiceMap::Get(
 }
 
 ErrorCode ApplicationServiceMap::GetCallerHoldsLock(
-    wstring const & parentId,
-    wstring const & applicationId,
-    map<wstring, map<std::wstring, ApplicationServiceSPtr>> & map,
+    std::wstring const & parentId,
+    std::wstring const & applicationId,
+    std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> & map,
     /* [out] */ ApplicationServiceSPtr & appService)
 {
     {
@@ -211,16 +209,16 @@ ErrorCode ApplicationServiceMap::GetCallerHoldsLock(
 }
 
 ErrorCode ApplicationServiceMap::Remove(
-    wstring const & parentId,
-    wstring const & applicationId)
+    std::wstring const & parentId,
+    std::wstring const & applicationId)
 {
     ApplicationServiceSPtr appService;
     return Remove(parentId, applicationId, appService);
 }
 
 ErrorCode ApplicationServiceMap::Remove(
-    wstring const & parentId,
-    wstring const & applicationId,
+    std::wstring const & parentId,
+    std::wstring const & applicationId,
     ApplicationServiceSPtr & appService)
 {
     {
@@ -246,9 +244,9 @@ ErrorCode ApplicationServiceMap::Remove(
 }
 
 ErrorCode ApplicationServiceMap::RemoveCallerHoldsLock(
-    wstring const & parentId,
-    wstring const & applicationId,
-    map<wstring, map<std::wstring, ApplicationServiceSPtr>> & map,
+    std::wstring const & parentId,
+    std::wstring const & applicationId,
+    std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> & map,
     ApplicationServiceSPtr & appService)
 {
     if (isClosed_) { return ErrorCode(ErrorCodeValue::ObjectClosed); }
@@ -271,9 +269,9 @@ ErrorCode ApplicationServiceMap::RemoveCallerHoldsLock(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<ApplicationServiceSPtr> ApplicationServiceMap::Close()
+std::vector<ApplicationServiceSPtr> ApplicationServiceMap::Close()
 {
-    vector<ApplicationServiceSPtr> retval;
+    std::vector<ApplicationServiceSPtr> retval;
 
     {
         AcquireWriteLock writelock(lock_);
@@ -284,7 +282,7 @@ vector<ApplicationServiceSPtr> ApplicationServiceMap::Close()
             {
                 for(auto it = i->second.begin(); it != i->second.end(); ++it)
                 {
-                    retval.push_back(move(it->second));
+                    retval.push_back(std::move(it->second));
                 }
             }
             map_.clear();
@@ -292,7 +290,7 @@ vector<ApplicationServiceSPtr> ApplicationServiceMap::Close()
             {
                 for (auto it = i->second.begin(); it != i->second.end(); ++it)
                 {
-                    retval.push_back(move(it->second));
+                    retval.push_back(std::move(it->second));
                 }
             }
             containersMap_.clear();
@@ -303,9 +301,9 @@ vector<ApplicationServiceSPtr> ApplicationServiceMap::Close()
     return retval;
 }
 
-map<wstring, map<wstring, ApplicationServiceSPtr>> ApplicationServiceMap::RemoveAllContainerServices()
+std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> ApplicationServiceMap::RemoveAllContainerServices()
 {
-    map<wstring, std::map<wstring, ApplicationServiceSPtr>> retval;
+    std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> retval;
     {
         AcquireWriteLock writeLock(containersLock_);
         if (!isClosed_)
@@ -313,7 +311,7 @@ map<wstring, map<wstring, ApplicationServiceSPtr>> ApplicationServiceMap::Remove
             for (auto i = containersMap_.begin(); i != containersMap_.end(); ++i)
             {
                 //retval.push_back(move(*i));
-                retval[move(i->first)] = move(i->second);
+                retval[std::move(i->first)] = std::move(i->second);
             }
             containersMap_.clear();
         }
@@ -322,7 +320,7 @@ map<wstring, map<wstring, ApplicationServiceSPtr>> ApplicationServiceMap::Remove
     return retval;
 }
 
-map<wstring, map<wstring, ApplicationServiceSPtr>> ApplicationServiceMap::GetAllServices(bool forContainer)
+std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> ApplicationServiceMap::GetAllServices(bool forContainer)
 {
     if (forContainer)
     {
@@ -336,7 +334,7 @@ map<wstring, map<wstring, ApplicationServiceSPtr>> ApplicationServiceMap::GetAll
     }
 }
 
-void ApplicationServiceMap::GetCount(/* [out] */ size_t & containersCount, /* [out] */ size_t & applicationsCount)
+void ApplicationServiceMap::GetCount(/* [out] */ std::size_t & containersCount, /* [out] */ std::size_t & applicationsCount)
 {
     {
         AcquireWriteLock writelock(lock_);

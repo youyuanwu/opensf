@@ -17,7 +17,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,7 +29,7 @@ HealthEvaluation::HealthEvaluation()
 
 HealthEvaluation::HealthEvaluation(
     HealthEvaluationBaseSPtr && evaluation)
-    : evaluation_(move(evaluation))
+    : evaluation_(std::move(evaluation))
 {
 }
 
@@ -48,9 +47,9 @@ void HealthEvaluation::GenerateDescription(/* [in] */ std::vector<HealthEvaluati
     }
 }
 
-wstring HealthEvaluation::GetUnhealthyEvaluationDescription(vector<HealthEvaluation> const & evaluations)
+std::wstring HealthEvaluation::GetUnhealthyEvaluationDescription(std::vector<HealthEvaluation> const & evaluations)
 {
-    wstring ret;
+    std::wstring ret;
     StringWriter writer(ret);
     for (auto const & eval : evaluations)
     {
@@ -63,11 +62,11 @@ wstring HealthEvaluation::GetUnhealthyEvaluationDescription(vector<HealthEvaluat
 
 Common::ErrorCode HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
     /* [in] */ std::vector<HealthEvaluation> & evaluations,
-    size_t maxAllowedSize,
-    /* [in][out] */ size_t & currentSize)
+    std::size_t maxAllowedSize,
+    /* [in][out] */ std::size_t & currentSize)
 {
     // Reset the evaluations and add only the ones that fit, trimmed if needed
-    vector<HealthEvaluation> temp = move(evaluations);
+    std::vector<HealthEvaluation> temp = std::move(evaluations);
 
     ErrorCode error;
     for (auto && eval : temp)
@@ -80,7 +79,7 @@ Common::ErrorCode HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
         error = eval.get_EvaluationReason()->GenerateDescriptionAndTrimIfNeeded(maxAllowedSize, currentSize);
         if (error.IsSuccess())
         {
-            evaluations.push_back(move(eval));
+            evaluations.push_back(std::move(eval));
         }
         else
         {
@@ -124,13 +123,13 @@ Common::ErrorCode HealthEvaluation::FromPublicApi(
 }
 
 
-wstring HealthEvaluation::ToString() const
+std::wstring HealthEvaluation::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<HealthEvaluation&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

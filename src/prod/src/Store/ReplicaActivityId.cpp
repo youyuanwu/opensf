@@ -11,7 +11,6 @@ import opensf.common.tracing;
 import opensf.store.diagnostics;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -35,9 +34,9 @@ namespace Store
     }
 
     ReplicaActivityId::ReplicaActivityId(ReplicaActivityId && other)
-        : traceId_(move(other.traceId_))
-        , partitionedReplicaId_(move(other.partitionedReplicaId_))
-        , activityId_(move(other.activityId_))
+        : traceId_(std::move(other.traceId_))
+        , partitionedReplicaId_(std::move(other.partitionedReplicaId_))
+        , activityId_(std::move(other.activityId_))
     {
     }
 
@@ -46,10 +45,10 @@ namespace Store
         w << this->TraceId;
     }
 
-    string ReplicaActivityId::AddField(Common::TraceEvent & traceEvent, string const & name)
+    std::string ReplicaActivityId::AddField(Common::TraceEvent & traceEvent, std::string const & name)
     {   
-        string format = "[{0}+{1}]";
-        size_t index = 0;
+        std::string format = "[{0}+{1}]";
+        std::size_t index = 0;
 
         traceEvent.AddEventField<Store::PartitionedReplicaId>(format, name + ".prId", index);
         traceEvent.AddEventField<Common::ActivityId>(format, name + ".actId", index);    

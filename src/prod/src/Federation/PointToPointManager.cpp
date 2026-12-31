@@ -23,7 +23,6 @@ import opensf.common.tracing;
 using namespace Federation;
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 PointToPointEventSource Events;
 
@@ -38,7 +37,7 @@ class P2PRequestAsyncOperation : public RequestAsyncOperation
 public:
     P2PRequestAsyncOperation(
         NodeInstance const & target,
-        wstring const & ringName,
+        std::wstring const & ringName,
         RequestTable & owner,
         Transport::MessageId const & messageId,
         TimeSpan timeout,
@@ -51,7 +50,7 @@ public:
     }
 
     NodeInstance Target;
-    wstring RingName;
+    std::wstring RingName;
 };
 
 PointToPointManager::PointToPointManager(/* [in] */ SiteNode & siteNode)
@@ -197,7 +196,7 @@ void PointToPointManager::RetryPToPSendRequest(MessageUPtr && request, PartnerNo
     this->PToPSend(std::move(request), to, exactInstance, actor);
 }
 
-bool AllowedWithoutLease(wstring const & action)
+bool AllowedWithoutLease(std::wstring const & action)
 {
     return (action == FederationMessage::GetArbitrateRequest().Action ||
             action == FederationMessage::GetArbitrateReply().Action ||
@@ -256,8 +255,8 @@ void PointToPointManager::PToPSend(MessageUPtr && message, PartnerNodeSPtr const
             }
             else if (delay == TimeSpan::Zero)
             {
-                JobItem ji(move(message));
-                loopbackDispatcher_.Enqueue(move(ji));
+                JobItem ji(std::move(message));
+                loopbackDispatcher_.Enqueue(std::move(ji));
             }
             else
             {
@@ -297,7 +296,7 @@ void PointToPointManager::PToPSend(MessageUPtr && message, PartnerNodeSPtr const
 // MessageId added by SiteNode
 void PointToPointManager::PToPMulticastSend(
     MessageUPtr && message,
-    vector<PartnerNodeSPtr> const & targets,
+    std::vector<PartnerNodeSPtr> const & targets,
     MessageHeadersCollection && headersCollection,
     PToPActor::Enum actor)
 {
@@ -305,21 +304,21 @@ void PointToPointManager::PToPMulticastSend(
 
     ASSERT_IFNOT(message->MessageId.IsEmpty(), "mutlticast must add the id");
 
-    for (size_t i = 0; i < targets.size(); ++i)
+    for (std::size_t i = 0; i < targets.size(); ++i)
     {
         headersCollection[i].Add(PToPHeader(this->siteNode_.Instance, targets[i]->Instance, actor, siteNode_.RingName, targets[i]->RingName, true));
         headersCollection[i].Add(MessageIdHeader());
     }
 
-    vector<NamedAddress> addresses(targets.size());
-    transform(targets.begin(), targets.end(), addresses.begin(),
+    std::vector<NamedAddress> addresses(targets.size());
+    std::transform(targets.begin(), targets.end(), addresses.begin(),
         [](PartnerNodeSPtr const & partner) -> NamedAddress
     {
         return NamedAddress(partner->Address, partner->Id.ToString());
     }
     );
 
-    size_t failedResolves = 0;
+    std::size_t failedResolves = 0;
     auto resolvedTargets = this->siteNode_.multicastChannelUPtr_->Resolve(addresses.begin(), addresses.end(), failedResolves);
 
     if (failedResolves != 0)
@@ -336,7 +335,7 @@ void PointToPointManager::PToPMulticastSend(
     }
 }
 
-shared_ptr<AsyncOperation> PointToPointManager::BeginPToPSendRequest(
+std::shared_ptr<AsyncOperation> PointToPointManager::BeginPToPSendRequest(
     MessageUPtr && request,
     PartnerNodeSPtr const & to,
     bool exactInstance,
@@ -364,9 +363,9 @@ shared_ptr<AsyncOperation> PointToPointManager::BeginPToPSendRequest(
         request->Headers.Add(MessageIdHeader());
     }
 
-    SiteNodeSPtr localSiteNodeSPtr = const_pointer_cast<SiteNode>(this->siteNode_.GetSiteNodeSPtr());
+    SiteNodeSPtr localSiteNodeSPtr = std::const_pointer_cast<SiteNode>(this->siteNode_.GetSiteNodeSPtr());
 
-    shared_ptr<RequestAsyncOperation> requestAsyncOperation(new P2PRequestAsyncOperation(
+    std::shared_ptr<RequestAsyncOperation> requestAsyncOperation(new P2PRequestAsyncOperation(
             to->Instance,
             to->RingName,
             this->requestTable_,
@@ -398,7 +397,7 @@ shared_ptr<AsyncOperation> PointToPointManager::BeginPToPSendRequest(
     return requestAsyncOperation;
 }
 
-ErrorCode PointToPointManager::EndPToPSendRequest(shared_ptr<AsyncOperation> const & operation, /* [out] */ MessageUPtr & message) const
+ErrorCode PointToPointManager::EndPToPSendRequest(std::shared_ptr<AsyncOperation> const & operation, /* [out] */ MessageUPtr & message) const
 {
     ErrorCode error = RequestAsyncOperation::End(operation, message);
     if (error.IsError(ErrorCodeValue::P2PNodeDoesNotMatchFault))
@@ -544,7 +543,7 @@ void PointToPointManager::DispatchOneWayAndRequestMessages(/* [in] */ MessageUPt
     // Check if the incoming message expects a reply or not
     if (message->ExpectsReply)
     {
-        auto context = make_unique<RequestReceiverContext>(this->siteNode_.GetSiteNodeSPtr(), from, fromInstance, message->MessageId);
+        auto context = std::make_unique<RequestReceiverContext>(this->siteNode_.GetSiteNodeSPtr(), from, fromInstance, message->MessageId);
         if (!handlerPair.HandleRequestMessage(message, context))
         {
             WriteInfo(TraceDrop, message->Action,
@@ -554,7 +553,7 @@ void PointToPointManager::DispatchOneWayAndRequestMessages(/* [in] */ MessageUPt
     }
     else
     {
-        auto context = make_unique<OneWayReceiverContext>(from, fromInstance, message->MessageId);
+        auto context = std::make_unique<OneWayReceiverContext>(from, fromInstance, message->MessageId);
         if (!handlerPair.HandleOneWayMessage(message, context))
         {
             WriteInfo(TraceDrop, message->Action,
@@ -687,7 +686,7 @@ void PointToPointManager::RegisterMessageHandler(
             // This will be the first entry
             ActorMapEntry entry;
             entry.handlers_.push_back(std::make_pair(filter, handlerPair));
-            this->applicationActorMap_.insert(make_pair(actor, entry));
+            this->applicationActorMap_.insert(std::make_pair(actor, entry));
         }
         else
         {
@@ -750,12 +749,12 @@ PointToPointManager::JobItem::JobItem()
 }
 
 PointToPointManager::JobItem::JobItem(MessageUPtr && message)
-: message_(move(message))
+: message_(std::move(message))
 {
 }
 
 PointToPointManager::JobItem::JobItem(JobItem && other)
-: message_(move(other.message_))
+: message_(std::move(other.message_))
 {
 }
 
@@ -763,7 +762,7 @@ PointToPointManager::JobItem& PointToPointManager::JobItem::operator=(JobItem &&
 {
     if (this != &other)
     {
-        message_ = move(other.message_);
+        message_ = std::move(other.message_);
     }
 
     return *this;

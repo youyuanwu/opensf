@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Client;
 using namespace Common;
 using namespace Common::ApiMonitoring;
@@ -22,7 +21,7 @@ LocalHealthReportingComponent::LocalHealthReportingComponent(
 	Common::ComponentRoot const & root,
 	IpcHealthReportingClientSPtr && healthClient) :
 	Common::RootedObject(root),
-	healthClient_(move(healthClient))
+	healthClient_(std::move(healthClient))
 {
     ApiMonitoring::MonitoringComponentConstructorParameters parameters;
     parameters.Root = &root;
@@ -40,7 +39,7 @@ LocalHealthReportingComponent::LocalHealthReportingComponent(
     monitoringComponent_ = ApiMonitoring::MonitoringComponent::Create(parameters);
 }
 
-void LocalHealthReportingComponent::Open(ReconfigurationAgentProxyId const & , Federation::NodeInstance const & nodeInstance, wstring const & nodeName)
+void LocalHealthReportingComponent::Open(ReconfigurationAgentProxyId const & , Federation::NodeInstance const & nodeInstance, std::wstring const & nodeName)
 {
     auto metaData = MonitoringComponentMetadata(nodeName, nodeInstance);
     monitoringComponent_->Open(metaData);
@@ -63,14 +62,14 @@ void LocalHealthReportingComponent::StopMonitoring(
     monitoringComponent_->StopMonitoring(apiCallDescription, error);
 }
 
-void LocalHealthReportingComponent::ReportHealth(vector<HealthReport> && healthReports, HealthReportSendOptionsUPtr && sendOptions)
+void LocalHealthReportingComponent::ReportHealth(std::vector<HealthReport> && healthReports, HealthReportSendOptionsUPtr && sendOptions)
 {
-    healthClient_->AddReports(move(healthReports), move(sendOptions));
+    healthClient_->AddReports(std::move(healthReports), std::move(sendOptions));
 }
 
 void LocalHealthReportingComponent::ReportHealth(HealthReport && healthReport, HealthReportSendOptionsUPtr && sendOptions)
 {
-    healthClient_->AddReport(move(healthReport), move(sendOptions));
+    healthClient_->AddReport(std::move(healthReport), std::move(sendOptions));
 }
 
 HealthReport CreateHealthReport(
@@ -82,7 +81,7 @@ HealthReport CreateHealthReport(
     std::wstring const & status)
 {
     ApiNameDescription const & name = it.first->Api;
-    wstring formattedName;
+    std::wstring formattedName;
     if (name.Metadata.empty())
     {
         formattedName = wformatString("{0}.{1}", name.Interface, name.Api);
@@ -94,7 +93,7 @@ HealthReport CreateHealthReport(
 
     // Note the use of StopwatchTime::ToDateTime
     // The ticks from a stopwatch time cannot directly be converted to datetime
-    wstring description = wformatString(" {0} on node {1} is {2}. Start Time (UTC): {3}.", formattedName, nodeName, status, it.first->StartTime.ToDateTime());
+    std::wstring description = wformatString(" {0} on node {1} is {2}. Start Time (UTC): {3}.", formattedName, nodeName, status, it.first->StartTime.ToDateTime());
 
     AttributeList attributeList;
     attributeList.AddAttribute(*HealthAttributeNames::NodeId, wformatString(nodeInstance.Id));
@@ -117,12 +116,12 @@ HealthReport CreateHealthReport(
 
     return HealthReport::CreateSystemHealthReport(
         code,
-        move(entityInformation),
+        std::move(entityInformation),
         formattedName + *Reliability::Constants::HealthReportDurationTag,
         description,
         it.second,
         ttl,
-        move(attributeList));
+        std::move(attributeList));
 }
 
 void LocalHealthReportingComponent::OnHealthEvent(
@@ -132,12 +131,12 @@ void LocalHealthReportingComponent::OnHealthEvent(
     Common::TimeSpan const & ttl,
     std::wstring const & status)
 {
-    vector<ServiceModel::HealthReport> reports;
+    std::vector<ServiceModel::HealthReport> reports;
 
     for (auto const & it : events)
     {
         reports.push_back(CreateHealthReport(code, it, ttl, metaData.NodeName, metaData.NodeInstance, status));
     }
 
-    ReportHealth(move(reports), nullptr);
+    ReportHealth(std::move(reports), nullptr);
 }

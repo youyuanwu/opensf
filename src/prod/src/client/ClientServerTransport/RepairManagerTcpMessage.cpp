@@ -12,20 +12,19 @@ import opensf.node.services;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace ClientServerTransport;
 
-GlobalWString RepairManagerTcpMessage::CreateRepairRequestAction = make_global<wstring>(L"CreateRepairRequestAction");
-GlobalWString RepairManagerTcpMessage::CancelRepairRequestAction = make_global<wstring>(L"CancelRepairRequestAction");
-GlobalWString RepairManagerTcpMessage::ForceApproveRepairAction = make_global<wstring>(L"ForceApproveRepairAction");
-GlobalWString RepairManagerTcpMessage::DeleteRepairRequestAction = make_global<wstring>(L"DeleteRepairRequestAction");
-GlobalWString RepairManagerTcpMessage::UpdateRepairExecutionStateAction = make_global<wstring>(L"UpdateRepairExecutionStateAction");
-GlobalWString RepairManagerTcpMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
-GlobalWString RepairManagerTcpMessage::UpdateRepairTaskHealthPolicyAction = make_global<wstring>(L"UpdateRepairTaskHealthPolicyAction");
+GlobalWString RepairManagerTcpMessage::CreateRepairRequestAction = make_global<std::wstring>(L"CreateRepairRequestAction");
+GlobalWString RepairManagerTcpMessage::CancelRepairRequestAction = make_global<std::wstring>(L"CancelRepairRequestAction");
+GlobalWString RepairManagerTcpMessage::ForceApproveRepairAction = make_global<std::wstring>(L"ForceApproveRepairAction");
+GlobalWString RepairManagerTcpMessage::DeleteRepairRequestAction = make_global<std::wstring>(L"DeleteRepairRequestAction");
+GlobalWString RepairManagerTcpMessage::UpdateRepairExecutionStateAction = make_global<std::wstring>(L"UpdateRepairExecutionStateAction");
+GlobalWString RepairManagerTcpMessage::OperationSuccessAction = make_global<std::wstring>(L"OperationSuccessAction");
+GlobalWString RepairManagerTcpMessage::UpdateRepairTaskHealthPolicyAction = make_global<std::wstring>(L"UpdateRepairTaskHealthPolicyAction");
 
 const Actor::Enum RepairManagerTcpMessage::actor_ = Actor::RM;
 

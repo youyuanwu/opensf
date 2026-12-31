@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -22,17 +21,17 @@ MultipleReplicaCloseAsyncOperation::MultipleReplicaCloseAsyncOperation(
     Common::AsyncOperationSPtr const & parent) :
     AsyncOperation(callback, parent, true)
 {    
-    parameters_.Clock = move(parameters.Clock);
+    parameters_.Clock = std::move(parameters.Clock);
     parameters_.RA = parameters.RA;
-    parameters_.ActivityId = move(parameters.ActivityId);
-    parameters_.FTsToClose = move(parameters.FTsToClose);
+    parameters_.ActivityId = std::move(parameters.ActivityId);
+    parameters_.FTsToClose = std::move(parameters.FTsToClose);
     parameters_.Check = static_cast<JobItemCheck::Enum>(parameters.JobItemCheck | JobItemCheck::FTIsNotNull);
     parameters_.CloseMode = parameters.CloseMode;
     parameters_.MonitoringIntervalEntry = parameters.MonitoringIntervalEntry;
     parameters_.MaxWaitBeforeTerminationEntry = parameters.MaxWaitBeforeTerminationEntry;
-    parameters_.Callback = move(parameters.Callback);
+    parameters_.Callback = std::move(parameters.Callback);
     parameters_.TerminateReason = parameters.TerminateReason;
-    parameters_.IsReplicaClosedFunction = move(parameters.IsReplicaClosedFunction);
+    parameters_.IsReplicaClosedFunction = std::move(parameters.IsReplicaClosedFunction);
 }
 
 void MultipleReplicaCloseAsyncOperation::OnStart(Common::AsyncOperationSPtr const & thisSPtr)
@@ -43,7 +42,7 @@ void MultipleReplicaCloseAsyncOperation::OnStart(Common::AsyncOperationSPtr cons
         return;
     }
 
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         parameters_.ActivityId,
         [this, thisSPtr](MultipleEntityWork const &, ReconfigurationAgent &)
         {
@@ -66,9 +65,9 @@ void MultipleReplicaCloseAsyncOperation::OnStart(Common::AsyncOperationSPtr cons
                 handler,
                 parameters_.Check,
                 *JobItemDescription::CloseFailoverUnitJobItem,
-                move(JobItemContextBase()));
+                std::move(JobItemContextBase()));
 
-            return make_shared<FabricUpgradeSendCloseMessageJobItem>(move(jobItemParameters));
+            return std::make_shared<FabricUpgradeSendCloseMessageJobItem>(std::move(jobItemParameters));
         });
 }
 
@@ -94,7 +93,7 @@ void MultipleReplicaCloseAsyncOperation::OnCloseCompleted(
 
     // if there is a racing cancel call then the child should see the cancel always
     auto op = AsyncOperation::CreateAndStart<MultipleReplicaCloseCompletionCheckAsyncOperation>(
-        move(parameters_),
+        std::move(parameters_),
         [this](AsyncOperationSPtr const & inner)
         {
             auto err = MultipleReplicaCloseCompletionCheckAsyncOperation::End(inner);
@@ -102,7 +101,7 @@ void MultipleReplicaCloseAsyncOperation::OnCloseCompleted(
         },
         thisSPtr);
 
-    completionCheckAsyncOp_ = dynamic_pointer_cast<MultipleReplicaCloseCompletionCheckAsyncOperation>(op);
+    completionCheckAsyncOp_ = std::dynamic_pointer_cast<MultipleReplicaCloseCompletionCheckAsyncOperation>(op);
 }
 
 void MultipleReplicaCloseAsyncOperation::OnCancel() 

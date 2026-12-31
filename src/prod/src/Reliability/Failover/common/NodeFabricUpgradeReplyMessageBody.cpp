@@ -5,6 +5,7 @@
 
 #include <cstdint>
 
+import std;
 import opensf.failover.events;
 import opensf.failover.nodes;
 

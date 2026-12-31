@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,8 +31,8 @@ ApplicationHealthQueryDescription::ApplicationHealthQueryDescription()
 ApplicationHealthQueryDescription::ApplicationHealthQueryDescription(
     Common::NamingUri && applicationName,
     std::unique_ptr<ApplicationHealthPolicy> && healthPolicy)
-    : applicationName_(move(applicationName))
-    , healthPolicy_(move(healthPolicy))
+    : applicationName_(std::move(applicationName))
+    , healthPolicy_(std::move(healthPolicy))
     , eventsFilter_()
     , servicesFilter_()
     , deployedApplicationsFilter_()
@@ -70,7 +69,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
             return error;
         }
 
-        healthPolicy_ = make_unique<ApplicationHealthPolicy>(move(appPolicy));
+        healthPolicy_ = std::make_unique<ApplicationHealthPolicy>(std::move(appPolicy));
     }
 
     // EventsFilter
@@ -84,7 +83,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     // ServicesFilter
@@ -98,7 +97,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
             return error;
         }
 
-        servicesFilter_ = make_unique<ServiceHealthStatesFilter>(move(servicesFilter));
+        servicesFilter_ = std::make_unique<ServiceHealthStatesFilter>(std::move(servicesFilter));
     }
 
     // DeployedApplicationsFilter
@@ -112,7 +111,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
             return error;
         }
 
-        deployedApplicationsFilter_ = make_unique<DeployedApplicationHealthStatesFilter>(move(deployedApplicationsFilter));
+        deployedApplicationsFilter_ = std::make_unique<DeployedApplicationHealthStatesFilter>(std::move(deployedApplicationsFilter));
     }
 
     if (publicApplicationHealthQueryDescription.Reserved != nullptr)
@@ -122,7 +121,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
         // ClusterHealthStatisticsFilter
         if (ex1->HealthStatisticsFilter != nullptr)
         {
-            healthStatsFilter_ = make_unique<ApplicationHealthStatisticsFilter>();
+            healthStatsFilter_ = std::make_unique<ApplicationHealthStatisticsFilter>();
             auto error = healthStatsFilter_->FromPublicApi(*ex1->HealthStatisticsFilter);
             if (!error.IsSuccess())
             {

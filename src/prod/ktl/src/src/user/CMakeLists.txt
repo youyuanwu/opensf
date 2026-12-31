@@ -117,7 +117,6 @@ set_target_properties(${lib_ktlcore} PROPERTIES
 
 ################################### KTL FULL ##################################
 add_library(objects_ktlfile OBJECT ../KtlNativeFile.cpp ../kxm/user/KxmIo.cpp)
-set_target_properties(objects_ktlfile PROPERTIES CXX_SCAN_FOR_MODULES ON)
 target_link_libraries(objects_ktlfile PRIVATE opensf::utf16 opensf::os_module)
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
 target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
@@ -128,12 +127,12 @@ add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlnative>
 
 set_source_files_properties(../KTimer.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
-set_source_files_properties(../KTpl.cpp ../kvolumenamespace.cpp ../kxm/user/KXMApi.cpp
-    ../kxm/user/KXMApiKernel.cpp ../kxm/user/KXMApiUser.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
 target_link_libraries(objects_ktlfull PRIVATE opensf::os_module opensf::utf16)
 # Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
 set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
 add_library(SfWideString STATIC ../WideString.Linux.cpp)
+set_target_properties(opensf_utf16 SfWideString objects_ktlnative objects_ktlcore objects_ktlfile
+    objects_ktlfull PROPERTIES CXX_SCAN_FOR_MODULES ON)
 set_target_properties(SfWideString PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
 target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
 foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})

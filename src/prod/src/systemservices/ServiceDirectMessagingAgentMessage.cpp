@@ -10,20 +10,19 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace SystemServices;
 
 StringLiteral const TraceComponent("ServiceDirectMessagingAgentMessage");
 
-GlobalWString ServiceDirectMessagingAgentMessage::DirectMessagingFailureAction = make_global<wstring>(L"DirectMessagingFailure");
+GlobalWString ServiceDirectMessagingAgentMessage::DirectMessagingFailureAction = make_global<std::wstring>(L"DirectMessagingFailure");
 
-GlobalWString ServiceDirectMessagingAgentMessage::DirectMessagingAction = make_global<wstring>(L"DirectMessaging");
+GlobalWString ServiceDirectMessagingAgentMessage::DirectMessagingAction = make_global<std::wstring>(L"DirectMessaging");
 
 MessageUPtr ServiceDirectMessagingAgentMessage::CreateFailureMessage(ErrorCode const & error, ActivityId const & activityId)
 {
-    auto message = make_unique<Message>(DirectMessagingFailureBody(error));
+    auto message = std::make_unique<Message>(DirectMessagingFailureBody(error));
     message->Headers.Add(ActorHeader(Actor::DirectMessagingAgent));
     message->Headers.Add(ActionHeader(DirectMessagingFailureAction));
 

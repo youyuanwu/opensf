@@ -11,7 +11,6 @@ import opensf.common.json;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace SystemServices;
 
@@ -26,7 +25,7 @@ bool ExtractedEndpointList::FromString(std::wstring const& serializedString, Ext
     ErrorCode error = JsonHelper::Deserialize(extractedEndpointList, serializedString);      
     if (!error.IsSuccess())
     {      
-        wstring errorMessage = wformatString("Could not parse service location '{0}'", error);     
+        std::wstring errorMessage = wformatString("Could not parse service location '{0}'", error);
         Trace.WriteError(  
             TraceComponent,
             "{0}",
@@ -41,7 +40,7 @@ bool ExtractedEndpointList::FromString(std::wstring const& serializedString, Ext
     return true;
 }
 
-bool ExtractedEndpointList::GetFirstEndpoint(wstring & firstEndpoint) const
+bool ExtractedEndpointList::GetFirstEndpoint(std::wstring & firstEndpoint) const
 {
     if (endPointList_.size() < 1)
     {   

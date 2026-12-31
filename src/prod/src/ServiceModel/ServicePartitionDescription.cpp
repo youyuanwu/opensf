@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -36,19 +35,19 @@ PartitionNames(other.PartitionNames)
 
 ServicePartitionDescription::ServicePartitionDescription(ServicePartitionDescription && other)
 : Scheme(other.Scheme),
-PartitionCount(move(other.PartitionCount)),
-LowKey(move(other.LowKey)),
-HighKey(move(other.HighKey)),
-PartitionNames(move(other.PartitionNames))
+PartitionCount(std::move(other.PartitionCount)),
+LowKey(std::move(other.LowKey)),
+HighKey(std::move(other.HighKey)),
+PartitionNames(std::move(other.PartitionNames))
 {
 }
 
 ServicePartitionDescription::ServicePartitionDescription(
 	PartitionSchemeDescription::Enum partitionScheme,
-	wstring partitionCount,
-	wstring lowKey,
-	wstring highKey,
-	vector<wstring> const &names)
+	std::wstring partitionCount,
+	std::wstring lowKey,
+	std::wstring highKey,
+	std::vector<std::wstring> const &names)
 	: Scheme(partitionScheme)
 	, PartitionCount(partitionCount)
 	, LowKey(lowKey)
@@ -75,11 +74,11 @@ ServicePartitionDescription const & ServicePartitionDescription::operator = (Ser
 {
 	if (this != &other)
 	{
-		this->Scheme = move(other.Scheme);
-		this->PartitionCount = move(other.PartitionCount);
-		this->LowKey = move(other.LowKey);
-		this->HighKey = move(other.HighKey);
-		this->PartitionNames = move(other.PartitionNames);
+		this->Scheme = std::move(other.Scheme);
+		this->PartitionCount = std::move(other.PartitionCount);
+		this->LowKey = std::move(other.LowKey);
+		this->HighKey = std::move(other.HighKey);
+		this->PartitionNames = std::move(other.PartitionNames);
 	}
 
 	return *this;
@@ -196,7 +195,7 @@ void ServicePartitionDescription::ReadNamedPartitionFromXml(XmlReaderUPtr const 
 				*SchemaNames::Element_Partition,
 				*SchemaNames::Namespace);
 
-			wstring name = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
+			std::wstring name = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
 			if (name.empty())
 			{
 				Parser::ThrowInvalidContent(xmlReader, L"valid partition name", name);
@@ -212,7 +211,7 @@ void ServicePartitionDescription::ReadNamedPartitionFromXml(XmlReaderUPtr const 
 	// </NamedPartition>
 	xmlReader->ReadEndElement();
     
-	this->PartitionCount = to_wstring(this->PartitionNames.size());
+	this->PartitionCount = std::to_wstring(this->PartitionNames.size());
 }
 
 

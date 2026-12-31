@@ -15,7 +15,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -32,12 +31,12 @@ FabricUpgradeUpdateDescription::FabricUpgradeUpdateDescription()
 }
 
 FabricUpgradeUpdateDescription::FabricUpgradeUpdateDescription(FabricUpgradeUpdateDescription && other) 
-    : upgradeType_(move(other.upgradeType_))
-    , updateDescription_(move(other.updateDescription_))
-    , healthPolicy_(move(other.healthPolicy_))
-    , enableDeltaHealthEvaluation_(move(other.enableDeltaHealthEvaluation_))
-    , upgradeHealthPolicy_(move(other.upgradeHealthPolicy_))
-    , applicationHealthPolicies_(move(other.applicationHealthPolicies_))
+    : upgradeType_(std::move(other.upgradeType_))
+    , updateDescription_(std::move(other.updateDescription_))
+    , healthPolicy_(std::move(other.healthPolicy_))
+    , enableDeltaHealthEvaluation_(std::move(other.enableDeltaHealthEvaluation_))
+    , upgradeHealthPolicy_(std::move(other.upgradeHealthPolicy_))
+    , applicationHealthPolicies_(std::move(other.applicationHealthPolicies_))
 { 
 }
 

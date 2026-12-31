@@ -45,7 +45,6 @@ namespace ServiceModel
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -56,11 +55,11 @@ LocationChangeCallbackAdapter::LocationChangeCallbackAdapter(
     ComPointer<IFabricServicePartitionResolutionChangeHandler> &&comCallback)
     : handle_(-1)
     , lock_()
-    , name_(move(name))
+    , name_(std::move(name))
     , key_(partitionKey)
     , comSourceWPtr_(ReferencePointer<ITentativeFabricServiceClient>(&owner))
     , isCancelled_(false)
-    , comCallback_(move(comCallback))
+    , comCallback_(std::move(comCallback))
     , owner_(owner)
 {
 }
@@ -153,26 +152,26 @@ HRESULT ComFabricClient::RegisterServicePartitionResolutionChangeHandler(
     auto error = key.FromPublicApi(keyType, partitionKey);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     ComPointer<IFabricServicePartitionResolutionChangeHandler> comCallback;
     comCallback.SetAndAddRef(callback);
 
-    LocationChangeCallbackAdapterSPtr callbackAdapter = make_shared<LocationChangeCallbackAdapter>(
+    LocationChangeCallbackAdapterSPtr callbackAdapter = std::make_shared<LocationChangeCallbackAdapter>(
         *this,
-        move(uri),
-        move(key),
-        move(comCallback));
+        std::move(uri),
+        std::move(key),
+        std::move(comCallback));
 
     error = callbackAdapter->Register(callbackHandle);
     if (error.IsSuccess())
     {
         AcquireWriteLock lock(serviceLocationChangeTrackerLock_);
-        serviceLocationChangeHandlers_.insert(make_pair(*callbackHandle, callbackAdapter));
+        serviceLocationChangeHandlers_.insert(std::make_pair(*callbackHandle, callbackAdapter));
     }
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComFabricClient::UnregisterServicePartitionResolutionChangeHandler(
@@ -184,7 +183,7 @@ HRESULT ComFabricClient::UnregisterServicePartitionResolutionChangeHandler(
         AcquireWriteLock lock(serviceLocationChangeTrackerLock_);
         if (serviceLocationChangeHandlers_.find(callbackHandle) != serviceLocationChangeHandlers_.end())
         {
-            adapter = move(serviceLocationChangeHandlers_[callbackHandle]);
+            adapter = std::move(serviceLocationChangeHandlers_[callbackHandle]);
             serviceLocationChangeHandlers_.erase(callbackHandle);
         }
     }
@@ -194,5 +193,5 @@ HRESULT ComFabricClient::UnregisterServicePartitionResolutionChangeHandler(
         error = adapter->Unregister();
     }
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }

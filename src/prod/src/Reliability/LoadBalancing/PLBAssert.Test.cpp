@@ -5,6 +5,7 @@
 
 #include "TestFM.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -13,7 +14,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
     using namespace Reliability::LoadBalancingComponent;
@@ -39,7 +39,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         void FailoverUnitWithoutService();
 
-        shared_ptr<TestFM> fm_;
+        std::shared_ptr<TestFM> fm_;
     };
 
     namespace TestPLBAssertSuite
@@ -56,7 +56,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ConstraintCheckWithoutServiceType()
     {
-        wstring testName = L"ConstraintCheckWithoutServiceType";
+        std::wstring testName = L"ConstraintCheckWithoutServiceType";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -65,19 +65,19 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        set<NodeId> blockList;
+        std::set<NodeId> blockList;
         blockList.insert(CreateNodeId(0));
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), move(blockList)));
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"DummyTestType"), std::set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::move(blockList)));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"DummyTestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescription(L"TestService", L"TestType", true, CreateMetrics(L"")));
 
         // FT in violation
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"P/0"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        plb.DeleteServiceType(wstring(L"TestType"));
+        plb.DeleteServiceType(std::wstring(L"TestType"));
 
         VerifySystemErrorThrown(fm_->RefreshPLB(Stopwatch::Now()));
 
@@ -91,31 +91,31 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::ConstraintCheckWithoutApplication()
     {
-        wstring testName = L"ConstraintCheckWithoutApplication";
+        std::wstring testName = L"ConstraintCheckWithoutApplication";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
 
         PLBConfigScopeChange(UseAppGroupsInBoost, bool, true);
         PlacementAndLoadBalancing & plb = fm_->PLB;
-        map<wstring, wstring> nodeProperties0;
-        nodeProperties0.insert(make_pair(L"NodeType", L"NOTOK"));
-        plb.UpdateNode(CreateNodeDescription(0, L"fd:/0", L"0", move(nodeProperties0)));
-        map<wstring, wstring> nodeProperties1;
-        nodeProperties1.insert(make_pair(L"NodeType", L"OK"));
-        plb.UpdateNode(CreateNodeDescription(1, L"fd:/1", L"1", move(nodeProperties1)));
+        std::map<std::wstring, std::wstring> nodeProperties0;
+        nodeProperties0.insert(std::make_pair(L"NodeType", L"NOTOK"));
+        plb.UpdateNode(CreateNodeDescription(0, L"fd:/0", L"0", std::move(nodeProperties0)));
+        std::map<std::wstring, std::wstring> nodeProperties1;
+        nodeProperties1.insert(std::make_pair(L"NodeType", L"OK"));
+        plb.UpdateNode(CreateNodeDescription(1, L"fd:/1", L"1", std::move(nodeProperties1)));
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        plb.UpdateApplication(ApplicationDescription(wstring(L"TestApplication")));
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
-        plb.UpdateService(ServiceDescription(wstring(L"TestService"), wstring(L"TestType"), wstring(L"TestApplication"), true, wstring(L"NodeType==OK"),
-            wstring(L""), false, CreateMetrics(L""), FABRIC_MOVE_COST_LOW, false));
+        plb.UpdateApplication(ApplicationDescription(std::wstring(L"TestApplication")));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
+        plb.UpdateService(ServiceDescription(std::wstring(L"TestService"), std::wstring(L"TestType"), std::wstring(L"TestApplication"), true, std::wstring(L"NodeType==OK"),
+            std::wstring(L""), false, CreateMetrics(L""), FABRIC_MOVE_COST_LOW, false));
 
         // FT in violation
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"P/0"), 0));
 
         // One more application/service/FT to make sure that application entry dictionary is not empty
         plb.UpdateService(CreateServiceDescription(L"OtherTestService", L"TestType", true, CreateMetrics(L"")));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"OtherTestService"), 0, CreateReplicas(L"P/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"OtherTestService"), 0, CreateReplicas(L"P/1"), 0));
 
         // Process the FT update before application is deleted
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -131,7 +131,7 @@ namespace PlacementAndLoadBalancingUnitTest
             Assert::DisableTestAssertInThisScope disableAssert;
             fm_->RefreshPLB(Stopwatch::Now() + PLBConfig::GetConfig().MinConstraintCheckInterval);
 
-            vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+            std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
             expect(actionList.size() == 1u) << fatal;
             VerifyPLBAction(plb, L"ConstraintCheck");
         }
@@ -148,15 +148,15 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestTypeParent"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestTypeParent"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescription(L"TestServiceParent", L"TestTypeParent", true, CreateMetrics(L"")));
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestTypeChild"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestTypeChild"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescription(L"TestServiceChild", L"TestTypeChild", true, CreateMetrics(L"")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestServiceParent"), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestServiceParent"), 0, CreateReplicas(L"P/0, S/1"), 0));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestServiceChild"), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestServiceChild"), 0, CreateReplicas(L"P/0, S/1"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -178,22 +178,22 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescription(L"TestService", L"TestType", true, CreateMetrics(L"CPU/1.0/100/100")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"P/0, S/1"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
-        map<NodeId, unsigned int> loads;
-        loads.insert(make_pair(CreateNodeId(1), 50));
+        std::map<NodeId, unsigned int> loads;
+        loads.insert(std::make_pair(CreateNodeId(1), 50));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"CPU", 100, loads));
         fm_->RefreshPLB(Stopwatch::Now());
         //we create the new entry with average load
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 1, CreateReplicas(L"P/0, S/1, S/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
 
         PLBConfigScopeChange(UseSeparateSecondaryLoad, bool, false);
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 2, CreateReplicas(L"P/0, S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 2, CreateReplicas(L"P/0, S/1"), 0));
 
         //we should not assert here even though UseSeparateSecondaryLoad changed
         fm_->RefreshPLB(Stopwatch::Now());
@@ -201,7 +201,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::PlacementAffinityParentMultiplePartitions()
     {
-        wstring testName = L"PlacementAffinitParentMultiplePartitions";
+        std::wstring testName = L"PlacementAffinitParentMultiplePartitions";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
         PLBConfigScopeChange(PlaceChildWithoutParent, bool, false);
 
@@ -211,22 +211,22 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(1));
         plb.UpdateNode(CreateNodeDescription(2));
 
-        wstring testType = wformatString("{0}_Type", testName);
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(testType), set<NodeId>()));
+        std::wstring testType = wformatString("{0}_Type", testName);
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(testType), std::set<NodeId>()));
 
         auto now = Stopwatch::Now();
 
-        plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService1", testType, wstring(L""), true, CreateMetrics(L""), ServiceModel::ServicePackageIdentifier(), true, 2));
+        plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService1", testType, std::wstring(L""), true, CreateMetrics(L""), ServiceModel::ServicePackageIdentifier(), true, 2));
         plb.UpdateService(CreateServiceDescriptionWithAffinity(L"TestService2", testType, true, L"TestService1", CreateMetrics(L"")));
-        plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService3", testType, wstring(L""), true, CreateMetrics(L"")));
+        plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService3", testType, std::wstring(L""), true, CreateMetrics(L"")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0,S/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0,S/1"), 0));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService2"), 0, CreateReplicas(L""), 2));
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService3"), 0, CreateReplicas(L""), 2));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0,S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), std::wstring(L"TestService1"), 0, CreateReplicas(L"P/0,S/1"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), std::wstring(L"TestService2"), 0, CreateReplicas(L""), 2));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), std::wstring(L"TestService3"), 0, CreateReplicas(L""), 2));
 
         fm_->RefreshPLB(now);
-        vector<wstring> actionList = GetActionListString(fm_->MoveActions);
+        std::vector<std::wstring> actionList = GetActionListString(fm_->MoveActions);
         //we should not place the child but we should not assert
         expect(0 == CountIf(actionList, ActionMatch(L"2 add * 0|1|2", value))) << fatal;
         expect(2 == CountIf(actionList, ActionMatch(L"3 add * 0|1|2", value))) << fatal;
@@ -234,7 +234,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     void Cases::CompareNodeForPromotionAsserts()
     {
-        wstring testName = L"CompareNodeForPromotionAsserts";
+        std::wstring testName = L"CompareNodeForPromotionAsserts";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -244,13 +244,13 @@ namespace PlacementAndLoadBalancingUnitTest
             plb.UpdateNode(CreateNodeDescription(i));
         }
 
-        wstring serviceTypeName = wformatString("{0}_ServiceType", testName);
-        wstring serviceName = wformatString("{0}_Service", testName);
+        std::wstring serviceTypeName = wformatString("{0}_ServiceType", testName);
+        std::wstring serviceName = wformatString("{0}_Service", testName);
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(serviceTypeName), set<NodeId>()));
-        plb.UpdateService(CreateServiceDescription(wstring(serviceName), wstring(serviceTypeName), true, CreateMetrics(L"")));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(serviceTypeName), std::set<NodeId>()));
+        plb.UpdateService(CreateServiceDescription(std::wstring(serviceName), std::wstring(serviceTypeName), true, CreateMetrics(L"")));
 
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestServiceParent"), 0, CreateReplicas(L"P/0,S/1,S/2"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestServiceParent"), 0, CreateReplicas(L"P/0,S/1,S/2"), 0));
 
         // This was asserting before.
         expect(0 == plb.CompareNodeForPromotion(serviceName, CreateGuid(0), CreateNodeId(2), CreateNodeId(2))) << fatal;
@@ -281,7 +281,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         // This test will assert in ServiceDomain::GetService() that is called from multiple places
         // This should be enabled when asserts from ServiceDomain class are processed.
-        wstring testName = L"FailoverUnitWithoutService";
+        std::wstring testName = L"FailoverUnitWithoutService";
         Trace.WriteInfo(PLBAssertTestSource, "{0}", testName);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
@@ -289,17 +289,17 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), std::set<NodeId>()));
+        plb.UpdateServiceType(ServiceTypeDescription(std::wstring(L"TestType"), std::set<NodeId>()));
         plb.UpdateService(CreateServiceDescription(L"TestService", L"TestType", true, CreateMetrics(L"")));
         // To avoid asserting on non-empty FT table when last service is deleted
         plb.UpdateService(CreateServiceDescription(L"PointlessService", L"TestType", true, CreateMetrics(L"")));
 
         // FT in violation
-        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0"), 0));
+        plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), std::wstring(L"TestService"), 0, CreateReplicas(L"P/0"), 0));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        plb.DeleteService(wstring(L"TestService"));
+        plb.DeleteService(std::wstring(L"TestService"));
 
         fm_->RefreshPLB(Stopwatch::Now());
     }
@@ -309,7 +309,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBAssertTestSource", "Random seed: {0}", PLBConfig::GetConfig().InitialRandomSeed);
 
-        fm_ = make_shared<TestFM>();
+        fm_ = std::make_shared<TestFM>();
 
         return true;
     }

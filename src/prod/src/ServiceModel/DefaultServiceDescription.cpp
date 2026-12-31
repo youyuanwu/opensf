@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,10 +33,10 @@ DefaultServiceDescription::DefaultServiceDescription(DefaultServiceDescription c
 }
 
 DefaultServiceDescription::DefaultServiceDescription(DefaultServiceDescription && other) 
-    : Name(move(other.Name)),
-    PackageActivationMode(move(other.PackageActivationMode)),
-	ServiceDnsName(move(other.ServiceDnsName)),
-    DefaultService(move(other.DefaultService))
+    : Name(std::move(other.Name)),
+    PackageActivationMode(std::move(other.PackageActivationMode)),
+	ServiceDnsName(std::move(other.ServiceDnsName)),
+    DefaultService(std::move(other.DefaultService))
 {
 }
 
@@ -59,10 +58,10 @@ DefaultServiceDescription const & DefaultServiceDescription::operator = (Default
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->PackageActivationMode = move(other.PackageActivationMode);
-		this->ServiceDnsName = move(other.ServiceDnsName);
-        this->DefaultService = move(other.DefaultService);
+        this->Name = std::move(other.Name);
+        this->PackageActivationMode = std::move(other.PackageActivationMode);
+		this->ServiceDnsName = std::move(other.ServiceDnsName);
+        this->DefaultService = std::move(other.DefaultService);
     }
 
     return *this;

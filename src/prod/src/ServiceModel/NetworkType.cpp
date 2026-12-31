@@ -12,19 +12,18 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 void NetworkType::WriteToTextWriter(TextWriter & w, Enum const & val)
 {
-    wstring result = EnumToString(val);
+    std::wstring result = EnumToString(val);
     w << result;
 }
 
 std::wstring NetworkType::EnumToString(ServiceModel::NetworkType::Enum val)
 {
-    wstring result;
+    std::wstring result;
     if ((val & NetworkType::Open) == NetworkType::Open)
     {
         if (result.empty())
@@ -64,10 +63,10 @@ std::wstring NetworkType::EnumToString(ServiceModel::NetworkType::Enum val)
     return result;
 }
 
-ErrorCode NetworkType::FromString(wstring const & value, /* [out] */ Enum & val)
+ErrorCode NetworkType::FromString(std::wstring const & value, /* [out] */ Enum & val)
 {
-    vector<wstring> enumValues;
-    StringUtility::Split<wstring>(value, enumValues, NetworkType::NetworkSeparator, true);
+    std::vector<std::wstring> enumValues;
+    StringUtility::Split<std::wstring>(value, enumValues, NetworkType::NetworkSeparator, true);
     bool updated = false;
 
     for (int i = 0; i < enumValues.size(); i++)
@@ -118,7 +117,7 @@ FABRIC_CONTAINER_NETWORK_TYPE NetworkType::ToPublicApi(Enum networkType)
     return containerNetworkType;
 }
 
-bool NetworkType::IsMultiNetwork(wstring const & networkingMode)
+bool NetworkType::IsMultiNetwork(std::wstring const & networkingMode)
 {
     return StringUtility::ContainsCaseInsensitive(networkingMode, NetworkType::NetworkSeparator);
 }

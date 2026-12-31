@@ -10,7 +10,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -59,7 +58,7 @@ if (StringUtility::AreEqualCaseInsensitive(val, L"tcp"))
     }
 }
 
-wstring ProtocolType::EnumToString(ProtocolType::Enum val)
+std::wstring ProtocolType::EnumToString(ProtocolType::Enum val)
 {
 	switch (val)
 	{

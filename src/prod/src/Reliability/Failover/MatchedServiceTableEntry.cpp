@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.notifications;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -27,13 +26,13 @@ MatchedServiceTableEntry::MatchedServiceTableEntry(
 {
 }
 
-shared_ptr<MatchedServiceTableEntry> MatchedServiceTableEntry::CreateOnUpdateMatch(
+std::shared_ptr<MatchedServiceTableEntry> MatchedServiceTableEntry::CreateOnUpdateMatch(
     CachedServiceTableEntrySPtr const & cachedEntry,
     bool checkPrimaryChangeOnly)
 {
     auto shouldCheck = cachedEntry->Partition->ServiceReplicaSet.IsStateful ? checkPrimaryChangeOnly : false;
 
-    return shared_ptr<MatchedServiceTableEntry>(new MatchedServiceTableEntry(
+    return std::shared_ptr<MatchedServiceTableEntry>(new MatchedServiceTableEntry(
         cachedEntry,
         //
         // Flags should simply be the same if the match results from
@@ -43,11 +42,11 @@ shared_ptr<MatchedServiceTableEntry> MatchedServiceTableEntry::CreateOnUpdateMat
         shouldCheck));
 }
 
-shared_ptr<MatchedServiceTableEntry> MatchedServiceTableEntry::CreateOnConnectionMatch(
+std::shared_ptr<MatchedServiceTableEntry> MatchedServiceTableEntry::CreateOnConnectionMatch(
     CachedServiceTableEntrySPtr const & cachedEntry,
     bool matchedPrimaryOnly)
 {
-    return shared_ptr<MatchedServiceTableEntry>(new MatchedServiceTableEntry(
+    return std::shared_ptr<MatchedServiceTableEntry>(new MatchedServiceTableEntry(
         cachedEntry,
         //
         // We've already performed the primary-only filtering during
@@ -101,7 +100,7 @@ bool MatchedServiceTableEntry::TryGetServiceTableEntry(
 
         if (matched)
         {
-            result = make_shared<ServiceTableEntryNotification>(
+            result = std::make_shared<ServiceTableEntryNotification>(
                 ste, 
                 matchedPrimaryOnly_);
         }
@@ -110,7 +109,7 @@ bool MatchedServiceTableEntry::TryGetServiceTableEntry(
     }
     else
     {
-        result = make_shared<ServiceTableEntryNotification>(
+        result = std::make_shared<ServiceTableEntryNotification>(
             cachedEntry_->Partition, 
             matchedPrimaryOnly_);
 

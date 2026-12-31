@@ -6,6 +6,7 @@
 #include "Transport/ComponentImports.h"
 #include "TestCommon.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.transport.endpoints;
@@ -16,7 +17,6 @@ using boost::ut::fatal;
 namespace TransportUnitTest
 {
     using namespace Transport;
-    using namespace std;
     using namespace Common;
 
     Common::StringLiteral const TraceType("TcpUtilityTests");
@@ -50,7 +50,7 @@ namespace TransportUnitTest
         }
 
         {
-            vector<Endpoint> addressesFromDns;
+            std::vector<Endpoint> addressesFromDns;
             auto error = TcpTransportUtility::ResolveToAddresses(L"", ResolveOptions::Unspecified, addressesFromDns);
             expect(error.IsSuccess()) << fatal;
 
@@ -71,8 +71,8 @@ namespace TransportUnitTest
     static void ResolveHostNameAddress()
     {
         // resolve host names
-        wstring input = L"localhost:1234";
-        vector<Endpoint> output;
+        std::wstring input = L"localhost:1234";
+        std::vector<Endpoint> output;
         auto retval = TcpTransportUtility::TryResolveHostNameAddress(input, ResolveOptions::Unspecified, output);
         expect(retval.IsSuccess()) << fatal;
         for (auto iter = output.cbegin(); iter != output.cend(); ++ iter)
@@ -81,7 +81,7 @@ namespace TransportUnitTest
         }
         expect(!(output.empty())) << fatal;
 
-        wstring thisHost;
+        std::wstring thisHost;
         expect(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess()) << fatal;
         thisHost += L":1234";
         Trace.WriteInfo(TraceType, "input address string with local hostname: {0}", thisHost);
@@ -113,9 +113,9 @@ namespace TransportUnitTest
 
     static void ResolveIpAddress()
     {
-        wstring name(L"127.0.0.1");
+        std::wstring name(L"127.0.0.1");
 
-        vector<Endpoint> addresses;
+        std::vector<Endpoint> addresses;
         auto error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::Unspecified, addresses);
         expect(error.IsSuccess()) << fatal;
         expect(addresses.size() == 1) << fatal;
@@ -124,7 +124,7 @@ namespace TransportUnitTest
         expect(error.IsSuccess()) << fatal;
         expect(addresses.size() == 1) << fatal;
 
-        wstring returnedName;
+        std::wstring returnedName;
         addresses[0].GetIpString(returnedName);
 
         expect(name == returnedName) << fatal;
@@ -153,15 +153,15 @@ namespace TransportUnitTest
 
     static void ResolveLocalHost()
     {
-        wstring name(L"localhost");
+        std::wstring name(L"localhost");
 
         // This should return loopback addresses
-        vector<Endpoint> addresses;
+        std::vector<Endpoint> addresses;
         auto error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::IPv4, addresses);
         expect(error.IsSuccess()) << fatal;
         expect(addresses.size() == 1) << fatal;
 
-        wstring returnedName;
+        std::wstring returnedName;
         addresses[0].GetIpString(returnedName);
 
         expect(L"127.0.0.1" == returnedName) << fatal;
@@ -169,9 +169,9 @@ namespace TransportUnitTest
 
     static void ResolveEmptyString()
     {
-        wstring name(L"");
+        std::wstring name(L"");
 
-        vector<Endpoint> addresses;
+        std::vector<Endpoint> addresses;
         auto error = TcpTransportUtility::ResolveToAddresses(name, ResolveOptions::Unspecified, addresses);
 
         // Machine should have at least one address (loopback if disconnected)
@@ -183,7 +183,7 @@ namespace TransportUnitTest
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        vector<Endpoint> localAddresses;
+        std::vector<Endpoint> localAddresses;
         auto error = TcpTransportUtility::GetLocalAddresses(localAddresses);
         expect(error.IsSuccess()) << fatal;
 
@@ -244,7 +244,7 @@ namespace TransportUnitTest
         err = TcpTransportUtility::TryParseEndpointString(L"127.0.0.1", ep);
         expect(!(err.IsSuccess())) << fatal;
 
-        wstring thisHost;
+        std::wstring thisHost;
         expect(TcpTransportUtility::GetLocalFqdn(thisHost).IsSuccess()) << fatal;
         auto addrString = thisHost + L":1234";
         Trace.WriteInfo(TraceType, "input address string with local hostname: {0}", addrString);

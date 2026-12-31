@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -31,7 +30,7 @@ DllHostHostedManagedDllDescription::DllHostHostedManagedDllDescription(DllHostHo
 }
 
 DllHostHostedManagedDllDescription::DllHostHostedManagedDllDescription(DllHostHostedManagedDllDescription && other)
-    : AssemblyName(move(other.AssemblyName))
+    : AssemblyName(std::move(other.AssemblyName))
 {
 }
 
@@ -49,7 +48,7 @@ DllHostHostedManagedDllDescription const & DllHostHostedManagedDllDescription::o
 {
     if (this != & other)
     {
-        this->AssemblyName = move(other.AssemblyName);
+        this->AssemblyName = std::move(other.AssemblyName);
     }
 
     return *this;
@@ -125,7 +124,7 @@ DllHostHostedUnmanagedDllDescription::DllHostHostedUnmanagedDllDescription(DllHo
 }
 
 DllHostHostedUnmanagedDllDescription::DllHostHostedUnmanagedDllDescription(DllHostHostedUnmanagedDllDescription && other)
-    : DllName(move(other.DllName))
+    : DllName(std::move(other.DllName))
 {
 }
 
@@ -143,7 +142,7 @@ DllHostHostedUnmanagedDllDescription const & DllHostHostedUnmanagedDllDescriptio
 {
     if (this != & other)
     {
-        this->DllName = move(other.DllName);
+        this->DllName = std::move(other.DllName);
     }
 
     return *this;
@@ -224,8 +223,8 @@ DllHostHostedDllDescription::DllHostHostedDllDescription(DllHostHostedDllDescrip
 
 DllHostHostedDllDescription::DllHostHostedDllDescription(DllHostHostedDllDescription && other) :
     Kind(other.Kind),
-    Unmanaged(move(other.Unmanaged)),
-    Managed(move(other.Managed))
+    Unmanaged(std::move(other.Unmanaged)),
+    Managed(std::move(other.Managed))
 {
 }
 
@@ -246,8 +245,8 @@ DllHostHostedDllDescription const & DllHostHostedDllDescription::operator = (Dll
     if (this != & other)
     {
         this->Kind = other.Kind;
-        this->Unmanaged = move(other.Unmanaged);
-        this->Managed = move(other.Managed);
+        this->Unmanaged = std::move(other.Unmanaged);
+        this->Managed = std::move(other.Managed);
     }
 
     return *this;
@@ -402,7 +401,7 @@ DllHostEntryPointDescription::DllHostEntryPointDescription(DllHostEntryPointDesc
 
 DllHostEntryPointDescription::DllHostEntryPointDescription(DllHostEntryPointDescription && other) :
     IsolationPolicyType(other.IsolationPolicyType),
-    HostedDlls(move(other.HostedDlls))
+    HostedDlls(std::move(other.HostedDlls))
 {
 }
 
@@ -422,7 +421,7 @@ DllHostEntryPointDescription const & DllHostEntryPointDescription::operator = (D
     if (this != & other)
     {
         this->IsolationPolicyType = other.IsolationPolicyType;
-        this->HostedDlls = move(other.HostedDlls);
+        this->HostedDlls = std::move(other.HostedDlls);
     }
 
     return *this;
@@ -435,11 +434,11 @@ bool DllHostEntryPointDescription::operator == (DllHostEntryPointDescription con
     equals = this->IsolationPolicyType == other.IsolationPolicyType;
     if (!equals) { return equals; }
 
-    for (auto it = begin(HostedDlls); it != end(HostedDlls); ++it)
+    for (auto it = std::begin(HostedDlls); it != std::end(HostedDlls); ++it)
     {
-        auto found = find(begin(other.HostedDlls), end(other.HostedDlls), *it);
+        auto found = std::find(std::begin(other.HostedDlls), std::end(other.HostedDlls), *it);
 
-        equals = found != end(other.HostedDlls);
+        equals = found != std::end(other.HostedDlls);
         if (!equals) { return equals; }
     }
 
@@ -457,7 +456,7 @@ void DllHostEntryPointDescription::WriteTo(TextWriter & w, FormatOptions const &
     w.Write("IsolationPolicyType = {0}, ", IsolationPolicyType);    
     w.Write("Items = {");
     
-    for (auto it = begin(HostedDlls); it != end(HostedDlls); ++it)
+    for (auto it = std::begin(HostedDlls); it != std::end(HostedDlls); ++it)
     {
         w.Write("{0}", *it);
     }
@@ -477,7 +476,7 @@ void DllHostEntryPointDescription::ReadFromXml(
 
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_IsolationPolicy))
     {
-        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsolationPolicy);
+        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsolationPolicy);
         this->IsolationPolicyType = ParseIsolationPolicyType(xmlReader, attrValue);
     }
 
@@ -499,7 +498,7 @@ void DllHostEntryPointDescription::ReadFromXml(
         {
             DllHostHostedDllDescription hostedDll;
             hostedDll.ReadFromXml(xmlReader);
-            this->HostedDlls.push_back(move(hostedDll));
+            this->HostedDlls.push_back(std::move(hostedDll));
         }
         else
         {
@@ -524,7 +523,7 @@ ErrorCode DllHostEntryPointDescription::WriteToXml(XmlWriterUPtr const & xmlWrit
 	{
 		return er;
 	}
-	for (vector<DllHostHostedDllDescription>::iterator it = HostedDlls.begin(); it != HostedDlls.end(); ++it)
+	for (std::vector<DllHostHostedDllDescription>::iterator it = HostedDlls.begin(); it != HostedDlls.end(); ++it)
 	{
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
@@ -537,7 +536,7 @@ ErrorCode DllHostEntryPointDescription::WriteToXml(XmlWriterUPtr const & xmlWrit
 
 CodePackageIsolationPolicyType::Enum DllHostEntryPointDescription::ParseIsolationPolicyType(
     XmlReaderUPtr const & xmlReader,
-    wstring const & value)
+    std::wstring const & value)
 {
     CodePackageIsolationPolicyType::Enum retval = CodePackageIsolationPolicyType::Invalid;
 
@@ -564,9 +563,9 @@ CodePackageIsolationPolicyType::Enum DllHostEntryPointDescription::ParseIsolatio
     return retval;
 }
 
-wstring DllHostEntryPointDescription::EnumToString()
+std::wstring DllHostEntryPointDescription::EnumToString()
 {
-	wstring retval;
+	std::wstring retval;
 	switch (this->IsolationPolicyType)
 	{
 	case CodePackageIsolationPolicyType::SharedDomain:
@@ -591,13 +590,13 @@ ErrorCode DllHostEntryPointDescription::FromPublicApi(FABRIC_DLLHOST_ENTRY_POINT
     auto descriptionList = description.HostedDlls;
     if (descriptionList != nullptr)
     {
-        for (size_t i = 0; i < descriptionList->Count; ++i)
+        for (std::size_t i = 0; i < descriptionList->Count; ++i)
         {
             DllHostHostedDllDescription item;
             error = item.FromPublicApi(descriptionList->Items[i]);
             if (!error.IsSuccess()) return error;
         
-            this->HostedDlls.push_back(move(item));
+            this->HostedDlls.push_back(std::move(item));
         }
     }
     
@@ -614,7 +613,7 @@ void DllHostEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* 
     if (publicDescription.HostedDlls->Count > 0)
     {
         auto items = heap.AddArray<FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION>(publicDescription.HostedDlls->Count);
-        for (size_t i = 0; i < publicDescription.HostedDlls->Count; ++i)
+        for (std::size_t i = 0; i < publicDescription.HostedDlls->Count; ++i)
         {
             this->HostedDlls[i].ToPublicApi(heap, items[i]);
         }

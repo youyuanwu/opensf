@@ -14,6 +14,7 @@
 
 #include "InternalKtlLogger.h"
 
+import std;
 
 //** AsyncCreateLogStreamContext Implementation
 class AsyncCreateLogStreamContextImp : public RvdLog::AsyncCreateLogStreamContext

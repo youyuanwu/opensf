@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 
@@ -18,16 +17,16 @@ using namespace Management::ClusterManager;
 
 StringLiteral const TraceComponent("CM.TestImageBuilder");
 
-unique_ptr<TestImageBuilder> TestImageBuilder::Clone()
+std::unique_ptr<TestImageBuilder> TestImageBuilder::Clone()
 {
-    return make_unique<TestImageBuilder>(this->sharedState_);
+    return std::make_unique<TestImageBuilder>(this->sharedState_);
 }
 
 void TestImageBuilder::MockUnprovisionApplicationType(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion)
 {
-    vector<StoreDataServiceManifest> manifestsForAllVersions;
+    std::vector<StoreDataServiceManifest> manifestsForAllVersions;
     StoreDataServiceManifest manifestForUnprovisionedVersion;
 
     // Mimic unprovision cleanup logic to test ref-counting logic
@@ -43,12 +42,12 @@ void TestImageBuilder::MockUnprovisionApplicationType(
             auto findVersion = findType->second.find(itVersion->first);
             if (findVersion != findType->second.end())
             {
-                vector<ServiceModelServiceManifestDescription> manifestDescriptions = itVersion->second;
+                std::vector<ServiceModelServiceManifestDescription> manifestDescriptions = itVersion->second;
 
                 StoreDataServiceManifest manifestData(
                     typeName,
                     itVersion->first,
-                    move(manifestDescriptions));
+                    std::move(manifestDescriptions));
 
                 manifestsForAllVersions.push_back(manifestData);
             }
@@ -56,12 +55,12 @@ void TestImageBuilder::MockUnprovisionApplicationType(
 
         if (itVersion->first == typeVersion)
         {
-            vector<ServiceModelServiceManifestDescription> manifestDescriptions = itVersion->second;
+            std::vector<ServiceModelServiceManifestDescription> manifestDescriptions = itVersion->second;
 
             manifestForUnprovisionedVersion = StoreDataServiceManifest(
                 typeName,
                 itVersion->first,
-                move(manifestDescriptions));
+                std::move(manifestDescriptions));
         }
     }
 
@@ -103,7 +102,7 @@ ErrorCode TestImageBuilder::GetApplicationTypeInfo(
 }
 
 ErrorCode TestImageBuilder::BuildManifestContexts(
-    vector<ApplicationTypeContext> const& applicationTypeContexts,
+    std::vector<ApplicationTypeContext> const& applicationTypeContexts,
     TimeSpan const timeout,
     /* [out] */ std::vector<StoreDataApplicationManifest> &,
     /* [out] */ std::vector<StoreDataServiceManifest> &)
@@ -121,10 +120,10 @@ ErrorCode TestImageBuilder::Test_BuildApplicationType(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
     TimeSpan const,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring &,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring &,
     /* [out] */ ApplicationHealthPolicy &,
-    /* [out] */ map<wstring, wstring> &)
+    /* [out] */ std::map<std::wstring, std::wstring> &)
 {
     (void)activityId;
     (void)buildPath;
@@ -280,7 +279,7 @@ ErrorCode TestImageBuilder::Test_CleanupApplication(
 ErrorCode TestImageBuilder::Test_CleanupApplicationInstance(
     ApplicationInstanceDescription const &,
     bool,
-    vector<ServicePackageReference> const &,
+    std::vector<ServicePackageReference> const &,
     TimeSpan const)
 {
     return GetNextError();
@@ -418,7 +417,7 @@ void TestImageBuilder::MockProvision(
     auto findType = sharedState_->ProvisionedAppTypes.find(typeName);
     if (findType == sharedState_->ProvisionedAppTypes.end())
     {
-        sharedState_->ProvisionedAppTypes[typeName] = set<ServiceModelVersion>();
+        sharedState_->ProvisionedAppTypes[typeName] = std::set<ServiceModelVersion>();
     }
 
     sharedState_->ProvisionedAppTypes[typeName].insert(typeVersion);
@@ -427,21 +426,21 @@ void TestImageBuilder::MockProvision(
 void TestImageBuilder::SetServiceManifests(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
-    vector<ServiceModelServiceManifestDescription> && serviceManifests)
+    std::vector<ServiceModelServiceManifestDescription> && serviceManifests)
 {
     auto itName = sharedState_->AppTypeServiceManifests.find(typeName);
     if (itName == sharedState_->AppTypeServiceManifests.end())
     {
-        itName = sharedState_->AppTypeServiceManifests.insert(make_pair(typeName, map<ServiceModelVersion, vector<ServiceModelServiceManifestDescription>>())).first;
+        itName = sharedState_->AppTypeServiceManifests.insert(std::make_pair(typeName, std::map<ServiceModelVersion, std::vector<ServiceModelServiceManifestDescription>>())).first;
     }
 
     auto itVersion = itName->second.find(typeVersion);
     if (itVersion == itName->second.end())
     {
-        itVersion = itName->second.insert(make_pair(typeVersion, vector<ServiceModelServiceManifestDescription>())).first;
+        itVersion = itName->second.insert(std::make_pair(typeVersion, std::vector<ServiceModelServiceManifestDescription>())).first;
     }
 
-    itVersion->second = move(serviceManifests);
+    itVersion->second = std::move(serviceManifests);
 }
 
 void TestImageBuilder::AddPackage(
@@ -452,7 +451,7 @@ void TestImageBuilder::AddPackage(
     auto iter = sharedState_->AppPackageMap.find(appName);
     if (iter == sharedState_->AppPackageMap.end())
     {
-        sharedState_->AppPackageMap[appName] = map<ServiceModelTypeName, ServiceModelPackageName>();
+        sharedState_->AppPackageMap[appName] = std::map<ServiceModelTypeName, ServiceModelPackageName>();
         iter = sharedState_->AppPackageMap.find(appName);
     }
 
@@ -466,7 +465,7 @@ void TestImageBuilder::AddTemplate(
     auto iter = sharedState_->AppTemplatesMap.find(appName);
     if (iter == sharedState_->AppTemplatesMap.end())
     {
-        sharedState_->AppTemplatesMap[appName] = vector<PartitionedServiceDescriptor>();
+        sharedState_->AppTemplatesMap[appName] = std::vector<PartitionedServiceDescriptor>();
     }
 
     sharedState_->AppTemplatesMap[appName].push_back(serviceTemplate);
@@ -479,7 +478,7 @@ void TestImageBuilder::AddDefaultService(
     auto iter = sharedState_->AppDefaultServicesMap.find(appName);
     if (iter == sharedState_->AppDefaultServicesMap.end())
     {
-        sharedState_->AppDefaultServicesMap[appName] = vector<PartitionedServiceDescriptor>();
+        sharedState_->AppDefaultServicesMap[appName] = std::vector<PartitionedServiceDescriptor>();
     }
 
     sharedState_->AppDefaultServicesMap[appName].push_back(psd);

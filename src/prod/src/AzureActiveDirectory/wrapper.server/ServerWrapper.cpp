@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace AzureActiveDirectory;
@@ -39,8 +38,8 @@ extern "C" DllImport int IsAdminRole(
 #endif
 
 ErrorCode ServerWrapper::ValidateClaims(
-    wstring const & jwt,
-    /* [out] */ wstring & claims,
+    std::wstring const & jwt,
+    /* [out] */ std::wstring & claims,
     /* [out] */ TimeSpan & expiration)
 {
 #if DotNetCoreClrIOT
@@ -54,8 +53,8 @@ ErrorCode ServerWrapper::ValidateClaims(
 
 #if !defined(PLATFORM_UNIX)
 ErrorCode ServerWrapper::ValidateClaims_Windows(
-    wstring const & jwt,
-    /* [out] */ wstring & claims,
+    std::wstring const & jwt,
+    /* [out] */ std::wstring & claims,
     /* [out] */ TimeSpan & expiration)
 {
     claims.clear();
@@ -93,7 +92,7 @@ ErrorCode ServerWrapper::ValidateClaims_Windows(
 
     if (!success)
     {
-        auto errorMessage = wstring(move(&errMessageBuffer[0]));
+        auto errorMessage = std::wstring(std::move(&errMessageBuffer[0]));
 
         auto msg = wformatString(GET_COMMON_RC( IsAdmin_Role_Failed ), 
             expectedIssuer,
@@ -104,7 +103,7 @@ ErrorCode ServerWrapper::ValidateClaims_Windows(
 
         Trace.WriteWarning(TraceComponent, "{0}", msg);
 
-        return ErrorCode(ErrorCodeValue::InvalidCredentials, move(msg));
+        return ErrorCode(ErrorCodeValue::InvalidCredentials, std::move(msg));
     }
     else
     {
@@ -126,8 +125,8 @@ ErrorCode ServerWrapper::ValidateClaims_Windows(
 #endif
 
 ErrorCode ServerWrapper::ValidateClaims_Linux(
-    wstring const &,
-    /* [out] */ wstring &,
+    std::wstring const &,
+    /* [out] */ std::wstring &,
     /* [out] */ TimeSpan &)
 {
     Trace.WriteError(
@@ -139,8 +138,8 @@ ErrorCode ServerWrapper::ValidateClaims_Linux(
 
 #if DotNetCoreClrIOT
 ErrorCode ServerWrapper::ValidateClaims_CoreIOT(
-    wstring const &,
-    /* [out] */ wstring &,
+    std::wstring const &,
+    /* [out] */ std::wstring &,
     /* [out] */ TimeSpan &)
 {
     Trace.WriteError(
@@ -178,7 +177,7 @@ bool ServerWrapper::IsAadServiceEnabled()
 {
     if (IsAadEnabled())
     {
-        vector<wstring> sectionNames;
+        std::vector<std::wstring> sectionNames;
         SecurityConfig::GetConfig().FabricGetConfigStore().GetSections(sectionNames);
 
         for (auto const & sectionName : sectionNames)
@@ -194,12 +193,12 @@ bool ServerWrapper::IsAadServiceEnabled()
     return false;
 }
 
-wstring ServerWrapper::CreateAdminRoleClaim(SecurityConfig const & securityConfig)
+std::wstring ServerWrapper::CreateAdminRoleClaim(SecurityConfig const & securityConfig)
 {
     return wformatString("{0}={1}", securityConfig.AADRoleClaimKey, securityConfig.AADAdminRoleClaimValue);
 }
 
-wstring ServerWrapper::CreateUserRoleClaim(SecurityConfig const & securityConfig)
+std::wstring ServerWrapper::CreateUserRoleClaim(SecurityConfig const & securityConfig)
 {
     return wformatString("{0}={1}", securityConfig.AADRoleClaimKey, securityConfig.AADUserRoleClaimValue);
 }

@@ -5,9 +5,8 @@
 
 module;
 
-#include <queue>
-#include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/TransportSecurity.h"
 #include "Transport/Constants.h"
@@ -26,7 +25,7 @@ namespace Transport
         DENY_COPY(MemoryTransport);
 
     public:
-        static size_t TransportCount();
+        static std::size_t TransportCount();
 
         MemoryTransport(std::wstring const & name, std::wstring const & id);
         ~MemoryTransport() override;
@@ -49,7 +48,7 @@ namespace Transport
 
         void SetMessageHandler(MessageHandler const & handler) override;
 
-        size_t SendTargetCount() const override;
+        std::size_t SendTargetCount() const override;
 
         Common::ErrorCode SendOneWay(
             ISendTarget::SPtr const & target,
@@ -163,7 +162,7 @@ namespace Transport
 
             bool IsAnonymous() const override { return name_.empty(); }
 
-            size_t ConnectionCount() const override { return 1; }
+            std::size_t ConnectionCount() const override { return 1; }
         };
     };
 }
@@ -176,27 +175,26 @@ Transport::IDatagramTransportSPtr Transport::CreateMemoryTransport(
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static Global<ExclusiveLock> transportTableLock = make_global<ExclusiveLock>();
 static Global<TransportTable> transportTable = make_global<TransportTable>();
 
 // static
-size_t MemoryTransport::TransportCount()
+std::size_t MemoryTransport::TransportCount()
 {
     return transportTable->Count();
 }
 
-MemoryTransport::MemoryTransport(wstring const & name, std::wstring const & id)
+MemoryTransport::MemoryTransport(std::wstring const & name, std::wstring const & id)
     : started_(false)
     , stopped_(false)
     , traceId_(id.empty()? wformatString("{0}", TraceTransport) : wformatString("{0}-{1}", TraceTransport, id))
     , name_(name)
     , messageHandler_()
-    , myTarget_(make_shared<MemorySendTarget>(name, id))
+    , myTarget_(std::make_shared<MemorySendTarget>(name, id))
     , messageTableLock_()
     , incomingMessages_()
-    , security_(make_shared<TransportSecurity>())
+    , security_(std::make_shared<TransportSecurity>())
 {
     Sockets::Startup();
 }
@@ -217,11 +215,11 @@ ErrorCode MemoryTransport::Start(bool)
     AcquireExclusiveLock lock(*transportTableLock);
 
     // create empty pointer
-    shared_ptr<MemoryTransport> transport;
-    if (StringUtility::EndsWith<wstring>(this->name_, L":0"))
+    std::shared_ptr<MemoryTransport> transport;
+    if (StringUtility::EndsWith<std::wstring>(this->name_, L":0"))
     {
         this->name_ = this->name_.substr(0, this->name_.size() - 2);
-        wstring name;
+        std::wstring name;
         do
         {
             int port = ThreadRandom::Next(25536) + 40000;
@@ -237,16 +235,16 @@ ErrorCode MemoryTransport::Start(bool)
     }
 
     // set the weak pointer in the send target
-    shared_ptr<MemorySendTarget> memorySendTarget = dynamic_pointer_cast<MemorySendTarget>(this->myTarget_);
+    std::shared_ptr<MemorySendTarget> memorySendTarget = std::dynamic_pointer_cast<MemorySendTarget>(this->myTarget_);
 
     auto thisSPtr = this->shared_from_this();
 
-    memorySendTarget->target_ = weak_ptr<MemoryTransport>(thisSPtr);
+    memorySendTarget->target_ = std::weak_ptr<MemoryTransport>(thisSPtr);
     memorySendTarget->name_ = this->name_;
 
     if (this->name_.size() > 0)
     {
-        transportTable->Add(this->name_, weak_ptr<MemoryTransport>(thisSPtr));
+        transportTable->Add(this->name_, std::weak_ptr<MemoryTransport>(thisSPtr));
     }
 
     WriteInfo(Constants::MemoryTrace, "Started {0} {1}", name_, get_IdString());
@@ -272,7 +270,7 @@ void MemoryTransport::SetMessageHandler(MessageHandler const & handler)
 }
 
 ISendTarget::SPtr MemoryTransport::Resolve(
-    wstring const & address, wstring const & targetId, wstring const & sspiTarget, std::uint64_t instance)
+    std::wstring const & address, std::wstring const & targetId, std::wstring const & sspiTarget, std::uint64_t instance)
 {
     instance;
     sspiTarget;
@@ -280,23 +278,23 @@ ISendTarget::SPtr MemoryTransport::Resolve(
     ASSERT_IFNOT(this->started_, "Transport has not been started");
 
     WriteNoise(Constants::MemoryTrace, "Resolving: {0}", address);
-    wstring effectiveAddress = TargetAddressToTransportAddress(address);
+    std::wstring effectiveAddress = TargetAddressToTransportAddress(address);
 
     AcquireExclusiveLock lock(*transportTableLock);
 
-    weak_ptr<IDatagramTransport> item;
+    std::weak_ptr<IDatagramTransport> item;
     if (transportTable->TryGet(effectiveAddress, item))
     {
         // if we found the transport, return its target
-        shared_ptr<IDatagramTransport> transport = item.lock();
+        std::shared_ptr<IDatagramTransport> transport = item.lock();
         if (transport)
         {
-            shared_ptr<MemoryTransport> memoryTarget = dynamic_pointer_cast<MemoryTransport>(transport);
+            std::shared_ptr<MemoryTransport> memoryTarget = std::dynamic_pointer_cast<MemoryTransport>(transport);
             return memoryTarget->myTarget_;
         }
     }
 
-    auto memoryTarget =  make_shared<MemorySendTarget>(targetId, targetId);
+    auto memoryTarget =  std::make_shared<MemorySendTarget>(targetId, targetId);
     memoryTarget->name_ = effectiveAddress;
     return memoryTarget;
 }
@@ -309,23 +307,23 @@ Common::ErrorCode MemoryTransport::SendOneWay(
 {
     ASSERT_IFNOT(this->started_, "Transport has not been started");
 
-    shared_ptr<MemorySendTarget> memorySendTarget = dynamic_pointer_cast<MemorySendTarget>(target);
-    shared_ptr<MemoryTransport> lockedTarget = memorySendTarget->target_.lock();
+    std::shared_ptr<MemorySendTarget> memorySendTarget = std::dynamic_pointer_cast<MemorySendTarget>(target);
+    std::shared_ptr<MemoryTransport> lockedTarget = memorySendTarget->target_.lock();
     ConnectionFaultHandler faultHandler = nullptr;
 
     if(!lockedTarget || lockedTarget->stopped_)
     {
         AcquireExclusiveLock lock(*transportTableLock);
 
-        weak_ptr<IDatagramTransport> item;
+        std::weak_ptr<IDatagramTransport> item;
         bool foundTransport = false;
         if (transportTable->TryGet(memorySendTarget->name_, item))
         {
-            shared_ptr<IDatagramTransport> transport = item.lock();
+            std::shared_ptr<IDatagramTransport> transport = item.lock();
             if (transport)
             {
                 // Update the weak_ptr to the valid one
-                memorySendTarget->target_ = weak_ptr<MemoryTransport>(dynamic_pointer_cast<MemoryTransport>(transport));
+                memorySendTarget->target_ = std::weak_ptr<MemoryTransport>(std::dynamic_pointer_cast<MemoryTransport>(transport));
 
                 lockedTarget = memorySendTarget->target_.lock();
                 foundTransport = true;
@@ -353,7 +351,7 @@ Common::ErrorCode MemoryTransport::SendOneWay(
 
     // the target of the message will add the message into it's queue for processing and start a thread if needed.  Pass myTarget_ so the receiver knows who sent it
     ASSERT_IFNOT(this->myTarget_, "Send target is not set");
-    lockedTarget->EnqueueMessage(lockedTarget, make_unique<Message>(*message), this->myTarget_);
+    lockedTarget->EnqueueMessage(lockedTarget, std::make_unique<Message>(*message), this->myTarget_);
 
     message = nullptr;
 
@@ -383,7 +381,7 @@ void MemoryTransport::HandleMessage(MessageUPtr && message, ISendTarget::SPtr co
 }
 
 // place message in target transport's queue and invoke a thread to drain it
-void MemoryTransport::EnqueueMessage(shared_ptr<MemoryTransport> & transport, MessageUPtr && message, ISendTarget::SPtr const & sender)
+void MemoryTransport::EnqueueMessage(std::shared_ptr<MemoryTransport> & transport, MessageUPtr && message, ISendTarget::SPtr const & sender)
 {
     ASSERT_IFNOT(this->started_, "Transport has not been started");
 
@@ -488,12 +486,12 @@ ErrorCode MemoryTransport::SetOutgoingMessageExpiration(Common::TimeSpan expirat
     return ErrorCode();
 }
 
-wstring const & MemoryTransport::ListenAddress() const
+std::wstring const & MemoryTransport::ListenAddress() const
 {
     return name_;
 }
 
-wstring const & MemoryTransport::get_IdString() const
+std::wstring const & MemoryTransport::get_IdString() const
 {
     return myTarget_->Id();
 }
@@ -567,7 +565,7 @@ void MemoryTransport::SetKeepAliveTimeout(Common::TimeSpan)
 {
 }
 
-size_t MemoryTransport::SendTargetCount() const
+std::size_t MemoryTransport::SendTargetCount() const
 {
     return 0;
 }
@@ -585,12 +583,12 @@ void MemoryTransport::SetConnectionOpenTimeout(Common::TimeSpan)
 {
 }
 
-wstring const & MemoryTransport::TraceId() const
+std::wstring const & MemoryTransport::TraceId() const
 {
     return traceId_;
 }
 
-void MemoryTransport::SetBufferFactory(unique_ptr<IBufferFactory> &&)
+void MemoryTransport::SetBufferFactory(std::unique_ptr<IBufferFactory> &&)
 {
 }
 

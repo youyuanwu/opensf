@@ -8,6 +8,7 @@
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/EntityHealthTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 
@@ -16,7 +17,6 @@ using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
     using namespace Federation;
@@ -30,12 +30,12 @@ namespace ServiceModelTests
     {
     protected:
         template <class T>
-        static void CheckSize(T const & obj, wstring const & objType);
+        static void CheckSize(T const & obj, std::wstring const & objType);
 
-        static void CheckSize(size_t expected, size_t actual, wstring const & objType);
+        static void CheckSize(std::size_t expected, std::size_t actual, std::wstring const & objType);
 
-        static vector<HealthEvent> GenerateRadomEvents(int count);
-        static vector<HealthEvaluation> GenerateRadomEventUnhealthyEvaluation(int count);
+        static std::vector<HealthEvent> GenerateRadomEvents(int count);
+        static std::vector<HealthEvaluation> GenerateRadomEventUnhealthyEvaluation(int count);
     };
 
     class TestEstimator
@@ -50,8 +50,8 @@ namespace ServiceModelTests
         {
         }
 
-        wstring StringItem;
-        vector<wstring> Vector;
+        std::wstring StringItem;
+        std::vector<std::wstring> Vector;
         NodeId Node;
 
         FABRIC_FIELDS_03(StringItem, Vector, Node)
@@ -150,13 +150,13 @@ namespace ServiceModelTests
 
     void Cases::ServiceLocationNotificationRequestDataTest()
     {
-        AddressDetectionFailureSPtr adf = make_shared<AddressDetectionFailure>(
+        AddressDetectionFailureSPtr adf = std::make_shared<AddressDetectionFailure>(
             NamingUri(L"fabric:/test/name/ServiceLocationNotificationRequestDataTest"),
             PartitionKey(L"KeyforServiceLocationNotificationRequestDataTest"),
             ErrorCodeValue::AccessDenied,
             432542);
 
-        map<Reliability::ConsistencyUnitId, ServiceLocationVersion> previousResolves;
+        std::map<Reliability::ConsistencyUnitId, ServiceLocationVersion> previousResolves;
         previousResolves[ConsistencyUnitId(Guid::NewGuid())] = ServiceLocationVersion(244, GenerationNumber(43535, NodeId(LargeInteger(23434, 5435))), 4325);
         previousResolves[ConsistencyUnitId(Guid::NewGuid())] = ServiceLocationVersion(242, GenerationNumber(43535, NodeId(LargeInteger(23434, 5435))), 4325);
         previousResolves[ConsistencyUnitId(Guid::NewGuid())] = ServiceLocationVersion(245, GenerationNumber(43535, NodeId(LargeInteger(23434, 5435))), 4325);
@@ -173,18 +173,18 @@ namespace ServiceModelTests
         ServiceReplicaSet srs1;
         CheckSize(srs1, L"ServiceReplicaSet-Default");
 
-        vector<wstring> secondaries;
+        std::vector<std::wstring> secondaries;
         for (int i = 0; i < 10; i++)
         {
             secondaries.push_back(wformatString("Secondary{0}", i));
         }
 
-        wstring primary(L"Primary");
+        std::wstring primary(L"Primary");
         ServiceReplicaSet srs2(
             true,
             true,
-            move(primary),
-            move(secondaries),
+            std::move(primary),
+            std::move(secondaries),
             43242);
         CheckSize(srs2, L"ServiceReplicaSet");
     }
@@ -205,8 +205,8 @@ namespace ServiceModelTests
 
         ConsistencyUnitId cuid(Guid::NewGuid());
 
-        wstring primary(L"Primary");
-        vector<wstring> secondaries;
+        std::wstring primary(L"Primary");
+        std::vector<std::wstring> secondaries;
         for (int i = 0; i < 10; i++)
         {
             secondaries.push_back(wformatString("Secondary{0}", i));
@@ -214,13 +214,13 @@ namespace ServiceModelTests
         ServiceReplicaSet srs(
             true,
             true,
-            move(primary),
-            move(secondaries),
+            std::move(primary),
+            std::move(secondaries),
             43242);
         ServiceTableEntry ste2(
             cuid,
             L"ServiceName",
-            move(srs));
+            std::move(srs));
         CheckSize(ste2, L"ServiceTableEntry");
     }
 
@@ -230,8 +230,8 @@ namespace ServiceModelTests
         CheckSize(rsp1, L"ResolvedServicePartition-Default");
 
         ConsistencyUnitId cuid(Guid::NewGuid());
-        wstring primary(L"Primary");
-        vector<wstring> secondaries;
+        std::wstring primary(L"Primary");
+        std::vector<std::wstring> secondaries;
         for (int i = 0; i < 10; i++)
         {
             secondaries.push_back(wformatString("Secondary{0}", i));
@@ -239,13 +239,13 @@ namespace ServiceModelTests
         ServiceReplicaSet srs(
             true,
             true,
-            move(primary),
-            move(secondaries),
+            std::move(primary),
+            std::move(secondaries),
             43242);
         ServiceTableEntry ste(
             cuid,
             L"ServiceName",
-            move(srs));
+            std::move(srs));
 
         ResolvedServicePartition rsp2(
             true,
@@ -267,7 +267,7 @@ namespace ServiceModelTests
         auto metadataCopy = metadata;
         NamePropertyMetadataResult metadataResult(
             NamingUri(L"fabric:NamingUri/For/Metadata/Result/NamePropertyTest"),
-            move(metadata),
+            std::move(metadata),
             DateTime::MaxValue,
             32432,
             34u);
@@ -276,12 +276,12 @@ namespace ServiceModelTests
         NamePropertyStoreData npsd1;
         CheckSize(npsd1, L"NamePropertyStoreData-Default");
 
-        vector<::byte> bytes(234, 100);
-        NamePropertyStoreData npsd2(move(metadataCopy), move(bytes));
+        std::vector<::byte> bytes(234, 100);
+        NamePropertyStoreData npsd2(std::move(metadataCopy), std::move(bytes));
         CheckSize(npsd2, L"NamePropertyStoreData");
 
-        vector<::byte> bytes2(372, 132);
-        NamePropertyResult npr(move(metadataResult), move(bytes2));
+        std::vector<::byte> bytes2(372, 132);
+        NamePropertyResult npr(std::move(metadataResult), std::move(bytes2));
         CheckSize(npr, L"NamePropertyResult");
     }
 
@@ -296,10 +296,10 @@ namespace ServiceModelTests
         EnumeratePropertiesResult result1;
         CheckSize(result1, L"EnumeratePropertiesResult-Default");
 
-        vector<NamePropertyResult> properties;
+        std::vector<NamePropertyResult> properties;
         for (int i = 0; i < 10; ++i)
         {
-            vector<::byte> bytes(i, 132);
+            std::vector<::byte> bytes(i, 132);
             NamePropertyMetadataResult mr(
                 NamingUri(L"fabric:NamingUri/For/Metadata/Result/EnumeratePropertiesResultTest"),
                 NamePropertyMetadata(
@@ -310,13 +310,13 @@ namespace ServiceModelTests
                 DateTime::MaxValue,
                 32432,
                 34u);
-            NamePropertyResult npr(move(mr), move(bytes));
-            properties.push_back(move(npr));
+            NamePropertyResult npr(std::move(mr), std::move(bytes));
+            properties.push_back(std::move(npr));
         }
 
         EnumeratePropertiesResult result2(
             FABRIC_ENUMERATION_BEST_EFFORT_FINISHED,
-            move(properties),
+            std::move(properties),
             token2);
         CheckSize(result2, L"EnumeratePropertiesResult");
     }
@@ -378,9 +378,9 @@ namespace ServiceModelTests
 
     void Cases::HealthEvaluationTest()
     {
-        wstring serviceName(L"fabric:/HealthEvaluationTestApp/Service");
-        wstring appName(L"fabric:/HealthEvaluationTestApp");
-        wstring nodeName1(L"HealthEvaluationTestNode1");
+        std::wstring serviceName(L"fabric:/HealthEvaluationTestApp/Service");
+        std::wstring appName(L"fabric:/HealthEvaluationTestApp");
+        std::wstring nodeName1(L"HealthEvaluationTestNode1");
 
         // HealthEvent
         HealthEvent healthEvent(
@@ -419,75 +419,75 @@ namespace ServiceModelTests
         EventHealthEvaluation eventEval(FABRIC_HEALTH_STATE_WARNING, healthEvent, true);
         CheckSize(eventEval, L"EventHealthEvaluation");
 
-        HealthEvaluation eval1(make_shared<EventHealthEvaluation>(move(eventEval)));
+        HealthEvaluation eval1(std::make_shared<EventHealthEvaluation>(std::move(eventEval)));
         CheckSize(eval1, L"HealthEvaluation-Event1");
 
-        HealthEvaluation eval2(make_shared<EventHealthEvaluation>(FABRIC_HEALTH_STATE_WARNING, healthEvent2, false));
+        HealthEvaluation eval2(std::make_shared<EventHealthEvaluation>(FABRIC_HEALTH_STATE_WARNING, healthEvent2, false));
         CheckSize(eval2, L"HealthEvaluation-Event2");
 
-        vector<HealthEvaluation> unhealthyEvals;
+        std::vector<HealthEvaluation> unhealthyEvals;
 
         // Node evaluation
         unhealthyEvals.push_back(eval1);
         unhealthyEvals.push_back(eval2);
-        NodeHealthEvaluation nodeHEval1(L"HealthEvaluationTestNode1", FABRIC_HEALTH_STATE_ERROR, move(unhealthyEvals));
+        NodeHealthEvaluation nodeHEval1(L"HealthEvaluationTestNode1", FABRIC_HEALTH_STATE_ERROR, std::move(unhealthyEvals));
         CheckSize(nodeHEval1, L"NodeHealthEvaluation1");
-        HealthEvaluation nodeEval1(make_shared<NodeHealthEvaluation>(move(nodeHEval1)));
+        HealthEvaluation nodeEval1(std::make_shared<NodeHealthEvaluation>(std::move(nodeHEval1)));
         CheckSize(nodeEval1, L"HealthEvaluation-Node1");
 
         unhealthyEvals.push_back(eval1);
-        HealthEvaluation nodeEval2(make_shared<NodeHealthEvaluation>(L"HealthEvaluationTestNode2", FABRIC_HEALTH_STATE_WARNING, move(unhealthyEvals)));
+        HealthEvaluation nodeEval2(std::make_shared<NodeHealthEvaluation>(L"HealthEvaluationTestNode2", FABRIC_HEALTH_STATE_WARNING, std::move(unhealthyEvals)));
         CheckSize(nodeEval2, L"HealthEvaluation-Node2");
 
         unhealthyEvals.push_back(eval1);
-        HealthEvaluation nodeEval3(make_shared<NodeHealthEvaluation>(L"HealthEvaluationTestNode3", FABRIC_HEALTH_STATE_OK, move(unhealthyEvals)));
+        HealthEvaluation nodeEval3(std::make_shared<NodeHealthEvaluation>(L"HealthEvaluationTestNode3", FABRIC_HEALTH_STATE_OK, std::move(unhealthyEvals)));
         CheckSize(nodeEval3, L"HealthEvaluation-Node3");
 
         // Nodes evaluation
-        vector<HealthEvaluation> unhealthyNodes;
+        std::vector<HealthEvaluation> unhealthyNodes;
         unhealthyNodes.push_back(nodeEval1);
         unhealthyNodes.push_back(nodeEval2);
         unhealthyNodes.push_back(nodeEval3);
         unhealthyNodes.push_back(nodeEval2);
         unhealthyNodes.push_back(nodeEval3);
-        NodesHealthEvaluation nodesEval(FABRIC_HEALTH_STATE_ERROR, move(unhealthyNodes), 30, 10);
+        NodesHealthEvaluation nodesEval(FABRIC_HEALTH_STATE_ERROR, std::move(unhealthyNodes), 30, 10);
         CheckSize(nodesEval, L"NodesHealthEvaluation");
 
         // Replica evaluation
         unhealthyEvals.push_back(eval1);
-        ReplicaHealthEvaluation replicaEval1(Guid::NewGuid(), 10, FABRIC_HEALTH_STATE_ERROR, move(unhealthyEvals));
+        ReplicaHealthEvaluation replicaEval1(Guid::NewGuid(), 10, FABRIC_HEALTH_STATE_ERROR, std::move(unhealthyEvals));
         CheckSize(replicaEval1, L"ReplicaHealthEvaluation1");
 
         // Replicas evaluation
-        unhealthyEvals.push_back(HealthEvaluation(make_shared<ReplicaHealthEvaluation>(move(replicaEval1))));
-        ReplicasHealthEvaluation replicasEval(FABRIC_HEALTH_STATE_ERROR, move(unhealthyEvals), 33, 4);
+        unhealthyEvals.push_back(HealthEvaluation(std::make_shared<ReplicaHealthEvaluation>(std::move(replicaEval1))));
+        ReplicasHealthEvaluation replicasEval(FABRIC_HEALTH_STATE_ERROR, std::move(unhealthyEvals), 33, 4);
         CheckSize(replicasEval, L"ReplicasHealthEvaluation");
 
         // Partition evaluation
         unhealthyEvals.push_back(eval1);
-        unhealthyEvals.push_back(HealthEvaluation(make_shared<ReplicasHealthEvaluation>(move(replicasEval))));
-        PartitionHealthEvaluation partitionEval1(Guid::NewGuid(), FABRIC_HEALTH_STATE_WARNING, move(unhealthyEvals));
+        unhealthyEvals.push_back(HealthEvaluation(std::make_shared<ReplicasHealthEvaluation>(std::move(replicasEval))));
+        PartitionHealthEvaluation partitionEval1(Guid::NewGuid(), FABRIC_HEALTH_STATE_WARNING, std::move(unhealthyEvals));
         CheckSize(partitionEval1, L"PartitionHealthEvaluation1");
 
         // Partitions evaluation
-        vector<HealthEvaluation> unhealthyPartitions;
-        unhealthyPartitions.push_back(HealthEvaluation(make_shared<PartitionHealthEvaluation>(move(partitionEval1))));
-        unhealthyPartitions.push_back(HealthEvaluation(make_shared<PartitionHealthEvaluation>(move(partitionEval1))));
-        PartitionsHealthEvaluation partitionsEval(FABRIC_HEALTH_STATE_ERROR, move(unhealthyPartitions), 23, 7);
+        std::vector<HealthEvaluation> unhealthyPartitions;
+        unhealthyPartitions.push_back(HealthEvaluation(std::make_shared<PartitionHealthEvaluation>(std::move(partitionEval1))));
+        unhealthyPartitions.push_back(HealthEvaluation(std::make_shared<PartitionHealthEvaluation>(std::move(partitionEval1))));
+        PartitionsHealthEvaluation partitionsEval(FABRIC_HEALTH_STATE_ERROR, std::move(unhealthyPartitions), 23, 7);
         CheckSize(partitionsEval, L"PartitionsHealthEvaluation");
 
         // Service evaluation
         unhealthyEvals.push_back(eval1);
-        unhealthyEvals.push_back(HealthEvaluation(make_shared<PartitionsHealthEvaluation>(move(partitionsEval))));
-        ServiceHealthEvaluation serviceEval1(serviceName, FABRIC_HEALTH_STATE_WARNING, move(unhealthyEvals));
+        unhealthyEvals.push_back(HealthEvaluation(std::make_shared<PartitionsHealthEvaluation>(std::move(partitionsEval))));
+        ServiceHealthEvaluation serviceEval1(serviceName, FABRIC_HEALTH_STATE_WARNING, std::move(unhealthyEvals));
         CheckSize(serviceEval1, L"ServiceHealthEvaluation1");
 
         // Services evaluation
-        vector<HealthEvaluation> unhealthyServices;
-        unhealthyServices.push_back(HealthEvaluation(make_shared<ServiceHealthEvaluation>(move(serviceEval1))));
-        unhealthyServices.push_back(HealthEvaluation(make_shared<ServiceHealthEvaluation>(move(serviceEval1))));
-        unhealthyServices.push_back(HealthEvaluation(make_shared<ServiceHealthEvaluation>(move(serviceEval1))));
-        ServicesHealthEvaluation servicesEval(FABRIC_HEALTH_STATE_WARNING, L"ServiceTypeName", move(unhealthyServices), 53, 7);
+        std::vector<HealthEvaluation> unhealthyServices;
+        unhealthyServices.push_back(HealthEvaluation(std::make_shared<ServiceHealthEvaluation>(std::move(serviceEval1))));
+        unhealthyServices.push_back(HealthEvaluation(std::make_shared<ServiceHealthEvaluation>(std::move(serviceEval1))));
+        unhealthyServices.push_back(HealthEvaluation(std::make_shared<ServiceHealthEvaluation>(std::move(serviceEval1))));
+        ServicesHealthEvaluation servicesEval(FABRIC_HEALTH_STATE_WARNING, L"ServiceTypeName", std::move(unhealthyServices), 53, 7);
         CheckSize(servicesEval, L"ServicesHealthEvaluation");
 
         // Deployed service package evaluation
@@ -498,87 +498,87 @@ namespace ServiceModelTests
             L"0A69A3FE-F75D-498C-9BFE-C74AA286BEAF", // ServicePackageActivationId
             nodeName1,
             FABRIC_HEALTH_STATE_ERROR,
-            move(unhealthyEvals));
+            std::move(unhealthyEvals));
 
         CheckSize(dspEval1, L"DSPEvaluation1");
 
         // DeployedServicePackages evaluation
-        vector<HealthEvaluation> unhealthyDeployedServicePackages;
-        unhealthyDeployedServicePackages.push_back(HealthEvaluation(make_shared<DeployedServicePackageHealthEvaluation>(move(dspEval1))));
-        DeployedServicePackagesHealthEvaluation deployedServicePackagesEval(FABRIC_HEALTH_STATE_ERROR, move(unhealthyDeployedServicePackages), 100);
+        std::vector<HealthEvaluation> unhealthyDeployedServicePackages;
+        unhealthyDeployedServicePackages.push_back(HealthEvaluation(std::make_shared<DeployedServicePackageHealthEvaluation>(std::move(dspEval1))));
+        DeployedServicePackagesHealthEvaluation deployedServicePackagesEval(FABRIC_HEALTH_STATE_ERROR, std::move(unhealthyDeployedServicePackages), 100);
         CheckSize(deployedServicePackagesEval, L"DeployedServicePackagesHealthEvaluation");
 
         // DeployedApplication evaluation
         unhealthyEvals.push_back(eval1);
-        unhealthyEvals.push_back(HealthEvaluation(make_shared<DeployedServicePackagesHealthEvaluation>(move(deployedServicePackagesEval))));
-        DeployedApplicationHealthEvaluation deployedApplicationEval1(appName, nodeName1, FABRIC_HEALTH_STATE_WARNING, move(unhealthyEvals));
+        unhealthyEvals.push_back(HealthEvaluation(std::make_shared<DeployedServicePackagesHealthEvaluation>(std::move(deployedServicePackagesEval))));
+        DeployedApplicationHealthEvaluation deployedApplicationEval1(appName, nodeName1, FABRIC_HEALTH_STATE_WARNING, std::move(unhealthyEvals));
         CheckSize(deployedApplicationEval1, L"DeployedApplicationHealthEvaluation1");
 
         // DeployedApplications evaluation
-        vector<HealthEvaluation> unhealthyDeployedApplications;
-        unhealthyDeployedApplications.push_back(HealthEvaluation(make_shared<DeployedApplicationHealthEvaluation>(move(deployedApplicationEval1))));
-        DeployedApplicationsHealthEvaluation deployedApplicationsEval(FABRIC_HEALTH_STATE_ERROR, move(unhealthyDeployedApplications), 100, 5);
+        std::vector<HealthEvaluation> unhealthyDeployedApplications;
+        unhealthyDeployedApplications.push_back(HealthEvaluation(std::make_shared<DeployedApplicationHealthEvaluation>(std::move(deployedApplicationEval1))));
+        DeployedApplicationsHealthEvaluation deployedApplicationsEval(FABRIC_HEALTH_STATE_ERROR, std::move(unhealthyDeployedApplications), 100, 5);
         CheckSize(deployedApplicationsEval, L"DeployedApplicationsHealthEvaluation");
 
         // Application evaluation
         unhealthyEvals.push_back(eval1);
-        unhealthyEvals.push_back(HealthEvaluation(make_shared<DeployedApplicationsHealthEvaluation>(move(deployedApplicationsEval))));
-        ApplicationHealthEvaluation applicationEval1(appName, FABRIC_HEALTH_STATE_WARNING, move(unhealthyEvals));
+        unhealthyEvals.push_back(HealthEvaluation(std::make_shared<DeployedApplicationsHealthEvaluation>(std::move(deployedApplicationsEval))));
+        ApplicationHealthEvaluation applicationEval1(appName, FABRIC_HEALTH_STATE_WARNING, std::move(unhealthyEvals));
         CheckSize(applicationEval1, L"ApplicationHealthEvaluation1");
 
-        HealthEvaluationBaseSPtr appEval = make_shared<ApplicationHealthEvaluation>(move(applicationEval1));
+        HealthEvaluationBaseSPtr appEval = std::make_shared<ApplicationHealthEvaluation>(std::move(applicationEval1));
 
         // Applications evaluation
-        vector<HealthEvaluation> unhealthyApplications;
+        std::vector<HealthEvaluation> unhealthyApplications;
         unhealthyApplications.push_back(HealthEvaluation(appEval));
         unhealthyApplications.push_back(HealthEvaluation(appEval));
-        ApplicationsHealthEvaluation applicationsEval(FABRIC_HEALTH_STATE_OK, move(unhealthyApplications), 80, 13);
+        ApplicationsHealthEvaluation applicationsEval(FABRIC_HEALTH_STATE_OK, std::move(unhealthyApplications), 80, 13);
         CheckSize(applicationsEval, L"ApplicationsHealthEvaluation");
 
         // ApplicationTypeApplications evaluation
-        vector<HealthEvaluation> unhealthyApplicationTypeApplications;
+        std::vector<HealthEvaluation> unhealthyApplicationTypeApplications;
         unhealthyApplicationTypeApplications.push_back(HealthEvaluation(appEval));
         unhealthyApplicationTypeApplications.push_back(HealthEvaluation(appEval));
-        ApplicationTypeApplicationsHealthEvaluation appTypeApplicationsEval(L"AppTypeName", FABRIC_HEALTH_STATE_OK, move(unhealthyApplicationTypeApplications), 100, 23);
+        ApplicationTypeApplicationsHealthEvaluation appTypeApplicationsEval(L"AppTypeName", FABRIC_HEALTH_STATE_OK, std::move(unhealthyApplicationTypeApplications), 100, 23);
         CheckSize(appTypeApplicationsEval, L"ApplicationTypeApplicationsHealthEvaluation");
 
         // SystemApplication evaluation
         unhealthyEvals.push_back(eval1);
-        SystemApplicationHealthEvaluation systemAppEval1(FABRIC_HEALTH_STATE_WARNING, move(unhealthyEvals));
+        SystemApplicationHealthEvaluation systemAppEval1(FABRIC_HEALTH_STATE_WARNING, std::move(unhealthyEvals));
         CheckSize(systemAppEval1, L"SystemApplicationHealthEvaluation1");
     }
 
     void Cases::EntityHealthTest()
     {
-        wstring serviceName(L"fabric:/HealthEvaluationTestApp/Service");
-        wstring appName(L"fabric:/HealthEvaluationTestApp");
-        wstring nodeName1(L"HealthEvaluationTestNode1");
+        std::wstring serviceName(L"fabric:/HealthEvaluationTestApp/Service");
+        std::wstring appName(L"fabric:/HealthEvaluationTestApp");
+        std::wstring nodeName1(L"HealthEvaluationTestNode1");
 
-        vector<NodeAggregatedHealthState> nodes;
-        vector<ServiceAggregatedHealthState> services;
-        vector<DeployedServicePackageAggregatedHealthState> dsps;
-        vector<DeployedApplicationAggregatedHealthState> dApps;
-        vector<ApplicationAggregatedHealthState> apps;
-        vector<ReplicaAggregatedHealthState> replicas;
-        vector<PartitionAggregatedHealthState> partitions;
+        std::vector<NodeAggregatedHealthState> nodes;
+        std::vector<ServiceAggregatedHealthState> services;
+        std::vector<DeployedServicePackageAggregatedHealthState> dsps;
+        std::vector<DeployedApplicationAggregatedHealthState> dApps;
+        std::vector<ApplicationAggregatedHealthState> apps;
+        std::vector<ReplicaAggregatedHealthState> replicas;
+        std::vector<PartitionAggregatedHealthState> partitions;
         int childrenCount = 5;
         for (int i = 0; i < childrenCount; i++)
         {
             PartitionAggregatedHealthState partition(Guid::NewGuid(), FABRIC_HEALTH_STATE_ERROR);
             CheckSize(partition, L"PartitionAggregatedHealthState");
-            partitions.push_back(move(partition));
+            partitions.push_back(std::move(partition));
 
             ReplicaAggregatedHealthState replica(FABRIC_SERVICE_KIND_STATEFUL, Guid::NewGuid(), i, FABRIC_HEALTH_STATE_ERROR);
             CheckSize(replica, L"ReplicaAggregatedHealthState");
-            replicas.push_back(move(replica));
+            replicas.push_back(std::move(replica));
 
             NodeAggregatedHealthState node(wformatString("NodeAggregatedHealthStateTest{0}", i), NodeId(LargeInteger(i, i)), FABRIC_HEALTH_STATE_ERROR);
             CheckSize(node, L"NodeAggregatedHealthState");
-            nodes.push_back(move(node));
+            nodes.push_back(std::move(node));
 
             ServiceAggregatedHealthState service(wformatString("fabric:/SizeEstimatorTest/ApplicationAggregatedHealthStateTest/ServiceAggregatedHealthStateTest{0}", i), FABRIC_HEALTH_STATE_ERROR);
             CheckSize(service, L"ServiceAggregatedHealthState");
-            services.push_back(move(service));
+            services.push_back(std::move(service));
 
             DeployedServicePackageAggregatedHealthState dSP(
                 wformatString("fabric:/SizeEstimatorTest/ApplicationAggregatedHealthStateTest{0}", i),
@@ -586,18 +586,18 @@ namespace ServiceModelTests
                 L"0A69A3FE-F75D-498C-9BFE-C74AA286BEAF", // ServicePackageActivationId
                 wformatString("NodeAggregatedHealthStateTest{0}", i),
                 FABRIC_HEALTH_STATE_OK);
-            dsps.push_back(move(dSP));
+            dsps.push_back(std::move(dSP));
 
             DeployedApplicationAggregatedHealthState dApp(
                 wformatString("fabric:/SizeEstimatorTest/ApplicationAggregatedHealthStateTest{0}", i),
                 wformatString("NodeAggregatedHealthStateTest{0}", i),
                 FABRIC_HEALTH_STATE_OK);
-            dApps.push_back(move(dApp));
+            dApps.push_back(std::move(dApp));
 
             ApplicationAggregatedHealthState app(
                 wformatString("fabric:/SizeEstimatorTest/ApplicationAggregatedHealthStateTest{0}", i),
                 FABRIC_HEALTH_STATE_ERROR);
-            apps.push_back(move(app));
+            apps.push_back(std::move(app));
         }
 
         HealthStatistics healthStats;
@@ -617,8 +617,8 @@ namespace ServiceModelTests
             GenerateRadomEvents(2),
             FABRIC_HEALTH_STATE_OK,
             GenerateRadomEventUnhealthyEvaluation(5),
-            move(replicas),
-            make_unique<HealthStatistics>(healthStats));
+            std::move(replicas),
+            std::make_unique<HealthStatistics>(healthStats));
         CheckSize(partitionHealth, L"PartitionHealth");
         
         ServiceHealth serviceHealth(
@@ -626,8 +626,8 @@ namespace ServiceModelTests
             GenerateRadomEvents(2),
             FABRIC_HEALTH_STATE_OK,
             GenerateRadomEventUnhealthyEvaluation(5),
-            move(partitions),
-            make_unique<HealthStatistics>(healthStats));
+            std::move(partitions),
+            std::make_unique<HealthStatistics>(healthStats));
 
         CheckSize(serviceHealth, L"ServiceHealth");
 
@@ -648,8 +648,8 @@ namespace ServiceModelTests
             GenerateRadomEvents(2),
             FABRIC_HEALTH_STATE_OK,
             GenerateRadomEventUnhealthyEvaluation(5),
-            move(dsps),
-            make_unique<HealthStatistics>(healthStats));
+            std::move(dsps),
+            std::make_unique<HealthStatistics>(healthStats));
         CheckSize(deployedApplicationHealth, L"DeployedApplicationHealth");
 
         ApplicationHealth applicationHealth(
@@ -657,17 +657,17 @@ namespace ServiceModelTests
             GenerateRadomEvents(2),
             FABRIC_HEALTH_STATE_OK,
             GenerateRadomEventUnhealthyEvaluation(5),
-            move(services),
-            move(dApps),
-            make_unique<HealthStatistics>(healthStats));
+            std::move(services),
+            std::move(dApps),
+            std::make_unique<HealthStatistics>(healthStats));
         CheckSize(applicationHealth, L"ApplicationHealth");
     }
 
     void Cases::EntityHealthInformationTest()
     {
-        wstring nodeName(L"EntityHealthInformationTestNode");
-        wstring serviceName(L"fabric:/EntityHealthInformationTestApp/Service");
-        wstring appName(L"fabric:/EntityHealthInformationTestApp");
+        std::wstring nodeName(L"EntityHealthInformationTestNode");
+        std::wstring serviceName(L"fabric:/EntityHealthInformationTestApp/Service");
+        std::wstring appName(L"fabric:/EntityHealthInformationTestApp");
 
         ApplicationEntityHealthInformation appEntity(appName, 143535);
         CheckSize(appEntity, L"AppEntity");
@@ -696,7 +696,7 @@ namespace ServiceModelTests
 
     void Cases::HealthReportTest()
     {
-        wstring nodeName(L"HealthReportTestNode");
+        std::wstring nodeName(L"HealthReportTestNode");
         AttributeList attribs;
         for (int i = 0; i < 5; i++)
         {
@@ -705,9 +705,9 @@ namespace ServiceModelTests
 
         HealthReport nodeReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::FM_NodeDownDuringUpgrade,
-            make_shared<NodeEntityHealthInformation>(LargeInteger(22384290890, 10329183), nodeName, 1),
+            std::make_shared<NodeEntityHealthInformation>(LargeInteger(22384290890, 10329183), nodeName, 1),
             L"dynamic property",
-            move(attribs));
+            std::move(attribs));
         CheckSize(nodeReport, L"NodeHealthReport");
     }
 
@@ -726,8 +726,8 @@ namespace ServiceModelTests
         NodeDeactivationQueryResult nodeDeactivationInfo(
             FABRIC_NODE_DEACTIVATION_INTENT_PAUSE,
             FABRIC_NODE_DEACTIVATION_STATUS_COMPLETED,
-            move(tasks),
-            vector<SafetyCheckWrapper>());
+            std::move(tasks),
+            std::vector<SafetyCheckWrapper>());
         CheckSize(nodeDeactivationInfo, L"NodeDeactivationQueryResult");
 
         NodeQueryResult queryResult(
@@ -746,14 +746,14 @@ namespace ServiceModelTests
             L"fd1",
             NodeId(LargeInteger(3431242, 43924392)),
             3435353,
-            move(nodeDeactivationInfo),
+            std::move(nodeDeactivationInfo),
             432);
         CheckSize(queryResult, L"NodeQueryResult");
     }
 
     void Cases::ApplicationQueryResultTest()
     {
-        map<wstring, wstring> params;
+        std::map<std::wstring, std::wstring> params;
         for (int i = 0; i < 10; ++i)
         {
             params[wformatString("Key{0}", i)] = wformatString("Value{0}", i);
@@ -851,17 +851,17 @@ namespace ServiceModelTests
     }
 
     template <class T>
-    void SizeEstimatorTest::CheckSize(T const & obj, wstring const & objType)
+    void SizeEstimatorTest::CheckSize(T const & obj, std::wstring const & objType)
     {
         // Serialize the object and get the expected size
-        size_t expectedSize;
+        std::size_t expectedSize;
         auto error = FabricSerializer::EstimateSize(obj, expectedSize);
         if (!error.IsSuccess())
         {
             Assert::CodingError("{0}: EstimateSize returned error {1}", objType, error);
         }
 
-        size_t actualSize = obj.EstimateSize();
+        std::size_t actualSize = obj.EstimateSize();
         if (obj.SerializationOverheadEstimate == 0)
         {
             Assert::CodingError("{0}: SerializationOverheadEstimate is not initialized", objType);
@@ -870,16 +870,16 @@ namespace ServiceModelTests
         CheckSize(expectedSize, actualSize, objType);
     }
 
-    void SizeEstimatorTest::CheckSize(size_t expectedSize, size_t actualSize, wstring const & objType)
+    void SizeEstimatorTest::CheckSize(std::size_t expectedSize, std::size_t actualSize, std::wstring const & objType)
     {
-        size_t diff = actualSize > expectedSize ? actualSize - expectedSize : expectedSize - actualSize;
-        size_t maxThreshold = std::max<size_t>(expectedSize / 5, 20);
+        std::size_t diff = actualSize > expectedSize ? actualSize - expectedSize : expectedSize - actualSize;
+        std::size_t maxThreshold = std::max<std::size_t>(expectedSize / 5, 20);
         expect(diff <= maxThreshold) << formatString("{0} diff: actual {1}, max tolerated {2}", objType, diff, maxThreshold) << fatal;
     }
 
-    vector<HealthEvent> SizeEstimatorTest::GenerateRadomEvents(int count)
+    std::vector<HealthEvent> SizeEstimatorTest::GenerateRadomEvents(int count)
     {
-        vector<HealthEvent> events;
+        std::vector<HealthEvent> events;
         for (int i = 0; i < count; i++)
         {
             HealthEvent healthEvent(
@@ -897,21 +897,21 @@ namespace ServiceModelTests
                 DateTime::Now(),
                 DateTime::Now());
             CheckSize(healthEvent, L"HealthEvent");
-            events.push_back(move(healthEvent));
+            events.push_back(std::move(healthEvent));
         }
 
         return events;
     }
 
-    vector<HealthEvaluation> SizeEstimatorTest::GenerateRadomEventUnhealthyEvaluation(int count)
+    std::vector<HealthEvaluation> SizeEstimatorTest::GenerateRadomEventUnhealthyEvaluation(int count)
     {
-        vector<HealthEvaluation> unhealthyEvals;
-        vector<HealthEvent> events = GenerateRadomEvents(count);
+        std::vector<HealthEvaluation> unhealthyEvals;
+        std::vector<HealthEvent> events = GenerateRadomEvents(count);
         for (int i = 0; i < count; i++)
         {
-            HealthEvaluation eval(make_shared<EventHealthEvaluation>(FABRIC_HEALTH_STATE_WARNING, events[i], true));
+            HealthEvaluation eval(std::make_shared<EventHealthEvaluation>(FABRIC_HEALTH_STATE_WARNING, events[i], true));
             CheckSize(eval, L"HealthEvaluation(Event)");
-            unhealthyEvals.push_back(move(eval));
+            unhealthyEvals.push_back(std::move(eval));
         }
 
         return unhealthyEvals;

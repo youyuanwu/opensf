@@ -9,11 +9,10 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
-NodeHostProcessClosedEventArgs::NodeHostProcessClosedEventArgs(wstring const & nodeId, wstring const & detectedByHostId)
+NodeHostProcessClosedEventArgs::NodeHostProcessClosedEventArgs(std::wstring const & nodeId, std::wstring const & detectedByHostId)
     : nodeId_(nodeId),
       hostId_(detectedByHostId)
 {
@@ -26,8 +25,8 @@ NodeHostProcessClosedEventArgs::NodeHostProcessClosedEventArgs(NodeHostProcessCl
 }
 
 NodeHostProcessClosedEventArgs::NodeHostProcessClosedEventArgs(NodeHostProcessClosedEventArgs && other)
-    : nodeId_(move(other.nodeId_)),
-      hostId_(move(other.hostId_))
+    : nodeId_(std::move(other.nodeId_)),
+      hostId_(std::move(other.hostId_))
 {
 }
 
@@ -46,8 +45,8 @@ NodeHostProcessClosedEventArgs const & NodeHostProcessClosedEventArgs::operator 
 {
     if (this != &other)
     {
-        this->nodeId_ = move(other.nodeId_);
-        this->hostId_ = move(other.hostId_);
+        this->nodeId_ = std::move(other.nodeId_);
+        this->hostId_ = std::move(other.hostId_);
     }
 
     return *this;

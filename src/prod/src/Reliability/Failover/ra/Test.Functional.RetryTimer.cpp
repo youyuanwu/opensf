@@ -7,6 +7,7 @@
 #include <cstdint>
 #include "Test.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using boost::ut::fatal;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Common;
-using namespace std;
 using namespace ReliabilityUnitTest;
 using namespace Infrastructure;
 
@@ -29,8 +29,8 @@ class TimerHolder
 {
     DENY_COPY(TimerHolder);
 public:
-    TimerHolder(unique_ptr<RetryTimer> && timer)
-    : timer_(move(timer))
+    TimerHolder(std::unique_ptr<RetryTimer> && timer)
+    : timer_(std::move(timer))
     {
     }
 
@@ -46,7 +46,7 @@ public:
     RetryTimer & get_Timer() { return *timer_; }
 
 private:
-    unique_ptr<RetryTimer> timer_;
+    std::unique_ptr<RetryTimer> timer_;
 };
 
 std::uint32_t ShortTimerDurationInMs = 10;
@@ -60,25 +60,25 @@ protected:
     ~TestRetryTimer() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    unique_ptr<TimerHolder> CreateTimerHolderEx(std::uint32_t intervalInMs, RetryTimer::RetryTimerCallback const & callback)
+    std::unique_ptr<TimerHolder> CreateTimerHolderEx(std::uint32_t intervalInMs, RetryTimer::RetryTimerCallback const & callback)
     {
         testContext_->Config.FMMessageRetryInterval = TimeSpan::FromMilliseconds(intervalInMs);
-        auto timer = make_unique<RetryTimer>(
+        auto timer = std::make_unique<RetryTimer>(
             L"a", 
             testContext_->RA, 
             testContext_->Config.FMMessageRetryIntervalEntry,
             DefaultActivityIdPrefix, 
             callback);
 
-        return make_unique<TimerHolder>(move(timer));
+        return std::make_unique<TimerHolder>(std::move(timer));
     }
 
-    unique_ptr<TimerHolder> CreateTimerHolder(std::uint32_t intervalInMs, std::function<void ()> const & callback)
+    std::unique_ptr<TimerHolder> CreateTimerHolder(std::uint32_t intervalInMs, std::function<void ()> const & callback)
     {
-        return CreateTimerHolderEx(intervalInMs, [=] (wstring const&, ReconfigurationAgent&) { callback(); });
+        return CreateTimerHolderEx(intervalInMs, [=] (std::wstring const&, ReconfigurationAgent&) { callback(); });
     }
 
-    unique_ptr<UnitTestContext> testContext_;
+    std::unique_ptr<UnitTestContext> testContext_;
 };
 
 bool TestRetryTimer::TestSetup()
@@ -438,11 +438,11 @@ void Cases::CloseTimerWhileCallbackIsRunningDoesNotBlowUp()
 void Cases::ActivityIdPrefixTestHelper()
 {
     ExclusiveLock lock;
-    vector<wstring> activityIds;
+    std::vector<std::wstring> activityIds;
 
-    size_t totalTries = 3;
+    std::size_t totalTries = 3;
 
-    auto holder = CreateTimerHolderEx(ShortTimerDurationInMs, [&] (wstring const & aid, ReconfigurationAgent&)
+    auto holder = CreateTimerHolderEx(ShortTimerDurationInMs, [&] (std::wstring const & aid, ReconfigurationAgent&)
                                         {
                                             AcquireExclusiveLock grab(lock);
                                             activityIds.push_back(aid);
@@ -451,9 +451,9 @@ void Cases::ActivityIdPrefixTestHelper()
     RetryTimer & timer = holder->Timer;
 
     // let callbacks happen
-    for(size_t i = 0; i < totalTries; i++)
+    for(std::size_t i = 0; i < totalTries; i++)
     {
-        size_t expected = i + 1;
+        std::size_t expected = i + 1;
         timer.Set();
         BusyWaitUntil([&] () -> bool
             {
@@ -469,15 +469,15 @@ void Cases::ActivityIdPrefixTestHelper()
     expect(totalTries == activityIds.size()) << fatal;
 
     // each aid should start with the correct prefix
-    for(size_t i = 0; i < activityIds.size(); i++)
+    for(std::size_t i = 0; i < activityIds.size(); i++)
     {
         expect(0 == activityIds[i].compare(0, DefaultActivityIdPrefix.size(), DefaultActivityIdPrefix.c_str())) << fatal;
     }
 
     // each aid should be unique
-    for(size_t i = 0; i < activityIds.size(); i++)
+    for(std::size_t i = 0; i < activityIds.size(); i++)
     {
-        for(size_t j = 0; j < activityIds.size(); j++)
+        for(std::size_t j = 0; j < activityIds.size(); j++)
         {
             if (i == j) 
             {

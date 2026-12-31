@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -36,10 +35,10 @@ PartitionDescription::PartitionDescription(PartitionDescription const & other)
 
 PartitionDescription::PartitionDescription(PartitionDescription && other) 
     : Scheme(other.Scheme),
-    PartitionCount(move(other.PartitionCount)),
-    LowKey(move(other.LowKey)),
-    HighKey(move(other.HighKey)),
-    PartitionNames(move(other.PartitionNames))
+    PartitionCount(std::move(other.PartitionCount)),
+    LowKey(std::move(other.LowKey)),
+    HighKey(std::move(other.HighKey)),
+    PartitionNames(std::move(other.PartitionNames))
 {
 }
 
@@ -48,7 +47,7 @@ PartitionDescription::PartitionDescription(
     int partitionCount,
     std::int64_t lowKey,
     std::int64_t highKey,
-    vector<wstring> const &names)
+    std::vector<std::wstring> const &names)
     : Scheme(partitionScheme)
     , PartitionCount(partitionCount)
     , LowKey(lowKey)
@@ -75,11 +74,11 @@ PartitionDescription const & PartitionDescription::operator = (PartitionDescript
 {
     if (this != &other)
     {
-        this->Scheme = move(other.Scheme);
-        this->PartitionCount = move(other.PartitionCount);
-        this->LowKey = move(other.LowKey);
-        this->HighKey = move(other.HighKey);
-        this->PartitionNames = move(other.PartitionNames);
+        this->Scheme = std::move(other.Scheme);
+        this->PartitionCount = std::move(other.PartitionCount);
+        this->LowKey = std::move(other.LowKey);
+        this->HighKey = std::move(other.HighKey);
+        this->PartitionNames = std::move(other.PartitionNames);
     }
 
     return *this;
@@ -166,7 +165,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
         *SchemaNames::Element_UniformInt64Partition,
         *SchemaNames::Namespace);
 
-    wstring partitionCountValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PartitionCount);
+    std::wstring partitionCountValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PartitionCount);
     if (!StringUtility::TryFromWString<unsigned int>(
         partitionCountValue, 
         this->PartitionCount))
@@ -174,7 +173,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
         Parser::ThrowInvalidContent(xmlReader, L"positive integer", partitionCountValue);
     }
 
-    wstring lowKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_LowKey);
+    std::wstring lowKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_LowKey);
     if (!StringUtility::TryFromWString<std::int64_t>(
         lowKeyValue, 
         this->LowKey))
@@ -182,7 +181,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
         Parser::ThrowInvalidContent(xmlReader, L"int64", lowKeyValue);
     }
 
-    wstring highKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HighKey);
+    std::wstring highKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HighKey);
     if (!StringUtility::TryFromWString<std::int64_t>(
         highKeyValue, 
         this->HighKey))
@@ -215,7 +214,7 @@ void PartitionDescription::ReadNamedPartitionFromXml(XmlReaderUPtr const & xmlRe
                 *SchemaNames::Element_Partition, 
                 *SchemaNames::Namespace);
 
-            wstring name = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
+            std::wstring name = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
             if (name.empty())
             {
                 Parser::ThrowInvalidContent(xmlReader, L"valid partition name", name);

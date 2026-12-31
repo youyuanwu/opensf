@@ -11,7 +11,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 
 INITIALIZE_SIZE_ESTIMATION( VersionRange )

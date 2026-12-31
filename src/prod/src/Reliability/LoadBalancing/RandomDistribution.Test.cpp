@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <map>
 #include "RandomDistribution.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 
@@ -15,7 +15,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability::LoadBalancingComponent;
 

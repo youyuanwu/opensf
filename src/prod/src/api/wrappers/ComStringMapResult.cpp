@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ComBaseImports.h"
 import opensf.fabriccommon.internal;
 #include "Common/ScopedHeap.h"
@@ -14,10 +13,9 @@ import opensf.fabrictypes.internal;
 
 using namespace Api;
 using namespace Common;
-using namespace std;
 
-ComStringMapResult::ComStringMapResult(map<wstring, wstring> && values)
-    : map_(move(values))
+ComStringMapResult::ComStringMapResult(std::map<std::wstring, std::wstring> && values)
+    : map_(std::move(values))
     , heap_()
     , result_()
     , lock_()

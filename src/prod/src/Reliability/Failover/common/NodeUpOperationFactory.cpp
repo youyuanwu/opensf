@@ -10,7 +10,6 @@ import opensf.common.tracing;
 import opensf.failover.operations;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -25,8 +24,8 @@ NodeUpOperationFactory::NodeUpOperationFactory()
 }
 
 NodeUpOperationFactory::NodeUpOperationFactory(NodeUpOperationFactory && other)
-: fmData_(move(other.fmData_)),
-  fmmData_(move(other.fmmData_))
+: fmData_(std::move(other.fmData_)),
+  fmmData_(std::move(other.fmmData_))
 {
 }
 
@@ -34,8 +33,8 @@ NodeUpOperationFactory & NodeUpOperationFactory::operator=(NodeUpOperationFactor
 {
     if (this != &other)
     {
-        fmData_ = move(other.fmData_);
-        fmmData_ = move(other.fmmData_);
+        fmData_ = std::move(other.fmData_);
+        fmmData_ = std::move(other.fmmData_);
     }
 
     return *this;
@@ -99,7 +98,7 @@ void NodeUpOperationFactory::AddPackageToList(
 
 void NodeUpOperationFactory::CreateAndSendNodeUp(bool isFmm, NodeUpData const & data, IReliabilitySubsystem & reliability)
 {
-    vector<ServicePackageInfo> packages = data.GetServicePackages();
+    std::vector<ServicePackageInfo> packages = data.GetServicePackages();
     bool anyReplicaFound = data.AnyReplicaFound;
 
     WriteInfo(
@@ -112,7 +111,7 @@ void NodeUpOperationFactory::CreateAndSendNodeUp(bool isFmm, NodeUpData const & 
         packages, 
         anyReplicaFound);
 
-    SendNodeUp(reliability, move(packages), isFmm, anyReplicaFound);
+    SendNodeUp(reliability, std::move(packages), isFmm, anyReplicaFound);
 }
 
 NodeUpOperationFactory::NodeUpData::NodeUpData()
@@ -121,8 +120,8 @@ NodeUpOperationFactory::NodeUpData::NodeUpData()
 }
 
 NodeUpOperationFactory::NodeUpData::NodeUpData(NodeUpData && other)
-: anyReplicaFound_(move(other.anyReplicaFound_)),
-  servicePackages_(move(other.servicePackages_))
+: anyReplicaFound_(std::move(other.anyReplicaFound_)),
+  servicePackages_(std::move(other.servicePackages_))
 {
 }
 
@@ -130,8 +129,8 @@ NodeUpOperationFactory::NodeUpData & NodeUpOperationFactory::NodeUpData::operato
 {
     if (this != &other)
     {
-        anyReplicaFound_ = move(other.anyReplicaFound_);
-        servicePackages_ = move(other.servicePackages_);
+        anyReplicaFound_ = std::move(other.anyReplicaFound_);
+        servicePackages_ = std::move(other.servicePackages_);
     }
 
     return *this;
@@ -143,7 +142,7 @@ void NodeUpOperationFactory::NodeUpData::MarkAnyReplicaFound()
     anyReplicaFound_ = true;
 }
 
-vector<ServicePackageInfo> NodeUpOperationFactory::NodeUpData::GetServicePackages() const
+std::vector<ServicePackageInfo> NodeUpOperationFactory::NodeUpData::GetServicePackages() const
 {
     AcquireReadLock grab(lock_);
     // Necessary to make a copy because multiple node up can be sent
@@ -155,7 +154,7 @@ void NodeUpOperationFactory::NodeUpData::AddServicePackage(
     ServicePackageVersionInstance const & servicePackageVersionInstance)
 {
     AcquireWriteLock grab(lock_);
-    auto it = find_if(
+    auto it = std::find_if(
         servicePackages_.begin(),
         servicePackages_.end(),
         [&packageId] (ServicePackageInfo const& package) { return packageId == package.PackageId; });
@@ -175,11 +174,11 @@ void NodeUpOperationFactory::NodeUpData::AddServicePackage(
     if (it == servicePackages_.end())
     {
         ServicePackageInfo package(packageId, servicePackageVersionInstance);
-        servicePackages_.push_back(move(package));
+        servicePackages_.push_back(std::move(package));
     }    
     else if (it->VersionInstance.InstanceId > servicePackageVersionInstance.InstanceId)
     {
         ServicePackageInfo package(packageId, servicePackageVersionInstance);
-        *it = move(package);
+        *it = std::move(package);
     }
 }

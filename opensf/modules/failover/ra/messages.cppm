@@ -19,6 +19,7 @@ module;
 #include "Reliability/Failover/ra/Node.NodeDeactivationInfo.h"
 
 export module opensf.failover.ra.messages;
+import std;
 
 template std::wstring Common::detail::wformat_handler::operator()(
     Reliability::ReconfigurationAgentComponent::ProxyMessageFlags::Enum const &) const;

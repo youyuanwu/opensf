@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Transport;
@@ -78,7 +77,7 @@ protected:
         {
             AcquireExclusiveLock lock(lock_);
             completedOrCanceled_ = true;
-            snap = move(retryTimer_);
+            snap = std::move(retryTimer_);
         }
 
         if (snap)
@@ -89,7 +88,7 @@ protected:
         owner_.pendingOperations_.Remove(operationId_);
     }
 
-    typedef function<void(AsyncOperationSPtr const &)> RetryCallback;
+    typedef std::function<void(AsyncOperationSPtr const &)> RetryCallback;
 
     ErrorCode TryScheduleRetry(AsyncOperationSPtr const & thisSPtr, RetryCallback const & callback)
     {
@@ -178,9 +177,9 @@ class FileTransferClient::UploadAsyncOperation
 public:
     UploadAsyncOperation(
         FileTransferClient & owner,
-        wstring const & serviceName,
-        wstring const & sourceFullPath,
-        wstring const & storeRelativePath,
+        std::wstring const & serviceName,
+        std::wstring const & sourceFullPath,
+        std::wstring const & storeRelativePath,
         bool shouldOverwrite,
         IFileStoreServiceClientProgressEventHandlerPtr && progressHandler,
         TimeSpan const timeout,
@@ -192,7 +191,7 @@ public:
         sourceFullPath_(sourceFullPath),
         storeRelativePath_(storeRelativePath),
         shouldOverwrite_(shouldOverwrite),
-        progressHandler_(move(progressHandler)),
+        progressHandler_(std::move(progressHandler)),
         timer_(),
         commitResponseSendCount_(0),
         gotFileUploadCommitResponse_(false),
@@ -268,11 +267,11 @@ public:
                 }
 
                 SendFileUploadActionMessage(thisSPtr, FileTransferTcpMessage::FileUploadCommitAckAction);
-                ConvertErrorAndTryComplete(thisSPtr, move(error));
+                ConvertErrorAndTryComplete(thisSPtr, std::move(error));
             }
             else if (IsRetryableErrorOnCommitOperation(error) && retryResendFileCount_.load() < ClientConfig::GetConfig().FileUploadResendRetryAttempt)
             {
-                RetrySendingFile(thisSPtr, move(error));
+                RetrySendingFile(thisSPtr, std::move(error));
             }
             else if (commitResponseSendCount_.load() >= ClientConfig::GetConfig().FileUploadCommitRetryAttempt)
             {
@@ -282,7 +281,7 @@ public:
             else
             {
                 SendFileUploadActionMessage(thisSPtr, FileTransferTcpMessage::FileUploadDeleteSessionAction);
-                ConvertErrorAndTryComplete(thisSPtr, move(error));
+                ConvertErrorAndTryComplete(thisSPtr, std::move(error));
             }
 
             return;
@@ -308,7 +307,7 @@ protected:
             shouldOverwrite_,
             useChunkBasedUpload_.load(),
             retryResendFileCount_.load() > 0,
-            move(progressHandler),
+            std::move(progressHandler),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation){ this->OnFileSendCompleted(operation, this->operationId_); },
             thisSPtr);
@@ -338,8 +337,8 @@ protected:
         AsyncOperationSPtr senderAsyncOperation;
         {
             AcquireExclusiveLock lock(lock_);
-            timer = move(timer_);
-            senderAsyncOperation = move(senderAsyncOperation_);
+            timer = std::move(timer_);
+            senderAsyncOperation = std::move(senderAsyncOperation_);
             progressHandler_ = IFileStoreServiceClientProgressEventHandlerPtr();
         }
 
@@ -429,7 +428,7 @@ private:
     {
         if (!error.IsSuccess())
         {
-            ConvertErrorAndTryComplete(thisSPtr, move(error));
+            ConvertErrorAndTryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -499,7 +498,7 @@ private:
 
             if (!error.IsSuccess())
             {
-                ConvertErrorAndTryComplete(thisSPtr, move(error));
+                ConvertErrorAndTryComplete(thisSPtr, std::move(error));
             }
 
             return;
@@ -533,7 +532,7 @@ private:
 
             owner_.fileSender_->SwitchToSingleFileUploadProtocol(false);
             SendFileUploadActionMessage(thisSPtr, FileTransferTcpMessage::FileUploadDeleteSessionAction);
-            ConvertErrorAndTryComplete(thisSPtr, move(error));
+            ConvertErrorAndTryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -557,7 +556,7 @@ private:
             },
                 false);
 
-            auto interval = min<std::int64_t>(
+            auto interval = std::min<std::int64_t>(
                 (std::int64_t)(commitResponseSendCount_.load() + 1) * ClientConfig::GetConfig().FileUploadCommitRetryInterval.TotalMilliseconds(),
                 timeoutHelper_.GetRemainingTime().TotalMilliseconds());
             timer_->Change(TimeSpan::Zero, TimeSpan::FromMilliseconds(static_cast<double>(interval)));
@@ -617,8 +616,8 @@ private:
             AddRequiredHeaders(*message);
             if (owner_.connection_)
             {
-                unique_ptr<GatewayDescription> unused;
-                error = owner_.connection_->SendOneWayToGateway(move(message), unused, timeoutHelper_.GetRemainingTime());
+                std::unique_ptr<GatewayDescription> unused;
+                error = owner_.connection_->SendOneWayToGateway(std::move(message), unused, timeoutHelper_.GetRemainingTime());
             }
             else
             {
@@ -680,12 +679,12 @@ private:
             AsyncOperationSPtr operation;
             {
                 AcquireExclusiveLock lock(this->lock_);
-                operation = move(senderAsyncOperation_);
+                operation = std::move(senderAsyncOperation_);
             }
 
             if (operation) { operation->Cancel(); }
 
-            ConvertErrorAndTryComplete(thisSPtr, move(error));
+            ConvertErrorAndTryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -699,7 +698,7 @@ private:
             AcquireExclusiveLock lock(lock_);
             if (timer_)
             {
-                timer = move(timer_);
+                timer = std::move(timer_);
             }
         }
 
@@ -711,7 +710,7 @@ private:
 
     void ConvertErrorAndTryComplete(AsyncOperationSPtr const & thisSPtr, ErrorCode const &error)
     {
-        wstring msg;
+        std::wstring msg;
 
         if (error.IsSuccess())
         {
@@ -747,20 +746,20 @@ private:
             }
             default:
             {
-                TryComplete(thisSPtr, move(error));
+                TryComplete(thisSPtr, std::move(error));
                 return;
             }
         }
 
-        ErrorCode convertedError(ErrorCodeValue::OperationFailed, move(msg));
-        TryComplete(thisSPtr, move(convertedError));
+        ErrorCode convertedError(ErrorCodeValue::OperationFailed, std::move(msg));
+        TryComplete(thisSPtr, std::move(convertedError));
         return;
     }
 
 private:
-    wstring const serviceName_;
-    wstring const sourceFullPath_;
-    wstring const storeRelativePath_;
+    std::wstring const serviceName_;
+    std::wstring const sourceFullPath_;
+    std::wstring const storeRelativePath_;
     bool const shouldOverwrite_;
     IFileStoreServiceClientProgressEventHandlerPtr progressHandler_;
     TimerSPtr timer_;
@@ -779,11 +778,11 @@ class FileTransferClient::DownloadAsyncOperation
 public:
     DownloadAsyncOperation(
         FileTransferClient & owner,
-        wstring const & serviceName,
-        wstring const & storeRelativePath,
-        wstring const & destinationFullPath,
+        std::wstring const & serviceName,
+        std::wstring const & storeRelativePath,
+        std::wstring const & destinationFullPath,
         StoreFileVersion const & version,
-        vector<wstring> const & availableShares,
+        std::vector<std::wstring> const & availableShares,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent,
@@ -843,7 +842,7 @@ protected:
         AsyncOperationSPtr receiverAsyncOperation;
         {
             AcquireExclusiveLock lock(lock_);
-            receiverAsyncOperation = move(receiverAsyncOperation_);
+            receiverAsyncOperation = std::move(receiverAsyncOperation_);
         }
 
         if (receiverAsyncOperation)
@@ -871,8 +870,8 @@ private:
     {
         ClientServerRequestMessageUPtr message = BuildMessage();
         
-        unique_ptr<GatewayDescription> unused;
-        auto error = owner_.connection_->SendOneWayToGateway(move(message), unused, timeoutHelper_.GetRemainingTime());
+        std::unique_ptr<GatewayDescription> unused;
+        auto error = owner_.connection_->SendOneWayToGateway(std::move(message), unused, timeoutHelper_.GetRemainingTime());
 
         if(!error.IsSuccess() && IsRetryable(error))
         {
@@ -888,7 +887,7 @@ private:
             AsyncOperationSPtr operation;
             {
                 AcquireExclusiveLock lock(this->lock_);
-                operation = move(receiverAsyncOperation_);
+                operation = std::move(receiverAsyncOperation_);
             }
 
             if (operation) { operation->Cancel(); }
@@ -910,7 +909,7 @@ private:
         message->Headers.Replace(TimeoutHeader(timeoutHelper_.GetRemainingTime()));
         message->Headers.Replace(*ClientProtocolVersionHeader::CurrentVersionHeader);
 
-        return move(message);
+        return std::move(message);
     }
 
     bool IsRetryable(ErrorCode const & error)
@@ -926,11 +925,11 @@ private:
     }
 
 private:
-    wstring const serviceName_;
-    wstring const storeRelativePath_;
-    wstring const destinationFullPath_;
+    std::wstring const serviceName_;
+    std::wstring const storeRelativePath_;
+    std::wstring const destinationFullPath_;
     StoreFileVersion const version_;
-    vector<wstring> availableShares_;
+    std::vector<std::wstring> availableShares_;
 
     AsyncOperationSPtr receiverAsyncOperation_;
 };
@@ -955,7 +954,7 @@ FileTransferClient::FileTransferClient(
         this->Root,
         useChunkBasedUpload_);
 
-    fileReceiver_ = make_unique<FileReceiver>(
+    fileReceiver_ = std::make_unique<FileReceiver>(
         transport_,
         true,
         L"" /*working dir*/,
@@ -1042,7 +1041,7 @@ void FileTransferClient::RegisterMessageHandlers()
         Actor::Enum::FileTransferClient,
         [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiveContext)
         {
-            this->OnFileStoreClientManagerMessageReceived(move(message), move(receiveContext));
+            this->OnFileStoreClientManagerMessageReceived(std::move(message), std::move(receiveContext));
         },
         false /*dispatchOnTrasportThread*/);
 
@@ -1050,7 +1049,7 @@ void FileTransferClient::RegisterMessageHandlers()
         Actor::Enum::FileSender,
         [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiveContext)
         {
-            this->OnFileSenderMessageReceived(move(message), move(receiveContext));
+            this->OnFileSenderMessageReceived(std::move(message), std::move(receiveContext));
         },
         false /*dispatchOnTrasportThread*/);
 
@@ -1061,7 +1060,7 @@ void FileTransferClient::RegisterMessageHandlers()
         Actor::Enum::FileReceiver,
         [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiveContext)
         {
-            this->OnFileReceiverMessageReceived(move(message), move(receiveContext));
+            this->OnFileReceiverMessageReceived(std::move(message), std::move(receiveContext));
         },
         true /*dispatchOnTrasportThread*/);
 }
@@ -1157,7 +1156,7 @@ void FileTransferClient::OnFileSenderMessageReceived(MessageUPtr && message, Rec
         return;
     }
 
-    fileSender_->ProcessMessage(move(message), move(receiverContext));
+    fileSender_->ProcessMessage(std::move(message), std::move(receiverContext));
 }
 
 void FileTransferClient::OnFileReceiverMessageReceived(MessageUPtr && message, ReceiverContextUPtr && receiveContext)
@@ -1168,13 +1167,13 @@ void FileTransferClient::OnFileReceiverMessageReceived(MessageUPtr && message, R
         return;
     }
 
-    fileReceiver_->ProcessMessage(move(message), move(receiveContext));
+    fileReceiver_->ProcessMessage(std::move(message), std::move(receiveContext));
 }
 
 AsyncOperationSPtr FileTransferClient::BeginUploadFile(
-    wstring const & serviceName,
-    wstring const & sourceFullPath,
-    wstring const & storeRelativePath,
+    std::wstring const & serviceName,
+    std::wstring const & sourceFullPath,
+    std::wstring const & storeRelativePath,
     bool shouldOverwrite,
     IFileStoreServiceClientProgressEventHandlerPtr && progressHandler,
     TimeSpan const timeout,
@@ -1188,7 +1187,7 @@ AsyncOperationSPtr FileTransferClient::BeginUploadFile(
         sourceFullPath,
         storeRelativePath,
         shouldOverwrite,
-        move(progressHandler),
+        std::move(progressHandler),
         timeout,
         callback,
         parent,
@@ -1201,11 +1200,11 @@ ErrorCode FileTransferClient::EndUploadFile(AsyncOperationSPtr const &operation)
 }
 
 AsyncOperationSPtr FileTransferClient::BeginDownloadFile(
-    wstring const & serviceName,
-    wstring const & storeRelativePath,
-    wstring const & destinationFullPath,
+    std::wstring const & serviceName,
+    std::wstring const & storeRelativePath,
+    std::wstring const & destinationFullPath,
     StoreFileVersion const & version,
-    vector<wstring> const & availableShares,
+    std::vector<std::wstring> const & availableShares,
     TimeSpan const timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent,

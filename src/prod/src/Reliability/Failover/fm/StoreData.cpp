@@ -5,6 +5,7 @@
 
 #include <cstdint>
 
+import std;
 import opensf.fabrictypes;
 import opensf.failover.fm.records;
 

@@ -13,7 +13,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.accounts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -21,10 +20,10 @@ using namespace ServiceModel;
 StringLiteral const TraceSecurityGroup("SecurityGroup");
 
 int const SecurityGroup::GroupNameLength = 15;
-GlobalWString SecurityGroup::GroupNamePrefix = make_global<wstring>(L"WF-");
+GlobalWString SecurityGroup::GroupNamePrefix = make_global<std::wstring>(L"WF-");
 
 SecurityGroup::SecurityGroup(
-    wstring const & applicationId, 
+    std::wstring const & applicationId,
     SecurityGroupDescription const & groupDescription)
     : groupDescription_(groupDescription),
     applicationId_(applicationId),
@@ -37,18 +36,18 @@ SecurityGroup::~SecurityGroup()
 {
 }
 
-ErrorCode SecurityGroup::CreateAccountwithRandomName(wstring const& comment)
+ErrorCode SecurityGroup::CreateAccountwithRandomName(std::wstring const& comment)
 {
     bool done = false;
     ErrorCode error;
-    wstring groupNameTemp;
+    std::wstring groupNameTemp;
     while(!done)
     {
         done = true;
         // Create random account name
-        wstring randomString;
+        std::wstring randomString;
         StringUtility::GenerateRandomString(SecurityGroup::GroupNameLength, randomString);
-        groupNameTemp = (wstring)SecurityGroup::GroupNamePrefix;
+        groupNameTemp = (std::wstring)SecurityGroup::GroupNamePrefix;
         groupNameTemp.append(randomString);
         error = SecurityPrincipalHelper::CreateGroupAccount(groupNameTemp, comment);
         if (!error.IsSuccess())
@@ -81,7 +80,7 @@ ErrorCode SecurityGroup::CreateAccountwithRandomName(wstring const& comment)
     return SetupMembershipForNewGroup();
 }
 
-ErrorCode SecurityGroup::CreateAccountwithName(wstring const& accountName, wstring const& comment)
+ErrorCode SecurityGroup::CreateAccountwithName(std::wstring const& accountName, std::wstring const& comment)
 {
     ErrorCode error = SecurityPrincipalHelper::CreateGroupAccount(accountName, comment);
     ASSERT_IF(
@@ -108,7 +107,7 @@ ErrorCode SecurityGroup::CreateAccountwithName(wstring const& accountName, wstri
 Common::ErrorCode SecurityGroup::SetupMembershipForNewGroup()
 {
     // Create the desired membership
-    vector<wstring> & domainUsers = groupDescription_.DomainUserMembers;
+    std::vector<std::wstring> & domainUsers = groupDescription_.DomainUserMembers;
     for (auto it = domainUsers.begin(); it != domainUsers.end(); ++it)
     {
         // Add the user to the newly created group
@@ -121,7 +120,7 @@ Common::ErrorCode SecurityGroup::SetupMembershipForNewGroup()
         }
     }
 
-    vector<wstring> & domainGroups = groupDescription_.DomainGroupMembers;
+    std::vector<std::wstring> & domainGroups = groupDescription_.DomainGroupMembers;
     for (auto it = domainGroups.begin(); it != domainGroups.end(); ++it)
     {
         auto error = SecurityPrincipalHelper::AddMemberToLocalGroup(
@@ -134,7 +133,7 @@ Common::ErrorCode SecurityGroup::SetupMembershipForNewGroup()
     }
 
 #if !defined(PLATFORM_UNIX)
-    vector<wstring> & systemGroups = groupDescription_.SystemGroupMembers;
+    std::vector<std::wstring> & systemGroups = groupDescription_.SystemGroupMembers;
     for (auto it = systemGroups.begin(); it != systemGroups.end(); ++it)
     {
         auto error = SecurityPrincipalHelper::AddMemberToLocalGroup(
@@ -158,7 +157,7 @@ ErrorCode SecurityGroup::DeleteAccount()
 // Does not actually load the account but just validates the memebership
 ErrorCode SecurityGroup::LoadAccount(std::wstring const& accountName)
 {
-    vector<wstring> membership;
+    std::vector<std::wstring> membership;
     auto error = SecurityPrincipalHelper::GetMembers(accountName, membership);
     if (!error.IsSuccess())
     {
@@ -166,10 +165,10 @@ ErrorCode SecurityGroup::LoadAccount(std::wstring const& accountName)
     }
 
     // Check membership
-    vector<wstring> & domainUsers = groupDescription_.DomainUserMembers;
+    std::vector<std::wstring> & domainUsers = groupDescription_.DomainUserMembers;
     for (auto it = domainUsers.begin(); it != domainUsers.end(); ++it)
     {
-        auto itAppGroup = find_if(membership.begin(), membership.end(), FindCaseInsensitive<wstring>(*it));
+        auto itAppGroup = std::find_if(membership.begin(), membership.end(), FindCaseInsensitive<std::wstring>(*it));
         if (itAppGroup == membership.end())
         {
 //LINUXTODO
@@ -186,10 +185,10 @@ ErrorCode SecurityGroup::LoadAccount(std::wstring const& accountName)
         }
     }
 
-    vector<wstring> & domainGroups = groupDescription_.DomainGroupMembers;
+    std::vector<std::wstring> & domainGroups = groupDescription_.DomainGroupMembers;
     for (auto it = domainGroups.begin(); it != domainGroups.end(); ++it)
     {
-        auto itAppGroup = find_if(membership.begin(), membership.end(), FindCaseInsensitive<wstring>(*it));
+        auto itAppGroup = std::find_if(membership.begin(), membership.end(), FindCaseInsensitive<std::wstring>(*it));
         if (itAppGroup == membership.end())
         {
 //LINUXTODO
@@ -206,16 +205,16 @@ ErrorCode SecurityGroup::LoadAccount(std::wstring const& accountName)
         }
     }
 
-    vector<wstring> & systemGroups = groupDescription_.SystemGroupMembers;
+    std::vector<std::wstring> & systemGroups = groupDescription_.SystemGroupMembers;
     for (auto it = systemGroups.begin(); it != systemGroups.end(); ++it)
     {
-        vector<wstring> sysGroupMembers;
+        std::vector<std::wstring> sysGroupMembers;
          error = SecurityPrincipalHelper::GetMembers(*it, sysGroupMembers);
         if (!error.IsSuccess())
         {
             return error;
         }
-        auto itSysGroup = find_if(sysGroupMembers.begin(), sysGroupMembers.end(), FindCaseInsensitive<wstring>(accountName));
+        auto itSysGroup = std::find_if(sysGroupMembers.begin(), sysGroupMembers.end(), FindCaseInsensitive<std::wstring>(accountName));
         if (itSysGroup == sysGroupMembers.end())
         {
 //LINUXTODO

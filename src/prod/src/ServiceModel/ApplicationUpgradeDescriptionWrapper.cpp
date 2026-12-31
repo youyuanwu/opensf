@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -55,11 +54,11 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(/* [in] */
         for (std::size_t i = 0; i < publicDesc.ApplicationParameters->Count; ++i)
         {
             FABRIC_APPLICATION_PARAMETER parameter = publicDesc.ApplicationParameters->Items[i];
-            wstring name;
+            std::wstring name;
             error = StringUtility::LpcwstrToWstring2(parameter.Name, false, name);
             if (!error.IsSuccess()) { return error; }
         
-            wstring value;
+            std::wstring value;
             error = StringUtility::LpcwstrToWstring2(parameter.Value, true, 0, maxParamLength, value);
             if (!error.IsSuccess()) { return error; }
 
@@ -96,7 +95,7 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(/* [in] */
 
                     if (policyDescriptionEx->HealthPolicy != nullptr)
                     {
-                        healthPolicy_ = make_shared<ApplicationHealthPolicy>();
+                        healthPolicy_ = std::make_shared<ApplicationHealthPolicy>();
                         auto healthPolicy = reinterpret_cast<FABRIC_APPLICATION_HEALTH_POLICY*>(policyDescriptionEx->HealthPolicy);
                         error = healthPolicy_->FromPublicApi(*healthPolicy);
                         if (!error.IsSuccess()) { return error; }

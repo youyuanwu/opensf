@@ -16,7 +16,6 @@ import opensf.common.strings;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 X509Identity::X509Identity()
 {
@@ -34,7 +33,7 @@ bool X509Identity::operator != (X509Identity const & rhs) const
 void X509IdentitySet::Add(X509Identity::SPtr && x509Identity)
 {
     Invariant(x509Identity);
-    set_.emplace(move(x509Identity));
+    set_.emplace(std::move(x509Identity));
 }
 
 void X509IdentitySet::Add(X509Identity::SPtr const & x509Identity)
@@ -48,13 +47,13 @@ void X509IdentitySet::Add(X509IdentitySet const & other)
     set_.insert(other.set_.cbegin(), other.set_.cend());
 }
 
-ErrorCode X509IdentitySet::AddThumbprint(wstring const & thumbprintString)
+ErrorCode X509IdentitySet::AddThumbprint(std::wstring const & thumbprintString)
 {
     Thumbprint::SPtr thumbprint;
     auto error = Thumbprint::Create(thumbprintString, thumbprint);
     if (error.IsSuccess())
     {
-        Add(move(thumbprint));
+        Add(std::move(thumbprint));
     }
 
     return error;
@@ -62,10 +61,10 @@ ErrorCode X509IdentitySet::AddThumbprint(wstring const & thumbprintString)
 
 void X509IdentitySet::AddPublicKey(PCCertContext certContext)
 {
-    Add(make_shared<X509PubKey>(certContext));
+    Add(std::make_shared<X509PubKey>(certContext));
 }
 
-size_t X509IdentitySet::Size() const
+std::size_t X509IdentitySet::Size() const
 {
     return set_.size();
 }
@@ -86,8 +85,8 @@ ErrorCode X509IdentitySet::SetToThumbprints(std::wstring const & thumbprints)
         return ErrorCode();
     }
 
-    vector<wstring> thumbprintList;
-    StringUtility::Split<wstring>(thumbprintsCopy, thumbprintList, L",", true);
+    std::vector<std::wstring> thumbprintList;
+    StringUtility::Split<std::wstring>(thumbprintsCopy, thumbprintList, L",", true);
     if (thumbprintList.empty())
     {
         return ErrorCodeValue::InvalidArgument;
@@ -152,16 +151,16 @@ void X509IdentitySet::WriteTo(TextWriter & w, FormatOptions const &) const
     }
 }
 
-wstring X509IdentitySet::ToString() const
+std::wstring X509IdentitySet::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
 
-vector<wstring> X509IdentitySet::ToStrings() const
+std::vector<std::wstring> X509IdentitySet::ToStrings() const
 {
-    vector<wstring> result;
+    std::vector<std::wstring> result;
     for (auto const & id : set_)
     {
         // Only thumbprint is supported for now, as this is used by SecuritySettings::ToPublicApi. Ignore otherwise.

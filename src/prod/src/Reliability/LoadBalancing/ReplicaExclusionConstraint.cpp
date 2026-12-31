@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.constraints;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -84,7 +83,7 @@ IViolationUPtr ReplicaExclusionDynamicConstraint::GetViolations(
     (void)relaxed; // this is hard constraint and will never be relaxed
     (void)useNodeBufferCapacity;
     (void)random;
-    set<PartitionEntry const*> invalidPartitions;
+    std::set<PartitionEntry const*> invalidPartitions;
 
     tempSolution.ForEachPartition(changedOnly, [&](PartitionEntry const* partition) -> bool
     {
@@ -99,7 +98,7 @@ IViolationUPtr ReplicaExclusionDynamicConstraint::GetViolations(
         return true;
     });
 
-    return make_unique<PartitionSetViolation>(move(invalidPartitions));
+    return std::make_unique<PartitionSetViolation>(std::move(invalidPartitions));
 }
 
 ConstraintCheckResult ReplicaExclusionDynamicConstraint::CheckSolutionAndGenerateSubspace(
@@ -124,7 +123,7 @@ ConstraintCheckResult ReplicaExclusionDynamicConstraint::CheckSolutionAndGenerat
         {
             for (auto itNode = replicaPlacement.Data.begin(); itNode != replicaPlacement.Data.end(); ++itNode)
             {
-                size_t replicaCount = itNode->second.size();
+                std::size_t replicaCount = itNode->second.size();
                 if (replicaCount > 1)
                 {
                     int index = random.Next(static_cast<int>(replicaCount));
@@ -152,7 +151,7 @@ ConstraintCheckResult ReplicaExclusionDynamicConstraint::CheckSolutionAndGenerat
                                     ? (*(diagnosticsDataPtr->plbNodesPtr_)).at(itNode->first->NodeIndex).NodeDescriptionObj.NodeName
                                     : L"");
 
-                                rxD->AddBasicDiagnosticsInfo(move(info));
+                                rxD->AddBasicDiagnosticsInfo(std::move(info));
                             }
                         }
                         ++itReplica;
@@ -164,5 +163,5 @@ ConstraintCheckResult ReplicaExclusionDynamicConstraint::CheckSolutionAndGenerat
         return true;
     });
 
-    return ConstraintCheckResult(make_unique<ReplicaExclusionDynamicSubspace>(), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<ReplicaExclusionDynamicSubspace>(), std::move(invalidReplicas));
 }

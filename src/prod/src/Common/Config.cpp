@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Common
 {
-    using namespace std;
     using Common::StringUtility;
 
     template<>
@@ -38,9 +37,9 @@ namespace Common
         return true;
     }
 
-    shared_ptr<Config> Config::Create(ModuleHandle dllModule)
+    std::shared_ptr<Config> Config::Create(ModuleHandle dllModule)
     {
-        shared_ptr<Config> result(new Config(dllModule));
+        std::shared_ptr<Config> result(new Config(dllModule));
         return result;
     }
 

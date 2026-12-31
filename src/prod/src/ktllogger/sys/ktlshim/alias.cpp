@@ -9,6 +9,8 @@
 
 #include "KtlLogShimKernel.h"
 
+import std;
+
 AliasToStreamEntry::AliasToStreamEntry(
     /* [in] */ KtlLogStreamId& LogStreamId
     ) : _StreamId(LogStreamId)

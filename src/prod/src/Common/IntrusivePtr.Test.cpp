@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IntrusivePtr.h"
-#include <atomic>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/StringLiteral.h"
@@ -13,6 +12,7 @@
 
 #include "Throw.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

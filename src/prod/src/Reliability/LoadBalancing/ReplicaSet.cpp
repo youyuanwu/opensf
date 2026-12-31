@@ -9,7 +9,6 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,7 +18,7 @@ ReplicaSet::ReplicaSet()
 }
 
 ReplicaSet::ReplicaSet(ReplicaSet && other)
-    : replicas_(move(other.replicas_))
+    : replicas_(std::move(other.replicas_))
 {
 }
 
@@ -32,7 +31,7 @@ ReplicaSet & ReplicaSet::operator = (ReplicaSet && other)
 {
     if (this != &other)
     {
-        replicas_ = move(other.replicas_);
+        replicas_ = std::move(other.replicas_);
     }
 
     return *this;
@@ -72,7 +71,7 @@ NodePlacement::NodePlacement()
 }
 
 NodePlacement::NodePlacement(NodePlacement && other)
-    : LazyMap<NodeEntry const*, ReplicaSet>(move(other))
+    : LazyMap<NodeEntry const*, ReplicaSet>(std::move(other))
 {
 }
 
@@ -83,7 +82,7 @@ NodePlacement::NodePlacement(NodePlacement const& other)
 
 NodePlacement & NodePlacement::operator = (NodePlacement && other)
 {
-    return (NodePlacement &)LazyMap<NodeEntry const*, ReplicaSet>::operator = (move(other));
+    return (NodePlacement &)LazyMap<NodeEntry const*, ReplicaSet>::operator = (std::move(other));
 }
 
 NodePlacement::NodePlacement(NodePlacement const* basePlacement)
@@ -203,7 +202,7 @@ bool NodePlacement::IsMakingPositiveDifference(ServiceEntry const& service, Load
         "Size of two load changes should be equal");
 
     bool isPositiveDifference = false;
-    for (size_t i = 0; i < service.MetricCount; i++)
+    for (std::size_t i = 0; i < service.MetricCount; i++)
     {
         if (loadChange1.Values[i] - loadChange2.Values[i] > 0)
         {

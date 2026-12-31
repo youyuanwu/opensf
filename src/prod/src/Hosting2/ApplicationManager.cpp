@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <set>
 #include "Common/TimeoutHelper.h"
 #include "Common/AsyncOperation.h"
 #include "Common/Atomics.h"
@@ -18,7 +16,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -142,8 +139,8 @@ private:
             appManager.OnRootContainerTerminated(eventArgs);
         });
 
-        owner_.terminationNotificationHandler_ = make_unique<ResourceHolder<HHandler>>(
-            move(terminationHandler),
+        owner_.terminationNotificationHandler_ = std::make_unique<ResourceHolder<HHandler>>(
+            std::move(terminationHandler),
             [activatorClient](ResourceHolder<HHandler> * thisPtr)
         {
             activatorClient->RemoveRootContainerTerminationHandler(thisPtr->Value);
@@ -217,7 +214,7 @@ private:
 
     void DeactivateApplications(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<Application2SPtr> applications = owner_.applicationMap_->Close();
+        std::vector<Application2SPtr> applications = owner_.applicationMap_->Close();
         appCount_.store(applications.size());
 
         for(auto iter = applications.begin(); iter != applications.end(); ++iter)
@@ -341,8 +338,8 @@ public:
         std::uint64_t const sequenceNumber,
         VersionedServiceTypeIdentifier const & versionedServiceTypeId,
         ServicePackageActivationContext const & activationContext,
-        wstring const & servicePackagePublicActivationId,
-        wstring const & applicationName,
+        std::wstring const & servicePackagePublicActivationId,
+        std::wstring const & applicationName,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -560,7 +557,7 @@ private:
         }
 
         OperationStatus downloadStatus;
-        shared_ptr<ServicePackageDescription> servicePackageDescriptionPtr = make_shared<ServicePackageDescription>();
+        std::shared_ptr<ServicePackageDescription> servicePackageDescriptionPtr = std::make_shared<ServicePackageDescription>();
         auto error = owner_.hosting_.DownloadManagerObj->EndDownloadServicePackage(
             operation,
             downloadStatus,
@@ -590,7 +587,7 @@ private:
         ActivateServicePackageInstance(operation->Parent, servicePackageDescriptionPtr);
     }
 
-    void ActivateServicePackageInstance(AsyncOperationSPtr const & thisSPtr, shared_ptr<ServicePackageDescription> const & servicePackageDescriptionPtr)
+    void ActivateServicePackageInstance(AsyncOperationSPtr const & thisSPtr, std::shared_ptr<ServicePackageDescription> const & servicePackageDescriptionPtr)
     {
         auto operation = owner_.activator_->BeginActivateServicePackageInstance(
             application_,
@@ -652,7 +649,7 @@ private:
     VersionedServiceTypeIdentifier const versionedServiceTypeId_;
     ServicePackageInstanceIdentifier const servicePackageInstanceId_;
     ServiceTypeInstanceIdentifier const serviceTypeInstanceId_;
-    wstring const applicationName_;
+    std::wstring const applicationName_;
     Application2SPtr application_;
 };
 
@@ -795,7 +792,7 @@ private:
             timeout,
             upgradeSpecification_.ApplicationId);
 
-        vector<ServicePackageOperation> packageUpgrades;
+        std::vector<ServicePackageOperation> packageUpgrades;
         for (auto iter = upgradeSpecification_.PackageUpgrades.begin();  iter != upgradeSpecification_.PackageUpgrades.end(); ++iter)
         {
             ServicePackageDescription packageDescription;
@@ -810,7 +807,7 @@ private:
                 return;
             }
 
-            servicePackageDescriptionMap_.insert(make_pair(packageDescription.ManifestName, packageDescription));
+            servicePackageDescriptionMap_.insert(std::make_pair(packageDescription.ManifestName, packageDescription));
 
             packageUpgrades.push_back(
                 ServicePackageOperation(
@@ -822,7 +819,7 @@ private:
         }
 
         auto operation = application_->BeginUpgradeServicePackages(
-            move(packageUpgrades),
+            std::move(packageUpgrades),
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->FinishUpgradeServicePackages(operation, false); },
             thisSPtr);
@@ -912,7 +909,7 @@ private:
     ApplicationUpgradeSpecification const upgradeSpecification_;
     TimeoutHelper timeoutHelper_;
     Application2SPtr application_;
-    map<wstring, ServicePackageDescription> servicePackageDescriptionMap_;
+    std::map<std::wstring, ServicePackageDescription> servicePackageDescriptionMap_;
 
     // Used for ServicePackage activation
     atomic_uint64 pendingActivationCount_;
@@ -933,15 +930,15 @@ ApplicationManager::ApplicationManager(
     activator_(),
     deactivator_()
 {
-    auto applicationMap = make_unique<ApplicationMap>(root);
-    auto environmentManager = make_unique<EnvironmentManager>(root, hosting_);
-    auto activator = make_unique<Activator>(root, *this);
-    auto deactivator = make_unique<Deactivator>(root, *this);
+    auto applicationMap = std::make_unique<ApplicationMap>(root);
+    auto environmentManager = std::make_unique<EnvironmentManager>(root, hosting_);
+    auto activator = std::make_unique<Activator>(root, *this);
+    auto deactivator = std::make_unique<Deactivator>(root, *this);
 
-    activator_ = move(activator);
-    deactivator_ = move(deactivator);
-    applicationMap_ = move(applicationMap);
-    environmentManager_ = move(environmentManager);
+    activator_ = std::move(activator);
+    deactivator_ = std::move(deactivator);
+    applicationMap_ = std::move(applicationMap);
+    environmentManager_ = std::move(environmentManager);
 }
 
 ApplicationManager::~ApplicationManager()
@@ -987,7 +984,7 @@ void ApplicationManager::OnAbort()
 {
     deactivator_->Abort();
 
-    vector<Application2SPtr> applications = applicationMap_->Close();
+    std::vector<Application2SPtr> applications = applicationMap_->Close();
     for(auto iter = applications.begin(); iter != applications.end(); ++iter)
     {
         (*iter)->AbortAndWaitForTermination();
@@ -1028,8 +1025,8 @@ AsyncOperationSPtr ApplicationManager::BeginDownloadAndActivate(
     std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & servicePackagePublicActivationId,
-    wstring const & applicationName,
+    std::wstring const & servicePackagePublicActivationId,
+    std::wstring const & applicationName,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -1143,7 +1140,7 @@ void ApplicationManager::DeactivateServicePackageInstance(ServicePackageInstance
     }
 
     // deactivate the service package
-    vector<ServicePackageInstanceOperation> packageDeactivations;
+    std::vector<ServicePackageInstanceOperation> packageDeactivations;
     packageDeactivations.push_back(
         ServicePackageInstanceOperation(
             servicePackageInstanceId.ServicePackageName,
@@ -1161,7 +1158,7 @@ void ApplicationManager::DeactivateServicePackageInstance(ServicePackageInstance
         error);
 
     auto operation = application->BeginDeactivateServicePackageInstances(
-        move(packageDeactivations),
+        std::move(packageDeactivations),
         HostingConfig::GetConfig().ActivationTimeout,
         [this, application, servicePackageInstanceId](AsyncOperationSPtr const & operation)
     {
@@ -1280,7 +1277,7 @@ void ApplicationManager::FinishDeactivateApplication(
 
 ErrorCode ApplicationManager::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    /* [out] */ set<std::wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    /* [out] */ std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> & affectedRuntimeIds)
 {
     Application2SPtr application;
     auto error = this->applicationMap_->Get(appUpgradeSpec.ApplicationId, application);
@@ -1338,11 +1335,11 @@ void ApplicationManager::DecrementUsageCount(ServicePackageInstanceIdentifier co
 
 ErrorCode ApplicationManager::LoadServicePackageDescription(
     ApplicationIdentifier const & appId,
-    wstring const & servicePackageName,
+    std::wstring const & servicePackageName,
     RolloutVersion const & packageRolloutVersion,
     /* [out] */ ServicePackageDescription & packageDescription)
 {
-    wstring packageFilePath = hosting_.RunLayout.GetServicePackageFile(
+    std::wstring packageFilePath = hosting_.RunLayout.GetServicePackageFile(
         appId.ToString(),
         servicePackageName,
         packageRolloutVersion.ToString());
@@ -1373,7 +1370,7 @@ ErrorCode ApplicationManager::LoadServicePackageDescription(
     return error;
 }
 
-ErrorCode ApplicationManager::GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
+ErrorCode ApplicationManager::GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, std::wstring const & filterApplicationName, std::wstring const & continuationToken)
 {
     return this->applicationMap_->GetApplications(applications, filterApplicationName, continuationToken);
 }
@@ -1385,7 +1382,7 @@ ErrorCode ApplicationManager::Contains(ServiceModel::ApplicationIdentifier const
 
 void ApplicationManager::OnServiceTypesUnregistered(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+    std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
 {
     if (serviceTypeInstanceIds.size() == 0)
     {

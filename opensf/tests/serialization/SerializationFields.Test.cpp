@@ -14,6 +14,7 @@
 #error Serialization importers must not need NT or KTL status macros
 #endif
 
+import std;
 import boost.ut;
 
 DEFINE_USER_MAP_UTILITY(std::uint64_t, std::wstring)

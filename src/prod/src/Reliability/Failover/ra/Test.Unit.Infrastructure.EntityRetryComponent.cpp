@@ -6,6 +6,7 @@
 #include "Common/Stopwatch.h"
 #include "Common/ConfigEntry.h"
 
+import std;
 import boost.ut;
 import opensf.failover.ra.retry;
 import opensf.failover.ra.testing;
@@ -17,7 +18,6 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -32,7 +32,7 @@ class MyComponent : public EntityRetryComponent<int>
 {
 public:
     MyComponent(TimeSpanConfigEntry const & minimumInterval) :
-        EntityRetryComponent<int>(make_shared<Infrastructure::LinearRetryPolicy>(minimumInterval)),
+        EntityRetryComponent<int>(std::make_shared<Infrastructure::LinearRetryPolicy>(minimumInterval)),
         GeneratedData(0)
     {
     }
@@ -109,7 +109,7 @@ protected:
     void CreateAndVerifyData(int secondsAfterStart)
     {
         int sentinel = 42;
-        vector<int> v;
+        std::vector<int> v;
         v.push_back(sentinel);
 
         auto context = CreateContext(secondsAfterStart);
@@ -144,13 +144,13 @@ protected:
     }
 
     TimeSpanConfigEntry interval_;
-    unique_ptr<MyComponent> entity_;
+    std::unique_ptr<MyComponent> entity_;
 };
 
 bool TestEntityRetryComponent::TestSetup()
 {
     interval_.Test_SetValue(TimeSpan::FromSeconds(MinimumIntervalBetweenRetry));
-    entity_ = make_unique<MyComponent>(interval_);
+    entity_ = std::make_unique<MyComponent>(interval_);
 
 	return true;
 }

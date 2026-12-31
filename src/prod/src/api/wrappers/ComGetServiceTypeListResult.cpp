@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetServiceTypeListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetServiceTypeListResult::ComGetServiceTypeListResult(
-        vector<ServiceTypeQueryResult> && serviceTypeList)
+        std::vector<ServiceTypeQueryResult> && serviceTypeList)
         : serviceTypeList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM,
             FABRIC_SERVICE_TYPE_QUERY_RESULT_LIST>(
                 heap_, 
-                move(serviceTypeList), 
+                std::move(serviceTypeList),
                 *serviceTypeList_);
     }
 

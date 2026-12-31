@@ -12,7 +12,6 @@ import opensf.transport.messages;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 RequestAsyncOperation::RequestAsyncOperation(
     RequestTable & owner,
@@ -29,7 +28,7 @@ RequestAsyncOperation::RequestAsyncOperation(
 
 void RequestAsyncOperation::SetReply(MessageUPtr && reply)
 {
-    reply_ = move(reply);
+    reply_ = std::move(reply);
 }
 
 Common::ErrorCode RequestAsyncOperation::End(AsyncOperationSPtr const & operationSPtr, MessageUPtr & reply)

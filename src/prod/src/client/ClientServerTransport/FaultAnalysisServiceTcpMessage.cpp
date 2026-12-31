@@ -12,29 +12,28 @@ import opensf.servicemodel.chaos;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace ClientServerTransport;
 
-GlobalWString FaultAnalysisServiceTcpMessage::StartPartitionDataLossAction = make_global<wstring>(L"StartPartitionDataLossAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetPartitionDataLossProgressAction = make_global<wstring>(L"GetPartitionDataLossProgressAction");
-GlobalWString FaultAnalysisServiceTcpMessage::StartPartitionQuorumLossAction = make_global<wstring>(L"StartPartitionQuorumLossAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetPartitionQuorumLossProgressAction = make_global<wstring>(L"GetPartitionQuorumLossProgressAction");
-GlobalWString FaultAnalysisServiceTcpMessage::StartPartitionRestartAction = make_global<wstring>(L"StartPartitionRestartAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetPartitionRestartProgressAction = make_global<wstring>(L"GetPartitionRestartProgressAction");
-GlobalWString FaultAnalysisServiceTcpMessage::CancelTestCommandAction = make_global<wstring>(L"CancelTestCommandAction");
-GlobalWString FaultAnalysisServiceTcpMessage::StartChaosAction = make_global<wstring>(L"StartChaosAction");
-GlobalWString FaultAnalysisServiceTcpMessage::StopChaosAction = make_global<wstring>(L"StopChaosAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetChaosAction = make_global<wstring>(L"GetChaosAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetChaosReportAction = make_global<wstring>(L"GetChaosReportAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetChaosEventsAction = make_global<wstring>(L"GetChaosEventsAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetChaosScheduleAction = make_global<wstring>(L"GetChaosScheduleAction");
-GlobalWString FaultAnalysisServiceTcpMessage::PostChaosScheduleAction = make_global<wstring>(L"PostChaosScheduleAction");
-GlobalWString FaultAnalysisServiceTcpMessage::StartNodeTransitionAction = make_global<wstring>(L"StartNodeTransitionAction");
-GlobalWString FaultAnalysisServiceTcpMessage::GetNodeTransitionProgressAction = make_global<wstring>(L"GetNodeTransitionProgressAction");
+GlobalWString FaultAnalysisServiceTcpMessage::StartPartitionDataLossAction = make_global<std::wstring>(L"StartPartitionDataLossAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetPartitionDataLossProgressAction = make_global<std::wstring>(L"GetPartitionDataLossProgressAction");
+GlobalWString FaultAnalysisServiceTcpMessage::StartPartitionQuorumLossAction = make_global<std::wstring>(L"StartPartitionQuorumLossAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetPartitionQuorumLossProgressAction = make_global<std::wstring>(L"GetPartitionQuorumLossProgressAction");
+GlobalWString FaultAnalysisServiceTcpMessage::StartPartitionRestartAction = make_global<std::wstring>(L"StartPartitionRestartAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetPartitionRestartProgressAction = make_global<std::wstring>(L"GetPartitionRestartProgressAction");
+GlobalWString FaultAnalysisServiceTcpMessage::CancelTestCommandAction = make_global<std::wstring>(L"CancelTestCommandAction");
+GlobalWString FaultAnalysisServiceTcpMessage::StartChaosAction = make_global<std::wstring>(L"StartChaosAction");
+GlobalWString FaultAnalysisServiceTcpMessage::StopChaosAction = make_global<std::wstring>(L"StopChaosAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetChaosAction = make_global<std::wstring>(L"GetChaosAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetChaosReportAction = make_global<std::wstring>(L"GetChaosReportAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetChaosEventsAction = make_global<std::wstring>(L"GetChaosEventsAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetChaosScheduleAction = make_global<std::wstring>(L"GetChaosScheduleAction");
+GlobalWString FaultAnalysisServiceTcpMessage::PostChaosScheduleAction = make_global<std::wstring>(L"PostChaosScheduleAction");
+GlobalWString FaultAnalysisServiceTcpMessage::StartNodeTransitionAction = make_global<std::wstring>(L"StartNodeTransitionAction");
+GlobalWString FaultAnalysisServiceTcpMessage::GetNodeTransitionProgressAction = make_global<std::wstring>(L"GetNodeTransitionProgressAction");
 
 void FaultAnalysisServiceTcpMessage::WrapForFaultAnalysisService()
 {

@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -67,12 +66,12 @@ ErrorCode VoterStoreSequenceEntry::Update(SerializedVoterStoreEntry const & valu
 
 SerializedVoterStoreEntryUPtr VoterStoreSequenceEntry::Clone() const
 {
-    return make_unique<VoterStoreSequenceEntry>(value_);
+    return std::make_unique<VoterStoreSequenceEntry>(value_);
 }
 
 VoterStoreEntryUPtr VoterStoreSequenceEntry::Deserialize() const
 {
-    return make_unique<VoterStoreSequenceEntry>(value_);
+    return std::make_unique<VoterStoreSequenceEntry>(value_);
 }
 
 void VoterStoreSequenceEntry::WriteTo(TextWriter& w, FormatOptions const&) const
@@ -138,12 +137,12 @@ ErrorCode VoterStoreWStringEntry::Update(SerializedVoterStoreEntry const & value
 
 SerializedVoterStoreEntryUPtr VoterStoreWStringEntry::Clone() const
 {
-    return make_unique<VoterStoreWStringEntry>(value_);
+    return std::make_unique<VoterStoreWStringEntry>(value_);
 }
 
 VoterStoreEntryUPtr VoterStoreWStringEntry::Deserialize() const
 {
-    return make_unique<VoterStoreWStringEntry>(value_);
+    return std::make_unique<VoterStoreWStringEntry>(value_);
 }
 
 void VoterStoreWStringEntry::WriteTo(TextWriter& w, FormatOptions const&) const
@@ -197,8 +196,8 @@ public:
     {
         if (this != &other)
         {
-            this->Config = move(other.Config);
-            this->Voters = move(other.Voters);
+            this->Config = std::move(other.Config);
+            this->Voters = std::move(other.Voters);
             this->LeaderInstance = other.LeaderInstance;
         }
 
@@ -208,7 +207,7 @@ public:
     FABRIC_FIELDS_03(Config, Voters, LeaderInstance);
 
     VoterStore::ReplicaSetConfiguration Config;
-    vector<NodeInstance> Voters;
+    std::vector<NodeInstance> Voters;
     std::int64_t LeaderInstance;
 };
 
@@ -246,7 +245,7 @@ public:
         if (this != &other)
         {
             this->LeaderInstance = other.LeaderInstance;
-            this->Config = move(other.Config);
+            this->Config = std::move(other.Config);
             this->Accepted = other.Accepted;
         }
 
@@ -318,13 +317,13 @@ struct SyncEntry : public Serialization::FabricSerializable
 public:
     SyncEntry() {}
 
-    SyncEntry(wstring const & key, std::int64_t sequence, SerializedVoterStoreEntryUPtr && value)
-        : Key(key), Sequence(sequence), Value(move(value))
+    SyncEntry(std::wstring const & key, std::int64_t sequence, SerializedVoterStoreEntryUPtr && value)
+        : Key(key), Sequence(sequence), Value(std::move(value))
     {
     }
 
     SyncEntry(SyncEntry && other)
-        : Key(move(other.Key)), Sequence(other.Sequence), Value(move(other.Value))
+        : Key(std::move(other.Key)), Sequence(other.Sequence), Value(std::move(other.Value))
     {
     }
 
@@ -332,9 +331,9 @@ public:
     {
         if (this != &other)
         {
-            this->Key = move(other.Key);
+            this->Key = std::move(other.Key);
             this->Sequence = other.Sequence;
-            this->Value = move(other.Value);
+            this->Value = std::move(other.Value);
         }
 
         return *this;
@@ -342,7 +341,7 @@ public:
 
     FABRIC_FIELDS_03(Key, Sequence, Value);
 
-    wstring Key;
+    std::wstring Key;
     std::int64_t Sequence;
     SerializedVoterStoreEntryUPtr Value;
 };
@@ -360,10 +359,10 @@ public:
     {
         if (this != &other)
         {
-            this->Config = move(other.Config);
+            this->Config = std::move(other.Config);
             this->StartSequence = other.StartSequence;
             this->EndSequence = other.EndSequence;
-            this->Entries = move(other.Entries);
+            this->Entries = std::move(other.Entries);
         }
 
         return *this;
@@ -374,7 +373,7 @@ public:
     VoterStore::ReplicaSetConfiguration Config;
     std::int64_t StartSequence;
     std::int64_t EndSequence;
-    vector<SyncEntry> Entries;
+    std::vector<SyncEntry> Entries;
 };
 
 struct SyncReplyBody : public Serialization::FabricSerializable
@@ -388,7 +387,7 @@ public:
     {
         if (this != &other)
         {
-            this->Sequence = move(other.Sequence);
+            this->Sequence = std::move(other.Sequence);
         }
 
         return *this;
@@ -435,7 +434,7 @@ public:
         if (this != &other)
         {
             this->EndSequence = other.EndSequence;
-            this->Entries = move(other.Entries);
+            this->Entries = std::move(other.Entries);
         }
 
         return *this;
@@ -444,7 +443,7 @@ public:
     FABRIC_FIELDS_02(EndSequence, Entries);
 
     std::int64_t EndSequence;
-    vector<SyncEntry> Entries;
+    std::vector<SyncEntry> Entries;
 };
 
 struct VoterStoreReadRequestBody : public Serialization::FabricSerializable
@@ -456,7 +455,7 @@ public:
     {
     }
 
-    VoterStoreReadRequestBody(wstring const & key)
+    VoterStoreReadRequestBody(std::wstring const & key)
         : Key(key)
     {
     }
@@ -465,7 +464,7 @@ public:
     {
         if (this != &other)
         {
-            this->Key = move(other.Key);
+            this->Key = std::move(other.Key);
         }
 
         return *this;
@@ -473,7 +472,7 @@ public:
 
     FABRIC_FIELDS_01(Key);
 
-    wstring Key;
+    std::wstring Key;
 };
 
 struct VoterStoreReadReplyBody : public Serialization::FabricSerializable
@@ -495,7 +494,7 @@ public:
         if (this != &other)
         {
             this->Error = other.Error;
-            this->Value = move(other.Value);
+            this->Value = std::move(other.Value);
             this->Sequence = other.Sequence;
             this->Generation = other.Generation;
         }
@@ -520,8 +519,8 @@ public:
     {
     }
     
-    VoterStoreWriteRequestBody(wstring const & key, std::int64_t checkSequence, SerializedVoterStoreEntryUPtr && value)
-        : Key(key), CheckSequence(checkSequence), Value(move(value))
+    VoterStoreWriteRequestBody(std::wstring const & key, std::int64_t checkSequence, SerializedVoterStoreEntryUPtr && value)
+        : Key(key), CheckSequence(checkSequence), Value(std::move(value))
     {
     }
 
@@ -531,7 +530,7 @@ public:
         {
             this->Key = other.Key;
             this->CheckSequence = other.CheckSequence;
-            this->Value = move(other.Value);
+            this->Value = std::move(other.Value);
         }
 
         return *this;
@@ -539,7 +538,7 @@ public:
 
     FABRIC_FIELDS_03(Key, Value, CheckSequence);
 
-    wstring Key;
+    std::wstring Key;
     std::int64_t CheckSequence;
     SerializedVoterStoreEntryUPtr Value;
 };
@@ -560,7 +559,7 @@ public:
         {
             this->Error = other.Error;
             this->Sequence = other.Sequence;
-            this->Value = move(other.Value);
+            this->Value = std::move(other.Value);
         }
 
         return *this;
@@ -585,17 +584,17 @@ VoterStoreRequestAsyncOperation::VoterStoreRequestAsyncOperation(
 void VoterStoreRequestAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
     TimedAsyncOperation::OnStart(thisSPtr);
-    Resolve(dynamic_pointer_cast<VoterStoreRequestAsyncOperation>(thisSPtr));
+    Resolve(std::dynamic_pointer_cast<VoterStoreRequestAsyncOperation>(thisSPtr));
 }
 
-void VoterStoreRequestAsyncOperation::Resolve(shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
+void VoterStoreRequestAsyncOperation::Resolve(std::shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
 {
     site_.GetVoterStore().Resolve(thisSPtr);
 }
 
-void VoterStoreRequestAsyncOperation::SendRequest(MessageUPtr && request, NodeInstance const & target, shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
+void VoterStoreRequestAsyncOperation::SendRequest(MessageUPtr && request, NodeInstance const & target, std::shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
 {
-    site_.BeginRouteRequest(move(request), target.Id, target.InstanceId, true, RemainingTime,
+    site_.BeginRouteRequest(std::move(request), target.Id, target.InstanceId, true, RemainingTime,
         [this, target](AsyncOperationSPtr const & operation)
     {
         this->RequestCallback(operation, target);
@@ -605,14 +604,14 @@ void VoterStoreRequestAsyncOperation::SendRequest(MessageUPtr && request, NodeIn
 
 void VoterStoreRequestAsyncOperation::RequestCallback(AsyncOperationSPtr const & operation, NodeInstance const & target)
 {
-    VoterStoreRequestAsyncOperationSPtr const & thisSPtr = dynamic_pointer_cast<VoterStoreRequestAsyncOperation>(operation->Parent);
+    VoterStoreRequestAsyncOperationSPtr const & thisSPtr = std::dynamic_pointer_cast<VoterStoreRequestAsyncOperation>(operation->Parent);
 
     MessageUPtr reply;
     ErrorCode error = site_.EndRouteRequest(operation, reply);
 
     if (error.IsSuccess())
     {
-        ProcessReply(move(reply), target, thisSPtr);
+        ProcessReply(std::move(reply), target, thisSPtr);
     }
     else if (site_.IsShutdown)
     {
@@ -665,17 +664,17 @@ public:
 
     SerializedVoterStoreEntryUPtr MoveResult()
     {
-        return move(result_);
+        return std::move(result_);
     }
 
-    virtual void OnPrimaryResolved(NodeInstance const & primary, shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
+    virtual void OnPrimaryResolved(NodeInstance const & primary, std::shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
     {
         MessageUPtr request = FederationMessage::GetVoterStoreReadRequest().CreateMessage(VoterStoreReadRequestBody(key_));
         request->Idempotent = true;
-        SendRequest(move(request), primary, thisSPtr);
+        SendRequest(std::move(request), primary, thisSPtr);
     }
 
-    virtual void ProcessReply(MessageUPtr && reply, NodeInstance const &, shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
+    virtual void ProcessReply(MessageUPtr && reply, NodeInstance const &, std::shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
     {
         VoterStoreReadReplyBody body;
         if (!reply->GetBody(body))
@@ -688,7 +687,7 @@ public:
 
             if (body.Error.IsSuccess())
             {
-                result_ = move(body.Value);
+                result_ = std::move(body.Value);
                 sequence_ = body.Sequence;
             }
 
@@ -697,7 +696,7 @@ public:
     }
 
 private:
-    wstring key_;
+    std::wstring key_;
     std::int64_t sequence_;
     std::int64_t generation_;
     SerializedVoterStoreEntryUPtr result_;
@@ -720,7 +719,7 @@ public:
         :   VoterStoreRequestAsyncOperation(site, timeout, callback, parent),
             key_(key),
             checkSequence_(checkSequence),
-            value_(move(value)),
+            value_(std::move(value)),
             isIdempotent_(isIdempotent),
             sequence_(0)
     {
@@ -738,20 +737,20 @@ public:
 
     SerializedVoterStoreEntryUPtr MoveResult()
     {
-        return move(result_);
+        return std::move(result_);
     }
 
-    virtual void OnPrimaryResolved(NodeInstance const & primary, shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
+    virtual void OnPrimaryResolved(NodeInstance const & primary, std::shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
     {
         MessageUPtr request = FederationMessage::GetVoterStoreWriteRequest().CreateMessage(VoterStoreWriteRequestBody(key_, checkSequence_, value_->Clone()));
         if (isIdempotent_)
         {
             request->Idempotent = true;
         }
-        SendRequest(move(request), primary, thisSPtr);
+        SendRequest(std::move(request), primary, thisSPtr);
     }
 
-    virtual void ProcessReply(MessageUPtr && reply, NodeInstance const &, shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
+    virtual void ProcessReply(MessageUPtr && reply, NodeInstance const &, std::shared_ptr<VoterStoreRequestAsyncOperation> const & thisSPtr)
     {
         VoterStoreWriteReplyBody body;
         if (!reply->GetBody(body))
@@ -761,14 +760,14 @@ public:
         else
         {
             sequence_ = body.Sequence;
-            result_ = move(body.Value);
+            result_ = std::move(body.Value);
 
             TryComplete(thisSPtr, body.Error);
         }
     }
 
 private:
-    wstring key_;
+    std::wstring key_;
     std::int64_t checkSequence_;
     SerializedVoterStoreEntryUPtr value_;
     bool isIdempotent_;
@@ -778,7 +777,7 @@ private:
 
 VoterStoreReadWriteAsyncOperation::VoterStoreReadWriteAsyncOperation(
     SiteNode & site,
-    wstring const & key,
+    std::wstring const & key,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -808,7 +807,7 @@ void VoterStoreReadWriteAsyncOperation::StartWrite(AsyncOperationSPtr const & th
         site_,
         key_,
         checkSequence_,
-        move(value),
+        std::move(value),
         true,
         RemainingTime,
         [this](AsyncOperationSPtr const & operation) { this->OnWriteCompleted(operation); },
@@ -916,7 +915,7 @@ class SendVoterStoreMessageAction : public StateMachineAction
 
 public:
     SendVoterStoreMessageAction(MessageUPtr && message, VoterStore & store, NodeInstance const & target, bool isRequest)
-        : message_(move(message)), target_(target), isRequest_(isRequest)
+        : message_(std::move(message)), target_(target), isRequest_(isRequest)
     {
         if (message_)
         {
@@ -931,10 +930,10 @@ public:
             message_ = FederationMessage::GetEmptyRequest().CreateMessage(siteNode.GetVoteManager().GenerateGlobalLease(target_), true);
         }
 
-        siteNode.GetVoterStore().SendMessage(move(message_), target_, isRequest_);
+        siteNode.GetVoterStore().SendMessage(std::move(message_), target_, isRequest_);
     }
 
-    wstring ToString()
+    std::wstring ToString()
     {
         return wformatString("{0}:{1}", message_ ? message_->Action : FederationMessage::GetEmptyRequest().Action, target_);
     }
@@ -951,16 +950,16 @@ class ReplyAction : public StateMachineAction
 
 public:
     ReplyAction(RequestReceiverContextUPtr && requestContext, MessageUPtr && reply)
-        : requestContext_(move(requestContext)), reply_(move(reply))
+        : requestContext_(std::move(requestContext)), reply_(std::move(reply))
     {
     }
 
     void Execute(SiteNode &)
     {
-        requestContext_->Reply(move(reply_));
+        requestContext_->Reply(std::move(reply_));
     }
 
-    wstring ToString()
+    std::wstring ToString()
     {
         return wformatString("{0}:{1}", reply_->Action, requestContext_->FromInstance);
     }
@@ -975,8 +974,8 @@ class SendRequestsAfterResolveAction : public StateMachineAction
     DENY_COPY(SendRequestsAfterResolveAction);
 
 public:
-    SendRequestsAfterResolveAction(vector<VoterStoreRequestAsyncOperationSPtr> && requests, NodeInstance const & primary)
-        : requests_(move(requests)), primary_(primary)
+    SendRequestsAfterResolveAction(std::vector<VoterStoreRequestAsyncOperationSPtr> && requests, NodeInstance const & primary)
+        : requests_(std::move(requests)), primary_(primary)
     {
     }
 
@@ -988,13 +987,13 @@ public:
         }
     }
 
-    wstring ToString()
+    std::wstring ToString()
     {
         return wformatString("{0} requests to {1}", requests_.size(), primary_);
     }
 
 private:
-    vector<VoterStoreRequestAsyncOperationSPtr> requests_;
+    std::vector<VoterStoreRequestAsyncOperationSPtr> requests_;
     NodeInstance primary_;
 };
 
@@ -1009,7 +1008,7 @@ VoterStore::ReplicaSetConfiguration & VoterStore::ReplicaSetConfiguration::opera
     {
         this->Generation = other.Generation;
         this->Epoch = other.Epoch;
-        this->Replicas = move(other.Replicas);
+        this->Replicas = std::move(other.Replicas);
     }
 
     return *this;
@@ -1032,7 +1031,7 @@ void VoterStore::Voter::AddSendMessageAction(StateMachineActionCollection & acti
         LastActionSequence = store.highestSequence_;
 
         NodeInstance target = (IsDown ? NodeInstance(Instance.Id, 0) : Instance);
-        actions.Add(make_unique<SendVoterStoreMessageAction>(move(message), store, target, isRequest));
+        actions.Add(std::make_unique<SendVoterStoreMessageAction>(std::move(message), store, target, isRequest));
     }
 }
 
@@ -1088,7 +1087,7 @@ VoterStore::Replica* VoterStore::ReplicaSet::GetLeader()
     return nullptr;
 }
 
-void VoterStore::ReplicaSet::GetDownReplicas(vector<NodeInstance> & downReplicas)
+void VoterStore::ReplicaSet::GetDownReplicas(std::vector<NodeInstance> & downReplicas)
 {
     for (Replica const & replica : replicas_)
     {
@@ -1129,7 +1128,7 @@ bool VoterStore::ReplicaSet::IsActive() const
 
 bool VoterStore::ReplicaSet::HasSecondary() const
 {
-    for (size_t i = 1; i < replicas_.size(); i++)
+    for (std::size_t i = 1; i < replicas_.size(); i++)
     {
         if (!replicas_[i].IsDown)
         {
@@ -1144,7 +1143,7 @@ std::int64_t VoterStore::ReplicaSet::GetCommitedSequence(std::int64_t highestSeq
 {
     std::int64_t result = highestSequence;
 
-    for (size_t i = 1; i < replicas_.size(); i++)
+    for (std::size_t i = 1; i < replicas_.size(); i++)
     {
         if (!replicas_[i].IsDown && replicas_[i].Sequence < result)
         {
@@ -1193,9 +1192,9 @@ void VoterStore::ReplicaSet::GetConfiguration(ReplicaSetConfiguration & config) 
     config.Epoch = epoch_;
 }
 
-size_t VoterStore::ReplicaSet::GetUpReplicaCount() const
+std::size_t VoterStore::ReplicaSet::GetUpReplicaCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
     for (Replica const & replica : replicas_)
     {
         if (!replica.IsDown)
@@ -1250,12 +1249,12 @@ void VoterStore::ReplicaSet::Clear()
 }
 
 VoterStore::PendingWriteRequest::PendingWriteRequest(std::int64_t checkSequence, SerializedVoterStoreEntryUPtr && value, RequestReceiverContextUPtr && context)
-    : CheckSequence(checkSequence), Value(move(value)), Context(move(context))
+    : CheckSequence(checkSequence), Value(std::move(value)), Context(std::move(context))
 {
 }
 
 VoterStore::PendingWriteRequest::PendingWriteRequest(PendingWriteRequest && other)
-    : CheckSequence(other.CheckSequence), Value(move(other.Value)), Context(move(other.Context))
+    : CheckSequence(other.CheckSequence), Value(std::move(other.Value)), Context(std::move(other.Context))
 {
 }
 
@@ -1264,8 +1263,8 @@ VoterStore::PendingWriteRequest & VoterStore::PendingWriteRequest::operator = (P
     if (this != &other)
     {
         this->CheckSequence = other.CheckSequence;
-        this->Value = move(other.Value);
-        this->Context = move(other.Context);
+        this->Value = std::move(other.Value);
+        this->Context = std::move(other.Context);
     }
 
     return *this;
@@ -1278,11 +1277,11 @@ VoterStore::StoreEntry::StoreEntry()
 
 VoterStore::StoreEntry::StoreEntry(StoreEntry && other)
     : Sequence(other.Sequence),
-      Current(move(other.Current)),
+      Current(std::move(other.Current)),
       PendingSequence(other.PendingSequence),
-      Pending(move(other.Pending)),
-      ActiveRequest(move(other.ActiveRequest)),
-      PendingRequests(move(other.PendingRequests))
+      Pending(std::move(other.Pending)),
+      ActiveRequest(std::move(other.ActiveRequest)),
+      PendingRequests(std::move(other.PendingRequests))
 {
 }
 
@@ -1291,11 +1290,11 @@ VoterStore::StoreEntry & VoterStore::StoreEntry::operator = (StoreEntry && other
     if (this != &other)
     {
         this->Sequence = other.Sequence;
-        this->Current = move(other.Current);
+        this->Current = std::move(other.Current);
         this->PendingSequence = other.PendingSequence;
-        this->Pending = move(other.Pending);
-        this->ActiveRequest = move(other.ActiveRequest);
-        this->PendingRequests = move(other.PendingRequests);
+        this->Pending = std::move(other.Pending);
+        this->ActiveRequest = std::move(other.ActiveRequest);
+        this->PendingRequests = std::move(other.PendingRequests);
     }
 
     return *this;
@@ -1330,9 +1329,9 @@ VoterStore::VoterStore(SiteNode & site)
 
 void VoterStore::Start()
 {
-    vector<NodeId> seedNodes;
-    size_t count = static_cast<size_t>(site_.GetVoteManager().GetSeedNodes(seedNodes));
-    vector<VoterStoreRequestAsyncOperationSPtr> pendingRequests;
+    std::vector<NodeId> seedNodes;
+    std::size_t count = static_cast<std::size_t>(site_.GetVoteManager().GetSeedNodes(seedNodes));
+    std::vector<VoterStoreRequestAsyncOperationSPtr> pendingRequests;
     {
         AcquireWriteLock grab(this->lock_);
 
@@ -1377,7 +1376,7 @@ void VoterStore::Start()
     CompletePendingRequests(pendingRequests, ErrorCodeValue::InvalidConfiguration);
 }
 
-void VoterStore::InitializeVoters(vector<NodeId> const & seedNodes, bool hasSharedVoter)
+void VoterStore::InitializeVoters(std::vector<NodeId> const & seedNodes, bool hasSharedVoter)
 {
     if (hasSharedVoter)
     {
@@ -1395,7 +1394,7 @@ void VoterStore::InitializeVoters(vector<NodeId> const & seedNodes, bool hasShar
 
 void VoterStore::UpdateVoterConfig()
 {
-    vector<NodeId> seedNodes;
+    std::vector<NodeId> seedNodes;
     site_.GetVoteManager().GetSeedNodes(seedNodes);
 
     AcquireWriteLock grab(lock_);
@@ -1435,7 +1434,7 @@ void VoterStore::UpdateVoterConfig()
 
 void VoterStore::Stop()
 {
-    vector<VoterStoreRequestAsyncOperationSPtr> pendingRequests;
+    std::vector<VoterStoreRequestAsyncOperationSPtr> pendingRequests;
     {
         AcquireWriteLock grab(this->lock_);
 
@@ -1454,7 +1453,7 @@ void VoterStore::Stop()
     CompletePendingRequests(pendingRequests, ErrorCodeValue::OperationCanceled);
 }
 
-void VoterStore::CompletePendingRequests(vector<VoterStoreRequestAsyncOperationSPtr> const & pendingRequests, ErrorCode error)
+void VoterStore::CompletePendingRequests(std::vector<VoterStoreRequestAsyncOperationSPtr> const & pendingRequests, ErrorCode error)
 {
     for (VoterStoreRequestAsyncOperationSPtr const & request : pendingRequests)
     {
@@ -1541,7 +1540,7 @@ bool VoterStore::IsVoterDown(NodeInstance const & instance)
     return false;
 }
 
-void VoterStore::GetVoters(vector<NodeInstance> & voters) const
+void VoterStore::GetVoters(std::vector<NodeInstance> & voters) const
 {
     for (auto it = voters_.begin(); it != voters_.end(); ++it)
     {
@@ -1672,7 +1671,7 @@ void VoterStore::GetConfiguration(ReplicaSetConfiguration & config) const
     replicaSet_.GetConfiguration(config);
 }
 
-SerializedVoterStoreEntryUPtr VoterStore::GetEntry(wstring const & key) const
+SerializedVoterStoreEntryUPtr VoterStore::GetEntry(std::wstring const & key) const
 {
     AcquireReadLock grab(lock_);
 
@@ -1686,7 +1685,7 @@ SerializedVoterStoreEntryUPtr VoterStore::GetEntry(wstring const & key) const
 }
 
 AsyncOperationSPtr VoterStore::BeginRead(
-    wstring const & key,
+    std::wstring const & key,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -1704,7 +1703,7 @@ ErrorCode VoterStore::EndRead(AsyncOperationSPtr const & operation, /* [out] */ 
 }
 
 AsyncOperationSPtr VoterStore::BeginWrite(
-    wstring const & key,
+    std::wstring const & key,
     std::int64_t checkSequence,
     SerializedVoterStoreEntryUPtr && value,
     bool isIdempotent,
@@ -1712,7 +1711,7 @@ AsyncOperationSPtr VoterStore::BeginWrite(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    return AsyncOperation::CreateAndStart<VoterStoreWriteAsyncOperation>(site_, key, checkSequence, move(value), isIdempotent, timeout, callback, parent);
+    return AsyncOperation::CreateAndStart<VoterStoreWriteAsyncOperation>(site_, key, checkSequence, std::move(value), isIdempotent, timeout, callback, parent);
 }
 
 ErrorCode VoterStore::EndWrite(AsyncOperationSPtr const & operation, /* [out] */ SerializedVoterStoreEntryUPtr & value, /* [out] */ std::int64_t & sequence)
@@ -1750,7 +1749,7 @@ void VoterStore::SendMessage(MessageUPtr && request, NodeInstance const & target
     TimeSpan timeout = FederationConfig::GetConfig().MessageTimeout;
     if (isRequest)
     {
-        site_.BeginRouteRequest(move(request), target.Id, target.InstanceId, true, timeout,
+        site_.BeginRouteRequest(std::move(request), target.Id, target.InstanceId, true, timeout,
             [this, target](AsyncOperationSPtr const & operation)
         {
             this->SendCallback(operation, target, true);
@@ -1759,7 +1758,7 @@ void VoterStore::SendMessage(MessageUPtr && request, NodeInstance const & target
     }
     else
     {
-        site_.BeginRoute(move(request), target.Id, target.InstanceId, true, timeout,
+        site_.BeginRoute(std::move(request), target.Id, target.InstanceId, true, timeout,
             [this, target](AsyncOperationSPtr const & operation)
         {
             this->SendCallback(operation, target, false);
@@ -1920,7 +1919,7 @@ void VoterStore::ProcessRequestMessage(Message & request, RequestReceiverContext
 	if (reply)
 	{
         AddHeader(*reply);
-		requestReceiverContext->Reply(move(reply));
+		requestReceiverContext->Reply(std::move(reply));
 	}
     else if (requestReceiverContext)
 	{
@@ -1930,12 +1929,12 @@ void VoterStore::ProcessRequestMessage(Message & request, RequestReceiverContext
 
 void VoterStore::AddHeader(Message & message)
 {
-    vector<NodeInstance> downReplicas;
+    std::vector<NodeInstance> downReplicas;
     replicaSet_.GetDownReplicas(downReplicas);
 
     if (downReplicas.size() > 0)
     {
-        message.Headers.Add(VoterStoreHeader(move(downReplicas)));
+        message.Headers.Add(VoterStoreHeader(std::move(downReplicas)));
     }
 }
 
@@ -1997,14 +1996,14 @@ MessageUPtr VoterStore::ProcessWriteRequest(Message & request, RequestReceiverCo
         }
         else
         {
-            return ProcessWriteRequest(body.Key, body.CheckSequence, move(body.Value), requestReceiverContext);
+            return ProcessWriteRequest(body.Key, body.CheckSequence, std::move(body.Value), requestReceiverContext);
         }
     }
 
 	return FederationMessage::GetVoterStoreWriteReply().CreateMessage(reply);
 }
 
-MessageUPtr VoterStore::ProcessWriteRequest(wstring const & key, std::int64_t checkSequence, SerializedVoterStoreEntryUPtr && entry, RequestReceiverContextUPtr & requestReceiverContext)
+MessageUPtr VoterStore::ProcessWriteRequest(std::wstring const & key, std::int64_t checkSequence, SerializedVoterStoreEntryUPtr && entry, RequestReceiverContextUPtr & requestReceiverContext)
 {
     VoterStoreWriteReplyBody reply;
     reply.Error = Write(key, highestSequence_ + 1, checkSequence, *entry);
@@ -2017,14 +2016,14 @@ MessageUPtr VoterStore::ProcessWriteRequest(wstring const & key, std::int64_t ch
 
         if (it->second.Pending)
         {
-            it->second.ActiveRequest = move(requestReceiverContext);
+            it->second.ActiveRequest = std::move(requestReceiverContext);
             replicaSet_.ResetLastSend();
             return nullptr;
         }
     }
     else if (reply.Error.IsError(ErrorCodeValue::UpdatePending))
     {
-        it->second.PendingRequests.push(PendingWriteRequest(checkSequence, move(entry), move(requestReceiverContext)));
+        it->second.PendingRequests.push(PendingWriteRequest(checkSequence, std::move(entry), std::move(requestReceiverContext)));
         return nullptr;
     }
 
@@ -2037,7 +2036,7 @@ MessageUPtr VoterStore::ProcessWriteRequest(wstring const & key, std::int64_t ch
     return FederationMessage::GetVoterStoreWriteReply().CreateMessage(reply);
 }
 
-ErrorCode VoterStore::Write(wstring const & key, std::int64_t sequence, std::int64_t checkSequence, SerializedVoterStoreEntry const & value)
+ErrorCode VoterStore::Write(std::wstring const & key, std::int64_t sequence, std::int64_t checkSequence, SerializedVoterStoreEntry const & value)
 {
     ErrorCode error;
 
@@ -2066,7 +2065,7 @@ ErrorCode VoterStore::Write(wstring const & key, std::int64_t sequence, std::int
         }
         else
         {
-            it = entries_.insert(make_pair(key, StoreEntry())).first;
+            it = entries_.insert(std::make_pair(key, StoreEntry())).first;
         }
     }
 
@@ -2214,7 +2213,7 @@ MessageUPtr VoterStore::ProcessBootstrapRequest(Message & request, NodeInstance 
         {
             if (leader_ == target)
             {
-                leaderInstance_ = max(leaderInstance_, body.LeaderInstance);
+                leaderInstance_ = std::max(leaderInstance_, body.LeaderInstance);
                 reply.Accepted = true;
             }
             else if (leader_ == site_.Instance)
@@ -2310,7 +2309,7 @@ MessageUPtr VoterStore::ProcessProgressRequest(Message & request, NodeInstance c
     {
         if (leader_ != site_.Instance)
         {
-            actions.Add(make_unique<SendVoterStoreMessageAction>(FederationMessage::GetVoterStoreLeaderProbeRequest().CreateMessage(LeaderProbeRequestBody(leaderInstance_)), *this, leader_, true));
+            actions.Add(std::make_unique<SendVoterStoreMessageAction>(FederationMessage::GetVoterStoreLeaderProbeRequest().CreateMessage(LeaderProbeRequestBody(leaderInstance_)), *this, leader_, true));
             return nullptr;
         }
     }
@@ -2383,7 +2382,7 @@ MessageUPtr VoterStore::ProcessSyncRequest(Message & request, NodeInstance const
     {
         if (leader_ != site_.Instance && leader_ != target)
         {
-            actions.Add(make_unique<SendVoterStoreMessageAction>(FederationMessage::GetVoterStoreLeaderProbeRequest().CreateMessage(LeaderProbeRequestBody(leaderInstance_)), *this, leader_, true));
+            actions.Add(std::make_unique<SendVoterStoreMessageAction>(FederationMessage::GetVoterStoreLeaderProbeRequest().CreateMessage(LeaderProbeRequestBody(leaderInstance_)), *this, leader_, true));
             return nullptr;
         }
     }
@@ -2475,7 +2474,7 @@ void VoterStore::RunStateMachine()
         Replica* primary = replicaSet_.GetPrimary();
         if (primary)
         {
-            actions.Add(make_unique<SendRequestsAfterResolveAction>(move(pendingRequests_), primary->Instance));
+            actions.Add(std::make_unique<SendRequestsAfterResolveAction>(std::move(pendingRequests_), primary->Instance));
         }
     }
 
@@ -2491,7 +2490,7 @@ void VoterStore::RunStateMachine()
         }
     }
 
-    wstring stateString = wformatString(*this);
+    std::wstring stateString = wformatString(*this);
     if (!actions.IsEmpty() || lastTracedState_ != stateString || lastTraceTime_ + TimeSpan::FromMinutes(10) < DateTime::Now())
     {
         VoteManager::WriteInfo(TraceStore, site_.IdString, "{0}\r\nActions: {1}", stateString, actions);
@@ -2515,24 +2514,24 @@ void VoterStore::CheckStablePrimary(StateMachineActionCollection & actions)
         StoreEntry & entry = it->second;
         if (entry.Pending && entry.PendingSequence <= committed)
         {
-            entry.Current = move(entry.Pending);
+            entry.Current = std::move(entry.Pending);
             entry.Sequence = entry.PendingSequence;
 
             VoterStoreWriteReplyBody body;
             body.Sequence = entry.Sequence;
             body.Value = entry.Current->Serialize();
-            actions.Add(make_unique<ReplyAction>(move(entry.ActiveRequest), FederationMessage::GetVoterStoreWriteReply().CreateMessage(body)));
+            actions.Add(std::make_unique<ReplyAction>(std::move(entry.ActiveRequest), FederationMessage::GetVoterStoreWriteReply().CreateMessage(body)));
         }
 
         while (!entry.Pending && entry.PendingRequests.size() > 0)
         {
-            PendingWriteRequest request = move(entry.PendingRequests.front());
+            PendingWriteRequest request = std::move(entry.PendingRequests.front());
             entry.PendingRequests.pop();
 
-            MessageUPtr reply = ProcessWriteRequest(it->first, request.CheckSequence, move(request.Value), request.Context);
+            MessageUPtr reply = ProcessWriteRequest(it->first, request.CheckSequence, std::move(request.Value), request.Context);
             if (reply)
             {
-                actions.Add(make_unique<ReplyAction>(move(request.Context), move(reply)));
+                actions.Add(std::make_unique<ReplyAction>(std::move(request.Context), std::move(reply)));
             }
         }
     }
@@ -2618,8 +2617,8 @@ void VoterStore::CheckPrimaryPromotion(StateMachineActionCollection & actions)
 
     bool completed = true;
 
-    size_t localIndex = 0;
-    for (size_t i = 0; i < replicaSet_.Replicas.size(); i++)
+    std::size_t localIndex = 0;
+    for (std::size_t i = 0; i < replicaSet_.Replicas.size(); i++)
     {
         Replica & replica = replicaSet_.Replicas[i];
         if (replica.Instance == site_.Instance)
@@ -2700,7 +2699,7 @@ void VoterStore::Bootstrap()
     std::int64_t oldGeneration = replicaSet_.Generation;
     replicaSet_.Clear();
     replicaSet_.Add(site_.Instance);
-    replicaSet_.Generation = max(leaderInstance_, oldGeneration + 1);
+    replicaSet_.Generation = std::max(leaderInstance_, oldGeneration + 1);
     replicaSet_.Epoch = 1;
     highestSequence_ = 0;
 }
@@ -2790,7 +2789,7 @@ void VoterStore::CheckBootstrap(StateMachineActionCollection & actions)
 
 void VoterStore::CheckIntroduce(StateMachineActionCollection & actions)
 {
-    size_t introducedCount = 0;
+    std::size_t introducedCount = 0;
     bool completed = true;
 
     for (auto it = voters_.begin(); it != voters_.end(); ++it)

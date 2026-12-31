@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -46,16 +45,16 @@ DigestedCodePackageDescription::DigestedCodePackageDescription(DigestedCodePacka
 }
 
 DigestedCodePackageDescription::DigestedCodePackageDescription(DigestedCodePackageDescription && other) :
-    RolloutVersionValue(move(other.RolloutVersionValue)),
-    CodePackage(move(other.CodePackage)),
-    RunAsPolicy(move(other.RunAsPolicy)),
-    SetupRunAsPolicy(move(other.SetupRunAsPolicy)),
-    ContentChecksum(move(other.ContentChecksum)),
+    RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    CodePackage(std::move(other.CodePackage)),
+    RunAsPolicy(std::move(other.RunAsPolicy)),
+    SetupRunAsPolicy(std::move(other.SetupRunAsPolicy)),
+    ContentChecksum(std::move(other.ContentChecksum)),
     IsShared(other.IsShared),
-    DebugParameters(move(other.DebugParameters)),
-    ContainerPolicies(move(other.ContainerPolicies)),
-    ResourceGovernancePolicy(move(other.ResourceGovernancePolicy)),
-    ConfigPackagePolicy(move(other.ConfigPackagePolicy))
+    DebugParameters(std::move(other.DebugParameters)),
+    ContainerPolicies(std::move(other.ContainerPolicies)),
+    ResourceGovernancePolicy(std::move(other.ResourceGovernancePolicy)),
+    ConfigPackagePolicy(std::move(other.ConfigPackagePolicy))
 {
 }
 
@@ -136,7 +135,7 @@ void DigestedCodePackageDescription::ReadFromXml(
         *SchemaNames::Namespace);
 
 
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);
@@ -148,7 +147,7 @@ void DigestedCodePackageDescription::ReadFromXml(
     }
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_IsShared))
     {
-        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsShared);
+        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsShared);
         if (!StringUtility::TryFromWString<bool>(
             attrValue, 
             this->IsShared))

@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Client
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Naming;
@@ -21,12 +20,12 @@ namespace Client
 
     FabricClientImpl::LocationChangeNotificationAsyncOperation::LocationChangeNotificationAsyncOperation(
         /* [in] */ FabricClientImpl & client,
-        vector<ServiceLocationNotificationRequestData> && requests,
+        std::vector<ServiceLocationNotificationRequestData> && requests,
         FabricActivityHeader && activityHeader,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent,
         /* [in][optional] */ ErrorCode && passThroughError)
-      : ClientAsyncOperationBase(client, move(activityHeader), move(passThroughError), TimeSpan::MaxValue, callback, parent)
+      : ClientAsyncOperationBase(client, std::move(activityHeader), std::move(passThroughError), TimeSpan::MaxValue, callback, parent)
       , settingsHolder_(client)
       , requests_(std::move(requests))
       , partitions_()
@@ -39,8 +38,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::LocationChangeNotificationAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ResolvedServicePartitionSPtr> & partitions,
-        /* [out] */ vector<AddressDetectionFailureSPtr> & failures,
+        /* [out] */ std::vector<ResolvedServicePartitionSPtr> & partitions,
+        /* [out] */ std::vector<AddressDetectionFailureSPtr> & failures,
         /* [out] */ bool & updateNonProcessedRequest,
         /* [out] */ std::unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
         /* [out] */ FabricActivityHeader & activityHeader)
@@ -49,13 +48,13 @@ namespace Client
         if (casted->Error.IsSuccess())
         {
             partitions = std::move(casted->partitions_);
-            failures = move(casted->failures_);
+            failures = std::move(casted->failures_);
         }
 
         // Update this first non-processed in all cases (error or not).
         // This way, if an error occured, it will point to the first request, 
         // which was non-processed.
-        firstNonProcessedRequest = move(casted->firstNonProcessedRequest_);
+        firstNonProcessedRequest = std::move(casted->firstNonProcessedRequest_);
         updateNonProcessedRequest = casted->updateNonProcessedRequest_;
 
         activityHeader = casted->ActivityHeader;
@@ -75,17 +74,17 @@ namespace Client
             return;
         }
 
-        vector<ResolvedServicePartitionSPtr> cachedEntriesToReturn;
+        std::vector<ResolvedServicePartitionSPtr> cachedEntriesToReturn;
         for (auto it = requests_.begin(); it != requests_.end(); ++it)
         {
             ServiceLocationNotificationRequestData const & request = *it;
             if (request.IsWholeService)
             {
-                vector<ResolvedServicePartitionSPtr> partitions;
+                std::vector<ResolvedServicePartitionSPtr> partitions;
                 this->Client.Cache.GetAllEntriesForName(request.Name, /*out*/partitions);
                 for (auto itCache = partitions.begin(); itCache != partitions.end(); ++itCache)
                 {
-                    TryAddToReply(move(*itCache), request, cachedEntriesToReturn);
+                    TryAddToReply(std::move(*itCache), request, cachedEntriesToReturn);
                 }
             }
             else 
@@ -93,7 +92,7 @@ namespace Client
                 ResolvedServicePartitionSPtr cachedPartition;
                 if (this->Client.Cache.TryGetEntry(request.Name, request.Partition, /*out*/ cachedPartition))
                 {
-                    TryAddToReply(move(cachedPartition), request, cachedEntriesToReturn);
+                    TryAddToReply(std::move(cachedPartition), request, cachedEntriesToReturn);
                 }
             }
         }
@@ -157,8 +156,8 @@ namespace Client
             return;
         }
 
-        vector<ResolvedServicePartition> partitions = body.MovePartitions();
-        vector<AddressDetectionFailure> failures = body.MoveFailures();
+        std::vector<ResolvedServicePartition> partitions = body.MovePartitions();
+        std::vector<AddressDetectionFailure> failures = body.MoveFailures();
 
         // Assumption: The reply must match the request sent.
         // Therefore, a delayed reply will not be matched to this request.
@@ -183,27 +182,27 @@ namespace Client
 
         for (auto itFailures = failures.begin(); itFailures != failures.end(); ++itFailures)
         {
-            AddressDetectionFailureSPtr entry = make_shared<AddressDetectionFailure>(move(*itFailures));
+            AddressDetectionFailureSPtr entry = std::make_shared<AddressDetectionFailure>(std::move(*itFailures));
             this->Client.Cache.UpdateCacheOnError(
                 entry->Name, 
                 entry->PartitionData, 
                 this->ActivityHeader.ActivityId, 
                 entry->Error);
-            failures_.push_back(move(entry));
+            failures_.push_back(std::move(entry));
         }
         
         // multimap since a single notification reply may contain multiple RSPs
         // for the same service
         //
-        multimap<NamingUri, ResolvedServicePartitionSPtr> rsps;
+        std::multimap<NamingUri, ResolvedServicePartitionSPtr> rsps;
         for (auto it = partitions.begin(); it != partitions.end(); ++it)
         {
             NamingUri serviceName;
             if (it->TryGetName(serviceName)) // TryGetName should return true for all user services
             {                    
-                rsps.insert(make_pair<NamingUri, ResolvedServicePartitionSPtr>(
-                    move(serviceName), 
-                    make_shared<ResolvedServicePartition>(move(*it))));
+                rsps.insert(std::make_pair<NamingUri, ResolvedServicePartitionSPtr>(
+                    std::move(serviceName),
+                    std::make_shared<ResolvedServicePartition>(std::move(*it))));
             }
             else
             {
@@ -216,7 +215,7 @@ namespace Client
         }  
        
         auto operation = this->Client.Cache.BeginUpdateCacheEntries(
-            move(rsps),
+            std::move(rsps),
             this->ActivityId,
             // Timeout only affects resolution of PSDs when they are not cached
             // or need refreshing
@@ -271,7 +270,7 @@ namespace Client
     bool FabricClientImpl::LocationChangeNotificationAsyncOperation::TryAddToReply(
         ResolvedServicePartitionSPtr && entry,
         ServiceLocationNotificationRequestData const & request,
-        /* [in] */ vector<ResolvedServicePartitionSPtr> & partitions)
+        /* [in] */ std::vector<ResolvedServicePartitionSPtr> & partitions)
     {
         if (!ShouldAddEntry(entry, request))
         {
@@ -282,7 +281,7 @@ namespace Client
         if (currentCuids_.insert(entry->Locations.ConsistencyUnitId).second)
         {
             // Insert succeeded, so the entry wasn't already in the cuids list
-            partitions.push_back(move(entry));
+            partitions.push_back(std::move(entry));
             return true;
         }
 

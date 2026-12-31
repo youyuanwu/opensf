@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <algorithm>
 #include "EngineTypes.h"
 #include "Common/AsyncOperation.h"
 #include "DiagnosticTypes.h"
@@ -36,7 +35,6 @@ namespace ServiceModel
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -106,12 +104,12 @@ PlacementAndLoadBalancing::PlacementAndLoadBalancing(
     ComponentRoot const& root,
     bool isMaster,
     bool movementEnabled,
-    vector<NodeDescription> && nodes,
-    vector<ApplicationDescription> && applications,
-    vector<ServiceTypeDescription> && serviceTypes,
-    vector<ServiceDescription> && services,
-    vector<FailoverUnitDescription> && failoverUnits,
-    vector<LoadOrMoveCostDescription> && loadOrMoveCosts,
+    std::vector<NodeDescription> && nodes,
+    std::vector<ApplicationDescription> && applications,
+    std::vector<ServiceTypeDescription> && serviceTypes,
+    std::vector<ServiceDescription> && services,
+    std::vector<FailoverUnitDescription> && failoverUnits,
+    std::vector<LoadOrMoveCostDescription> && loadOrMoveCosts,
     Client::HealthReportingComponentSPtr const & healthClient,
     Api::IServiceManagementClientPtr const& serviceManagementClient,
     Common::ConfigEntry<bool> const & isSingletonReplicaMoveAllowedDuringUpgradeEntry)
@@ -135,9 +133,9 @@ PlacementAndLoadBalancing::PlacementAndLoadBalancing(
     expressionCache_(nullptr),
     serviceNameToPlacementConstraintTable_(),
     verbosePlacementHealthReportingEnabled_(true),
-    plbDiagnosticsSPtr_(make_shared<PLBDiagnostics>(healthClient_, verbosePlacementHealthReportingEnabled_, nodes_, serviceDomainTable_, Trace)),
+    plbDiagnosticsSPtr_(std::make_shared<PLBDiagnostics>(healthClient_, verbosePlacementHealthReportingEnabled_, nodes_, serviceDomainTable_, Trace)),
     bufferUpdateLock_(false),
-    dummyServiceType_(ServiceTypeDescription(wstring(L""), set<Federation::NodeId>())),
+    dummyServiceType_(ServiceTypeDescription(std::wstring(L""), std::set<Federation::NodeId>())),
     globalBalancingMovementCounter_(PLBConfig::GetConfig().GlobalMovementThrottleCountingInterval),
     globalPlacementMovementCounter_(PLBConfig::GetConfig().GlobalMovementThrottleCountingInterval),
     nextServiceId_(1),
@@ -165,14 +163,14 @@ PlacementAndLoadBalancing::PlacementAndLoadBalancing(
         Federation::NodeId nodeId = itNode->NodeId;
         Trace.UpdateNode(nodeId, *itNode);
         UpdateTotalClusterCapacity(*itNode, *itNode, true);
-        nodeToIndexMap_.insert(make_pair(nodeId, nodes_.size()));
+        nodeToIndexMap_.insert(std::make_pair(nodeId, nodes_.size()));
         itNode->NodeIndex = nodes_.size();
         if (itNode->IsUp)
         {
             upNodeCount_++;
         }
         plbStatistics_.AddNode(*itNode);
-        nodes_.push_back(Node(move(*itNode)));
+        nodes_.push_back(Node(std::move(*itNode)));
         if (nodes_.size() == 1) { nextNodeToBeTraced_ = 0; }
     }
 
@@ -182,33 +180,33 @@ PlacementAndLoadBalancing::PlacementAndLoadBalancing(
 
     for (auto applicationDescription : applications)
     {
-        UpdateApplication(move(applicationDescription));
+        UpdateApplication(std::move(applicationDescription));
     }
 
     for (auto itServiceType = serviceTypes.begin(); itServiceType != serviceTypes.end(); ++itServiceType)
     {
-        wstring serviceTypeName(itServiceType->Name);
+        std::wstring serviceTypeName(itServiceType->Name);
         Trace.UpdateServiceType(serviceTypeName, *itServiceType);
-        serviceTypeTable_.insert(make_pair(move(serviceTypeName), ServiceType(move(*itServiceType))));
+        serviceTypeTable_.insert(std::make_pair(std::move(serviceTypeName), ServiceType(std::move(*itServiceType))));
     }
 
     for (auto itService = services.begin(); itService != services.end(); ++itService)
     {
         // Forced update: don't check for capacity, report health error in case of affinity chain or placement constraint.
-        InternalUpdateService(move(*itService), true);
+        InternalUpdateService(std::move(*itService), true);
     }
 
     for (auto itFailoverUnit = failoverUnits.begin(); itFailoverUnit != failoverUnits.end(); ++itFailoverUnit)
     {
-        InternalUpdateFailoverUnit(move(*itFailoverUnit));
+        InternalUpdateFailoverUnit(std::move(*itFailoverUnit));
     }
 
     for (auto itLoad = loadOrMoveCosts.begin(); itLoad != loadOrMoveCosts.end(); ++itLoad)
     {
-        InternalUpdateLoadOrMoveCost(move(*itLoad));
+        InternalUpdateLoadOrMoveCost(std::move(*itLoad));
     }
 
-    tracingMovementsJobQueueUPtr_ = make_unique<TracingMovementsJobQueue>(
+    tracingMovementsJobQueueUPtr_ = std::make_unique<TracingMovementsJobQueue>(
         isMaster ? L"PLBM" : L"PLB",
         *this,
         false,
@@ -283,7 +281,7 @@ void PlacementAndLoadBalancing::UpdateNode(NodeDescription && nodeDescription)
     LockAndSetBooleanLock grab(bufferUpdateLock_);
 
     nodeDescription.CorrectCpuCapacity();
-    pendingNodeUpdates_.push_back(make_pair(move(nodeDescription), Stopwatch::Now()));
+    pendingNodeUpdates_.push_back(std::make_pair(std::move(nodeDescription), Stopwatch::Now()));
 }
 
 void PlacementAndLoadBalancing::ProcessUpdateNode(NodeDescription && nodeDescription, StopwatchTime timeStamp)
@@ -311,8 +309,8 @@ void PlacementAndLoadBalancing::ProcessUpdateNode(NodeDescription && nodeDescrip
 
         nodeIndex = nodes_.size();
         nodeDescription.NodeIndex = nodeIndex;
-        nodeToIndexMap_.insert(make_pair(nodeDescription.NodeId, nodeIndex));
-        nodes_.push_back(Node(move(nodeDescription)));
+        nodeToIndexMap_.insert(std::make_pair(nodeDescription.NodeId, nodeIndex));
+        nodes_.push_back(Node(std::move(nodeDescription)));
         if (nodes_.size() == 1) { nextNodeToBeTraced_ = 0; }
 
         //Efficiently Update Cached NodeProperties in nodePropertyConstraintKeyParams_
@@ -371,7 +369,7 @@ void PlacementAndLoadBalancing::ProcessUpdateNode(NodeDescription && nodeDescrip
             }
         }
 
-        nodes_[nodeIndex].UpdateDescription(move(nodeDescription));
+        nodes_[nodeIndex].UpdateDescription(std::move(nodeDescription));
 
         //Update Cached NodeProperties
         UpdateNodePropertyConstraintKeyParams();
@@ -382,14 +380,14 @@ void PlacementAndLoadBalancing::ProcessUpdateNode(NodeDescription && nodeDescrip
     StopSearcher();
 }
 
-void PlacementAndLoadBalancing::ProcessUpdateNodeImages(Federation::NodeId const& nodeId, vector<wstring>&& nodeImages)
+void PlacementAndLoadBalancing::ProcessUpdateNodeImages(Federation::NodeId const& nodeId, std::vector<std::wstring>&& nodeImages)
 {
     auto itNodeId = nodeToIndexMap_.find(nodeId);
     if (itNodeId != nodeToIndexMap_.end())
     {
         // node should always exist in PLB
         auto nodeIndex = itNodeId->second;
-        nodes_[nodeIndex].UpdateNodeImages(move(nodeImages));
+        nodes_[nodeIndex].UpdateNodeImages(std::move(nodeImages));
         Trace.UpdateNodeImages(wformatString(
             "Updating node {0} with images {1}", nodeId, nodes_[nodeIndex].NodeImages));
     }
@@ -405,8 +403,8 @@ Common::ErrorCode PlacementAndLoadBalancing::InternalUpdateServicePackageCallerH
         // Bookkeeping for statistics
         plbStatistics_.AddServicePackage(description);
         auto servicePackageId = nextServicePackageIndex_;
-        servicePackageToIdMap_.insert(make_pair(description.ServicePackageIdentifier, nextServicePackageIndex_++));
-        itServicePackage = servicePackageTable_.insert(make_pair(servicePackageId, ServicePackage(move(description)))).first;
+        servicePackageToIdMap_.insert(std::make_pair(description.ServicePackageIdentifier, nextServicePackageIndex_++));
+        itServicePackage = servicePackageTable_.insert(std::make_pair(servicePackageId, ServicePackage(std::move(description)))).first;
         changed = true;
     }
     else
@@ -437,7 +435,7 @@ Common::ErrorCode PlacementAndLoadBalancing::InternalUpdateServicePackageCallerH
                             {
                                 ServiceDescription sd(itService->second.ServiceDesc);
                                 sd.UpdateRGMetrics(resources);
-                                InternalUpdateService(move(sd), true, false, true, true);
+                                InternalUpdateService(std::move(sd), true, false, true, true);
                             }
                         }
                     }
@@ -467,13 +465,13 @@ Common::ErrorCode PlacementAndLoadBalancing::InternalUpdateServicePackageCallerH
                 {
                     UpdateServices();
                     UpdateLoads(false);
-                    itServicePackage->second.UpdateDescription(move(description));
+                    itServicePackage->second.UpdateDescription(std::move(description));
                     UpdateLoads(true);
                 }
                 else
                 {
                     UpdateLoads(false);
-                    itServicePackage->second.UpdateDescription(move(description));
+                    itServicePackage->second.UpdateDescription(std::move(description));
                     UpdateLoads(true);
                     UpdateServices();
                 }
@@ -498,7 +496,7 @@ void PlacementAndLoadBalancing::InternalDeleteServicePackageCallerHoldsLock(Serv
     {
         if (rgDomainId_ != L"")
         {
-            wstring prefix = ServiceDomain::GetDomainIdPrefix(rgDomainId_);
+            std::wstring prefix = ServiceDomain::GetDomainIdPrefix(rgDomainId_);
             auto sdIterator = serviceDomainTable_.find(prefix);
             if (sdIterator != serviceDomainTable_.end())
             {
@@ -525,20 +523,20 @@ void PlacementAndLoadBalancing::UpdateServiceType(ServiceTypeDescription && serv
 
     AcquireWriteLock grab(lock_);
 
-    wstring serviceTypeName = serviceTypeDescription.Name;
+    std::wstring serviceTypeName = serviceTypeDescription.Name;
     bool changed = false;
     bool isBlockListEmpty = serviceTypeDescription.BlockList.empty();
 
     auto itServiceType = serviceTypeTable_.find(serviceTypeDescription.Name);
     if (itServiceType == serviceTypeTable_.end())
     {
-        itServiceType = serviceTypeTable_.insert(make_pair(serviceTypeName, ServiceType(move(serviceTypeDescription)))).first;
+        itServiceType = serviceTypeTable_.insert(std::make_pair(serviceTypeName, ServiceType(std::move(serviceTypeDescription)))).first;
 
         changed = true;
     }
     else
     {
-        changed = itServiceType->second.UpdateDescription(move(serviceTypeDescription));
+        changed = itServiceType->second.UpdateDescription(std::move(serviceTypeDescription));
     }
 
     if (changed)
@@ -577,13 +575,13 @@ void PlacementAndLoadBalancing::UpdateClusterUpgrade(bool isUpgradeInProgress, s
     }
     else
     {
-        upgradeCompletedUDs_ = move(completedUDs);
+        upgradeCompletedUDs_ = std::move(completedUDs);
     }
 }
 
 std::wstring PlacementAndLoadBalancing::UDsToString(std::set<std::wstring> UDs)
 {
-    wstring udStr = L"";
+    std::wstring udStr = L"";
     for (auto it = UDs.begin(); it != UDs.end(); ++it)
     {
         udStr.append(*it);
@@ -601,7 +599,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         return ErrorCodeValue::PLBNotReady;
     }
 
-    wstring applicationName = applicationDescription.Name;
+    std::wstring applicationName = applicationDescription.Name;
 
     AcquireWriteLock grab(lock_);
 
@@ -611,7 +609,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         if (appIter == applicationToIdMap_.end())
         {
             // This is new application, so we need to assign new ID to it.
-            appIter = applicationToIdMap_.insert(make_pair(applicationName, nextApplicationId_++)).first;
+            appIter = applicationToIdMap_.insert(std::make_pair(applicationName, nextApplicationId_++)).first;
         }
         applicationDescription.ApplicationId = appIter->second;
     }
@@ -624,8 +622,8 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
     bool scaleoutChanged = false;
     bool maxInstanceCapChanged = false;
 
-    vector<wstring> applicationMetrics;
-    vector<wstring> oldApplicationMetrics;
+    std::vector<std::wstring> applicationMetrics;
+    std::vector<std::wstring> oldApplicationMetrics;
 
     if (!forceUpdate && !CheckClusterResourceForReservation(applicationDescription))
     {
@@ -640,7 +638,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         UpdateAppReservedCapacity(applicationDescription, true);
 
         // Add to application table
-        itApplication = applicationTable_.insert(make_pair(applicationDescription.ApplicationId, Application(move(applicationDescription)))).first;
+        itApplication = applicationTable_.insert(std::make_pair(applicationDescription.ApplicationId, Application(std::move(applicationDescription)))).first;
         if (applicationTable_.size() == 1)
         {
             nextApplicationToBeTraced_ = applicationTable_.begin()->first;
@@ -655,7 +653,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         if (itApplication->second.ApplicationDesc.HasScaleoutOrCapacity())
         {
             appGroupsAdded = true;
-            map<wstring, ApplicationCapacitiesDescription> const& appCapacities = itApplication->second.ApplicationDesc.AppCapacities;
+            std::map<std::wstring, ApplicationCapacitiesDescription> const& appCapacities = itApplication->second.ApplicationDesc.AppCapacities;
             for (auto itMetric = appCapacities.begin(); itMetric != appCapacities.end(); ++itMetric)
             {
                 applicationMetrics.push_back(itMetric->second.MetricName);
@@ -679,8 +677,8 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
     else
     {
         // Check which SPs need to be changed.
-        set<ServiceModel::ServicePackageIdentifier> updatedSPs;
-        set<ServiceModel::ServicePackageIdentifier> deletedSPs;
+        std::set<ServiceModel::ServicePackageIdentifier> updatedSPs;
+        std::set<ServiceModel::ServicePackageIdentifier> deletedSPs;
         bool anyPackageChanged = false;
         itApplication->second.GetChangedServicePackages(applicationDescription, deletedSPs, updatedSPs);
         for (auto deletedSPId : deletedSPs)
@@ -719,12 +717,12 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         // Add reserved load in the new app description
         UpdateAppReservedCapacity(applicationDescription, true);
 
-        std::map<wstring, std::uint64_t> applicationReservationMetrics;
-        std::map<wstring, std::uint64_t> oldApplicationReservationMetrics;
-        std::set<wstring> allMetricsWithReservation;
-        std::map<wstring, std::uint64_t> applicationMaxInstanceCapMetrics;
-        std::map<wstring, std::uint64_t> oldApplicationMaxInstanceCapMetrics;
-        std::set<wstring> allMetricsWithMaxInstanceCapMetrics;
+        std::map<std::wstring, std::uint64_t> applicationReservationMetrics;
+        std::map<std::wstring, std::uint64_t> oldApplicationReservationMetrics;
+        std::set<std::wstring> allMetricsWithReservation;
+        std::map<std::wstring, std::uint64_t> applicationMaxInstanceCapMetrics;
+        std::map<std::wstring, std::uint64_t> oldApplicationMaxInstanceCapMetrics;
+        std::set<std::wstring> allMetricsWithMaxInstanceCapMetrics;
 
         //capacities were merely modified...
         if (itApplication->second.ApplicationDesc.HasScaleoutOrCapacity())
@@ -733,7 +731,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
             {
                 appGroupsRemoved = true;
             }
-            map<wstring, ApplicationCapacitiesDescription> const& oldAppCapacities = itApplication->second.ApplicationDesc.AppCapacities;
+            std::map<std::wstring, ApplicationCapacitiesDescription> const& oldAppCapacities = itApplication->second.ApplicationDesc.AppCapacities;
             for (auto itMetric = oldAppCapacities.begin(); itMetric != oldAppCapacities.end(); ++itMetric)
             {
                 oldApplicationMetrics.push_back(itMetric->second.MetricName);
@@ -741,14 +739,14 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
                 // add old reservation for this metric
                 if (itMetric->second.ReservationCapacity > 0)
                 {
-                    oldApplicationReservationMetrics.insert(make_pair(itMetric->second.MetricName, itMetric->second.ReservationCapacity));
+                    oldApplicationReservationMetrics.insert(std::make_pair(itMetric->second.MetricName, itMetric->second.ReservationCapacity));
                     allMetricsWithReservation.insert(itMetric->second.MetricName);
                 }
 
                 // add old max instance capacity for this metric
                 if (itMetric->second.MaxInstanceCapacity > 0)
                 {
-                    oldApplicationMaxInstanceCapMetrics.insert(make_pair(itMetric->second.MetricName, itMetric->second.MaxInstanceCapacity));
+                    oldApplicationMaxInstanceCapMetrics.insert(std::make_pair(itMetric->second.MetricName, itMetric->second.MaxInstanceCapacity));
                     allMetricsWithMaxInstanceCapMetrics.insert(itMetric->second.MetricName);
                 }
             }
@@ -761,7 +759,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
             {
                 appGroupsAdded = true;
             }
-            map<wstring, ApplicationCapacitiesDescription> const& appCapacities = applicationDescription.AppCapacities;
+            std::map<std::wstring, ApplicationCapacitiesDescription> const& appCapacities = applicationDescription.AppCapacities;
             for (auto itMetric = appCapacities.begin(); itMetric != appCapacities.end(); ++itMetric)
             {
                 applicationMetrics.push_back(itMetric->second.MetricName);
@@ -769,14 +767,14 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
                 // add new reservation for this metric
                 if (itMetric->second.ReservationCapacity > 0)
                 {
-                    applicationReservationMetrics.insert(make_pair(itMetric->second.MetricName, itMetric->second.ReservationCapacity));
+                    applicationReservationMetrics.insert(std::make_pair(itMetric->second.MetricName, itMetric->second.ReservationCapacity));
                     allMetricsWithReservation.insert(itMetric->second.MetricName);
                 }
 
                 // add max instance capacity for this metric
                 if (itMetric->second.MaxInstanceCapacity > 0)
                 {
-                    applicationMaxInstanceCapMetrics.insert(make_pair(itMetric->second.MetricName, itMetric->second.MaxInstanceCapacity));
+                    applicationMaxInstanceCapMetrics.insert(std::make_pair(itMetric->second.MetricName, itMetric->second.MaxInstanceCapacity));
                     allMetricsWithMaxInstanceCapMetrics.insert(itMetric->second.MetricName);
                 }
             }
@@ -787,7 +785,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         bool changedReservationMetric = false;
         for (auto itMetric = allMetricsWithReservation.begin(); itMetric != allMetricsWithReservation.end(); ++itMetric)
         {
-            wstring currMetricName = *itMetric;
+            std::wstring currMetricName = *itMetric;
 
             bool existsOldReservationMetric = false;
             auto itOldReservationMetric = oldApplicationReservationMetrics.find(currMetricName);
@@ -830,7 +828,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         // For each metric check if capacity per node has been changed
         for (auto itMetric = allMetricsWithMaxInstanceCapMetrics.begin(); itMetric != allMetricsWithMaxInstanceCapMetrics.end(); ++itMetric)
         {
-            wstring currMetricName = *itMetric;
+            std::wstring currMetricName = *itMetric;
 
             bool existsOldCapacityMetric = false;
             auto itOldMaxInstanceCapMetric = oldApplicationMaxInstanceCapMetrics.find(currMetricName);
@@ -892,7 +890,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         }
         // change application description
         ApplicationDescription newDescription = applicationDescription;
-        changed = itApplication->second.UpdateDescription(move(applicationDescription));
+        changed = itApplication->second.UpdateDescription(std::move(applicationDescription));
 
         if (sdIterator != applicationToDomainTable_.end())
         {
@@ -1067,8 +1065,8 @@ void PlacementAndLoadBalancing::DeleteApplication(std::wstring const& applicatio
         {
             DBGASSERT_IF(applicationToDomainTable_.find(applicationId) != applicationToDomainTable_.end(), "Application {0} deleted without removing all it's contituent services");
 
-            vector<wstring> applicationMetrics;
-            map<wstring, ApplicationCapacitiesDescription> const& appCapacities = itApp->second.ApplicationDesc.AppCapacities;
+            std::vector<std::wstring> applicationMetrics;
+            std::map<std::wstring, ApplicationCapacitiesDescription> const& appCapacities = itApp->second.ApplicationDesc.AppCapacities;
             for (auto itMetric = appCapacities.begin(); itMetric != appCapacities.end(); ++itMetric)
             {
                 applicationMetrics.push_back(itMetric->second.MetricName);
@@ -1087,7 +1085,7 @@ void PlacementAndLoadBalancing::DeleteApplication(std::wstring const& applicatio
         if (applicationTable_.size() > 1)
         {
             //next Application in the list...
-            auto nextApp = next(itApp);
+            auto nextApp = std::next(itApp);
             if (nextApp == applicationTable_.end())
             {
                 nextApp = applicationTable_.begin();
@@ -1132,14 +1130,14 @@ void PlacementAndLoadBalancing::DeleteApplication(std::wstring const& applicatio
 /// <param name="serviceName">Name of the service.</param>
 /// <param name="metrics">The metrics.</param>
 /// <param name="originalMetrics">The original metrics, whose connections need to be removed. Will be empty if it is a new service.</param>
-void PlacementAndLoadBalancing::ChangeServiceMetricsForApplication(std::uint64_t applicationId, wstring serviceName, vector<ServiceMetric> const& metrics, vector<ServiceMetric> const& originalMetrics)
+void PlacementAndLoadBalancing::ChangeServiceMetricsForApplication(std::uint64_t applicationId, std::wstring serviceName, std::vector<ServiceMetric> const& metrics, std::vector<ServiceMetric> const& originalMetrics)
 {
-    vector<wstring> applicationMetrics;
+    std::vector<std::wstring> applicationMetrics;
     auto itApp = applicationTable_.find(applicationId);
     if (itApp == applicationTable_.end()) return;
     if (!itApp->second.ApplicationDesc.HasScaleoutOrCapacity()) return;
 
-    map<wstring, ApplicationCapacitiesDescription> const& appCapacities = itApp->second.ApplicationDesc.AppCapacities;
+    std::map<std::wstring, ApplicationCapacitiesDescription> const& appCapacities = itApp->second.ApplicationDesc.AppCapacities;
     for (auto itMetric = appCapacities.begin(); itMetric != appCapacities.end(); ++itMetric)
     {
         applicationMetrics.push_back(itMetric->second.MetricName);
@@ -1151,14 +1149,14 @@ void PlacementAndLoadBalancing::ChangeServiceMetricsForApplication(std::uint64_t
     {
         //RelatedServices will contain the services before and after this service in the application.
         //Service should be connected to them, so as to keep all services in the application part of the same domain...
-        vector<wstring> relatedServices;
+        std::vector<std::wstring> relatedServices;
         auto serviceIter = serviceNames.find(serviceName);
         if (serviceIter == serviceNames.end())
         {
             TESTASSERT_IF(true, "Service {0} does not exist", serviceName);
             return;
         }
-        auto nextService = next(serviceIter);
+        auto nextService = std::next(serviceIter);
         //it is not the last service...
         if (nextService != serviceNames.end()) { relatedServices.push_back(*nextService); }
         //it is the first service...
@@ -1171,7 +1169,7 @@ void PlacementAndLoadBalancing::ChangeServiceMetricsForApplication(std::uint64_t
         }
         else
         {
-            relatedServices.push_back(*(prev(serviceIter)));
+            relatedServices.push_back(*(std::prev(serviceIter)));
         }
         Uint64UnorderedMap<Service>::const_iterator itAdjacentService;
         bool isAdjacentServiceFound = false;
@@ -1232,7 +1230,7 @@ void PlacementAndLoadBalancing::ChangeServiceMetricsForApplication(std::uint64_t
     }
 }
 
-void PlacementAndLoadBalancing::DeleteServiceType(wstring const& serviceTypeName)
+void PlacementAndLoadBalancing::DeleteServiceType(std::wstring const& serviceTypeName)
 {
     if (IsDisposed())
     {
@@ -1259,9 +1257,9 @@ ErrorCode PlacementAndLoadBalancing::UpdateService(ServiceDescription && service
 
     AcquireWriteLock grab(lock_);
 
-    wstring serviceName = serviceDescription.Name;
+    std::wstring serviceName = serviceDescription.Name;
 
-    ErrorCode ret = InternalUpdateService(move(serviceDescription), forceUpdate).first;
+    ErrorCode ret = InternalUpdateService(std::move(serviceDescription), forceUpdate).first;
     ASSERT_IF(forceUpdate && !ret.IsSuccess(), "Unable to perform forced update of PLB service {0} (error={1}).", serviceName, ret);
     return ret;
 }
@@ -1291,10 +1289,10 @@ void PlacementAndLoadBalancing::UpdateFailoverUnit(FailoverUnitDescription && fa
 
     LockAndSetBooleanLock grab(bufferUpdateLock_);
 
-    InternalUpdateFailoverUnit(move(failoverUnitDescription));
+    InternalUpdateFailoverUnit(std::move(failoverUnitDescription));
 }
 
-void PlacementAndLoadBalancing::DeleteFailoverUnit(wstring && serviceName, Common::Guid fuId)
+void PlacementAndLoadBalancing::DeleteFailoverUnit(std::wstring && serviceName, Common::Guid fuId)
 {
     if (IsDisposed())
     {
@@ -1303,7 +1301,7 @@ void PlacementAndLoadBalancing::DeleteFailoverUnit(wstring && serviceName, Commo
 
     LockAndSetBooleanLock grab(bufferUpdateLock_);
 
-    InternalDeleteFailoverUnit(move(serviceName), fuId);
+    InternalDeleteFailoverUnit(std::move(serviceName), fuId);
 }
 
 void PlacementAndLoadBalancing::UpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMoveCost)
@@ -1317,18 +1315,18 @@ void PlacementAndLoadBalancing::UpdateLoadOrMoveCost(LoadOrMoveCostDescription &
 
     LockAndSetBooleanLock grab(bufferUpdateLock_);
 
-    InternalUpdateLoadOrMoveCost(move(loadOrMoveCost));
+    InternalUpdateLoadOrMoveCost(std::move(loadOrMoveCost));
 }
 
-Common::ErrorCode PlacementAndLoadBalancing::ResetPartitionLoad(Reliability::FailoverUnitId const & failoverUnitId, wstring const & serviceName, bool isStateful)
+Common::ErrorCode PlacementAndLoadBalancing::ResetPartitionLoad(Reliability::FailoverUnitId const & failoverUnitId, std::wstring const & serviceName, bool isStateful)
 {
     Trace.ResetPartitionLoadStart(failoverUnitId.Guid);
 
-    vector<LoadMetric> primaryLoadList;
-    vector<LoadMetric> secondaryLoadList;
+    std::vector<LoadMetric> primaryLoadList;
+    std::vector<LoadMetric> secondaryLoadList;
     ErrorCode error = ErrorCodeValue::Success;
 
-    LoadOrMoveCostDescription loadDescription = LoadOrMoveCostDescription(failoverUnitId.Guid, wstring(serviceName), isStateful, true);
+    LoadOrMoveCostDescription loadDescription = LoadOrMoveCostDescription(failoverUnitId.Guid, std::wstring(serviceName), isStateful, true);
     {
         AcquireReadLock grab(lock_);
         auto const& itServiceId = serviceToIdMap_.find(serviceName);
@@ -1361,17 +1359,17 @@ Common::ErrorCode PlacementAndLoadBalancing::ResetPartitionLoad(Reliability::Fai
 
         // get default load from service description
         ServiceDescription const & serviceDesc = itService->second.ServiceDesc;
-        vector<ServiceMetric> const & defaultMetrics = serviceDesc.Metrics;
+        std::vector<ServiceMetric> const & defaultMetrics = serviceDesc.Metrics;
 
         for (auto iter = defaultMetrics.begin(); iter != defaultMetrics.end(); ++iter)
         {
             if (isStateful)
             {
-                primaryLoadList.push_back(LoadMetric(wstring(iter->Name), iter->PrimaryDefaultLoad));
-                secondaryLoadList.push_back(LoadMetric(wstring(iter->Name), iter->SecondaryDefaultLoad));
+                primaryLoadList.push_back(LoadMetric(std::wstring(iter->Name), iter->PrimaryDefaultLoad));
+                secondaryLoadList.push_back(LoadMetric(std::wstring(iter->Name), iter->SecondaryDefaultLoad));
             }
             else {
-                secondaryLoadList.push_back(LoadMetric(wstring(iter->Name), iter->PrimaryDefaultLoad));
+                secondaryLoadList.push_back(LoadMetric(std::wstring(iter->Name), iter->PrimaryDefaultLoad));
             }
         }
 
@@ -1379,16 +1377,16 @@ Common::ErrorCode PlacementAndLoadBalancing::ResetPartitionLoad(Reliability::Fai
 
     if (isStateful)
     {
-        loadDescription.MergeLoads(ReplicaRole::Primary, move(primaryLoadList), Stopwatch::Now());
-        loadDescription.MergeLoads(ReplicaRole::Secondary, move(secondaryLoadList), Stopwatch::Now(), false);
+        loadDescription.MergeLoads(ReplicaRole::Primary, std::move(primaryLoadList), Stopwatch::Now());
+        loadDescription.MergeLoads(ReplicaRole::Secondary, std::move(secondaryLoadList), Stopwatch::Now(), false);
     }
     else
     {
-        loadDescription.MergeLoads(ReplicaRole::Secondary, move(secondaryLoadList), Stopwatch::Now(), false);
+        loadDescription.MergeLoads(ReplicaRole::Secondary, std::move(secondaryLoadList), Stopwatch::Now(), false);
     }
 
     // Update load with default loads
-    UpdateLoadOrMoveCost(move(loadDescription));
+    UpdateLoadOrMoveCost(std::move(loadDescription));
 
     Trace.ResetPartitionLoadEnd(failoverUnitId.Guid, error);
 
@@ -1396,7 +1394,7 @@ Common::ErrorCode PlacementAndLoadBalancing::ResetPartitionLoad(Reliability::Fai
 }
 
 
-int PlacementAndLoadBalancing::CompareNodeForPromotion(wstring const& serviceName, Common::Guid fuId, Federation::NodeId node1, Federation::NodeId node2)
+int PlacementAndLoadBalancing::CompareNodeForPromotion(std::wstring const& serviceName, Common::Guid fuId, Federation::NodeId node1, Federation::NodeId node2)
 {
     if (IsDisposed())
     {
@@ -1543,9 +1541,9 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
     settings_.RefreshSettings();
 
     StopwatchTime startTime = Stopwatch::Now();
-    vector<ServiceDomain::DomainData> searcherDataList;
+    std::vector<ServiceDomain::DomainData> searcherDataList;
     ServiceDomainStats stats;
-    unique_ptr<Snapshot> snapshotBeforeRefresh, snapshotAfterRefresh;
+    std::unique_ptr<Snapshot> snapshotBeforeRefresh, snapshotAfterRefresh;
     Trace.PLBPrepareStart();
 
     bool oldUseSeparateSecondaryLoad = settings_.UseSeparateSecondaryLoad;
@@ -1614,9 +1612,9 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
         stats.partitionsWithInstOnEveryNodeCount_,
         searcher_ != nullptr ? searcher_->RandomSeed : -1);
 
-    size_t currentBalancingMovementCount = 0;
-    size_t currentPlacementMovementCount = 0;
-    size_t totalOperationCount = 0;
+    std::size_t currentBalancingMovementCount = 0;
+    std::size_t currentPlacementMovementCount = 0;
+    std::size_t totalOperationCount = 0;
 
     if (settings_.IsTestMode && interruptSearcherRunThread_ != nullptr)
     {
@@ -1640,15 +1638,15 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
         globalBalancingMovementCounter_.Refresh(now);
         globalPlacementMovementCounter_.Refresh(now);
 
-        vector<size_t> scrambler;
-        size_t noOfServiceDomains = searcherDataList.size();
-        for (size_t i = 0; i < noOfServiceDomains; i++)
+        std::vector<std::size_t> scrambler;
+        std::size_t noOfServiceDomains = searcherDataList.size();
+        for (std::size_t i = 0; i < noOfServiceDomains; i++)
         {
             scrambler.push_back(i);
         }
 
         Common::Random random(randomSeed_);
-        auto myFunc = [&random](size_t n) -> int
+        auto myFunc = [&random](std::size_t n) -> int
         {
             return random.Next(static_cast<int>(n));
         };
@@ -1658,7 +1656,7 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
         currentPlacementMovementCount = 0;
         totalOperationCount = 0;
 
-        for (size_t i = 0; i < noOfServiceDomains; i++)
+        for (std::size_t i = 0; i < noOfServiceDomains; i++)
         {
             auto itData = &(searcherDataList[scrambler[i]]);
 
@@ -1671,7 +1669,7 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
             PlacementUPtr const& pl = itData->state_.PlacementObj;
             PLBConfig const& config = PLBConfig::GetConfig();
 
-            size_t numBatch = 1;
+            std::size_t numBatch = 1;
             if (config.UseBatchPlacement && pl != nullptr &&
                 pl->NewReplicaCount > config.PlacementReplicaCountPerBatch &&
                 (itData->action_.Action == PLBSchedulerActionType::NewReplicaPlacement ||
@@ -1690,7 +1688,7 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
                 searcher_->BatchIndex = 0;
             }
 
-            size_t placementBatchIndex = 0;
+            std::size_t placementBatchIndex = 0;
             while (placementBatchIndex < numBatch)
             {
                 RunSearcher(itData, stats, totalOperationCount, currentPlacementMovementCount, currentBalancingMovementCount);
@@ -1763,7 +1761,7 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
     {
         AcquireExclusiveLock grab(snapshotLock_);
         snapshotsOnEachRefresh_ =
-            shared_ptr<std::pair<Snapshot, Snapshot>>(new pair<Snapshot, Snapshot>(move(*snapshotBeforeRefresh), move(*snapshotAfterRefresh)));
+            std::shared_ptr<std::pair<Snapshot, Snapshot>>(new std::pair<Snapshot, Snapshot>(std::move(*snapshotBeforeRefresh), std::move(*snapshotAfterRefresh)));
     }
 
     for (auto & appToUpgrade : applicationsSafeToUpgrade_)
@@ -1829,17 +1827,17 @@ void PlacementAndLoadBalancing::PassMovementsToFM(ServiceDomain::DomainData * se
 {
     ASSERT_IF(tracingMovementsJobQueueUPtr_ == nullptr, "Tracing movements job queue is null, master:{0}", isMaster_);
     TracingMovementsJob tracingMovementsJob(searcherDomainData);
-    tracingMovementsJobQueueUPtr_->Enqueue(move(tracingMovementsJob));
+    tracingMovementsJobQueueUPtr_->Enqueue(std::move(tracingMovementsJob));
 
     if (!searcherDomainData->movementTable_.empty())
     {
-        failoverManager_.ProcessFailoverUnitMovements(move(searcherDomainData->movementTable_), move(searcherDomainData->dToken_));
+        failoverManager_.ProcessFailoverUnitMovements(std::move(searcherDomainData->movementTable_), std::move(searcherDomainData->dToken_));
         searcherDomainData->movementTable_.clear();
     }
 }
-vector<PlacementAndLoadBalancing::ServiceDomainData> PlacementAndLoadBalancing::GetServiceDomains()
+std::vector<PlacementAndLoadBalancing::ServiceDomainData> PlacementAndLoadBalancing::GetServiceDomains()
 {
-    vector<ServiceDomainData> ret;
+    std::vector<ServiceDomainData> ret;
 
     if (IsDisposed())
     {
@@ -1850,13 +1848,13 @@ vector<PlacementAndLoadBalancing::ServiceDomainData> PlacementAndLoadBalancing::
 
     for (auto it = serviceDomainTable_.begin(); it != serviceDomainTable_.end(); ++it)
     {
-        set<wstring> services;
+        std::set<std::wstring> services;
         for (auto itService = it->second.Services.begin(); itService != it->second.Services.end(); ++itService)
         {
             services.insert(itService->second.ServiceDesc.Name);
         }
 
-        ret.push_back(ServiceDomainData(wstring(it->first), it->second.Scheduler.CurrentAction, move(services)));
+        ret.push_back(ServiceDomainData(std::wstring(it->first), it->second.Scheduler.CurrentAction, std::move(services)));
     }
 
     return ret;
@@ -1917,14 +1915,14 @@ PlacementAndLoadBalancing::TracingMovementsJob::TracingMovementsJob(ServiceDomai
         itFTMovement != searcherDomainData->movementTable_.end();
         ++itFTMovement)
     {
-        domainFTMovements_.push_back(make_pair(searcherDomainData->dToken_.DecisionId, itFTMovement->second));
+        domainFTMovements_.push_back(std::make_pair(searcherDomainData->dToken_.DecisionId, itFTMovement->second));
     }
 
 }
 
 PlacementAndLoadBalancing::TracingMovementsJob::TracingMovementsJob(TracingMovementsJob && other)
-    : tracingMovementsStopwatch_(move(other.tracingMovementsStopwatch_)),
-    domainFTMovements_(move(other.domainFTMovements_))
+    : tracingMovementsStopwatch_(std::move(other.tracingMovementsStopwatch_)),
+    domainFTMovements_(std::move(other.domainFTMovements_))
 {
 }
 
@@ -1932,8 +1930,8 @@ PlacementAndLoadBalancing::TracingMovementsJob & PlacementAndLoadBalancing::Trac
 {
     if (this != &other)
     {
-        tracingMovementsStopwatch_ = move(other.tracingMovementsStopwatch_);
-        domainFTMovements_ = move(other.domainFTMovements_);
+        tracingMovementsStopwatch_ = std::move(other.tracingMovementsStopwatch_);
+        domainFTMovements_ = std::move(other.domainFTMovements_);
     }
 
     return *this;
@@ -1994,21 +1992,21 @@ void PlacementAndLoadBalancing::TracingMovementsJobQueue::OnFinishItems()
 /// <param name="traceDetail">if set to <c>true</c> [trace all details].</param>
 /// <param name="updateMetricConnections">if set to <c>true</c> we update the [Metric Connections Graph]. This is only false when we're using updateservice as a result of a domain split.</param>
 /// <returns>(errorCode, skipUpdate)</returns>
-pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDescription && serviceDescription, bool forceUpdate, bool traceDetail, bool updateMetricConnections, bool skipServicePackageUpdate)
+std::pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDescription && serviceDescription, bool forceUpdate, bool traceDetail, bool updateMetricConnections, bool skipServicePackageUpdate)
 {
     auto itServiceIdMap = serviceToIdMap_.find(serviceDescription.Name);
     if (serviceDescription.ServiceId == 0 && itServiceIdMap == serviceToIdMap_.end())
     {
         // This is a new service, we need to assign next service ID to it.
         serviceDescription.ServiceId = nextServiceId_++;
-        serviceToIdMap_.insert(make_pair(serviceDescription.Name, serviceDescription.ServiceId));
+        serviceToIdMap_.insert(std::make_pair(serviceDescription.Name, serviceDescription.ServiceId));
         plbStatistics_.AddService(serviceDescription);
     }
     else
     {
         if (itServiceIdMap == serviceToIdMap_.end())
         {
-            return make_pair(ErrorCodeValue::ServiceNotFound, false);
+            return std::make_pair(ErrorCodeValue::ServiceNotFound, false);
         }
 
         // Service already exists, reuse the existing service ID.
@@ -2024,10 +2022,10 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
         {
             // In case when service gets created before the application (possible for application created before v4.5)
             // we need to keep track of this application as well, so we assign new AppID to it.
-            appIter = applicationToIdMap_.insert(make_pair(serviceDescription.ApplicationName, nextApplicationId_++)).first;
-            ApplicationDescription appDescription(move(wstring(serviceDescription.ApplicationName)));
+            appIter = applicationToIdMap_.insert(std::make_pair(serviceDescription.ApplicationName, nextApplicationId_++)).first;
+            ApplicationDescription appDescription(std::move(std::wstring(serviceDescription.ApplicationName)));
             appDescription.ApplicationId = appIter->second;
-            appIt = applicationTable_.insert(make_pair(appDescription.ApplicationId, Application(move(appDescription)))).first;
+            appIt = applicationTable_.insert(std::make_pair(appDescription.ApplicationId, Application(std::move(appDescription)))).first;
             if (applicationTable_.size() == 1)
             {
                 nextApplicationToBeTraced_ = applicationTable_.begin()->first;
@@ -2047,7 +2045,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
             if (appIt == applicationTable_.end())
             {
                 Trace.ApplicationNotFound(serviceDescription.ApplicationName, serviceDescription.ApplicationId, serviceDescription.Name);
-                return make_pair(ErrorCodeValue::ApplicationInstanceDeleted, false);
+                return std::make_pair(ErrorCodeValue::ApplicationInstanceDeleted, false);
             }
 
             appHasScaleoutOrCapacity = appIt->second.ApplicationDesc.HasScaleoutOrCapacity();
@@ -2102,8 +2100,8 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
 
             auto servicePackageId = nextServicePackageIndex_;
             serviceDescription.ServicePackageId = servicePackageId;
-            servicePackageToIdMap_.insert(make_pair(description.ServicePackageIdentifier, nextServicePackageIndex_++));
-            itServicePackage = servicePackageTable_.insert(make_pair(servicePackageId, ServicePackage(move(description)))).first;
+            servicePackageToIdMap_.insert(std::make_pair(description.ServicePackageIdentifier, nextServicePackageIndex_++));
+            itServicePackage = servicePackageTable_.insert(std::make_pair(servicePackageId, ServicePackage(std::move(description)))).first;
             appIt->second.AddServicePackage(itServicePackage->second.Description);
             plbStatistics_.AddServicePackage(itServicePackage->second.Description);
             Trace.UpdateServicePackage(itServicePackage->second.Description.Name, itServicePackage->second.Description);
@@ -2138,7 +2136,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
         }
         else
         {
-            return make_pair(ErrorCodeValue::ServiceAffinityChainNotSupported, false);
+            return std::make_pair(ErrorCodeValue::ServiceAffinityChainNotSupported, false);
         }
     }
 
@@ -2146,7 +2144,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
     {
         if (!CheckClusterResource(serviceDescription))
         {
-            return make_pair(ErrorCodeValue::InsufficientClusterCapacity, false);
+            return std::make_pair(ErrorCodeValue::InsufficientClusterCapacity, false);
         }
 
         if (PLBConfig::GetConfig().ValidatePlacementConstraint && !IsMaster && !serviceDescription.PlacementConstraints.empty())
@@ -2154,7 +2152,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
             if (!CheckConstraintKeyDefined(serviceDescription))
             {
                 Trace.ConstraintKeyUndefined(serviceDescription.Name, serviceDescription.PlacementConstraints);
-                return make_pair(ErrorCodeValue::ConstraintKeyUndefined, false);
+                return std::make_pair(ErrorCodeValue::ConstraintKeyUndefined, false);
             }
             else
             {
@@ -2172,13 +2170,13 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
     PLBConfig & config = PLBConfig::GetConfig();
     // we take a copy of the metrics instead of reference since
     // we can use it later for reattaching FT's in case the service is being redefined.
-    vector<ServiceMetric> metrics = serviceDescription.Metrics;
+    std::vector<ServiceMetric> metrics = serviceDescription.Metrics;
     ASSERT_IF(metrics.empty(), "Service metrics should not be empty");
     //store a copy of existing failoverUnits and original metrics
-    vector<FailoverUnit> relatedFailoverUnits;
-    vector<ServiceMetric> originalMetrics;
+    std::vector<FailoverUnit> relatedFailoverUnits;
+    std::vector<ServiceMetric> originalMetrics;
     //domains to be merged: we only use this when we aren't supposed to update metric connections...(i.e during domain split)
-    set<ServiceDomain::DomainId> domains;
+    std::set<ServiceDomain::DomainId> domains;
     bool areRelatedFailoverUnitsStateful = false;
     //freshly affinitized as child, but parent hasn't been created yet.
     bool isParentAbsent = false;
@@ -2193,12 +2191,12 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
         auto autoScalingPolicy = serviceDescription.AutoScalingPolicy;
         if (autoScalingPolicy.Mechanism->Kind == ScalingMechanismKind::PartitionInstanceCount)
         {
-            InstanceCountScalingMechanismSPtr mechanism = static_pointer_cast<InstanceCountScalingMechanism>(serviceDescription.AutoScalingPolicy.Mechanism);
+            InstanceCountScalingMechanismSPtr mechanism = std::static_pointer_cast<InstanceCountScalingMechanism>(serviceDescription.AutoScalingPolicy.Mechanism);
             minCount = mechanism->MinimumInstanceCount;
         }
         if (autoScalingPolicy.Mechanism->Kind == ScalingMechanismKind::AddRemoveIncrementalNamedPartition)
         {
-            AddRemoveIncrementalNamedPartitionScalingMechanismSPtr mechanism = static_pointer_cast<AddRemoveIncrementalNamedPartitionScalingMechanism>(serviceDescription.AutoScalingPolicy.Mechanism);
+            AddRemoveIncrementalNamedPartitionScalingMechanismSPtr mechanism = std::static_pointer_cast<AddRemoveIncrementalNamedPartitionScalingMechanism>(serviceDescription.AutoScalingPolicy.Mechanism);
             minCount = mechanism->MinimumPartitionCount;
         }
         if (minCount == 0)
@@ -2219,7 +2217,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
             if (!isAutoScalingPolicyValid(serviceDescription))
             {
                 Trace.InvalidAutoScaleMinCount(serviceDescription.Name);
-                return make_pair(ErrorCodeValue::InvalidServiceScalingPolicy, false);
+                return std::make_pair(ErrorCodeValue::InvalidServiceScalingPolicy, false);
             }
         }
     }
@@ -2263,7 +2261,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                     if (!isAutoScalingPolicyValid(serviceDescription))
                     {
                         Trace.InvalidAutoScaleMinCount(serviceDescription.Name);
-                        return make_pair(ErrorCodeValue::InvalidServiceScalingPolicy, false);
+                        return std::make_pair(ErrorCodeValue::InvalidServiceScalingPolicy, false);
                     }
                 }
                 //inquires whether the affinity relationship was changed
@@ -2282,10 +2280,10 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
             }
             for (auto iter = relatedFailoverUnits.begin(); iter != relatedFailoverUnits.end(); ++iter)
             {
-                wstring serviceName = serviceDescription.Name;
+                std::wstring serviceName = serviceDescription.Name;
                 // Delete failover unit by id and name
-                FailoverUnitDescription fuDescription(iter->FUId, move(serviceName), serviceDescription.ServiceId);
-                itServiceDomain->second.UpdateFailoverUnit(move(fuDescription), Common::Stopwatch::Now(), false);
+                FailoverUnitDescription fuDescription(iter->FUId, std::move(serviceName), serviceDescription.ServiceId);
+                itServiceDomain->second.UpdateFailoverUnit(std::move(fuDescription), Common::Stopwatch::Now(), false);
             }
         }
 
@@ -2402,7 +2400,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
         if (it != dependedServiceToDomainTable_.end())
         {
             DBGASSERT_IF(it->second.empty(), "dependedServiceToDomainTable entry shouldn't contain 0 domains for service {0}", serviceDescription.Name);
-            vector<wstring> dependentDomains;
+            std::vector<std::wstring> dependentDomains;
             dependentDomains.reserve(it->second.size());
             for (auto domainIt = it->second.begin(); domainIt != it->second.end(); ++domainIt)
             {
@@ -2499,7 +2497,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
         ServiceDomain newDomain(ServiceDomain::DomainId(newDomainId), *this);
 
         std::wstring prefix = ServiceDomain::GetDomainIdPrefix(newDomainId);
-        itNewDomain = serviceDomainTable_.insert(make_pair(move(prefix), move(newDomain))).first;
+        itNewDomain = serviceDomainTable_.insert(std::make_pair(std::move(prefix), std::move(newDomain))).first;
 
         if (traceDetail)
         {
@@ -2510,7 +2508,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
     if (appHasScaleoutOrCapacity)
     {
         // No need to check if application exists because it is added above and we're under lock
-        AddApplicationToDomain(applicationTable_.find(serviceDescription.ApplicationId)->second.ApplicationDesc, itNewDomain, vector<wstring>());
+        AddApplicationToDomain(applicationTable_.find(serviceDescription.ApplicationId)->second.ApplicationDesc, itNewDomain, std::vector<std::wstring>());
     }
     //if paren't hasnt been created yet, we add depended service to itNewDomain
     if (isParentAbsent)
@@ -2538,7 +2536,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
         }
     }
 
-    AddServiceToDomain(move(serviceDescription), itNewDomain);
+    AddServiceToDomain(std::move(serviceDescription), itNewDomain);
 
     AutoScaler & autoScaler = itNewDomain->second.AutoScalerComponent;
     autoScaler.AddService(serviceId, serviceScalingExpiry);
@@ -2570,9 +2568,9 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                     "original metrics size does not match with load entry size in failover unit. MetricsSize:{0}, PrimaryEntry:{1}, SecondaryEntry:{2}",
                     originalMetrics.size(), ft.PrimaryEntries.size(), ft.SecondaryEntries.size());
 
-                vector<unsigned int> primaryEntries;
-                vector<unsigned int> secondaryEntries;
-                map<Federation::NodeId, std::vector<unsigned int>> newSecondaryEntriesMap;
+                std::vector<unsigned int> primaryEntries;
+                std::vector<unsigned int> secondaryEntries;
+                std::map<Federation::NodeId, std::vector<unsigned int>> newSecondaryEntriesMap;
 
                 for (int j = 0; j < metrics.size(); ++j)
                 {
@@ -2617,15 +2615,15 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                 }
 
                 //We create FailoverUnit with all default values for Move and Load costs
-                FailoverUnit newFt(move(newFTDescription), move(primaryEntries), move(secondaryEntries),
-                    move(newSecondaryEntriesMap), service.GetDefaultMoveCost(ReplicaRole::Primary), service.GetDefaultMoveCost(ReplicaRole::Secondary),
-                    serviceDescription.OnEveryNode, move(ft.ResourceLoadMap), scalingExpiry);
+                FailoverUnit newFt(std::move(newFTDescription), std::move(primaryEntries), std::move(secondaryEntries),
+                    std::move(newSecondaryEntriesMap), service.GetDefaultMoveCost(ReplicaRole::Primary), service.GetDefaultMoveCost(ReplicaRole::Secondary),
+                    serviceDescription.OnEveryNode, std::move(ft.ResourceLoadMap), scalingExpiry);
 
                 //Recostructing FailoverUnit by updating with original primary and secondary load costs
                 for (int j = 0; j < metrics.size(); ++j)
                 {
-                    wstring const & metricName = metrics[j].Name;
-                    for (size_t k = 0; k < originalMetrics.size(); ++k)
+                    std::wstring const & metricName = metrics[j].Name;
+                    for (std::size_t k = 0; k < originalMetrics.size(); ++k)
                     {
                         // If the metric also defined before and it is not default value (updated by service report load),
                         // we should keep the reported load
@@ -2634,13 +2632,13 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                         {
                             if (areRelatedFailoverUnitsStateful && ft.IsPrimaryLoadReported[k])
                             {
-                                newFt.UpdateLoad(ReplicaRole::Primary, static_cast<size_t>(j), ft.PrimaryEntries[k], this->Settings);
+                                newFt.UpdateLoad(ReplicaRole::Primary, static_cast<std::size_t>(j), ft.PrimaryEntries[k], this->Settings);
                             }
                             if (!this->Settings.UseSeparateSecondaryLoad)
                             {
                                 if (ft.IsSecondaryLoadReported[k])
                                 {
-                                    newFt.UpdateLoad(ReplicaRole::Secondary, static_cast<size_t>(j), ft.SecondaryEntries[k], this->Settings);
+                                    newFt.UpdateLoad(ReplicaRole::Secondary, static_cast<std::size_t>(j), ft.SecondaryEntries[k], this->Settings);
                                 }
                             }
                             else
@@ -2652,7 +2650,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                                         auto itMap = ft.SecondaryEntriesMap.find(it->first);
                                         if (itMap != ft.SecondaryEntriesMap.end())
                                         {
-                                            newFt.UpdateLoad(ReplicaRole::Secondary, static_cast<size_t>(j), itMap->second[k], this->Settings, true, it->first);
+                                            newFt.UpdateLoad(ReplicaRole::Secondary, static_cast<std::size_t>(j), itMap->second[k], this->Settings, true, it->first);
                                         }
                                     }
                                 }
@@ -2676,7 +2674,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                 // Failover units that were deleted for update are reattached to service here. If service is missing in serviceToDomainTable_
                 // assert is neccessary, because PLB would lose track of service failover units completely.
                 ASSERT_IF(itServiceToDomain2 == serviceToDomainTable_.end(), "Service {0} doesn't exist in service to domain id table", newFt.FuDescription.ServiceId);
-                itServiceToDomain2->second->second.AddFailoverUnit(move(newFt), Stopwatch::Now());
+                itServiceToDomain2->second->second.AddFailoverUnit(std::move(newFt), Stopwatch::Now());
             }
         }
     }
@@ -2690,7 +2688,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
     {
         DBGASSERT_IF(!metricConnections_.AreMetricsConnected(itDomain->second.Metrics) && PLBConfig::GetConfig().SplitDomainEnabled, "Metrics aren't connected for: {0}", itDomain->second.Id);
     }
-    return make_pair(ErrorCodeValue::Success, false);
+    return std::make_pair(ErrorCodeValue::Success, false);
 }
 
 bool PlacementAndLoadBalancing::IsAffinityChain(ServiceDescription & serviceDescription) const
@@ -2843,7 +2841,7 @@ bool PlacementAndLoadBalancing::CheckClusterResourceForReservation(ApplicationDe
     for (auto const& capacityDescription : appDescription.AppCapacities)
     {
         PLBConfig const& config = PLBConfig::GetConfig();
-        wstring const& metricName = capacityDescription.first;
+        std::wstring const& metricName = capacityDescription.first;
         auto itNodeBufferPercentage = config.NodeBufferPercentage.find(metricName);
         double nodeBufferPercentage = itNodeBufferPercentage != config.NodeBufferPercentage.end() ? itNodeBufferPercentage->second : 0.0;
 
@@ -2928,7 +2926,7 @@ bool PlacementAndLoadBalancing::CheckClusterResourceForReservation(ApplicationDe
         remainingReservation = remainingReservation - reservationLoadUsed;
         if (remainingReservation < 0)
         {
-            wstring errorMessage = wformatString("Remaining reservation load ({0}) is smaller than zero for metric {1} when updating application {2}",
+            std::wstring errorMessage = wformatString("Remaining reservation load ({0}) is smaller than zero for metric {1} when updating application {2}",
                 remainingReservation,
                 metricName,
                 appDescription.Name);
@@ -3069,7 +3067,7 @@ void PlacementAndLoadBalancing::UpdateAppReservedCapacity(ApplicationDescription
         return;
     }
 
-    map<wstring, ApplicationCapacitiesDescription> const& appCapacity = desc.AppCapacities;
+    std::map<std::wstring, ApplicationCapacitiesDescription> const& appCapacity = desc.AppCapacities;
     for (auto it = appCapacity.begin(); it != appCapacity.end(); ++it)
     {
         int capacity = it->second.ReservationCapacity * desc.MinimumNodes;
@@ -3085,7 +3083,7 @@ void PlacementAndLoadBalancing::UpdateAppReservedCapacity(ApplicationDescription
 
 }
 
-void PlacementAndLoadBalancing::AddAppReservedMetricCapacity(wstring const& metricName, unsigned int capacity)
+void PlacementAndLoadBalancing::AddAppReservedMetricCapacity(std::wstring const& metricName, unsigned int capacity)
 {
     auto it = totalReservedCapacity_.find(metricName);
     if (it != totalReservedCapacity_.end())
@@ -3094,11 +3092,11 @@ void PlacementAndLoadBalancing::AddAppReservedMetricCapacity(wstring const& metr
     }
     else
     {
-        totalReservedCapacity_.insert(make_pair(metricName, capacity));
+        totalReservedCapacity_.insert(std::make_pair(metricName, capacity));
     }
 }
 
-void PlacementAndLoadBalancing::DeleteAppReservedMetricCapacity(wstring const& metricName, unsigned int capacity)
+void PlacementAndLoadBalancing::DeleteAppReservedMetricCapacity(std::wstring const& metricName, unsigned int capacity)
 {
     auto it = totalReservedCapacity_.find(metricName);
     ASSERT_IF(it == totalReservedCapacity_.end(), "Metric {0} should be in reserved capacity table {1}", metricName);
@@ -3297,11 +3295,11 @@ void PlacementAndLoadBalancing::UpdateServiceDomainId(ServiceDomainTable::iterat
 void PlacementAndLoadBalancing::AddServiceToDomain(ServiceDescription && serviceDescription, ServiceDomainTable::iterator itDomain)
 {
     // add the service to domain id mappings
-    bool inserted = serviceToDomainTable_.insert(make_pair(serviceDescription.ServiceId, itDomain)).second;
+    bool inserted = serviceToDomainTable_.insert(std::make_pair(serviceDescription.ServiceId, itDomain)).second;
     ASSERT_IFNOT(inserted, "Insert service to domain id mapping failed");
 
     // add the metrics to domain id mappings...
-    vector<ServiceMetric> const& metrics = serviceDescription.Metrics;
+    std::vector<ServiceMetric> const& metrics = serviceDescription.Metrics;
     for (auto itMetric = metrics.begin(); itMetric != metrics.end(); ++itMetric)
     {
         auto itMetricToDomain = metricToDomainTable_.find(itMetric->Name);
@@ -3323,7 +3321,7 @@ void PlacementAndLoadBalancing::AddServiceToDomain(ServiceDescription && service
 
     // add the service to domain
     Trace.AddServiceToServiceDomain(itDomain->second.Id, serviceDescription.Name);
-    itDomain->second.AddService(move(serviceDescription));
+    itDomain->second.AddService(std::move(serviceDescription));
 }
 
 /// <summary>
@@ -3334,7 +3332,7 @@ void PlacementAndLoadBalancing::AddServiceToDomain(ServiceDescription && service
 bool PlacementAndLoadBalancing::AddApplicationToDomain(
     ApplicationDescription const& applicationDescription,
     ServiceDomainTable::iterator itDomain,
-    vector<wstring> const& oldMetrics,
+    std::vector<std::wstring> const& oldMetrics,
     bool changedAppMetrics)
 {
     bool domainChanged = false;
@@ -3343,7 +3341,7 @@ bool PlacementAndLoadBalancing::AddApplicationToDomain(
         return false;
     }
 
-    wstring const& applicationName = applicationDescription.Name;
+    std::wstring const& applicationName = applicationDescription.Name;
     std::uint64_t applicationId = applicationDescription.ApplicationId;
     // add the service to domain id mappings
     auto appIt = applicationToDomainTable_.find(applicationId);
@@ -3351,7 +3349,7 @@ bool PlacementAndLoadBalancing::AddApplicationToDomain(
     if (appIt == applicationToDomainTable_.end())
     {
         domainChanged = true;
-        applicationToDomainTable_.insert(make_pair(applicationId, itDomain)).second;
+        applicationToDomainTable_.insert(std::make_pair(applicationId, itDomain)).second;
         Trace.AddApplicationToServiceDomain(applicationName, itDomain->second.Id);
     }
     else if (appIt->second != itDomain)
@@ -3385,7 +3383,7 @@ bool PlacementAndLoadBalancing::AddApplicationToDomain(
             //in case application was MOVED from one domain to another without a merge...
             if (oldDomain != serviceDomainTable_.end())
             {
-                oldDomain->second.RemoveMetric(wstring(it->second.MetricName), domainChanged);
+                oldDomain->second.RemoveMetric(std::wstring(it->second.MetricName), domainChanged);
             }
         }
     }
@@ -3406,11 +3404,11 @@ bool PlacementAndLoadBalancing::AddApplicationToDomain(
 /// </summary>
 /// <param name="domainIds">The domain ids.</param>
 /// <returns></returns>
-PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancing::MergeDomains(set<ServiceDomain::DomainId> const& domainIds)
+PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancing::MergeDomains(std::set<ServiceDomain::DomainId> const& domainIds)
 {
     ASSERT_IF(domainIds.empty(), "Service domains empty");
 
-    set<ServiceDomain::DomainId> domainPrefixSet;
+    std::set<ServiceDomain::DomainId> domainPrefixSet;
     for (auto it = domainIds.begin(); it != domainIds.end(); it++)
     {
         auto prefix = ServiceDomain::GetDomainIdPrefix(*it);
@@ -3430,7 +3428,7 @@ PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancin
     for (auto itDepended = dependedServiceToDomainTable_.begin(); itDepended != dependedServiceToDomainTable_.end(); ++itDepended)
     {
         auto &v = itDepended->second;
-        auto itNewEnd = remove_if(v.begin(), v.end(), [&](ServiceDomainTable::iterator toFind) -> bool { return domainPrefixSet.find(toFind->first) != domainPrefixSet.end(); });
+        auto itNewEnd = std::remove_if(v.begin(), v.end(), [&](ServiceDomainTable::iterator toFind) -> bool { return domainPrefixSet.find(toFind->first) != domainPrefixSet.end(); });
         if (itNewEnd != v.end())
         {
             v.erase(itNewEnd, v.end());
@@ -3445,7 +3443,7 @@ PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancin
 
         // modify service mapping
         Uint64UnorderedMap<Service> const& services = itCurrentDomain->second.Services;
-        set<std::uint64_t> applicationIds;
+        std::set<std::uint64_t> applicationIds;
         for (auto itService = services.begin(); itService != services.end(); ++itService)
         {
             auto itServiceToDomain = serviceToDomainTable_.find(itService->second.ServiceDesc.ServiceId);
@@ -3465,7 +3463,7 @@ PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancin
         }
 
         // modify metric mapping
-        map<wstring, ServiceDomainMetric> const& metrics = itCurrentDomain->second.Metrics;
+        std::map<std::wstring, ServiceDomainMetric> const& metrics = itCurrentDomain->second.Metrics;
         for (auto itMetric = metrics.begin(); itMetric != metrics.end(); ++itMetric)
         {
             auto itMetricToDomain = metricToDomainTable_.find(itMetric->first);
@@ -3474,7 +3472,7 @@ PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancin
         }
 
         Trace.MergeServiceDomain(itFirstDomain->first, itCurrentDomain->first);
-        itFirstDomain->second.MergeDomain(move(itCurrentDomain->second));
+        itFirstDomain->second.MergeDomain(std::move(itCurrentDomain->second));
 
         serviceDomainTable_.erase(*it);
     }
@@ -3489,7 +3487,7 @@ PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancin
 /// <param name="domainIter">The ServiceDomain iterator.</param>
 void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainIter)
 {
-    wstring domainId = domainIter->first;
+    std::wstring domainId = domainIter->first;
 
     Trace.SplitServiceDomainStart(domainId, serviceDomainTable_.size());
 
@@ -3502,8 +3500,8 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
         return;
     }
     //This codesection lists everything that needs to be emptied
-    vector<ServiceDescription> serviceDescriptions;
-    vector<FailoverUnit> failoverUnits;
+    std::vector<ServiceDescription> serviceDescriptions;
+    std::vector<FailoverUnit> failoverUnits;
     for (auto it = remainingServices.begin(); it != remainingServices.end(); ++it)
     {
         ServiceDescription serviceDescription = it->second.ServiceDesc;
@@ -3530,10 +3528,10 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
     for (auto it = serviceDescriptions.begin(); it != serviceDescriptions.end(); ++it)
     {
         ServiceDescription serviceDescription = *it;
-        vector<wstring> deletedMetrics;
+        std::vector<std::wstring> deletedMetrics;
         bool depended;
         std::uint64_t applicationId;
-        wstring affinitizedService;
+        std::wstring affinitizedService;
 
         domainIter->second.DeleteService(serviceDescription.ServiceId, serviceDescription.Name, applicationId, deletedMetrics, depended, affinitizedService, false);
 
@@ -3560,7 +3558,7 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
         }
     }
     //check for leftover applications...
-    vector<std::uint64_t> applicationsToDisconnect;
+    std::vector<std::uint64_t> applicationsToDisconnect;
     for (auto it = applicationToDomainTable_.begin(); it != applicationToDomainTable_.end(); it++)
     {
         if (it->second->second.Id == domainIter->second.Id)
@@ -3577,7 +3575,7 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
     for (auto it = serviceDescriptions.begin(); it != serviceDescriptions.end(); ++it)
     {
         ServiceDescription serviceDescription(*it);
-        InternalUpdateService(move(ServiceDescription(*it)), false, false, false);
+        InternalUpdateService(std::move(ServiceDescription(*it)), false, false, false);
     }
     //re-add every FT...
     for (auto iter = failoverUnits.begin(); iter != failoverUnits.end(); ++iter)
@@ -3587,7 +3585,7 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
         // Failover units are reattached to services after domain split here. If service is missing in serviceToDomainTable_
         // assert is neccessary, because PLB would lose track of service failover units completely.
         ASSERT_IF(itServiceToDomain == serviceToDomainTable_.end(), "Service {0} doesn't exist in service to domain id table", failoverUnit.FuDescription.ServiceId);
-        itServiceToDomain->second->second.AddFailoverUnit(move(failoverUnit), Stopwatch::Now());
+        itServiceToDomain->second->second.AddFailoverUnit(std::move(failoverUnit), Stopwatch::Now());
     }
 
 
@@ -3603,7 +3601,7 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
 /// <returns>
 /// Returns whether the [DeleteService] was successful.
 /// </returns>
-bool PlacementAndLoadBalancing::InternalDeleteService(wstring const& serviceName, bool permanentDelete, bool assertFailoverUnitEmpty)
+bool PlacementAndLoadBalancing::InternalDeleteService(std::wstring const& serviceName, bool permanentDelete, bool assertFailoverUnitEmpty)
 {
     //this is what we will return at the end of the function.
     bool deleted = false;
@@ -3623,7 +3621,7 @@ bool PlacementAndLoadBalancing::InternalDeleteService(wstring const& serviceName
         auto itCurrentDomain = itServiceToDomain->second;
 
         //metrics which must be disconnected because of this service delete...
-        vector<wstring> metricsToDisconnect;
+        std::vector<std::wstring> metricsToDisconnect;
         std::uint64_t applicationId(0);
 
         auto itService = itCurrentDomain->second.Services.find(serviceId);
@@ -3648,7 +3646,7 @@ bool PlacementAndLoadBalancing::InternalDeleteService(wstring const& serviceName
         {
             metricConnections_.AddOrRemoveMetricConnectionsForService(serviceDesc.Metrics, false);
             //removing metric connections with the application...
-            ChangeServiceMetricsForApplication(serviceDesc.ApplicationId, serviceName, vector<ServiceMetric>(), serviceDesc.Metrics);
+            ChangeServiceMetricsForApplication(serviceDesc.ApplicationId, serviceName, std::vector<ServiceMetric>(), serviceDesc.Metrics);
             //removing metric connections due to affinity as child...
             if (!serviceDesc.AffinitizedService.empty())
             {
@@ -3722,10 +3720,10 @@ bool PlacementAndLoadBalancing::InternalDeleteService(wstring const& serviceName
         }
 
         //metrics that disappear as a result of the service delete
-        vector<wstring> deletedMetrics;
+        std::vector<std::wstring> deletedMetrics;
         //will be set to true if the delete results in a broken affinity relationship
         bool depended;
-        wstring affinitizedService;
+        std::wstring affinitizedService;
         itCurrentDomain->second.DeleteService(serviceId, serviceName, applicationId, deletedMetrics, depended, affinitizedService, assertFailoverUnitEmpty);
 
         if (!affinitizedService.empty())
@@ -3780,7 +3778,7 @@ bool PlacementAndLoadBalancing::InternalDeleteService(wstring const& serviceName
         }
 
         // Removes the Service from the diagnostic table's tracking
-        plbDiagnosticsSPtr_->RemoveService(wstring(serviceName));
+        plbDiagnosticsSPtr_->RemoveService(std::wstring(serviceName));
         deleted = true;
 
         //remove the service from the service package
@@ -3800,11 +3798,11 @@ void PlacementAndLoadBalancing::AddDependedServiceToDomain(std::wstring const& s
 
     if (it == dependedServiceToDomainTable_.end())
     {
-        it = dependedServiceToDomainTable_.insert(make_pair(wstring(service), vector<ServiceDomainTable::iterator>())).first;
+        it = dependedServiceToDomainTable_.insert(std::make_pair(std::wstring(service), std::vector<ServiceDomainTable::iterator>())).first;
     }
 
     auto& domains = it->second;
-    if (find(domains.begin(), domains.end(), itDomain) == domains.end())
+    if (std::find(domains.begin(), domains.end(), itDomain) == domains.end())
     {
         domains.push_back(itDomain);
     }
@@ -3822,12 +3820,12 @@ void PlacementAndLoadBalancing::DeleteDependedServiceToDomain(DependedServiceToD
 
 void PlacementAndLoadBalancing::InternalUpdateFailoverUnit(FailoverUnitDescription && failoverUnitDescription)
 {
-    pendingFailoverUnitUpdates_.push_back(make_pair(move(failoverUnitDescription), Stopwatch::Now()));
+    pendingFailoverUnitUpdates_.push_back(std::make_pair(std::move(failoverUnitDescription), Stopwatch::Now()));
 }
 
-void PlacementAndLoadBalancing::InternalDeleteFailoverUnit(wstring && serviceName, Guid fuId)
+void PlacementAndLoadBalancing::InternalDeleteFailoverUnit(std::wstring && serviceName, Guid fuId)
 {
-    pendingFailoverUnitUpdates_.push_back(make_pair(FailoverUnitDescription(fuId, move(serviceName)), Stopwatch::Now()));
+    pendingFailoverUnitUpdates_.push_back(std::make_pair(FailoverUnitDescription(fuId, std::move(serviceName)), Stopwatch::Now()));
 }
 
 bool PlacementAndLoadBalancing::ProcessUpdateFailoverUnit(FailoverUnitDescription && failoverUnitDescription, StopwatchTime timeStamp)
@@ -3851,17 +3849,17 @@ bool PlacementAndLoadBalancing::ProcessUpdateFailoverUnit(FailoverUnitDescriptio
     if (!failoverUnitDescription.IsDeleted)
     {
         //If it's not supposed to be deleted no need to update the PLBDiagnostics module here, proceed as usual
-        return itServiceToDomain->second->second.UpdateFailoverUnit(move(failoverUnitDescription), timeStamp);
+        return itServiceToDomain->second->second.UpdateFailoverUnit(std::move(failoverUnitDescription), timeStamp);
     }
     else
     {
         auto serviceName = failoverUnitDescription.ServiceName;
         auto fUId = failoverUnitDescription.FUId;
         //If it's supposed to be deleted, then update the PLBDiagnostics module if the delete succeeds and return true
-        if (itServiceToDomain->second->second.UpdateFailoverUnit(move(failoverUnitDescription), timeStamp))
+        if (itServiceToDomain->second->second.UpdateFailoverUnit(std::move(failoverUnitDescription), timeStamp))
         {
 
-            plbDiagnosticsSPtr_->RemoveFailoverUnit(move(serviceName), fUId);
+            plbDiagnosticsSPtr_->RemoveFailoverUnit(std::move(serviceName), fUId);
 
             return true;
         }
@@ -3875,7 +3873,7 @@ bool PlacementAndLoadBalancing::ProcessUpdateFailoverUnit(FailoverUnitDescriptio
 void PlacementAndLoadBalancing::InternalUpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMoveCost)
 {
     // TODO: should we use Now as timestamp?
-    pendingLoadsOrMoveCosts_.push_back(make_pair(move(loadOrMoveCost), Stopwatch::Now()));
+    pendingLoadsOrMoveCosts_.push_back(std::make_pair(std::move(loadOrMoveCost), Stopwatch::Now()));
 }
 
 void PlacementAndLoadBalancing::ProcessUpdateLoadOrMoveCost(LoadOrMoveCostDescription && loadOrMoveCost, StopwatchTime timeStamp)
@@ -3891,7 +3889,7 @@ void PlacementAndLoadBalancing::ProcessUpdateLoadOrMoveCost(LoadOrMoveCostDescri
 
     if (itServiceToDomain != serviceToDomainTable_.end())
     {
-        itServiceToDomain->second->second.UpdateLoadOrMoveCost(move(loadOrMoveCost), timeStamp);
+        itServiceToDomain->second->second.UpdateLoadOrMoveCost(std::move(loadOrMoveCost), timeStamp);
     }
 }
 
@@ -3900,9 +3898,9 @@ void PlacementAndLoadBalancing::TriggerUpdateTargetReplicaCount(Common::Guid con
     failoverManager_.UpdateFailoverUnitTargetReplicaCount(failoverUnitId, targetReplicaSetSize);
 }
 
-size_t PlacementAndLoadBalancing::GetMovementThreshold(size_t existingReplicaCount, size_t absoluteThreshold, double percentageThreshold)
+std::size_t PlacementAndLoadBalancing::GetMovementThreshold(std::size_t existingReplicaCount, std::size_t absoluteThreshold, double percentageThreshold)
 {
-    size_t maxReplicasToMove = SIZE_MAX;
+    std::size_t maxReplicasToMove = SIZE_MAX;
 
     if (absoluteThreshold != 0)
     {
@@ -3911,7 +3909,7 @@ size_t PlacementAndLoadBalancing::GetMovementThreshold(size_t existingReplicaCou
 
     if (percentageThreshold > 0.0)
     {
-        size_t maxMovesBasedOnPercentage = static_cast<size_t>(ceil(percentageThreshold * existingReplicaCount));
+        std::size_t maxMovesBasedOnPercentage = static_cast<std::size_t>(ceil(percentageThreshold * existingReplicaCount));
         if (maxMovesBasedOnPercentage < maxReplicasToMove)
         {
             // always pick the more conservative value.
@@ -3928,11 +3926,11 @@ size_t PlacementAndLoadBalancing::GetMovementThreshold(size_t existingReplicaCou
 }
 
 //Logic for calculating number of allowed movements...
-size_t PlacementAndLoadBalancing::GetAllowedMovements(
+std::size_t PlacementAndLoadBalancing::GetAllowedMovements(
     PLBSchedulerAction action,
-    size_t existingReplicaCount,
-    size_t currentPlacementMovementCount,
-    size_t currentBalancingMovementCount)
+    std::size_t existingReplicaCount,
+    std::size_t currentPlacementMovementCount,
+    std::size_t currentBalancingMovementCount)
 {
     //this value isnt used anyway for phases other than creationwithmove and balancing.....
     if (!action.IsCreationWithMove() && !action.IsBalancing())
@@ -3940,18 +3938,18 @@ size_t PlacementAndLoadBalancing::GetAllowedMovements(
         return SIZE_MAX;
     }
 
-    size_t allowedMovements = SIZE_MAX;
-    size_t threshold = GetMovementThreshold(existingReplicaCount,
+    std::size_t allowedMovements = SIZE_MAX;
+    std::size_t threshold = GetMovementThreshold(existingReplicaCount,
         PLBConfig::GetConfig().GlobalMovementThrottleThreshold,
         PLBConfig::GetConfig().GlobalMovementThrottleThresholdPercentage);
-    size_t placementThreshold = GetMovementThreshold(existingReplicaCount,
+    std::size_t placementThreshold = GetMovementThreshold(existingReplicaCount,
         PLBConfig::GetConfig().GlobalMovementThrottleThresholdForPlacement,
         PLBConfig::GetConfig().GlobalMovementThrottleThresholdPercentageForPlacement);
-    size_t balancingThreshold = GetMovementThreshold(existingReplicaCount,
+    std::size_t balancingThreshold = GetMovementThreshold(existingReplicaCount,
         PLBConfig::GetConfig().GlobalMovementThrottleThresholdForBalancing,
         PLBConfig::GetConfig().GlobalMovementThrottleThresholdPercentageForBalancing);
-    size_t globalPlacementMoveCount = globalPlacementMovementCounter_.GetCount();
-    size_t globalBalancingMoveCount = globalBalancingMovementCounter_.GetCount();
+    std::size_t globalPlacementMoveCount = globalPlacementMovementCounter_.GetCount();
+    std::size_t globalBalancingMoveCount = globalBalancingMovementCounter_.GetCount();
 
     //using threshold for total number of movements...
     if (threshold != 0)
@@ -3971,7 +3969,7 @@ size_t PlacementAndLoadBalancing::GetAllowedMovements(
     {
         if (placementThreshold > (globalPlacementMoveCount + currentPlacementMovementCount) && placementThreshold != 0)
         {
-            allowedMovements = min(
+            allowedMovements = std::min(
                 allowedMovements,
                 placementThreshold - (globalPlacementMoveCount + currentPlacementMovementCount)
             );
@@ -3982,7 +3980,7 @@ size_t PlacementAndLoadBalancing::GetAllowedMovements(
     {
         if (balancingThreshold  >(globalBalancingMoveCount + currentBalancingMovementCount) && balancingThreshold != 0)
         {
-            allowedMovements = min(
+            allowedMovements = std::min(
                 allowedMovements,
                 balancingThreshold - (globalBalancingMoveCount + currentBalancingMovementCount)
             );
@@ -3992,7 +3990,7 @@ size_t PlacementAndLoadBalancing::GetAllowedMovements(
     return allowedMovements;
 }
 
-void PlacementAndLoadBalancing::BeginRefresh(vector<ServiceDomain::DomainData> & searcherDataList, ServiceDomainStats & stats, StopwatchTime refreshTime)
+void PlacementAndLoadBalancing::BeginRefresh(std::vector<ServiceDomain::DomainData> & searcherDataList, ServiceDomainStats & stats, StopwatchTime refreshTime)
 {
     PLBConfig const& config = PLBConfig::GetConfig();
 
@@ -4022,7 +4020,7 @@ void PlacementAndLoadBalancing::BeginRefresh(vector<ServiceDomain::DomainData> &
 
     //Determine the Next PLB Action
     bool createSearcher = false;
-    size_t totalMovementThrottledFailoverUnits = 0;
+    std::size_t totalMovementThrottledFailoverUnits = 0;
 
     for (auto it = serviceDomainTable_.begin(); it != serviceDomainTable_.end(); ++it)
     {
@@ -4038,7 +4036,7 @@ void PlacementAndLoadBalancing::BeginRefresh(vector<ServiceDomain::DomainData> &
             // This is not a valid situation and it is most likely that we have a bug in our code.
             // It is dangerous to assert in production because it may repeat on PLB failover.
             // In this case, we should just skip the service domain and emit an error trace.
-            wstring errorMessage = wformatString("Invalid action for domain {0}: Action = {1}",
+            std::wstring errorMessage = wformatString("Invalid action for domain {0}: Action = {1}",
                 domainData.domainId_,
                 domainData.action_);
             Trace.InternalError(errorMessage);
@@ -4061,7 +4059,7 @@ void PlacementAndLoadBalancing::BeginRefresh(vector<ServiceDomain::DomainData> &
             Trace.PlacementDump(sd.Id, *(domainData.state_.PlacementObj));
         }
 
-        searcherDataList.push_back(move(domainData));
+        searcherDataList.push_back(std::move(domainData));
     }
 
     //Update Throttled FailoverUnit PerfCounters and PendingMovements Base PerfCounters (only the base, since its numerator is updated in RefreshStates)
@@ -4072,12 +4070,12 @@ void PlacementAndLoadBalancing::BeginRefresh(vector<ServiceDomain::DomainData> &
     if (createSearcher)
     {
         stopSearching_.store(false);
-        searcher_ = make_unique<Searcher>(
+        searcher_ = std::make_unique<Searcher>(
             Trace,
             stopSearching_,
             balancingEnabled_,
             plbDiagnosticsSPtr_,
-            static_cast<size_t>(config.YieldDurationPer10ms),
+            static_cast<std::size_t>(config.YieldDurationPer10ms),
             randomSeed_++
             );
     }
@@ -4086,7 +4084,7 @@ void PlacementAndLoadBalancing::BeginRefresh(vector<ServiceDomain::DomainData> &
 
     if (rgDomainId_ != L"" && applicationsInUpgradeCheckRg_.size() > 0)
     {
-        wstring prefix = ServiceDomain::GetDomainIdPrefix(rgDomainId_);
+        std::wstring prefix = ServiceDomain::GetDomainIdPrefix(rgDomainId_);
         auto sdIterator = serviceDomainTable_.find(prefix);
         if (sdIterator != serviceDomainTable_.end())
         {
@@ -4123,13 +4121,13 @@ void PlacementAndLoadBalancing::BeginRefresh(vector<ServiceDomain::DomainData> &
 
 void PlacementAndLoadBalancing::RunSearcher(ServiceDomain::DomainData * searcherDomainData,
     ServiceDomainStats const& stats,
-    size_t& totalOperationCount,
-    size_t& currentPlacementMovementCount,
-    size_t& currentBalancingMovementCount)
+    std::size_t& totalOperationCount,
+    std::size_t& currentPlacementMovementCount,
+    std::size_t& currentBalancingMovementCount)
 {
     this->LoadBalancingCounters->ResetCategoricalCounterCheckStates();
 
-    size_t batchIndex(0);
+    std::size_t batchIndex(0);
     if (searcher_)
     {
         batchIndex = searcher_->BatchIndex;
@@ -4208,7 +4206,7 @@ void PlacementAndLoadBalancing::RunSearcher(ServiceDomain::DomainData * searcher
 
         StopwatchTime domainStartTime = Stopwatch::Now();
 
-        size_t allowedMovements = GetAllowedMovements(searcherDomainData->action_,
+        std::size_t allowedMovements = GetAllowedMovements(searcherDomainData->action_,
             stats.existingReplicaCount_,
             currentPlacementMovementCount,
             currentBalancingMovementCount);
@@ -4231,9 +4229,9 @@ void PlacementAndLoadBalancing::RunSearcher(ServiceDomain::DomainData * searcher
 
         if (!searcherDomainData->isInterrupted_ || !searcherDomainData->action_.IsBalancing())
         {
-            size_t movementCount = 0;
+            std::size_t movementCount = 0;
             std::uint64_t noneMoves = 0, swapMoves = 0, moveMoves = 0, addMoves = 0, promoteMoves = 0, addAndPromoteMoves = 0, voidMoves = 0, dropMoves = 0;
-            for (size_t moveIndex = 0; moveIndex < solution.MaxNumberOfCreationAndMigration; ++moveIndex)
+            for (std::size_t moveIndex = 0; moveIndex < solution.MaxNumberOfCreationAndMigration; ++moveIndex)
             {
                 Movement const& m = solution.GetMovement(moveIndex);
                 if (m.IsValid)
@@ -4300,7 +4298,7 @@ void PlacementAndLoadBalancing::RunSearcher(ServiceDomain::DomainData * searcher
             {
                 solution.OriginalPlacement->BalanceCheckerObj->CalculateMetricStatisticsForTracing(false, solution.SolutionScore, solution.NodeChanges);
             }
-            auto movementTypeTuple = make_tuple(noneMoves, swapMoves, moveMoves, addMoves, promoteMoves, addAndPromoteMoves, voidMoves, dropMoves);
+            auto movementTypeTuple = std::make_tuple(noneMoves, swapMoves, moveMoves, addMoves, promoteMoves, addAndPromoteMoves, voidMoves, dropMoves);
 
             this->LoadBalancingCounters->UpdateCategoricalPerformanceCounters(
                 static_cast<std::uint64_t>(movementCount),
@@ -4348,7 +4346,7 @@ void PlacementAndLoadBalancing::EndRefresh(ServiceDomain::DomainData* searcherDo
                     refreshTime,
                     searcherDomainData->dToken_.DecisionId,
                     searcherDomainData->newAvgStdDev_,
-                    move(searcherDomainData->movementTable_));
+                    std::move(searcherDomainData->movementTable_));
             }
             itServiceDomain->second.UpdateFailoverUnitWithCreationMoves(searcherDomainData->partitionsWithCreations_);
         }
@@ -4373,20 +4371,20 @@ void PlacementAndLoadBalancing::TracePeriodical(ServiceDomainStats& stats, Commo
     {
         // "1" indicates quorum based logic in replicas domain distribution.
         // "0" indicates "+1" logic in replicas domain distribution.
-        vector<int> serviceReplicaDistributionLogic;
-        size_t numberOfServices = serviceToIdMap_.size();
+        std::vector<int> serviceReplicaDistributionLogic;
+        std::size_t numberOfServices = serviceToIdMap_.size();
         serviceReplicaDistributionLogic.reserve(numberOfServices);
 
         bool quorumBasedLogicAllServices =
             settings_.QuorumBasedReplicaDistributionPerFaultDomains ||
             settings_.QuorumBasedReplicaDistributionPerUpgradeDomains;
 
-        map<int, const Service*> serviceTable;
+        std::map<int, const Service*> serviceTable;
         for (auto it = serviceDomainTable_.begin(); it != serviceDomainTable_.end(); ++it)
         {
             for (auto itS = it->second.Services.begin(); itS != it->second.Services.end(); ++itS)
             {
-                serviceTable.insert(pair<int, const Service*>(static_cast<int>(serviceTable.size()), &(itS->second)));
+                serviceTable.insert(std::pair<int, const Service*>(static_cast<int>(serviceTable.size()), &(itS->second)));
 
                 if (quorumBasedLogicAllServices)
                 {
@@ -4401,7 +4399,7 @@ void PlacementAndLoadBalancing::TracePeriodical(ServiceDomainStats& stats, Commo
             }
         }
 
-        wstring nextServiceTypeToBeTraced = serviceTypeTable_.begin()->first;
+        std::wstring nextServiceTypeToBeTraced = serviceTypeTable_.begin()->first;
         Trace.PLBPeriodicalTrace(
             TraceVectorDescriptions<Node, NodeDescription>(
                 nodes_,
@@ -4413,7 +4411,7 @@ void PlacementAndLoadBalancing::TracePeriodical(ServiceDomainStats& stats, Commo
                 &nextApplicationToBeTraced_,
                 PLBConfig::GetConfig().PLBPeriodicalTraceApplicationCount
                 ),
-            TraceDescriptions<wstring, ServiceType, ServiceTypeDescription>(
+            TraceDescriptions<std::wstring, ServiceType, ServiceTypeDescription>(
                 serviceTypeTable_,
                 &nextServiceTypeToBeTraced,
                 UINT_MAX),
@@ -4444,10 +4442,10 @@ bool PlacementAndLoadBalancing::ProcessPendingUpdatesCallerHoldsLock(StopwatchTi
 {
     Stopwatch timer;
     timer.Start();
-    vector<pair<FailoverUnitDescription, StopwatchTime>> fuUpdates;
-    vector<pair<LoadOrMoveCostDescription, StopwatchTime>> loadOrMoveCostUpdates;
-    vector<pair<NodeDescription, StopwatchTime>> nodeUpdates;
-    map<Federation::NodeId, vector<wstring>> nodeImages;
+    std::vector<std::pair<FailoverUnitDescription, StopwatchTime>> fuUpdates;
+    std::vector<std::pair<LoadOrMoveCostDescription, StopwatchTime>> loadOrMoveCostUpdates;
+    std::vector<std::pair<NodeDescription, StopwatchTime>> nodeUpdates;
+    std::map<Federation::NodeId, std::vector<std::wstring>> nodeImages;
     {
         // Lock and set value to false!
         LockAndSetBooleanLock grab(bufferUpdateLock_, false);
@@ -4458,27 +4456,27 @@ bool PlacementAndLoadBalancing::ProcessPendingUpdatesCallerHoldsLock(StopwatchTi
         nodeImages.swap(pendingNodeImagesUpdate_);
     }
 
-    size_t numUpdates = fuUpdates.size() + loadOrMoveCostUpdates.size() + nodeUpdates.size() + nodeImages.size();
+    std::size_t numUpdates = fuUpdates.size() + loadOrMoveCostUpdates.size() + nodeUpdates.size() + nodeImages.size();
 
     for (auto it = nodeUpdates.begin(); it != nodeUpdates.end(); ++it)
     {
-        ProcessUpdateNode(move(it->first), now);
+        ProcessUpdateNode(std::move(it->first), now);
     }
 
     for (auto it = nodeImages.begin(); it != nodeImages.end(); ++it)
     {
-        ProcessUpdateNodeImages(it->first, move(it->second));
+        ProcessUpdateNodeImages(it->first, std::move(it->second));
     }
 
     bool fuChangeShouldInterrupt = false;
     for (auto it = fuUpdates.begin(); it != fuUpdates.end(); ++it)
     {
-        fuChangeShouldInterrupt |= ProcessUpdateFailoverUnit(move(it->first), now);
+        fuChangeShouldInterrupt |= ProcessUpdateFailoverUnit(std::move(it->first), now);
     }
 
     for (auto it = loadOrMoveCostUpdates.begin(); it != loadOrMoveCostUpdates.end(); ++it)
     {
-        ProcessUpdateLoadOrMoveCost(move(it->first), now);
+        ProcessUpdateLoadOrMoveCost(std::move(it->first), now);
     }
 
     timer.Stop();
@@ -4532,7 +4530,7 @@ Application const* PlacementAndLoadBalancing::GetApplicationPtrCallerHoldsLock(s
     }
 }
 
-void PlacementAndLoadBalancing::ForEachDomain(function<void(ServiceDomain &)> processor)
+void PlacementAndLoadBalancing::ForEachDomain(std::function<void(ServiceDomain &)> processor)
 {
     for (auto it = serviceDomainTable_.begin(); it != serviceDomainTable_.end(); ++it)
     {
@@ -4540,7 +4538,7 @@ void PlacementAndLoadBalancing::ForEachDomain(function<void(ServiceDomain &)> pr
     }
 }
 
-void PlacementAndLoadBalancing::ForEachDomain(function<void(ServiceDomain const&)> processor) const
+void PlacementAndLoadBalancing::ForEachDomain(std::function<void(ServiceDomain const&)> processor) const
 {
     for (auto it = serviceDomainTable_.begin(); it != serviceDomainTable_.end(); ++it)
     {
@@ -4567,16 +4565,16 @@ void PlacementAndLoadBalancing::AddFailoverUnitMovement(
     auto it = movementList.find(movement.Partition->PartitionId);
     if (it == movementList.end())
     {
-        it = movementList.insert(make_pair(fuId, FailoverUnitMovement(
+        it = movementList.insert(std::make_pair(fuId, FailoverUnitMovement(
             fuId,
-            wstring(movement.Service->Name),
+            std::wstring(movement.Service->Name),
             movement.Service->IsStateful,
             movement.Partition->Version,
             movement.Partition->IsInTransition,
-            vector<FailoverUnitMovement::PLBAction>()))).first;
+            std::vector<FailoverUnitMovement::PLBAction>()))).first;
     }
 
-    vector<FailoverUnitMovement::PLBAction> & actions = it->second.Actions;
+    std::vector<FailoverUnitMovement::PLBAction> & actions = it->second.Actions;
     Federation::NodeId sourceNode;
     Federation::NodeId targetNode;
     FailoverUnitMovementType::Enum moveType;
@@ -4669,7 +4667,7 @@ void PlacementAndLoadBalancing::AddFailoverUnitMovement(
     actions.push_back(FailoverUnitMovement::PLBAction(sourceNode, targetNode, moveType, schedulerAction));
 }
 
-bool PlacementAndLoadBalancing::DoAllReplicasMatch(vector<ReplicaDescription> const& replicas) const
+bool PlacementAndLoadBalancing::DoAllReplicasMatch(std::vector<ReplicaDescription> const& replicas) const
 {
     for (ReplicaDescription const& replica : replicas)
     {
@@ -4728,10 +4726,10 @@ bool PlacementAndLoadBalancing::IsPLBStable(Guid const & fuId)
     {
         for (auto it = serviceDomainTable_.begin(); it != serviceDomainTable_.end(); it++)
         {
-            auto it2 = find_if(
+            auto it2 = std::find_if(
                 it->second.FailoverUnits.begin(),
                 it->second.FailoverUnits.end(),
-                [&](pair<Guid, FailoverUnit> const & failoverUnit) -> bool { return failoverUnit.second.FUId == fuId; });
+                [&](std::pair<Guid, FailoverUnit> const & failoverUnit) -> bool { return failoverUnit.second.FUId == fuId; });
 
             if (it2 != it->second.FailoverUnits.end())
             {
@@ -4755,7 +4753,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerPromoteToPrimary(std::wstrin
 
     //Called to make sure that the FM's update version is in sync with the PLB's -- timing issues can cause inconsistent results otherwise
     CheckAndProcessPendingUpdates();
-    map<Guid, FailoverUnitMovement> movementList;
+    std::map<Guid, FailoverUnitMovement> movementList;
     std::unique_ptr<FailoverUnit> failoverUnitPtr;
     bool isStateful = false;
     ServiceDomainTable::iterator itServiceDomain;
@@ -4800,7 +4798,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerPromoteToPrimary(std::wstrin
             return ErrorCodeValue::FMFailoverUnitNotFound;
         }
 
-        failoverUnitPtr = make_unique<FailoverUnit>(iterator->second);
+        failoverUnitPtr = std::make_unique<FailoverUnit>(iterator->second);
     }
 
     auto & failoverUnit = *failoverUnitPtr;
@@ -4824,7 +4822,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerPromoteToPrimary(std::wstrin
         return ErrorCodeValue::PLBNotReady;
     }
 
-    vector<FailoverUnitMovement::PLBAction> actions;
+    std::vector<FailoverUnitMovement::PLBAction> actions;
     Common::ErrorCode candidateErrorRetVal = TriggerPromoteToPrimaryHelper(
         serviceName,
         failoverUnit,
@@ -4853,13 +4851,13 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerPromoteToPrimary(std::wstrin
     }
 
     movementList.insert(
-        make_pair(failoverUnit.FUId, FailoverUnitMovement(
+        std::make_pair(failoverUnit.FUId, FailoverUnitMovement(
             failoverUnit.FUId,
-            wstring(failoverUnit.FuDescription.ServiceName),
+            std::wstring(failoverUnit.FuDescription.ServiceName),
             isStateful,
             failoverUnit.FuDescription.Version,
             failoverUnit.FuDescription.IsInTransition,
-            move(actions))));
+            std::move(actions))));
 
     auto moveIt = movementList.find(failoverUnit.FUId);
     if (moveIt != movementList.end())
@@ -4870,7 +4868,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerPromoteToPrimary(std::wstrin
 
     StopSearcher();
 
-    failoverManager_.ProcessFailoverUnitMovements(move(movementList), DecisionToken(guid, 1));
+    failoverManager_.ProcessFailoverUnitMovements(std::move(movementList), DecisionToken(guid, 1));
 
     return ErrorCodeValue::Success;
 }
@@ -4883,13 +4881,13 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerPromoteToPrimaryHelper(
     bool force,
     PLBSchedulerActionType::Enum schedulerAction)
 {
-    vector<FailoverUnitMovement::PLBAction> tempActions;
+    std::vector<FailoverUnitMovement::PLBAction> tempActions;
 
     bool newPrimaryExists = false;
-    vector<ReplicaDescription>::const_iterator newPrimaryReplica;
+    std::vector<ReplicaDescription>::const_iterator newPrimaryReplica;
 
     bool primaryExists = false;
-    vector<ReplicaDescription>::const_iterator primaryReplica;
+    std::vector<ReplicaDescription>::const_iterator primaryReplica;
 
     for (auto it = failoverUnit.FuDescription.Replicas.begin(); it != failoverUnit.FuDescription.Replicas.end(); ++it)
     {
@@ -4970,7 +4968,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerSwapPrimary(
     }
 
     CheckAndProcessPendingUpdates();
-    map<Guid, FailoverUnitMovement> movementList;
+    std::map<Guid, FailoverUnitMovement> movementList;
     std::unique_ptr<FailoverUnit> failoverUnitPtr;
     bool isStateful = false;
     ServiceDomainTable::iterator itServiceDomain;
@@ -5014,7 +5012,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerSwapPrimary(
             return ErrorCodeValue::FMFailoverUnitNotFound;
         }
 
-        failoverUnitPtr = make_unique<FailoverUnit>(iterator->second);
+        failoverUnitPtr = std::make_unique<FailoverUnit>(iterator->second);
     }
 
     auto & failoverUnit = *failoverUnitPtr;
@@ -5038,7 +5036,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerSwapPrimary(
         return ErrorCodeValue::PLBNotReady;
     }
 
-    vector<FailoverUnitMovement::PLBAction> actions;
+    std::vector<FailoverUnitMovement::PLBAction> actions;
 
     Common::ErrorCode candidateErrorRetVal = chooseRandom ?
         FindRandomReplicaHelper(serviceName,
@@ -5079,13 +5077,13 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerSwapPrimary(
     }
 
     movementList.insert(
-        make_pair(failoverUnit.FUId, FailoverUnitMovement(
+        std::make_pair(failoverUnit.FUId, FailoverUnitMovement(
             failoverUnit.FUId,
-            wstring(failoverUnit.FuDescription.ServiceName),
+            std::wstring(failoverUnit.FuDescription.ServiceName),
             isStateful,
             failoverUnit.FuDescription.Version,
             failoverUnit.FuDescription.IsInTransition,
-            move(actions))));
+            std::move(actions))));
 
     auto moveIt = movementList.find(failoverUnit.FUId);
     if (moveIt != movementList.end())
@@ -5096,7 +5094,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerSwapPrimary(
 
     StopSearcher();
 
-    failoverManager_.ProcessFailoverUnitMovements(move(movementList), DecisionToken(guid, 1));
+    failoverManager_.ProcessFailoverUnitMovements(std::move(movementList), DecisionToken(guid, 1));
     return ErrorCode().Success();
 }
 
@@ -5105,11 +5103,11 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerSwapPrimaryHelper(
     FailoverUnit const & failoverUnit,
     Federation::NodeId currentPrimary,
     Federation::NodeId newPrimary,
-    vector<FailoverUnitMovement::PLBAction>& actions,
+    std::vector<FailoverUnitMovement::PLBAction>& actions,
     bool force,
     PLBSchedulerActionType::Enum schedulerAction)
 {
-    vector<FailoverUnitMovement::PLBAction> tempActions;
+    std::vector<FailoverUnitMovement::PLBAction> tempActions;
     for (ReplicaDescription const& replica : failoverUnit.FuDescription.Replicas)
     {
         if (replica.CurrentRole == ReplicaRole::Primary)
@@ -5219,7 +5217,7 @@ Common::ErrorCode PlacementAndLoadBalancing::SnapshotConstraintChecker(
         }
 
         PlacementUPtr const& pl = snapState.PlacementObj;
-        CandidateSolution solution(&(*pl), vector<Movement>(), vector<Movement>(), PLBSchedulerActionType::ConstraintCheck);
+        CandidateSolution solution(&(*pl), std::vector<Movement>(), std::vector<Movement>(), PLBSchedulerActionType::ConstraintCheck);
         TempSolution tempSolution(solution);
         NodeEntry *currentEntry = nullptr, *futureEntry = nullptr;
         auto & tracePtr = Trace;
@@ -5271,13 +5269,13 @@ Common::ErrorCode PlacementAndLoadBalancing::SnapshotConstraintChecker(
                     Trace.MoveReplicaOrInstance(L"Partition Is not Movable");
                 }
 
-                return ErrorCode(ErrorCodeValue::PLBNotReady, move(notReadyErrMsg));
+                return ErrorCode(ErrorCodeValue::PLBNotReady, std::move(notReadyErrMsg));
             }
 
-            vector<Movement> migrates(1, role == ReplicaRole::Primary ? Movement::CreateMigratePrimaryMovement(replicaPtr->Partition, futureEntry, settings_.IsTestMode) :
+            std::vector<Movement> migrates(1, role == ReplicaRole::Primary ? Movement::CreateMigratePrimaryMovement(replicaPtr->Partition, futureEntry, settings_.IsTestMode) :
                 Movement::Create(replicaPtr, futureEntry));
 
-            CandidateSolution newSolution(&(*pl), vector<Movement>(), move(migrates), PLBSchedulerActionType::ConstraintCheck);
+            CandidateSolution newSolution(&(*pl), std::vector<Movement>(), std::move(migrates), PLBSchedulerActionType::ConstraintCheck);
             TempSolution newTempSolution(newSolution);
             std::wstring errMsg = L"";
             bool isValid = snapState.CheckerObj->CheckSolutionForTriggerMigrateReplicaValidity(newTempSolution, replicaPtr, errMsg);
@@ -5285,7 +5283,7 @@ Common::ErrorCode PlacementAndLoadBalancing::SnapshotConstraintChecker(
             if (!isValid)
             {
                 Trace.MoveReplicaOrInstance(L"ConstraintNotSatisfied");
-                return ErrorCode(ErrorCodeValue::ConstraintNotSatisfied, move(errMsg));
+                return ErrorCode(ErrorCodeValue::ConstraintNotSatisfied, std::move(errMsg));
             }
         }
         else
@@ -5304,7 +5302,7 @@ Common::ErrorCode PlacementAndLoadBalancing::SnapshotConstraintChecker(
     else
     {
         Trace.MoveReplicaOrInstance(L"Snapshot does not exist");
-        return ErrorCode(ErrorCodeValue::PLBNotReady, move(notReadyErrMsg));
+        return ErrorCode(ErrorCodeValue::PLBNotReady, std::move(notReadyErrMsg));
     }
 
     return ErrorCode().Success();
@@ -5336,7 +5334,7 @@ Common::ErrorCode PlacementAndLoadBalancing::FindRandomReplicaHelper(
 
     while (nodes.size() != 0)
     {
-        size_t indexToRemove = 0;
+        std::size_t indexToRemove = 0;
         auto nodeId = [&nodes, &randomEng, &indexToRemove]() -> Federation::NodeId
         {
             return nodes[indexToRemove = randomEng.Next(static_cast<int>(nodes.size()))];
@@ -5361,7 +5359,7 @@ Common::ErrorCode PlacementAndLoadBalancing::FindRandomReplicaHelper(
     }
 
     std::wstring errMsg = force ? L"No suitable node was found" : L"No nodes satisfied all the constraints";
-    return ErrorCode(ErrorCodeValue::ConstraintNotSatisfied, move(errMsg));
+    return ErrorCode(ErrorCodeValue::ConstraintNotSatisfied, std::move(errMsg));
 }
 
 std::pair<Common::ErrorCode, std::vector<Federation::NodeId>> PlacementAndLoadBalancing::FindRandomNodes(
@@ -5380,13 +5378,13 @@ std::pair<Common::ErrorCode, std::vector<Federation::NodeId>> PlacementAndLoadBa
         auto const& itServiceId = serviceToIdMap_.find(serviceName);
         if (itServiceId == serviceToIdMap_.end())
         {
-            return make_pair(ErrorCode(ErrorCodeValue::ServiceNotFound, L"ServiceNotFound"), returnSet);
+            return std::make_pair(ErrorCode(ErrorCodeValue::ServiceNotFound, L"ServiceNotFound"), returnSet);
         }
 
         auto itServiceToDomain = serviceToDomainTable_.find(itServiceId->second);
         if (itServiceToDomain == serviceToDomainTable_.end())
         {
-            return make_pair(ErrorCode(ErrorCodeValue::ServiceNotFound, L"ServiceNotFound"), returnSet);
+            return std::make_pair(ErrorCode(ErrorCodeValue::ServiceNotFound, L"ServiceNotFound"), returnSet);
         }
 
         domainId = (itServiceToDomain->second)->first;
@@ -5417,10 +5415,10 @@ std::pair<Common::ErrorCode, std::vector<Federation::NodeId>> PlacementAndLoadBa
         }
 
         PlacementUPtr const& pl = snapState.PlacementObj;
-        CandidateSolution solution(&(*pl), vector<Movement>(), vector<Movement>(), PLBSchedulerActionType::ConstraintCheck);
+        CandidateSolution solution(&(*pl), std::vector<Movement>(), std::vector<Movement>(), PLBSchedulerActionType::ConstraintCheck);
         TempSolution tempSolution(solution);
 
-        for (size_t i = 0; i < pl->PartitionCount; ++i)
+        for (std::size_t i = 0; i < pl->PartitionCount; ++i)
         {
             PartitionEntry const& partition = pl->SelectPartition(i);
 
@@ -5444,7 +5442,7 @@ std::pair<Common::ErrorCode, std::vector<Federation::NodeId>> PlacementAndLoadBa
         if (replicaPtr)
         {
             Trace.MoveReplicaOrInstance(L"Replica Pointer Valid");
-            return make_pair(ErrorCode().Success(), snapState.CheckerObj->NodesAvailableForTriggerRandomMove(tempSolution, replicaPtr, randomEng, force));
+            return std::make_pair(ErrorCode().Success(), snapState.CheckerObj->NodesAvailableForTriggerRandomMove(tempSolution, replicaPtr, randomEng, force));
         }
         else
         {
@@ -5455,23 +5453,23 @@ std::pair<Common::ErrorCode, std::vector<Federation::NodeId>> PlacementAndLoadBa
                 if (cachedFUState.FuDescription.Version != failoverUnit.FuDescription.Version)
                 {
                     Trace.MoveReplicaOrInstance(L"Replica was not found because of a Version Mismatch between the FailoverUnits in the Resource Balancer snapshot and current state.");
-                    return make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"Replica was not found because of a Version Mismatch between the FailoverUnits in the Resource Balancer snapshot and current state."), returnSet);
+                    return std::make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"Replica was not found because of a Version Mismatch between the FailoverUnits in the Resource Balancer snapshot and current state."), returnSet);
                 }
             }
             else
             {
                 Trace.MoveReplicaOrInstance(L"FailoverUnit was Not Found in the Resource Balancer's Snapshot");
-                return make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"FailoverUnit was Not Found in the Snapshot."), returnSet);
+                return std::make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"FailoverUnit was Not Found in the Snapshot."), returnSet);
             }
 
             Trace.MoveReplicaOrInstance(L"The replica pointer was not found despite state consistency between the FM and Resource Balancer.");
-            return make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"The replica pointer was not found despite state consistency between the FM and PLB."), returnSet);
+            return std::make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"The replica pointer was not found despite state consistency between the FM and PLB."), returnSet);
         }
     }
     else
     {
         Trace.MoveReplicaOrInstance(L"Returning Empty NodeSet by Default");
-        return make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"The Resource Balancer has not yet bootstrapped a snapshot of the cluster state."), returnSet);
+        return std::make_pair(ErrorCode(ErrorCodeValue::PLBNotReady, L"The Resource Balancer has not yet bootstrapped a snapshot of the cluster state."), returnSet);
     }
 }
 
@@ -5481,12 +5479,12 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerMoveSecondaryHelper(
     FailoverUnit const & failoverUnit,
     Federation::NodeId currentSecondary,
     Federation::NodeId newSecondary,
-    vector<FailoverUnitMovement::PLBAction>& actions,
+    std::vector<FailoverUnitMovement::PLBAction>& actions,
     bool force,
     PLBSchedulerActionType::Enum schedulerAction,
     bool isStatefull)
 {
-    vector<FailoverUnitMovement::PLBAction> tempActions;
+    std::vector<FailoverUnitMovement::PLBAction> tempActions;
     for (ReplicaDescription const& replica : failoverUnit.FuDescription.Replicas)
     {
         if (replica.NodeId == newSecondary)
@@ -5559,7 +5557,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerMoveSecondary(
 
     // Called to make sure that the FM's update version is in sync with the PLB's -- timing issues can cause inconsistent results otherwise
     CheckAndProcessPendingUpdates();
-    map<Guid, FailoverUnitMovement> movementList;
+    std::map<Guid, FailoverUnitMovement> movementList;
     std::unique_ptr<FailoverUnit> failoverUnitPtr;
     ServiceDomainTable::iterator itServiceDomain;
     bool isStateful = false;
@@ -5603,7 +5601,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerMoveSecondary(
             return ErrorCodeValue::FMFailoverUnitNotFound;
         }
 
-        failoverUnitPtr = make_unique<FailoverUnit>(iterator->second);
+        failoverUnitPtr = std::make_unique<FailoverUnit>(iterator->second);
     }
 
     auto & failoverUnit = *failoverUnitPtr;
@@ -5627,7 +5625,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerMoveSecondary(
         return ErrorCodeValue::PLBNotReady;
     }
 
-    vector<FailoverUnitMovement::PLBAction> actions;
+    std::vector<FailoverUnitMovement::PLBAction> actions;
 
     Common::ErrorCode candidateErrorRetVal = chooseRandom ?
         FindRandomReplicaHelper(
@@ -5670,13 +5668,13 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerMoveSecondary(
     }
 
     movementList.insert(
-        make_pair(failoverUnit.FUId, FailoverUnitMovement(
+        std::make_pair(failoverUnit.FUId, FailoverUnitMovement(
             failoverUnit.FUId,
-            wstring(failoverUnit.FuDescription.ServiceName),
+            std::wstring(failoverUnit.FuDescription.ServiceName),
             isStateful,
             failoverUnit.FuDescription.Version,
             failoverUnit.FuDescription.IsInTransition,
-            move(actions))));
+            std::move(actions))));
 
     auto moveIt = movementList.find(failoverUnit.FUId);
     if (moveIt != movementList.end())
@@ -5687,7 +5685,7 @@ Common::ErrorCode PlacementAndLoadBalancing::TriggerMoveSecondary(
 
     StopSearcher();
 
-    failoverManager_.ProcessFailoverUnitMovements(move(movementList), DecisionToken(guid, 1));
+    failoverManager_.ProcessFailoverUnitMovements(std::move(movementList), DecisionToken(guid, 1));
     return ErrorCode().Success();
 }
 
@@ -5697,17 +5695,17 @@ Snapshot PlacementAndLoadBalancing::TakeSnapShot()
     timer.Start();
     Trace.SnapshotStart();
 
-    map<wstring, ServiceDomain::DomainData> serviceDomainMap;
+    std::map<std::wstring, ServiceDomain::DomainData> serviceDomainMap;
 
     for (auto iter = serviceDomainTable_.begin(); iter != serviceDomainTable_.end(); ++iter)
     {
         ServiceDomain::DomainData domainData = iter->second.TakeSnapshot(plbDiagnosticsSPtr_);
-        serviceDomainMap.insert(pair<wstring, ServiceDomain::DomainData>(iter->first, move(domainData)));
+        serviceDomainMap.insert(std::pair<std::wstring, ServiceDomain::DomainData>(iter->first, std::move(domainData)));
     }
 
     // We want to snapshot metrics that do have capacity but no services.
-    wstring prefix = L"";
-    unique_ptr<ServiceDomain> tempDomainUPtr;
+    std::wstring prefix = L"";
+    std::unique_ptr<ServiceDomain> tempDomainUPtr;
     for (auto metricCapacity : clusterMetricCapacity_)
     {
         if (metricToDomainTable_.find(metricCapacity.first) == metricToDomainTable_.end())
@@ -5717,7 +5715,7 @@ Snapshot PlacementAndLoadBalancing::TakeSnapShot()
             {
                 auto domainId = GenerateDefaultDomainId(metricCapacity.first);
                 prefix = ServiceDomain::GetDomainIdPrefix(domainId);
-                tempDomainUPtr = make_unique<ServiceDomain>(move(domainId), *this);
+                tempDomainUPtr = std::make_unique<ServiceDomain>(std::move(domainId), *this);
             }
             tempDomainUPtr->AddMetric(metricCapacity.first, false);
         }
@@ -5726,12 +5724,12 @@ Snapshot PlacementAndLoadBalancing::TakeSnapShot()
     if (prefix != L"")
     {
         ServiceDomain::DomainData domainData = tempDomainUPtr->TakeSnapshot(plbDiagnosticsSPtr_);
-        serviceDomainMap.insert(pair<wstring, ServiceDomain::DomainData>(prefix, move(domainData)));
+        serviceDomainMap.insert(std::pair<std::wstring, ServiceDomain::DomainData>(prefix, std::move(domainData)));
     }
 
-    Snapshot snapshot = move(Snapshot(move(serviceDomainMap)));
+    Snapshot snapshot = std::move(Snapshot(std::move(serviceDomainMap)));
 
-    wstring rgDomainId = L"";
+    std::wstring rgDomainId = L"";
     auto const& itCpuDomain = metricToDomainTable_.find(*ServiceModel::Constants::SystemMetricNameCpuCores);
     if (itCpuDomain != metricToDomainTable_.end())
     {
@@ -5766,9 +5764,9 @@ void PlacementAndLoadBalancing::TrackDroppedPLBMovements()
 
             while (!droppedMovementQueue_.empty())
             {
-                auto droppedMovementTuple = move(droppedMovementQueue_.front());
-                EmitCRMOperationIgnoredTrace(get<0>(droppedMovementTuple), get<1>(droppedMovementTuple), get<2>(droppedMovementTuple));
-                plbDiagnosticsSPtr_->TrackDroppedPLBMovement(get<0>(droppedMovementTuple));
+                auto droppedMovementTuple = std::move(droppedMovementQueue_.front());
+                EmitCRMOperationIgnoredTrace(std::get<0>(droppedMovementTuple), std::get<1>(droppedMovementTuple), std::get<2>(droppedMovementTuple));
+                plbDiagnosticsSPtr_->TrackDroppedPLBMovement(std::get<0>(droppedMovementTuple));
                 droppedMovementQueue_.pop();
             }
 
@@ -5834,7 +5832,7 @@ void PlacementAndLoadBalancing::OnDroppedPLBMovement(Common::Guid const& failove
 {
     {
         AcquireExclusiveLock grab(droppedMovementLock_);
-        droppedMovementQueue_.push(make_tuple(failoverUnitId, reason, decisionId));
+        droppedMovementQueue_.push(std::make_tuple(failoverUnitId, reason, decisionId));
     }
 }
 
@@ -5845,7 +5843,7 @@ void PlacementAndLoadBalancing::OnDroppedPLBMovements(std::map<Common::Guid, Fai
 
         for (auto it = droppedMovements.begin(); it != droppedMovements.end(); ++it)
         {
-            droppedMovementQueue_.push(make_tuple(it->second.FailoverUnitId, reason, decisionId));
+            droppedMovementQueue_.push(std::make_tuple(it->second.FailoverUnitId, reason, decisionId));
         }
     }
 }
@@ -5865,7 +5863,7 @@ void PlacementAndLoadBalancing::OnFMBusy()
 Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResult(ServiceModel::ClusterLoadInformationQueryResult & queryResult)
 {
     std::vector<ServiceModel::LoadMetricInformation> loadMetricInformationVec;
-    map<wstring, ServiceModel::LoadMetricInformation> metricsMap;
+    std::map<std::wstring, ServiceModel::LoadMetricInformation> metricsMap;
     std::shared_ptr<std::pair<Snapshot, Snapshot>> snapshots;
 
     //this section is under snapshotLock_
@@ -5908,7 +5906,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
 
         for (auto i = pl.LBDomains.begin(); i != pl.LBDomains.end(); ++i)
         {
-            vector<Metric> const & metrics = i->Metrics;
+            std::vector<Metric> const & metrics = i->Metrics;
             for (auto j = metrics.begin(); j != metrics.end(); ++j)
             {
                 ServiceModel::LoadMetricInformation loadMetricInformation;
@@ -5961,8 +5959,8 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
             // Use global load balancing domain,
             // as it contains info for all metrics in a system
             auto& globalLBDomain = pl.LBDomains.back();
-            vector<Metric> const & metrics = globalLBDomain.Metrics;
-            size_t metricIdx = 0;
+            std::vector<Metric> const & metrics = globalLBDomain.Metrics;
+            std::size_t metricIdx = 0;
             for (auto j = metrics.begin(); j != metrics.end(); ++j, ++metricIdx)
             {
                 ServiceModel::LoadMetricInformation & loadMetricInformation = metricsMap[j->Name];
@@ -6039,22 +6037,22 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
             }
         }
 
-        for (size_t i = 0; i < pl.NodeCount; ++i)
+        for (std::size_t i = 0; i < pl.NodeCount; ++i)
         {
             NodeEntry const & node = pl.SelectNode(i);
-            size_t globalMetricCount = pl.GlobalMetricCount;
-            size_t totalMetricCount = pl.TotalMetricCount;
-            size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
+            std::size_t globalMetricCount = pl.GlobalMetricCount;
+            std::size_t totalMetricCount = pl.TotalMetricCount;
+            std::size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
 
-            for (size_t j = 0; j < globalMetricCount; ++j)
+            for (std::size_t j = 0; j < globalMetricCount; ++j)
             {
                 // Application reserved load has only global metric load info
                 std::int64_t nodeReservedLoad = pl.ApplicationReservedLoads.HasKey(&node) ?
                     pl.ApplicationReservedLoads.operator[](&node).Values[j] :
                     0;
-                size_t totalIndex = globalMetricStartIndex + j;
+                std::size_t totalIndex = globalMetricStartIndex + j;
                 std::int64_t nodeLoad = node.Loads.Values[totalIndex] + nodeReservedLoad;
-                wstring metricName = pl.LBDomains.back().Metrics[j].Name;
+                std::wstring metricName = pl.LBDomains.back().Metrics[j].Name;
                 ServiceModel::LoadMetricInformation & loadMetricInformation = metricsMap[metricName];
 
                 double loadValue;
@@ -6090,7 +6088,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
         loadMetricInformationVec.push_back(i->second);
     }
 
-    queryResult = move(ServiceModel::ClusterLoadInformationQueryResult(startTimeUtc, endTimeUtc, move(loadMetricInformationVec)));
+    queryResult = std::move(ServiceModel::ClusterLoadInformationQueryResult(startTimeUtc, endTimeUtc, std::move(loadMetricInformationVec)));
     return ErrorCode::Success();
 }
 
@@ -6115,7 +6113,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetNodeLoadInformationQueryResult(F
         if (iter->second.state_.PlacementObj)
         {
             Placement const& pl = *(iter->second.state_.PlacementObj);
-            for (size_t j = 0; j< pl.NodeCount; ++j)
+            for (std::size_t j = 0; j< pl.NodeCount; ++j)
             {
                 NodeEntry const & node = pl.SelectNode(j);
 
@@ -6124,18 +6122,18 @@ Common::ErrorCode PlacementAndLoadBalancing::GetNodeLoadInformationQueryResult(F
                     continue;
                 }
 
-                size_t globalMetricCount = pl.GlobalMetricCount;
-                size_t totalMetricCount = pl.TotalMetricCount;
-                size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
+                std::size_t globalMetricCount = pl.GlobalMetricCount;
+                std::size_t totalMetricCount = pl.TotalMetricCount;
+                std::size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
 
-                for (size_t i = 0; i < globalMetricCount; ++i)
+                for (std::size_t i = 0; i < globalMetricCount; ++i)
                 {
                     std::int64_t nodeReservedLoad = pl.ApplicationReservedLoads.HasKey(&node) ?
                         pl.ApplicationReservedLoads.operator[](&node).Values[i] :
                         0;
-                    size_t totalIndex = globalMetricStartIndex + i;
+                    std::size_t totalIndex = globalMetricStartIndex + i;
                     std::int64_t nodeLoad = node.Loads.Values[totalIndex] + nodeReservedLoad;
-                    wstring metricName = pl.LBDomains.back().Metrics[i].Name;
+                    std::wstring metricName = pl.LBDomains.back().Metrics[i].Name;
 
                     std::int64_t nodeTotalCapacity = node.TotalCapacities.Values[i];
                     std::int64_t nodeReaminingCapacity = 0;
@@ -6163,7 +6161,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetNodeLoadInformationQueryResult(F
                     }
 
                     ServiceModel::NodeLoadMetricInformation nodeLoadMetricInformation;
-                    nodeLoadMetricInformation.Name = move(metricName);
+                    nodeLoadMetricInformation.Name = std::move(metricName);
                     nodeLoadMetricInformation.IsCapacityViolation = isCapacityViolation;
                     if (nodeLoadMetricInformation.Name == ServiceModel::Constants::SystemMetricNameCpuCores)
                     {
@@ -6207,13 +6205,13 @@ Common::ErrorCode PlacementAndLoadBalancing::GetNodeLoadInformationQueryResult(F
     }
 
     queryResult = ServiceModel::NodeLoadInformationQueryResult();
-    queryResult.put_NodeLoadMetricInformation(move(nodeLoadMetricInformationList));
+    queryResult.put_NodeLoadMetricInformation(std::move(nodeLoadMetricInformationList));
     return ErrorCode::Success();
 }
 
 ServiceModel::UnplacedReplicaInformationQueryResult PlacementAndLoadBalancing::GetUnplacedReplicaInformationQueryResult(std::wstring const& serviceName, Common::Guid const& partitionId, bool onlyQueryPrimaries /* = false */)
 {
-    return ServiceModel::UnplacedReplicaInformationQueryResult(serviceName, partitionId, move(plbDiagnosticsSPtr_->GetUnplacedReplicaInformation(serviceName, partitionId, onlyQueryPrimaries)));
+    return ServiceModel::UnplacedReplicaInformationQueryResult(serviceName, partitionId, std::move(plbDiagnosticsSPtr_->GetUnplacedReplicaInformation(serviceName, partitionId, onlyQueryPrimaries)));
 }
 
 Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult(std::wstring const & applicationName, ServiceModel::ApplicationLoadInformationQueryResult & result)
@@ -6234,7 +6232,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult
             // Just leave the default values and exit.
             result.MinimumNodes = 0;
             result.MaximumNodes = 0;
-            result.ApplicationLoadMetricInformation = move(std::vector<ServiceModel::ApplicationLoadMetricInformation>());
+            result.ApplicationLoadMetricInformation = std::move(std::vector<ServiceModel::ApplicationLoadMetricInformation>());
             return ErrorCodeValue::Success;
         }
 
@@ -6258,8 +6256,8 @@ Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult
         for (auto metric : app->ApplicationDesc.AppCapacities)
         {
             ServiceModel::ApplicationLoadMetricInformation metricLoad;
-            wstring metricName = metric.first;
-            metricLoad.Name = move(metricName);
+            std::wstring metricName = metric.first;
+            metricLoad.Name = std::move(metricName);
             metricLoad.ApplicationCapacity = metric.second.TotalCapacity;
             metricLoad.ReservationCapacity = app->ApplicationDesc.MinimumNodes * metric.second.ReservationCapacity;
             // No load for now
@@ -6272,14 +6270,14 @@ Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult
                     metricLoad.ApplicationLoad = metricLoadIt->second.NodeLoadSum;
                 }
             }
-            applicationLoads.insert(make_pair(metric.first, metricLoad));
+            applicationLoads.insert(std::make_pair(metric.first, metricLoad));
         }
     }
 
     result.ApplicationLoadMetricInformation = std::vector<ServiceModel::ApplicationLoadMetricInformation>();
     for (auto metricResult : applicationLoads)
     {
-        result.ApplicationLoadMetricInformation.push_back(move(metricResult.second));
+        result.ApplicationLoadMetricInformation.push_back(std::move(metricResult.second));
     }
 
     return ErrorCodeValue::Success;
@@ -6290,7 +6288,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult
 /// </summary>
 /// <param name="serviceName">Name of the service.</param>
 /// <returns>the service identifier</returns>
-std::uint64_t PlacementAndLoadBalancing::GetServiceId(wstring const& serviceName) const
+std::uint64_t PlacementAndLoadBalancing::GetServiceId(std::wstring const& serviceName) const
 {
     auto const& itId = serviceToIdMap_.find(serviceName);
     if (itId != serviceToIdMap_.end())
@@ -6300,9 +6298,9 @@ std::uint64_t PlacementAndLoadBalancing::GetServiceId(wstring const& serviceName
     else return 0;
 }
 
-void PlacementAndLoadBalancing::AddMetricToDomain(wstring const& metricName, ServiceDomainTable::iterator const& itDomain, bool incrementAppCount)
+void PlacementAndLoadBalancing::AddMetricToDomain(std::wstring const& metricName, ServiceDomainTable::iterator const& itDomain, bool incrementAppCount)
 {
-    metricToDomainTable_.insert(make_pair(metricName, itDomain));
+    metricToDomainTable_.insert(std::make_pair(metricName, itDomain));
     itDomain->second.AddMetric(metricName, incrementAppCount);
 }
 
@@ -6408,8 +6406,8 @@ void PlacementAndLoadBalancing::ProcessAutoScalingRepartitioning()
     for (auto repartitionInfo : pendingAutoScalingRepartitions_)
     {
         // Calculate the names to add or to remove.
-        vector<wstring> namesToAdd;
-        vector<wstring> namesToRemove;
+        std::vector<std::wstring> namesToAdd;
+        std::vector<std::wstring> namesToRemove;
         auto startIndex = repartitionInfo.CurrentPartitionCount;
         if (repartitionInfo.Change > 0)
         {
@@ -6442,7 +6440,7 @@ void PlacementAndLoadBalancing::ProcessAutoScalingRepartitioning()
             namesToAdd,
             namesToRemove));
 
-        Naming::ServiceUpdateDescription updateDescription(repartitionInfo.IsStateful, move(namesToAdd), move(namesToRemove));
+        Naming::ServiceUpdateDescription updateDescription(repartitionInfo.IsStateful, std::move(namesToAdd), std::move(namesToRemove));
 
         // Perform the actual call.
         serviceManagementClient_->BeginUpdateService(
@@ -6467,7 +6465,7 @@ void PlacementAndLoadBalancing::OnAutoScalingRepartitioningComplete(Common::Asyn
         // Success is handled with UpdateService call from FM.
         Trace.AutoScalingRepartitionFailed(serviceId, error);
         AcquireExclusiveLock grab(autoScalingFailedOperationsVectorsLock_);
-        pendingAutoScalingFailedRepartitions_.push_back(make_pair(serviceId, error));
+        pendingAutoScalingFailedRepartitions_.push_back(std::make_pair(serviceId, error));
     }
 }
 
@@ -6571,5 +6569,5 @@ void PlacementAndLoadBalancing::UpdateAvailableImagesPerNode(std::wstring const&
         pendingNodeImagesUpdate_.erase(fNodeId);
     }
 
-    pendingNodeImagesUpdate_.insert(make_pair(fNodeId, images));
+    pendingNodeImagesUpdate_.insert(std::make_pair(fNodeId, images));
 }

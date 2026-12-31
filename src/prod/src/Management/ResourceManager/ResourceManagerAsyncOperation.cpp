@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Store;
@@ -29,8 +28,8 @@ ResourceManagerAsyncOperation<TReceiverContext>::ResourceManagerAsyncOperation(
 	AsyncOperationSPtr const & parent)
 	: AutoRetryAsyncOperation<TReceiverContext>(
 		executionContext.MaxRetryDelay,
-		move(requestMsg), 
-		move(receiverContext), 
+		std::move(requestMsg),
+		std::move(receiverContext),
 		timeout, 
 		callback, 
 		parent)

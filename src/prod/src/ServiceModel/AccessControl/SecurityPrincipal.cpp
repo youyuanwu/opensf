@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
 #include "Common/Global.h"
@@ -23,7 +22,6 @@ import opensf.servicemodel.security;
 using namespace AccessControl;
 using namespace Common;
 using namespace Serialization;
-using namespace std;
 
 static StringLiteral TraceType("SecurityPrincipal");
 
@@ -85,15 +83,15 @@ ErrorCode SecurityPrincipal::FromPublic(
     switch (input->Kind)
     {
     case SecurityPrincipalType::X509:
-        result = make_shared<SecurityPrincipalX509>(((FABRIC_SECURITY_X509_PRINCIPAL_IDENTIFIER*)input->Value)->CommonName);
+        result = std::make_shared<SecurityPrincipalX509>(((FABRIC_SECURITY_X509_PRINCIPAL_IDENTIFIER*)input->Value)->CommonName);
         return result->Status();
 
     case SecurityPrincipalType::Claim:
-        result = make_shared<SecurityPrincipalClaim>(((FABRIC_SECURITY_CLAIM_PRINCIPAL_IDENTIFIER*)input->Value)->Claim);
+        result = std::make_shared<SecurityPrincipalClaim>(((FABRIC_SECURITY_CLAIM_PRINCIPAL_IDENTIFIER*)input->Value)->Claim);
         return result->Status();
 
     case SecurityPrincipalType::Windows:
-        result = make_shared<SecurityPrincipalWindows>(((FABRIC_SECURITY_WINDOWS_PRINCIPAL_IDENTIFIER*)input->Value)->AccountName);
+        result = std::make_shared<SecurityPrincipalWindows>(((FABRIC_SECURITY_WINDOWS_PRINCIPAL_IDENTIFIER*)input->Value)->AccountName);
         return result->Status();
 
     default:
@@ -162,7 +160,7 @@ void SecurityPrincipal::WriteTo(Common::TextWriter & w, Common::FormatOptions co
 
     case SecurityPrincipalType::Windows:
         {
-            wstring accountName;
+            std::wstring accountName;
             auto error = ((SecurityPrincipalWindows*)this)->GetAccountName(accountName);
             if (error.IsSuccess())
             {
@@ -181,10 +179,10 @@ void SecurityPrincipal::WriteTo(Common::TextWriter & w, Common::FormatOptions co
     }
 }
 
-string SecurityPrincipal::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+std::string SecurityPrincipal::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     SecurityPrincipalType::Trace::AddField(traceEvent, name + ".type");
-    traceEvent.AddField<wstring>(name + ".value");
+    traceEvent.AddField<std::wstring>(name + ".value");
     return "{0}:{1}";
 }
 
@@ -203,7 +201,7 @@ void SecurityPrincipal::FillEventData(Common::TraceEventContext & context) const
 
     case SecurityPrincipalType::Windows:
         {
-            wstring accountName;
+            std::wstring accountName;
             auto error = ((SecurityPrincipalWindows*)this)->GetAccountName(accountName);
             if (error.IsSuccess())
             {
@@ -218,7 +216,7 @@ void SecurityPrincipal::FillEventData(Common::TraceEventContext & context) const
         }
 
     default:
-        context.Write(wstring(L""));
+        context.Write(std::wstring(L""));
     }
 }
 
@@ -226,7 +224,7 @@ SecurityPrincipalX509::SecurityPrincipalX509()
 {
 }
 
-SecurityPrincipalX509::SecurityPrincipalX509(wstring const & commonName) : commonName_(commonName)
+SecurityPrincipalX509::SecurityPrincipalX509(std::wstring const & commonName) : commonName_(commonName)
 {
     StringUtility::TrimSpaces(commonName_);
 }
@@ -239,12 +237,12 @@ void SecurityPrincipalX509::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_
     refPtr->CommonName = heap.AddString(commonName_);
 }
 
-bool SecurityPrincipalX509::CheckCommonName(wstring const & commonName) const
+bool SecurityPrincipalX509::CheckCommonName(std::wstring const & commonName) const
 {
     return StringUtility::AreEqualCaseInsensitive(commonName, commonName_);
 }
 
-wstring const & SecurityPrincipalX509::CommonName() const
+std::wstring const & SecurityPrincipalX509::CommonName() const
 {
     return commonName_;
 }
@@ -253,7 +251,7 @@ SecurityPrincipalClaim::SecurityPrincipalClaim()
 {
 }
 
-SecurityPrincipalClaim::SecurityPrincipalClaim(wstring const & claim)
+SecurityPrincipalClaim::SecurityPrincipalClaim(std::wstring const & claim)
 {
     error_ = TryParseClaim(claim, claimType_, claimValue_);
 }
@@ -267,12 +265,12 @@ void SecurityPrincipalClaim::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY
 }
 
 ErrorCode SecurityPrincipalClaim::TryParseClaim(
-    wstring const & claim,
-    wstring & claimType,
-    wstring & claimValue)
+    std::wstring const & claim,
+    std::wstring & claimType,
+    std::wstring & claimValue)
 {
-    vector<wstring> claimParts;
-    StringUtility::Split<wstring>(claim, claimParts, L"=", true);
+    std::vector<std::wstring> claimParts;
+    StringUtility::Split<std::wstring>(claim, claimParts, L"=", true);
     if (claimParts.size() != 2)
     {
         return ErrorCodeValue::InvalidArgument;
@@ -297,7 +295,7 @@ bool SecurityPrincipalClaim::CheckClaim(Transport::SecuritySettings::RoleClaims 
     return claims.Contains(claimType_, claimValue_);
 }
 
-wstring SecurityPrincipalClaim::Claim() const
+std::wstring SecurityPrincipalClaim::Claim() const
 {
     return claimType_ + L"=" + claimValue_;
 }
@@ -316,7 +314,7 @@ void SecurityPrincipalWindows::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURI
     securityPrincipal.Kind = FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_WINDOWS;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_WINDOWS_PRINCIPAL_IDENTIFIER>();
     securityPrincipal.Value = refPtr.GetRawPointer();
-    wstring accountName;
+    std::wstring accountName;
     auto error = GetAccountName(accountName);
     TESTASSERT_IFNOT(error.IsSuccess());
     refPtr->AccountName = heap.AddString(accountName);
@@ -334,15 +332,15 @@ bool SecurityPrincipalWindows::CheckTokenMembership(TokenHandle token) const
     return false;
 }
 
-ErrorCode SecurityPrincipalWindows::GetAccountName(wstring & accountName) const
+ErrorCode SecurityPrincipalWindows::GetAccountName(std::wstring & accountName) const
 {
     // This object was created by deserialization
-    wstring domain;
-    wstring account;
+    std::wstring domain;
+    std::wstring account;
     auto error = Sid::LookupAccount((SidPointer)sid_.data(), domain, account);
     if (error.IsSuccess())
     {
-        accountName = move(domain) +L"\\" + move(account);
+        accountName = std::move(domain) +L"\\" + std::move(account);
         return error;
     }
 

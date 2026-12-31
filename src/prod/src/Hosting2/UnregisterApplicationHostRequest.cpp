@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -19,7 +18,7 @@ UnregisterApplicationHostRequest::UnregisterApplicationHostRequest()
 
 UnregisterApplicationHostRequest::UnregisterApplicationHostRequest(
     Common::ActivityDescription const & activityDescription,
-    wstring const & hostId)
+    std::wstring const & hostId)
     : activityDescription_(activityDescription)
     , id_(hostId)
 {

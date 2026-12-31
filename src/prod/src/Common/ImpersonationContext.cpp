@@ -10,7 +10,6 @@
 #include "Common/StringLiteral.h"
 #include "Common/TokenHandle.h"
 
-using namespace std;
 using namespace Common;
 
 StringLiteral TraceType_ImpersonationContext = "ImpersonationContext";

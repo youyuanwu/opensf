@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
@@ -18,7 +17,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -73,15 +71,15 @@ ApplicationUpgradeDescription::ApplicationUpgradeDescription(
 }
 
 ApplicationUpgradeDescription::ApplicationUpgradeDescription(ApplicationUpgradeDescription && other) 
-    : applicationName_(move(other.applicationName_))
-    , targetApplicationTypeVersion_(move(other.targetApplicationTypeVersion_))
-    , applicationParameters_(move(other.applicationParameters_))
-    , upgradeType_(move(other.upgradeType_))
-    , rollingUpgradeMode_(move(other.rollingUpgradeMode_))
-    , replicaSetCheckTimeout_(move(other.replicaSetCheckTimeout_))
-    , monitoringPolicy_(move(other.monitoringPolicy_))
-    , healthPolicy_(move(other.healthPolicy_))
-    , isHealthPolicyValid_(move(other.IsHealthPolicyValid))
+    : applicationName_(std::move(other.applicationName_))
+    , targetApplicationTypeVersion_(std::move(other.targetApplicationTypeVersion_))
+    , applicationParameters_(std::move(other.applicationParameters_))
+    , upgradeType_(std::move(other.upgradeType_))
+    , rollingUpgradeMode_(std::move(other.rollingUpgradeMode_))
+    , replicaSetCheckTimeout_(std::move(other.replicaSetCheckTimeout_))
+    , monitoringPolicy_(std::move(other.monitoringPolicy_))
+    , healthPolicy_(std::move(other.healthPolicy_))
+    , isHealthPolicyValid_(std::move(other.IsHealthPolicyValid))
 { 
 }
 
@@ -122,14 +120,14 @@ void ApplicationUpgradeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & 
     wrapper.ToPublicApi(heap, publicDescription);
 }
 
-bool ApplicationUpgradeDescription::TryValidate(/* [out] */ wstring & validationErrorMessage) const
+bool ApplicationUpgradeDescription::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     return monitoringPolicy_.TryValidate(validationErrorMessage) && healthPolicy_.TryValidate(validationErrorMessage);
 }
 
 bool ApplicationUpgradeDescription::TryModify(
     ApplicationUpgradeUpdateDescription const & update,
-    /* [out] */ wstring & validationErrorMessage)
+    /* [out] */ std::wstring & validationErrorMessage)
 {
     return ModifyUpgradeHelper::TryModifyUpgrade(*this, update, validationErrorMessage);
 }
@@ -138,7 +136,7 @@ Common::ErrorCode ApplicationUpgradeDescription::FromWrapper(ServiceModel::Appli
 {
     if (!NamingUri::TryParse(descWrapper.ApplicationName, applicationName_))
     {
-        Trace.WriteWarning(TraceComponent, "Cannot parse '{0}' as Naming Uri", wstring(descWrapper.ApplicationName));
+        Trace.WriteWarning(TraceComponent, "Cannot parse '{0}' as Naming Uri", std::wstring(descWrapper.ApplicationName));
         return ErrorCodeValue::InvalidNameUri;
     }
     targetApplicationTypeVersion_ = descWrapper.TargetApplicationTypeVersion;
@@ -188,7 +186,7 @@ void ApplicationUpgradeDescription::ToWrapper(/* [out] */ ApplicationUpgradeDesc
     descWrapper.TargetApplicationTypeVersion = targetApplicationTypeVersion_;
 
     auto parameters = applicationParameters_;
-    descWrapper.Parameters = move(parameters);
+    descWrapper.Parameters = std::move(parameters);
 
     switch (upgradeType_)
     {
@@ -209,7 +207,7 @@ void ApplicationUpgradeDescription::ToWrapper(/* [out] */ ApplicationUpgradeDesc
 
     if (isHealthPolicyValid_)
     {
-        descWrapper.HealthPolicy = make_shared<ApplicationHealthPolicy>(healthPolicy_);
+        descWrapper.HealthPolicy = std::make_shared<ApplicationHealthPolicy>(healthPolicy_);
     }
 }
 

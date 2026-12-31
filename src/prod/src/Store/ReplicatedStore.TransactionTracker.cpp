@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("TransactionTracker");
@@ -42,7 +41,7 @@ bool ReplicatedStore::TransactionTracker::TryAdd(TransactionBaseSPtr const & txS
 
     if (!isDraining_)
     {
-        outstandingTxs_.insert(make_pair(txSPtr->TrackerId, txSPtr));
+        outstandingTxs_.insert(std::make_pair(txSPtr->TrackerId, txSPtr));
     }
 
     return !isDraining_;
@@ -81,7 +80,7 @@ void ReplicatedStore::TransactionTracker::ScheduleAbortOutstanding(bool enableDr
     {
         isDraining_ = enableDrainTimer;
         auto root = replicatedStore_.Root.CreateComponentRoot();
-        auto toRelease = make_shared<TransactionMap>(move(outstandingTxs_));
+        auto toRelease = std::make_shared<TransactionMap>(std::move(outstandingTxs_));
         
         outstandingTxs_ = TransactionMap();
 
@@ -126,7 +125,7 @@ void ReplicatedStore::TransactionTracker::CancelDrainTimer()
 
 void ReplicatedStore::TransactionTracker::AbortOutstanding(
     ComponentRootSPtr const & root,
-    shared_ptr<TransactionMap> const & toRelease,
+    std::shared_ptr<TransactionMap> const & toRelease,
     bool enableDrainTimer)
 {
     WriteInfo(

@@ -1,5 +1,3 @@
-
-
 /*++
 
     (c) 2010 by Microsoft Corp. All Rights Reserved.
@@ -18,11 +16,11 @@
 
 #include "KtlNumber.h"
 #include "KtlTime.h"
-#include <format>
-#include <limits>
 #include <opensf/detail/guid_text.h>
 #include <ktl.h>
 #include <ktrace.h>
+
+import std;
 
 namespace
 {

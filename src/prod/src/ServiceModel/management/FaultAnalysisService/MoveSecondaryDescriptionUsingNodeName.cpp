@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -40,11 +39,11 @@ MoveSecondaryDescriptionUsingNodeName::MoveSecondaryDescriptionUsingNodeName(Mov
 }
 
 MoveSecondaryDescriptionUsingNodeName::MoveSecondaryDescriptionUsingNodeName(MoveSecondaryDescriptionUsingNodeName && other)
-: currentSecondaryNodeName_(move(other.currentSecondaryNodeName_))
-, newSecondaryNodeName_(move(other.newSecondaryNodeName_))
-, serviceName_(move(other.serviceName_))
-, partitionId_(move(other.partitionId_))
-, ignoreConstraints_(move(other.ignoreConstraints_))
+: currentSecondaryNodeName_(std::move(other.currentSecondaryNodeName_))
+, newSecondaryNodeName_(std::move(other.newSecondaryNodeName_))
+, serviceName_(std::move(other.serviceName_))
+, partitionId_(std::move(other.partitionId_))
+, ignoreConstraints_(std::move(other.ignoreConstraints_))
 {
 }
 

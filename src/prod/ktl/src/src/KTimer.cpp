@@ -16,6 +16,8 @@
 #include "ktl.h"
 #include "string.h"
 
+import std;
+
 #define _wtoi(str) wcstod(str, nullptr);
 
 //** KTimer Implementation

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
@@ -27,7 +26,7 @@ GetApplicationResourceListQuerySpecification::GetApplicationResourceListQuerySpe
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::MaxResults, false))
 {
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetApplicationResourceList,
             QueryAddresses::GetCM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -35,7 +34,7 @@ GetApplicationResourceListQuerySpecification::GetApplicationResourceListQuerySpe
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::MaxResults, false)));
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetApplicationUnhealthyEvaluation,
             Query::QueryAddresses::GetHMViaCM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -45,7 +44,7 @@ GetApplicationResourceListQuerySpecification::GetApplicationResourceListQuerySpe
 
 ErrorCode GetApplicationResourceListQuerySpecification::OnParallelQueryExecutionComplete(
     ActivityId const & activityId,
-    map<QuerySpecificationSPtr, QueryResult> & queryResults,
+    std::map<QuerySpecificationSPtr, QueryResult> & queryResults,
     /* [out] */ Transport::MessageUPtr & replyMessage)
 {
     WriteInfo(
@@ -54,8 +53,8 @@ ErrorCode GetApplicationResourceListQuerySpecification::OnParallelQueryExecution
         activityId,
         queryResults.size());
     ErrorCode error;
-    auto it = find_if(queryResults.begin(), queryResults.end(), [](auto const & p) { return p.first->QueryName == QueryNames::GetApplicationResourceList; });
-    vector<ApplicationDescriptionQueryResult> cmResultList;
+    auto it = std::find_if(queryResults.begin(), queryResults.end(), [](auto const & p) { return p.first->QueryName == QueryNames::GetApplicationResourceList; });
+    std::vector<ApplicationDescriptionQueryResult> cmResultList;
 
     if (it != queryResults.end())
     {
@@ -71,8 +70,8 @@ ErrorCode GetApplicationResourceListQuerySpecification::OnParallelQueryExecution
         }
     }
 
-    it = find_if(queryResults.begin(), queryResults.end(), [](auto const & p) { return p.first->QueryName == QueryNames::GetApplicationUnhealthyEvaluation; });
-    vector<ApplicationUnhealthyEvaluation> hmResultList;
+    it = std::find_if(queryResults.begin(), queryResults.end(), [](auto const & p) { return p.first->QueryName == QueryNames::GetApplicationUnhealthyEvaluation; });
+    std::vector<ApplicationUnhealthyEvaluation> hmResultList;
     if (it != queryResults.end())
     {
         error = it->second.MoveList<ApplicationUnhealthyEvaluation>(hmResultList);
@@ -88,8 +87,8 @@ ErrorCode GetApplicationResourceListQuerySpecification::OnParallelQueryExecution
 
     for (ApplicationDescriptionQueryResult & result : cmResultList)
     {
-        wstring applicationUri = NamingUri(result.ApplicationName).ToString();
-        auto hmIter = find_if(hmResultList.begin(), hmResultList.end(), [&applicationUri](auto const & app) { return app.ApplicationName == applicationUri; });
+        std::wstring applicationUri = NamingUri(result.ApplicationName).ToString();
+        auto hmIter = std::find_if(hmResultList.begin(), hmResultList.end(), [&applicationUri](auto const & app) { return app.ApplicationName == applicationUri; });
         if (hmIter == hmResultList.end())
         {
             WriteInfo(
@@ -101,7 +100,7 @@ ErrorCode GetApplicationResourceListQuerySpecification::OnParallelQueryExecution
         }
 
         result.HealthState = hmIter->AggregatedHealthState;
-        wstring unhealthyEvals = HealthEvaluation::GetUnhealthyEvaluationDescription(hmIter->UnhealthyEvaluations);
+        std::wstring unhealthyEvals = HealthEvaluation::GetUnhealthyEvaluationDescription(hmIter->UnhealthyEvaluations);
         if (!unhealthyEvals.empty())
         {
             WriteNoise(
@@ -113,9 +112,9 @@ ErrorCode GetApplicationResourceListQuerySpecification::OnParallelQueryExecution
                 unhealthyEvals);
         }
 
-        result.UnhealthyEvaluation = move(unhealthyEvals);
+        result.UnhealthyEvaluation = std::move(unhealthyEvals);
     }
 
-    replyMessage = make_unique<Transport::Message>(QueryResult(move(cmResultList)));
+    replyMessage = std::make_unique<Transport::Message>(QueryResult(std::move(cmResultList)));
     return ErrorCode::Success();
 }

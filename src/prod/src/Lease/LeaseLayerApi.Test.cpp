@@ -19,7 +19,6 @@ using boost::ut::fatal;
 
 namespace LeaseLayerApiTest
 {
-    using namespace std;
     using namespace LeaseLayerTestCommon;
 
     const Common::StringLiteral TraceType("LeaseLayerApiTest");
@@ -239,7 +238,7 @@ namespace LeaseLayerApiTest
     {
         BOOL SecurityEnable = false;
         PBYTE CertHash = NULL;
-        wstring CertHashStoreName(L"");
+        std::wstring CertHashStoreName(L"");
         LONG StartOfLeaseRetry = 2;
         HANDLE LeaseAgentHandle = NULL;
         LEASE_CONFIG_DURATIONS leaseDurations = {};
@@ -461,9 +460,9 @@ namespace LeaseLayerApiTest
         HANDLE leasingApplication1 = nullptr;
         HANDLE leasingApplication2 = nullptr;
         EtcmResult er(passCount_, failCount_);
-        wstring longString(opensf::win32::MaxPath + 1, L'Q');
-        wstring leasingApplicationIdentifier1 = L"RegAppApiApp";
-        wstring leasingApplicationIdentifier2 = L"RegAppApiApp2";
+        std::wstring longString(opensf::win32::MaxPath + 1, L'Q');
+        std::wstring leasingApplicationIdentifier1 = L"RegAppApiApp";
+        std::wstring leasingApplicationIdentifier2 = L"RegAppApiApp2";
    
         //
         // Test 1st param == NULL 
@@ -532,7 +531,7 @@ namespace LeaseLayerApiTest
         //
         // Test another long string with no null terminator
         //
-        vector<wchar_t> noNull(2000000,L'E');
+        std::vector<wchar_t> noNull(2000000,L'E');
         Trace.WriteInfo(TraceType, "RegisterLeasingApplication() with LeasingApplicationIdentifier with long string with no null terminator");
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
             &sa1,
@@ -696,8 +695,8 @@ namespace LeaseLayerApiTest
         EtcmResult er(passCount_, failCount_);
         HANDLE leasingApplication1 = nullptr;
         HANDLE leasingApplication2 = nullptr;
-        wstring leasingApplicationIdentifier1(L"EstApiApp1");
-        wstring leasingApplicationIdentifier2(L"EstApiApp2");
+        std::wstring leasingApplicationIdentifier1(L"EstApiApp1");
+        std::wstring leasingApplicationIdentifier2(L"EstApiApp2");
         HANDLE lease = nullptr;
             
         leasingApplication1 = RegisterLeasingApplicationLogErrorOnError(
@@ -759,7 +758,7 @@ namespace LeaseLayerApiTest
         expect(lease == nullptr) << fatal;
         expect(opensf::win32::InvalidParameter == lastError) << fatal;
         
-        wstring longString(opensf::win32::MaxPath + 1, L'Q');
+        std::wstring longString(opensf::win32::MaxPath + 1, L'Q');
         lease = EstablishLeaseLogErrorOnError(
                 leasingApplication1,
                 longString.c_str(),
@@ -805,8 +804,8 @@ namespace LeaseLayerApiTest
         EtcmResult er(passCount_, failCount_);
         HANDLE leasingApplication1 = nullptr;
         HANDLE leasingApplication2 = nullptr; 
-        wstring leasingApplicationIdentifier1(L"ExpTimeApiApp1");
-        wstring leasingApplicationIdentifier2(L"ExpTimeApiApp2");
+        std::wstring leasingApplicationIdentifier1(L"ExpTimeApiApp1");
+        std::wstring leasingApplicationIdentifier2(L"ExpTimeApiApp2");
         HANDLE lease = nullptr;
         LONG remainingTTL = 0;
         LONGLONG kernelSystemTime = 0;
@@ -892,8 +891,8 @@ namespace LeaseLayerApiTest
         EtcmResult er(passCount_, failCount_);
         HANDLE leasingApplication1 = nullptr;
         HANDLE leasingApplication2 = nullptr;
-        wstring leasingApplicationIdentifier1(L"TermUnregApiApp1");
-        wstring leasingApplicationIdentifier2(L"TermUnregApiApp2");
+        std::wstring leasingApplicationIdentifier1(L"TermUnregApiApp1");
+        std::wstring leasingApplicationIdentifier2(L"TermUnregApiApp2");
         HANDLE lease = nullptr;    
         LONG remainingTTL = 0;
         LONGLONG kernelSystemTime = 0;
@@ -989,14 +988,14 @@ namespace LeaseLayerApiTest
         HANDLE leasingApplication2 = nullptr;
         HANDLE LeaseAgentHandle1 = nullptr;
         HANDLE LeaseAgentHandle2 = nullptr;
-        wstring leasingApplicationIdentifier1(L"EstApiApp1");
-        wstring leasingApplicationIdentifier2(L"EstApiApp2");
+        std::wstring leasingApplicationIdentifier1(L"EstApiApp1");
+        std::wstring leasingApplicationIdentifier2(L"EstApiApp2");
 
         HANDLE lease1 = nullptr;
         HANDLE lease2 = nullptr;
         BOOL SecurityEnable = false;
         PBYTE CertHash = NULL;
-        wstring CertHashStoreName(L"");
+        std::wstring CertHashStoreName(L"");
         LONG StartOfLeaseRetry = 2;
         LONG NumOfLeaseRetry = 3;
         PVOID CallbackContext = nullptr;

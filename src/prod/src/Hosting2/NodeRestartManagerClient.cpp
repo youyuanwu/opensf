@@ -19,7 +19,6 @@ import std;
 import opensf.common.tracing;
 import opensf.os.process;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -114,7 +113,7 @@ private:
             timeout);
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation){ OnRegistrationCompleted(operation, false); },
             thisSPtr);
@@ -143,12 +142,12 @@ private:
     MessageUPtr CreateRegisterClientRequest()
     {
         RegisterFabricActivatorClientRequest registerRequest(owner_.processId_, owner_.nodeId_);
-        MessageUPtr request = make_unique<Message>(registerRequest);
+        MessageUPtr request = std::make_unique<Message>(registerRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::RestartManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::RegisterFabricActivatorClient));
 
         WriteNoise(TraceType_RestartManagerClient, owner_.Root.TraceId, "RegisterFabricActivatorClient: Message={0}, Body={1}", *request, registerRequest);
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -198,7 +197,7 @@ private:
     {
         MessageUPtr request = owner_.CreateUnregisterClientRequest();
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation){ OnUnregisterCompleted(operation, false); },
             thisSPtr);
@@ -251,7 +250,7 @@ class NodeRestartManagerClient::DisableNodeRequestAsyncOperation : public AsyncO
 public:
     DisableNodeRequestAsyncOperation(
         /* [in] */ NodeRestartManagerClient & owner,
-        wstring const & disableReason,
+        std::wstring const & disableReason,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -323,7 +322,7 @@ private:
             return;
         }
 
-        vector<Management::RepairManager::RepairTask> repairTaskList;
+        std::vector<Management::RepairManager::RepairTask> repairTaskList;
         auto error = owner_.hosting_.RepairManagementClient->EndGetRepairTaskList(operation, repairTaskList);
         WriteTrace(
             error.ToLogLevel(),
@@ -387,7 +386,7 @@ private:
         // Add current node as the target
         const int size = 1;
         wchar_t const * targets[size];
-        wstring nodeName = owner_.hosting_.FabricNodeConfigObj.InstanceNameEntry.GetValue();
+        std::wstring nodeName = owner_.hosting_.FabricNodeConfigObj.InstanceNameEntry.GetValue();
         targets[0] = nodeName.c_str();
 
         FABRIC_STRING_LIST targetsFabricStringList;
@@ -492,7 +491,7 @@ private:
         this->OnTaskMovedToExecutingState(operation, true, repairTask1.TaskId);
     }
 
-    void OnTaskMovedToExecutingState(AsyncOperationSPtr const& operation, bool expectedCompleteSynchronously, wstring const & taskId)
+    void OnTaskMovedToExecutingState(AsyncOperationSPtr const& operation, bool expectedCompleteSynchronously, std::wstring const & taskId)
     {
         if (operation->CompletedSynchronously != expectedCompleteSynchronously)
         {
@@ -521,14 +520,14 @@ private:
     void SendNodeDisabledNotification(AsyncOperationSPtr const &thisSPtr, std::wstring const &taskId)
     {
         NodeDisabledNotification disabledNotification(taskId);
-        MessageUPtr request = make_unique<Message>(disabledNotification);
+        MessageUPtr request = std::make_unique<Message>(disabledNotification);
         request->Headers.Add(Transport::ActorHeader(Actor::RestartManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::NodeDisabledNotification));
 
         WriteNoise(TraceType_RestartManagerClient, owner_.Root.TraceId, "SendNodeDisabledNotification: Message={0}, Body={1}", *request, disabledNotification);
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             TimeSpan::FromMinutes(1),
             [this](AsyncOperationSPtr const & operation){ OnNodeDisabledNotification(operation, false); },
             thisSPtr);
@@ -567,7 +566,7 @@ private:
 
 private:
     NodeRestartManagerClient & owner_;
-    wstring disableReason_;
+    std::wstring disableReason_;
     Common::TimerSPtr pollingTimer_;
     Common::RwLock lock_;
     bool completedOrCancelled_;
@@ -579,7 +578,7 @@ class NodeRestartManagerClient::EnableNodeRequestAsyncOperation : public AsyncOp
 public:
     EnableNodeRequestAsyncOperation(
         /* [in] */ NodeRestartManagerClient & owner,
-        wstring const & disableReason,
+        std::wstring const & disableReason,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -661,7 +660,7 @@ private:
             return;
         }
 
-        vector<Management::RepairManager::RepairTask> repairTaskList;
+        std::vector<Management::RepairManager::RepairTask> repairTaskList;
         ErrorCode error = owner_.hosting_.RepairManagementClient->EndGetRepairTaskList(operation, repairTaskList);
         WriteTrace(
             error.ToLogLevel(),
@@ -753,7 +752,7 @@ private:
         this->OnRepairTaskCanceled(currentOperation, true, description.RepairTaskId);
     }
 
-    void OnRepairTaskCanceled(AsyncOperationSPtr const& operation, bool expectedCompletedSynchronously, wstring const & taskId)
+    void OnRepairTaskCanceled(AsyncOperationSPtr const& operation, bool expectedCompletedSynchronously, std::wstring const & taskId)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously)
         {
@@ -807,7 +806,7 @@ private:
         this->OnUpdateRepairExecutionState(operation, true, repairTask1.TaskId);
     }
 
-    void OnUpdateRepairExecutionState(AsyncOperationSPtr const& operation, bool expectedCompleteSynchronously, wstring const & taskId)
+    void OnUpdateRepairExecutionState(AsyncOperationSPtr const& operation, bool expectedCompleteSynchronously, std::wstring const & taskId)
     {
         if (operation->CompletedSynchronously != expectedCompleteSynchronously)
         {
@@ -828,14 +827,14 @@ private:
     void SendNodeEnabledNotification(AsyncOperationSPtr thisSPtr)
     {
         NodeEnabledNotification enabledNotification(ErrorCodeValue::Success);
-        MessageUPtr request = make_unique<Message>(enabledNotification);
+        MessageUPtr request = std::make_unique<Message>(enabledNotification);
         request->Headers.Add(Transport::ActorHeader(Actor::RestartManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::NodeEnabledNotification));
 
         WriteNoise(TraceType_RestartManagerClient, owner_.Root.TraceId, "SendNodeEnabledNotification: Message={0}, Body={1}", *request, enabledNotification);
 
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             TimeSpan::FromMinutes(1),
             [this](AsyncOperationSPtr const & operation){ OnNodeEnabledNotification(operation, false); },
             thisSPtr);
@@ -875,7 +874,7 @@ private:
 
 private:
     NodeRestartManagerClient & owner_;
-    const wstring & disableReason_;
+    const std::wstring & disableReason_;
     Common::TimerSPtr pollingTimer_;
     Common::RwLock lock_;
     bool completedOrCancelled_;
@@ -884,7 +883,7 @@ private:
 NodeRestartManagerClient::NodeRestartManagerClient(
     ComponentRoot const & root,
     /* [in] */ HostingSubsystem & hosting,
-    wstring const & nodeId)
+    std::wstring const & nodeId)
     : RootedObject(root)
     , hosting_(hosting)
     , nodeId_(nodeId)
@@ -894,7 +893,7 @@ NodeRestartManagerClient::NodeRestartManagerClient(
     , executorPrefix_(L"RestartManager.")
     , upgradeDomainId_()
 {
-    wstring activatorAddress;
+    std::wstring activatorAddress;
     this->enableNodeRequestOperation_ = nullptr;
     this->disableNodeRequestOperation_ = nullptr;
     
@@ -912,12 +911,12 @@ NodeRestartManagerClient::NodeRestartManagerClient(
             this->executor_,
             this->upgradeDomainId_);
 
-        auto ipcClient = make_unique<IpcClient>(this->Root, 
+        auto ipcClient = std::make_unique<IpcClient>(this->Root,
             clientId_,
             activatorAddress,
             false /* disallow use of unreliable transport */,
             L"NodeRestartManagerClient");
-        ipcClient_ = move(ipcClient);
+        ipcClient_ = std::move(ipcClient);
     }
     else
     {
@@ -974,11 +973,11 @@ void NodeRestartManagerClient::OnAbort()
 
 void NodeRestartManagerClient::UnregisterFabricActivatorClient()
 {
-    AsyncOperationWaiterSPtr cleanupWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr cleanupWaiter = std::make_shared<AsyncOperationWaiter>();
     TimeSpan timeout = HostingConfig::GetConfig().RequestTimeout;
     MessageUPtr request = CreateUnregisterClientRequest();
     auto operation = Client.BeginRequest(
-        move(request),
+        std::move(request),
         HostingConfig::GetConfig().RequestTimeout,
         [this, cleanupWaiter](AsyncOperationSPtr const & operation)
     {
@@ -1084,8 +1083,8 @@ void NodeRestartManagerClient::ProcessDisableNodeRequest(/* [in] */ Message & me
 
     //Just return message to ack reception
     ASSERT_IFNOT(this->ipcClient_, "IPC client must be initialized for this operation");
-    MessageUPtr response = make_unique<Message>(disableNodeRequest);
-    context->Reply(move(response));
+    MessageUPtr response = std::make_unique<Message>(disableNodeRequest);
+    context->Reply(std::move(response));
 
     // Start the process if node disable operation is not running
     if (this->disableNodeRequestOperation_ == NULL || this->disableNodeRequestOperation_ == nullptr)
@@ -1131,8 +1130,8 @@ void NodeRestartManagerClient::ProcessEnableNodeRequest(/* [in] */ Message & mes
 
     //Just return message to ack reception
     ASSERT_IFNOT(this->ipcClient_, "IPC client must be initialized for this operation");
-    MessageUPtr response = make_unique<Message>(enableNodeRequest);
-    context->Reply(move(response));
+    MessageUPtr response = std::make_unique<Message>(enableNodeRequest);
+    context->Reply(std::move(response));
 
     // Start the process if node disable operation is not running
     if (this->enableNodeRequestOperation_ == nullptr || this->enableNodeRequestOperation_ == NULL || this->enableNodeRequestOperation_->IsCompleted)
@@ -1170,9 +1169,9 @@ void NodeRestartManagerClient::OnEnableNodeRequestOperationComplete(AsyncOperati
 MessageUPtr NodeRestartManagerClient::CreateUnregisterClientRequest()
 {
     RegisterFabricActivatorClientRequest registerRequest(processId_, nodeId_);
-    MessageUPtr request = make_unique<Message>(registerRequest);
+    MessageUPtr request = std::make_unique<Message>(registerRequest);
     request->Headers.Add(Transport::ActorHeader(Actor::RestartManager));
     request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::UnregisterFabricActivatorClient));
     WriteNoise(TraceType_RestartManagerClient, Root.TraceId, "RegisterFabricActivatorClient: Message={0}, Body={1}", *request, registerRequest);
-    return move(request);
+    return std::move(request);
 }

@@ -16,7 +16,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -196,7 +195,7 @@ std::pair<AccessStatus::Enum, AccessStatus::Enum> FailoverUnitProxy::ReadWriteSt
 
     Assert::TestAssert("Unknown FUP state for read/write {0}", fup);
 
-    return make_pair(AccessStatus::NotPrimary, AccessStatus::NotPrimary);
+    return std::make_pair(AccessStatus::NotPrimary, AccessStatus::NotPrimary);
 }
 
 std::pair<AccessStatus::Enum, AccessStatus::Enum> FailoverUnitProxy::ReadWriteStatusCalculator::ComputeAccessStatusHelper(
@@ -208,7 +207,7 @@ std::pair<AccessStatus::Enum, AccessStatus::Enum> FailoverUnitProxy::ReadWriteSt
 {
     auto readStatus = readStateValue.Get(fupLock, fup);
     auto writeStatus = writeStateValue.Get(fupLock, fup);
-    return make_pair(readStatus, writeStatus);
+    return std::make_pair(readStatus, writeStatus);
 }
 
 bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetLifeCycleState(

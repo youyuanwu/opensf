@@ -15,18 +15,17 @@ import std;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 LTBufferFactory::~LTBufferFactory()
 {
 }
 
-unique_ptr<SendBuffer> LTBufferFactory::CreateSendBuffer(TcpConnection* connection)
+std::unique_ptr<SendBuffer> LTBufferFactory::CreateSendBuffer(TcpConnection* connection)
 {
-    return make_unique<LTSendBuffer>(connection);
+    return std::make_unique<LTSendBuffer>(connection);
 }
 
-unique_ptr<ReceiveBuffer> LTBufferFactory::CreateReceiveBuffer(TcpConnection* connection)
+std::unique_ptr<ReceiveBuffer> LTBufferFactory::CreateReceiveBuffer(TcpConnection* connection)
 {
-    return make_unique<LTReceiveBuffer>(connection);
+    return std::make_unique<LTReceiveBuffer>(connection);
 }

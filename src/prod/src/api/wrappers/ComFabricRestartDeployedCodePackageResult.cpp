@@ -16,7 +16,6 @@ using Common::ComUtility;
 
 using namespace Common;
 using namespace Api;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 

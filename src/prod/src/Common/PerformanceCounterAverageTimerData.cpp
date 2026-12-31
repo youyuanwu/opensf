@@ -9,6 +9,8 @@
 #include "Common/Stopwatch.h"
 #include "Common/TimeSpan.h"
 
+import std;
+
 using namespace Common;
 
 PerformanceCounterAverageTimerData::PerformanceCounterAverageTimerData(PerformanceCounterData & counter)

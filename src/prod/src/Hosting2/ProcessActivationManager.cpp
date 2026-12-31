@@ -35,7 +35,6 @@ import opensf.hosting.events;
 import opensf.win32.errors;
 import opensf.win32.security;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -55,8 +54,8 @@ public:
     NotifyServiceTerminationAsyncOperation(
         ProcessActivationManager & owner,
         ActivityDescription const & activityDescription,
-        wstring const & parentId,
-        vector<wstring> const & appServiceId,
+        std::wstring const & parentId,
+        std::vector<std::wstring> const & appServiceId,
         std::uint32_t exitCode,
         bool isRootContainer,
         AsyncCallback const & callback,
@@ -89,13 +88,13 @@ protected:
         {
             ServiceTerminatedNotification notification(activityDescription_, parentId_, appServiceId_, exitCode_, isRootContainer_);
 
-            MessageUPtr request = make_unique<Message>(notification);
+            MessageUPtr request = std::make_unique<Message>(notification);
             request->Headers.Add(Transport::ActorHeader(Actor::FabricActivatorClient));
             request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ServiceTerminatedNotificationRequest));
 
             WriteInfo(TraceType_ActivationManager, owner_.Root.TraceId, "ServiceTerminatedNotification: Message={0}, Body={1}", *request, notification);
             auto operation = owner_.activationManager_.IpcServerObj.BeginRequest(
-                move(request),
+                std::move(request),
                 requestor->CallbackAddress,
                 HostingConfig::GetConfig().RequestTimeout,
                 [this](AsyncOperationSPtr const & operation) { FinishSendServiceTerminationMessage(operation, false); },
@@ -134,8 +133,8 @@ protected:
 private:
     ProcessActivationManager & owner_;
     ActivityDescription activityDescription_;
-    wstring parentId_;
-    vector<wstring> appServiceId_;
+    std::wstring parentId_;
+    std::vector<std::wstring> appServiceId_;
     std::uint32_t exitCode_;
     bool isRootContainer_;
 };
@@ -148,8 +147,8 @@ class ProcessActivationManager::NotifyContainerHealthCheckStatusAsyncOperation :
 public:
     NotifyContainerHealthCheckStatusAsyncOperation(
         ProcessActivationManager & owner,
-        wstring const & nodeId,
-        vector<ContainerHealthStatusInfo> const & healthStatusList,
+        std::wstring const & nodeId,
+        std::vector<ContainerHealthStatusInfo> const & healthStatusList,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
         : AsyncOperation(callback, parent)
@@ -180,7 +179,7 @@ protected:
         {
             ContainerHealthCheckStatusChangeNotification notification(nodeId_, healthStatusList_);
 
-            auto request = make_unique<Message>(move(notification));
+            auto request = std::make_unique<Message>(std::move(notification));
 
             request->Headers.Add(Transport::ActorHeader(Actor::FabricActivatorClient));
             request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::ContainerHealthCheckStatusChangeNotificationRequest));
@@ -191,7 +190,7 @@ protected:
                 "ContainerHealthCheckStatusChangeNotification: Message={0}, Body={1}", *request, notification);
 
             auto operation = owner_.activationManager_.IpcServerObj.BeginRequest(
-                move(request),
+                std::move(request),
                 requestor->CallbackAddress,
                 HostingConfig::GetConfig().RequestTimeout,
                 [this](AsyncOperationSPtr const & operation) { FinishSendHealthNotification(operation, false); },
@@ -233,8 +232,8 @@ protected:
 
 private:
     ProcessActivationManager & owner_;
-    wstring nodeId_;
-    vector<ContainerHealthStatusInfo> healthStatusList_;
+    std::wstring nodeId_;
+    std::vector<ContainerHealthStatusInfo> healthStatusList_;
 };
 
 class ProcessActivationManager::NotifyDockerProcessTerminationAsyncOperation :
@@ -278,13 +277,13 @@ protected:
             auto nodeId = requestor->RequestorId;
             DockerProcessTerminatedNotification notification(exitCode_, continuousFailurecount_, nextStartTime_);
 
-            MessageUPtr request = make_unique<Message>(move(notification));
+            MessageUPtr request = std::make_unique<Message>(std::move(notification));
             request->Headers.Add(Transport::ActorHeader(Actor::FabricActivatorClient));
             request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DockerProcessTerminatedNotificationRequest));
 
             WriteInfo(TraceType_ActivationManager, owner_.Root.TraceId, "DockerProcessTerminatedNotificationRequest: NodeId={0}", nodeId);
             auto operation = owner_.activationManager_.IpcServerObj.BeginRequest(
-                move(request),
+                std::move(request),
                 requestor->CallbackAddress,
                 HostingConfig::GetConfig().RequestTimeout,
                 [this, nodeId](AsyncOperationSPtr const & operation) { FinishSendServiceTerminationMessage(operation, nodeId, false); },
@@ -295,7 +294,7 @@ protected:
         CheckPendingOperations(thisSPtr, nodeCount);
     }
 
-    void FinishSendServiceTerminationMessage(AsyncOperationSPtr operation, wstring nodeId, bool expectedCompletedAsynchronously)
+    void FinishSendServiceTerminationMessage(AsyncOperationSPtr operation, std::wstring nodeId, bool expectedCompletedAsynchronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedAsynchronously)
         {
@@ -588,7 +587,7 @@ private:
         {
             (*it)->Close();
         }
-        vector<ApplicationServiceSPtr> applicationServices = owner_.applicationServiceMap_->Close();
+        std::vector<ApplicationServiceSPtr> applicationServices = owner_.applicationServiceMap_->Close();
         if (applicationServices.size() > 0)
         {
             pendingOperationCount_.store(applicationServices.size());
@@ -749,7 +748,7 @@ public:
         isContainerHost_(request.IsContainerHost),
         containerDescription_(request.ContainerDescriptionObj),
         timeoutHelper_(timeout),
-        context_(move(context)),
+        context_(std::move(context)),
         processId_(0)
     {
     }
@@ -862,7 +861,7 @@ protected:
                 return;
             }
         }
-        appService_ = make_shared<ApplicationService>(ProcessActivationManagerHolder(
+        appService_ = std::make_shared<ApplicationService>(ProcessActivationManagerHolder(
             owner_,
             owner_.Root.CreateComponentRoot()),
             nodeId_,
@@ -935,28 +934,28 @@ private:
 
     void SendActivateProcessReplyAndComplete(ErrorCode error, AsyncOperationSPtr const & thisSPtr)
     {
-        unique_ptr<ActivateProcessReply> replyBody;
-        replyBody = make_unique<ActivateProcessReply>(appServiceId_, processId_, error, error.Message);
-        MessageUPtr reply = make_unique<Message>(*replyBody);
+        std::unique_ptr<ActivateProcessReply> replyBody;
+        replyBody = std::make_unique<ActivateProcessReply>(appServiceId_, processId_, error, error.Message);
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
         WriteNoise(TraceType_ActivationManager,
             owner_.Root.TraceId,
             "Sent ActivateProcessReply: for AppServiceId {0}, error {1}",
             appServiceId_,
             error);
-        context_->Reply(move(reply));
+        context_->Reply(std::move(reply));
         TryComplete(thisSPtr, error);
     }
 
 private:
     TimeoutHelper timeoutHelper_;
-    wstring const nodeId_;
-    wstring const applicationId_;
-    wstring const appServiceId_;
+    std::wstring const nodeId_;
+    std::wstring const applicationId_;
+    std::wstring const appServiceId_;
     ApplicationServiceSPtr appService_;
     ProcessActivationManager & owner_;
     ProcessDescription const & processDescription_;
-    wstring const fabricBinFolder_;
-    wstring const securityUserId_;
+    std::wstring const fabricBinFolder_;
+    std::wstring const securityUserId_;
     Transport::IpcReceiverContextUPtr context_;
     std::uint32_t processId_;
     bool isContainerHost_;
@@ -970,8 +969,8 @@ class ProcessActivationManager::DeactivateServiceAsyncOperation :
 public:
     DeactivateServiceAsyncOperation(
         ProcessActivationManager & owner,
-        wstring const & parentId,
-        wstring const & appServiceId,
+        std::wstring const & parentId,
+        std::wstring const & appServiceId,
         TimeSpan const timeout,
         Transport::IpcReceiverContextUPtr & context,
         AsyncCallback const & callback,
@@ -981,7 +980,7 @@ public:
         appServiceId_(appServiceId),
         owner_(owner),
         timeoutHelper_(timeout),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -1062,22 +1061,22 @@ private:
 
     void SendDeactivationReplyAndComplete(ErrorCode const & error, AsyncOperationSPtr const & thisSPtr)
     {
-        unique_ptr<DeactivateProcessReply> replyBody;
-        replyBody = make_unique<DeactivateProcessReply>(appServiceId_, error);
-        MessageUPtr reply = make_unique<Message>(*replyBody);
+        std::unique_ptr<DeactivateProcessReply> replyBody;
+        replyBody = std::make_unique<DeactivateProcessReply>(appServiceId_, error);
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
         WriteNoise(TraceType_ActivationManager,
             owner_.Root.TraceId,
             "Sent DeactivateProcessReply: AppServiceId {0}, error {1}",
             appServiceId_,
             error);
-        context_->Reply(move(reply));
+        context_->Reply(std::move(reply));
         TryComplete(thisSPtr, error);
     }
 
 private:
     TimeoutHelper timeoutHelper_;
-    wstring const parentId_;
-    wstring const appServiceId_;
+    std::wstring const parentId_;
+    std::wstring const appServiceId_;
     ProcessActivationManager & owner_;
     Transport::IpcReceiverContextUPtr context_;
 };
@@ -1090,9 +1089,9 @@ class ProcessActivationManager::TerminateServicesAsyncOperation :
 public:
     TerminateServicesAsyncOperation(
         ProcessActivationManager & owner,
-        wstring const & parentId,
-        vector<ApplicationServiceSPtr> const & appServices,
-        vector<wstring> const & cgroupsToCleanup,
+        std::wstring const & parentId,
+        std::vector<ApplicationServiceSPtr> const & appServices,
+        std::vector<std::wstring> const & cgroupsToCleanup,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -1175,7 +1174,7 @@ private:
         }
     }
    
-    void RemoveAssignedOverlayNetworkResourcesToNode(AsyncOperationSPtr const & thisSPtr, wstring nodeId)
+    void RemoveAssignedOverlayNetworkResourcesToNode(AsyncOperationSPtr const & thisSPtr, std::wstring nodeId)
     {
         auto operation = owner_.containerActivator_->BeginCleanupAssignedOverlayNetworkResourcesToNode(
             nodeId,
@@ -1218,7 +1217,7 @@ private:
         //once we are done with stopping the containers try and cleanup cgroups
         for (auto it = cgroupsToCleanup_.begin(); it != cgroupsToCleanup_.end(); ++it)
         {
-            string cgroupName;
+            std::string cgroupName;
             StringUtility::Utf16ToUtf8(*it, cgroupName);
             auto error = ProcessActivator::RemoveCgroup(cgroupName, true);
             WriteTrace(error ? Common::LogLevel::Warning : Common::LogLevel::Info,
@@ -1232,9 +1231,9 @@ private:
 
 private:
     TimeoutHelper timeoutHelper_;
-    vector<ApplicationServiceSPtr> appServices_;
-    vector<wstring> cgroupsToCleanup_;
-    wstring parentId_;
+    std::vector<ApplicationServiceSPtr> appServices_;
+    std::vector<std::wstring> cgroupsToCleanup_;
+    std::wstring parentId_;
     atomic_uint64 pendingOperationCount_;
     ErrorCode lastError_;
     ProcessActivationManager & owner_;
@@ -1268,7 +1267,7 @@ public:
         partitionId_(request.PartitionId),
         servicePackageActivationId_(request.ServicePackageActivationId),
         containerName_(GetContainerName(request.AppId)),
-        context_(move(context)),
+        context_(std::move(context)),
         owner_(owner),
 #if defined(PLATFORM_UNIX)
         podDescription_(podDesc),
@@ -1341,7 +1340,7 @@ protected:
             false,
             false);
 #else
-        wstring cgroupName = L"";
+        std::wstring cgroupName = L"";
         if (spRg_.IsGoverned)
         {
             cgroupName = L"/" + Constants::CgroupPrefix + L"/" + servicePackageId_;
@@ -1379,7 +1378,7 @@ protected:
         ContainerNetworkConfigDescription containerNetworkConfig(
             openNetworkAssignedIp_,
             overlayNetworkResources_,
-            map<wstring, wstring>(), // port bindings
+            std::map<std::wstring, std::wstring>(), // port bindings
             nodeId_,
             L"", // nodeName
             L"", // nodeIpAddress
@@ -1395,30 +1394,30 @@ protected:
             L"",
             L"",
             L"",
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             LogConfigDescription(),
-            vector<ContainerVolumeDescription>(),
-            vector<ContainerLabelDescription>(),
+            std::vector<ContainerVolumeDescription>(),
+            std::vector<ContainerLabelDescription>(),
             dnsServers_,
             RepositoryCredentialsDescription(),
             ContainerHealthConfigDescription(),
             containerNetworkConfig,
-            vector<wstring>(),
+            std::vector<std::wstring>(),
 #if defined(PLATFORM_UNIX)
             podDescription_,
 #endif
             true, // TODO: This should be propagated based on the requireSFRuntime flag.
-            wstring(),
+            std::wstring(),
             false,
             false,
             true,
             true,
             true,
-            wstring(),
+            std::wstring(),
             servicePackageActivationId_,
             partitionId_);
 
-        appService_ = make_shared<ApplicationService>(ProcessActivationManagerHolder(
+        appService_ = std::make_shared<ApplicationService>(ProcessActivationManagerHolder(
             owner_,
             owner_.Root.CreateComponentRoot()),
             nodeId_,
@@ -1489,38 +1488,38 @@ private:
 
     void SendActivateProcessReplyAndComplete(AsyncOperationSPtr const & thisSPtr, ErrorCode error)
     {
-        unique_ptr<FabricHostOperationReply> replyBody;
-        replyBody = make_unique<FabricHostOperationReply>(error, error.Message, containerName_);
-        MessageUPtr reply = make_unique<Message>(*replyBody);
+        std::unique_ptr<FabricHostOperationReply> replyBody;
+        replyBody = std::make_unique<FabricHostOperationReply>(error, error.Message, containerName_);
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
         WriteNoise(TraceType_ActivationManager,
             owner_.Root.TraceId,
             "Sent ActivateProcessReply: for ContainerName {0}, error {1}",
             containerName_,
             error);
-        context_->Reply(move(reply));
+        context_->Reply(std::move(reply));
         TryComplete(thisSPtr, error);
     }
 
-    wstring GetContainerName(wstring appId)
+    std::wstring GetContainerName(std::wstring appId)
     {
        return wformatString("SF-SP-{0}-{1}", appId, Guid::NewGuid().ToString());
     }
 
 private:
     TimeoutHelper timeoutHelper_;
-    wstring nodeId_;
+    std::wstring nodeId_;
     ServiceModel::NetworkType::Enum networkType_;
-    wstring openNetworkAssignedIp_;
+    std::wstring openNetworkAssignedIp_;
     std::map<std::wstring, std::wstring> overlayNetworkResources_;
     std::vector<std::wstring> dnsServers_;
-    wstring servicePackageId_;
-    wstring appFolder_;
+    std::wstring servicePackageId_;
+    std::wstring appFolder_;
     ApplicationServiceSPtr appService_;
-    wstring containerName_;
-    wstring appId_;
-    wstring appName_;
-    wstring partitionId_;
-    wstring servicePackageActivationId_;
+    std::wstring containerName_;
+    std::wstring appId_;
+    std::wstring appName_;
+    std::wstring partitionId_;
+    std::wstring servicePackageActivationId_;
     ServicePackageResourceGovernanceDescription spRg_;
 #if defined(PLATFORM_UNIX)
     ContainerPodDescription podDescription_;
@@ -1539,9 +1538,9 @@ public:
     FabricUpgradeAsyncOperation(
         ProcessActivationManager & owner,
         bool const useFabricInstallerService,
-        wstring const & programToRun,
-        wstring const & arguments,
-        wstring const & downloadedFabricPackageLocation,
+        std::wstring const & programToRun,
+        std::wstring const & arguments,
+        std::wstring const & downloadedFabricPackageLocation,
         TimeSpan const timeout,
         Transport::IpcReceiverContextUPtr && context,
         AsyncCallback const & callback,
@@ -1553,7 +1552,7 @@ public:
         downloadedFabricPackageLocation_(downloadedFabricPackageLocation),
         owner_(owner),
         timeoutHelper_(timeout),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -1568,8 +1567,8 @@ protected:
     {
         if (!useFabricInstallerService_)
         {
-            wstring workingDir = programToRun_;
-            StringUtility::Replace<wstring>(workingDir, Path::GetFileName(workingDir), L"");
+            std::wstring workingDir = programToRun_;
+            StringUtility::Replace<std::wstring>(workingDir, Path::GetFileName(workingDir), L"");
 
             EnvironmentMap environmentMap;
 
@@ -1732,7 +1731,7 @@ private:
     {
         //LINUXTODO
 #if !defined(PLATFORM_UNIX)
-        wstring fabricRoot(L"");
+        std::wstring fabricRoot(L"");
         auto error = FabricEnvironment::GetFabricRoot(fabricRoot);
         if (!error.IsSuccess())
         {
@@ -1749,7 +1748,7 @@ private:
         auto fabricInstallerServiceExeDestPath = Path::Combine(fabricInstallerServiceDestDir, Constants::FabricUpgrade::FabricInstallerServiceExeName);
         if (Directory::Exists(downloadedFabricPackageLocation_))
         {
-            wstring fabricInstallerServiceSourceDir = L"";
+            std::wstring fabricInstallerServiceSourceDir = L"";
             fabricInstallerServiceSourceDir = Path::Combine(downloadedFabricPackageLocation_, Constants::FabricUpgrade::FabricInstallerServiceDirectoryName);
             // Assert because these should have been validated already during provision
             TESTASSERT_IF(!Directory::Exists(fabricInstallerServiceSourceDir), "Fabric Installation folder does not have Fabric installer service binaries.");
@@ -1810,8 +1809,8 @@ private:
             }
 
             // Extract Service directory directly to FabricRoot
-            wstring filters[] = { Constants::FabricUpgrade::FabricInstallerServiceDirectoryName };
-            vector<wstring> extractServiceFilter(filters, filters + std::size(filters));
+            std::wstring filters[] = { Constants::FabricUpgrade::FabricInstallerServiceDirectoryName };
+            std::vector<std::wstring> extractServiceFilter(filters, filters + std::size(filters));
             int errorCode = CabOperations::ExtractFiltered(downloadedFabricPackageLocation_, fabricRoot, extractServiceFilter, true);
             if (errorCode != S_OK)
             {
@@ -1868,7 +1867,7 @@ private:
 #endif
     }
 
-    ErrorCode InstallFabricInstallerService(wstring const & servicePath)
+    ErrorCode InstallFabricInstallerService(std::wstring const & servicePath)
     {
         //LINUXTODO
 #if !defined(PLATFORM_UNIX)
@@ -1876,7 +1875,7 @@ private:
             TraceType_ActivationManager,
             owner_.Root.TraceId,
             "Installing Fabric installer service");
-        wstring servicePathWithQuotes = wformatString("\"{0}\"", servicePath);
+        std::wstring servicePathWithQuotes = wformatString("\"{0}\"", servicePath);
         ServiceController scm(Constants::FabricUpgrade::FabricInstallerServiceName);
         auto error = scm.InstallAuto(Constants::FabricUpgrade::FabricInstallerServiceDisplayName, servicePathWithQuotes);
         if (error.IsWin32Error(ERROR_SERVICE_EXISTS))
@@ -1992,9 +1991,9 @@ private:
     {
         if (TryStartComplete())
         {
-            auto replyBody = make_unique<FabricHostOperationReply>(error);
-            MessageUPtr reply = make_unique<Message>(*replyBody);
-            context_->Reply(move(reply));
+            auto replyBody = std::make_unique<FabricHostOperationReply>(error);
+            MessageUPtr reply = std::make_unique<Message>(*replyBody);
+            context_->Reply(std::move(reply));
 
             FinishComplete(thisSPtr, error);
         }
@@ -2004,9 +2003,9 @@ private:
     IProcessActivationContextSPtr activationContext_;
     TimeoutHelper timeoutHelper_;
     bool const useFabricInstallerService_;
-    wstring const programToRun_;
-    wstring const arguments_;
-    wstring const downloadedFabricPackageLocation_;
+    std::wstring const programToRun_;
+    std::wstring const arguments_;
+    std::wstring const downloadedFabricPackageLocation_;
     ProcessActivationManager & owner_;
     IpcReceiverContextUPtr context_;
 };
@@ -2016,7 +2015,7 @@ class ProcessActivationManager::DownloadContainerImagesAsyncOperation : public A
 {
 public:
     DownloadContainerImagesAsyncOperation(
-        vector<ContainerImageDescription> const & images,
+        std::vector<ContainerImageDescription> const & images,
         ProcessActivationManager & owner,
         TimeSpan const timeout,
         Transport::IpcReceiverContextUPtr && context,
@@ -2027,7 +2026,7 @@ public:
         owner_(owner),
         timeoutHelper_(timeout),
         timer_(),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -2070,7 +2069,7 @@ protected:
 
 private:
     ProcessActivationManager & owner_;
-    vector<ContainerImageDescription> images_;
+    std::vector<ContainerImageDescription> images_;
     TimeoutHelper timeoutHelper_;
     Common::TimerSPtr timer_;
     Transport::IpcReceiverContextUPtr context_;
@@ -2080,7 +2079,7 @@ class ProcessActivationManager::DeleteContainerImagesAsyncOperation : public Asy
 {
 public:
     DeleteContainerImagesAsyncOperation(
-        vector<wstring> const & images,
+        std::vector<std::wstring> const & images,
         ProcessActivationManager & owner,
         TimeSpan const timeout,
         Transport::IpcReceiverContextUPtr && context,
@@ -2091,7 +2090,7 @@ public:
         owner_(owner),
         timeoutHelper_(timeout),
         timer_(),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -2134,7 +2133,7 @@ protected:
 
 private:
     ProcessActivationManager & owner_;
-    vector<wstring> images_;
+    std::vector<std::wstring> images_;
     TimeoutHelper timeoutHelper_;
     Common::TimerSPtr timer_;
     Transport::IpcReceiverContextUPtr context_;
@@ -2146,7 +2145,7 @@ class ProcessActivationManager::GetResourceUsageAsyncOperation : public AsyncOpe
 public:
     GetResourceUsageAsyncOperation(
         std::wstring const & nodeId,
-        std::vector<wstring> const & hosts,
+        std::vector<std::wstring> const & hosts,
         ProcessActivationManager & owner,
         Transport::IpcReceiverContextUPtr && context,
         AsyncCallback const & callback,
@@ -2157,7 +2156,7 @@ public:
         count_(),
         lastError_(ErrorCodeValue::Success),
         owner_(owner),
-        context_(move(context))
+        context_(std::move(context))
         {
             count_.store((std::uint64_t)hosts_.size());
         }
@@ -2247,17 +2246,17 @@ protected:
 
     void SendResponse()
     {
-        unique_ptr<ResourceMeasurementResponse> replyBody;
-        replyBody = make_unique<ResourceMeasurementResponse>(move(resources_));
-        MessageUPtr reply = make_unique<Message>(*replyBody);
-        context_->Reply(move(reply));
+        std::unique_ptr<ResourceMeasurementResponse> replyBody;
+        replyBody = std::make_unique<ResourceMeasurementResponse>(std::move(resources_));
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
+        context_->Reply(std::move(reply));
     }
 
 private:
     ProcessActivationManager & owner_;
-    wstring nodeId_;
+    std::wstring nodeId_;
     atomic_uint64 count_;
-    std::vector<wstring> hosts_;
+    std::vector<std::wstring> hosts_;
     std::map<std::wstring, ResourceMeasurement> resources_;
     Common::RwLock lock_;
     ErrorCode lastError_;
@@ -2269,11 +2268,11 @@ class ProcessActivationManager::GetContainerInfoAsyncOperation : public AsyncOpe
 {
 public:
     GetContainerInfoAsyncOperation(
-        wstring const & nodeId,
-        wstring const & appServiceId,
+        std::wstring const & nodeId,
+        std::wstring const & appServiceId,
         bool isServicePackageActivationModeExclusive,
-        wstring const & containerInfoTypeString,
-        wstring const & containerInfoArgsString,
+        std::wstring const & containerInfoTypeString,
+        std::wstring const & containerInfoArgsString,
         ProcessActivationManager & owner,
         TimeSpan const timeout,
         Transport::IpcReceiverContextUPtr && context,
@@ -2288,7 +2287,7 @@ public:
         owner_(owner),
         timeoutHelper_(timeout),
         timer_(),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -2364,7 +2363,7 @@ protected:
                 error,
                 containerInfoArgsString_);
 
-            SendGetContainerInfoReplyAndComplete(error, wstring(), thisSPtr);
+            SendGetContainerInfoReplyAndComplete(error, std::wstring(), thisSPtr);
             return;
         }
 
@@ -2391,7 +2390,7 @@ protected:
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) return;
 
-        wstring result;
+        std::wstring result;
         auto error = owner_.containerActivator_->EndInvokeContainerApi(operation, result);
         SendGetContainerInfoReplyAndComplete(error, result, operation->Parent);
     }
@@ -2409,11 +2408,11 @@ protected:
                 "GetContainerLogs(): ContainerInfoArgMap deserialization failed: {0}",
                 error);
 
-            SendGetContainerInfoReplyAndComplete(error, wstring(), thisSPtr);
+            SendGetContainerInfoReplyAndComplete(error, std::wstring(), thisSPtr);
             return;
         }
 
-        wstring tailArgString = containerInfoArgMap.GetValue(ContainerInfoArgs::Tail);
+        std::wstring tailArgString = containerInfoArgMap.GetValue(ContainerInfoArgs::Tail);
         int previous;
         StringUtility::ParseIntegralString<int, true>::Try(containerInfoArgMap.GetValue(ContainerInfoArgs::Previous), previous, 0);
 
@@ -2438,32 +2437,32 @@ protected:
             return;
         }
 
-        wstring containerInfo;
+        std::wstring containerInfo;
         auto error = owner_.containerActivator_->EndGetLogs(operation, containerInfo);
         SendGetContainerInfoReplyAndComplete(error, containerInfo, operation->Parent);
     }
 
-    void SendGetContainerInfoReplyAndComplete(ErrorCode const & error, wstring const & containerInfo, AsyncOperationSPtr const & thisSPtr)
+    void SendGetContainerInfoReplyAndComplete(ErrorCode const & error, std::wstring const & containerInfo, AsyncOperationSPtr const & thisSPtr)
     {
-        unique_ptr<GetContainerInfoReply> replyBody;
-        replyBody = make_unique<GetContainerInfoReply>(containerInfo, error);
-        MessageUPtr reply = make_unique<Message>(*replyBody);
+        std::unique_ptr<GetContainerInfoReply> replyBody;
+        replyBody = std::make_unique<GetContainerInfoReply>(containerInfo, error);
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
         WriteNoise(TraceType_ActivationManager,
             owner_.Root.TraceId,
             "Sent GetContainerInfoReply: ContainerInfo {0}, error {1}",
             containerInfo,
             error);
-        context_->Reply(move(reply));
+        context_->Reply(std::move(reply));
         TryComplete(thisSPtr, error);
     }
 
 private:
     ProcessActivationManager & owner_;
-    wstring nodeId_;
-    wstring appServiceId_;
+    std::wstring nodeId_;
+    std::wstring appServiceId_;
     bool isServicePackageActivationModeExclusive_;
-    wstring containerInfoTypeString_;
-    wstring containerInfoArgsString_;
+    std::wstring containerInfoTypeString_;
+    std::wstring containerInfoArgsString_;
     TimeoutHelper timeoutHelper_;
     Common::TimerSPtr timer_;
     Transport::IpcReceiverContextUPtr context_;
@@ -2479,7 +2478,7 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
-        context_(move(context))
+        context_(std::move(context))
     {
     }
 
@@ -2518,7 +2517,7 @@ protected:
             return;
         }
 
-        wstring result;
+        std::wstring result;
         auto error = owner_.containerActivator_->EndInvokeContainerApi(operation, result);
         if (!error.IsSuccess())
         {
@@ -2526,7 +2525,7 @@ protected:
                 owner_.Root.TraceId,
                 "GetImages(): Failed communication with docker with error: {0}",
                 error);
-            SendGetImagesReplyAndComplete(std::vector<wstring>(), error, operation->Parent);
+            SendGetImagesReplyAndComplete(std::vector<std::wstring>(), error, operation->Parent);
             return;
         }
         else
@@ -2541,7 +2540,7 @@ protected:
                     "GetImages(): ContainerApiResponse deserialization failed with error: {0}",
                     error);
 
-                SendGetImagesReplyAndComplete(std::vector<wstring>(), error, operation->Parent);
+                SendGetImagesReplyAndComplete(std::vector<std::wstring>(), error, operation->Parent);
                 return;
             }
 
@@ -2556,11 +2555,11 @@ protected:
                     "GetImages(): NodeAvailableImages deserialization failed with error: {0}",
                     error);
 
-                SendGetImagesReplyAndComplete(std::vector<wstring>(), error, operation->Parent);
+                SendGetImagesReplyAndComplete(std::vector<std::wstring>(), error, operation->Parent);
                 return;
             }
 
-            std::vector<wstring> images;
+            std::vector<std::wstring> images;
             for (auto & image : nodeAvailableImages)
             {
                 for (auto & name : image.AvailableImages_)
@@ -2573,17 +2572,17 @@ protected:
         }
     }
 
-    void SendGetImagesReplyAndComplete(std::vector<wstring> const & images, ErrorCode const & error, AsyncOperationSPtr const & thisSPtr)
+    void SendGetImagesReplyAndComplete(std::vector<std::wstring> const & images, ErrorCode const & error, AsyncOperationSPtr const & thisSPtr)
     {
-        unique_ptr<GetImagesReply> replyBody;
-        replyBody = make_unique<GetImagesReply>(images, error);
-        MessageUPtr reply = make_unique<Message>(*replyBody);
+        std::unique_ptr<GetImagesReply> replyBody;
+        replyBody = std::make_unique<GetImagesReply>(images, error);
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
         WriteNoise(TraceType_ActivationManager,
             owner_.Root.TraceId,
             "Sent GetImagesReply: Available node images {0}, error {1}",
             images,
             error);
-        context_->Reply(move(reply));
+        context_->Reply(std::move(reply));
         TryComplete(thisSPtr, error);
     }
 
@@ -2599,10 +2598,10 @@ class ProcessActivationManager::GetOverlayNetworkDefinitionAsyncOperation :
 public:
     GetOverlayNetworkDefinitionAsyncOperation(
         ProcessActivationManager & owner,
-        wstring const & networkName,
-        wstring const & parentId,
-        wstring const & nodeName,
-        wstring const & nodeIpAddress,
+        std::wstring const & networkName,
+        std::wstring const & parentId,
+        std::wstring const & nodeName,
+        std::wstring const & nodeIpAddress,
         Common::TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -2621,7 +2620,7 @@ public:
         auto thisPtr = AsyncOperation::End<GetOverlayNetworkDefinitionAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            networkDefinition = move(thisPtr->networkDefinition_);
+            networkDefinition = std::move(thisPtr->networkDefinition_);
         }
         return thisPtr->Error;
     }
@@ -2635,7 +2634,7 @@ protected:
         {
             MessageUPtr request = CreateNetworkAllocationRequest();
             auto operation = owner_.activationManager_.IpcServerObj.BeginRequest(
-                move(request),
+                std::move(request),
                 requestor->CallbackAddress,
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { OnGetOverlayNetworkDefinitionCompleted(operation, false); },
@@ -2687,9 +2686,9 @@ protected:
             if (error.IsSuccess())
             {
                 // convert to network definition
-                wstring subnet = wformatString("{0}/{1}", networkAllocationResponse.Subnet, networkAllocationResponse.Prefix);
+                std::wstring subnet = wformatString("{0}/{1}", networkAllocationResponse.Subnet, networkAllocationResponse.Prefix);
 
-                this->networkDefinition_ = make_shared<OverlayNetworkDefinition>(
+                this->networkDefinition_ = std::make_shared<OverlayNetworkDefinition>(
                     networkAllocationResponse.NetworkName,
                     networkAllocationResponse.NetworkId,
                     Common::ContainerEnvironment::ContainerOverlayNetworkTypeName,
@@ -2732,7 +2731,7 @@ protected:
             this->nodeName_,
             this->nodeIpAddress_);
 
-        MessageUPtr request = make_unique<Message>(networkAllocationRequest);
+        MessageUPtr request = std::make_unique<Message>(networkAllocationRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivatorClient));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::GetOverlayNetworkDefinition));
 
@@ -2740,17 +2739,17 @@ protected:
             owner_.Root.TraceId,
             "Get overlay network definition request: Message={0}, Body={1}", *request, networkAllocationRequest);
             
-        return move(request);
+        return std::move(request);
     }
 
 private:
     ProcessActivationManager & owner_;
     OverlayNetworkDefinitionSPtr networkDefinition_;
     TimeoutHelper timeoutHelper_;
-    wstring parentId_;
-    wstring networkName_;
-    wstring nodeName_;
-    wstring nodeIpAddress_;
+    std::wstring parentId_;
+    std::wstring networkName_;
+    std::wstring nodeName_;
+    std::wstring nodeIpAddress_;
 };
 
 class ProcessActivationManager::DeleteOverlayNetworkDefinitionAsyncOperation :
@@ -2760,8 +2759,8 @@ class ProcessActivationManager::DeleteOverlayNetworkDefinitionAsyncOperation :
 public:
     DeleteOverlayNetworkDefinitionAsyncOperation(
         ProcessActivationManager & owner,
-        wstring const & networkName,
-        wstring const & parentId,
+        std::wstring const & networkName,
+        std::wstring const & parentId,
         Common::TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -2788,7 +2787,7 @@ protected:
         {
             MessageUPtr request = CreateNetworkRemoveRequestMessage();
             auto operation = owner_.activationManager_.IpcServerObj.BeginRequest(
-                move(request),
+                std::move(request),
                 requestor->CallbackAddress,
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { OnDeleteOverlayNetworkDefinitionCompleted(operation, false); },
@@ -2847,7 +2846,7 @@ protected:
             this->networkName_,
             this->parentId_);
 
-        MessageUPtr request = make_unique<Message>(networkRemoveRequest);
+        MessageUPtr request = std::make_unique<Message>(networkRemoveRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivatorClient));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DeleteOverlayNetworkDefinition));
 
@@ -2855,14 +2854,14 @@ protected:
             owner_.Root.TraceId,
             "Delete overlay network definition request: Message={0}, Body={1}", *request, networkRemoveRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
     ProcessActivationManager & owner_;
     TimeoutHelper timeoutHelper_;
-    wstring parentId_;
-    wstring networkName_;
+    std::wstring parentId_;
+    std::wstring networkName_;
 };
 
 class ProcessActivationManager::PublishNetworkTablesAsyncOperation :
@@ -2872,8 +2871,8 @@ class ProcessActivationManager::PublishNetworkTablesAsyncOperation :
 public:
     PublishNetworkTablesAsyncOperation(
         ProcessActivationManager & owner,
-        wstring const & networkName,
-        wstring const & parentId,
+        std::wstring const & networkName,
+        std::wstring const & parentId,
         Common::TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -2900,7 +2899,7 @@ protected:
         {
             MessageUPtr request = CreatePublishNetworkTablesRequestMessage();
             auto operation = owner_.activationManager_.IpcServerObj.BeginRequest(
-                move(request),
+                std::move(request),
                 requestor->CallbackAddress,
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { OnPublishNetworkTablesRequestCompleted(operation, false); },
@@ -2959,7 +2958,7 @@ protected:
             this->networkName_,
             this->parentId_);
 
-        MessageUPtr request = make_unique<Message>(publishNetworkTablesRequest);
+        MessageUPtr request = std::make_unique<Message>(publishNetworkTablesRequest);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricActivatorClient));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::PublishNetworkTablesRequest));
 
@@ -2967,14 +2966,14 @@ protected:
             owner_.Root.TraceId,
             "Publish network tables request: Message={0}, Body={1}", *request, publishNetworkTablesRequest);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
     ProcessActivationManager & owner_;
     TimeoutHelper timeoutHelper_;
-    wstring parentId_;
-    wstring networkName_;
+    std::wstring parentId_;
+    std::wstring networkName_;
 };
 
 #endif
@@ -2992,22 +2991,22 @@ ProcessActivationManager::ProcessActivationManager(
     , firewallProvider_()
     , statisticsIntervalTimerSPtr_()
 {
-    auto map = make_shared<ApplicationServiceMap>();
-    applicationServiceMap_ = move(map);
-    auto principalsprovider = make_unique<SecurityPrincipalsProvider>(root);
-    principalsProvider_ = move(principalsprovider);
-    auto crashDumpConfigurationManager = make_unique<CrashDumpConfigurationManager>(root);
-    crashDumpConfigurationManager_ = move(crashDumpConfigurationManager);
-    auto firewallProvider = make_unique<FirewallSecurityProvider>(root);
-    firewallProvider_ = move(firewallProvider);
+    auto map = std::make_shared<ApplicationServiceMap>();
+    applicationServiceMap_ = std::move(map);
+    auto principalsprovider = std::make_unique<SecurityPrincipalsProvider>(root);
+    principalsProvider_ = std::move(principalsprovider);
+    auto crashDumpConfigurationManager = std::make_unique<CrashDumpConfigurationManager>(root);
+    crashDumpConfigurationManager_ = std::move(crashDumpConfigurationManager);
+    auto firewallProvider = std::make_unique<FirewallSecurityProvider>(root);
+    firewallProvider_ = std::move(firewallProvider);
 
 #ifndef SF_PROCESS_ONLY_HOSTING
-    auto endpointProvider = make_unique<HttpEndpointSecurityProvider>(root);
-    endpointProvider_ = move(endpointProvider);
-    auto containerActivator = make_unique<ContainerActivator>(
+    auto endpointProvider = std::make_unique<HttpEndpointSecurityProvider>(root);
+    endpointProvider_ = std::move(endpointProvider);
+    auto containerActivator = std::make_unique<ContainerActivator>(
         root,
         *this,
-        [this](wstring const & appHostId, wstring const & nodeId, std::uint32_t exitCode)
+        [this](std::wstring const & appHostId, std::wstring const & nodeId, std::uint32_t exitCode)
         {
             this->OnContainerTerminated(appHostId, nodeId, exitCode);
         },
@@ -3015,12 +3014,12 @@ ProcessActivationManager::ProcessActivationManager(
         {
             this->OnContainerEngineTerminated(exitCode, continuousFailureCount, nextStartTime);
         },
-        [this](wstring const & nodeId, std::vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
+        [this](std::wstring const & nodeId, std::vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
         {
             this->OnContainerHealthCheckStatusEvent(nodeId, healthStatusInfoList);
         });
 
-    containerActivator_ = move(containerActivator);
+    containerActivator_ = std::move(containerActivator);
 #endif
 }
 
@@ -3064,7 +3063,7 @@ void ProcessActivationManager::OnAbort()
         Root.TraceId,
         "Aborting ProcessActivationManager");
     this->principalsProvider_->Abort();
-    vector<ApplicationServiceSPtr> appServices = this->applicationServiceMap_->Close();
+    std::vector<ApplicationServiceSPtr> appServices = this->applicationServiceMap_->Close();
     for (auto iter = appServices.begin(); iter != appServices.end(); iter++)
     {
         (*iter)->AbortAndWaitForTermination();
@@ -3087,9 +3086,9 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
     DateTime const & startTime,
     ErrorCode const & waitResult,
     std::uint32_t exitCode,
-    wstring const & parentId,
-    wstring const & appServiceId,
-    wstring const & exePath)
+    std::wstring const & parentId,
+    std::wstring const & appServiceId,
+    std::wstring const & exePath)
 {
     (void)waitResult;
 
@@ -3168,8 +3167,8 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
 }
 
 void ProcessActivationManager::SendApplicationServiceTerminationNotification(
-    wstring const & parentId,
-    wstring const & appServiceId,
+    std::wstring const & parentId,
+    std::wstring const & appServiceId,
     std::uint32_t exitCode,
     ActivityDescription const & activityDescription,
     bool isRootContainer)
@@ -3181,7 +3180,7 @@ void ProcessActivationManager::SendApplicationServiceTerminationNotification(
         parentId,
         activityDescription);
 
-    vector<wstring> appIds;
+    std::vector<std::wstring> appIds;
     appIds.push_back(appServiceId);
     SendApplicationServiceTerminationNotification(
         activityDescription,
@@ -3193,8 +3192,8 @@ void ProcessActivationManager::SendApplicationServiceTerminationNotification(
 
 void ProcessActivationManager::SendApplicationServiceTerminationNotification(
     ActivityDescription const & activityDescription,
-    wstring const & parentId,
-    vector<wstring> const & appServiceId,
+    std::wstring const & parentId,
+    std::vector<std::wstring> const & appServiceId,
     std::uint32_t exitCode,
     bool isRootContainer)
 {
@@ -3229,8 +3228,8 @@ void ProcessActivationManager::FinishSendServiceTerminationMessage(AsyncOperatio
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::OnContainerHealthCheckStatusEvent(
-    wstring const & nodeId,
-    vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
+    std::wstring const & nodeId,
+    std::vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
 {
     this->SendContainerHealthCheckStatusNotification(nodeId, healthStatusInfoList);
 }
@@ -3241,8 +3240,8 @@ void ProcessActivationManager::OnContainerActivatorServiceTerminated()
 }
 
 void ProcessActivationManager::SendContainerHealthCheckStatusNotification(
-    wstring const & nodeId,
-    vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
+    std::wstring const & nodeId,
+    std::vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
 {
     auto operation = AsyncOperation::CreateAndStart<NotifyContainerHealthCheckStatusAsyncOperation>(
         *this,
@@ -3345,7 +3344,7 @@ Common::ErrorCode ProcessActivationManager::EndPublishNetworkTablesRequest(
 }
 
 #endif
-bool ProcessActivationManager::IsRequestorRegistered(wstring const & requestorId)
+bool ProcessActivationManager::IsRequestorRegistered(std::wstring const & requestorId)
 {
     bool contains;
 
@@ -3364,8 +3363,8 @@ bool ProcessActivationManager::IsRequestorRegistered(wstring const & requestorId
 
 ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
     std::uint32_t parentId,
-    wstring const & nodeId,
-    wstring const & callbackAddress,
+    std::wstring const & nodeId,
+    std::wstring const & callbackAddress,
     std::uint64_t nodeInstanceId)
 {
     ActivatorRequestorSPtr requestor = nullptr;
@@ -3400,9 +3399,9 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
                 "Add process monitoring for node with Id {0} process id {1}",
                 nodeId,
                 parentId);
-            requestor = make_shared<ActivatorRequestor>(
+            requestor = std::make_shared<ActivatorRequestor>(
                 ProcessActivationManagerHolder(*this, this->Root.CreateComponentRoot()),
-                [this](std::uint32_t parentId, wstring const & nodeId, ErrorCode waitResult, std::uint64_t nodeInstanceId)
+                [this](std::uint32_t parentId, std::wstring const & nodeId, ErrorCode waitResult, std::uint64_t nodeInstanceId)
                 {
                     this->OnParentProcessTerminated(parentId, nodeId, waitResult, nodeInstanceId);
                 },
@@ -3453,7 +3452,7 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
 
 void ProcessActivationManager::OnParentProcessTerminated(
     std::uint32_t parentId,
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     ErrorCode const & waitResult,
     std::uint64_t nodeInstanceId)
 {
@@ -3507,7 +3506,7 @@ void ProcessActivationManager::ProcessIpcMessage(
     /* [in] */ Transport::Message & message,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    wstring const & action = message.Action;
+    std::wstring const & action = message.Action;
     WriteInfo(TraceType_ActivationManager,
         Root.TraceId,
         "Processing Ipc message with action {0}",
@@ -3643,9 +3642,9 @@ void ProcessActivationManager::ProcessIpcMessage(
 #ifdef SF_PROCESS_ONLY_HOSTING
         // A transport fault works for all the different container and HTTP reply types.
         WriteWarning(TraceType_ActivationManager, Root.TraceId, "Unsupported activator action: {0}", action);
-        auto reply = make_unique<Message>();
+        auto reply = std::make_unique<Message>();
         reply->Headers.Add(FaultHeader(ErrorCodeValue::NotImplemented));
-        context->Reply(move(reply));
+        context->Reply(std::move(reply));
 #else
         WriteWarning(
             TraceType_ActivationManager,
@@ -3675,7 +3674,7 @@ void ProcessActivationManager::ProcessActivateProcessRequest(
 
     if (this->IsRequestorRegistered(request.NodeId))
     {
-        wstring appServiceId = request.ApplicationServiceId;
+        std::wstring appServiceId = request.ApplicationServiceId;
 
         WriteNoise(
             TraceType_ActivationManager,
@@ -3747,7 +3746,7 @@ void ProcessActivationManager::ProcessDeactivateProcessRequest(
     }
     if (this->IsRequestorRegistered(request.ParentId))
     {
-        wstring appServiceId = request.ApplicationServiceId;
+        std::wstring appServiceId = request.ApplicationServiceId;
         TimeSpan timeout = TimeSpan::FromTicks(request.TimeoutInTicks);
 
         WriteNoise(
@@ -3805,7 +3804,7 @@ void ProcessActivationManager::ProcessTerminateProcessRequest(
             message);
         return;
     }
-    wstring appServiceId = request.ApplicationServiceId;
+    std::wstring appServiceId = request.ApplicationServiceId;
 
     SendDeactivateProcessReply(request.ApplicationServiceId, ErrorCode(ErrorCodeValue::Success), context);
 
@@ -3888,21 +3887,21 @@ void ProcessActivationManager::SendRegisterClientReply(
     ErrorCode const & error,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    unique_ptr<RegisterFabricActivatorClientReply> replyBody;
-    replyBody = make_unique<RegisterFabricActivatorClientReply>(error);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<RegisterFabricActivatorClientReply> replyBody;
+    replyBody = std::make_unique<RegisterFabricActivatorClientReply>(error);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sending RegisterFabricActivatorClient: Error ={0}",
         error);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
     /* [in] */ Transport::Message & message,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    vector<SecurityPrincipalInformationSPtr> principalsInfo;
+    std::vector<SecurityPrincipalInformationSPtr> principalsInfo;
     ErrorCode error(ErrorCodeValue::Success);
     if (message.Action == Hosting2::Protocol::Actions::ConfigureSecurityPrincipalRequest)
     {
@@ -3921,7 +3920,7 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
         }
         if (this->IsRequestorRegistered(request.NodeId))
         {
-            error = this->principalsProvider_->Setup(move(request), principalsInfo);
+            error = this->principalsProvider_->Setup(std::move(request), principalsInfo);
         }
         else
         {
@@ -3965,17 +3964,17 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
 }
 
 void ProcessActivationManager::SendConfigureSecurityPrincipalReply(
-    vector<SecurityPrincipalInformationSPtr> const & principalInformation,
+    std::vector<SecurityPrincipalInformationSPtr> const & principalInformation,
     ErrorCode const & error,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    auto replyBody = make_unique<ConfigureSecurityPrincipalReply>(principalInformation, error);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    auto replyBody = std::make_unique<ConfigureSecurityPrincipalReply>(principalInformation, error);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sending ConfigureSecurityPrincipalReply: Error={0}",
         error);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ProcessActivationManager::ProcessConfigureResourceACLsRequest(
@@ -4038,12 +4037,12 @@ void ProcessActivationManager::ProcessConfigureResourceACLsRequest(
 }
 
 ErrorCode ProcessActivationManager::ConfigureCertificateACLs(
-    vector<CertificateAccessDescription> const & certAccessDescriptions,
+    std::vector<CertificateAccessDescription> const & certAccessDescriptions,
     TimeoutHelper const & timeoutHelper)
 {
     for (auto iter = certAccessDescriptions.begin(); iter != certAccessDescriptions.end(); iter++)
     {
-        vector<SidSPtr> sids;
+        std::vector<SidSPtr> sids;
         CertificateAccessDescription certAccess = *iter;
 
         for (auto userSidsIter = certAccess.UserSids.begin(); userSidsIter != certAccess.UserSids.end(); ++userSidsIter)
@@ -4091,71 +4090,71 @@ void ProcessActivationManager::SendFabricActivatorOperationReply(
     ErrorCode const & error,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    unique_ptr<FabricHostOperationReply> replyBody;
-    replyBody = make_unique<FabricHostOperationReply>(error, error.Message);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<FabricHostOperationReply> replyBody;
+    replyBody = std::make_unique<FabricHostOperationReply>(error, error.Message);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sent FabricActivatorOperation reply : Error={0}",
         error);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ProcessActivationManager::SendCleanupApplicationPrincipalsReply(
     ErrorCode const & error,
-    vector<wstring> const & deletedAppIds,
+    std::vector<std::wstring> const & deletedAppIds,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    unique_ptr<CleanupApplicationPrincipalsReply> replyBody;
-    replyBody = make_unique<CleanupApplicationPrincipalsReply>(error, deletedAppIds);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<CleanupApplicationPrincipalsReply> replyBody;
+    replyBody = std::make_unique<CleanupApplicationPrincipalsReply>(error, deletedAppIds);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sent CleanupApplicationPrincipals reply : Error={0}",
         error);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ProcessActivationManager::SendConfigureContainerCertificateExportReply(
     ErrorCode const & error,
-    map<std::wstring, std::wstring> certificatePaths,
-    map<std::wstring, std::wstring> certificatePasswordPaths,
+    std::map<std::wstring, std::wstring> certificatePaths,
+    std::map<std::wstring, std::wstring> certificatePasswordPaths,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    unique_ptr<ConfigureContainerCertificateExportReply> replyBody;
-    replyBody = make_unique<ConfigureContainerCertificateExportReply>(error, error.Message, certificatePaths, certificatePasswordPaths);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<ConfigureContainerCertificateExportReply> replyBody;
+    replyBody = std::make_unique<ConfigureContainerCertificateExportReply>(error, error.Message, certificatePaths, certificatePasswordPaths);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sent ConfigureContainerCertificateExport reply : Error={0}",
         error);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 #if defined(PLATFORM_UNIX)
 void ProcessActivationManager::SendDeleteApplicationFoldersReply(
     ErrorCode const & error,
-    vector<wstring> const & deletedAppFolders,
+    std::vector<std::wstring> const & deletedAppFolders,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    unique_ptr<DeleteApplicationFoldersReply> replyBody;
-    replyBody = make_unique<DeleteApplicationFoldersReply>(error, deletedAppFolders);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<DeleteApplicationFoldersReply> replyBody;
+    replyBody = std::make_unique<DeleteApplicationFoldersReply>(error, deletedAppFolders);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sent DeleteApplicationFoldersReply reply : Error={0}",
         error);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 #endif
 
 ErrorCode ProcessActivationManager::ConfigureFolderACLs(
-    vector<wstring> const & folderNames,
+    std::vector<std::wstring> const & folderNames,
     std::uint32_t const accessMask,
-    vector<wstring> const & additionalSids,
+    std::vector<std::wstring> const & additionalSids,
     TimeoutHelper const & timeoutHelper)
 {
-    vector<SidSPtr> sids;
+    std::vector<SidSPtr> sids;
     ErrorCode error;
     for (auto iter = additionalSids.begin(); iter != additionalSids.end(); ++iter)
     {
@@ -4205,7 +4204,7 @@ void ProcessActivationManager::ProcessRemoveApplicationGroupRequest(
     return;
 #endif
 
-    vector<wstring> deletedAppIds;
+    std::vector<std::wstring> deletedAppIds;
 
     for (auto iter = cleanupRequest.ApplicationIds.begin(); iter != cleanupRequest.ApplicationIds.end(); ++iter)
     {
@@ -4217,7 +4216,7 @@ void ProcessActivationManager::ProcessRemoveApplicationGroupRequest(
             return;
         }
 
-        wstring applicationGroupName = ApplicationPrincipals::GetApplicationLocalGroupName(cleanupRequest.NodeId, appId.ApplicationNumber);
+        std::wstring applicationGroupName = ApplicationPrincipals::GetApplicationLocalGroupName(cleanupRequest.NodeId, appId.ApplicationNumber);
         error = SecurityPrincipalHelper::DeleteGroupAccount(applicationGroupName);
 
         if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NotFound))
@@ -4266,7 +4265,7 @@ void ProcessActivationManager::ProcessDeleteApplicationFolderRequest(
 
     ErrorCode lastError(ErrorCodeValue::Success);
 
-    vector<wstring> deletedFolders;
+    std::vector<std::wstring> deletedFolders;
 
     for (auto iter = deleteRequest.ApplicationFolders.begin(); iter != deleteRequest.ApplicationFolders.end(); ++iter)
     {
@@ -4350,7 +4349,7 @@ void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
 #endif
 ErrorCode ProcessActivationManager::ConfigureFirewallPolicy(
     bool removeRule,
-    wstring const & servicePackageId,
+    std::wstring const & servicePackageId,
     std::vector<Common::Win32Long> const & ports,
     std::uint64_t nodeInstanceId)
 {
@@ -4392,7 +4391,7 @@ ErrorCode ProcessActivationManager::ConfigureEndpointCertificates(
     bool cleanUp,
     std::wstring const & nodeId)
 {
-    vector<EndpointCertificateBinding> successConfigured;
+    std::vector<EndpointCertificateBinding> successConfigured;
     ErrorCode error(ErrorCodeValue::Success);
 
     for (auto it = endpointCertificateBindings.begin(); it != endpointCertificateBindings.end(); it++)
@@ -4550,7 +4549,7 @@ void ProcessActivationManager::ProcessAssignIPAddressesRequest(
             message);
         return;
     }
-    vector<wstring> results;
+    std::vector<std::wstring> results;
     ErrorCode error(ErrorCodeValue::Success);
     if (request.Cleanup)
     {
@@ -4560,16 +4559,16 @@ void ProcessActivationManager::ProcessAssignIPAddressesRequest(
     {
         error = this->containerActivator_->AllocateIPAddresses(request.NodeId, request.ServicePackageId, request.CodePackageNames, results);
     }
-    unique_ptr<AssignIpAddressesReply> replyBody;
-    replyBody = make_unique<AssignIpAddressesReply>(error, results);
+    std::unique_ptr<AssignIpAddressesReply> replyBody;
+    replyBody = std::make_unique<AssignIpAddressesReply>(error, results);
 
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sending AssignIPAddressReply: for NodeId {0} ServicePackageId={1}",
         request.NodeId,
         request.ServicePackageId);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
@@ -4602,10 +4601,10 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
             std::map<std::wstring, std::map<std::wstring, std::wstring>> assignedNetworkResources;
             ErrorCode error(ErrorCodeValue::Success);
             error = this->containerActivator_->EndAssignOverlayNetworkResources(operation, assignedNetworkResources);
-            unique_ptr<ManageOverlayNetworkResourcesReply> replyBody;
-            replyBody = make_unique<ManageOverlayNetworkResourcesReply>(request.Action, error, assignedNetworkResources);
+            std::unique_ptr<ManageOverlayNetworkResourcesReply> replyBody;
+            replyBody = std::make_unique<ManageOverlayNetworkResourcesReply>(request.Action, error, assignedNetworkResources);
 
-            MessageUPtr reply = make_unique<Message>(*replyBody);
+            MessageUPtr reply = std::make_unique<Message>(*replyBody);
             WriteNoise(TraceType_ActivationManager,
                 Root.TraceId,
                 "Sending ManageOverlayNetworkResourcesReply: for NodeId={0} ServicePackageId={1} Action={2}",
@@ -4613,13 +4612,13 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
                 request.ServicePackageId,
                 request.Action);
 
-            ctx->Reply(move(reply));
+            ctx->Reply(std::move(reply));
         },
             this->Root.CreateAsyncOperationRoot());
     }
     else
     {
-        std::set<wstring> networkNamesSet;
+        std::set<std::wstring> networkNamesSet;
         for (auto const & cpn : request.CodePackageNetworkNames)
         {
             for (auto const & networkName : cpn.second)
@@ -4628,7 +4627,7 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
             }
         }
 
-        std::vector<wstring> networkNames;
+        std::vector<std::wstring> networkNames;
         networkNames.assign(networkNamesSet.begin(), networkNamesSet.end());
 
         this->containerActivator_->BeginReleaseOverlayNetworkResources(
@@ -4642,10 +4641,10 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
         {
             ErrorCode error(ErrorCodeValue::Success);
             error = this->containerActivator_->EndReleaseOverlayNetworkResources(operation);
-            unique_ptr<ManageOverlayNetworkResourcesReply> replyBody;
-            replyBody = make_unique<ManageOverlayNetworkResourcesReply>(request.Action, error, std::map<wstring, std::map<std::wstring, std::wstring>>());
+            std::unique_ptr<ManageOverlayNetworkResourcesReply> replyBody;
+            replyBody = std::make_unique<ManageOverlayNetworkResourcesReply>(request.Action, error, std::map<std::wstring, std::map<std::wstring, std::wstring>>());
 
-            MessageUPtr reply = make_unique<Message>(*replyBody);
+            MessageUPtr reply = std::make_unique<Message>(*replyBody);
             WriteNoise(TraceType_ActivationManager,
                 Root.TraceId,
                 "Sending ManageOverlayNetworkResourcesReply: for NodeId={0} ServicePackageId={1} Action={2}",
@@ -4653,7 +4652,7 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
                 request.ServicePackageId,
                 request.Action);
 
-            ctx->Reply(move(reply));
+            ctx->Reply(std::move(reply));
         },
             this->Root.CreateAsyncOperationRoot());
     }
@@ -4678,11 +4677,11 @@ void ProcessActivationManager::ProcessUpdateOverlayNetworkRoutesRequest(
     std::vector<OverlayNetworkRouteSPtr> overlayNetworkRoutes;
     for (auto const & r : request.NetworkMappingTable)
     {
-        auto overlayNetworkRoute = make_shared<OverlayNetworkRoute>(r->IpAddress, r->MacAddress, r->InfraIpAddress);
+        auto overlayNetworkRoute = std::make_shared<OverlayNetworkRoute>(r->IpAddress, r->MacAddress, r->InfraIpAddress);
         overlayNetworkRoutes.push_back(overlayNetworkRoute);
     }
 
-    auto overlayNetworkRoutingInformation = make_shared<OverlayNetworkRoutingInformation>(
+    auto overlayNetworkRoutingInformation = std::make_shared<OverlayNetworkRoutingInformation>(
         request.NetworkName,
         request.NodeIpAddress,
         request.InstanceID,
@@ -4697,17 +4696,17 @@ void ProcessActivationManager::ProcessUpdateOverlayNetworkRoutesRequest(
     {
         ErrorCode error(ErrorCodeValue::Success);
         error = this->containerActivator_->EndUpdateRoutes(operation);
-        unique_ptr<UpdateOverlayNetworkRoutesReply> replyBody;
-        replyBody = make_unique<UpdateOverlayNetworkRoutesReply>(request.NetworkName, request.NodeIpAddress, error);
+        std::unique_ptr<UpdateOverlayNetworkRoutesReply> replyBody;
+        replyBody = std::make_unique<UpdateOverlayNetworkRoutesReply>(request.NetworkName, request.NodeIpAddress, error);
 
-        MessageUPtr reply = make_unique<Message>(*replyBody);
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
         WriteNoise(TraceType_ActivationManager,
             Root.TraceId,
             "Sending UpdateOverlayNetworkRoutesReply: for NodeIp={0} NetworkName={1}",
             request.NodeIpAddress,
             request.NetworkName);
 
-        ctx->Reply(move(reply));
+        ctx->Reply(std::move(reply));
     },
         this->Root.CreateAsyncOperationRoot());
 }
@@ -4748,7 +4747,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
             auto key = wformatString("{0},{1}", cp.first, appService->ContainerId);
 
             // assigned ips
-            wstring assignedIpAddresses = L"";
+            std::wstring assignedIpAddresses = L"";
             if (!appService->ContainerDescriptionObj.NetworkConfig.OpenNetworkAssignedIp.empty())
             {
                 assignedIpAddresses = appService->ContainerDescriptionObj.NetworkConfig.OpenNetworkAssignedIp;
@@ -4756,8 +4755,8 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
 
             for (auto const & onr : appService->ContainerDescriptionObj.NetworkConfig.OverlayNetworkResources)
             {
-                wstring ipAddress;
-                wstring macAddress;
+                std::wstring ipAddress;
+                std::wstring macAddress;
                 StringUtility::SplitOnce(onr.second, ipAddress, macAddress, L",");
                 if (assignedIpAddresses.empty())
                 {
@@ -4773,11 +4772,11 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
         }
     }
 
-    unique_ptr<GetNetworkDeployedPackagesReply> replyBody;
-    replyBody = make_unique<GetNetworkDeployedPackagesReply>(networkReservedCodePackages, containerInfoMap);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<GetNetworkDeployedPackagesReply> replyBody;
+    replyBody = std::make_unique<GetNetworkDeployedPackagesReply>(networkReservedCodePackages, containerInfoMap);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
 
-    wstring servicePackageIdsStr = L"";
+    std::wstring servicePackageIdsStr = L"";
     for (auto const & servicePackageId : request.ServicePackageIds)
     {
         if (servicePackageIdsStr.empty())
@@ -4797,7 +4796,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
         request.CodePackageName,
         request.NetworkName);
 
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
@@ -4819,31 +4818,31 @@ void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
     std::vector<std::wstring> results;
     this->containerActivator_->GetDeployedNetworkNames(request.NetworkType, results);
 
-    unique_ptr<GetDeployedNetworksReply> replyBody;
-    replyBody = make_unique<GetDeployedNetworksReply>(results);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<GetDeployedNetworksReply> replyBody;
+    replyBody = std::make_unique<GetDeployedNetworksReply>(results);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
 
     WriteNoise(TraceType_ActivationManager, 
         Root.TraceId, 
         "Sending GetDeployedNetworksReply");
 
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 #endif
 void ProcessActivationManager::SendDeactivateProcessReply(
-    wstring const & appServiceId,
+    std::wstring const & appServiceId,
     Common::ErrorCode const & error,
     /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
-    unique_ptr<DeactivateProcessReply> replyBody;
-    replyBody = make_unique<DeactivateProcessReply>(appServiceId, error);
-    MessageUPtr reply = make_unique<Message>(*replyBody);
+    std::unique_ptr<DeactivateProcessReply> replyBody;
+    replyBody = std::make_unique<DeactivateProcessReply>(appServiceId, error);
+    MessageUPtr reply = std::make_unique<Message>(*replyBody);
     WriteNoise(TraceType_ActivationManager,
         Root.TraceId,
         "Sending DeactivateProcessReply: for appServiceId={0}",
         appServiceId);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 #ifndef SF_PROCESS_ONLY_HOSTING
@@ -4889,11 +4888,11 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
 #if !defined(PLATFORM_UNIX)
             auto certFilePath = Path::Combine(request.WorkDirectoryPath, codePackageName + L"_" + it->Name + L"_PFX.pfx");
             auto passwordFilePath = Path::Combine(request.WorkDirectoryPath, passwordFileName.GetPlaintext() + L".txt");
-            vector<wstring> machineAccountNamesForACL = { L"SYSTEM", L"Administrators" };
+            std::vector<std::wstring> machineAccountNamesForACL = { L"SYSTEM", L"Administrators" };
 #else
             auto certFilePath = Path::Combine(request.WorkDirectoryPath, codePackageName + L"_" + it->Name + L"_PEM.pem");
             auto passwordFilePath = Path::Combine(request.WorkDirectoryPath, passwordFileName.GetPlaintext() + L".key");
-            vector<wstring> machineAccountNamesForACL = { L"root" };
+            std::vector<std::wstring> machineAccountNamesForACL = { L"root" };
 #endif
 
             if (!it->X509FindValue.empty())
@@ -4927,7 +4926,7 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                     return;
                 }
 #else
-                wstring privKeyPath;
+                std::wstring privKeyPath;
                 error = CopyAndACLPEMFromStore(
                     it->X509FindValue,
                     it->X509StoreName,
@@ -4958,7 +4957,7 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                     return;
                 }
 
-                vector<wchar_t> buffer(file.size());
+                std::vector<wchar_t> buffer(file.size());
                 std::uint32_t bytesRead;
                 error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), file.size(), bytesRead);
                 if(!error.IsSuccess())
@@ -4972,7 +4971,7 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                     return;
                 }
                 file.Close();
-                password = SecureString(move(wstring(buffer.data())));
+                password = SecureString(std::move(std::wstring(buffer.data())));
 #endif
             }
             else if(!it->DataPackageRef.empty())
@@ -5007,7 +5006,7 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                 }
                 else
                 {
-                    password = SecureString(move(it->Password));
+                    password = SecureString(std::move(it->Password));
                 }
             }
 
@@ -5151,7 +5150,7 @@ void ProcessActivationManager::ProcessFabricUpgradeRequest(
         request.Arguments,
         request.DownloadedFabricPackageLocation,
         HostingConfig::GetConfig().ActivationTimeout,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation) { this->FinishFabricUpgradeRequest(operation, false); },
         this->Root.CreateAsyncOperationRoot());
 }
@@ -5207,7 +5206,7 @@ void ProcessActivationManager::ProcessSetupContainerGroupRequest(
              request.PodDescription,
 #endif
             timeout,
-            move(context),
+            std::move(context),
             [this](AsyncOperationSPtr const & operation)
         {
             this->OnContainerGroupSetupCompleted(operation);
@@ -5247,26 +5246,26 @@ void ProcessActivationManager::ProcessCreateSymbolicLinkRequest(
     this->SendFabricActivatorOperationReply(error, context);
 }
 
-ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & request, wstring const & traceId)
+ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & request, std::wstring const & traceId)
 {
-    auto nativePath = [](wstring const & path)
+    auto nativePath = [](std::wstring const & path)
     {
 #if defined(PLATFORM_UNIX)
         auto utf8 = StringUtility::Utf16ToUtf8(path);
         std::replace(utf8.begin(), utf8.end(), '\\', '/');
-        return filesystem::path(move(utf8));
+        return std::filesystem::path(std::move(utf8));
 #else
-        return filesystem::path(path);
+        return std::filesystem::path(path);
 #endif
     };
 
-    vector<filesystem::path> created;
+    std::vector<std::filesystem::path> created;
     created.reserve(request.SymbolicLinks.size());
     for (auto const & entry : request.SymbolicLinks)
     {
         auto link = nativePath(entry.key);
-        error_code error;
-        if (filesystem::is_symlink(link, error))
+        std::error_code error;
+        if (std::filesystem::is_symlink(link, error))
         {
             Trace.WriteInfo(
                 TraceType_ActivationManager,
@@ -5279,15 +5278,15 @@ ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & reques
 
         auto target = nativePath(entry.value);
         if (request.Flags & opensf::abi::DirectoryLink)
-            filesystem::create_directory_symlink(target, link, error);
+            std::filesystem::create_directory_symlink(target, link, error);
         else
-            filesystem::create_symlink(target, link, error);
+            std::filesystem::create_symlink(target, link, error);
         if (error)
         {
-            for (auto const & path : created | views::reverse)
+            for (auto const & path : created | std::views::reverse)
             {
-                error_code cleanup;
-                if (filesystem::is_symlink(path, cleanup)) filesystem::remove(path, cleanup);
+                std::error_code cleanup;
+                if (std::filesystem::is_symlink(path, cleanup)) std::filesystem::remove(path, cleanup);
                 if (cleanup)
                     Trace.WriteWarning(TraceType_ActivationManager, traceId,
                         "Deleting symbolic link {0} failed with error {1}", path.native(), cleanup.value());
@@ -5298,7 +5297,7 @@ ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & reques
             return ErrorCode::FromWin32Error(error.value());
 #endif
         }
-        created.push_back(move(link));
+        created.push_back(std::move(link));
     }
     return ErrorCodeValue::Success;
 }
@@ -5324,7 +5323,7 @@ void ProcessActivationManager::ProcessDownloadContainerImagesMessage(
         request.Images,
         *this,
         TimeSpan::FromTicks(request.TimeoutInTicks),
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
         {
             this->OnContainerImagesOperationCompleted(operation, false);
@@ -5352,7 +5351,7 @@ void ProcessActivationManager::ProcessDeleteContainerImagesMessage(
         request.Images,
         *this,
         TimeSpan::FromTicks(request.TimeoutInTicks),
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
     {
         this->OnContainerImagesOperationCompleted(operation, true);
@@ -5402,7 +5401,7 @@ void ProcessActivationManager::ProcessGetContainerInfoMessage(
         request.ContainerInfoArgs,
         *this,
         HostingConfig::GetConfig().ActivationTimeout,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
     {
         this->OnGetContainerInfoOperationCompleted(operation);
@@ -5440,7 +5439,7 @@ void ProcessActivationManager::ProcessGetResourceUsage(
         request.NodeId,
         request.Hosts,
         *this,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
     {
         this->OnGetResourceUsageComplete(operation, false);
@@ -5474,7 +5473,7 @@ void ProcessActivationManager::ProcessGetImagesMessage(
 
     auto operation = AsyncOperation::CreateAndStart<GetImagesAsyncOperation>(
         *this,
-        move(context),
+        std::move(context),
         [this](AsyncOperationSPtr const & operation)
     {
         this->OnGetImagesCompleted(operation, false);
@@ -5512,7 +5511,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
 
     ErrorCode error(ErrorCodeValue::Success);
 
-    vector<pair<SidSPtr, std::uint32_t>> principalPermissions;
+    std::vector<std::pair<SidSPtr, std::uint32_t>> principalPermissions;
 
     SidSPtr winfabAdmin;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAdministratorsGroupName, winfabAdmin);
@@ -5526,7 +5525,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(winfabAdmin, opensf::win32::GenericAll));
+    principalPermissions.push_back(std::make_pair(winfabAdmin, opensf::win32::GenericAll));
 
     SidSPtr allowedUsr;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAllowedUsersGroupName, allowedUsr);
@@ -5540,7 +5539,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(allowedUsr, (opensf::win32::GenericRead | opensf::win32::GenericExecute)));
+    principalPermissions.push_back(std::make_pair(allowedUsr, (opensf::win32::GenericRead | opensf::win32::GenericExecute)));
 
     SidSPtr system;
     error = BufferedSid::CreateSPtr(WinLocalSystemSid, system);
@@ -5554,7 +5553,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(system, opensf::win32::GenericAll));
+    principalPermissions.push_back(std::make_pair(system, opensf::win32::GenericAll));
 
     SidSPtr ba;
     error = BufferedSid::CreateSPtr(WinBuiltinAdministratorsSid, ba);
@@ -5568,7 +5567,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(ba, opensf::win32::GenericAll));
+    principalPermissions.push_back(std::make_pair(ba, opensf::win32::GenericAll));
 
     TimeSpan timeout = TimeSpan::FromTicks(request.TimeoutInTicks);
 
@@ -5624,7 +5623,7 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
 
 #if !defined(PLATFORM_UNIX)
 
-    vector<SidSPtr> allowedSids;
+    std::vector<SidSPtr> allowedSids;
     SidSPtr anonymousSid;
     for (auto iter = request.Sids.begin(); iter != request.Sids.end(); ++iter)
     {
@@ -5723,7 +5722,7 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
     }
     else
     {
-        vector<SidSPtr> sids;
+        std::vector<SidSPtr> sids;
         sids.push_back(fssGroupSid);
         error = SecurityUtility::UpdateFolderAcl(sids, request.LocalFullPath, request.AccessMask, timoutHelper.GetRemainingTime(), true);
         if (!error.IsSuccess())
@@ -5744,7 +5743,7 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
     {
         for (auto const &sid : allowedSids)
         {
-            wstring sidString, domain, accountName;
+            std::wstring sidString, domain, accountName;
             auto innerError = sid->ToString(sidString);
             if (!innerError.IsSuccess())
             {
@@ -5830,11 +5829,11 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
             return;
         }
     }
-    string dir;
+    std::string dir;
     StringUtility::Utf16ToUtf8(request.LocalFullPath, dir);
 
-    wstring str;
-    SecurityUserSPtr securityUser = make_shared<BuiltinServiceAccount>(
+    std::wstring str;
+    SecurityUserSPtr securityUser = std::make_shared<BuiltinServiceAccount>(
                                         str,
                                         str,
                                         str,
@@ -5846,16 +5845,16 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
                                         std::vector<std::wstring>());
     securityUser->ConfigureAccount();
 
-    string fabricuname;
+    std::string fabricuname;
     StringUtility::Utf16ToUtf8(securityUser->AccountName, fabricuname);
-    string cmd = string("chown ") + fabricuname + " " + dir + " > /dev/null 2>&1";
+    std::string cmd = std::string("chown ") + fabricuname + " " + dir + " > /dev/null 2>&1";
     system(cmd.c_str());
 
 #if defined(LINUX_ACL_ENABLED)
-    cmd = string("setfacl -R ");
+    cmd = std::string("setfacl -R ");
     for (auto iter = request.Sids.begin(); iter != request.Sids.end(); ++iter)
     {
-        string access;
+        std::string access;
         if (request.AccessMask & opensf::win32::GenericRead)
             access += "rx";
         if (request.AccessMask & opensf::win32::GenericWrite)
@@ -5863,7 +5862,7 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
         if (request.AccessMask & opensf::win32::GenericAll)
             access = "rwx";
 
-        string modifier(" -m \"");
+        std::string modifier(" -m \"");
         SidSPtr sid;
         error = BufferedSid::CreateSPtrFromStringSid(*iter, sid);
         if (!error.IsSuccess())
@@ -5923,13 +5922,13 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
             if (sid->GetSubAuthority(0) == opensf::win32::GroupDomainId)
             {
                 auto id = sid->GetSubAuthority(1);
-                cmd = string("chown -R :") + std::to_string(id) + " " + dir + " > /dev/null 2>&1";
+                cmd = std::string("chown -R :") + std::to_string(id) + " " + dir + " > /dev/null 2>&1";
                 system(cmd.c_str());
                 if (request.AccessMask & opensf::win32::GenericAll) {
-                    cmd = string("chmod g+rwx ") + dir + " > /dev/null 2>&1";
+                    cmd = std::string("chmod g+rwx ") + dir + " > /dev/null 2>&1";
                 }
                 else {
-                    cmd = string("chmod g+rx ") + dir + " > /dev/null 2>&1";
+                    cmd = std::string("chmod g+rx ") + dir + " > /dev/null 2>&1";
                 }
                 system(cmd.c_str());
             }
@@ -5963,7 +5962,7 @@ void ProcessActivationManager::ProcessConfigureNodeForDnsServiceMessage(
 }
 
 ErrorCode ProcessActivationManager::TerminateAndCleanup(
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     std::uint32_t processId,
     std::uint64_t nodeInstanceId)
 {
@@ -5980,10 +5979,10 @@ ErrorCode ProcessActivationManager::TerminateAndCleanup(
         {
             activatorRequestor->Abort();
 
-            vector<ApplicationServiceSPtr> appServices = this->applicationServiceMap_->RemoveAllByParentId(nodeId);
+            std::vector<ApplicationServiceSPtr> appServices = this->applicationServiceMap_->RemoveAllByParentId(nodeId);
 #ifndef SF_PROCESS_ONLY_HOSTING
-            vector<ApplicationServiceSPtr> containers;
-            vector<wstring> cgroupsToCleanup;
+            std::vector<ApplicationServiceSPtr> containers;
+            std::vector<std::wstring> cgroupsToCleanup;
 #endif
             for (auto iter = appServices.begin(); iter != appServices.end(); ++iter)
             {
@@ -6031,7 +6030,7 @@ ErrorCode ProcessActivationManager::TerminateAndCleanup(
             if (HostingConfig::GetConfig().EnableFirewallSecurityCleanup && HostingConfig::GetConfig().FirewallPolicyEnabled)
             {
                 Threadpool::Post([nodeInstanceId]() {
-                    vector<BSTR> rules;
+                    std::vector<BSTR> rules;
                     auto error = FirewallSecurityProviderHelper::GetOrRemoveFirewallRules(
                         rules,
                         L"", /* groupname is empty. Donot remove all rules matching group name.*/
@@ -6075,13 +6074,13 @@ void ProcessActivationManager::OnTerminateServicesCompleted(AsyncOperationSPtr c
         error);
 }
 
-void ProcessActivationManager::CleanupPortAclsForNode(wstring const & nodeId)
+void ProcessActivationManager::CleanupPortAclsForNode(std::wstring const & nodeId)
 {
     this->endpointProvider_->CleanupAllForNode(nodeId);
 }
 
 void ProcessActivationManager::OnContainerTerminated(
-    wstring const & appServiceId,
+    std::wstring const & appServiceId,
     std::wstring const & nodeId,
     std::uint32_t exitCode)
 {
@@ -6136,7 +6135,7 @@ void ProcessActivationManager::UnmapClearContainerVolumes(ApplicationServiceSPtr
         return;
     }
 
-    vector<ContainerVolumeDescription> pluginProvidedVolumes;
+    std::vector<ContainerVolumeDescription> pluginProvidedVolumes;
     for (auto const & volume : appService->ContainerDescriptionObj.ContainerVolumes)
     {
         if (!volume.Driver.empty())
@@ -6155,7 +6154,7 @@ void ProcessActivationManager::UnmapClearContainerVolumes(ApplicationServiceSPtr
 
     auto operation = VolumeMapper::BeginUnmapAllVolumes(
         appService->ContainerDescriptionObj.ContainerName,
-        move(pluginProvidedVolumes),
+        std::move(pluginProvidedVolumes),
         TimeSpan::MaxValue,
         [this](AsyncOperationSPtr const & operation)
         {
@@ -6189,8 +6188,8 @@ void ProcessActivationManager::OnContainerEngineTerminated(
 
     for (auto i = appServices.begin(); i != appServices.end(); i++)
     {
-        vector<wstring> appServiceIds;
-        vector<wstring> rootContainers;
+        std::vector<std::wstring> appServiceIds;
+        std::vector<std::wstring> rootContainers;
         for (auto it = i->second.begin(); it != i->second.end(); ++it)
         {
             if (it->second->IsContainerRoot)
@@ -6260,11 +6259,11 @@ void ProcessActivationManager::FinishSendDockerProcessTerminationNotification(As
 }
 
 Common::ErrorCode ProcessActivationManager::CopyAndACLCertificateFromDataPackage(
-    wstring const & dataPackageName,
-    wstring const & dataPackageVersion,
-    wstring const & relativePath,
-    wstring const & destinationPath,
-    vector<wstring> const & machineAccountNamesForACL)
+    std::wstring const & dataPackageName,
+    std::wstring const & dataPackageVersion,
+    std::wstring const & relativePath,
+    std::wstring const & destinationPath,
+    std::vector<std::wstring> const & machineAccountNamesForACL)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -6295,7 +6294,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLCertificateFromDataPackage
         return error;
     }
 
-    vector<SidSPtr> sidVector;
+    std::vector<SidSPtr> sidVector;
     for (auto machineAccountNameForACL : machineAccountNamesForACL)
     {
         Common::SidSPtr sid;
@@ -6334,11 +6333,11 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLCertificateFromDataPackage
 
 #if defined(PLATFORM_UNIX)
 Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
-    wstring const & destinationPath,
-    vector<wstring> const & machineAccountNamesForACL,
-    /* [out] */ wstring & privKeyPath)
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
+    std::wstring const & destinationPath,
+    std::vector<std::wstring> const & machineAccountNamesForACL,
+    /* [out] */ std::wstring & privKeyPath)
 {
     ErrorCode error(ErrorCodeValue::Success);
     X509FindValue::SPtr findValue;
@@ -6370,7 +6369,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
         return error;
     }
 
-    wstring srcPemPath(loadedCert.FilePath().begin(), loadedCert.FilePath().end());
+    std::wstring srcPemPath(loadedCert.FilePath().begin(), loadedCert.FilePath().end());
     error = Common::File::Copy(srcPemPath, destinationPath, true);
     if (!error.IsSuccess())
     {
@@ -6384,7 +6383,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
         return error;
     }
 
-    vector<SidSPtr> sidVector;
+    std::vector<SidSPtr> sidVector;
     for (auto machineAccountNameForACL : machineAccountNamesForACL)
     {
         Common::SidSPtr sid;
@@ -6430,7 +6429,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
         return error;
     }
 
-    wstring tempStr(privKey.FilePath().begin(), privKey.FilePath().end());
+    std::wstring tempStr(privKey.FilePath().begin(), privKey.FilePath().end());
     privKeyPath = tempStr;
     return error;
 }
@@ -6455,8 +6454,8 @@ void ProcessActivationManager::PostStatistics(TimerSPtr const & timer)
         return;
     }
 
-    size_t containersCount = 0;
-    size_t applicationServicesCount = 0;
+    std::size_t containersCount = 0;
+    std::size_t applicationServicesCount = 0;
 
     applicationServiceMap_->GetCount(containersCount, applicationServicesCount);
 
@@ -6473,7 +6472,7 @@ bool ProcessActivationManager::Test_VerifyLimitsEnforced(std::vector<double> & c
     auto applicationProcessServices = serviceMap.GetAllServices(false);
     auto applicationContainerServices = serviceMap.GetAllServices(true);
 
-    auto verifyFunc = [&](map<wstring, map<wstring, ApplicationServiceSPtr>> const & applicationServices)
+    auto verifyFunc = [&](std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> const & applicationServices)
     {
         for (auto itFirst = applicationServices.begin(); itFirst != applicationServices.end(); ++itFirst)
         {
@@ -6499,8 +6498,8 @@ bool ProcessActivationManager::Test_VerifyPods(/* [in][out] */ std::vector<int> 
 {
     auto & serviceMap = const_cast<ApplicationServiceMap &>(*(applicationServiceMap_.get()));
     auto applicationContainerServices = serviceMap.GetAllServices(true);
-    map<wstring, int> containerGroupsMapping;
-    vector<int> containerGroupsActual;
+    std::map<std::wstring, int> containerGroupsMapping;
+    std::vector<int> containerGroupsActual;
     int containerRoots = 0;
 
     for (auto itFirst = applicationContainerServices.begin(); itFirst != applicationContainerServices.end(); ++itFirst)

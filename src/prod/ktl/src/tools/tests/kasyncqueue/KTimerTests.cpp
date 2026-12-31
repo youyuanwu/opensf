@@ -17,11 +17,11 @@ Abstract:
     this file or any other file.
 
 --*/
-#include <chrono>
 #include <cinttypes>
-#include <thread>
 #include <ktl.h>
 #include "KAsyncQueueTests.h"
+
+import std;
 
 static std::uint64_t ElapsedMilliseconds(std::chrono::steady_clock::time_point start)
 {

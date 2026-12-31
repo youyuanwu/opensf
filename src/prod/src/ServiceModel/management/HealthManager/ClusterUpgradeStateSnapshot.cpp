@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/StringLiteral.h"
 
 import std;
@@ -12,7 +11,6 @@ import opensf.common.tracing;
 import opensf.servicemodel.health;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
 
@@ -66,8 +64,8 @@ ClusterUpgradeStateSnapshot::~ClusterUpgradeStateSnapshot()
 }
 
 ClusterUpgradeStateSnapshot::ClusterUpgradeStateSnapshot(ClusterUpgradeStateSnapshot && other)
-    : globalUnhealthyState_(move(other.globalUnhealthyState_))
-    , upgradeDomainUnhealthyStates_(move(other.upgradeDomainUnhealthyStates_))
+    : globalUnhealthyState_(std::move(other.globalUnhealthyState_))
+    , upgradeDomainUnhealthyStates_(std::move(other.upgradeDomainUnhealthyStates_))
 {
 }
             
@@ -75,8 +73,8 @@ ClusterUpgradeStateSnapshot & ClusterUpgradeStateSnapshot::operator = (ClusterUp
 {
     if (this != &other)
     {
-        globalUnhealthyState_ = move(other.globalUnhealthyState_);
-        upgradeDomainUnhealthyStates_ = move(other.upgradeDomainUnhealthyStates_);
+        globalUnhealthyState_ = std::move(other.globalUnhealthyState_);
+        upgradeDomainUnhealthyStates_ = std::move(other.upgradeDomainUnhealthyStates_);
     }
 
     return *this;

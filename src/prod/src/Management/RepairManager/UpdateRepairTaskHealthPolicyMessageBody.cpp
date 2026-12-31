@@ -11,7 +11,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::RepairManager;
 
 UpdateRepairTaskHealthPolicyMessageBody::UpdateRepairTaskHealthPolicyMessageBody()
@@ -25,15 +24,15 @@ UpdateRepairTaskHealthPolicyMessageBody::UpdateRepairTaskHealthPolicyMessageBody
 
 UpdateRepairTaskHealthPolicyMessageBody::UpdateRepairTaskHealthPolicyMessageBody(
     RepairScopeIdentifierBaseSPtr const & scope,
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::int64_t version,
-    shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-    shared_ptr<bool> const & performRestoringHealthCheckSPtr)
+    std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+    std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
     : taskId_(taskId)
     , version_(version)
     , scope_(scope)
-    , performPreparingHealthCheckSPtr_(move(performPreparingHealthCheckSPtr))
-    , performRestoringHealthCheckSPtr_(move(performRestoringHealthCheckSPtr))
+    , performPreparingHealthCheckSPtr_(std::move(performPreparingHealthCheckSPtr))
+    , performRestoringHealthCheckSPtr_(std::move(performRestoringHealthCheckSPtr))
 {
 }
 
@@ -58,11 +57,11 @@ ErrorCode UpdateRepairTaskHealthPolicyMessageBody::FromPublicApi(FABRIC_REPAIR_T
 
     if (publicDescription.Flags & FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_FLAGS::FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_HONOR_PERFORM_PREPARING_HEALTH_CHECK)
     {
-        performPreparingHealthCheckSPtr_ = make_shared<bool>(publicDescription.PerformPreparingHealthCheck == 1);
+        performPreparingHealthCheckSPtr_ = std::make_shared<bool>(publicDescription.PerformPreparingHealthCheck == 1);
     }
     if (publicDescription.Flags & FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_FLAGS::FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_HONOR_PERFORM_RESTORING_HEALTH_CHECK)
     {
-        performRestoringHealthCheckSPtr_ = make_shared<bool>(publicDescription.PerformRestoringHealthCheck == 1);
+        performRestoringHealthCheckSPtr_ = std::make_shared<bool>(publicDescription.PerformRestoringHealthCheck == 1);
     }
 
     return ErrorCode::Success();

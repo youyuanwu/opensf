@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -22,10 +20,10 @@ ActivateProcessReply::ActivateProcessReply()
 }
 
 ActivateProcessReply::ActivateProcessReply(
-    wstring const & appServiceId,
+    std::wstring const & appServiceId,
     std::uint32_t processId,
     ErrorCode error,
-    wstring const & errorMessage)
+    std::wstring const & errorMessage)
     : appServiceId_(appServiceId), 
     processId_(processId), 
     error_(error),

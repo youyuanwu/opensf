@@ -15,12 +15,11 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using enum FABRIC_HEALTH_REPORT_KIND;
 
-GlobalWString EntityHealthInformation::Delimiter = make_global<wstring>(L"+");
+GlobalWString EntityHealthInformation::Delimiter = make_global<std::wstring>(L"+");
 
 INITIALIZE_BASE_DYNAMIC_SIZE_ESTIMATION(EntityHealthInformation)
 
@@ -51,13 +50,13 @@ EntityHealthInformation::~EntityHealthInformation()
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateClusterEntityHealthInformation()
 {
-    return make_shared<ClusterEntityHealthInformation>();
+    return std::make_shared<ClusterEntityHealthInformation>();
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreatePartitionEntityHealthInformation(
     Guid const& partitionId)
 {
-    return make_shared<PartitionEntityHealthInformation>(partitionId);
+    return std::make_shared<PartitionEntityHealthInformation>(partitionId);
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateStatefulReplicaEntityHealthInformation(
@@ -65,22 +64,22 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateStatefulReplicaEntity
     FABRIC_REPLICA_ID replicaId,
     FABRIC_INSTANCE_ID replicaInstanceId)
 {
-    return make_shared<StatefulReplicaEntityHealthInformation>(partitionId, replicaId, replicaInstanceId);
+    return std::make_shared<StatefulReplicaEntityHealthInformation>(partitionId, replicaId, replicaInstanceId);
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateStatelessInstanceEntityHealthInformation(
     Guid const& partitionId,
     FABRIC_INSTANCE_ID instanceId)
 {
-    return make_shared<StatelessInstanceEntityHealthInformation>(partitionId, instanceId);
+    return std::make_shared<StatelessInstanceEntityHealthInformation>(partitionId, instanceId);
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateNodeEntityHealthInformation(
     LargeInteger const& nodeId,
-    wstring const& nodeName,
+    std::wstring const& nodeName,
     FABRIC_NODE_INSTANCE_ID nodeInstanceId)
 {
-    return make_shared<NodeEntityHealthInformation>(nodeId, nodeName, nodeInstanceId);
+    return std::make_shared<NodeEntityHealthInformation>(nodeId, nodeName, nodeInstanceId);
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateDeployedServicePackageEntityHealthInformation(
@@ -91,7 +90,7 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateDeployedServicePackag
     std::wstring const & nodeName,
     FABRIC_INSTANCE_ID servicePackageInstanceId)
 {
-    return make_shared<DeployedServicePackageEntityHealthInformation>(applicationName, serviceManifestName, servicePackageActivationId, nodeId, nodeName, servicePackageInstanceId);
+    return std::make_shared<DeployedServicePackageEntityHealthInformation>(applicationName, serviceManifestName, servicePackageActivationId, nodeId, nodeName, servicePackageInstanceId);
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateDeployedApplicationEntityHealthInformation(
@@ -100,20 +99,20 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateDeployedApplicationEn
     std::wstring const & nodeName,
     FABRIC_INSTANCE_ID applicationInstanceId)
 {
-    return make_shared<DeployedApplicationEntityHealthInformation>(applicationName, nodeId, nodeName, applicationInstanceId);
+    return std::make_shared<DeployedApplicationEntityHealthInformation>(applicationName, nodeId, nodeName, applicationInstanceId);
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateServiceEntityHealthInformation(
-    wstring const & serviceName, FABRIC_INSTANCE_ID instanceId)
+    std::wstring const & serviceName, FABRIC_INSTANCE_ID instanceId)
 {
-    return make_shared<ServiceEntityHealthInformation>(serviceName, instanceId);
+    return std::make_shared<ServiceEntityHealthInformation>(serviceName, instanceId);
 }
 
 EntityHealthInformationSPtr EntityHealthInformation::CreateApplicationEntityHealthInformation(
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     FABRIC_INSTANCE_ID applicationInstanceId)
 {
-    return make_shared<ApplicationEntityHealthInformation>(applicationName, applicationInstanceId);
+    return std::make_shared<ApplicationEntityHealthInformation>(applicationName, applicationInstanceId);
 }
 
 ErrorCode EntityHealthInformation::ToPublicApi(
@@ -198,7 +197,7 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateSPtr(FABRIC_HEALTH_RE
     case FABRIC_HEALTH_REPORT_KIND_DEPLOYED_SERVICE_PACKAGE:
         return EntityHealthInformationSerializationTypeActivator<FABRIC_HEALTH_REPORT_KIND_DEPLOYED_SERVICE_PACKAGE>::CreateSPtr();    
     default: 
-        return make_shared<EntityHealthInformation>(FABRIC_HEALTH_REPORT_KIND_INVALID); 
+        return std::make_shared<EntityHealthInformation>(FABRIC_HEALTH_REPORT_KIND_INVALID);
     }
 }
 
@@ -219,9 +218,9 @@ void EntityHealthInformation::WriteTo(/* [in] */ TextWriter& writer, FormatOptio
     }
 }
 
-wstring EntityHealthInformation::ToString() const
+std::wstring EntityHealthInformation::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
@@ -259,7 +258,7 @@ Common::ErrorCode EntityHealthInformation::CheckAgainstInstance(
     else
     {
         // Stale instance
-        wstring errorMessage = wformatString("{0} {1}, {2}.", HMResource::GetResources().HealthStaleReportDueToInstance, this->EntityInstance, currentInstance);
-        return ErrorCode(ErrorCodeValue::HealthStaleReport, move(errorMessage));
+        std::wstring errorMessage = wformatString("{0} {1}, {2}.", HMResource::GetResources().HealthStaleReportDueToInstance, this->EntityInstance, currentInstance);
+        return ErrorCode(ErrorCodeValue::HealthStaleReport, std::move(errorMessage));
     }    
 }

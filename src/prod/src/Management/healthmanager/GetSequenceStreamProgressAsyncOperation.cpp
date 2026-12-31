@@ -12,7 +12,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Store;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::HealthManager;
 
@@ -31,8 +30,8 @@ GetSequenceStreamProgressAsyncOperation::GetSequenceStreamProgressAsyncOperation
         entityManager, 
         partitionedReplicaId, 
         activityId, 
-        move(request), 
-        move(requestContext), 
+        std::move(request),
+        std::move(requestContext),
         timeout, 
         callback, 
         parent)
@@ -100,7 +99,7 @@ void GetSequenceStreamProgressAsyncOperation::GetProgress(AsyncOperationSPtr con
                 this->ReplicaActivityId,
                 thisSPtr,
                 *this,
-                move(sequenceInformation)));
+                std::move(sequenceInformation)));
     }
     else
     {
@@ -110,13 +109,13 @@ void GetSequenceStreamProgressAsyncOperation::GetProgress(AsyncOperationSPtr con
                 thisSPtr,
                 HealthManagerMessage::GetClientOperationSuccess(
                     GetSequenceStreamProgressReplyMessageBody(
-                        move(sequenceStreamResult)),
+                        std::move(sequenceStreamResult)),
                     this->ActivityId),
-                move(error));
+                std::move(error));
         }
         else
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 }

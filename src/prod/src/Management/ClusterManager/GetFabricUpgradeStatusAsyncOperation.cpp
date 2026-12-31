@@ -12,7 +12,6 @@ import opensf.clustermanager.requests;
 #include "GetFabricUpgradeStatusAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -30,7 +29,7 @@ AsyncOperationSPtr GetFabricUpgradeStatusAsyncOperation::BeginAcceptRequest(
 
     FabricUpgradeStatusDescription statusDescription;
     ErrorCode error = this->Replica.GetFabricUpgradeStatus(
-        dynamic_pointer_cast<ClientRequestAsyncOperation>(thisSPtr),
+        std::dynamic_pointer_cast<ClientRequestAsyncOperation>(thisSPtr),
         statusDescription);
 
     if (error.IsSuccess())

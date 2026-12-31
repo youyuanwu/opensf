@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 #include "Common/EnumTrace.h"
@@ -13,6 +12,7 @@
 #include "Infrastructure.LockType.h"
 #include "Storage.Api.OperationType.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -27,7 +27,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -53,14 +52,14 @@ protected:
         expect(TestCleanup()) << fatal;
     }
 
-    void AddReplicas(wstring const & s)
+    void AddReplicas(std::wstring const & s)
     {
-        vector<Replica> v;
+        std::vector<Replica> v;
         Reader r(s, ReadContext());
         bool check = r.ReadVector(L'[', L']', v);
         Verify::IsTrueLogOnError(check, L"Failed to read vector");
 
-        holder_ = ReplicaStoreHolder(move(v));
+        holder_ = ReplicaStoreHolder(std::move(v));
     }
 
     void VerifyQueueCount(int count, StateMachineActionQueue & queue)
@@ -113,7 +112,7 @@ protected:
 
 bool TestReconfigurationHealthState::TestSetup()
 {
-    id1_ = make_shared<LocalFailoverUnitMapEntry>(FailoverUnitId(), scenarioTest_.ScenarioTestObj.RA.LfumStore);
+    id1_ = std::make_shared<LocalFailoverUnitMapEntry>(FailoverUnitId(), scenarioTest_.ScenarioTestObj.RA.LfumStore);
     return true;
 }
 

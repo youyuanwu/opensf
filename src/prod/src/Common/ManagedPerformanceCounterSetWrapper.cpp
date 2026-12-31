@@ -5,7 +5,7 @@
 
 #include "Common/ManagedPerformanceCounterSetWrapper.h"
 
-#include <memory>
+import std;
 
 using namespace Common;
 

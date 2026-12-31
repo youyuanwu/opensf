@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 ConfigEntryBase::ConfigEntryBase()
@@ -44,7 +43,7 @@ void ConfigEntryBase::TraceSetValue(StringLiteral format, std::initializer_list<
     ComponentConfig::WriteInfo.WriteLegacy(componentConfig_->Name, {}, format, arguments);
 }
 
-void ConfigEntryBase::TraceValueUpdated(wstring const & value, bool isEncrypted) const
+void ConfigEntryBase::TraceValueUpdated(std::wstring const & value, bool isEncrypted) const
 {
     ConfigEventSource::Events.ValueUpdated(componentConfig_->Name, key_, value, isEncrypted);
 }
@@ -84,9 +83,9 @@ bool ConfigEntryBase::OnUpdate()
     return true;
 }
 
-bool ConfigEntryBase::CheckUpdate(wstring const & value, bool isEncrypted)
+bool ConfigEntryBase::CheckUpdate(std::wstring const & value, bool isEncrypted)
 {
-    wstring stringValue = value;
+    std::wstring stringValue = value;
     return ((upgradePolicy_ == ConfigEntryUpgradePolicy::Dynamic) || !LoadValue(stringValue, isEncrypted, true));
 }
 

@@ -16,6 +16,8 @@
 
 #include "ktrace.h"
 
+import std;
+
 #pragma prefast(push)
 #pragma prefast(disable: 28167, "DevDiv:422165: Prefast not recognizing c++ dtor being called")
 

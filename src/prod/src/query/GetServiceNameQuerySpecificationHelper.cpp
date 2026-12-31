@@ -16,19 +16,18 @@ import opensf.query.specifications;
 
 #include "GetServiceNameQuerySpecificationHelper.h"
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
 
-wstring GetServiceNameQuerySpecificationHelper::GetSpecificationId(QueryArgumentMap const& queryArgs, QueryNames::Enum const & queryName)
+std::wstring GetServiceNameQuerySpecificationHelper::GetSpecificationId(QueryArgumentMap const& queryArgs, QueryNames::Enum const & queryName)
 {
     return GetInternalSpecificationId(ShouldSendToFMM(queryArgs), queryName);
 }
 
 bool GetServiceNameQuerySpecificationHelper::ShouldSendToFMM(ServiceModel::QueryArgumentMap const & queryArgs)
 {
-    wstring partitionId;
+    std::wstring partitionId;
     QueryAddressGenerator address = Query::QueryAddresses::GetFM();
     if (queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, partitionId))
     {
@@ -40,7 +39,7 @@ bool GetServiceNameQuerySpecificationHelper::ShouldSendToFMM(ServiceModel::Query
     return false;
 }
 
-wstring GetServiceNameQuerySpecificationHelper::GetInternalSpecificationId(bool sendToFMM, QueryNames::Enum const & queryName)
+std::wstring GetServiceNameQuerySpecificationHelper::GetInternalSpecificationId(bool sendToFMM, QueryNames::Enum const & queryName)
 {
     if (sendToFMM)
     {

@@ -10,8 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
-
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent

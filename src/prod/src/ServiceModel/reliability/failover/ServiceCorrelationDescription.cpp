@@ -14,7 +14,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -61,7 +60,7 @@ ServiceCorrelationDescription & ServiceCorrelationDescription::operator = (Servi
 {
     if (this != &other)
     {
-        serviceName_ = move(other.serviceName_);
+        serviceName_ = std::move(other.serviceName_);
         scheme_ = other.scheme_;
     }
 

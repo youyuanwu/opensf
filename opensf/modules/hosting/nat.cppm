@@ -8,6 +8,7 @@ module;
 #include "Common/ComponentImports.h"
 
 export module opensf.hosting.nat;
+import std;
 
 export namespace Hosting2
 {

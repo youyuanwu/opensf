@@ -12,7 +12,6 @@ import opensf.servicemodel.naming;
 
 using namespace Common;
 using namespace Naming;
-using namespace std;
 
 NamedRepartitionDescription::NamedRepartitionDescription()
     : RepartitionDescription(PartitionKind::Named)
@@ -21,14 +20,14 @@ NamedRepartitionDescription::NamedRepartitionDescription()
 {
 }
 
-NamedRepartitionDescription::NamedRepartitionDescription(vector<wstring> && toAdd, vector<wstring> && toRemove)
+NamedRepartitionDescription::NamedRepartitionDescription(std::vector<std::wstring> && toAdd, std::vector<std::wstring> && toRemove)
     : RepartitionDescription(PartitionKind::Named)
-    , namesToAdd_(move(toAdd))
-    , namesToRemove_(move(toRemove))
+    , namesToAdd_(std::move(toAdd))
+    , namesToRemove_(std::move(toRemove))
 {
 }
 
-NamedRepartitionDescription::NamedRepartitionDescription(vector<wstring> const & toAdd, vector<wstring> const & toRemove)
+NamedRepartitionDescription::NamedRepartitionDescription(std::vector<std::wstring> const & toAdd, std::vector<std::wstring> const & toRemove)
     : RepartitionDescription(PartitionKind::Named)
     , namesToAdd_(toAdd)
     , namesToRemove_(toRemove)
@@ -37,8 +36,8 @@ NamedRepartitionDescription::NamedRepartitionDescription(vector<wstring> const &
 
 NamedRepartitionDescription::NamedRepartitionDescription(NamedRepartitionDescription && other)
     : RepartitionDescription(PartitionKind::Named)
-    , namesToAdd_(move(other.namesToAdd_))
-    , namesToRemove_(move(other.namesToRemove_))
+    , namesToAdd_(std::move(other.namesToAdd_))
+    , namesToRemove_(std::move(other.namesToRemove_))
 {
 }
 

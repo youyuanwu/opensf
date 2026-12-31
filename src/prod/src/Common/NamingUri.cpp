@@ -19,8 +19,6 @@ import opensf.fabrictypes;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace Common
 {
     GlobalWString NamingUri::NameUriScheme = make_global<std::wstring>(L"fabric");
@@ -57,10 +55,10 @@ namespace Common
             return NamingUri::RootNamingUri;
         }
 
-        size_t index = Path.find_last_of(L"/");
-        ASSERT_IF(index == wstring::npos, "No / in path?");
+        std::size_t index = Path.find_last_of(L"/");
+        ASSERT_IF(index == std::wstring::npos, "No / in path?");
 
-        wstring truncPath = Path.substr(0, index);
+        std::wstring truncPath = Path.substr(0, index);
         return NamingUri(truncPath);
     }
 
@@ -76,12 +74,12 @@ namespace Common
         }
     }
 
-    size_t NamingUri::GetHash() const
+    std::size_t NamingUri::GetHash() const
     {
         return StringUtility::GetHash(this->ToString());
     }
 
-    size_t NamingUri::GetTrimQueryAndFragmentHash() const
+    std::size_t NamingUri::GetTrimQueryAndFragmentHash() const
     {
         return StringUtility::GetHash(this->GetTrimQueryAndFragment().ToString());
     }
@@ -249,7 +247,7 @@ namespace Common
         }
 
         // Disallow empty segments
-        if (StringUtility::Contains<wstring>(question.Path, L"//"))
+        if (StringUtility::Contains<std::wstring>(question.Path, L"//"))
         {
             Trace.WriteWarning(
                 Uri::TraceCategory,
@@ -261,8 +259,8 @@ namespace Common
         // List of reserved characters
         for (auto delimiterIt = ReservedTokenDelimiters->begin(); delimiterIt != ReservedTokenDelimiters->end(); ++delimiterIt)
         {
-            wstring delimiter = wformatString("{0}", *delimiterIt);
-            if (StringUtility::Contains<wstring>(question.Path, delimiter))
+            std::wstring delimiter = wformatString("{0}", *delimiterIt);
+            if (StringUtility::Contains<std::wstring>(question.Path, delimiter))
             {
                 Trace.WriteWarning(
                     Uri::TraceCategory,
@@ -295,7 +293,7 @@ namespace Common
                 wformatString(GET_COMMON_RC(InvalidOperationOnRootNameURI), uriString));
         }
 
-        if (uriString.size() > static_cast<size_t>(CommonConfig::GetConfig().MaxNamingUriLength))
+        if (uriString.size() > static_cast<std::size_t>(CommonConfig::GetConfig().MaxNamingUriLength))
         {
             return ErrorCode(
                 ErrorCodeValue::InvalidNameUri,
@@ -321,7 +319,7 @@ namespace Common
 
     bool NamingUri::TryCombine(std::wstring const & path, /* [out] */ NamingUri & result) const
     {
-        wstring temp(this->ToString());
+        std::wstring temp(this->ToString());
 
         if (!path.empty())
         {
@@ -332,14 +330,14 @@ namespace Common
         NamingUri uri;
         if (TryParse(temp, uri))
         {
-            result = move(uri);
+            result = std::move(uri);
             return true;
         }
 
         return false;
     }
 
-    NamingUri NamingUri::Combine(NamingUri const & name, wstring const & path)
+    NamingUri NamingUri::Combine(NamingUri const & name, std::wstring const & path)
     {
         NamingUri result;
         if (!name.TryCombine(path, result))
@@ -576,7 +574,7 @@ namespace Common
         // Clear the output because we are appending to it.
         output.clear();
 
-        wstring basicEncodedStr;
+        std::wstring basicEncodedStr;
 
         // First call escape string
         auto error = NamingUri::EscapeString(input, basicEncodedStr);

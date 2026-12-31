@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -16,7 +15,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -28,7 +26,7 @@ StartChaosDescription::StartChaosDescription()
 }
 
 StartChaosDescription::StartChaosDescription(StartChaosDescription && other)
-: chaosParametersUPtr_(move(other.chaosParametersUPtr_))
+: chaosParametersUPtr_(std::move(other.chaosParametersUPtr_))
 {
 }
 
@@ -36,14 +34,14 @@ StartChaosDescription & StartChaosDescription::operator =(StartChaosDescription 
 {
     if (this != &other)
     {
-        chaosParametersUPtr_ = move(other.chaosParametersUPtr_);
+        chaosParametersUPtr_ = std::move(other.chaosParametersUPtr_);
     }
 
     return *this;
 }
 
 StartChaosDescription::StartChaosDescription(std::unique_ptr<ChaosParameters> && chaosParameters)
-: chaosParametersUPtr_(move(chaosParameters))
+: chaosParametersUPtr_(std::move(chaosParameters))
 {
 }
 
@@ -59,7 +57,7 @@ Common::ErrorCode StartChaosDescription::FromPublicApi(
         return error;
     }
 
-    chaosParametersUPtr_ = make_unique<ChaosParameters>(move(chaosParameters));
+    chaosParametersUPtr_ = std::make_unique<ChaosParameters>(std::move(chaosParameters));
 
     return ErrorCodeValue::Success;
 }

@@ -10,30 +10,26 @@
 #include "resources/Resources.h"
 
 #if defined(PLATFORM_UNIX)
-#include <cstring>
-#include <map>
-#include <string>
+#include "StringResourceRepo.h"
 #else
 #include <windows.h>
-#include <system_error>
 #endif
 
+import std;
 
 #if defined(PLATFORM_UNIX)
-#include "StringResourceRepo.h"
-using namespace std;
 StringResourceRepo* StringResourceRepo::Get_Singleton()
 {
     static StringResourceRepo *repo = new StringResourceRepo();
     return repo;
 }
 
-void StringResourceRepo::AddResource(int id, wstring const& str)
+void StringResourceRepo::AddResource(int id, std::wstring const& str)
 {
-    resourceMap_.insert(make_pair(id, str));
+    resourceMap_.insert(std::make_pair(id, str));
 }
 
-wstring StringResourceRepo::GetResource(int id)
+std::wstring StringResourceRepo::GetResource(int id)
 {
     return resourceMap_[id];
 }
@@ -49,7 +45,7 @@ StringResourceRepo::StringResourceRepo()
 
 int LoadStringResource(unsigned id, /* [out][size_is(bufferMax)] */ wchar_t* buffer, int bufferMax)
 {
-    wstring str = StringResourceRepo::Get_Singleton()->GetResource(id);
+    std::wstring str = StringResourceRepo::Get_Singleton()->GetResource(id);
     int size = str.size();
     if(size > bufferMax -1)
        size = bufferMax - 1;

@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
 #include "Common/Global.h"
 #include "Common/AssertWF.h"
 #include "Common/WaitHandle.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/RwLock.h"
-#include "ServiceModel/federation/NodeId.h"
 #include "Signal.h"
+#include "ServiceModel/federation/NodeId.h"
 #include "NodeServiceEntityStore.h"
 #include "TestHookContext.h"
 #include "ApiSignalHelper.h"
@@ -18,7 +17,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace TestHooks;
@@ -27,9 +25,9 @@ Global<NodeServiceEntityStore<Signal>> ApiSignalHelper::signalStore_ = make_glob
 StringLiteral const ApiSignalHelper::TraceSource("FabricTest.ApiSignalHelper");
 
 void ApiSignalHelper::AddSignal(
-    wstring const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal)
+    std::wstring const& nodeId,
+    std::wstring const& serviceName,
+    std::wstring const& strSignal)
 {
     auto signal = signalStore_->GetEntity(nodeId, serviceName, strSignal);
     if (signal != nullptr)
@@ -38,9 +36,9 @@ void ApiSignalHelper::AddSignal(
         return;
     }
 
-    Signal::FailTestFunctionPtr fnPtr = [](wstring const & msg) { CODING_ASSERT("{0}", msg); };
+    Signal::FailTestFunctionPtr fnPtr = [](std::wstring const & msg) { CODING_ASSERT("{0}", msg); };
 
-    shared_ptr<Signal> s = make_shared<Signal>(fnPtr, wformatString("{0}-{1}-{2}", strSignal, nodeId, serviceName));
+    std::shared_ptr<Signal> s = std::make_shared<Signal>(fnPtr, wformatString("{0}-{1}-{2}", strSignal, nodeId, serviceName));
     s->SetSignal();
 
     signalStore_->AddEntity(nodeId, serviceName, strSignal, s);
@@ -58,9 +56,9 @@ void ApiSignalHelper::ResetAllSignals()
 }
 
 void ApiSignalHelper::ResetSignal(
-    wstring const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal)
+    std::wstring const& nodeId,
+    std::wstring const& serviceName,
+    std::wstring const& strSignal)
 {
     auto signal = signalStore_->GetEntity(nodeId, serviceName, strSignal);
     ASSERT_IF(signal == nullptr, "Signal not found in store {0} {1} {2}", nodeId, serviceName, strSignal);
@@ -69,9 +67,9 @@ void ApiSignalHelper::ResetSignal(
 }
 
 bool ApiSignalHelper::IsSignalSet(
-    wstring const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal)
+    std::wstring const& nodeId,
+    std::wstring const& serviceName,
+    std::wstring const& strSignal)
 {
     auto signal = signalStore_->GetEntity(nodeId, serviceName, strSignal);
     if (signal == nullptr)
@@ -86,16 +84,16 @@ bool ApiSignalHelper::IsSignalSet(
 
 bool ApiSignalHelper::IsSignalSet(
     NodeId const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal)
+    std::wstring const& serviceName,
+    std::wstring const& strSignal)
 {
     return ApiSignalHelper::IsSignalSet(nodeId.ToString(), serviceName, strSignal);
 }
 
 void ApiSignalHelper::WaitForSignalHit(
-    wstring const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal)
+    std::wstring const& nodeId,
+    std::wstring const& serviceName,
+    std::wstring const& strSignal)
 {
     auto signal = signalStore_->GetEntity(nodeId, serviceName, strSignal);
     if (signal == nullptr)
@@ -108,9 +106,9 @@ void ApiSignalHelper::WaitForSignalHit(
 
 
 void ApiSignalHelper::WaitForSignalReset(
-    wstring const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal)
+    std::wstring const& nodeId,
+    std::wstring const& serviceName,
+    std::wstring const& strSignal)
 {
     auto signal = signalStore_->GetEntity(nodeId, serviceName, strSignal);
     if (signal == nullptr)
@@ -123,15 +121,15 @@ void ApiSignalHelper::WaitForSignalReset(
 
 void ApiSignalHelper::WaitForSignalReset(
     NodeId const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal)
+    std::wstring const& serviceName,
+    std::wstring const& strSignal)
 {
     ApiSignalHelper::WaitForSignalReset(nodeId.ToString(), serviceName, strSignal);
 }
 
 void ApiSignalHelper::WaitForSignalIfSet(
     TestHookContext const & context,
-    wstring const& strSignal)
+    std::wstring const& strSignal)
 {
     if (IsSignalSet(context.NodeId, context.ServiceName, strSignal))
     {
@@ -140,9 +138,9 @@ void ApiSignalHelper::WaitForSignalIfSet(
 }
 
 void ApiSignalHelper::FailIfSignalHit(
-    wstring const& nodeId,
-    wstring const& serviceName,
-    wstring const& strSignal,
+    std::wstring const& nodeId,
+    std::wstring const& serviceName,
+    std::wstring const& strSignal,
     Common::TimeSpan timeout)
 {
     auto signal = signalStore_->GetEntity(nodeId, serviceName, strSignal);

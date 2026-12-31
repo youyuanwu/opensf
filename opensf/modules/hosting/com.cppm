@@ -14,6 +14,7 @@ module;
 #include "Hosting2/ComGuestServiceReplica.h"
 
 export module opensf.hosting.com;
+import std;
 import opensf.win32.errors;
 
 export using ::CreateServiceGroupFactoryBuilder;

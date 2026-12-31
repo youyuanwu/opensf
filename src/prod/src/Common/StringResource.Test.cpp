@@ -16,8 +16,6 @@ import opensf.common.tracing;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
-
 namespace Common
 {
     StringLiteral TraceComponent = "StringResourceTest";
@@ -101,11 +99,11 @@ namespace Common
         expect(!StringResource::Get(id1).empty()) << fatal;
         expect(!StringResource::Get(id2).empty()) << fatal;
 
-        expect(StringResource::Get(id1).size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
-        expect(StringResource::Get(id2).size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
+        expect(StringResource::Get(id1).size() > static_cast<std::size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
+        expect(StringResource::Get(id2).size() > static_cast<std::size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
 
-        expect(StringResource::Get(id1).size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
-        expect(StringResource::Get(id2).size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
+        expect(StringResource::Get(id1).size() < static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
+        expect(StringResource::Get(id2).size() < static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
 
         expect(StringResource::Get(id1) != StringResource::Get(id2)) << fatal;
     }
@@ -121,8 +119,8 @@ namespace Common
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", StringResource::Get(id1));
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", StringResource::Get(id2));
 
-        expect(StringResource::Get(id1).size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
-        expect(StringResource::Get(id2).size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
+        expect(StringResource::Get(id1).size() == static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
+        expect(StringResource::Get(id2).size() == static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
 
         expect(StringResource::Get(id1) != StringResource::Get(id2)) << fatal;
     }
@@ -158,11 +156,11 @@ namespace Common
         expect(!TestResource::GetResources().Reserved1.empty()) << fatal;
         expect(!TestResource::GetResources().Reserved2.empty()) << fatal;
 
-        expect(TestResource::GetResources().Reserved1.size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
-        expect(TestResource::GetResources().Reserved2.size() > static_cast<size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
+        expect(TestResource::GetResources().Reserved1.size() > static_cast<std::size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
+        expect(TestResource::GetResources().Reserved2.size() > static_cast<std::size_t>(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars)) << fatal;
 
-        expect(TestResource::GetResources().Reserved1.size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
-        expect(TestResource::GetResources().Reserved2.size() < static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
+        expect(TestResource::GetResources().Reserved1.size() < static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
+        expect(TestResource::GetResources().Reserved2.size() < static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars)) << fatal;
 
         expect(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2) << fatal;
     }
@@ -175,8 +173,8 @@ namespace Common
         Trace.WriteWarning(TraceComponent, "Value 1: '{0}'", TestResource::GetResources().Reserved1);
         Trace.WriteWarning(TraceComponent, "Value 2: '{0}'", TestResource::GetResources().Reserved2);
 
-        expect(TestResource::GetResources().Reserved1.size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
-        expect(TestResource::GetResources().Reserved2.size() == static_cast<size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
+        expect(TestResource::GetResources().Reserved1.size() == static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
+        expect(TestResource::GetResources().Reserved2.size() == static_cast<std::size_t>(CommonConfig::GetConfig().MaxResourceStringBufferSizeInWChars - 1)) << fatal;
 
         expect(TestResource::GetResources().Reserved1 != TestResource::GetResources().Reserved2) << fatal;
     }

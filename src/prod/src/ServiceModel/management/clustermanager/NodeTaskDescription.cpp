@@ -10,7 +10,6 @@ import opensf.common.tracing;
 import opensf.servicemodel.events;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ClusterManager;
 
@@ -22,8 +21,8 @@ NodeTaskDescription::NodeTaskDescription()
 }
 
 NodeTaskDescription::NodeTaskDescription(NodeTaskDescription && other)
-    : nodeName_(move(other.nodeName_))
-    , taskType_(move(other.taskType_))
+    : nodeName_(std::move(other.nodeName_))
+    , taskType_(std::move(other.taskType_))
 {
 }
 
@@ -33,7 +32,7 @@ NodeTaskDescription::NodeTaskDescription(NodeTaskDescription const & other)
 {
 }
 
-NodeTaskDescription::NodeTaskDescription(wstring const & nodeName, NodeTask::Enum taskType)
+NodeTaskDescription::NodeTaskDescription(std::wstring const & nodeName, NodeTask::Enum taskType)
     : nodeName_(nodeName)
     , taskType_(taskType)
 {
@@ -85,12 +84,12 @@ void NodeTaskDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions c
     w.Write("{0}:{1}", nodeName_, taskType_);
 }
 
-string NodeTaskDescription::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string NodeTaskDescription::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}:{1}";
-    size_t index = 0;
+    std::string format = "{0}:{1}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<wstring>(format, name + ".name", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".name", index);
     traceEvent.AddEventField<NodeTask::Trace>(format, name + ".type", index);
 
     return format;
@@ -98,6 +97,6 @@ string NodeTaskDescription::AddField(Common::TraceEvent & traceEvent, string con
 
 void NodeTaskDescription::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<wstring>(nodeName_);
+    context.Write<std::wstring>(nodeName_);
     context.Write<NodeTask::Trace>(taskType_);
 }

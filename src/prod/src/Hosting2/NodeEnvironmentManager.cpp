@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ComponentRoot.h"
 #include "Common/RootedObject.h"
 #include "Common/RwLock.h"
@@ -15,7 +14,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.principals;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -24,7 +22,7 @@ StringLiteral const TraceNodeEnvironmentManager("NodeEnvironmentManager");
 
 NodeEnvironmentManager::NodeEnvironmentManager(
     ComponentRoot const & root,
-    wstring const & nodeId)
+    std::wstring const & nodeId)
     : RootedObject(root),
     nodeId_(nodeId),
     applicationPrincipalsMap_(),
@@ -38,7 +36,7 @@ NodeEnvironmentManager::~NodeEnvironmentManager()
 
 ErrorCode NodeEnvironmentManager::SetupSecurityPrincipals(
     ConfigureSecurityPrincipalRequest && request,
-    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ std::vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     if (request.HasEmptyGroupsAndUsers())
     {
@@ -64,8 +62,8 @@ ErrorCode NodeEnvironmentManager::SetupSecurityPrincipals(
         auto iter = principalsMap.find(applicationId);
         if(iter == principalsMap.end())
         {
-            appPrincipals = make_shared<ApplicationPrincipals>(move(request));
-            principalsMap.insert(make_pair(applicationId, appPrincipals));
+            appPrincipals = std::make_shared<ApplicationPrincipals>(std::move(request));
+            principalsMap.insert(std::make_pair(applicationId, appPrincipals));
             isNewAppPrincipal = true;
         }
         else
@@ -86,7 +84,7 @@ ErrorCode NodeEnvironmentManager::SetupSecurityPrincipals(
     }
     else
     {
-        error = appPrincipals->UpdateApplicationPrincipals(move(request));
+        error = appPrincipals->UpdateApplicationPrincipals(std::move(request));
     }
 
     if (error.IsError(ErrorCodeValue::ApplicationPrincipalAbortableError))
@@ -100,7 +98,7 @@ ErrorCode NodeEnvironmentManager::SetupSecurityPrincipals(
             auto iter = principalsMap.find(applicationId);
             if(iter != principalsMap.end())
             {
-                updatedAppPrincipals = move(iter->second);
+                updatedAppPrincipals = std::move(iter->second);
                 principalsMap.erase(iter);
             }
         } // endlock
@@ -132,7 +130,7 @@ ErrorCode NodeEnvironmentManager::SetupSecurityPrincipals(
         auto getPrincipalsError = appPrincipals->GetSecurityPrincipalInformation(principalInformation);
         if (!getPrincipalsError.IsSuccess() && error.IsSuccess())
         {
-            error = move(getPrincipalsError);
+            error = std::move(getPrincipalsError);
         }
 
         if (error.IsSuccess())
@@ -156,14 +154,14 @@ ErrorCode NodeEnvironmentManager::Cleanup()
 
 ErrorCode NodeEnvironmentManager::Cleanup(bool removePrincipals)
 {
-    vector<ApplicationPrincipalsSPtr> appPrincipals;
+    std::vector<ApplicationPrincipalsSPtr> appPrincipals;
     {
         AcquireWriteLock lock(lock_);
         for(auto iter = this->applicationPrincipalsMap_.begin(); iter != this->applicationPrincipalsMap_.end(); ++iter)
         {
             if(iter->second)
             {
-                appPrincipals.push_back(move(iter->second));
+                appPrincipals.push_back(std::move(iter->second));
             }
         }
         
@@ -173,7 +171,7 @@ ErrorCode NodeEnvironmentManager::Cleanup(bool removePrincipals)
         {
             if(iter->second)
             {
-                appPrincipals.push_back(move(iter->second));
+                appPrincipals.push_back(std::move(iter->second));
             }
         }
 
@@ -200,7 +198,7 @@ ErrorCode NodeEnvironmentManager::Cleanup(bool removePrincipals)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode NodeEnvironmentManager::Cleanup(wstring const & applicationId, bool const cleanupForNode)
+ErrorCode NodeEnvironmentManager::Cleanup(std::wstring const & applicationId, bool const cleanupForNode)
 {
     ApplicationPrincipalsSPtr appPrincipal = nullptr;
     {
@@ -214,7 +212,7 @@ ErrorCode NodeEnvironmentManager::Cleanup(wstring const & applicationId, bool co
         {
             return ErrorCode(ErrorCodeValue::ApplicationPrincipalDoesNotExist);
         }
-        appPrincipal = move(iter->second);
+        appPrincipal = std::move(iter->second);
         principalsMap.erase(iter);
     }
 
@@ -233,8 +231,8 @@ ErrorCode NodeEnvironmentManager::Cleanup(wstring const & applicationId, bool co
 }
 
 ErrorCode NodeEnvironmentManager::GetSecurityUser(
-    wstring const & applicationId,
-    wstring const & name,
+    std::wstring const & applicationId,
+    std::wstring const & name,
     /* [out] */ SecurityUserSPtr & secUser)
 {
     AcquireReadLock lock(lock_);
@@ -263,8 +261,8 @@ ErrorCode NodeEnvironmentManager::GetSecurityUser(
 }
 
 ErrorCode NodeEnvironmentManager::GetSecurityGroup(
-    wstring const & applicationId,
-    wstring const & name,
+    std::wstring const & applicationId,
+    std::wstring const & name,
     /* [out] */ SecurityGroupSPtr & secGroup)
 {
     AcquireReadLock lock(lock_);

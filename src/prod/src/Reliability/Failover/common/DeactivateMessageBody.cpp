@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.failover.events;
 import opensf.failover.reconfiguration;
 
-using namespace std;
 using namespace Reliability;
 
 void DeactivateMessageBody::WriteTo(Common::TextWriter& w, Common::FormatOptions const& options) const

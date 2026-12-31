@@ -12,7 +12,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,9 +32,9 @@ EntryPointDescription::EntryPointDescription(EntryPointDescription const & other
 }
 
 EntryPointDescription::EntryPointDescription(EntryPointDescription && other) :
-    DllHostEntryPoint(move(other.DllHostEntryPoint)),
-    ExeEntryPoint(move(other.ExeEntryPoint)),
-    ContainerEntryPoint(move(other.ContainerEntryPoint)),
+    DllHostEntryPoint(std::move(other.DllHostEntryPoint)),
+    ExeEntryPoint(std::move(other.ExeEntryPoint)),
+    ContainerEntryPoint(std::move(other.ContainerEntryPoint)),
     EntryPointType(other.EntryPointType)
 {
 }
@@ -58,9 +57,9 @@ EntryPointDescription const & EntryPointDescription::operator = (EntryPointDescr
     if (this != & other)
     {
        this->EntryPointType = other.EntryPointType;
-       this->DllHostEntryPoint = move(other.DllHostEntryPoint);
-       this->ExeEntryPoint = move(other.ExeEntryPoint);
-       this->ContainerEntryPoint = move(other.ContainerEntryPoint);
+       this->DllHostEntryPoint = std::move(other.DllHostEntryPoint);
+       this->ExeEntryPoint = std::move(other.ExeEntryPoint);
+       this->ContainerEntryPoint = std::move(other.ContainerEntryPoint);
     }
 
     return *this;

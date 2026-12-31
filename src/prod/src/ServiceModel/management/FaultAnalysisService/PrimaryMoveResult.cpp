@@ -14,7 +14,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -28,9 +27,9 @@ PrimaryMoveResult::PrimaryMoveResult()
 }
 
 PrimaryMoveResult::PrimaryMoveResult(PrimaryMoveResult && other)
-: nodeName_(move(other.nodeName_))
-, serviceName_(move(other.serviceName_))
-, partitionId_(move(other.partitionId_))
+: nodeName_(std::move(other.nodeName_))
+, serviceName_(std::move(other.serviceName_))
+, partitionId_(std::move(other.partitionId_))
 {
 }
 

@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,9 +32,9 @@ TestCommandListQueryResult::TestCommandListQueryResult(
 }
 
 TestCommandListQueryResult::TestCommandListQueryResult(TestCommandListQueryResult &&other)
-    : operationId_(move(other.operationId_))
-    , testCommandState_(move(other.testCommandState_))
-    , testCommandType_(move(other.testCommandType_))
+    : operationId_(std::move(other.operationId_))
+    , testCommandState_(std::move(other.testCommandState_))
+    , testCommandType_(std::move(other.testCommandType_))
 {
 }
 
@@ -43,9 +42,9 @@ TestCommandListQueryResult & TestCommandListQueryResult::operator = (TestCommand
 {
     if (this != &other)
     {
-        operationId_ = move(other.operationId_);
-        testCommandState_ = move(other.testCommandState_);
-        testCommandType_ = move(other.testCommandType_);
+        operationId_ = std::move(other.operationId_);
+        testCommandState_ = std::move(other.testCommandState_);
+        testCommandType_ = std::move(other.testCommandType_);
     }
 
     return *this;

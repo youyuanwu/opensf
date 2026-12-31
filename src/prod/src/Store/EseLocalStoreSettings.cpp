@@ -22,7 +22,6 @@ import opensf.store.config;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 StringLiteral const TraceComponent("EseLocalStoreSettings");
 
@@ -57,7 +56,7 @@ StringLiteral const TraceComponent("EseLocalStoreSettings");
     SET_VALUE( FieldName ) \
 
 #define READ_WSTR_SETTING( ParamName, FieldName ) \
-    READ_SETTING( wstring, ParamName, FieldName ) \
+    READ_SETTING( std::wstring, ParamName, FieldName ) \
     SET_VALUE( FieldName ) \
 
 #define READ_TIMESPAN_MILLIS_SETTING( ParamName, FieldName ) \
@@ -76,8 +75,8 @@ namespace Store
     }
 
     EseLocalStoreSettings::EseLocalStoreSettings(
-        wstring const & storeName,
-        wstring const & dbFolderPath,
+        std::wstring const & storeName,
+        std::wstring const & dbFolderPath,
         bool enableIncrementalBackup)
     {
         this->InitializeCtor(storeName, dbFolderPath);
@@ -86,8 +85,8 @@ namespace Store
     }
 
     EseLocalStoreSettings::EseLocalStoreSettings(
-        wstring const & storeName,
-        wstring const & dbFolderPath,
+        std::wstring const & storeName,
+        std::wstring const & dbFolderPath,
         int compactionThresholdInMB)
     {
         this->InitializeCtor(storeName, dbFolderPath);
@@ -96,8 +95,8 @@ namespace Store
     }
 
     EseLocalStoreSettings::EseLocalStoreSettings(
-        wstring const & storeName,
-        wstring const & dbFolderPath,
+        std::wstring const & storeName,
+        std::wstring const & dbFolderPath,
         int compactionThresholdInMB,
         int maxCursors)
     {
@@ -108,8 +107,8 @@ namespace Store
     }
 
     EseLocalStoreSettings::EseLocalStoreSettings(
-        wstring const & storeName,
-        wstring const & dbFolderPath,
+        std::wstring const & storeName,
+        std::wstring const & dbFolderPath,
         int compactionThresholdInMB,
         int maxCursors,
         int maxCacheSizeInMB)
@@ -122,8 +121,8 @@ namespace Store
     }
 
     EseLocalStoreSettings::EseLocalStoreSettings(
-        wstring const & storeName,
-        wstring const & dbFolderPath,
+        std::wstring const & storeName,
+        std::wstring const & dbFolderPath,
         int compactionThresholdInMB,
         int maxCursors,
         int maxCacheSizeInMB,
@@ -138,7 +137,7 @@ namespace Store
     }
 
 
-    void EseLocalStoreSettings::InitializeCtor(wstring const & storeName, wstring const & dbFolderPath)
+    void EseLocalStoreSettings::InitializeCtor(std::wstring const & storeName, std::wstring const & dbFolderPath)
     {
         storeName_ = storeName;
         dbFolderPath_ = dbFolderPath;
@@ -188,7 +187,7 @@ namespace Store
             return E_POINTER;
         }
 
-        wstring configurationPackageName;
+        std::wstring configurationPackageName;
         hr = StringUtility::LpcwstrToWstring(configurationPackageNamePtr, false, configurationPackageName);
         if (FAILED(hr))
         {
@@ -196,7 +195,7 @@ namespace Store
             return hr; 
         }
 
-        wstring sectionName;
+        std::wstring sectionName;
         hr = StringUtility::LpcwstrToWstring(sectionNamePtr, false, sectionName);
         if (FAILED(hr))
         {
@@ -205,7 +204,7 @@ namespace Store
         }
 
         auto const & cfg = StoreConfig::GetConfig();
-        auto settingsSPtr = make_shared<EseLocalStoreSettings>();
+        auto settingsSPtr = std::make_shared<EseLocalStoreSettings>();
 
         // These settings appear in the cluster manifest and are set system wide, but
         // can be overridden by the application at runtime.

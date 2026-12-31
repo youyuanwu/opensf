@@ -9,7 +9,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -45,20 +44,20 @@ ErrorCode ClusterHealthStatisticsFilter::FromPublicApi(FABRIC_CLUSTER_HEALTH_STA
     return ErrorCode::Success();
 }
 
-wstring ClusterHealthStatisticsFilter::ToString() const
+std::wstring ClusterHealthStatisticsFilter::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ClusterHealthStatisticsFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
 ErrorCode ClusterHealthStatisticsFilter::FromString(
-    wstring const & str,
+    std::wstring const & str,
     /* [out] */ ClusterHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);

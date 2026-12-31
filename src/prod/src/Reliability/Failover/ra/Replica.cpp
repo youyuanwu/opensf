@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.ra.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -35,7 +34,7 @@ Replica::Replica(
 
 // Construct replica from given replica
 Replica::Replica(Replica && other) : 
-    desc_(move(other.desc_)),
+    desc_(std::move(other.desc_)),
     intermediateConfigurationRole_(std::move(other.intermediateConfigurationRole_)),
     state_(std::move(other.state_)),
     messageStage_(std::move(other.messageStage_)),
@@ -76,7 +75,7 @@ Replica & Replica::operator = (Replica && other)
 {
     if (this != &other)
     {
-        desc_ = move(other.desc_);
+        desc_ = std::move(other.desc_);
         intermediateConfigurationRole_ = std::move(other.intermediateConfigurationRole_);
         state_ = std::move(other.state_);
         messageStage_ = std::move(other.messageStage_);
@@ -154,8 +153,8 @@ void Replica::Reset(bool resetLSN)
         ClearLSN();
     }
 
-    desc_.ServiceLocation = wstring();
-    desc_.ReplicationEndpoint = wstring();
+    desc_.ServiceLocation = std::wstring();
+    desc_.ReplicationEndpoint = std::wstring();
 
     lastUpdated_ = DateTime::get_Now();
 }
@@ -462,17 +461,17 @@ ReplicaTraceWriter::ReplicaTraceWriter(Replica const & replica)
 {
 }
 
-string ReplicaTraceWriter::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+std::string ReplicaTraceWriter::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
     std::string format = "{0}/{1}/{2} {3} {4} {5} {6} {7} {8} {9} {10} {11}:{12} {13} {14} {15} {16}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ReplicaRole::Trace>(format, name + ".pcRole", index);
     traceEvent.AddEventField<ReplicaRole::Trace>(format, name + ".icRole", index);
     traceEvent.AddEventField<ReplicaRole::Trace>(format, name + ".ccRole", index);
 
     traceEvent.AddEventField<ReplicaStates::Trace>(format, name + ".state", index);
-    traceEvent.AddEventField<string>(format, name + ".isup", index);
+    traceEvent.AddEventField<std::string>(format, name + ".isup", index);
     traceEvent.AddEventField<ReplicaMessageStage::Trace>(format, name + ".messagestage", index);
     traceEvent.AddEventField<char>(format, name + ".tobedeactivated", index);
     traceEvent.AddEventField<char>(format, name + ".tobeactivated", index);    
@@ -499,7 +498,7 @@ void ReplicaTraceWriter::FillEventData(Common::TraceEventContext & context) cons
     context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.CurrentConfigurationRole));
 
     context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.State));
-    context.WriteCopy<string>(replica_.IsUp ? "U" : "D");
+    context.WriteCopy<std::string>(replica_.IsUp ? "U" : "D");
     context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.MessageStage));
     context.WriteCopy(static_cast<char>(replica_.ToBeDeactivated));
     context.WriteCopy(static_cast<char>(replica_.ToBeActivated));    

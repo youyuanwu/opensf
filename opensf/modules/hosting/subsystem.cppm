@@ -41,6 +41,7 @@ module;
 #include "OneboxHostingConfig.h"
 
 export module opensf.hosting.subsystem;
+import std;
 import opensf.win32.security;
 
 export namespace Common

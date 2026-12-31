@@ -2,6 +2,8 @@
 #include <unicode/utf8.h>
 #include <unicode/utf16.h>
 
+import std;
+
 namespace opensf::utf16
 {
     std::expected<std::size_t, std::errc> decode(std::string_view input, std::span<code_unit> output) noexcept

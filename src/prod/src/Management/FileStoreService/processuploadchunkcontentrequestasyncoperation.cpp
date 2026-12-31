@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -40,7 +39,7 @@ public:
         : AsyncOperation(callback, parent)
         , requestManager_(requestManager)
         , timeoutHelper_(timeout)
-        , uploadChunkContentRequest_(move(uploadChunkContentRequest))
+        , uploadChunkContentRequest_(std::move(uploadChunkContentRequest))
         , sessionId_(sessionId)
         , startPosition_(startPosition)
         , endPosition_(endPosition)
@@ -93,7 +92,7 @@ protected:
         }
         else if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -130,7 +129,7 @@ protected:
             }
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
 private:
@@ -153,7 +152,7 @@ private:
         // Create chunk file if it doesn't exist already
         if (!File::Exists(stagingFullPath_))
         {
-            auto fileUptr = make_unique<File>();
+            auto fileUptr = std::make_unique<File>();
             error = fileUptr->TryOpen(stagingFullPath_, FileMode::CreateNew, FileAccess::Write, FileShare::Write);
             if (!error.IsSuccess())
             {
@@ -238,13 +237,13 @@ private:
                     endPosition_,
                     stagingFullPath_);
 
-                wstring msg = wformatString(
+                std::wstring msg = wformatString(
                     StringResource::Get(IDS_FSS_UnexpectedStagingChunkSize),
                     bytesWritten,
                     expectedSize);
 
                 // Use retryable error so that file will be sent again
-                return ErrorCode(ErrorCodeValue::OperationCanceled, move(msg));
+                return ErrorCode(ErrorCodeValue::OperationCanceled, std::move(msg));
             }
 
             fileUptr->Flush();
@@ -277,10 +276,10 @@ ProcessUploadChunkContentRequestAsyncOperation::ProcessUploadChunkContentRequest
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, L"", OperationKind::UploadChunkContent, move(receiverContext), activityId, timeout, callback, parent)
-    , uploadChunkContentRequest_(move(uploadChunkContentRequest))
+    : ProcessRequestAsyncOperation(requestManager, L"", OperationKind::UploadChunkContent, std::move(receiverContext), activityId, timeout, callback, parent)
+    , uploadChunkContentRequest_(std::move(uploadChunkContentRequest))
 {
-    wstring tempChunkFileLocation(wformatString("{0}_{1}", uploadChunkContentRequest_.SessionId, uploadChunkContentRequest_.StartPosition));
+    std::wstring tempChunkFileLocation(wformatString("{0}_{1}", uploadChunkContentRequest_.SessionId, uploadChunkContentRequest_.StartPosition));
     stagingFullPath_ = Path::Combine(requestManager.LocalStagingLocation, tempChunkFileLocation);
 #if !defined(PLATFORM_UNIX)
     // This takes care of staging file path that is greater than MAX_PATH chars.
@@ -320,7 +319,7 @@ AsyncOperationSPtr ProcessUploadChunkContentRequestAsyncOperation::BeginOperatio
 {
     return AsyncOperation::CreateAndStart<UploadChunkContentAsyncOperation>(
         this->RequestManagerObj,
-        move(uploadChunkContentRequest_),
+        std::move(uploadChunkContentRequest_),
         this->sessionId_,
         this->startPosition_,
         this->endPosition_,

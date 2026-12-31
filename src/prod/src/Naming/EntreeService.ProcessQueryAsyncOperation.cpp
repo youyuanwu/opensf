@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Query;
     using namespace Transport;
@@ -43,7 +42,7 @@ namespace Naming
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;

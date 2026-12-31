@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ::Query;
@@ -24,8 +23,8 @@ DeployedServiceReplicaUtility::DeployedServiceReplicaUtility()
 
 ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
     EntityEntryBaseSPtr const & entityEntry,
-    wstring const & applicationName,
-    wstring const & serviceManifestName,
+    std::wstring const & applicationName,
+    std::wstring const & serviceManifestName,
     /* [out] */ DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     ErrorCode error;
@@ -41,12 +40,12 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
 
 ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
     EntityEntryBaseSPtr const & entityEntry,
-    wstring const & serviceManifestName,
+    std::wstring const & serviceManifestName,
     std::int64_t const & replicaId,
-    /* [out] */ wstring & runtimeId,
+    /* [out] */ std::wstring & runtimeId,
     /* [out] */ FailoverUnitDescription & failoverUnitDescription,
     /* [out] */ ReplicaDescription & replicaDescription,
-    /* [out] */ wstring & hostId,
+    /* [out] */ std::wstring & hostId,
     /* [out] */ DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     ErrorCode error;
@@ -63,7 +62,7 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
             &replicaQueryResult, 
             this](ReadOnlyLockedFailoverUnitPtr & lock)
     {
-        wstring applicationName = L"";
+        std::wstring applicationName = L"";
 
         if (!lock->IsRuntimeActive)
         {
@@ -92,8 +91,8 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
 
 ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
     ReadOnlyLockedFailoverUnitPtr & lock,
-    wstring const & applicationName,
-    wstring const & serviceManifestName,
+    std::wstring const & applicationName,
+    std::wstring const & serviceManifestName,
     /* [out] */ DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     if (!lock)
@@ -138,12 +137,12 @@ ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
 
     auto isStateful = lock->IsStateful;
 
-    std::shared_ptr<wstring> servicePackageActivationIdSPtr;
-    wstring codePackageName = L"";
+    std::shared_ptr<std::wstring> servicePackageActivationIdSPtr;
+    std::wstring codePackageName = L"";
     std::uint32_t hostProcessId = 0;
     if (lock->ServiceTypeRegistration != nullptr)
     {
-        servicePackageActivationIdSPtr = make_shared<wstring>(lock->ServiceTypeRegistration->ServicePackagePublicActivationId);
+        servicePackageActivationIdSPtr = std::make_shared<std::wstring>(lock->ServiceTypeRegistration->ServicePackagePublicActivationId);
         codePackageName = lock->ServiceTypeRegistration->CodePackageName;
         hostProcessId = lock->ServiceTypeRegistration->HostProcessId;
     }
@@ -151,7 +150,7 @@ ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
     auto failoverUnitId = lock->FailoverUnitId.Guid;
     auto localReplicaId = lock->LocalReplicaId;
 
-    wstring serviceLocation = L"";
+    std::wstring serviceLocation = L"";
     auto replicaStatus = FABRIC_QUERY_SERVICE_REPLICA_STATUS_INVALID;
     if (!lock->IsClosed)
     {
@@ -226,12 +225,12 @@ ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
 
 AsyncOperationSPtr DeployedServiceReplicaUtility::BeginGetReplicaDetailQuery(
     ReconfigurationAgent & ra,
-    wstring const activityId,
+    std::wstring const activityId,
     EntityEntryBaseSPtr const & entityEntry,
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     FailoverUnitDescription const & failoverUnitDescription,
     ReplicaDescription const & replicaDescription,
-    wstring const & hostId,
+    std::wstring const & hostId,
     Common::AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -251,7 +250,7 @@ ErrorCode DeployedServiceReplicaUtility::EndGetReplicaDetailQuery(
     AsyncOperationSPtr const & asyncOperation,
     /* [out] */ ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult)
 {
-    auto hostQueryAsyncOp = static_pointer_cast<HostQueryAsyncOperation>(asyncOperation);
+    auto hostQueryAsyncOp = std::static_pointer_cast<HostQueryAsyncOperation>(asyncOperation);
 
     if (asyncOperation->Error.IsSuccess())
     {

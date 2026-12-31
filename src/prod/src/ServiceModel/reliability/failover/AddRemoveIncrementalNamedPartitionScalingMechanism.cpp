@@ -18,7 +18,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -52,7 +51,7 @@ bool AddRemoveIncrementalNamedPartitionScalingMechanism::Equals(ScalingMechanism
         return false;
     }
 
-    auto castedOther = static_pointer_cast<AddRemoveIncrementalNamedPartitionScalingMechanism> (other);
+    auto castedOther = std::static_pointer_cast<AddRemoveIncrementalNamedPartitionScalingMechanism> (other);
 
     if (!ignoreDynamicContent)
     {
@@ -140,21 +139,21 @@ void AddRemoveIncrementalNamedPartitionScalingMechanism::ReadFromXml(XmlReaderUP
             true);
 
         std::int64_t minPartitionCount;
-        wstring attrValueMinCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMinPartitionCount);
+        std::wstring attrValueMinCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMinPartitionCount);
         if (StringUtility::TryFromWString<std::int64_t>(attrValueMinCount, minPartitionCount))
         {
             this->minimumPartitionCount_ = (int)minPartitionCount;
         }
 
         std::int64_t maxPartitionCount;
-        wstring attrValueMaxCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMaxPartitionCount);
+        std::wstring attrValueMaxCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMaxPartitionCount);
         if (StringUtility::TryFromWString<std::int64_t>(attrValueMaxCount, maxPartitionCount))
         {
             this->maximumPartitionCount_ = (int)maxPartitionCount;
         }
 
         std::int64_t scaleIncrement;
-        wstring attrValueScaleIncrement = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleIncrement);
+        std::wstring attrValueScaleIncrement = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleIncrement);
         if (StringUtility::TryFromWString<std::int64_t>(attrValueScaleIncrement, scaleIncrement))
         {
             this->scaleIncrement_ = (int)scaleIncrement;

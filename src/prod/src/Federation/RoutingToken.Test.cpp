@@ -8,6 +8,7 @@
 #include "Transport/MessageHeader.h"
 #include "Federation/FederationPartnerNodeHeader.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
 

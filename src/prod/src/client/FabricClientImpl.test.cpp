@@ -11,6 +11,7 @@
 #include "Common/FileWriter.h"
 #include "Common/Path.h"
 
+import std;
 import boost.ut;
 import opensf.fabricclient;
 import opensf.common.tracing;
@@ -22,7 +23,6 @@ namespace ClientTest
 {
     using namespace Common;
     using namespace Client;
-    using namespace std;
     using namespace Transport;
     using namespace Federation;
     using namespace ServiceModel;
@@ -84,7 +84,7 @@ namespace ClientTest
         expect(snapshot.HealthReportRetrySendIntervalInSeconds == UINT32_MAX);
 
         snapshot.SetAuthTokenBufferSize(UINT32_MAX);
-        FabricClientInternalSettings restored(L"restored", move(snapshot));
+        FabricClientInternalSettings restored(L"restored", std::move(snapshot));
         expect(restored.GetSettings().AuthTokenBufferSize == UINT32_MAX);
     }
 
@@ -110,10 +110,10 @@ namespace ClientTest
         ClientConfig::GetConfig().HealthOperationTimeout = healthOperationTimeout;
         ClientConfig::GetConfig().HealthReportSendInterval = healthReportSendInterval;
 
-        vector<wstring> entreeServiceAddresses;
+        std::vector<std::wstring> entreeServiceAddresses;
         entreeServiceAddresses.push_back(L"127.0.0.1:22222");
 
-        shared_ptr<FabricClientImpl> client = make_shared<FabricClientImpl>(move(entreeServiceAddresses));
+        std::shared_ptr<FabricClientImpl> client = std::make_shared<FabricClientImpl>(std::move(entreeServiceAddresses));
         
         // Check fabric client settings match config values
         FabricClientInternalSettingsSPtr crtSettings = client->Settings;
@@ -126,7 +126,7 @@ namespace ClientTest
         expect(healthReportSendInterval == crtSettings->HealthReportSendInterval) << fatal;
         expect(0 == crtSettings->ConnectionIdleTimeoutInSeconds) << fatal;
 
-        FabricClientInternalSettingsSPtr initialSettings = move(crtSettings);
+        FabricClientInternalSettingsSPtr initialSettings = std::move(crtSettings);
 
         // Change the KeepAliveInterval through "IFabricClientSettings" methods
         keepAliveIntervalInSeconds = 66;
@@ -159,10 +159,10 @@ namespace ClientTest
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
 
-            auto error = client->SetSettings(move(newSettings));
+            auto error = client->SetSettings(std::move(newSettings));
             expect(error.IsSuccess()) << "client.SetSettings returned success" << fatal;
 
-            initialSettings = move(crtSettings);
+            initialSettings = std::move(crtSettings);
             crtSettings = client->Settings;
             expect(initialSettings->IsStale) << fatal;
             expect(!(crtSettings->IsStale)) << fatal;
@@ -189,10 +189,10 @@ namespace ClientTest
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
 
-            auto error = client->SetSettings(move(newSettings));
+            auto error = client->SetSettings(std::move(newSettings));
             expect(error.IsError(ErrorCodeValue::InvalidState)) << "client.SetSettings returned InvalidArgument: cache size not dynamic" << fatal;
         
-            initialSettings = move(crtSettings);
+            initialSettings = std::move(crtSettings);
             crtSettings = client->Settings;
             expect(!(initialSettings->IsStale)) << fatal;
             expect(!(crtSettings->IsStale)) << fatal;
@@ -215,10 +215,10 @@ namespace ClientTest
                 healthOperationTimeoutInSeconds,
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
-            auto error = client->SetSettings(move(newSettings));
+            auto error = client->SetSettings(std::move(newSettings));
             expect(error.IsError(ErrorCodeValue::InvalidState)) << "client.SetSettings returned InvalidArgument: KeepAlive not dynamic" << fatal;
 
-            initialSettings = move(crtSettings);
+            initialSettings = std::move(crtSettings);
             crtSettings = client->Settings;
             expect(!(initialSettings->IsStale)) << fatal;
             expect(!(crtSettings->IsStale)) << fatal;
@@ -241,10 +241,10 @@ namespace ClientTest
                 healthOperationTimeoutInSeconds,
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds + 1);
-            auto error = client->SetSettings(move(newSettings));
+            auto error = client->SetSettings(std::move(newSettings));
             expect(error.IsError(ErrorCodeValue::InvalidState)) << "client.SetSettings returned InvalidArgument: idle timeout not dynamic" << fatal;
 
-            initialSettings = move(crtSettings);
+            initialSettings = std::move(crtSettings);
             crtSettings = client->Settings;
             expect(!(initialSettings->IsStale)) << fatal;
             expect(!(crtSettings->IsStale)) << fatal;
@@ -269,10 +269,10 @@ namespace ClientTest
                 healthOperationTimeoutInSeconds,
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
-            auto error = client->SetSettings(move(newSettings));
+            auto error = client->SetSettings(std::move(newSettings));
             expect(error.IsSuccess()) << "client.SetSettings returned success" << fatal;
 
-            initialSettings = move(crtSettings);
+            initialSettings = std::move(crtSettings);
             crtSettings = client->Settings;
             expect(initialSettings->IsStale) << fatal;
             expect(!(crtSettings->IsStale)) << fatal;
@@ -298,10 +298,10 @@ namespace ClientTest
                 healthOperationTimeoutInSeconds,
                 healthReportSendIntervalInSeconds,
                 connectionIdleTimeoutInSeconds);
-            auto error = client->SetSettings(move(newSettings));
+            auto error = client->SetSettings(std::move(newSettings));
             expect(error.IsSuccess()) << "client.SetSettings returned success" << fatal;
 
-            initialSettings = move(crtSettings);
+            initialSettings = std::move(crtSettings);
             crtSettings = client->Settings;
             expect(initialSettings->IsStale) << fatal;
             expect(!(crtSettings->IsStale)) << fatal;
@@ -322,24 +322,24 @@ namespace ClientTest
     {
         Trace.WriteInfo(FabricClientImplTestSource, "*** FabricImageStoreClientTest");
 
-        wstring imageStoreDirectory = Path::Combine(Directory::GetCurrentDirectoryW(), Guid::NewGuid().ToString());
-        wstring imageStoreConnectionString = wformatString("file:{0}", imageStoreDirectory);
+        std::wstring imageStoreDirectory = Path::Combine(Directory::GetCurrentDirectoryW(), Guid::NewGuid().ToString());
+        std::wstring imageStoreConnectionString = wformatString("file:{0}", imageStoreDirectory);
 
         auto error = Directory::Create2(imageStoreDirectory);
         expect(error.IsSuccess()) << "Create ImageStore directory" << fatal;
 
-        vector<wstring> entreeServiceAddresses;
+        std::vector<std::wstring> entreeServiceAddresses;
         entreeServiceAddresses.push_back(L"127.0.0.1:22222");
 
-        shared_ptr<FabricClientImpl> client = make_shared<FabricClientImpl>(move(entreeServiceAddresses));
+        std::shared_ptr<FabricClientImpl> client = std::make_shared<FabricClientImpl>(std::move(entreeServiceAddresses));
 
-        wstring sourceFullPath = Path::Combine(Directory::GetCurrentDirectoryW(), Guid::NewGuid().ToString());
+        std::wstring sourceFullPath = Path::Combine(Directory::GetCurrentDirectoryW(), Guid::NewGuid().ToString());
         FileWriter writer;
         writer.TryOpen(sourceFullPath);
         writer.WriteString("TestFile");
         writer.Close();
 
-        wstring destinationRelativePath = Guid::NewGuid().ToString();
+        std::wstring destinationRelativePath = Guid::NewGuid().ToString();
         error = client->Upload(
             imageStoreConnectionString,
             sourceFullPath,

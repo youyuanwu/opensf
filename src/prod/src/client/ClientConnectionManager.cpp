@@ -15,7 +15,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -44,7 +43,7 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
         , owner_(owner)
-        , request_(move(request))
+        , request_(std::move(request))
         , requestAction_(request_->Action)
         , priority_(priority)
         , timeoutHelper_(timeout)
@@ -71,9 +70,9 @@ protected:
 
     ClientConnectionManager & GetOwner() { return owner_; }
 
-    wstring const & GetTraceId() { return owner_.TraceId; }
+    std::wstring const & GetTraceId() { return owner_.TraceId; }
 
-    wstring const & GetRequestAction() { return requestAction_; }
+    std::wstring const & GetRequestAction() { return requestAction_; }
 
     TimeSpan const GetRemainingTime() { return timeoutHelper_.GetRemainingTime(); }
 
@@ -108,7 +107,7 @@ protected:
             priority_);
         
         auto operation = owner_.transport_->BeginRequestReply(
-            move(request_),
+            std::move(request_),
             target,
             priority_,
             timeout,
@@ -141,7 +140,7 @@ private:
                 error.Message);
         }
         
-        this->OnSendRequestComplete(thisSPtr, error, move(reply));
+        this->OnSendRequestComplete(thisSPtr, error, std::move(reply));
     }
 
 protected:
@@ -221,7 +220,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : RequestReplyAsyncOperationBase(owner, move(request), priority, timeout, callback, parent)
+        : RequestReplyAsyncOperationBase(owner, std::move(request), priority, timeout, callback, parent)
         , reply_()
         , retryTimer_()
         , gatewayTimer_()
@@ -240,7 +239,7 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
@@ -327,7 +326,7 @@ protected:
 
             if (error.IsSuccess())
             {
-                reply_ = move(reply);
+                reply_ = std::move(reply);
             }
 
             this->TryComplete(thisSPtr, error);
@@ -442,7 +441,7 @@ public:
         AsyncOperationSPtr const & parent)
         : RequestReplyAsyncOperationBase(
             owner, 
-            move(request),
+            std::move(request),
             TransportPriority::Normal,
             owner.ClientSettings->ConnectionInitializationTimeout,
             callback, 
@@ -465,7 +464,7 @@ public:
         return AsyncOperation::CreateAndStart<PingGatewayAsyncOperation>(
             owner,
             target,
-            move(request),
+            std::move(request),
             callback,
             parent);
     }
@@ -541,7 +540,7 @@ public:
         ISendTarget::SPtr const & target,
         GatewayDescription const & gateway)
     {
-        return shared_ptr<ConnectionEventQueueItem>(new ConnectionEventQueueItem(true, target, gateway, ErrorCodeValue::Success));
+        return std::shared_ptr<ConnectionEventQueueItem>(new ConnectionEventQueueItem(true, target, gateway, ErrorCodeValue::Success));
     }
 
     static ConnectionEventQueueItemSPtr CreateDisconnectionEvent(
@@ -549,7 +548,7 @@ public:
         GatewayDescription const & gateway,
         ErrorCode const & error)
     {
-        return shared_ptr<ConnectionEventQueueItem>(new ConnectionEventQueueItem(false, target, gateway, error));
+        return std::shared_ptr<ConnectionEventQueueItem>(new ConnectionEventQueueItem(false, target, gateway, error));
     }
 
     __declspec (property(get=get_IsConnectionEvent)) bool IsConnectionEvent;
@@ -596,7 +595,7 @@ public:
         DisconnectionHandler const & disconnectionHandler,
         ClaimsRetrievalHandler const & claimsRetrievalHandler)
     {
-        return shared_ptr<ConnectionEventHandlerEntry>(new ConnectionEventHandlerEntry(
+        return std::shared_ptr<ConnectionEventHandlerEntry>(new ConnectionEventHandlerEntry(
             handlerId,
             connectionHandler, 
             disconnectionHandler,
@@ -683,7 +682,7 @@ private:
 
             if (!done)
             {
-                queue<ConnectionEventQueueItemSPtr> eventsToDispatch;
+                std::queue<ConnectionEventQueueItemSPtr> eventsToDispatch;
                 {
                     AcquireWriteLock lock(eventsLock_);
 
@@ -722,7 +721,7 @@ private:
     ConnectionHandler connectionHandler_;
     DisconnectionHandler disconnectionHandler_;
     ClaimsRetrievalHandler claimsRetrievalHandler_;
-    queue<ConnectionEventQueueItemSPtr> eventQueue_;
+    std::queue<ConnectionEventQueueItemSPtr> eventQueue_;
     Common::atomic_bool isRaiseHandlerThreadActive_;
     RwLock eventsLock_;
 };
@@ -740,8 +739,8 @@ ClientConnectionManager::ClientConnectionManager(
     : RootedObject(root)
     , FabricComponent()
     , traceId_(traceId)
-    , gatewayAddresses_(move(gatewayAddresses))
-    , settings_(move(settings))
+    , gatewayAddresses_(std::move(gatewayAddresses))
+    , settings_(std::move(settings))
     , currentAddressIndex_(0)
     , currentTarget_()
     , currentGateway_()
@@ -761,7 +760,7 @@ ClientConnectionManager::ClientConnectionManager(
 {
     if (namingMessageProcessorSPtr.get() != NULL)
     {
-        transport_ = make_shared<ClientServerPassThroughTransport>(
+        transport_ = std::make_shared<ClientServerPassThroughTransport>(
             root,
             this->TraceId,
             L"FabricClient",
@@ -776,7 +775,7 @@ ClientConnectionManager::ClientConnectionManager(
         // We try to maintain a connection with the gateway always(ping logic below). So
         // setting the connection idle timeout to zero.
         //
-        transport_ = make_shared<ClientServerTcpTransport>(
+        transport_ = std::make_shared<ClientServerTcpTransport>(
             root, 
             this->TraceId, 
             L"FabricClient", 
@@ -908,9 +907,9 @@ void ClientConnectionManager::DefaultClaimsRetrievalHandler(
     }
 
     ErrorCode error;
-    wstring token;
+    std::wstring token;
 
-    map<HandlerId, ConnectionEventHandlerEntrySPtr> handlers;
+    std::map<HandlerId, ConnectionEventHandlerEntrySPtr> handlers;
     {
         AcquireReadLock lock(handlersLock_);
 
@@ -960,7 +959,7 @@ ErrorCode ClientConnectionManager::InitializeAndValidateGatewayAddresses()
 {
     if (gatewayAddresses_.empty())
     {
-        StringUtility::Split<wstring>(ClientConfig::GetConfig().NodeAddresses, gatewayAddresses_, L",");
+        StringUtility::Split<std::wstring>(ClientConfig::GetConfig().NodeAddresses, gatewayAddresses_, L",");
 
         WriteInfo(
             TraceComponent,
@@ -1004,7 +1003,7 @@ ErrorCode ClientConnectionManager::InitializeAndValidateGatewayAddresses()
             continue;
         }
 
-        wstring hostname;
+        std::wstring hostname;
         std::uint16_t port;
 
         if (!TcpTransportUtility::TryParseHostNameAddress(address, hostname, port))
@@ -1030,7 +1029,7 @@ ErrorCode ClientConnectionManager::InitializeAndValidateGatewayAddresses()
     return ErrorCodeValue::Success;
 }
 
-void ClientConnectionManager::UpdateTraceId(wstring const & id)
+void ClientConnectionManager::UpdateTraceId(std::wstring const & id)
 {
     traceId_ = id;
 }
@@ -1206,7 +1205,7 @@ void ClientConnectionManager::EstablishConnection(ActivityId const & activityId)
 {
     ISendTarget::SPtr pingTarget;
     ActivityId pingActivity;
-    wstring address;
+    std::wstring address;
     {
         AcquireWriteLock lock(targetLock_);
 
@@ -1297,7 +1296,7 @@ void ClientConnectionManager::OnPingRequestComplete(
 
                 isConnected_ = true;
 
-                waitersToFlush = move(waitingRequests_);
+                waitersToFlush = std::move(waitingRequests_);
 
                 WriteInfo(
                     TraceComponent,
@@ -1344,7 +1343,7 @@ void ClientConnectionManager::OnPingRequestComplete(
 
         if (IsNonRetryableError(error))
         {
-            waitersToFlush = move(waitingRequests_);
+            waitersToFlush = std::move(waitingRequests_);
         }
         else
         {
@@ -1389,7 +1388,7 @@ void ClientConnectionManager::OnPingRequestComplete(
 
     if (!waitersToFlush.empty())
     {
-        FlushWaitingRequests(error, pingActivity, move(waitersToFlush));
+        FlushWaitingRequests(error, pingActivity, std::move(waitersToFlush));
         return;
     }
 
@@ -1441,7 +1440,7 @@ bool ClientConnectionManager::TryGetCurrentTargetOrAddWaiter(
         SendToGatewayAsyncOperationSPtr waiter;
         if (this->TryGetCasted(uncastedWaiter, waiter))
         {
-            auto result = waitingRequests_.insert(make_pair(
+            auto result = waitingRequests_.insert(std::make_pair(
                 waiter->GetWaiterId(),
                 waiter));
 
@@ -1483,7 +1482,7 @@ void ClientConnectionManager::FlushWaitingRequests(
 {
     if (!waitersToFlush.empty())
     {
-        auto waitersSPtr = make_shared<WaitingRequestsMap>(move(waitersToFlush));
+        auto waitersSPtr = std::make_shared<WaitingRequestsMap>(std::move(waitersToFlush));
         
         Threadpool::Post([this, error, activityId, waitersSPtr]()
         {
@@ -1516,10 +1515,10 @@ bool ClientConnectionManager::TryGetCasted(
     AsyncOperationSPtr const & uncasted,
     /* [out] */ SendToGatewayAsyncOperationSPtr & casted)
 {
-    auto waiter = dynamic_pointer_cast<SendToGatewayAsyncOperation>(uncasted);
+    auto waiter = std::dynamic_pointer_cast<SendToGatewayAsyncOperation>(uncasted);
     if (waiter)
     {
-        casted = move(waiter);
+        casted = std::move(waiter);
 
         return true;
     }
@@ -1539,13 +1538,13 @@ bool ClientConnectionManager::TryGetCasted(
     return false;
 }
 
-ISendTarget::SPtr ClientConnectionManager::TryGetCurrentTargetAndGateway(/* [out] */ unique_ptr<GatewayDescription> & gateway)
+ISendTarget::SPtr ClientConnectionManager::TryGetCurrentTargetAndGateway(/* [out] */ std::unique_ptr<GatewayDescription> & gateway)
 {
     AcquireReadLock lock(targetLock_);
 
     if (isConnected_ && currentTarget_)
     {
-        gateway = make_unique<GatewayDescription>(currentGateway_);
+        gateway = std::make_unique<GatewayDescription>(currentGateway_);
 
         return currentTarget_;
     }
@@ -1562,7 +1561,7 @@ ClientConnectionManager::HandlerId ClientConnectionManager::RegisterConnectionHa
 
     auto handlerId = nextHandlerId_++;
 
-    auto result = connectionEventHandlers_.insert(make_pair(
+    auto result = connectionEventHandlers_.insert(std::make_pair(
         handlerId,
         ConnectionEventHandlerEntry::Create(handlerId, connectionHandler, disconnectionHandler, claimsRetrievalHandler)));
 
@@ -1623,7 +1622,7 @@ bool ClientConnectionManager::IsCurrentGateway(
 
 bool ClientConnectionManager::TryGetCurrentGateway(/* [out] */ GatewayDescription & current)
 {
-    auto temp = make_unique<GatewayDescription>();
+    auto temp = std::make_unique<GatewayDescription>();
     if (this->TryGetCurrentTargetAndGateway(temp))
     {
         current = *temp;
@@ -1658,7 +1657,7 @@ AsyncOperationSPtr ClientConnectionManager::BeginSendToGateway(
 {
     return AsyncOperation::CreateAndStart<SendToGatewayAsyncOperation>(
         *this,
-        move(request),
+        std::move(request),
         TransportPriority::Normal,
         timeout,
         callback,
@@ -1673,7 +1672,7 @@ AsyncOperationSPtr ClientConnectionManager::BeginSendHighPriorityToGateway(
 {
     return AsyncOperation::CreateAndStart<SendToGatewayAsyncOperation>(
         *this,
-        move(request),
+        std::move(request),
         TransportPriority::High,
         timeout,
         callback,
@@ -1689,17 +1688,17 @@ ErrorCode ClientConnectionManager::EndSendToGateway(
 
 ErrorCode ClientConnectionManager::SendOneWayToGateway(
     ClientServerRequestMessageUPtr && request, 
-    /* [in][out] */ unique_ptr<GatewayDescription> & gateway,
+    /* [in][out] */ std::unique_ptr<GatewayDescription> & gateway,
     TimeSpan timeout)
 {
-    unique_ptr<GatewayDescription> currentGateway;
+    std::unique_ptr<GatewayDescription> currentGateway;
     auto target = this->TryGetCurrentTargetAndGateway(currentGateway);
 
     if (target)
     {
         if (!gateway)
         {
-            gateway = move(currentGateway);
+            gateway = std::move(currentGateway);
         }
         else if (*currentGateway != *gateway)
         {
@@ -1708,7 +1707,7 @@ ErrorCode ClientConnectionManager::SendOneWayToGateway(
             return ErrorCodeValue::GatewayUnreachable;
         }
 
-        return transport_->SendOneWay(target, move(request), timeout);
+        return transport_->SendOneWay(target, std::move(request), timeout);
     }
     else
     {
@@ -1716,7 +1715,7 @@ ErrorCode ClientConnectionManager::SendOneWayToGateway(
     }
 }
 
-ISendTarget::SPtr ClientConnectionManager::Test_ResolveTarget(wstring const & address)
+ISendTarget::SPtr ClientConnectionManager::Test_ResolveTarget(std::wstring const & address)
 {
     return transport_->ResolveTarget(address);
 }
@@ -1729,7 +1728,7 @@ AsyncOperationSPtr ClientConnectionManager::Test_BeginSend(
     AsyncOperationSPtr const & parent)
 {
     return transport_->BeginRequestReply(
-        move(request),
+        std::move(request),
         target,
         TransportPriority::Normal,
         timeout,

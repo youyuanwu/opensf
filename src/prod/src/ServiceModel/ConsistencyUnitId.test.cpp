@@ -6,6 +6,7 @@
 #include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
 #include "Common/AssertWF.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 
@@ -14,7 +15,6 @@ using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 namespace ServiceModelTests
 {
@@ -36,7 +36,7 @@ namespace ServiceModelTests
         void Verify(std::wstring const & guid, bool expected, ReservedIdType::Enum type);
     };
 
-    function<bool(ConsistencyUnitId const &)> GetFunction(ReservedIdType::Enum type)
+    std::function<bool(ConsistencyUnitId const &)> GetFunction(ReservedIdType::Enum type)
     {
         switch (type)
         {

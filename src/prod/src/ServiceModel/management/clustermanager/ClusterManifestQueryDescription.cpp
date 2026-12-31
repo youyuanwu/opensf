@@ -17,7 +17,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -29,12 +28,12 @@ ClusterManifestQueryDescription::ClusterManifestQueryDescription()
 }
 
 ClusterManifestQueryDescription::ClusterManifestQueryDescription(FabricConfigVersion && version) 
-    : version_(move(version))
+    : version_(std::move(version))
 {
 }
 
 ClusterManifestQueryDescription::ClusterManifestQueryDescription(ClusterManifestQueryDescription && other) 
-    : version_(move(other.version_))
+    : version_(std::move(other.version_))
 {
 }
 

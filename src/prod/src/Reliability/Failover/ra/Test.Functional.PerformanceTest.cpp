@@ -6,6 +6,7 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include "Test.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,7 +23,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace Common;
-using namespace std;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Transport;
 using namespace StateManagement;
@@ -70,23 +70,23 @@ namespace
         }
     };
 
-    wstring const LogManPath = L"logman.exe"; //L"C:\\Windows\\System32\\logman.exe";
-    wstring const LodCtrPath = L"lodctr.exe";// L"C:\\windows\\system32\\lodctr.exe";
-    wstring const UnLodCtrPath = L"lodctr.exe";// UnLodCtrPath;
+    std::wstring const LogManPath = L"logman.exe"; //L"C:\\Windows\\System32\\logman.exe";
+    std::wstring const LodCtrPath = L"lodctr.exe";// L"C:\\windows\\system32\\lodctr.exe";
+    std::wstring const UnLodCtrPath = L"lodctr.exe";// UnLodCtrPath;
     const int NumberOfPartitions = 1000 * 1000;
 }
 
 class ManifestCopier
 {
 public:
-    ManifestCopier(wstring const & workingDirectory) : workingDirectory_(workingDirectory) {}
+    ManifestCopier(std::wstring const & workingDirectory) : workingDirectory_(workingDirectory) {}
 
     void CopyManifest()
     {
         TestLog::WriteInfo(L"Copying manifest");
 
         // Find binary
-        wstring const ManifestFileName = L"Microsoft-ServiceFabric-Events.man";
+        std::wstring const ManifestFileName = L"Microsoft-ServiceFabric-Events.man";
         auto source = Path::GetFilePathInModuleLocation(::GetModuleHandle(NULL), ManifestFileName);
         auto target = Path::Combine(workingDirectory_, ManifestFileName);
 
@@ -124,13 +124,13 @@ private:
         return diff.TotalMilliseconds() > 0;
     }
 
-    wstring workingDirectory_;
+    std::wstring workingDirectory_;
 };
 
 class TraceSessionUtility
 {
 public:
-    TraceSessionUtility(wstring const & workingDirectory) : workingDirectory_(workingDirectory) { }
+    TraceSessionUtility(std::wstring const & workingDirectory) : workingDirectory_(workingDirectory) { }
 
     void CleanupTraceSession()
     {
@@ -141,27 +141,27 @@ public:
     {
         TestLog::WriteInfo(L"Start Trace Session");
 
-        wstring tracePath = Path::Combine(workingDirectory_, L"trace.etl");
+        std::wstring tracePath = Path::Combine(workingDirectory_, L"trace.etl");
 
-        wstring args = L"start ra_test -p {cbd93bc2-71e5-4566-b3a7-595d8eeca6e8} -ets -bs 2048 -nb 512 1024 -o " + tracePath;
+        std::wstring args = L"start ra_test -p {cbd93bc2-71e5-4566-b3a7-595d8eeca6e8} -ets -bs 2048 -nb 512 1024 -o " + tracePath;
 
         ExecuteCommand(args, false);
     }
 
 private:
-    void ExecuteCommand(wstring const & args, bool ignoreExitCode)
+    void ExecuteCommand(std::wstring const & args, bool ignoreExitCode)
     {
         processRunner_.Execute(LogManPath, args, workingDirectory_, ignoreExitCode);
     }
 
     ProcessRunner processRunner_;
-    wstring workingDirectory_;
+    std::wstring workingDirectory_;
 };
 
 class PerfCounterUtility
 {
 public:
-    PerfCounterUtility(wstring const & workingDirectory) : workingDirectory_(workingDirectory) {}
+    PerfCounterUtility(std::wstring const & workingDirectory) : workingDirectory_(workingDirectory) {}
 
     void SetupSession()
     {
@@ -199,34 +199,34 @@ public:
         // TODO: build up the path properly instead of hardcoding it
         if (File::Exists(GetBlgFiles()) && !File::Exists(GetCsvPath()))
         {
-            wstring args = wformatString("{0} -f CSV -o {1}", GetBlgFiles(), GetCsvPath());
+            std::wstring args = wformatString("{0} -f CSV -o {1}", GetBlgFiles(), GetCsvPath());
             processRunner_.Execute(L"C:\\Windows\\System32\\relog.exe", args, workingDirectory_, false);
         }
     }
 
 private:
-    wstring GetManifestPath()
+    std::wstring GetManifestPath()
     {
         return Path::GetFilePathInModuleLocation(::GetModuleHandle(NULL), L"WFPerf.man");
     }
 
-    wstring GetOutputPath()
+    std::wstring GetOutputPath()
     {
         return Path::Combine(workingDirectory_, L"perf.blg");
     }
 
-    wstring GetBlgFiles()
+    std::wstring GetBlgFiles()
     {
         return Path::Combine(workingDirectory_, L"perf_000001.blg");
     }
 
-    wstring GetCsvPath()
+    std::wstring GetCsvPath()
     {
         return Path::Combine(workingDirectory_, L"perf.csv");
     }
 
     ProcessRunner processRunner_;
-    wstring workingDirectory_;
+    std::wstring workingDirectory_;
 };
 
 class TestEnvironment
@@ -291,7 +291,7 @@ private:
     }
 
     // Needs to be the first member
-    wstring workingDirectory_;
+    std::wstring workingDirectory_;
     TraceSessionUtility traceUtility_;
     ManifestCopier manifestCopier_;
     PerfCounterUtility perfCounterUtility_;
@@ -300,7 +300,7 @@ private:
 class TimeMeasurer
 {
 public:
-    TimeMeasurer(wstring const & name) : name_(name)
+    TimeMeasurer(std::wstring const & name) : name_(name)
     {
         sw_.Start();
     }
@@ -313,7 +313,7 @@ public:
 
 private:
     Stopwatch sw_;
-    wstring name_;
+    std::wstring name_;
 };
 
 class AddInstanceRequest
@@ -323,8 +323,8 @@ public:
     AddInstanceRequest() {}
 
     AddInstanceRequest(AddInstanceRequest&& other) :
-        message_(move(other.message_)),
-        ipcContext_(move(other.ipcContext_))
+        message_(std::move(other.message_)),
+        ipcContext_(std::move(other.ipcContext_))
     {
     }
 
@@ -332,8 +332,8 @@ public:
     {
         if (this != &other)
         {
-            message_ = move(other.message_);
-            ipcContext_ = move(other.ipcContext_);
+            message_ = std::move(other.message_);
+            ipcContext_ = std::move(other.ipcContext_);
         }
 
         return *this;
@@ -342,12 +342,12 @@ public:
     void Process(ReconfigurationAgent & ra)
     {
         ASSERT_IF(message_ == nullptr, "not initialized");
-        ra.ProcessTransportRequest(message_, move(ipcContext_));
+        ra.ProcessTransportRequest(message_, std::move(ipcContext_));
     }
 
     void Initialize()
     {
-        ipcContext_ = make_unique<Federation::OneWayReceiverContext>(Federation::PartnerNodeSPtr(), Federation::NodeInstance(), Transport::MessageId());
+        ipcContext_ = std::make_unique<Federation::OneWayReceiverContext>(Federation::PartnerNodeSPtr(), Federation::NodeInstance(), Transport::MessageId());
         message_ = CreateMessage();
     }
 
@@ -406,12 +406,12 @@ protected:
     void WaitForWorkToDrain(int expected);
 
     ScenarioTestHolderUPtr holder_;
-    unique_ptr<TestEnvironment> testEnv_;
+    std::unique_ptr<TestEnvironment> testEnv_;
 };
 
 bool PerformanceTest::TestSetup()
 {
-    testEnv_ = make_unique<TestEnvironment>();
+    testEnv_ = std::make_unique<TestEnvironment>();
 
     UnitTestContext::Option option;
     option.UseHostingPerfTestStub = true;
@@ -443,7 +443,7 @@ class RequestInitializer
     DENY_COPY(RequestInitializer);
 
 public:
-    RequestInitializer(int index, int threadCount, vector<AddInstanceRequest> & requests) :
+    RequestInitializer(int index, int threadCount, std::vector<AddInstanceRequest> & requests) :
         requests_(requests)
     {
         startIndex_ = index * (static_cast<int>(requests.size()) / threadCount);
@@ -469,20 +469,20 @@ private:
 
     int startIndex_;
     int endIndex_;
-    vector<AddInstanceRequest> & requests_;
+    std::vector<AddInstanceRequest> & requests_;
     ManualResetEvent ev_;
 };
 
-vector<AddInstanceRequest> PerformanceTest::CreateRequests(int count)
+std::vector<AddInstanceRequest> PerformanceTest::CreateRequests(int count)
 {
     TimeMeasurer timeMeasurer(L"CreateRequests");
-    vector<AddInstanceRequest> v(count);
+    std::vector<AddInstanceRequest> v(count);
 
     int threads = Environment::GetNumberOfProcessors();
-    vector<unique_ptr<RequestInitializer>> requestInitializers;
+    std::vector<std::unique_ptr<RequestInitializer>> requestInitializers;
     for (int i = 0; i < threads; i++)
     {
-        requestInitializers.push_back(make_unique<RequestInitializer>(i, threads, v));
+        requestInitializers.push_back(std::make_unique<RequestInitializer>(i, threads, v));
     }
 
     for (auto & it : requestInitializers)

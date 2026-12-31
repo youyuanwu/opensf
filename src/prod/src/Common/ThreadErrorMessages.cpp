@@ -7,10 +7,10 @@
 #include <cstdint>
 #include "Common/ProcessInfo.h"
 
-#include <string>
 #include "Common/RwLock.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 // Should always be written and read through FabricCommon.dll.
@@ -26,7 +26,7 @@ ThreadErrorMessages::ThreadErrorMessages()
 {
 }
 
-std::uint32_t ThreadErrorMessages::SetMessage(wstring const & msg)
+std::uint32_t ThreadErrorMessages::SetMessage(std::wstring const & msg)
 {
     auto tid = ProcessInfo::CurrentThreadId();
 
@@ -37,7 +37,7 @@ std::uint32_t ThreadErrorMessages::SetMessage(wstring const & msg)
     return tid;
 }
 
-wstring ThreadErrorMessages::GetMessage()
+std::wstring ThreadErrorMessages::GetMessage()
 {
     auto tid = ProcessInfo::CurrentThreadId();
 

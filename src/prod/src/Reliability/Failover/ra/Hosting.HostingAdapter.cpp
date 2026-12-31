@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -22,7 +21,7 @@ using namespace Hosting2;
 
 namespace
 {
-    wstring const ServiceTypeWorkManagerName(L"ServiceType");
+    std::wstring const ServiceTypeWorkManagerName(L"ServiceType");
 }
 
 HostingAdapter::HostingAdapter(IHostingSubsystem & hosting, ReconfigurationAgent & ra) :
@@ -30,7 +29,7 @@ hosting_(hosting),
 bgmr_(
     ra.NodeInstanceIdStr + L"_" + ServiceTypeWorkManagerName,
     ServiceTypeWorkManagerName,
-    [this](wstring const & activityId, ReconfigurationAgent & , BackgroundWorkManagerWithRetry & )
+    [this](std::wstring const & activityId, ReconfigurationAgent & , BackgroundWorkManagerWithRetry & )
     {
         OnRetry(activityId);
     },    
@@ -67,7 +66,7 @@ void HostingAdapter::AddTerminateServiceHostAction(
     Hosting2::ServiceTypeRegistrationSPtr const & registration,
     Infrastructure::StateMachineActionQueue & queue)
 {
-    queue.Enqueue(make_unique<TerminateHostStateMachineAction>(reason, registration));
+    queue.Enqueue(std::make_unique<TerminateHostStateMachineAction>(reason, registration));
 }
 
 void HostingAdapter::TerminateServiceHost(
@@ -102,7 +101,7 @@ ErrorCode HostingAdapter::IncrementUsageCount(
         if persistence fails we need to undo the increment call made above
         enqueue an action so that it is modeled similar to other such changes
     */
-    queue.Enqueue(make_unique<IncrementUsageCountStateMachineAction>(typeId, activationContext));
+    queue.Enqueue(std::make_unique<IncrementUsageCountStateMachineAction>(typeId, activationContext));
     return error;
 }
 
@@ -111,7 +110,7 @@ void HostingAdapter::DecrementUsageCount(
     ServiceModel::ServicePackageActivationContext const & activationContext,
     Infrastructure::StateMachineActionQueue & queue)
 {
-    queue.Enqueue(make_unique<DecrementUsageCountStateMachineAction>(typeId, activationContext));
+    queue.Enqueue(std::make_unique<DecrementUsageCountStateMachineAction>(typeId, activationContext));
 }
 
 void HostingAdapter::OnServiceTypeRegistrationAdded(
@@ -165,7 +164,7 @@ void HostingAdapter::AddServiceTypeRegistrationChangeAction(
         return;
     }
 
-    queue.Enqueue(make_unique<ServiceTypeRegistrationChangeStateMachineAction>(registration, isAdd));
+    queue.Enqueue(std::make_unique<ServiceTypeRegistrationChangeStateMachineAction>(registration, isAdd));
 }
 
 HostingAdapter::IncrementUsageCountStateMachineAction::IncrementUsageCountStateMachineAction(

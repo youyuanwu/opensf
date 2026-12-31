@@ -10,14 +10,13 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.fm.operations;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
 FailoverUnitCacheEntry::FailoverUnitCacheEntry(FailoverManager& fm, FailoverUnitUPtr && failoverUnit)
     :   fm_(fm),
-        failoverUnit_(move(failoverUnit)),
+        failoverUnit_(std::move(failoverUnit)),
         lock_(),
         waitCount_(0),
         isFree_(true),
@@ -31,14 +30,14 @@ void FailoverUnitCacheEntry::ProcessTaskAsync(DynamicStateMachineTaskUPtr && tas
     {
         AcquireMutexLock grab(lock_);
 
-        pendingTasks_.push_back(move(task));
+        pendingTasks_.push_back(std::move(task));
     }
 
     FailoverUnitJob job(failoverUnit_->Id, from, isFromPLB);
-    fm_.ProcessingQueue.Enqueue(move(job));
+    fm_.ProcessingQueue.Enqueue(std::move(job));
 }
 
-vector<DynamicStateMachineTaskUPtr> const & FailoverUnitCacheEntry::GetExecutingTasks()
+std::vector<DynamicStateMachineTaskUPtr> const & FailoverUnitCacheEntry::GetExecutingTasks()
 {
     return executingTasks_;
 }
@@ -56,7 +55,7 @@ bool FailoverUnitCacheEntry::Lock(
     {
         if (executeStateMachine)
         {
-            executingTasks_ = move(pendingTasks_);
+            executingTasks_ = std::move(pendingTasks_);
         }
         
         isFree_ = false;
@@ -87,7 +86,7 @@ bool FailoverUnitCacheEntry::Lock(
     {
         if (executeStateMachine)
         {
-            executingTasks_ = move(pendingTasks_);
+            executingTasks_ = std::move(pendingTasks_);
         }
 
         isFree_ = false;
@@ -112,7 +111,7 @@ bool FailoverUnitCacheEntry::Release(bool restoreExecutingTask, bool processPend
         {
             for (auto it = executingTasks_.begin(); it != executingTasks_.end(); ++it)
             {
-                pendingTasks_.push_back(move(*it));
+                pendingTasks_.push_back(std::move(*it));
             }
         }
 
@@ -127,7 +126,7 @@ bool FailoverUnitCacheEntry::Release(bool restoreExecutingTask, bool processPend
             waiting = false;
             if (processPendingTask && pendingTasks_.size() > 0)
             {
-                executingTasks_ = move(pendingTasks_);
+                executingTasks_ = std::move(pendingTasks_);
                 return false;
             }
         }

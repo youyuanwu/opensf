@@ -11,14 +11,13 @@ import opensf.servicemodel.query;
 
 #include "FaultAnalysisServiceMessage.h"
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace Management::FaultAnalysisService;
 
-GlobalWString FaultAnalysisServiceMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
+GlobalWString FaultAnalysisServiceMessage::OperationSuccessAction = make_global<std::wstring>(L"OperationSuccessAction");
 
 void FaultAnalysisServiceMessage::WrapForFaultAnalysisService(/* [in][out] */ Message & message)
 {
@@ -31,7 +30,7 @@ void FaultAnalysisServiceMessage::WrapForFaultAnalysisService(/* [in][out] */ Me
             SystemServiceApplicationNameHelper::FaultAnalysisServiceType));
 }
 
-void FaultAnalysisServiceMessage::SetHeaders(Message & message, wstring const & action)
+void FaultAnalysisServiceMessage::SetHeaders(Message & message, std::wstring const & action)
 {
     message.Headers.Add(ActionHeader(action));
     message.Headers.Add(ActorHeader(Actor::FAS));

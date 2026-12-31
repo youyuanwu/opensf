@@ -18,14 +18,13 @@ import opensf.common.tracing;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 using namespace PlacementAndLoadBalancingUnitTest;
 
 
-wstring const ItemDelimiter = L",";
-wstring const PairDelimiter = L"/";
+std::wstring const ItemDelimiter = L",";
+std::wstring const PairDelimiter = L"/";
 
 StringLiteral const PLBTestSource("PLBTest");
 
@@ -54,21 +53,21 @@ int PlacementAndLoadBalancingUnitTest::GetFUId(Guid fuId)
     return static_cast<int>(fuId.AsGUID().Data1);
 }
 
-vector<wstring> PlacementAndLoadBalancingUnitTest::GetActionListString(map<Guid, FailoverUnitMovement> const& actionList)
+std::vector<std::wstring> PlacementAndLoadBalancingUnitTest::GetActionListString(std::map<Guid, FailoverUnitMovement> const& actionList)
 {
-    vector<wstring> ret;
+    std::vector<std::wstring> ret;
 
     for (auto const& actionPair : actionList)
     {
-        vector<FailoverUnitMovement::PLBAction> const& allActions = actionPair.second.Actions;
-        auto itMovePrimary = find_if(allActions.begin(), allActions.end(), [](FailoverUnitMovement::PLBAction action)
+        std::vector<FailoverUnitMovement::PLBAction> const& allActions = actionPair.second.Actions;
+        auto itMovePrimary = std::find_if(allActions.begin(), allActions.end(), [](FailoverUnitMovement::PLBAction action)
         {
             return action.Action == FailoverUnitMovementType::MovePrimary;
         });
 
         for (FailoverUnitMovement::PLBAction currentAction : allActions)
         {
-            wstring result;
+            std::wstring result;
             StringWriter w(result);
 
             w.Write("{0} ", GetFUId(actionPair.first));
@@ -149,7 +148,7 @@ vector<wstring> PlacementAndLoadBalancingUnitTest::GetActionListString(map<Guid,
 
         if (itMovePrimary != allActions.end())
         {
-            wstring result;
+            std::wstring result;
             StringWriter w(result);
 
             w.Write("{0} ", GetFUId(actionPair.first));
@@ -166,9 +165,9 @@ vector<wstring> PlacementAndLoadBalancingUnitTest::GetActionListString(map<Guid,
     return ret;
 }
 
-size_t PlacementAndLoadBalancingUnitTest::GetActionRawCount(map<Guid, FailoverUnitMovement> const& actionList)
+std::size_t PlacementAndLoadBalancingUnitTest::GetActionRawCount(std::map<Guid, FailoverUnitMovement> const& actionList)
 {
-    size_t sum = 0;
+    std::size_t sum = 0;
     for (auto it = actionList.begin(); it != actionList.end(); ++it)
     {
         sum += it->second.Actions.size();
@@ -176,20 +175,20 @@ size_t PlacementAndLoadBalancingUnitTest::GetActionRawCount(map<Guid, FailoverUn
     return sum;
 }
 
-bool PlacementAndLoadBalancingUnitTest::ActionMatch(wstring const& expected, wstring const& actual)
+bool PlacementAndLoadBalancingUnitTest::ActionMatch(std::wstring const& expected, std::wstring const& actual)
 {
-    vector<wstring> expectedList;
-    vector<wstring> actualList;
+    std::vector<std::wstring> expectedList;
+    std::vector<std::wstring> actualList;
 
-    StringUtility::Split<wstring>(expected, expectedList, wstring(L" =<>"));
-    StringUtility::Split<wstring>(actual, actualList, wstring(L" =<>"));
+    StringUtility::Split<std::wstring>(expected, expectedList, std::wstring(L" =<>"));
+    StringUtility::Split<std::wstring>(actual, actualList, std::wstring(L" =<>"));
 
     if (expectedList.size() != actualList.size())
     {
         return false;
     }
 
-    for (size_t i = 0; i < expectedList.size(); ++i)
+    for (std::size_t i = 0; i < expectedList.size(); ++i)
     {
         if (!OneOfMatch(expectedList[i], actualList[i]) &&
             expectedList[i] != L"*")
@@ -203,11 +202,11 @@ bool PlacementAndLoadBalancingUnitTest::ActionMatch(wstring const& expected, wst
 
 bool PlacementAndLoadBalancingUnitTest::OneOfMatch(std::wstring const& expected, std::wstring const& actual)
 {
-    vector<wstring> expectedCandidates;
-    StringUtility::Split<wstring>(expected, expectedCandidates, wstring(L"|"));
+    std::vector<std::wstring> expectedCandidates;
+    StringUtility::Split<std::wstring>(expected, expectedCandidates, std::wstring(L"|"));
 
     bool match = false;
-    for (size_t i = 0; i < expectedCandidates.size(); ++i)
+    for (std::size_t i = 0; i < expectedCandidates.size(); ++i)
     {
         if (expectedCandidates[i] == actual)
         {
@@ -219,11 +218,11 @@ bool PlacementAndLoadBalancingUnitTest::OneOfMatch(std::wstring const& expected,
     return match;
 }
 
-vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(wstring replicas, std::vector<bool>& isReplicaUp)
+std::vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(std::wstring replicas, std::vector<bool>& isReplicaUp)
 {
     StringCollection replicaSet;
-    vector<ReplicaDescription> replicaDescription;
-    StringUtility::Split<wstring>(replicas, replicaSet, ItemDelimiter);
+    std::vector<ReplicaDescription> replicaDescription;
+    StringUtility::Split<std::wstring>(replicas, replicaSet, ItemDelimiter);
 
     if (replicaSet.size() != isReplicaUp.size())
     {
@@ -238,21 +237,21 @@ vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(wst
     return replicaDescription;
 }
 
-vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(wstring replicas, bool isUp)
+std::vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(std::wstring replicas, bool isUp)
 {
-    vector<ReplicaDescription> replicaVector;
+    std::vector<ReplicaDescription> replicaVector;
 
     // format [replica1], [replica2], ...
     // each replica: [replicaRole]/[nodeIndex]/[IsToBePromoted][IsMoveInProgress][IsToBeDropped][IsInBuild]
     // replicaRole: P or S or SB
     // the last three descriptions optional inputs: PDB; treated as false by default
     StringCollection placement;
-    StringUtility::Split<wstring>(replicas, placement, ItemDelimiter);
+    StringUtility::Split<std::wstring>(replicas, placement, ItemDelimiter);
 
-    for (wstring const& replica : placement)
+    for (std::wstring const& replica : placement)
     {
         StringCollection replicaFields;
-        StringUtility::Split<wstring>(replica, replicaFields, PairDelimiter);
+        StringUtility::Split<std::wstring>(replica, replicaFields, PairDelimiter);
 
         ReplicaRole::Enum role = ReplicaRole::None;
         Reliability::ReplicaStates::Enum state = Reliability::ReplicaStates::Ready;
@@ -286,74 +285,74 @@ vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(wst
 
         if (replicaFields.size() >= 3)
         {
-            wstring properties = replica.substr(replicaFields[0].length() + replicaFields[1].length() + 2);
+            std::wstring properties = replica.substr(replicaFields[0].length() + replicaFields[1].length() + 2);
 
-            if (StringUtility::Contains<wstring>(properties, L"B"))
+            if (StringUtility::Contains<std::wstring>(properties, L"B"))
             {
                 state = Reliability::ReplicaStates::InBuild;
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"I"))
+            if (StringUtility::Contains<std::wstring>(properties, L"I"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PrimaryToBeSwappedOut);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"J"))
+            if (StringUtility::Contains<std::wstring>(properties, L"J"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PrimaryToBePlaced);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"K"))
+            if (StringUtility::Contains<std::wstring>(properties, L"K"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ReplicaToBePlaced);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"V"))
+            if (StringUtility::Contains<std::wstring>(properties, L"V"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::MoveInProgress);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"D"))
+            if (StringUtility::Contains<std::wstring>(properties, L"D"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBeDroppedByFM);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"R"))
+            if (StringUtility::Contains<std::wstring>(properties, L"R"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBeDroppedByPLB);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"T"))
+            if (StringUtility::Contains<std::wstring>(properties, L"T"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBeDroppedForNodeDeactivation);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"P"))
+            if (StringUtility::Contains<std::wstring>(properties, L"P"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBePromoted);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"N"))
+            if (StringUtility::Contains<std::wstring>(properties, L"N"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PendingRemove);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"Z"))
+            if (StringUtility::Contains<std::wstring>(properties, L"Z"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::Deleted);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"L"))
+            if (StringUtility::Contains<std::wstring>(properties, L"L"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PreferredPrimaryLocation);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"E"))
+            if (StringUtility::Contains<std::wstring>(properties, L"E"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::EndpointAvailable);
             }
 
-            if (StringUtility::Contains<wstring>(properties, L"M"))
+            if (StringUtility::Contains<std::wstring>(properties, L"M"))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PreferredReplicaLocation);
             }
@@ -370,37 +369,37 @@ vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplicas(wst
     return replicaVector;
 }
 
-vector<ServiceMetric> PlacementAndLoadBalancingUnitTest::CreateMetrics(wstring metrics)
+std::vector<ServiceMetric> PlacementAndLoadBalancingUnitTest::CreateMetrics(std::wstring metrics)
 {
     StringCollection metricCollection;
-    StringUtility::Split<wstring>(metrics, metricCollection, ItemDelimiter);
+    StringUtility::Split<std::wstring>(metrics, metricCollection, ItemDelimiter);
 
-    vector<ServiceMetric> metricList;
-    for (wstring const& metricStr : metricCollection)
+    std::vector<ServiceMetric> metricList;
+    for (std::wstring const& metricStr : metricCollection)
     {
         StringCollection metricProperties;
-        StringUtility::Split<wstring>(metricStr, metricProperties, PairDelimiter);
+        StringUtility::Split<std::wstring>(metricStr, metricProperties, PairDelimiter);
 
         ASSERT_IFNOT(metricProperties.size() == 4, "Metric error");
 
-        metricList.emplace_back(move(metricProperties[0]), Common::Double_Parse(metricProperties[1]),
+        metricList.emplace_back(std::move(metricProperties[0]), Common::Double_Parse(metricProperties[1]),
             Int32_Parse(metricProperties[2]), Int32_Parse(metricProperties[3]));
     }
 
     return metricList;
 }
 
-map<wstring, unsigned int> PlacementAndLoadBalancingUnitTest::CreateCapacities(std::wstring capacityStr)
+std::map<std::wstring, unsigned int> PlacementAndLoadBalancingUnitTest::CreateCapacities(std::wstring capacityStr)
 {
-    map<wstring, unsigned int> capacities;
+    std::map<std::wstring, unsigned int> capacities;
     if (!capacityStr.empty())
     {
         StringCollection capacityCollection;
-        StringUtility::Split<wstring>(capacityStr, capacityCollection, ItemDelimiter);
+        StringUtility::Split<std::wstring>(capacityStr, capacityCollection, ItemDelimiter);
         for (int i = 0; i < capacityCollection.size(); ++i)
         {
             StringCollection capacityPair;
-            StringUtility::Split<wstring>(capacityCollection[i], capacityPair, PairDelimiter);
+            StringUtility::Split<std::wstring>(capacityCollection[i], capacityPair, PairDelimiter);
 
             ASSERT_IFNOT(capacityPair.size() == 2, "Capacity error");
             capacities.emplace(capacityPair[0], Int32_Parse(capacityPair[1]));
@@ -410,26 +409,26 @@ map<wstring, unsigned int> PlacementAndLoadBalancingUnitTest::CreateCapacities(s
     return capacities;
 }
 
-map<wstring, ApplicationCapacitiesDescription> PlacementAndLoadBalancingUnitTest::CreateApplicationCapacities(wstring appCapacities)
+std::map<std::wstring, ApplicationCapacitiesDescription> PlacementAndLoadBalancingUnitTest::CreateApplicationCapacities(std::wstring appCapacities)
 {
-    map<std::wstring, ApplicationCapacitiesDescription> capacityDesc;
+    std::map<std::wstring, ApplicationCapacitiesDescription> capacityDesc;
 
     StringCollection capacityCollection;
-    StringUtility::Split<wstring>(appCapacities, capacityCollection, ItemDelimiter);
-    for (wstring const& metricStr : capacityCollection)
+    StringUtility::Split<std::wstring>(appCapacities, capacityCollection, ItemDelimiter);
+    for (std::wstring const& metricStr : capacityCollection)
     {
         StringCollection metricProperties;
-        StringUtility::Split<wstring>(metricStr, metricProperties, PairDelimiter);
+        StringUtility::Split<std::wstring>(metricStr, metricProperties, PairDelimiter);
 
         ASSERT_IFNOT(metricProperties.size() == 4, "CreateApplicationCapacities metric error");
 
         // Service-domain fixtures also spell integral capacities as "1.0".
-        auto parseCapacity = [](wstring const & text) {
+        auto parseCapacity = [](std::wstring const & text) {
             return Int32_Parse(text.substr(0, text.find(L'.')));
         };
-        wstring metricName = metricProperties[0];
-        capacityDesc.insert(make_pair(metricName,
-            ApplicationCapacitiesDescription(move(metricProperties[0]), parseCapacity(metricProperties[1]),
+        std::wstring metricName = metricProperties[0];
+        capacityDesc.insert(std::make_pair(metricName,
+            ApplicationCapacitiesDescription(std::move(metricProperties[0]), parseCapacity(metricProperties[1]),
                 parseCapacity(metricProperties[2]), parseCapacity(metricProperties[3]))));
     }
 
@@ -438,32 +437,32 @@ map<wstring, ApplicationCapacitiesDescription> PlacementAndLoadBalancingUnitTest
 
 LoadOrMoveCostDescription PlacementAndLoadBalancingUnitTest::CreateLoadOrMoveCost(
     int failoverUnitId, 
-    wstring serviceName, 
-    wstring metricName, 
+    std::wstring serviceName,
+    std::wstring metricName,
     unsigned int primaryLoad,
     unsigned int secondaryLoad)
 {
-    vector<LoadMetric> primaryEntries, secondaryEntries;
-    primaryEntries.push_back(LoadMetric(wstring(metricName), primaryLoad));
-    secondaryEntries.push_back(LoadMetric(move(metricName), secondaryLoad));
-    LoadOrMoveCostDescription load(CreateGuid(failoverUnitId), move(serviceName), true);
+    std::vector<LoadMetric> primaryEntries, secondaryEntries;
+    primaryEntries.push_back(LoadMetric(std::wstring(metricName), primaryLoad));
+    secondaryEntries.push_back(LoadMetric(std::move(metricName), secondaryLoad));
+    LoadOrMoveCostDescription load(CreateGuid(failoverUnitId), std::move(serviceName), true);
     StopwatchTime now = Stopwatch::Now();
-    load.MergeLoads(ReplicaRole::Primary, move(primaryEntries), now);
-    load.MergeLoads(ReplicaRole::Secondary, move(secondaryEntries), now, false);
+    load.MergeLoads(ReplicaRole::Primary, std::move(primaryEntries), now);
+    load.MergeLoads(ReplicaRole::Secondary, std::move(secondaryEntries), now, false);
     return load;
 }
 
 LoadOrMoveCostDescription PlacementAndLoadBalancingUnitTest::CreateLoadOrMoveCost(
     int failoverUnitId, 
-    wstring serviceName, 
-    wstring metricName, 
+    std::wstring serviceName,
+    std::wstring metricName,
     unsigned int instanceLoad)
 {
-    vector<LoadMetric> entries;
-    entries.push_back(LoadMetric(move(metricName), instanceLoad));
-    LoadOrMoveCostDescription load(CreateGuid(failoverUnitId), move(serviceName), false);
+    std::vector<LoadMetric> entries;
+    entries.push_back(LoadMetric(std::move(metricName), instanceLoad));
+    LoadOrMoveCostDescription load(CreateGuid(failoverUnitId), std::move(serviceName), false);
     StopwatchTime now = Stopwatch::Now();
-    load.MergeLoads(ReplicaRole::Secondary, move(entries), now);
+    load.MergeLoads(ReplicaRole::Secondary, std::move(entries), now);
     return load;
 }
 
@@ -475,20 +474,20 @@ LoadOrMoveCostDescription PlacementAndLoadBalancingUnitTest::CreateLoadOrMoveCos
     std::map<Federation::NodeId, unsigned int> const& secondaryLoads,
     bool isStateful)
 {
-    vector<LoadMetric> primaryEntries;
-    primaryEntries.push_back(LoadMetric(wstring(metricName), primaryLoad));
-    LoadOrMoveCostDescription load(CreateGuid(failoverUnitId), move(serviceName), isStateful);
+    std::vector<LoadMetric> primaryEntries;
+    primaryEntries.push_back(LoadMetric(std::wstring(metricName), primaryLoad));
+    LoadOrMoveCostDescription load(CreateGuid(failoverUnitId), std::move(serviceName), isStateful);
     StopwatchTime now = Stopwatch::Now();
     if (isStateful)
     {
-        load.MergeLoads(ReplicaRole::Primary, move(primaryEntries), now);
+        load.MergeLoads(ReplicaRole::Primary, std::move(primaryEntries), now);
     }
 
     for (auto sIt = secondaryLoads.begin(); sIt != secondaryLoads.end(); sIt++)
     {
-        vector<LoadMetric> secondaryEntries;
-        secondaryEntries.push_back(LoadMetric(wstring(metricName), sIt->second));
-        load.MergeLoads(ReplicaRole::Secondary, move(secondaryEntries), now, true, sIt->first);
+        std::vector<LoadMetric> secondaryEntries;
+        secondaryEntries.push_back(LoadMetric(std::wstring(metricName), sIt->second));
+        load.MergeLoads(ReplicaRole::Secondary, std::move(secondaryEntries), now, true, sIt->first);
     }
 
     return load;
@@ -497,9 +496,9 @@ LoadOrMoveCostDescription PlacementAndLoadBalancingUnitTest::CreateLoadOrMoveCos
 
 NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescription(
     int nodeId,
-    wstring fdPath,
-    wstring ud,
-    map<wstring, wstring> && nodeProperties,
+    std::wstring fdPath,
+    std::wstring ud,
+    std::map<std::wstring, std::wstring> && nodeProperties,
     std::wstring capacityStr,
     bool isUp)
 {
@@ -507,17 +506,17 @@ NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescription(
         NodeDescription::DomainId() : Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", fdPath).Segments;
 
     //add fdPath and ud as implicit properties
-    map<wstring, wstring> nodePropertiesWithImplicitProperties(nodeProperties);
+    std::map<std::wstring, std::wstring> nodePropertiesWithImplicitProperties(nodeProperties);
 
     if (!fdPath.empty())
     {
         Uri fdUri = Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", fdPath);
-        nodePropertiesWithImplicitProperties.insert(make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitFaultDomainId, fdUri.ToString()));
+        nodePropertiesWithImplicitProperties.insert(std::make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitFaultDomainId, fdUri.ToString()));
     }
 
     if (!ud.empty())
     {
-        nodePropertiesWithImplicitProperties.insert(make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitUpgradeDomainId, ud));
+        nodePropertiesWithImplicitProperties.insert(std::make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitUpgradeDomainId, ud));
     }
 
     return NodeDescription(
@@ -525,20 +524,20 @@ NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescription(
         isUp,
         Reliability::NodeDeactivationIntent::Enum::None,
         Reliability::NodeDeactivationStatus::Enum::None,
-        move(nodePropertiesWithImplicitProperties),
-        move(fdId),
-        move(ud),
-        map<wstring, unsigned int>(),
+        std::move(nodePropertiesWithImplicitProperties),
+        std::move(fdId),
+        std::move(ud),
+        std::map<std::wstring, unsigned int>(),
         CreateCapacities(capacityStr));
 }
 
 NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescriptionWithCapacity(
     int nodeId, 
-    wstring capacityStr,
+    std::wstring capacityStr,
     bool isUp)
 {
     return NodeDescription(CreateNodeInstance(nodeId, 0), isUp, Reliability::NodeDeactivationIntent::Enum::None, Reliability::NodeDeactivationStatus::Enum::None,
-        map<wstring, wstring>(), NodeDescription::DomainId(), wstring(), map<wstring, unsigned int>(), CreateCapacities(capacityStr));
+        std::map<std::wstring, std::wstring>(), NodeDescription::DomainId(), std::wstring(), std::map<std::wstring, unsigned int>(), CreateCapacities(capacityStr));
 }
 
 Reliability::LoadBalancingComponent::NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescriptionWithResources(int nodeId,
@@ -553,36 +552,36 @@ Reliability::LoadBalancingComponent::NodeDescription PlacementAndLoadBalancingUn
     NodeDescription::DomainId fdId = fdPath.empty() ?
         NodeDescription::DomainId() : Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", fdPath).Segments;
 
-    std::map<wstring, unsigned int> capacities = CreateCapacities(capacityStr);
-    capacities.insert(make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, cpuCores));
-    capacities.insert(make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, memoryInMegaBytes));
+    std::map<std::wstring, unsigned int> capacities = CreateCapacities(capacityStr);
+    capacities.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, cpuCores));
+    capacities.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, memoryInMegaBytes));
 
     return NodeDescription(CreateNodeInstance(nodeId, 0),
         isUp,
         Reliability::NodeDeactivationIntent::Enum::None,
         Reliability::NodeDeactivationStatus::Enum::None,
-        move(nodeProperties),
-        move(fdId),
-        wstring(ud),
-        map<wstring, unsigned int>(),
-        move(capacities));
+        std::move(nodeProperties),
+        std::move(fdId),
+        std::wstring(ud),
+        std::map<std::wstring, unsigned int>(),
+        std::move(capacities));
 }
 
 NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescriptionWithPlacementConstraintAndCapacity(
     int nodeId,
-    wstring capacityStr,
-    map<wstring, wstring> && nodeProperties)
+    std::wstring capacityStr,
+    std::map<std::wstring, std::wstring> && nodeProperties)
 {
-    map<wstring, wstring> nodePropertiesWithImplicitProperties(nodeProperties);
+    std::map<std::wstring, std::wstring> nodePropertiesWithImplicitProperties(nodeProperties);
 
     return NodeDescription(CreateNodeInstance(nodeId, 0), true, Reliability::NodeDeactivationIntent::Enum::None, Reliability::NodeDeactivationStatus::Enum::None,
-        move(nodePropertiesWithImplicitProperties), NodeDescription::DomainId(), wstring(), map<wstring, unsigned int>(), CreateCapacities(capacityStr));
+        std::move(nodePropertiesWithImplicitProperties), NodeDescription::DomainId(), std::wstring(), std::map<std::wstring, unsigned int>(), CreateCapacities(capacityStr));
 }
 
 NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescriptionWithFaultDomainAndCapacity(
     int nodeId, 
-    wstring fdPath, 
-    wstring capacityStr,
+    std::wstring fdPath,
+    std::wstring capacityStr,
     Reliability::NodeDeactivationIntent::Enum deactivationIntent,
     Reliability::NodeDeactivationStatus::Enum deactivationStatus
     )
@@ -591,16 +590,16 @@ NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescriptionWithFaul
         NodeDescription::DomainId() : Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", fdPath).Segments;
 
     //add fdPath and ud as implicit properties
-    map<wstring, wstring> nodePropertiesWithImplicitProperties;
+    std::map<std::wstring, std::wstring> nodePropertiesWithImplicitProperties;
 
     if (!fdPath.empty())
     {
         Uri fdUri = Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", fdPath);
-        nodePropertiesWithImplicitProperties.insert(make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitFaultDomainId, fdUri.ToString()));
+        nodePropertiesWithImplicitProperties.insert(std::make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitFaultDomainId, fdUri.ToString()));
     }
 
     return NodeDescription(CreateNodeInstance(nodeId, 0), true, deactivationIntent, deactivationStatus,
-        move(nodePropertiesWithImplicitProperties), move(fdId), wstring(), map<wstring, unsigned int>(), CreateCapacities(capacityStr));
+        std::move(nodePropertiesWithImplicitProperties), std::move(fdId), std::wstring(), std::map<std::wstring, unsigned int>(), CreateCapacities(capacityStr));
 }
 
 NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescriptionWithDomainsAndCapacity(
@@ -615,19 +614,19 @@ NodeDescription PlacementAndLoadBalancingUnitTest::CreateNodeDescriptionWithDoma
     NodeDescription::DomainId fdId = fdPath.empty() ?
         NodeDescription::DomainId() : Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", fdPath).Segments;
 
-    map<wstring, unsigned int> capacities = CreateCapacities(capacityStr);
+    std::map<std::wstring, unsigned int> capacities = CreateCapacities(capacityStr);
 
     //add fdPath and ud as implicit properties
-    map<wstring, wstring> nodePropertiesWithImplicitProperties;
+    std::map<std::wstring, std::wstring> nodePropertiesWithImplicitProperties;
 
     if (!fdPath.empty())
     {
         Uri fdUri = Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", fdPath);
-        nodePropertiesWithImplicitProperties.insert(make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitFaultDomainId, fdUri.ToString()));
+        nodePropertiesWithImplicitProperties.insert(std::make_pair(*Reliability::LoadBalancingComponent::Constants::ImplicitFaultDomainId, fdUri.ToString()));
     }
 
     return NodeDescription(CreateNodeInstance(nodeId, 0), true, deactivationIntent, deactivationStatus,
-        move(nodePropertiesWithImplicitProperties), move(fdId), move(ud), map<wstring, unsigned int>(), move(capacities));
+        std::move(nodePropertiesWithImplicitProperties), std::move(fdId), std::move(ud), std::map<std::wstring, unsigned int>(), std::move(capacities));
 }
 
 ServicePackageDescription PlacementAndLoadBalancingUnitTest::CreateServicePackageDescription(
@@ -636,15 +635,15 @@ ServicePackageDescription PlacementAndLoadBalancingUnitTest::CreateServicePackag
     unsigned int memoryInBytes,
     std::vector<std::wstring>&& codePackages)
 {
-    map<std::wstring, double> requiredResources;
+    std::map<std::wstring, double> requiredResources;
 
     if (cpuCores != 0 || memoryInBytes != 0)
     {
-        requiredResources.insert(make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, cpuCores));
-        requiredResources.insert(make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, memoryInBytes));
+        requiredResources.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameCpuCores, cpuCores));
+        requiredResources.insert(std::make_pair(ServiceModel::Constants::SystemMetricNameMemoryInMB, memoryInBytes));
     }
 
-    return ServicePackageDescription(ServiceModel::ServicePackageIdentifier(servicePackageIdentifier), move(requiredResources), move(codePackages));
+    return ServicePackageDescription(ServiceModel::ServicePackageIdentifier(servicePackageIdentifier), std::move(requiredResources), std::move(codePackages));
 }
 
 ServicePackageDescription PlacementAndLoadBalancingUnitTest::CreateServicePackageDescription(
@@ -658,18 +657,18 @@ ServicePackageDescription PlacementAndLoadBalancingUnitTest::CreateServicePackag
 {
     spId = ServiceModel::ServicePackageIdentifier(ServiceModel::ApplicationIdentifier(appTypeName, 0), servicePackageName);
 
-    return CreateServicePackageDescription(ServiceModel::ServicePackageIdentifier(spId), cpuCores, memoryInBytes, move(codePackages));
+    return CreateServicePackageDescription(ServiceModel::ServicePackageIdentifier(spId), cpuCores, memoryInBytes, std::move(codePackages));
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithServicePackage(
-    wstring serviceName,
-    wstring serviceTypeName,
+    std::wstring serviceName,
+    std::wstring serviceTypeName,
     bool isStateful,
     ServiceModel::ServicePackageIdentifier & spId,
     std::vector<Reliability::LoadBalancingComponent::ServiceMetric> && metrics,
     bool isSharedServicePackage,
-    wstring appName,
-    wstring placementConstraint)
+    std::wstring appName,
+    std::wstring placementConstraint)
 {
     auto servicePackageKind = ServiceModel::ServicePackageActivationMode::SharedProcess;
     if (!isSharedServicePackage)
@@ -679,14 +678,14 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
     if (appName == L"" && PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
         return ServiceDescription(
-            move(wstring(serviceName)),
-            move(wstring(serviceTypeName)),
-            wstring(L"fabric:/NastyApplication314"),
+            std::move(std::wstring(serviceName)),
+            std::move(std::wstring(serviceTypeName)),
+            std::wstring(L"fabric:/NastyApplication314"),
             isStateful,
-            wstring(placementConstraint),
-            wstring(L""),
+            std::wstring(placementConstraint),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             false,
             0,
@@ -698,14 +697,14 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
     else
     {
         return ServiceDescription(
-            move(wstring(serviceName)),
-            move(wstring(serviceTypeName)),
-            wstring(appName),
+            std::move(std::wstring(serviceName)),
+            std::move(std::wstring(serviceTypeName)),
+            std::wstring(appName),
             isStateful,
-            wstring(placementConstraint),
-            wstring(L""),
+            std::wstring(placementConstraint),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             false,
             0,
@@ -717,10 +716,10 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescription(
-    wstring serviceName,
-    wstring serviceTypeName,
+    std::wstring serviceName,
+    std::wstring serviceTypeName,
     bool isStateful,
-    vector<ServiceMetric> && metrics,
+    std::vector<ServiceMetric> && metrics,
     unsigned int defaultMoveCost,
     bool onEveryNode,
     int targetReplicaSetSize,
@@ -736,14 +735,14 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescription(
     if (PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L"fabric:/NastyApplication314"),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L"fabric:/NastyApplication314"),
             isStateful,
-            wstring(L""),
-            wstring(L""),
+            std::wstring(L""),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             defaultMoveCost,
             onEveryNode,
             0,
@@ -755,14 +754,14 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescription(
     else
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L""),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L""),
             isStateful,
-            wstring(L""),
-            wstring(L""),
+            std::wstring(L""),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             defaultMoveCost,
             onEveryNode,
             0,
@@ -773,24 +772,24 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescription(
     }
 }
 
-ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithPartitionAndReplicaCount(wstring serviceName, wstring serviceTypeName, bool isStateful, int partitionCount, int replicaCount, vector<ServiceMetric> && metrics)
+ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithPartitionAndReplicaCount(std::wstring serviceName, std::wstring serviceTypeName, bool isStateful, int partitionCount, int replicaCount, std::vector<ServiceMetric> && metrics)
 {
     if (PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
-        return ServiceDescription(move(serviceName), move(serviceTypeName), wstring(L"fabric:/NastyApplication314"), isStateful, wstring(L""), wstring(L""), true, move(metrics), FABRIC_MOVE_COST_LOW, false, partitionCount, replicaCount);
+        return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::wstring(L"fabric:/NastyApplication314"), isStateful, std::wstring(L""), std::wstring(L""), true, std::move(metrics), FABRIC_MOVE_COST_LOW, false, partitionCount, replicaCount);
     }
     else
     {
-        return ServiceDescription(move(serviceName), move(serviceTypeName), wstring(L""), isStateful, wstring(L""), wstring(L""), true, move(metrics), FABRIC_MOVE_COST_LOW, false, partitionCount, replicaCount);
+        return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::wstring(L""), isStateful, std::wstring(L""), std::wstring(L""), true, std::move(metrics), FABRIC_MOVE_COST_LOW, false, partitionCount, replicaCount);
     }
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithAffinity(
-    wstring serviceName,
-    wstring serviceTypeName,
+    std::wstring serviceName,
+    std::wstring serviceTypeName,
     bool isStateful,
-    wstring affinitizedService,
-    vector<ServiceMetric> && metrics,
+    std::wstring affinitizedService,
+    std::vector<ServiceMetric> && metrics,
     bool onEveryNode,
     int targetReplicaSetSize,
     bool hasPersistedState,
@@ -806,14 +805,14 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
     if (PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L"fabric:/NastyApplication314"),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L"fabric:/NastyApplication314"),
             isStateful,
-            wstring(L""),
-            move(affinitizedService),
+            std::wstring(L""),
+            std::move(affinitizedService),
             allignedAffinity,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             onEveryNode,
             0,
@@ -825,14 +824,14 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
     else
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L""),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L""),
             isStateful,
-            wstring(L""),
-            move(affinitizedService),
+            std::wstring(L""),
+            std::move(affinitizedService),
             allignedAffinity,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             onEveryNode,
             0,
@@ -843,48 +842,48 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
     }
 }
 
-ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithAffinityWithEmptyApplication(wstring serviceName, wstring serviceTypeName, bool isStateful, wstring affinitizedService, vector<ServiceMetric> && metrics)
+ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithAffinityWithEmptyApplication(std::wstring serviceName, std::wstring serviceTypeName, bool isStateful, std::wstring affinitizedService, std::vector<ServiceMetric> && metrics)
 {
-    return ServiceDescription(move(serviceName), move(serviceTypeName), wstring(L""), isStateful, wstring(L""), move(affinitizedService), true, move(metrics), FABRIC_MOVE_COST_LOW, false);
+    return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::wstring(L""), isStateful, std::wstring(L""), std::move(affinitizedService), true, std::move(metrics), FABRIC_MOVE_COST_LOW, false);
 }
-ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithAffinityAndApplication(wstring serviceName, wstring serviceTypeName, bool isStateful,wstring applicationName, wstring affinitizedService, vector<ServiceMetric> && metrics)
+ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithAffinityAndApplication(std::wstring serviceName, std::wstring serviceTypeName, bool isStateful,std::wstring applicationName, std::wstring affinitizedService, std::vector<ServiceMetric> && metrics)
 {
-    return ServiceDescription(move(serviceName), move(serviceTypeName), move(applicationName), isStateful, wstring(L""), move(affinitizedService), true, move(metrics), FABRIC_MOVE_COST_LOW, false);
+    return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::move(applicationName), isStateful, std::wstring(L""), std::move(affinitizedService), true, std::move(metrics), FABRIC_MOVE_COST_LOW, false);
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithNonAlignedAffinity(
-    wstring serviceName,
-    wstring serviceTypeName,
+    std::wstring serviceName,
+    std::wstring serviceTypeName,
     bool isStateful,
-    wstring affinitizedService,
-    vector<ServiceMetric> && metrics)
+    std::wstring affinitizedService,
+    std::vector<ServiceMetric> && metrics)
 {
     if (PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
-        return ServiceDescription(move(serviceName), move(serviceTypeName), wstring(L"fabric:/NastyApplication314"), isStateful, wstring(L""), move(affinitizedService), false, move(metrics), FABRIC_MOVE_COST_LOW, false);
+        return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::wstring(L"fabric:/NastyApplication314"), isStateful, std::wstring(L""), std::move(affinitizedService), false, std::move(metrics), FABRIC_MOVE_COST_LOW, false);
     }
     else
     {
-        return ServiceDescription(move(serviceName), move(serviceTypeName), wstring(L""), isStateful, wstring(L""), move(affinitizedService), false, move(metrics), FABRIC_MOVE_COST_LOW, false);
+        return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::wstring(L""), isStateful, std::wstring(L""), std::move(affinitizedService), false, std::move(metrics), FABRIC_MOVE_COST_LOW, false);
     }
 }
 
-size_t PlacementAndLoadBalancingUnitTest::NumberOfDomains(vector<set<wstring>> const& metricNameSetVector)
+std::size_t PlacementAndLoadBalancingUnitTest::NumberOfDomains(std::vector<std::set<std::wstring>> const& metricNameSetVector)
 {
     if (metricNameSetVector.size() < 2)
     {
         return metricNameSetVector.size();
     }
-    set<wstring> metrics;
-    set<wstring> applicationMetrics;
-    map<wstring, int> metricDomainMap;
-    map<int, set<wstring>> domainMetricMap;
+    std::set<std::wstring> metrics;
+    std::set<std::wstring> applicationMetrics;
+    std::map<std::wstring, int> metricDomainMap;
+    std::map<int, std::set<std::wstring>> domainMetricMap;
     int currentNewDomain = 0;
     for (auto metricSet : metricNameSetVector)
     {
-        set<int> domainIdsToBeMerged;
+        std::set<int> domainIdsToBeMerged;
         //add metrics in that domain
-        set<wstring> allMetricsToMerge(metricSet.begin(), metricSet.end());
+        std::set<std::wstring> allMetricsToMerge(metricSet.begin(), metricSet.end());
 
         for (auto metricName : metricSet)
         {
@@ -911,7 +910,7 @@ size_t PlacementAndLoadBalancingUnitTest::NumberOfDomains(vector<set<wstring>> c
 
         if (!allMetricsToMerge.empty())
         {
-            domainMetricMap[currentNewDomain] = move(allMetricsToMerge);
+            domainMetricMap[currentNewDomain] = std::move(allMetricsToMerge);
         }
         currentNewDomain++;
     }
@@ -920,25 +919,25 @@ size_t PlacementAndLoadBalancingUnitTest::NumberOfDomains(vector<set<wstring>> c
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithConstraint(
-    wstring serviceName,
-    wstring serviceTypeName,
+    std::wstring serviceName,
+    std::wstring serviceTypeName,
     bool isStateful,
-    wstring placementConstraint,
-    vector<ServiceMetric> && metrics,
+    std::wstring placementConstraint,
+    std::vector<ServiceMetric> && metrics,
     bool isOnEveryNode,
     int targetReplicaSetSize)
 {
     if (PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L"fabric:/NastyApplication314"),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L"fabric:/NastyApplication314"),
             isStateful,
-            move(placementConstraint),
-            wstring(L""),
+            std::move(placementConstraint),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             isOnEveryNode,
             0,
@@ -948,14 +947,14 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
     else
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L""),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L""),
             isStateful,
-            move(placementConstraint),
-            wstring(L""),
+            std::move(placementConstraint),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             isOnEveryNode,
             0,
@@ -965,11 +964,11 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithApplication(
-    wstring serviceName,
-    wstring serviceTypeName,
-    wstring applicationName,
+    std::wstring serviceName,
+    std::wstring serviceTypeName,
+    std::wstring applicationName,
     bool isStateful,
-    vector<ServiceMetric> && metrics,
+    std::vector<ServiceMetric> && metrics,
     ServiceModel::ServicePackageIdentifier servicePackageIdentifier,
     bool isShared,
     int partitionCount)
@@ -979,22 +978,22 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
     {
         servicePackageKind = ServiceModel::ServicePackageActivationMode::ExclusiveProcess;
     }
-    return ServiceDescription(move(serviceName), move(serviceTypeName), move(applicationName), isStateful, wstring(L""), wstring(L""),
-        true, move(metrics), FABRIC_MOVE_COST_LOW, false, partitionCount, 0, true,
+    return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::move(applicationName), isStateful, std::wstring(L""), std::wstring(L""),
+        true, std::move(metrics), FABRIC_MOVE_COST_LOW, false, partitionCount, 0, true,
         ServiceModel::ServicePackageIdentifier(servicePackageIdentifier), servicePackageKind);
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithEmptyApplication(
-wstring serviceName,
-wstring serviceTypeName,
+std::wstring serviceName,
+std::wstring serviceTypeName,
 bool isStateful,
-vector<ServiceMetric> && metrics)
+std::vector<ServiceMetric> && metrics)
 {
-    return ServiceDescription(move(serviceName), move(serviceTypeName), wstring(L""), isStateful, wstring(L""), wstring(L""), true, move(metrics), FABRIC_MOVE_COST_LOW, false);
+    return ServiceDescription(std::move(serviceName), std::move(serviceTypeName), std::wstring(L""), isStateful, std::wstring(L""), std::wstring(L""), true, std::move(metrics), FABRIC_MOVE_COST_LOW, false);
 }
 
-vector<Reliability::ServiceScalingPolicyDescription> PlacementAndLoadBalancingUnitTest::CreateAutoScalingPolicyForPartition(
-    wstring metricName,
+std::vector<Reliability::ServiceScalingPolicyDescription> PlacementAndLoadBalancingUnitTest::CreateAutoScalingPolicyForPartition(
+    std::wstring metricName,
     double lowerLoadThreshold,
     double upperLoadThreshold,
     unsigned int scaleIntervalInSeconds,
@@ -1002,15 +1001,15 @@ vector<Reliability::ServiceScalingPolicyDescription> PlacementAndLoadBalancingUn
     long maxInstanceCount,
     long scaleIncrement)
 {
-    vector<Reliability::ServiceScalingPolicyDescription> result;
-    Reliability::ScalingMechanismSPtr mechanism = make_shared<Reliability::InstanceCountScalingMechanism>(minInstanceCount, maxInstanceCount, scaleIncrement);
-    Reliability::ScalingTriggerSPtr trigger = make_shared<Reliability::AveragePartitionLoadScalingTrigger>(metricName, lowerLoadThreshold, upperLoadThreshold, scaleIntervalInSeconds);
+    std::vector<Reliability::ServiceScalingPolicyDescription> result;
+    Reliability::ScalingMechanismSPtr mechanism = std::make_shared<Reliability::InstanceCountScalingMechanism>(minInstanceCount, maxInstanceCount, scaleIncrement);
+    Reliability::ScalingTriggerSPtr trigger = std::make_shared<Reliability::AveragePartitionLoadScalingTrigger>(metricName, lowerLoadThreshold, upperLoadThreshold, scaleIntervalInSeconds);
     result.push_back(Reliability::ServiceScalingPolicyDescription(trigger, mechanism));
     return result;
 }
 
-vector<Reliability::ServiceScalingPolicyDescription> PlacementAndLoadBalancingUnitTest::CreateAutoScalingPolicyForService(
-    wstring metricName,
+std::vector<Reliability::ServiceScalingPolicyDescription> PlacementAndLoadBalancingUnitTest::CreateAutoScalingPolicyForService(
+    std::wstring metricName,
     double lowerLoadThreshold,
     double upperLoadThreshold,
     unsigned int scaleIntervalInSeconds,
@@ -1019,33 +1018,33 @@ vector<Reliability::ServiceScalingPolicyDescription> PlacementAndLoadBalancingUn
     long scaleIncrement,
     bool useOnlyPrimaryLoad)
 {
-    vector<Reliability::ServiceScalingPolicyDescription> result;
-    Reliability::ScalingMechanismSPtr mechanism = make_shared<Reliability::AddRemoveIncrementalNamedPartitionScalingMechanism>(minPartitionCount, maxPartitionCount, scaleIncrement);
-    Reliability::ScalingTriggerSPtr trigger = make_shared<Reliability::AverageServiceLoadScalingTrigger>(metricName, lowerLoadThreshold, upperLoadThreshold, scaleIntervalInSeconds, useOnlyPrimaryLoad);
+    std::vector<Reliability::ServiceScalingPolicyDescription> result;
+    Reliability::ScalingMechanismSPtr mechanism = std::make_shared<Reliability::AddRemoveIncrementalNamedPartitionScalingMechanism>(minPartitionCount, maxPartitionCount, scaleIncrement);
+    Reliability::ScalingTriggerSPtr trigger = std::make_shared<Reliability::AverageServiceLoadScalingTrigger>(metricName, lowerLoadThreshold, upperLoadThreshold, scaleIntervalInSeconds, useOnlyPrimaryLoad);
     result.push_back(Reliability::ServiceScalingPolicyDescription(trigger, mechanism));
     return result;
 }
 
 ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWithAutoscalingPolicy(
-    wstring serviceName,
-    wstring serviceTypeName,
+    std::wstring serviceName,
+    std::wstring serviceTypeName,
     bool isStateful,
     int targetReplicaSetSize,
-    vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies,
-    vector<ServiceMetric> && metrics,
+    std::vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies,
+    std::vector<ServiceMetric> && metrics,
     int partitionCount)
 {
     if (PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L"fabric:/NastyApplication314"),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L"fabric:/NastyApplication314"),
             isStateful,
-            wstring(L""),
-            wstring(L""),
+            std::wstring(L""),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             false,
             partitionCount,
@@ -1054,19 +1053,19 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
             ServiceModel::ServicePackageIdentifier(),
             ServiceModel::ServicePackageActivationMode::ExclusiveProcess,
             0,
-            move(scalingPolicies));
+            std::move(scalingPolicies));
     }
     else
     {
         return ServiceDescription(
-            move(serviceName),
-            move(serviceTypeName),
-            wstring(L""),
+            std::move(serviceName),
+            std::move(serviceTypeName),
+            std::wstring(L""),
             isStateful,
-            wstring(L""),
-            wstring(L""),
+            std::wstring(L""),
+            std::wstring(L""),
             true,
-            move(metrics),
+            std::move(metrics),
             FABRIC_MOVE_COST_LOW,
             false,
             partitionCount,
@@ -1075,46 +1074,46 @@ ServiceDescription PlacementAndLoadBalancingUnitTest::CreateServiceDescriptionWi
             ServiceModel::ServicePackageIdentifier(),
             ServiceModel::ServicePackageActivationMode::ExclusiveProcess,
             0,
-            move(scalingPolicies));
+            std::move(scalingPolicies));
     }
 }
 
 ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationDescriptionWithCapacities(
-    wstring applicationName,
+    std::wstring applicationName,
     int scaleoutCount,
-    map<std::wstring, ApplicationCapacitiesDescription> && capacities,
+    std::map<std::wstring, ApplicationCapacitiesDescription> && capacities,
     std::vector<ServicePackageDescription> servicePackages,
     std::wstring appTypeName)
 {
-    map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap;
+    std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap;
 
     ServiceModel::ApplicationIdentifier appId(appTypeName, 0);
     for (auto const& sp : servicePackages)
     {
         ServiceModel::ServicePackageIdentifier spId(appId, sp.Name);
-        packageMap.insert(make_pair(spId, sp));
+        packageMap.insert(std::make_pair(spId, sp));
     }
 
-    return ApplicationDescription(move(applicationName), move(capacities), 0, scaleoutCount, move(packageMap));
+    return ApplicationDescription(std::move(applicationName), std::move(capacities), 0, scaleoutCount, std::move(packageMap));
 }
 
 ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationDescriptionWithCapacities(
-    wstring applicationName,
+    std::wstring applicationName,
     int minimalCount,
     int scaleoutCount,
-    map<std::wstring, ApplicationCapacitiesDescription> && capacities,
+    std::map<std::wstring, ApplicationCapacitiesDescription> && capacities,
     bool isUpgradeInProgress,
     std::set<std::wstring> && completedUDs)
 {
     return ApplicationDescription(
-        move(applicationName),
-        move(capacities),
+        std::move(applicationName),
+        std::move(capacities),
         minimalCount,
         scaleoutCount,
-        move(map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription>()),
-        move(map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription>()),
+        std::move(std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription>()),
+        std::move(std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription>()),
         isUpgradeInProgress,
-        move(completedUDs));
+        std::move(completedUDs));
 }
 
 ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationWithServicePackages(
@@ -1123,20 +1122,20 @@ ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationWithS
     std::vector<ServicePackageDescription> servicePackages,
     std::vector<ServicePackageDescription> servicePackagesUpgrading)
 {
-    map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap1;
+    std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap1;
 
     ServiceModel::ApplicationIdentifier appId(appTypeName, 0);
     for (auto const& sp : servicePackages)
     {
         ServiceModel::ServicePackageIdentifier spId(appId, sp.Name);
-        packageMap1.insert(make_pair(spId, sp));
+        packageMap1.insert(std::make_pair(spId, sp));
     }
 
-    map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap2;
+    std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap2;
     for (auto const& sp : servicePackagesUpgrading)
     {
         ServiceModel::ServicePackageIdentifier spId(appId, sp.Name);
-        packageMap2.insert(make_pair(spId, sp));
+        packageMap2.insert(std::make_pair(spId, sp));
     }
 
     bool isUpgrading = false;
@@ -1144,7 +1143,7 @@ ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationWithS
     {
         isUpgrading = true;
     }
-    return ApplicationDescription(move(appName), map<std::wstring, ApplicationCapacitiesDescription>(), 0, 0, move(packageMap1), move(packageMap2), isUpgrading, std::set<wstring> (), appId);
+    return ApplicationDescription(std::move(appName), std::map<std::wstring, ApplicationCapacitiesDescription>(), 0, 0, std::move(packageMap1), std::move(packageMap2), isUpgrading, std::set<std::wstring> (), appId);
 }
 
 ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationWithServicePackagesAndCapacity(
@@ -1152,24 +1151,24 @@ ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationWithS
     std::wstring appName,
     int minimumCount,
     int scaleoutCount,
-    map<std::wstring, ApplicationCapacitiesDescription> && capacities,
+    std::map<std::wstring, ApplicationCapacitiesDescription> && capacities,
     std::vector<ServicePackageDescription> servicePackages,
     std::vector<ServicePackageDescription> servicePackagesUpgrading)
 {
-    map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap1;
+    std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap1;
 
     ServiceModel::ApplicationIdentifier appId(appTypeName, 0);
     for (auto const& sp : servicePackages)
     {
         ServiceModel::ServicePackageIdentifier spId(appId, sp.Name);
-        packageMap1.insert(make_pair(spId, sp));
+        packageMap1.insert(std::make_pair(spId, sp));
     }
 
-    map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap2;
+    std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> packageMap2;
     for (auto const& sp : servicePackagesUpgrading)
     {
         ServiceModel::ServicePackageIdentifier spId(appId, sp.Name);
-        packageMap2.insert(make_pair(spId, sp));
+        packageMap2.insert(std::make_pair(spId, sp));
     }
 
     bool isUpgrading = false;
@@ -1177,7 +1176,7 @@ ApplicationDescription PlacementAndLoadBalancingUnitTest::CreateApplicationWithS
     {
         isUpgrading = true;
     }
-    return ApplicationDescription(move(appName), move(capacities), minimumCount, scaleoutCount, move(packageMap1), move(packageMap2), isUpgrading, std::set<wstring>(), appId);
+    return ApplicationDescription(std::move(appName), std::move(capacities), minimumCount, scaleoutCount, std::move(packageMap1), std::move(packageMap2), isUpgrading, std::set<std::wstring>(), appId);
 }
 
 void PlacementAndLoadBalancingUnitTest::VerifyPLBAction(Reliability::LoadBalancingComponent::PlacementAndLoadBalancing & plb, std::wstring const& action, std::wstring const & metricName)

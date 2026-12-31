@@ -13,7 +13,6 @@ import opensf.fabricruntime.internal;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management::RepairManager;
@@ -83,12 +82,12 @@ int main(int argc, char* argv[])
             return hrContext;
         }
 
-        FabricNodeConfigSPtr fabricNodeConfig = make_shared<FabricNodeConfig>();
+        FabricNodeConfigSPtr fabricNodeConfig = std::make_shared<FabricNodeConfig>();
         auto exitEvent = ServiceHost::CreateExitEvent();
-        auto factorySPtr  = make_shared<RepairManagerServiceFactory>(
+        auto factorySPtr  = std::make_shared<RepairManagerServiceFactory>(
             fabricRuntimeCPtr,
             fabricNodeConfig,
-            wstring(activationContextCPtr->get_WorkDirectory()),
+            std::wstring(activationContextCPtr->get_WorkDirectory()),
             exitEvent);
         auto error = factorySPtr->Initialize();
         if(!error.IsSuccess())
@@ -102,7 +101,7 @@ int main(int argc, char* argv[])
         Trace.WriteInfo(TraceComponent, "wmain(): Exiting with '{0}'", exitCode);
         return exitCode;
     }
-    catch (exception const& e)
+    catch (std::exception const& e)
     {
         Trace.WriteError(TraceComponent, "wmain(): Exiting... Unhandled exception:{0}", e.what());
         return 3;

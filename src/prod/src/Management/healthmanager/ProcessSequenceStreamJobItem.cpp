@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -19,7 +18,7 @@ ProcessSequenceStreamJobItem<TEntityId>::ProcessSequenceStreamJobItem(
     /* [in] */ HealthEntityCache<TEntityId> & healthEntityCache,
     SequenceStreamRequestContext && context)
     : IHealthJobItem(HealthEntityKind::FromHealthInformationKind(context.Kind))
-    , context_(move(context))
+    , context_(std::move(context))
     , healthEntityCache_(healthEntityCache)
 {
 }
@@ -40,7 +39,7 @@ void ProcessSequenceStreamJobItem<TEntityId>::OnComplete(Common::ErrorCode const
 {
     // Notify caller of result
     auto copyError = error;
-    healthEntityCache_.HealthManagerReplicaObj.QueueSequenceStreamForCompletion(move(context_), move(copyError));
+    healthEntityCache_.HealthManagerReplicaObj.QueueSequenceStreamForCompletion(std::move(context_), std::move(copyError));
 }
 
 template <class TEntityId>

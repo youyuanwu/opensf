@@ -10,6 +10,7 @@ module;
 #include "Transport/TransportFwd.h"
 
 export module opensf.transport.memory;
+import std;
 
 export namespace Transport
 {

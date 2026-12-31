@@ -11,23 +11,22 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Transport;
 
 #define MULTICAST_ERROR_MESSAGE_PROPERTY "MulticastError"
 #define MULTICAST_DESTINATION_MESSAGE_PROPERTY "MulticastDestination"
 
-MulticastReplyContext::MulticastReplyContext(MessageUPtr && message, vector<NodeInstance> && destinations, SiteNode & siteNode)
-    : message_(move(message)),
+MulticastReplyContext::MulticastReplyContext(MessageUPtr && message, std::vector<NodeInstance> && destinations, SiteNode & siteNode)
+    : message_(std::move(message)),
     destinations_(destinations),
     siteNode_(siteNode),
     replies_(ReaderQueue<Message>::Create())
 {
 }
 
-IMultipleReplyContextSPtr MulticastReplyContext::CreateAndStart(MessageUPtr && message, vector<NodeInstance> && destinations, SiteNode & siteNode)
+IMultipleReplyContextSPtr MulticastReplyContext::CreateAndStart(MessageUPtr && message, std::vector<NodeInstance> && destinations, SiteNode & siteNode)
 {
-    MulticastReplyContext* multicastReplyContext = new MulticastReplyContext(move(message), move(destinations), siteNode);
+    MulticastReplyContext* multicastReplyContext = new MulticastReplyContext(std::move(message), std::move(destinations), siteNode);
     IMultipleReplyContextSPtr result((IMultipleReplyContext*) multicastReplyContext);
     multicastReplyContext->Start();
     return result;
@@ -55,7 +54,7 @@ void MulticastReplyContext::Start()
             TimeSpan::MaxValue,
             [this, destination] (AsyncOperationSPtr const & operation) { OnReply(operation, destination); },
             siteNode_.CreateAsyncOperationRoot());
-        this->requests_.push_back(move(request));
+        this->requests_.push_back(std::move(request));
     }
 }
 
@@ -72,12 +71,12 @@ void MulticastReplyContext::OnReply(AsyncOperationSPtr const & operation, NodeIn
 
     if (!result.IsSuccess())
     {
-        reply = make_unique<Message>();
+        reply = std::make_unique<Message>();
         reply->AddProperty(result.ReadValue(), MULTICAST_ERROR_MESSAGE_PROPERTY);
     }
 
     reply->AddProperty(requestDestination, MULTICAST_DESTINATION_MESSAGE_PROPERTY);
-    this->replies_->EnqueueAndDispatch(move(reply));
+    this->replies_->EnqueueAndDispatch(std::move(reply));
 }
 
 AsyncOperationSPtr MulticastReplyContext::BeginReceive(TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)

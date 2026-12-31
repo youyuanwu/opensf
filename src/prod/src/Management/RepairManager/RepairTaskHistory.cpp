@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.repair.records;
 
 using namespace Common;
-using namespace std;
 using namespace Management::RepairManager;
 
 StringLiteral const TraceComponent("RepairTaskHistory");
@@ -36,17 +35,17 @@ RepairTaskHistory::RepairTaskHistory()
 }
 
 RepairTaskHistory::RepairTaskHistory(RepairTaskHistory && other)
-    : createdUtcTimestamp_(move(other.createdUtcTimestamp_))
-    , claimedUtcTimestamp_(move(other.claimedUtcTimestamp_))
-    , preparingUtcTimestamp_(move(other.preparingUtcTimestamp_))
-    , approvedUtcTimestamp_(move(other.approvedUtcTimestamp_))
-    , executingUtcTimestamp_(move(other.executingUtcTimestamp_))
-    , restoringUtcTimestamp_(move(other.restoringUtcTimestamp_))
-    , completedUtcTimestamp_(move(other.completedUtcTimestamp_))
-    , preparingHealthCheckStartUtcTimestamp_(move(other.preparingHealthCheckStartUtcTimestamp_))
-    , preparingHealthCheckEndUtcTimestamp_(move(other.preparingHealthCheckEndUtcTimestamp_))
-    , restoringHealthCheckStartUtcTimestamp_(move(other.restoringHealthCheckStartUtcTimestamp_))
-    , restoringHealthCheckEndUtcTimestamp_(move(other.restoringHealthCheckEndUtcTimestamp_))    
+    : createdUtcTimestamp_(std::move(other.createdUtcTimestamp_))
+    , claimedUtcTimestamp_(std::move(other.claimedUtcTimestamp_))
+    , preparingUtcTimestamp_(std::move(other.preparingUtcTimestamp_))
+    , approvedUtcTimestamp_(std::move(other.approvedUtcTimestamp_))
+    , executingUtcTimestamp_(std::move(other.executingUtcTimestamp_))
+    , restoringUtcTimestamp_(std::move(other.restoringUtcTimestamp_))
+    , completedUtcTimestamp_(std::move(other.completedUtcTimestamp_))
+    , preparingHealthCheckStartUtcTimestamp_(std::move(other.preparingHealthCheckStartUtcTimestamp_))
+    , preparingHealthCheckEndUtcTimestamp_(std::move(other.preparingHealthCheckEndUtcTimestamp_))
+    , restoringHealthCheckStartUtcTimestamp_(std::move(other.restoringHealthCheckStartUtcTimestamp_))
+    , restoringHealthCheckEndUtcTimestamp_(std::move(other.restoringHealthCheckEndUtcTimestamp_))
 {
 }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <map>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent

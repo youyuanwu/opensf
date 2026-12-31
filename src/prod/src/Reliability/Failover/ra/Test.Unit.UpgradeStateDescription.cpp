@@ -6,10 +6,10 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.Upgrade.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -24,7 +24,7 @@ protected:
         Common::TimeSpan expected, 
         FailoverConfig & config,
         UpgradeStateDescription const & description, 
-        wstring const & name)
+        std::wstring const & name)
     {
         Verify::IsTrue(description.IsTimer, wformatString("{0}: IsTimer", name));
         Verify::AreEqual(expected, description.GetRetryInterval(config), wformatString("{0}: IsTimer", name));

@@ -14,8 +14,6 @@ using namespace Api;
 using namespace Common;
 using namespace ServiceModel;
 
-using namespace std;
-
 ComGetClusterHealthChunkResult::ComGetClusterHealthChunkResult(
     ClusterHealthChunk const & clusterHealthChunk)
     : IFabricGetClusterHealthChunkResult()

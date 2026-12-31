@@ -28,7 +28,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     static Common::StringLiteral const PublicTestSource("TESTPublic");
@@ -85,7 +84,7 @@ namespace ReplicationUnitTest
             expect(factory_.Close().IsSuccess()) << "ComReplicatorFactory closed" << fatal;
         }
 
-        ComProxyTestReplicatorSPtr const & GetSecondary(size_t index)
+        ComProxyTestReplicatorSPtr const & GetSecondary(std::size_t index)
         {
             ASSERT_IF(index >= secondaries_.size(), "Incorrect index {0}: {1} secondaries", index, secondaries_.size());
             return secondaries_[index];
@@ -157,19 +156,19 @@ namespace ReplicationUnitTest
             }
         }
 
-        void AddActiveReplicas(size_t numberOfActives)
+        void AddActiveReplicas(std::size_t numberOfActives)
         {
-            size_t startIndex = secondaries_.size();
+            std::size_t startIndex = secondaries_.size();
             AddIdleReplicas(numberOfActives);
             PromoteIdles(startIndex, startIndex + numberOfActives);
         }
 
-        void AddIdleReplicas(size_t numberOfIdles)
+        void AddIdleReplicas(std::size_t numberOfIdles)
         {
-            vector<ReplicaInformation> replicas;
-            size_t startIndex = secondaries_.size();
+            std::vector<ReplicaInformation> replicas;
+            std::size_t startIndex = secondaries_.size();
             
-            for (size_t i = startIndex; i < startIndex + numberOfIdles; ++i)
+            for (std::size_t i = startIndex; i < startIndex + numberOfIdles; ++i)
             {
                 ::FABRIC_REPLICA_ID secondaryId = primaryId_ + i + 1;
                 ComProxyTestReplicatorSPtr secondary;
@@ -180,18 +179,18 @@ namespace ReplicationUnitTest
                     ::FABRIC_REPLICA_ROLE_IDLE_SECONDARY,
                     secondary->ReplicationEndpoint,
                     false);
-                replicas.push_back(move(replica));
+                replicas.push_back(std::move(replica));
 
-                secondaries_.push_back(move(secondary));
-                secondaryIds_.push_back(move(secondaryId));
+                secondaries_.push_back(std::move(secondary));
+                secondaryIds_.push_back(std::move(secondaryId));
             }
 
             primary_->BuildIdles(replicas);
         }
     
         void PromoteIdles(
-            size_t startIndex,
-            size_t endIndex)
+            std::size_t startIndex,
+            std::size_t endIndex)
         {
             ASSERT_IF(
                 startIndex >= secondaries_.size() || endIndex > secondaries_.size(),
@@ -199,10 +198,10 @@ namespace ReplicationUnitTest
                 startIndex,
                 endIndex, 
                 secondaries_.size());
-            vector<ReplicaInformation> replicas;
+            std::vector<ReplicaInformation> replicas;
         
             // Transform idles to secondaries for as many secondaries are required
-            for(size_t i = startIndex; i < endIndex; ++i)
+            for(std::size_t i = startIndex; i < endIndex; ++i)
             {
                 ReplicaInformation replica(
                     secondaryIds_[i],
@@ -262,7 +261,7 @@ namespace ReplicationUnitTest
         void Close()
         {
             primary_->Close();
-            for(size_t i = 0; i < secondaries_.size(); ++i)
+            for(std::size_t i = 0; i < secondaries_.size(); ++i)
             {
                 secondaries_[i]->Close();
             }
@@ -298,7 +297,7 @@ namespace ReplicationUnitTest
                 new ComTestStateProvider(0, -1, TestPublicApi::GetRoot()),
                 settings,
                 hasPersistedState,
-                move(temp),
+                std::move(temp),
                 replicator.InitializationAddress());
 
             expect(expectedHr == hr) << "Create replicator" << fatal;
@@ -319,21 +318,21 @@ namespace ReplicationUnitTest
                     reinterpret_cast<void**>(&replicatorStateObj)))) << "Query for IFabricStateReplicator" << fatal;
         }
 
-        static void CheckStrings(/* [in] */ vector<wstring> & s1, /* [in] */ vector<wstring> & s2)
+        static void CheckStrings(/* [in] */ std::vector<std::wstring> & s1, /* [in] */ std::vector<std::wstring> & s2)
         {
-            sort(s1.begin(), s1.end());
-            sort(s2.begin(), s2.end());
+            std::sort(s1.begin(), s1.end());
+            std::sort(s2.begin(), s2.end());
 
-            wstring s1String;
+            std::wstring s1String;
             StringWriter writer(s1String);
-            for (wstring const & s : s1)
+            for (std::wstring const & s : s1)
             {
                 writer << s <<L";";
             }
 
-            wstring s2String;
+            std::wstring s2String;
             StringWriter writer2(s2String);
-            for (wstring const & s : s2)
+            for (std::wstring const & s : s2)
             {
                 writer2 << s <<L";";
             }
@@ -344,17 +343,17 @@ namespace ReplicationUnitTest
     private:
 
         Common::Guid partitionId_;
-        wstring failoverUnitId_;
+        std::wstring failoverUnitId_;
         ComReplicatorFactory factory_;
         ::FABRIC_REPLICA_ID primaryId_;
-        vector<::FABRIC_REPLICA_ID> secondaryIds_;
+        std::vector<::FABRIC_REPLICA_ID> secondaryIds_;
         ::FABRIC_EPOCH epoch_;
         bool hasPersistedState_;
         std::int64_t numberOfCopyOps_;
         std::int64_t numberOfCopyContextOps_;
         bool changeStateOnDataLoss_;
         ComProxyTestReplicatorSPtr primary_;
-        vector<ComProxyTestReplicatorSPtr> secondaries_;
+        std::vector<ComProxyTestReplicatorSPtr> secondaries_;
         ComPointer<IFabricStateProvider> stateProvider_;
     };
 
@@ -668,7 +667,7 @@ namespace ReplicationUnitTest
         ::FABRIC_REPLICA_ID secondaryId = 44446;
         wrapper.CreateIdle(secondaryId, secondary);
         
-        vector<ReplicaInformation> replicas;
+        std::vector<ReplicaInformation> replicas;
         replicas.push_back(ReplicaInformation(
             secondaryId,
             ::FABRIC_REPLICA_ROLE_IDLE_SECONDARY,
@@ -677,7 +676,7 @@ namespace ReplicationUnitTest
         wrapper.GetPrimary()->BuildIdles(replicas);
         
         // Promote the idle to secondary
-        vector<ReplicaInformation> activeReplicas;
+        std::vector<ReplicaInformation> activeReplicas;
         activeReplicas.push_back(
             ReplicaInformation(
             secondaryId,
@@ -977,7 +976,7 @@ namespace ReplicationUnitTest
         ComReplicatorFactory factory(TestPublicApi::GetRoot());
         expect(factory.Open(L"0").IsSuccess()) << "ComReplicatorFactory opened" << fatal;
 
-        std::vector<wstring> actualAddresses;
+        std::vector<std::wstring> actualAddresses;
         
         Common::ComPointer<IFabricStateReplicator> replicator3;
         ComTestStatefulServicePartition * partition = nullptr;
@@ -1006,10 +1005,10 @@ namespace ReplicationUnitTest
 
         std::uint16_t basePort = 0;
         TestPortHelper::GetPorts(10, basePort);
-        wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
-        wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
 
-        vector<wstring> addresses;
+        std::vector<std::wstring> addresses;
         addresses.push_back(addr1);
         addresses.push_back(addr2);
 
@@ -1030,7 +1029,7 @@ namespace ReplicationUnitTest
         ComTestStatefulServicePartition * partition2 = nullptr;
         ReplicatorTestWrapper::CreateReplicator(factory, partitionId, hasPersistedState, &settings2, replicator2, &partition2);
         
-        vector<wstring> actualAddresses;
+        std::vector<std::wstring> actualAddresses;
         
         factory.Test_GetFactoryDetails(actualAddresses);
         ReplicatorTestWrapper::CheckStrings(addresses, actualAddresses);
@@ -1152,7 +1151,7 @@ namespace ReplicationUnitTest
             Common::TimeSpan::FromSeconds(0));
 
         ComReplicator * comReplicator = reinterpret_cast<ComReplicator*>(primary->ComReplicator.GetRawPointer());
-        HealthClientSPtr healthClient = dynamic_pointer_cast<HealthClient>(comReplicator->ReplicatorEngine.Test_HealthClient);
+        HealthClientSPtr healthClient = std::dynamic_pointer_cast<HealthClient>(comReplicator->ReplicatorEngine.Test_HealthClient);
         ASSERT_IF(healthClient == nullptr, "health client cannot be null.");
 
         auto startTicks = Common::DateTime::Now();
@@ -1293,7 +1292,7 @@ namespace ReplicationUnitTest
         ::FABRIC_REPLICA_ID secondaryId = 44447;
         wrapper.CreateIdle(secondaryId, secondary);
         
-        vector<ReplicaInformation> replicas;
+        std::vector<ReplicaInformation> replicas;
         replicas.push_back(ReplicaInformation(
             secondaryId,
             ::FABRIC_REPLICA_ROLE_IDLE_SECONDARY,
@@ -1303,7 +1302,7 @@ namespace ReplicationUnitTest
         
         // Promote the idle to secondary, but also set the quorum to a big number
         // Any replicate operation will now block
-        vector<ReplicaInformation> activeReplicas;
+        std::vector<ReplicaInformation> activeReplicas;
         activeReplicas.push_back(
             ReplicaInformation(
             secondaryId,
@@ -1356,7 +1355,7 @@ namespace ReplicationUnitTest
         expect(catchUpDoneEvent.WaitOne(10000)) << "Catch up done" << fatal;
 
         // Remove the down replica
-        vector<ReplicaInformation> activeReplicas2;
+        std::vector<ReplicaInformation> activeReplicas2;
         wrapper.GetPrimary()->UpdateCatchUpReplicaSetConfiguration(activeReplicas2);
         wrapper.GetPrimary()->UpdateCurrentReplicaSetConfiguration(activeReplicas2);
         expect(replicateDoneEvent.WaitOne(10000)) << "Replication done" << fatal;

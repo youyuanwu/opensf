@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
@@ -49,7 +48,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
         }
         case QueryNames::Enum::GetServiceResourceList:
         {
-            vector<ModelV2::ContainerServiceQueryResult> serviceResourceResult;
+            std::vector<ModelV2::ContainerServiceQueryResult> serviceResourceResult;
             auto error = queryResults[QueryNames::Enum::GetServiceResourceList].GetList<ModelV2::ContainerServiceQueryResult>(serviceResourceResult);
             if (!error.IsSuccess())
             {
@@ -70,7 +69,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
                 serviceNames.Names.push_back(serviceResource.ServiceUri);
             }
 
-            wstring serviceNamesSerialized;
+            std::wstring serviceNamesSerialized;
             error = JsonHelper::Serialize(serviceNames, serviceNamesSerialized);
             if (!error.IsSuccess())
             {
@@ -82,7 +81,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
                 QueryResourceProperties::Service::ServiceNames,
                 serviceNamesSerialized);
 
-            wstring replicaIdFilter;
+            std::wstring replicaIdFilter;
             if (queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaId, replicaIdFilter))
             {
                 // This is actually named partition filter.
@@ -91,7 +90,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
                     StringUtility::ToWString(replicaIdFilter));
             }
 
-            queryArgs = move(argsMap);
+            queryArgs = std::move(argsMap);
 
             nextQuery = QuerySpecificationStore::Get().GetSpecification(
                 QueryNames::Enum::GetReplicaListByServiceNames,
@@ -101,24 +100,24 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
         }
         case QueryNames::Enum::GetReplicaListByServiceNames:
         {
-            vector<ModelV2::ContainerServiceQueryResult> serviceResourceResult;
+            std::vector<ModelV2::ContainerServiceQueryResult> serviceResourceResult;
             auto error = queryResults[QueryNames::Enum::GetServiceResourceList].GetList<ModelV2::ContainerServiceQueryResult>(serviceResourceResult);
             if (!error.IsSuccess())
             {
                 return error;
             }
 
-            vector<ReplicasByServiceQueryResult> replicaResult;
+            std::vector<ReplicasByServiceQueryResult> replicaResult;
             error = queryResults[QueryNames::Enum::GetReplicaListByServiceNames].GetList<ReplicasByServiceQueryResult>(replicaResult);
             if (!error.IsSuccess())
             {
                 return error;
             }
 
-            vector<wstring> nodeNames;
+            std::vector<std::wstring> nodeNames;
             for (auto const & replicasByService : replicaResult)
             {
-                vector<ReplicaInfoResult> const & replicaInfos = replicasByService.ReplicaInfos;
+                std::vector<ReplicaInfoResult> const & replicaInfos = replicasByService.ReplicaInfos;
                 // In a stable situation, there should be only 1 replica within a node. We need to handle when there are more if replicas are moving or |node| < |replica|.
                 // TODO: More replica within 1 CGS/CG on the same node.
                 for (auto const & replicaInfo : replicaInfos)
@@ -129,7 +128,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
 
             if (nodeNames.size() > 0)
             {
-                nextQuery = make_shared<GetDeployedCodePackageParallelQuerySpecification>(
+                nextQuery = std::make_shared<GetDeployedCodePackageParallelQuerySpecification>(
                         serviceResourceResult[0].ApplicationUri,
                         nodeNames);
                 break;
@@ -137,14 +136,14 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
             else
             {
                 ListPager<ReplicaResourceQueryResult> resultList;
-                replyMessage = QueryMessage::GetQueryReply(QueryResult(move(resultList)));
+                replyMessage = QueryMessage::GetQueryReply(QueryResult(std::move(resultList)));
 
                 return ErrorCodeValue::EnumerationCompleted;
             }
         }
         case QueryNames::Enum::GetDeployedCodePackageListByApplication:
         {
-            vector<ModelV2::ContainerServiceQueryResult> serviceResourceResult;
+            std::vector<ModelV2::ContainerServiceQueryResult> serviceResourceResult;
             auto error = queryResults[QueryNames::Enum::GetServiceResourceList].MoveList<ModelV2::ContainerServiceQueryResult>(serviceResourceResult);
             if (!error.IsSuccess())
             {
@@ -153,14 +152,14 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
 
             ModelV2::ContainerServiceQueryResult serviceResource = serviceResourceResult[0];
 
-            vector<ReplicasByServiceQueryResult> replicaResult;
+            std::vector<ReplicasByServiceQueryResult> replicaResult;
             error = queryResults[QueryNames::Enum::GetReplicaListByServiceNames].MoveList<ReplicasByServiceQueryResult>(replicaResult);
             if (!error.IsSuccess())
             {
                 return error;
             }
 
-            vector<DeployedCodePackageQueryResult> codePackagesResult;
+            std::vector<DeployedCodePackageQueryResult> codePackagesResult;
             error = queryResults[QueryNames::Enum::GetDeployedCodePackageListByApplication].MoveList<DeployedCodePackageQueryResult>(codePackagesResult);
             if (!error.IsSuccess())
             {
@@ -169,7 +168,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
 
             ListPager<ReplicaResourceQueryResult> resultList;
 
-            wstring maxResultsString;
+            std::wstring maxResultsString;
             if (queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::MaxResults, maxResultsString))
             {
                 std::int64_t maxResults = std::numeric_limits<std::int64_t>::max();
@@ -180,7 +179,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
                 }
             }
 
-            wstring serviceName = replicaResult[0].ServiceName;
+            std::wstring serviceName = replicaResult[0].ServiceName;
 
             // Size has been checked to be > 0
             // If an instance filtered by GetReplicaListByServiceNames paging or GetDeployedCodePackage timed out, we don't return InstanceView
@@ -189,12 +188,12 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
             {
                 ReplicaResourceQueryResult queryResult(replicaInfoResult.PartitionName); // Partition name is replica name.
 
-                wstring nodeName = replicaInfoResult.NodeName;
+                std::wstring nodeName = replicaInfoResult.NodeName;
                 // TODO: Should we enumerate based on codePackageResult? The mismatch could happen if service is upgrading and node view vs. CM view is different.
                 for (ModelV2::ContainerCodePackageDescription & codePackageDescription : serviceResource.Properties.CodePackages)
                 {
-                    wstring codePackageName = codePackageDescription.Name;
-                    auto codePackage = find_if(codePackagesResult.begin(), codePackagesResult.end(),
+                    std::wstring codePackageName = codePackageDescription.Name;
+                    auto codePackage = std::find_if(codePackagesResult.begin(), codePackagesResult.end(),
                         [&nodeName, &codePackageName, &serviceName](DeployedCodePackageQueryResult const & item)
                         {
                             return
@@ -214,7 +213,7 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
                             EntryPointStatus::ToString(mainEntryPoint.EntryPointStatus),
                             mainEntryPoint.Statistics.LastExitCode);
 
-                        codePackageDescription.InstanceViewSPtr = make_shared<ModelV2::CodePackageInstanceView>(
+                        codePackageDescription.InstanceViewSPtr = std::make_shared<ModelV2::CodePackageInstanceView>(
                             mainEntryPoint.Statistics.ActivationCount,
                             currentState,
                             previousState);
@@ -225,10 +224,10 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
                 queryResult.OsType = serviceResource.Properties.OsType;
                 queryResult.NetworkRefs = serviceResource.Properties.NetworkRefs;
 
-                resultList.TryAdd(move(queryResult));
+                resultList.TryAdd(std::move(queryResult));
             }
 
-            replyMessage = QueryMessage::GetQueryReply(QueryResult(move(resultList)));
+            replyMessage = QueryMessage::GetQueryReply(QueryResult(std::move(resultList)));
             return ErrorCodeValue::EnumerationCompleted;
         }
         default:

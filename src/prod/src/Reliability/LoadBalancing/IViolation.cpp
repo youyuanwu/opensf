@@ -9,11 +9,10 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-size_t ReplicaSetViolation::GetCount() const
+std::size_t ReplicaSetViolation::GetCount() const
 {
     return invalidReplicas_.size();
 }
@@ -45,11 +44,11 @@ ViolationRelation::Enum ReplicaSetViolation::CompareViolation(ReplicaSetViolatio
     }
 }
 
-vector<wstring> ReplicaSetViolation::GetViolationListDetail()
+std::vector<std::wstring> ReplicaSetViolation::GetViolationListDetail()
 {
-    typedef std::map<Common::Guid, vector<PlacementReplica const*>> PlacementReplicaMap;
+    typedef std::map<Common::Guid, std::vector<PlacementReplica const*>> PlacementReplicaMap;
 
-    vector<wstring> violationListDetail;
+    std::vector<std::wstring> violationListDetail;
     PlacementReplicaMap replicasGroupedByPartitionId;
 
     for (const auto replica : invalidReplicas_ )
@@ -59,7 +58,7 @@ vector<wstring> ReplicaSetViolation::GetViolationListDetail()
 
     for (const auto & replicasGroup : replicasGroupedByPartitionId)
     {
-        wstring replicasDetail;
+        std::wstring replicasDetail;
         StringWriter w(replicasDetail);
         w.Write("partition:{0} replicas:", replicasGroup.first.ToString());
         for (const auto & replica : replicasGroup.second)
@@ -68,12 +67,12 @@ vector<wstring> ReplicaSetViolation::GetViolationListDetail()
             auto roleInfo = replica->Role;
             w.Write("{{node:{0} role:{1}}", nodeInfo, roleInfo);
         }
-        violationListDetail.push_back(move(replicasDetail));
+        violationListDetail.push_back(std::move(replicasDetail));
     }
     return violationListDetail;
 }
 
-size_t PartitionSetViolation::GetCount() const
+std::size_t PartitionSetViolation::GetCount() const
 {
     return invalidPartitions_.size();
 }
@@ -105,9 +104,9 @@ ViolationRelation::Enum PartitionSetViolation::CompareViolation(PartitionSetViol
 }
 
 
-vector<wstring> PartitionSetViolation::GetViolationListDetail()
+std::vector<std::wstring> PartitionSetViolation::GetViolationListDetail()
 {
-    vector<wstring> violationListDetail;
+    std::vector<std::wstring> violationListDetail;
     for (const auto & invalidPartition : invalidPartitions_)
     {
         violationListDetail.push_back(L"partition:" + invalidPartition->PartitionId.ToString());
@@ -115,11 +114,11 @@ vector<wstring> PartitionSetViolation::GetViolationListDetail()
     return violationListDetail;
 }
 
-size_t NodeLoadViolation::GetCount() const
+std::size_t NodeLoadViolation::GetCount() const
 {
     if (totalLoadOverCapacity_ < SIZE_MAX)
     {
-        return static_cast<size_t>(totalLoadOverCapacity_);
+        return static_cast<std::size_t>(totalLoadOverCapacity_);
     }
     else
     {
@@ -187,15 +186,15 @@ ViolationRelation::Enum NodeLoadViolation::CompareViolation(NodeLoadViolation co
     }
 }
 
-vector<wstring> NodeLoadViolation::GetViolationListDetail()
+std::vector<std::wstring> NodeLoadViolation::GetViolationListDetail()
 {
-    vector<wstring> violationListDetail;
+    std::vector<std::wstring> violationListDetail;
     for (const auto & node : nodeLoadOverCapacity_)
     {
-        wstring loads;
+        std::wstring loads;
         StringWriter writer(loads);
 
-        vector<std::int64_t> const& values = node.second.Values;
+        std::vector<std::int64_t> const& values = node.second.Values;
  
         for (int i = 0; i < values.size(); i++)
         {
@@ -217,10 +216,10 @@ vector<wstring> NodeLoadViolation::GetViolationListDetail()
     return violationListDetail;
 }
 
-size_t ScaleoutCountViolation::GetCount() const
+std::size_t ScaleoutCountViolation::GetCount() const
 {
     // return the number of invalid nodes for comparing scaleout count violations
-    size_t numInvalidNodes = 0;
+    std::size_t numInvalidNodes = 0;
     for (auto itAppEntry = appInvalidNodes_.begin(); itAppEntry != appInvalidNodes_.end(); itAppEntry++)
     {
         numInvalidNodes += itAppEntry->second.size();
@@ -335,9 +334,9 @@ ViolationRelation::Enum ScaleoutCountViolation::CompareViolation(ScaleoutCountVi
 }
 
 
-vector<wstring> ScaleoutCountViolation::GetViolationListDetail()
+std::vector<std::wstring> ScaleoutCountViolation::GetViolationListDetail()
 {
-    vector<wstring> violationListDetail;
+    std::vector<std::wstring> violationListDetail;
     for (const auto & app : appInvalidNodes_)
     {
         violationListDetail.push_back(L"application:" + app.first->Name);

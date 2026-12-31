@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+import std;
+
 // https://msdn.microsoft.com/en-us/library/dd905031.aspx
 
 namespace Common

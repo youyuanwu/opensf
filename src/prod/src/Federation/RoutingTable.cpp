@@ -26,7 +26,6 @@ import opensf.common.tracing;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace LeaseWrapper;
@@ -102,7 +101,7 @@ namespace Federation
 
     public:
         GapRequestAction(MessageUPtr && message, NodeId targetId)
-            :   message_(move(message)),
+            :   message_(std::move(message)),
                 targetId_(targetId)
         {
         }
@@ -112,7 +111,7 @@ namespace Federation
             auto siteNodeSPtr = siteNode.GetSiteNodeSPtr();
             FederationConfig & config = FederationConfig::GetConfig();
             siteNode.BeginRouteRequest(
-                move(message_), 
+                std::move(message_),
                 targetId_, 
                 0, 
                 true,
@@ -132,7 +131,7 @@ namespace Federation
             }
         }
 
-        wstring ToString()
+        std::wstring ToString()
         {
             return wformatString("{0}:{1}", message_->Action, targetId_);
         }
@@ -156,7 +155,7 @@ namespace Federation
             siteNode.LivenessQuery(target_);
         }
 
-        wstring ToString()
+        std::wstring ToString()
         {
             return wformatString("LivenessQuery:{0}", target_.Instance);
         }
@@ -180,7 +179,7 @@ namespace Federation
 			siteNode.getRoutingTable().CheckGapRecovery(range_);
         }
 
-        wstring ToString()
+        std::wstring ToString()
         {
 			return wformatString("GapCheck: {0}", range_);
         }
@@ -247,13 +246,13 @@ namespace Federation
         return ring_.GetRoutingNodeCount();
     }
 
-    PartnerNodeSPtr RoutingTable::FindClosest(NodeId const& value, wstring const & toRing) const
+    PartnerNodeSPtr RoutingTable::FindClosest(NodeId const& value, std::wstring const & toRing) const
     {
         AcquireReadLock grab(lock_);
         return InternalFindClosest(value, toRing, false);
     }
 
-    PartnerNodeSPtr RoutingTable::GetRoutingHop(NodeId const& value, wstring const & toRing, bool safeMode, bool& ownsToken) const
+    PartnerNodeSPtr RoutingTable::GetRoutingHop(NodeId const& value, std::wstring const & toRing, bool safeMode, bool& ownsToken) const
     {
         AcquireReadLock grab(lock_);
         
@@ -266,7 +265,7 @@ namespace Federation
         return InternalFindClosest(value, toRing, safeMode);
     }
 
-    PartnerNodeSPtr const& RoutingTable::InternalFindClosest(NodeId const& value, wstring const & toRing, bool safeMode) const
+    PartnerNodeSPtr const& RoutingTable::InternalFindClosest(NodeId const& value, std::wstring const & toRing, bool safeMode) const
     {
         if (site_.IsRingNameMatched(toRing))
         {
@@ -301,18 +300,18 @@ namespace Federation
         }
 
         bool isLocal = (&ring == &ring_);
-        size_t succOrSame = ring.FindSuccOrSamePosition(value);
-        size_t pred = ring.GetPred(succOrSame);
+        std::size_t succOrSame = ring.FindSuccOrSamePosition(value);
+        std::size_t pred = ring.GetPred(succOrSame);
 
         // to save the first routing (but may be unknown) node on both side, initialize them to avoid warning
-        size_t savedSuccOrSame = succOrSame;
-        size_t savedPred = pred;
+        std::size_t savedSuccOrSame = succOrSame;
+        std::size_t savedPred = pred;
 
         // try to find an routing and known node in the successor side, 
         // also save the first routing (but maybe unknown) node we found
         bool found = false;
         bool foundSuccRouting = false;
-        for (size_t i = 0; i < ring.Size; i++)
+        for (std::size_t i = 0; i < ring.Size; i++)
         {
             PartnerNodeSPtr const& currentNode = ring.GetNode(succOrSame);
 
@@ -344,7 +343,7 @@ namespace Federation
         // also save the first routing (but maybe unknown) node we found
         bool foundPredRouting = false;
 
-        for (size_t i = 0; i < ring.Size; i++)
+        for (std::size_t i = 0; i < ring.Size; i++)
         {
             PartnerNodeSPtr const& currentNode = ring.GetNode(pred);
 
@@ -408,7 +407,7 @@ namespace Federation
         return GetInternal(value);
     }
 
-    PartnerNodeSPtr RoutingTable::Get(NodeInstance const & value, wstring const & ringName) const
+    PartnerNodeSPtr RoutingTable::Get(NodeInstance const & value, std::wstring const & ringName) const
     {
         AcquireReadLock grab(lock_);
         PartnerNodeSPtr result = GetInternal(value.Id, ringName);
@@ -427,13 +426,13 @@ namespace Federation
         return GetInternal(value, &knownTable_);
     }
 
-    PartnerNodeSPtr RoutingTable::Get(NodeId value, wstring const & ringName) const
+    PartnerNodeSPtr RoutingTable::Get(NodeId value, std::wstring const & ringName) const
     {
         AcquireReadLock grab(lock_);
         return GetInternal(value, ringName);
     }
 
-    PartnerNodeSPtr const & RoutingTable::GetInternal(NodeId value, wstring const & ringName) const
+    PartnerNodeSPtr const & RoutingTable::GetInternal(NodeId value, std::wstring const & ringName) const
     {
         NodeRingBase const * ring;
         if (ringName.empty() || ringName == site_.RingName)
@@ -483,7 +482,7 @@ namespace Federation
     {
         if (ring->Size > 0)
         {
-            size_t succOrSame = ring->FindSuccOrSamePosition(value);
+            std::size_t succOrSame = ring->FindSuccOrSamePosition(value);
             PartnerNodeSPtr const& succOrSameNode = ring->GetNode(succOrSame);
             if (succOrSameNode->Id == value)
             {
@@ -519,10 +518,10 @@ namespace Federation
             return InternalConsiderExternalNode(nodeInfo);
         }
 
-        size_t knownPosition = knownTable_.FindSuccOrSamePosition(nodeInfo.Instance.Id);
+        std::size_t knownPosition = knownTable_.FindSuccOrSamePosition(nodeInfo.Instance.Id);
         PartnerNodeSPtr const& knownPtr = knownTable_.GetNode(knownPosition);
         bool existInKnown = (knownPtr->Id == nodeInfo.Instance.Id);
-        size_t routingPosition = ring_.FindSuccOrSamePosition(nodeInfo.Instance.Id);
+        std::size_t routingPosition = ring_.FindSuccOrSamePosition(nodeInfo.Instance.Id);
         PartnerNodeSPtr const& routingPtr = ring_.GetNode(routingPosition);
         bool existInRouting = (routingPtr->Id == nodeInfo.Instance.Id);
 
@@ -594,13 +593,13 @@ namespace Federation
         }
 
         // first check the known table
-        size_t newKnownPosition = knownPosition;
+        std::size_t newKnownPosition = knownPosition;
         bool tokenUpdateOnly = false;
 
         if (!existInKnown)
         {
             // no such node, add node
-            newKnownPosition = knownTable_.AddNode(make_shared<PartnerNode>(nodeInfo, site_), knownPosition);
+            newKnownPosition = knownTable_.AddNode(std::make_shared<PartnerNode>(nodeInfo, site_), knownPosition);
         }
         else if (knownPtr->Instance.InstanceId < nodeInfo.Instance.InstanceId)
         {
@@ -608,22 +607,22 @@ namespace Federation
             {
                 knownPtr->Target->TargetDown(knownPtr->Instance.InstanceId);
             }
-            knownTable_.ReplaceNode(knownPosition, make_shared<PartnerNode>(nodeInfo, site_));
+            knownTable_.ReplaceNode(knownPosition, std::make_shared<PartnerNode>(nodeInfo, site_));
         }
         else
         {
             if (knownPtr->Token.Version < nodeInfo.Token.Version && knownPtr->Phase < nodeInfo.Phase)
             {
-                knownTable_.ReplaceNode(knownPosition, make_shared<PartnerNode>(knownPtr, nodeInfo.Phase, nodeInfo.Token));
+                knownTable_.ReplaceNode(knownPosition, std::make_shared<PartnerNode>(knownPtr, nodeInfo.Phase, nodeInfo.Token));
             }
             else if (knownPtr->Token.Version < nodeInfo.Token.Version)
             {
-                knownTable_.ReplaceNode(knownPosition, make_shared<PartnerNode>(knownPtr, knownPtr->Phase, nodeInfo.Token));
+                knownTable_.ReplaceNode(knownPosition, std::make_shared<PartnerNode>(knownPtr, knownPtr->Phase, nodeInfo.Token));
                 tokenUpdateOnly = true;
             }
             else if (knownPtr->Phase < nodeInfo.Phase)
             {
-                knownTable_.ReplaceNode(knownPosition, make_shared<PartnerNode>(knownPtr, nodeInfo.Phase, knownPtr->Token));
+                knownTable_.ReplaceNode(knownPosition, std::make_shared<PartnerNode>(knownPtr, nodeInfo.Phase, knownPtr->Token));
             }
             else
             {
@@ -744,8 +743,8 @@ namespace Federation
         }
 
         NodeRingBase & externalRing = it->second;
-        size_t position = 0;
-        size_t newPosition = 0;
+        std::size_t position = 0;
+        std::size_t newPosition = 0;
         bool exist = false;
 
         if (externalRing.Size > 0)
@@ -760,11 +759,11 @@ namespace Federation
                     {
                         existingNode->Target->TargetDown(existingNode->Instance.InstanceId);
                     }
-                    externalRing.ReplaceNode(position, make_shared<PartnerNode>(nodeInfo, site_));
+                    externalRing.ReplaceNode(position, std::make_shared<PartnerNode>(nodeInfo, site_));
                 }
                 else if (existingNode->Phase < nodeInfo.Phase)
                 {
-                    externalRing.ReplaceNode(position, make_shared<PartnerNode>(existingNode, nodeInfo.Phase, nodeInfo.Token));
+                    externalRing.ReplaceNode(position, std::make_shared<PartnerNode>(existingNode, nodeInfo.Phase, nodeInfo.Token));
                 }
                 else
                 {
@@ -783,7 +782,7 @@ namespace Federation
 
         if (!exist)
         {
-            newPosition = externalRing.AddNode(make_shared<PartnerNode>(nodeInfo, site_), position);
+            newPosition = externalRing.AddNode(std::make_shared<PartnerNode>(nodeInfo, site_), position);
         }
 
         PartnerNodeSPtr const& newPtrAdded = externalRing.GetNode(newPosition);
@@ -792,7 +791,7 @@ namespace Federation
         return newPtrAdded;
     }
 
-    NodeIdRange RoutingTable::GetHood(vector<PartnerNodeSPtr>& vecNode) const
+    NodeIdRange RoutingTable::GetHood(std::vector<PartnerNodeSPtr>& vecNode) const
     {
         AcquireReadLock grab(lock_);
 
@@ -826,7 +825,7 @@ namespace Federation
         return result;
     }
 
-    void RoutingTable::GetPingTargets(vector<PartnerNodeSPtr>& vecNode) const
+    void RoutingTable::GetPingTargets(std::vector<PartnerNodeSPtr>& vecNode) const
     {
         AcquireReadLock grab(lock_);
 
@@ -851,7 +850,7 @@ namespace Federation
         }
     }
     
-    void RoutingTable::InternalGetExtendedHood(vector<PartnerNodeSPtr>& vecNode) const
+    void RoutingTable::InternalGetExtendedHood(std::vector<PartnerNodeSPtr>& vecNode) const
     {
         int predCount, succCount;
         if (static_cast<int>(ring_.Size) > hoodSize_ + hoodSize_)
@@ -864,7 +863,7 @@ namespace Federation
             succCount = 0;
         }
 
-        size_t index = ring_.ThisNode;
+        std::size_t index = ring_.ThisNode;
         for (int i = 0; i < predCount; i++)
         {
             index = ring_.GetPred(index);
@@ -879,7 +878,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::GetExtendedHood(vector<PartnerNodeSPtr>& vecNode) const
+    void RoutingTable::GetExtendedHood(std::vector<PartnerNodeSPtr>& vecNode) const
     {
         AcquireReadLock grab(lock_);
         InternalGetExtendedHood(vecNode);
@@ -889,7 +888,7 @@ namespace Federation
     {
         AcquireReadLock grab(lock_);
 
-        size_t index = ring_.ThisNode;
+        std::size_t index = ring_.ThisNode;
         index = ring_.GetPred(index);
         return ring_.GetNode(index);
     }
@@ -898,12 +897,12 @@ namespace Federation
     {
         AcquireReadLock grab(lock_);
 
-        size_t index = ring_.ThisNode;
+        std::size_t index = ring_.ThisNode;
         index = ring_.GetSucc(index);
         return ring_.GetNode(index);
     }
 
-    void RoutingTable::InternalExtendHood(NodeIdRange const& range, set<NodeInstance> const& shutdownNodes, set<NodeInstance> const* availableNodes, bool versionMatched)
+    void RoutingTable::InternalExtendHood(NodeIdRange const& range, std::set<NodeInstance> const& shutdownNodes, std::set<NodeInstance> const* availableNodes, bool versionMatched)
     {
         bool predExtended = TryExtendPredHood(range, shutdownNodes, availableNodes, versionMatched);
         bool succExtended = TryExtendSuccHood(range, shutdownNodes, availableNodes, versionMatched);
@@ -915,7 +914,7 @@ namespace Federation
         }
     }
 
-    bool RoutingTable::TryExtendPredHood(NodeIdRange const& range, set<NodeInstance> const& shutdownNodes, set<NodeInstance> const* availableNodes, bool versionMatched)
+    bool RoutingTable::TryExtendPredHood(NodeIdRange const& range, std::set<NodeInstance> const& shutdownNodes, std::set<NodeInstance> const* availableNodes, bool versionMatched)
     {
         if (knownTable_.IsPredHoodComplete())
         {
@@ -924,7 +923,7 @@ namespace Federation
 
         if (!versionMatched)
         {
-            vector<PartnerNodeSPtr> vecNode;
+            std::vector<PartnerNodeSPtr> vecNode;
             knownTable_.GetPredHood(vecNode);
 
             for (PartnerNodeSPtr const & node : vecNode)
@@ -991,7 +990,7 @@ namespace Federation
         return result;
     }
 
-    bool RoutingTable::TryExtendSuccHood(NodeIdRange const& range, set<NodeInstance> const& shutdownNodes, set<NodeInstance> const* availableNodes, bool versionMatched)
+    bool RoutingTable::TryExtendSuccHood(NodeIdRange const& range, std::set<NodeInstance> const& shutdownNodes, std::set<NodeInstance> const* availableNodes, bool versionMatched)
     {
         if (knownTable_.IsSuccHoodComplete())
         {
@@ -1000,7 +999,7 @@ namespace Federation
 
         if (!versionMatched)
         {
-            vector<PartnerNodeSPtr> vecNode;
+            std::vector<PartnerNodeSPtr> vecNode;
             knownTable_.GetSuccHood(vecNode);
 
             for (PartnerNodeSPtr const & node : vecNode)
@@ -1067,13 +1066,13 @@ namespace Federation
         return result;
     }
 
-    void RoutingTable::SetShutdown(NodeInstance const& shutdownNode, wstring const & ringName)
+    void RoutingTable::SetShutdown(NodeInstance const& shutdownNode, std::wstring const & ringName)
     {
         WriteLock grab(*this);
         InternalSetShutdown(shutdownNode, ringName);
     }
 
-    void RoutingTable::InternalSetShutdown(NodeInstance const& shutdownNode, wstring const & ringName)
+    void RoutingTable::InternalSetShutdown(NodeInstance const& shutdownNode, std::wstring const & ringName)
     {
         // first check the known table
         PartnerNodeSPtr const& knownPtr = GetInternal(shutdownNode.Id, ringName);
@@ -1089,7 +1088,7 @@ namespace Federation
         InternalConsider(FederationPartnerNodeHeader(shutdownNode->Instance, NodePhase::Shutdown, shutdownNode->Address, shutdownNode->LeaseAgentAddress, shutdownNode->LeaseAgentInstanceId, shutdownNode->Token, shutdownNode->NodeFaultDomainId, false, shutdownNode->RingName, shutdownNode->Flags));
     }
 
-    void RoutingTable::SetUnknown(NodeInstance const& unknownNode, wstring const & ringName)
+    void RoutingTable::SetUnknown(NodeInstance const& unknownNode, std::wstring const & ringName)
     {
         AcquireReadLock grab(lock_);
         PartnerNodeSPtr const& knownPtr = GetInternal(unknownNode.Id, ringName);
@@ -1099,7 +1098,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::SetUnknown(wstring const& unreachableAddress)
+    void RoutingTable::SetUnknown(std::wstring const& unreachableAddress)
     {
         AcquireReadLock grab(lock_);
 
@@ -1117,15 +1116,15 @@ namespace Federation
 
         WriteLock grab(*this);
 
-        vector<PartnerNodeSPtr> vecPredHood;
-        vector<PartnerNodeSPtr> vecSuccHood;
+        std::vector<PartnerNodeSPtr> vecPredHood;
+        std::vector<PartnerNodeSPtr> vecSuccHood;
         knownTable_.GetPredHood(vecPredHood);
         knownTable_.GetSuccHood(vecSuccHood);
 
         knownTable_.Clear();
         ring_.Clear();
 
-        for (size_t i = 0; i < vecPredHood.size(); i++)
+        for (std::size_t i = 0; i < vecPredHood.size(); i++)
         {
             PartnerNodeSPtr node = vecPredHood[i];
             knownTable_.AddNode(node);
@@ -1139,7 +1138,7 @@ namespace Federation
                 ring_.AddNode(node);
             }
         }
-        for (size_t i = 0; i < vecSuccHood.size(); i++)
+        for (std::size_t i = 0; i < vecSuccHood.size(); i++)
         {
             PartnerNodeSPtr node = vecSuccHood[i];
             knownTable_.AddNode(node);
@@ -1201,7 +1200,7 @@ namespace Federation
 		CheckHealth();
 	}
 
-    void RoutingTable::SetInitialLeasePartners(vector<PartnerNodeSPtr> const & partners)
+    void RoutingTable::SetInitialLeasePartners(std::vector<PartnerNodeSPtr> const & partners)
     {
         WriteLock grab(*this);
 
@@ -1281,18 +1280,18 @@ namespace Federation
         timer_->Cancel();
 
         PartnerNodeSPtr const& ptr = knownTable_.ThisNodePtr;
-        PartnerNodeSPtr newPtr = make_shared<PartnerNode>(*ptr);
+        PartnerNodeSPtr newPtr = std::make_shared<PartnerNode>(*ptr);
         knownTable_.ReplaceNode(knownTable_.ThisNode, newPtr);
         ring_.ReplaceNode(ring_.ThisNode, newPtr);
     }
 
-    PartnerNodeSPtr RoutingTable::ProcessNeighborHeaders(Message & message, NodeInstance const & from, wstring const & fromRing, bool instanceMatched)
+    PartnerNodeSPtr RoutingTable::ProcessNeighborHeaders(Message & message, NodeInstance const & from, std::wstring const & fromRing, bool instanceMatched)
     {
         PartnerNodeSPtr fromNode;
 
         //TODO: possible to always transfer one token only?
         FederationRoutingTokenHeader incomingTokens[2];
-        vector<FederationRoutingTokenHeader> rejectedTokens;
+        std::vector<FederationRoutingTokenHeader> rejectedTokens;
         bool accepted[2];
         int incomingTokenCount = 0;
         StopwatchTime now = Stopwatch::Now();
@@ -1301,8 +1300,8 @@ namespace Federation
 
         bool isInserting = (message.Action == FederationMessage::GetUnlockRequest().Action);
 
-        set<NodeInstance> shutdownNodes;
-        set<NodeInstance> availableNodes;
+        std::set<NodeInstance> shutdownNodes;
+        std::set<NodeInstance> availableNodes;
         FederationNeighborhoodRangeHeader neighborhoodRange;
         bool rangeFound = false;
         bool versionMatched = false;
@@ -1399,7 +1398,7 @@ namespace Federation
         {
             if (versionMatched)
             {
-                vector<NodeInstance> nodes;
+                std::vector<NodeInstance> nodes;
                 ring_.GetNodesInRange(knownTable_.GetRange(), nodes);
 
                 for (NodeInstance const & node : nodes)
@@ -1483,7 +1482,7 @@ namespace Federation
         return fromNode;
     }
 
-    PartnerNodeSPtr RoutingTable::ProcessNodeHeaders(Message & message, NodeInstance const & from, wstring const & fromRing)
+    PartnerNodeSPtr RoutingTable::ProcessNodeHeaders(Message & message, NodeInstance const & from, std::wstring const & fromRing)
     {
         PartnerNodeSPtr fromNode;
         FederationPartnerNodeHeader header;
@@ -1712,7 +1711,7 @@ namespace Federation
 #pragma region Token Related methods
 
     //This method should be called under routing table lock
-    void RoutingTable::TrySplitToken(PartnerNodeSPtr const & neighbor, vector<FederationRoutingTokenHeader> & tokens)
+    void RoutingTable::TrySplitToken(PartnerNodeSPtr const & neighbor, std::vector<FederationRoutingTokenHeader> & tokens)
     {
         RoutingToken oldToken(site_.Token);
         Split(neighbor, site_.Id, tokens, neighbor->Token.Version);
@@ -1725,7 +1724,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::CreateDepartMessages(vector<Transport::MessageUPtr> & messages, vector<PartnerNodeSPtr> & targets)
+    void RoutingTable::CreateDepartMessages(std::vector<Transport::MessageUPtr> & messages, std::vector<PartnerNodeSPtr> & targets)
     {
         WriteLock grab(*this);
 
@@ -1738,7 +1737,7 @@ namespace Federation
                 MessageUPtr departMessage = FederationMessage::GetDepart().CreateMessage();
                 TryReleaseToken(*departMessage, *it);
 
-                messages.push_back(move(departMessage));
+                messages.push_back(std::move(departMessage));
                 ++it;
             }
             else
@@ -1807,9 +1806,9 @@ namespace Federation
         StateMachineActionCollection actions;
 
         StopwatchTime nextCheck = CheckSuccEdge(actions);
-        nextCheck = min(nextCheck, CheckPredEdge(actions));
-        nextCheck = min(nextCheck, CheckToken(actions));
-        nextCheck = min(nextCheck, CheckInsertingNode(actions));
+        nextCheck = std::min(nextCheck, CheckPredEdge(actions));
+        nextCheck = std::min(nextCheck, CheckToken(actions));
+        nextCheck = std::min(nextCheck, CheckInsertingNode(actions));
 
         if (nextCheck == StopwatchTime::MaxValue)
         {
@@ -1827,8 +1826,8 @@ namespace Federation
         StopwatchTime now = Stopwatch::Now();
         FederationConfig const & config = FederationConfig::GetConfig();
 
-        nextCheck = min(nextCheck, CheckLivenessUpdateAction(actions));
-        nextCheck = min(nextCheck, now + config.RoutingTableHealthCheckInterval);
+        nextCheck = std::min(nextCheck, CheckLivenessUpdateAction(actions));
+        nextCheck = std::min(nextCheck, now + config.RoutingTableHealthCheckInterval);
 
         for (auto it = externalRings_.begin(); it != externalRings_.end(); ++it)
         {
@@ -1855,7 +1854,7 @@ namespace Federation
     {
         if (!isNeighborLostReported_)
         {
-            shared_ptr<SiteNode> site = site_.GetSiteNodeSPtr();
+            std::shared_ptr<SiteNode> site = site_.GetSiteNodeSPtr();
             Threadpool::Post([site] { site->OnNeighborhoodLost(); });
             isNeighborLostReported_ = true;
         }
@@ -1866,14 +1865,14 @@ namespace Federation
     {
         int neighborhoodCount = (isSuccDirection ? knownTable_.SuccHoodCount : knownTable_.PredHoodCount);
         auto message = FederationMessage::GetEdgeProbe().CreateMessage(EdgeProbeMessageBody(neighborhoodVersion_, isSuccDirection, neighborhoodCount));
-        actions.Add(make_unique<SendMessageAction>(move(message), target));
+        actions.Add(std::make_unique<SendMessageAction>(std::move(message), target));
     }
 
     void RoutingTable::CheckGapRecovery(NodeIdRange const & range)
     {
         StateMachineActionCollection actions;
         {
-            vector<NodeId> pendingVotes;
+            std::vector<NodeId> pendingVotes;
             bool completed = site_.GetVoteManager().CheckGapRecovery(range, pendingVotes);
 
             WriteLock grab(*this);
@@ -1910,7 +1909,7 @@ namespace Federation
                         SetShutdown(next);
                     }
 
-                    InternalExtendHood(range, set<NodeInstance>(), nullptr, true);
+                    InternalExtendHood(range, std::set<NodeInstance>(), nullptr, true);
 
                     WriteInfo(TraceGap,
                         "Successor gap {0} recovered: {1}",
@@ -1930,7 +1929,7 @@ namespace Federation
                         SetShutdown(prev);
                     }
 
-                    InternalExtendHood(range, set<NodeInstance>(), nullptr, true);
+                    InternalExtendHood(range, std::set<NodeInstance>(), nullptr, true);
 
                     WriteInfo(TraceGap,
                         "Predecessor gap {0} recovered: {1}",
@@ -1948,7 +1947,7 @@ namespace Federation
                 for (NodeId vote : pendingVotes)
                 {
                     MessageUPtr message = FederationMessage::GetTicketGapRequest().CreateMessage(TicketGapRequest(range));
-                    actions.Add(make_unique<GapRequestAction>(move(message), vote));
+                    actions.Add(std::make_unique<GapRequestAction>(std::move(message), vote));
                 }
             }
         }
@@ -2007,9 +2006,9 @@ namespace Federation
             else
             {
                 ReportNeighborhoodLost(wformatString("{0}-{1}", site_.Id, succProbeTarget_));
-                actions.Add(make_unique<GapCheckAction>(NodeIdRange(site_.Id, succProbeTarget_)));
+                actions.Add(std::make_unique<GapCheckAction>(NodeIdRange(site_.Id, succProbeTarget_)));
 
-                return max(succRecoveryTime_ + config.GlobalTicketLeaseDuration, now + config.EdgeProbeInterval);
+                return std::max(succRecoveryTime_ + config.GlobalTicketLeaseDuration, now + config.EdgeProbeInterval);
             }
         }
 
@@ -2026,7 +2025,7 @@ namespace Federation
 
         if (knownTable_.SuccHoodCount == 0)
         {
-            size_t index = ring_.FindSuccOrSamePosition(succProbeTarget_);
+            std::size_t index = ring_.FindSuccOrSamePosition(succProbeTarget_);
             if (ring_.GetNode(index)->Id == succProbeTarget_)
             {
                 index = ring_.GetSucc(index);
@@ -2059,7 +2058,7 @@ namespace Federation
         {
             succProbeTarget_ = site_.Id;
 
-            size_t index = knownTable_.SuccHoodEdge;
+            std::size_t index = knownTable_.SuccHoodEdge;
             bool found = false;
             while (!found)
             {
@@ -2107,7 +2106,7 @@ namespace Federation
                 PartnerNodeSPtr const & predTarget = GetInternal(predProbeTarget_, site_.RingName);
                 if (predTarget && predTarget->IsAvailable)
                 {
-                    actions.Add(make_unique<GapCheckAction>(NodeIdRange(predProbeTarget_, site_.Id)));
+                    actions.Add(std::make_unique<GapCheckAction>(NodeIdRange(predProbeTarget_, site_.Id)));
 				}
                 else
                 {
@@ -2131,7 +2130,7 @@ namespace Federation
 
         if (knownTable_.PredHoodCount == 0)
         {
-            size_t index = ring_.FindSuccOrSamePosition(predProbeTarget_);
+            std::size_t index = ring_.FindSuccOrSamePosition(predProbeTarget_);
             if (predRecoveryTime_ == StopwatchTime::Zero || ring_.GetNode(index)->Id != predProbeTarget_)
             {
                 index = ring_.GetPred(index);
@@ -2155,7 +2154,7 @@ namespace Federation
         {
             predProbeTarget_ = site_.Id;
 
-            size_t index = knownTable_.PredHoodEdge;
+            std::size_t index = knownTable_.PredHoodEdge;
             bool found = false;
             while (!found)
             {
@@ -2250,7 +2249,7 @@ namespace Federation
                 site_.Id, body.GetVersion(), from);
         }
 
-        site_.Send(move(reply), oneWayReceiverContext.From);
+        site_.Send(std::move(reply), oneWayReceiverContext.From);
     }
 
     void RoutingTable::RingAdjustOneWayMessageHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
@@ -2342,11 +2341,11 @@ namespace Federation
         if ((next->IsRouting) &&
             (next->Token.Contains(id) || !prev->IsRouting || nextDist < prevDist))
         {
-            actions.Add(make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), next));
+            actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), next));
         }
         else if (prev->IsRouting)
         {
-            actions.Add(make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), prev));
+            actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), prev));
         }
         else
         {
@@ -2362,14 +2361,14 @@ namespace Federation
     {
         RoutingToken & token = site_.GetTokenForUpdate();
 
-        size_t index = ring_.GetSucc(ring_.ThisNode);
+        std::size_t index = ring_.GetSucc(ring_.ThisNode);
         PartnerNodeSPtr const & neighbor = ring_.GetNode(index);
         if (token.Contains(neighbor->Id) && neighbor->IsRouting)
         {
             WriteTokenInfo(TraceTransfer,
                 "{0} transferring token to {1}",
                 site_.Id, neighbor->Id);
-            actions.Add(make_unique<SendMessageAction>(CreateTokenTransferMessage(neighbor), neighbor));
+            actions.Add(std::make_unique<SendMessageAction>(CreateTokenTransferMessage(neighbor), neighbor));
             return Stopwatch::Now() + FederationConfig::GetConfig().TokenProbeInterval;
         }
 
@@ -2400,7 +2399,7 @@ namespace Federation
                 WriteTokenInfo(TraceTransfer,
                     "{0} transferring token to {1}",
                     site_.Id, target->Id);
-                actions.Add(make_unique<SendMessageAction>(CreateTokenTransferMessage(target), target));
+                actions.Add(std::make_unique<SendMessageAction>(CreateTokenTransferMessage(target), target));
             }
             else if(lastSuccTokenProbe_ + FederationConfig::GetConfig().TokenProbeInterval < Stopwatch::Now())
             {
@@ -2408,7 +2407,7 @@ namespace Federation
                 WriteTokenInfo(TraceRequest,
                     "{0} requesting token from {1}",
                     site_.Id, target->Id);
-                actions.Add(make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), target));
+                actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), target));
             }
 
             return Stopwatch::Now() + FederationConfig::GetConfig().TokenProbeInterval;
@@ -2450,7 +2449,7 @@ namespace Federation
                 WriteTokenInfo(TraceProbe,
                     "{0} sending successor probe to {1}, last probe sent at {2}",
                     site_.Id, to->Id, lastSuccTokenProbe_);
-                actions.Add(make_unique<SendMessageAction>(move(message), to));
+                actions.Add(std::make_unique<SendMessageAction>(std::move(message), to));
                 lastSuccTokenProbe_ = Stopwatch::Now();
                 tokenProbeThrottle_.Add();
             }
@@ -2467,14 +2466,14 @@ namespace Federation
     {
         RoutingToken & token = site_.GetTokenForUpdate();
 
-        size_t index = ring_.GetPred(ring_.ThisNode);
+        std::size_t index = ring_.GetPred(ring_.ThisNode);
         PartnerNodeSPtr const & neighbor = ring_.GetNode(index);
         if (token.Contains(neighbor->Id) && neighbor->IsRouting)
         {
             WriteTokenInfo(TraceTransfer,
                 "{0} transferring token to {1}",
                 site_.Id, neighbor->Id);
-            actions.Add(make_unique<SendMessageAction>(CreateTokenTransferMessage(neighbor), neighbor));
+            actions.Add(std::make_unique<SendMessageAction>(CreateTokenTransferMessage(neighbor), neighbor));
             return Stopwatch::Now() + FederationConfig::GetConfig().TokenProbeInterval;
         }
 
@@ -2505,7 +2504,7 @@ namespace Federation
                 WriteTokenInfo(TraceTransfer,
                     "{0} transferring token to {1}",
                     site_.Id, target->Id);
-                actions.Add(make_unique<SendMessageAction>(CreateTokenTransferMessage(target), target));
+                actions.Add(std::make_unique<SendMessageAction>(CreateTokenTransferMessage(target), target));
             }
             else if(lastPredTokenProbe_ + FederationConfig::GetConfig().TokenProbeInterval < Stopwatch::Now())
             {
@@ -2513,7 +2512,7 @@ namespace Federation
                 WriteTokenInfo(TraceRequest,
                     "{0} requesting token from {1}",
                     site_.Id, target->Id);
-                actions.Add(make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), target));
+                actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetTokenRequest().CreateMessage(), target));
             }
 
             return Stopwatch::Now() + FederationConfig::GetConfig().TokenProbeInterval;
@@ -2551,7 +2550,7 @@ namespace Federation
                 WriteTokenInfo(TraceProbe,
                     "{0} sending pred probe to {1}, last probe sent at {2}",
                     site_.Id, to->Id, lastPredTokenProbe_);
-                actions.Add(make_unique<SendMessageAction>(move(message), to));
+                actions.Add(std::make_unique<SendMessageAction>(std::move(message), to));
                 lastPredTokenProbe_ = Stopwatch::Now();
             }
             else
@@ -2586,7 +2585,7 @@ namespace Federation
         StopwatchTime succCheck = CheckSuccToken(actions);
         StopwatchTime predCheck = CheckPredToken(actions);
 
-        return min(succCheck, predCheck);
+        return std::min(succCheck, predCheck);
     }
 
     void RoutingTable::TokenTransferRequestMessageHandler(Message &, OneWayReceiverContext & oneWayReceiverContext)
@@ -2599,7 +2598,7 @@ namespace Federation
 
         if(tokenTransferMessage)
         {
-            site_.Send(move(tokenTransferMessage), oneWayReceiverContext.From);
+            site_.Send(std::move(tokenTransferMessage), oneWayReceiverContext.From);
         }
         else
         {
@@ -2620,7 +2619,7 @@ namespace Federation
     {
         if (oneWayReceiverContext.FromInstance == oneWayReceiverContext.From->Instance)
         {
-            vector<FederationRoutingTokenHeader>* rejectedTokens = message.TryGetProperty<vector<FederationRoutingTokenHeader>>(Constants::RejectedTokenKey);
+            std::vector<FederationRoutingTokenHeader>* rejectedTokens = message.TryGetProperty<std::vector<FederationRoutingTokenHeader>>(Constants::RejectedTokenKey);
             if(rejectedTokens && rejectedTokens->size() > 0)
             {
                 auto tokenTransferRejectMessage = FederationMessage::GetTokenTransferReject().CreateMessage();
@@ -2630,12 +2629,12 @@ namespace Federation
                     tokenTransferRejectMessage->Headers.Add<FederationRoutingTokenHeader>(tokenHeader);
                 }
 
-                site_.Send(move(tokenTransferRejectMessage), oneWayReceiverContext.From);
+                site_.Send(std::move(tokenTransferRejectMessage), oneWayReceiverContext.From);
             }
             else
             {
                 auto tokenTransferAcceptMessage = FederationMessage::GetTokenTransferAccept().CreateMessage();
-                site_.Send(move(tokenTransferAcceptMessage), oneWayReceiverContext.From);
+                site_.Send(std::move(tokenTransferAcceptMessage), oneWayReceiverContext.From);
             }
         }
 
@@ -2644,7 +2643,7 @@ namespace Federation
 
     void RoutingTable::UpdateProbeHeader(FederationTraceProbeHeader & probeHeader)
     {
-        for (size_t i = probeHeader.TraceProbeNodes.size() - 1; i > 0; i--)
+        for (std::size_t i = probeHeader.TraceProbeNodes.size() - 1; i > 0; i--)
         {
             TraceProbeNode const & target = probeHeader.TraceProbeNodes[i - 1];
             PartnerNodeSPtr const & node = GetInternal(target.Instance.Id, &knownTable_);
@@ -2738,7 +2737,7 @@ namespace Federation
 
         if (reply && to)
         {
-            site_.Send(move(reply), to);
+            site_.Send(std::move(reply), to);
         }
 
         oneWayReceiverContext.Accept();
@@ -2790,7 +2789,7 @@ namespace Federation
                     return;
                 }
 
-                vector<FederationRoutingTokenHeader> tokens;
+                std::vector<FederationRoutingTokenHeader> tokens;
                 bool tokenRecovered = false;
                 PartnerNodeSPtr origin = GetInternal(echoHeader.Origin);
                 if (echoHeader.Origin.Match(site_.Instance))
@@ -2815,7 +2814,7 @@ namespace Federation
                         FederationRoutingTokenHeader token = site_.GetTokenForUpdate().SplitSuccToken(origin, echoHeader.SourceVersion, site_.Id);
                         if (!token.IsEmpty)
                         {
-                            succPendingTransfer_ = make_unique<FederationRoutingTokenHeader>(token);
+                            succPendingTransfer_ = std::make_unique<FederationRoutingTokenHeader>(token);
                             tokens.push_back(token);
                         }
                     }
@@ -2831,7 +2830,7 @@ namespace Federation
                         FederationRoutingTokenHeader token = site_.GetTokenForUpdate().SplitPredToken(origin, echoHeader.SourceVersion, site_.Id);
                         if (!token.IsEmpty)
                         {
-                            predPendingTransfer_ = make_unique<FederationRoutingTokenHeader>(token);
+                            predPendingTransfer_ = std::make_unique<FederationRoutingTokenHeader>(token);
                             tokens.push_back(token);
                         }
                     }
@@ -2905,7 +2904,7 @@ namespace Federation
 
         if(reply)
         {
-            site_.Send(move(reply), to);
+            site_.Send(std::move(reply), to);
         }
         oneWayReceiverContext.Accept();
     }
@@ -2916,11 +2915,11 @@ namespace Federation
         return site_.Token;
     }
 
-    RoutingToken RoutingTable::GetRoutingTokenAndShutdownNodes(vector<NodeInstance> & shutdownNodes) const
+    RoutingToken RoutingTable::GetRoutingTokenAndShutdownNodes(std::vector<NodeInstance> & shutdownNodes) const
     {
         AcquireReadLock grab(lock_);
 
-        vector<PartnerNodeSPtr> neighbors;
+        std::vector<PartnerNodeSPtr> neighbors;
         knownTable_.GetHood(neighbors);
 
         for (PartnerNodeSPtr const & neighbor : neighbors)
@@ -2963,7 +2962,7 @@ namespace Federation
     void RoutingTable::VerifyProbePath(FederationTraceProbeHeader & probeHeader, PartnerNodeSPtr & to, bool ignoreStaleInfo)
     {
         to = nullptr;
-        vector<PartnerNodeSPtr> neighbors;
+        std::vector<PartnerNodeSPtr> neighbors;
         if(probeHeader.IsSuccDirection)
         {
             knownTable_.GetPredHood(neighbors);
@@ -2978,8 +2977,8 @@ namespace Federation
             return;
         }
 
-        size_t probeNodesIndex = probeHeader.TraceProbeNodes.size();
-        size_t neighborIndex = neighbors.size();
+        std::size_t probeNodesIndex = probeHeader.TraceProbeNodes.size();
+        std::size_t neighborIndex = neighbors.size();
         PartnerNodeSPtr neighbor;
         LargeInteger distanceToNeighbor;
         bool moveNext = true;
@@ -3063,7 +3062,7 @@ namespace Federation
         }
     }
 
-    MessageUPtr RoutingTable::CreateTokenTransferMessage(PartnerNodeSPtr const & to, vector<FederationRoutingTokenHeader> const & tokens)
+    MessageUPtr RoutingTable::CreateTokenTransferMessage(PartnerNodeSPtr const & to, std::vector<FederationRoutingTokenHeader> const & tokens)
     {
         auto tokenTransferMessage = FederationMessage::GetTokenTransfer().CreateMessage();
 
@@ -3076,12 +3075,12 @@ namespace Federation
             tokenTransferMessage->Headers.Add<FederationRoutingTokenHeader>(token);
         }
 
-        return move(tokenTransferMessage);
+        return std::move(tokenTransferMessage);
     }
 
     MessageUPtr RoutingTable::CreateTokenTransferMessage(PartnerNodeSPtr const & from)
     {
-        vector<FederationRoutingTokenHeader> tokens;
+        std::vector<FederationRoutingTokenHeader> tokens;
         TrySplitToken(from, tokens);
 
         if (tokens.size() == 0)
@@ -3105,7 +3104,7 @@ namespace Federation
 
         auto probeMessage = FederationMessage::GetTokenProbe().CreateMessage();
 
-        vector<PartnerNodeSPtr> nodes;
+        std::vector<PartnerNodeSPtr> nodes;
         if(successorDirection)
         {
             knownTable_.GetSuccHood(nodes);
@@ -3115,7 +3114,7 @@ namespace Federation
             knownTable_.GetPredHood(nodes);
         }
 
-        vector<PartnerNodeSPtr>::reverse_iterator reverseIterator;
+        std::vector<PartnerNodeSPtr>::reverse_iterator reverseIterator;
         for ( reverseIterator=nodes.rbegin() ; reverseIterator < nodes.rend(); ++reverseIterator )
         {
             if (header.TraceProbeNodes.size() < 100 || (*reverseIterator)->IsAvailable)
@@ -3136,7 +3135,7 @@ namespace Federation
             probeMessage->Headers.Add<FederationTraceProbeHeader>(header);
         }
 
-        return move(probeMessage);
+        return std::move(probeMessage);
     }
 
     MessageUPtr RoutingTable::PrepareEchoMessage(FederationTraceProbeHeader probeHeader)
@@ -3147,7 +3146,7 @@ namespace Federation
         PartnerNodeSPtr origin = GetInternal(probeHeader.TraceProbeNodes[0].Instance);
         if(origin)
         {
-            vector<FederationRoutingTokenHeader> tokens;
+            std::vector<FederationRoutingTokenHeader> tokens;
             TrySplitToken(origin, tokens);
             //TODO: verify if this is an assertion I can make
             //ASSERT_IF(tokens.size() > 1, "There should be only one token split on recovery");
@@ -3162,14 +3161,14 @@ namespace Federation
             {
                 if(probeHeader.IsSuccDirection)
                 {
-                    succPendingTransfer_ = make_unique<FederationRoutingTokenHeader>(NodeIdRange(token.Range.End.SuccWalk(LargeInteger::One), 
+                    succPendingTransfer_ = std::make_unique<FederationRoutingTokenHeader>(NodeIdRange(token.Range.End.SuccWalk(LargeInteger::One),
                         probeHeader.Range.Begin.PredWalk(LargeInteger::One)),
                         token.Version,
                         probeHeader.GetSourceVersion());
                 }
                 else
                 {
-                    predPendingTransfer_ = make_unique<FederationRoutingTokenHeader>(NodeIdRange(probeHeader.Range.End.SuccWalk(LargeInteger::One), 
+                    predPendingTransfer_ = std::make_unique<FederationRoutingTokenHeader>(NodeIdRange(probeHeader.Range.End.SuccWalk(LargeInteger::One),
                         token.Range.Begin.PredWalk(LargeInteger::One)),
                         token.Version,
                         probeHeader.GetSourceVersion());
@@ -3189,7 +3188,7 @@ namespace Federation
             FederationTokenEchoHeader header(site_.Token.Range, site_.Token.Version, probeHeader.GetSourceVersion(), site_.Instance);
             tokenEchoMessage->Headers.Add<FederationTokenEchoHeader>(header);
 
-            return move(tokenEchoMessage);
+            return std::move(tokenEchoMessage);
         }
         else
         {
@@ -3201,7 +3200,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::Split(PartnerNodeSPtr const & neighbor, NodeId const & ownerId, vector<FederationRoutingTokenHeader> & tokens, std::uint64_t targetVersion)
+    void RoutingTable::Split(PartnerNodeSPtr const & neighbor, NodeId const & ownerId, std::vector<FederationRoutingTokenHeader> & tokens, std::uint64_t targetVersion)
     {
         RoutingToken & token = site_.GetTokenForUpdate();
         RoutingToken neighborToken = neighbor->Token;
@@ -3214,8 +3213,8 @@ namespace Federation
             if (token.IsFull)
             {
                 tokenHeader = token.SplitFullToken(neighbor, targetVersion, ownerId);
-                succPendingTransfer_ = make_unique<FederationRoutingTokenHeader>(tokenHeader);
-                predPendingTransfer_= make_unique<FederationRoutingTokenHeader>(tokenHeader);
+                succPendingTransfer_ = std::make_unique<FederationRoutingTokenHeader>(tokenHeader);
+                predPendingTransfer_= std::make_unique<FederationRoutingTokenHeader>(tokenHeader);
                 tokens.push_back(tokenHeader);
             }
             else
@@ -3226,12 +3225,12 @@ namespace Federation
                 if (succDist <= succToken)
                 {
                     tokenHeader = token.SplitSuccToken(neighbor, targetVersion, ownerId);
-                    succPendingTransfer_ = make_unique<FederationRoutingTokenHeader>(tokenHeader);
+                    succPendingTransfer_ = std::make_unique<FederationRoutingTokenHeader>(tokenHeader);
                 }
                 else
                 {
                     tokenHeader = token.SplitPredToken(neighbor, targetVersion, ownerId);
-                    predPendingTransfer_= make_unique<FederationRoutingTokenHeader>(tokenHeader);
+                    predPendingTransfer_= std::make_unique<FederationRoutingTokenHeader>(tokenHeader);
                 }
 
                 ASSERT_IF(token.IsEmpty, "{0} split for {1} returns empty token",
@@ -3246,7 +3245,7 @@ namespace Federation
                 tokenHeader = token.SplitSuccToken(neighbor, targetVersion, ownerId);
                 if (!token.IsEmpty)
                 {
-                    succPendingTransfer_ = make_unique<FederationRoutingTokenHeader>(tokenHeader);
+                    succPendingTransfer_ = std::make_unique<FederationRoutingTokenHeader>(tokenHeader);
                     tokens.push_back(tokenHeader);
                 }
             }
@@ -3256,7 +3255,7 @@ namespace Federation
                 tokenHeader = token.SplitPredToken(neighbor, targetVersion, ownerId);
                 if (!token.IsEmpty)
                 {
-                    predPendingTransfer_= make_unique<FederationRoutingTokenHeader>(tokenHeader);
+                    predPendingTransfer_= std::make_unique<FederationRoutingTokenHeader>(tokenHeader);
                     tokens.push_back(tokenHeader);
                 }
             }
@@ -3295,7 +3294,7 @@ namespace Federation
 
     StopwatchTime RoutingTable::CheckInsertingNode(StateMachineActionCollection & actions)
     {
-        vector<PartnerNodeSPtr> nodes;
+        std::vector<PartnerNodeSPtr> nodes;
         knownTable_.GetHood(nodes);
 
         TimeSpan timeout = FederationConfig::GetConfig().TokenAcquireTimeout;
@@ -3310,7 +3309,7 @@ namespace Federation
 
                 if (node->LastUpdated + timeout < now)
                 {
-                    actions.Add(make_unique<LivenessQueryAction>(node));
+                    actions.Add(std::make_unique<LivenessQueryAction>(node));
                 }
             }
         }
@@ -3324,7 +3323,7 @@ namespace Federation
 
         StopwatchTime now = Stopwatch::Now();
 
-        bool capacityExceeded = (knownTable_.Size > static_cast<size_t>(config.RoutingTableCapacity));
+        bool capacityExceeded = (knownTable_.Size > static_cast<std::size_t>(config.RoutingTableCapacity));
         bool removeDownNeighbor = (capacityExceeded || knownTable_.GetHoodCount() > config.MaxNodesToKeepInNeighborhood);
         if (!capacityExceeded && !removeDownNeighbor && now < lastCompactTime_ + config.RoutingTableCompactInterval)
         {
@@ -3338,8 +3337,8 @@ namespace Federation
 
         StopwatchTime timeBound = now - knownTable_.NeighborhoodExchangeInterval;
 
-        size_t i = 0;
-        size_t j = 0;
+        std::size_t i = 0;
+        std::size_t j = 0;
         while (i < knownTable_.Size)
         {
             PartnerNodeSPtr const & node = knownTable_.GetNode(i);
@@ -3391,21 +3390,21 @@ namespace Federation
         }
     }
 
-    void RoutingTable::InternalPartitionRanges(NodeIdRange const & range, size_t start, size_t end, size_t count, vector<PartnerNodeSPtr> & targets, vector<NodeIdRange> & subRanges) const
+    void RoutingTable::InternalPartitionRanges(NodeIdRange const & range, std::size_t start, std::size_t end, std::size_t count, std::vector<PartnerNodeSPtr> & targets, std::vector<NodeIdRange> & subRanges) const
     {
-        size_t nodeCount = (end >= start ? end - start + 1 : end + ring_.Size - start + 1);
+        std::size_t nodeCount = (end >= start ? end - start + 1 : end + ring_.Size - start + 1);
 
         NodeId subStart = range.Begin;
-        size_t index = start;
-        for (size_t i = 0; i < count; i++)
+        std::size_t index = start;
+        for (std::size_t i = 0; i < count; i++)
         {
-            size_t subCount = nodeCount / count;
+            std::size_t subCount = nodeCount / count;
             if (i < nodeCount % count)
             {
                 subCount++;
             }
 
-            size_t nextIndex = (index + subCount) % ring_.Size;
+            std::size_t nextIndex = (index + subCount) % ring_.Size;
             NodeId subEnd;
             if (i < count - 1)
             {
@@ -3426,7 +3425,7 @@ namespace Federation
         }
     }
 
-    NodeIdRange RoutingTable::PartitionRanges(NodeIdRange const & range, vector<PartnerNodeSPtr> & targets, vector<NodeIdRange> & subRanges, bool excludeNeighborhood) const
+    NodeIdRange RoutingTable::PartitionRanges(NodeIdRange const & range, std::vector<PartnerNodeSPtr> & targets, std::vector<NodeIdRange> & subRanges, bool excludeNeighborhood) const
     {
         AcquireReadLock grab(lock_);
 
@@ -3447,20 +3446,20 @@ namespace Federation
         NodeIdRange range1, range2;
         range.Subtract(excludeRange, range1, range2);
 
-        size_t start1, end1, start2, end2;
-        size_t nodeCount1 = ring_.GetNodesInRange(range1, start1, end1);
-        size_t nodeCount2 = ring_.GetNodesInRange(range2, start2, end2);
+        std::size_t start1, end1, start2, end2;
+        std::size_t nodeCount1 = ring_.GetNodesInRange(range1, start1, end1);
+        std::size_t nodeCount2 = ring_.GetNodesInRange(range2, start2, end2);
         if (nodeCount1 == 0 && nodeCount2 == 0)
         {
             return excludeRange;
         }
 
-        size_t count = static_cast<size_t>(FederationConfig::GetConfig().BroadcastPropagationFactor);
-        size_t nodeCount = nodeCount1 + nodeCount2;
-        size_t count1, count2;
+        std::size_t count = static_cast<std::size_t>(FederationConfig::GetConfig().BroadcastPropagationFactor);
+        std::size_t nodeCount = nodeCount1 + nodeCount2;
+        std::size_t count1, count2;
         if (nodeCount > count)
         {
-            count1 = static_cast<size_t>(floor(static_cast<float>(count) * nodeCount1 / nodeCount + 0.5f));
+            count1 = static_cast<std::size_t>(floor(static_cast<float>(count) * nodeCount1 / nodeCount + 0.5f));
             count2 = count - count1;
             if (count1 == 0 && nodeCount1 > 0)
             {
@@ -3490,14 +3489,14 @@ namespace Federation
         StopwatchTime now = Stopwatch::Now();
         StopwatchTime result = now + FederationConfig::GetConfig().LivenessUpdateInterval;
 
-        for (size_t i = 0; i < ring_.Size; i++)
+        for (std::size_t i = 0; i < ring_.Size; i++)
         {
             PartnerNodeSPtr const & target = ring_.GetNode(i);
             if (!knownTable_.WithinHoodRange(target->Id))
             {
                 if (now >= target->NextLivenessUpdate)
                 {
-                    actions.Add(make_unique<SendMessageAction>(FederationMessage::GetLivenessUpdate().CreateMessage(), target));
+                    actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetLivenessUpdate().CreateMessage(), target));
                 }
                 else if (target->NextLivenessUpdate < result)
                 {
@@ -3515,7 +3514,7 @@ namespace Federation
         oneWayReceiverContext.Accept();
     }
 
-    void RoutingTable::ReportNeighborhoodLost(wstring const & extraDescription)
+    void RoutingTable::ReportNeighborhoodLost(std::wstring const & extraDescription)
     {
         TimeSpan ttl =  FederationConfig::GetConfig().GlobalTicketLeaseDuration;
         StopwatchTime now = Stopwatch::Now();
@@ -3556,9 +3555,9 @@ namespace Federation
         gapReportTime_ = StopwatchTime::Zero;
     }
 
-    vector<NodeInstance> RoutingTable::RemoveDownNodes(vector<NodeInstance> & nodes)
+    std::vector<NodeInstance> RoutingTable::RemoveDownNodes(std::vector<NodeInstance> & nodes)
     {
-        vector<NodeInstance> downNodes;
+        std::vector<NodeInstance> downNodes;
 
         AcquireReadLock grab(lock_);
 
@@ -3583,7 +3582,7 @@ namespace Federation
         {
             if (!site_.IsRingNameMatched(it->RingName) && externalRings_.find(it->RingName) == externalRings_.end())
             {
-                externalRings_.insert(make_pair(it->RingName, ExternalRing(site_, it->RingName)));
+                externalRings_.insert(std::make_pair(it->RingName, ExternalRing(site_, it->RingName)));
             }
         }
 
@@ -3593,7 +3592,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::GetExternalRings(vector<wstring> & externalRings)
+    void RoutingTable::GetExternalRings(std::vector<std::wstring> & externalRings)
     {
         AcquireReadLock grab(lock_);
 
@@ -3642,7 +3641,7 @@ namespace Federation
 
     void RoutingTable::IncreaseGlobalTimeUpperLimitForNodes(TimeSpan delta)
     {
-        for (size_t i = 0; i < knownTable_.Size; i++)
+        for (std::size_t i = 0; i < knownTable_.Size; i++)
         {
             PartnerNodeSPtr const & node = knownTable_.GetNode(i);
             if (node->Id != site_.Id)
@@ -3652,7 +3651,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::Test_GetUpNodesOutsideNeighborhood(vector<NodeInstance> & nodes) const
+    void RoutingTable::Test_GetUpNodesOutsideNeighborhood(std::vector<NodeInstance> & nodes) const
     {
         AcquireReadLock grab(lock_);
 
@@ -3682,7 +3681,7 @@ namespace Federation
         implicitLeaseContext_.ReportImplicitArbitrationResult(result);
     }
 
-    void RoutingTable::ReportArbitrationQueryResult(wstring const & address, std::int64_t instance, StopwatchTime remoteResult)
+    void RoutingTable::ReportArbitrationQueryResult(std::wstring const & address, std::int64_t instance, StopwatchTime remoteResult)
     {
         WriteLock grab(*this);
         implicitLeaseContext_.ReportArbitrationQueryResult(address, instance, remoteResult);
@@ -3780,7 +3779,7 @@ namespace Federation
         ImplicitArbitrationAction(ArbitrationType::Enum type, PartnerNodeSPtr const & remote, int count1, int count2)
             :   type_(type),
                 remote_(remote->LeaseAgentAddress, remote->LeaseAgentInstanceId), 
-                extraData_((min(count2, 15) << 4) + min(count1, 15))
+                extraData_((std::min(count2, 15) << 4) + std::min(count1, 15))
         {
         }
 
@@ -3791,7 +3790,7 @@ namespace Federation
             siteNode.GetVoteManager().Arbitrate(local, remote_, TimeSpan::Zero, TimeSpan::Zero, 0, 0, extraData_, type_);
         }
 
-        wstring ToString()
+        std::wstring ToString()
         {
             return wformatString("{0} {1}", type_, remote_);
         }
@@ -3956,7 +3955,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::ImplicitLeaseContext::ReportArbitrationQueryResult(wstring const & address, std::int64_t instance, StopwatchTime remoteResult)
+    void RoutingTable::ImplicitLeaseContext::ReportArbitrationQueryResult(std::wstring const & address, std::int64_t instance, StopwatchTime remoteResult)
     {
         FederationConfig const & config = FederationConfig::GetConfig();
         if (succQuery_)
@@ -4027,25 +4026,25 @@ namespace Federation
                 succArbitration_ = 0;
             }
 
-            StopwatchTime expireTime = max(succLease_, cycleStartTime_) + config.ImplicitLeaseInterval;
+            StopwatchTime expireTime = std::max(succLease_, cycleStartTime_) + config.ImplicitLeaseInterval;
             if (now > expireTime - config.RoutingTableHealthCheckInterval)
             {
                 arbitrationStartTime_ = now;
-                arbitrationEndTime_ = min(expireTime, arbitrationStartTime_) + config.ArbitrationTimeout;
+                arbitrationEndTime_ = std::min(expireTime, arbitrationStartTime_) + config.ArbitrationTimeout;
                 ++succArbitration_;
-                actions.Add(make_unique<ImplicitArbitrationAction>(ArbitrationType::Implicit, succ_, succArbitration_, now > predLease_ && predArbitration_ == 0 ? 1 : predArbitration_));
+                actions.Add(std::make_unique<ImplicitArbitrationAction>(ArbitrationType::Implicit, succ_, succArbitration_, now > predLease_ && predArbitration_ == 0 ? 1 : predArbitration_));
                 WriteInfo(TraceImplicitLease, site_.IdString, "Start succ implicit arbitration with {0}: expire {1}/{2}, succLease: {3}, cycleStart: {4}, count={5}",
                     succInstance_, monitorExpire, subjectExpire, succLease_, cycleStartTime_, succArbitration_);
             }
             else if (queryStartTime_ == StopwatchTime::Zero &&
                 now > monitorExpire + config.MaxArbitrationTimeout &&
-                now > max(succLease_, succStartTime_) + queryInterval + config.MaxLeaseDuration &&
+                now > std::max(succLease_, succStartTime_) + queryInterval + config.MaxLeaseDuration &&
                 now > succQueryResult_ + queryInterval + config.LeaseSuspendTimeout &&
                 succ_->IsExtendedArbitrationEnabled())
             {
                 queryStartTime_ = now;
                 succQuery_ = true;
-                actions.Add(make_unique<ImplicitArbitrationAction>(ArbitrationType::Query, succ_, succArbitration_, predArbitration_));
+                actions.Add(std::make_unique<ImplicitArbitrationAction>(ArbitrationType::Query, succ_, succArbitration_, predArbitration_));
                 WriteInfo(TraceImplicitLease, site_.IdString, "Start succ arbitration query {0}: expire: {1}/{2}, last query result: {3}, succ start: {4}",
                     succInstance_, monitorExpire, subjectExpire, succQueryResult_, succStartTime_);
             }
@@ -4068,25 +4067,25 @@ namespace Federation
                 predArbitration_ = 0;
             }
 
-            StopwatchTime expireTime = max(predLease_, cycleStartTime_) + config.ImplicitLeaseInterval;
+            StopwatchTime expireTime = std::max(predLease_, cycleStartTime_) + config.ImplicitLeaseInterval;
             if (now > expireTime - config.RoutingTableHealthCheckInterval)
             {
                 arbitrationStartTime_ = now;
-                arbitrationEndTime_ = min(expireTime, arbitrationStartTime_) + config.ArbitrationTimeout;
+                arbitrationEndTime_ = std::min(expireTime, arbitrationStartTime_) + config.ArbitrationTimeout;
                 ++predArbitration_;
-                actions.Add(make_unique<ImplicitArbitrationAction>(ArbitrationType::Implicit, pred_, predArbitration_, now > succLease_ && succArbitration_ == 0 ? 1 : succArbitration_));
+                actions.Add(std::make_unique<ImplicitArbitrationAction>(ArbitrationType::Implicit, pred_, predArbitration_, now > succLease_ && succArbitration_ == 0 ? 1 : succArbitration_));
                 WriteInfo(TraceImplicitLease, site_.IdString, "Start pred implicit arbitration with {0}: expire {1}/{2}, predLease: {3}, cycleStart: {4}, count={5}",
                     predInstance_, monitorExpire, subjectExpire, predLease_, cycleStartTime_, predArbitration_);
             }
             else if (queryStartTime_ == StopwatchTime::Zero &&
                 now > monitorExpire + config.MaxArbitrationTimeout &&
-                now > max(predLease_, predStartTime_) + queryInterval + config.MaxLeaseDuration &&
+                now > std::max(predLease_, predStartTime_) + queryInterval + config.MaxLeaseDuration &&
                 now > predQueryResult_ + queryInterval + config.LeaseSuspendTimeout &&
                 pred_->IsExtendedArbitrationEnabled())
             {
                 queryStartTime_ = now;
                 predQuery_ = true;
-                actions.Add(make_unique<ImplicitArbitrationAction>(ArbitrationType::Query, pred_, predArbitration_, succArbitration_));
+                actions.Add(std::make_unique<ImplicitArbitrationAction>(ArbitrationType::Query, pred_, predArbitration_, succArbitration_));
                 WriteInfo(TraceImplicitLease, site_.IdString, "Start pred arbitration query {0}: expire: {1}/{2}, last query result: {3}, pred start: {4}",
                     predInstance_, monitorExpire, subjectExpire, predQueryResult_, predStartTime_);
             }

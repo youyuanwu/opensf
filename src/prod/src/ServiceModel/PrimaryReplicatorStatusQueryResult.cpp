@@ -12,20 +12,19 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 ReplicatorStatusQueryResultSPtr PrimaryReplicatorStatusQueryResult::Create(
-      shared_ptr<ReplicatorQueueStatus> && replicationQueueStatus,
-      vector<RemoteReplicatorStatus> && remoteReplicators)
+      std::shared_ptr<ReplicatorQueueStatus> && replicationQueueStatus,
+      std::vector<RemoteReplicatorStatus> && remoteReplicators)
 {
-    auto result = shared_ptr<PrimaryReplicatorStatusQueryResult>(
+    auto result = std::shared_ptr<PrimaryReplicatorStatusQueryResult>(
         new PrimaryReplicatorStatusQueryResult(
-            move(replicationQueueStatus),
-            move(remoteReplicators)));
+            std::move(replicationQueueStatus),
+            std::move(remoteReplicators)));
 
-    return move(result);
+    return std::move(result);
 }
 
 PrimaryReplicatorStatusQueryResult::PrimaryReplicatorStatusQueryResult()
@@ -36,18 +35,18 @@ PrimaryReplicatorStatusQueryResult::PrimaryReplicatorStatusQueryResult()
 }
 
 PrimaryReplicatorStatusQueryResult::PrimaryReplicatorStatusQueryResult(
-    shared_ptr<ReplicatorQueueStatus> && replicationQueueStatus,
-    vector<RemoteReplicatorStatus> && remoteReplicators)
+    std::shared_ptr<ReplicatorQueueStatus> && replicationQueueStatus,
+    std::vector<RemoteReplicatorStatus> && remoteReplicators)
     : ReplicatorStatusQueryResult(FABRIC_REPLICA_ROLE_PRIMARY)
-    , replicationQueueStatus_(move(replicationQueueStatus))
-    , remoteReplicators_(move(remoteReplicators))
+    , replicationQueueStatus_(std::move(replicationQueueStatus))
+    , remoteReplicators_(std::move(remoteReplicators))
 {
 }
 
 PrimaryReplicatorStatusQueryResult::PrimaryReplicatorStatusQueryResult(PrimaryReplicatorStatusQueryResult && other)
-    : ReplicatorStatusQueryResult(move(other))
-    , replicationQueueStatus_(move(other.replicationQueueStatus_))
-    , remoteReplicators_(move(other.remoteReplicators_))
+    : ReplicatorStatusQueryResult(std::move(other))
+    , replicationQueueStatus_(std::move(other.replicationQueueStatus_))
+    , remoteReplicators_(std::move(other.remoteReplicators_))
 {
 }
 
@@ -55,10 +54,10 @@ PrimaryReplicatorStatusQueryResult & PrimaryReplicatorStatusQueryResult::operato
 {
     if (this != &other)
     {
-        this->replicationQueueStatus_ = move(other.replicationQueueStatus_);
-        this->remoteReplicators_ = move(other.remoteReplicators_);
+        this->replicationQueueStatus_ = std::move(other.replicationQueueStatus_);
+        this->remoteReplicators_ = std::move(other.remoteReplicators_);
 
-        ReplicatorStatusQueryResult::operator=(move(other));
+        ReplicatorStatusQueryResult::operator=(std::move(other));
     }
 
     return *this;
@@ -111,7 +110,7 @@ ErrorCode PrimaryReplicatorStatusQueryResult::FromPublicApi(
     ErrorCode ec;
     auto primaryStatus = reinterpret_cast<FABRIC_PRIMARY_REPLICATOR_STATUS_QUERY_RESULT*>(publicResult.Value);
 
-    this->replicationQueueStatus_ = make_shared<ReplicatorQueueStatus>();
+    this->replicationQueueStatus_ = std::make_shared<ReplicatorQueueStatus>();
     ec = this->replicationQueueStatus_->FromPublicApi(*primaryStatus->ReplicationQueueStatus);
 
     if (ec.IsSuccess())

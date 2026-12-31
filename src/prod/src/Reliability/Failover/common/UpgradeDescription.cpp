@@ -3,24 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.failover.events;
 import opensf.failover.nodes;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
 
 UpgradeDescription::UpgradeDescription(ApplicationUpgradeSpecification && specification)
-    : specification_(move(specification))
+    : specification_(std::move(specification))
 {
 }
 
 UpgradeDescription::UpgradeDescription(UpgradeDescription && other)
-    : specification_(move(other.specification_))
+    : specification_(std::move(other.specification_))
 {
 }
 
@@ -28,7 +26,7 @@ UpgradeDescription & UpgradeDescription::operator = (UpgradeDescription && other
 {
     if (this != &other)
     {
-        specification_ = move(other.specification_);
+        specification_ = std::move(other.specification_);
     }
 
     return *this;

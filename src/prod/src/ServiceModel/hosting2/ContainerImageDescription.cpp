@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -25,7 +24,7 @@ ContainerImageDescription::ContainerImageDescription()
 }
 
 ContainerImageDescription::ContainerImageDescription(
-    wstring const & imageName,
+    std::wstring const & imageName,
     bool useDefaultRepositoryCredentials,
     bool useTokenAuthenticationCredentials,
     RepositoryCredentialsDescription const & repositoryCredentials) 

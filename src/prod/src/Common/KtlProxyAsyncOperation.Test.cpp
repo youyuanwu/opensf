@@ -10,12 +10,11 @@
 #include "Common/NtStatusInterop.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 namespace Common
 {
@@ -133,8 +132,8 @@ namespace Common
     {
         ManualResetEvent event;
         ErrorCode err;
-        shared_ptr<FabricKtlServerWrapper> fabricServerSPtr = 
-            make_shared<FabricKtlServerWrapper>(Common::GetSFDefaultKtlSystem().PagedAllocator());
+        std::shared_ptr<FabricKtlServerWrapper> fabricServerSPtr =
+            std::make_shared<FabricKtlServerWrapper>(Common::GetSFDefaultKtlSystem().PagedAllocator());
 
         expect(fabricServerSPtr) << fatal;
 

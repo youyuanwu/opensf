@@ -40,7 +40,6 @@ namespace Federation
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 BroadcastRequestReceiverContext::BroadcastRequestReceiverContext(
     SiteNodeSPtr const & siteNode,
@@ -49,7 +48,7 @@ BroadcastRequestReceiverContext::BroadcastRequestReceiverContext(
     NodeInstance const & fromInstance,
     MessageId const & relatesToId)
     :   RequestReceiverContext(siteNode, from, fromInstance, relatesToId),
-        routedRequestContext_(move(routedRequestContext))
+        routedRequestContext_(std::move(routedRequestContext))
 {
 }
 

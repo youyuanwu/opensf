@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
@@ -29,7 +28,7 @@ ResolvedServicePartitionResult::ResolvedServicePartitionResult(
 
 ResolvedServicePartitionResult::ResolvedServicePartitionResult(
     Naming::ResolvedServicePartitionSPtr &&rsp)
-    : rsp_(move(rsp))
+    : rsp_(std::move(rsp))
 {
 }
 

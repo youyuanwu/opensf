@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.api.store;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -201,7 +200,7 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
     private:
         ComStatefulServiceReplica & owner_;
         FABRIC_REPLICA_ROLE newRole_;
-        wstring serviceAddress_;
+        std::wstring serviceAddress_;
 };
 
 // ********************************************************************************************************************
@@ -304,7 +303,7 @@ HRESULT ComStatefulServiceReplica::BeginOpen(
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<OpenOperationContext> operation 
         = make_com<OpenOperationContext>(*this);
@@ -315,7 +314,7 @@ HRESULT ComStatefulServiceReplica::BeginOpen(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 
 }
 
@@ -335,7 +334,7 @@ HRESULT ComStatefulServiceReplica::BeginChangeRole(
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<ChangeRoleOperationContext> operation 
         = make_com<ChangeRoleOperationContext>(*this);
@@ -345,7 +344,7 @@ HRESULT ComStatefulServiceReplica::BeginChangeRole(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComStatefulServiceReplica::EndChangeRole( 
@@ -363,7 +362,7 @@ HRESULT ComStatefulServiceReplica::BeginClose(
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<CloseOperationContext> operation 
         = make_com<CloseOperationContext>(*this);
@@ -372,7 +371,7 @@ HRESULT ComStatefulServiceReplica::BeginClose(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComStatefulServiceReplica::EndClose( 
@@ -412,12 +411,12 @@ HRESULT ComStatefulServiceReplica::UpdateInitializationData(
     /* [in] */ ULONG bufferSize,
     /* [in] */ const BYTE * buffer)
 {
-    vector<::byte> bytes;
+    std::vector<::byte> bytes;
     if (buffer != nullptr && bufferSize > 0)
     {
         bytes.reserve(bufferSize);
         bytes.insert(bytes.begin(), buffer, buffer + bufferSize);
     }
 
-    return impl_->UpdateInitializationData(move(bytes)).ToHResult();
+    return impl_->UpdateInitializationData(std::move(bytes)).ToHResult();
 }

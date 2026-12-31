@@ -74,7 +74,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Client;
 using namespace Transport;
-using namespace std;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace Management;
@@ -94,8 +93,8 @@ class FileTransferGateway::UploadChunkAsyncOperation
 public:
     UploadChunkAsyncOperation(
         /* [in] */ FileTransferGateway & owner,
-        wstring const & serviceName,
-        wstring const & storeRelativePath,
+        std::wstring const & serviceName,
+        std::wstring const & storeRelativePath,
         bool const shouldOverwrite,
         std::uint64_t const fileSize,
         Guid const & operationId,
@@ -141,9 +140,9 @@ public:
         if (completedOrCanceled_.load()) { return; }
 
         auto clonedMessage = message->Clone();
-        unique_ptr<JobItem<FileTransferGateway>> temp = make_unique<FileChunkJobItem>(thisSPtr, move(clonedMessage), move(receiverContext));
+        std::unique_ptr<JobItem<FileTransferGateway>> temp = std::make_unique<FileChunkJobItem>(thisSPtr, std::move(clonedMessage), std::move(receiverContext));
 
-        if (!this->fileChunkJobQueue_->Enqueue(move(temp)))
+        if (!this->fileChunkJobQueue_->Enqueue(std::move(temp)))
         {
             WriteWarning(
                 TraceComponent,
@@ -197,11 +196,11 @@ protected:
                 operationId_,
                 storeRelativePath_);
 
-            TryComplete(thisSPtr, move(addError));
+            TryComplete(thisSPtr, std::move(addError));
             return;
         }
 
-        fileChunkJobQueue_ = make_unique<CommonJobQueue<FileTransferGateway>>(
+        fileChunkJobQueue_ = std::make_unique<CommonJobQueue<FileTransferGateway>>(
             L"FileChunkJobQueue",
             owner_,
             false /* forceEnqueue */,
@@ -240,8 +239,8 @@ private:
     public:
         FileChunkJobItem(AsyncOperationSPtr const & thisSPtr, MessageUPtr && message, ReceiverContextUPtr && receiverContext)
             : thisSPtr_(thisSPtr)
-            , message_(move(message))
-            , receiverContext_(move(receiverContext))
+            , message_(std::move(message))
+            , receiverContext_(std::move(receiverContext))
         {
         }
 
@@ -262,7 +261,7 @@ private:
 
             uploadChunkAsyncOperation->ProcessFileContent(
                 thisSPtr_,
-                move(message_),
+                std::move(message_),
                 sequenceHeader.SequenceNumber,
                 sequenceHeader.BufferSize);
         }
@@ -273,7 +272,7 @@ private:
         ReceiverContextUPtr receiverContext_;
     };
 
-    ErrorCode WriteChunkFile(wstring const & chunkFileLocation, ByteBuffer const & writeBuffer, std::uint64_t const sequenceId)
+    ErrorCode WriteChunkFile(std::wstring const & chunkFileLocation, ByteBuffer const & writeBuffer, std::uint64_t const sequenceId)
     {
         ErrorCode error = ErrorCodeValue::Success;
         FileWriterLock fileLock(chunkFileLocation);
@@ -293,7 +292,7 @@ private:
         // Create chunk file if it doesn't exist already
         if (!File::Exists(chunkFileLocation))
         {
-            auto fileUptr = make_unique<File>();
+            auto fileUptr = std::make_unique<File>();
             error = fileUptr->TryOpen(chunkFileLocation, FileMode::CreateNew, FileAccess::Write, FileShare::Write);
             if (!error.IsSuccess())
             {
@@ -365,12 +364,12 @@ private:
         if (FileStoreServiceConfig::GetConfig().UseChunkContentInTransportMessage)
         {
             auto chunkMessage = message->Clone();
-            UploadChunkContentToFileStoreService(thisSPtr, sequenceId, move(chunkMessage));
+            UploadChunkContentToFileStoreService(thisSPtr, sequenceId, std::move(chunkMessage));
         }
         else
         {
             // Uses SMB copy for chunk contents to transfer to FSS(P)
-            vector<const_buffer> body;
+            std::vector<const_buffer> body;
             if (!message->GetBody(body))
             {
                 WriteWarning(
@@ -389,7 +388,7 @@ private:
                 writeBuffer.insert(writeBuffer.end(), buffer.cbegin(), buffer.cend());
             }
 
-            wstring tempChunkLocation(wformatString("{0}.{1}", tempFilePath_, sequenceId));
+            std::wstring tempChunkLocation(wformatString("{0}.{1}", tempFilePath_, sequenceId));
             auto error = WriteChunkFile(tempChunkLocation, writeBuffer, sequenceId);
             if (!error.IsSuccess())
             {
@@ -441,13 +440,13 @@ private:
             storeRelativePath_,
             operationId_);
 
-        owner_.ReplyToSender(target_, operationId_, std::numeric_limits<std::uint64_t>::max(), move(error), timeoutHelper_.GetRemainingTime());
+        owner_.ReplyToSender(target_, operationId_, std::numeric_limits<std::uint64_t>::max(), std::move(error), timeoutHelper_.GetRemainingTime());
         return;
     }
 
-    void UploadChunksToFileStoreService(AsyncOperationSPtr const& thisSPtr, std::uint64_t const sequenceId, wstring const & tempChunkLocation)
+    void UploadChunksToFileStoreService(AsyncOperationSPtr const& thisSPtr, std::uint64_t const sequenceId, std::wstring const & tempChunkLocation)
     {
-        auto maxAllowedBytes = static_cast<size_t>(
+        auto maxAllowedBytes = static_cast<std::size_t>(
             static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
 
         std::uint64_t startPosition = 0, endPosition = 0;
@@ -508,13 +507,13 @@ private:
             operationId_,
             sequenceId);
 
-        owner_.ReplyToSender(target_, operationId_, sequenceId, move(error), timeoutHelper_.GetRemainingTime());
+        owner_.ReplyToSender(target_, operationId_, sequenceId, std::move(error), timeoutHelper_.GetRemainingTime());
         return;
     }
 
     void UploadChunkContentToFileStoreService(AsyncOperationSPtr const& thisSPtr, std::uint64_t const sequenceId, MessageUPtr && message)
     {
-        auto maxAllowedBytes = static_cast<size_t>(
+        auto maxAllowedBytes = static_cast<std::size_t>(
             static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
 
         std::uint64_t startPosition = 0, endPosition = 0;
@@ -575,7 +574,7 @@ private:
             operationId_,
             sequenceId);
 
-        owner_.ReplyToSender(target_, operationId_, sequenceId, move(error), timeoutHelper_.GetRemainingTime());
+        owner_.ReplyToSender(target_, operationId_, sequenceId, std::move(error), timeoutHelper_.GetRemainingTime());
         return;
     }
 
@@ -700,7 +699,7 @@ private:
     {
         for (auto i = 0; i <= fileChunkMaxSequenceId_.load(); ++i)
         {
-            wstring tempChunkLocation(wformatString("{0}.{1}", tempFilePath_, i));
+            std::wstring tempChunkLocation(wformatString("{0}.{1}", tempFilePath_, i));
             FileWriterLock fileLock(tempChunkLocation);
             {
                 if (!fileLock.Acquire(TimeSpan::FromSeconds(Constants::ChunkFileLockAcquireTimeoutInSeconds)).IsSuccess())
@@ -758,10 +757,10 @@ private:
 
 private:
     Guid const operationId_;
-    wstring const serviceName_;
-    wstring const storeRelativePath_;
+    std::wstring const serviceName_;
+    std::wstring const storeRelativePath_;
     bool const shouldOverwrite_;
-    wstring tempFilePath_;
+    std::wstring tempFilePath_;
     std::uint64_t fileSize_;
 
     ISendTarget::SPtr target_;
@@ -789,8 +788,8 @@ class FileTransferGateway::UploadAsyncOperation
 public:
     UploadAsyncOperation(
         FileTransferGateway & owner,
-        wstring const & serviceName,
-        wstring const & storeRelativePath,
+        std::wstring const & serviceName,
+        std::wstring const & storeRelativePath,
         bool const shouldOverwrite,
         Guid const & operationId,
         ISendTarget::SPtr const & target,
@@ -870,7 +869,7 @@ private:
             error);
         if (!error.IsSuccess())
         {
-            TryComplete(operation->Parent, move(error));
+            TryComplete(operation->Parent, std::move(error));
             return;
         }
 
@@ -919,15 +918,15 @@ private:
 
         owner_.SendResponseToClient(error, target_, Actor::FileTransferClient, operationId_, true);
 
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
 private:
     Guid const operationId_;
-    wstring const serviceName_;
-    wstring const storeRelativePath_;
+    std::wstring const serviceName_;
+    std::wstring const storeRelativePath_;
     bool const shouldOverwrite_;
-    wstring const tempFilePath_;
+    std::wstring const tempFilePath_;
 
     ISendTarget::SPtr target_;
 
@@ -944,10 +943,10 @@ class FileTransferGateway::DownloadAsyncOperation
 public:
     DownloadAsyncOperation(
         FileTransferGateway & owner,
-        wstring const & serviceName,
-        wstring const & storeRelativePath,
+        std::wstring const & serviceName,
+        std::wstring const & storeRelativePath,
         StoreFileVersion const & storeFileVersion,
-        vector<std::wstring> && availableShares,
+        std::vector<std::wstring> && availableShares,
         Guid const & operationId,
         ISendTarget::SPtr const & target,
         TimeSpan const timeout,
@@ -960,7 +959,7 @@ public:
         serviceName_(serviceName),
         storeRelativePath_(storeRelativePath),
         storeFileVersion_(storeFileVersion),
-        availableShares_(move(availableShares)),
+        availableShares_(std::move(availableShares)),
         target_(target),
         tempFilePath_(File::GetTempFileNameW(owner.workingDir_)),
         timeoutHelper_(timeout)
@@ -1034,7 +1033,7 @@ private:
         if (!error.IsSuccess())
         {
             owner_.SendResponseToClient(error, target_, Actor::FileTransferClient, operationId_);
-            TryComplete(operation->Parent, move(error));
+            TryComplete(operation->Parent, std::move(error));
             return;
         }
 
@@ -1087,17 +1086,17 @@ private:
             owner_.SendResponseToClient(error, target_, Actor::FileTransferClient, operationId_);
         }
 
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
 private:
     Guid const operationId_;
-    wstring const serviceName_;
-    wstring const storeRelativePath_;
-    wstring const tempFilePath_;
+    std::wstring const serviceName_;
+    std::wstring const storeRelativePath_;
+    std::wstring const tempFilePath_;
 
     StoreFileVersion storeFileVersion_;
-    vector<wstring> availableShares_;
+    std::vector<std::wstring> availableShares_;
     ISendTarget::SPtr target_;
 
     TimeoutHelper timeoutHelper_;
@@ -1128,7 +1127,7 @@ Common::ErrorCode FileTransferGateway::OnOpen()
         return ErrorCodeValue::Success;
     }
 
-    FabricNodeConfigSPtr fabricNodeConfig = make_shared<FabricNodeConfig>();
+    FabricNodeConfigSPtr fabricNodeConfig = std::make_shared<FabricNodeConfig>();
     workingDir_ = Path::Combine(fabricNodeConfig->WorkingDir, Constants::FileTransferGatewayDirectory);
 
     if (!Directory::Exists(workingDir_))
@@ -1145,7 +1144,7 @@ Common::ErrorCode FileTransferGateway::OnOpen()
         }
     }
 
-    clientServerTransport_ = make_shared<Client::ClientServerTcpTransport>(
+    clientServerTransport_ = std::make_shared<Client::ClientServerTcpTransport>(
         this->Root,
         L"FileTransferGateway",
         transport_);
@@ -1161,7 +1160,7 @@ Common::ErrorCode FileTransferGateway::OnOpen()
         instance_.Id.ToString() /*TraceId*/,
         this->Root);
 
-    fileReceiver_ = make_unique<FileReceiver>(
+    fileReceiver_ = std::make_unique<FileReceiver>(
         clientServerTransport_,
         false /*includeClientVersionHeaderInMessage*/,
         workingDir_,
@@ -1181,7 +1180,7 @@ Common::ErrorCode FileTransferGateway::OnOpen()
         return error;
     }
 
-    fileStoreClient_ = make_shared<InternalFileStoreClient>(
+    fileStoreClient_ = std::make_shared<InternalFileStoreClient>(
         *SystemServiceApplicationNameHelper::PublicImageStoreServiceName,
         clientFactorPtr_);
 
@@ -1316,7 +1315,7 @@ void FileTransferGateway::CleanupUploadChunks()
 
 bool FileTransferGateway::IsNativeImageStoreEnabled() const
 {
-    return StringUtility::StartsWith<wstring>(
+    return StringUtility::StartsWith<std::wstring>(
         ManagementConfig::GetConfig().ImageStoreConnectionString.GetPlaintext(),
         Management::ImageStore::Constants::NativeImageStoreSchemaTag) || Management::ImageStore::ImageStoreServiceConfig::GetConfig().Enabled;
 }
@@ -1328,7 +1327,7 @@ void FileTransferGateway::RegisterMessageHandlers()
         Actor::FileTransferGateway,
         [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiverContext)
         {
-        OnFileStoreGatewayManagerMessageReceived(move(message), move(receiverContext));
+        OnFileStoreGatewayManagerMessageReceived(std::move(message), std::move(receiverContext));
         },
         false /*dispatchOnTrasportThread*/);
 
@@ -1336,7 +1335,7 @@ void FileTransferGateway::RegisterMessageHandlers()
         Actor::FileSender,
         [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiverContext)
         {
-            OnFileSenderMessageReceived(move(message), move(receiverContext));
+            OnFileSenderMessageReceived(std::move(message), std::move(receiverContext));
         },
         false /*dispatchOnTrasportThread*/);
 
@@ -1344,7 +1343,7 @@ void FileTransferGateway::RegisterMessageHandlers()
         Actor::FileReceiver,
         [this, selfRoot](MessageUPtr & message, ReceiverContextUPtr & receiverContext)
         {
-            OnFileReceiverMessageReceived(move(message), move(receiverContext));
+            OnFileReceiverMessageReceived(std::move(message), std::move(receiverContext));
         },
         true /*dispatchOnTrasportThread*/);
 }
@@ -1410,12 +1409,12 @@ void FileTransferGateway::OnFileStoreGatewayManagerMessageReceived(MessageUPtr &
         }
 
         ProcessFileDownloadRequest(
-            move(body.ServiceName),
-            move(body.StoreRelativePath),
-            move(body.StoreFileVersion),
-            move(body.AvailableShares),
-            move(operationId),
-            move(receiverContext->ReplyTarget),
+            std::move(body.ServiceName),
+            std::move(body.StoreRelativePath),
+            std::move(body.StoreFileVersion),
+            std::move(body.AvailableShares),
+            std::move(operationId),
+            std::move(receiverContext->ReplyTarget),
             timeoutHeader.Timeout);
     }
 }
@@ -1435,7 +1434,7 @@ void FileTransferGateway::OnFileSenderMessageReceived(MessageUPtr && message, Re
         return;
     }
 
-    fileSender_->ProcessMessage(move(message), move(receiverContext));
+    fileSender_->ProcessMessage(std::move(message), std::move(receiverContext));
 }
 
 void FileTransferGateway::OnFileReceiverMessageReceived(MessageUPtr && message, ReceiverContextUPtr && receiverContext)
@@ -1513,7 +1512,7 @@ void FileTransferGateway::OnFileReceiverMessageReceived(MessageUPtr && message, 
                     timeoutHeader.Timeout);
             }
 
-            fileReceiver_->ProcessMessage(move(message), move(receiverContext));
+            fileReceiver_->ProcessMessage(std::move(message), std::move(receiverContext));
         }
         else
         {
@@ -1521,7 +1520,7 @@ void FileTransferGateway::OnFileReceiverMessageReceived(MessageUPtr && message, 
             if (pendingOperations_.TryGet(operationId, operation))
             {
                 auto uploadChunkOperation = AsyncOperation::Get<UploadChunkAsyncOperation>(operation);
-                uploadChunkOperation->ProcessChunkRequest(operation, move(message), move(receiverContext));
+                uploadChunkOperation->ProcessChunkRequest(operation, std::move(message), std::move(receiverContext));
             }
             else
             {
@@ -1838,7 +1837,7 @@ void FileTransferGateway::ProcessFileDownloadRequest(
         serviceName,
         storeRelativePath,
         storeFileVersion,
-        move(availableShares),
+        std::move(availableShares),
         operationId,
         target,
         timeout,
@@ -1862,11 +1861,11 @@ ErrorCode FileTransferGateway::ReplyToSender(Transport::ISendTarget::SPtr const 
     }
     message->Headers.Replace(*ClientProtocolVersionHeader::CurrentVersionHeader);
 
-    auto maxAllowedBytes = static_cast<size_t>(
+    auto maxAllowedBytes = static_cast<std::size_t>(
         static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
     message->Headers.Replace(FileSequenceHeader(sequenceId, false, maxAllowedBytes));
 
-    auto sendError = transport_->SendOneWay(sendTarget, move(message)->GetTcpMessage(), timeout);
+    auto sendError = transport_->SendOneWay(sendTarget, std::move(message)->GetTcpMessage(), timeout);
     if (!sendError.IsSuccess())
     {
         WriteWarning(
@@ -1903,7 +1902,7 @@ void FileTransferGateway::SendResponseToClient(ErrorCode const & error, ISendTar
 
     auto sendError = transport_->SendOneWay(
         target,
-        move(replyMessage));
+        std::move(replyMessage));
     if (!sendError.IsSuccess())
     {
         WriteWarning(

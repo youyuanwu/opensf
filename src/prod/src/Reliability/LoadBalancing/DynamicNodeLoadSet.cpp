@@ -14,11 +14,10 @@ import std;
 import opensf.common.formatting;
 
 
-using namespace std;
 using namespace Reliability::LoadBalancingComponent;
 using namespace Common;
 
-const size_t DynamicNodeLoadSet::OverlappingIndex = SIZE_MAX - 1;
+const std::size_t DynamicNodeLoadSet::OverlappingIndex = SIZE_MAX - 1;
 
 DynamicNodeLoadSet::DynamicNodeLoad::DynamicNodeLoad(
     LoadEntry const* load,
@@ -64,7 +63,7 @@ DynamicNodeLoadSet::DynamicNodeLoad::DynamicNodeLoad(DynamicNodeLoad && other)
 {
 }
 
-double DynamicNodeLoadSet::DynamicNodeLoad::Load(size_t totalMetricIndex, size_t globalMetricIndex) const
+double DynamicNodeLoadSet::DynamicNodeLoad::Load(std::size_t totalMetricIndex, std::size_t globalMetricIndex) const
 {
     //Utilized load for move cost on node doesn't exist because there is no movecost capacity
     if (totalMetricIndex == MoveCostIndex)
@@ -87,7 +86,7 @@ double DynamicNodeLoadSet::DynamicNodeLoad::Load(size_t totalMetricIndex, size_t
     return load_->Values[totalMetricIndex] * 1.0f / nodeCapacity;
 }
 
-double DynamicNodeLoadSet::DynamicNodeLoad::Load(size_t totalMetricIndex, size_t globalMetricIndex, size_t reservationLoad) const
+double DynamicNodeLoadSet::DynamicNodeLoad::Load(std::size_t totalMetricIndex, std::size_t globalMetricIndex, std::size_t reservationLoad) const
 {
     if (totalMetricIndex == MoveCostIndex)
     {
@@ -102,17 +101,17 @@ double DynamicNodeLoadSet::DynamicNodeLoad::Load(size_t totalMetricIndex, size_t
     auto nodeCapacity = capacity_->Values[globalMetricIndex];
 
     // If node doesn't have capacity or there isn't enough capacity, consider it as full (non beneficial for emptying for this metric)
-    if (nodeCapacity <= 0 || (size_t)nodeCapacity < reservationLoad)
+    if (nodeCapacity <= 0 || (std::size_t)nodeCapacity < reservationLoad)
     {
         return 1;
     }
 
-    auto load = max((std::int64_t)(load_->Values[totalMetricIndex] + reservationLoad - nodeCapacity), (std::int64_t)0);
+    auto load = std::max((std::int64_t)(load_->Values[totalMetricIndex] + reservationLoad - nodeCapacity), (std::int64_t)0);
 
     return load * 1.0f / nodeCapacity;
 }
 
-DynamicNodeLoadSet::NodeLoadComparator::NodeLoadComparator(size_t totalMetricIndex, size_t globalMetricIndex, size_t reservationLoad)
+DynamicNodeLoadSet::NodeLoadComparator::NodeLoadComparator(std::size_t totalMetricIndex, std::size_t globalMetricIndex, std::size_t reservationLoad)
     : totalMetricIndex_(totalMetricIndex),
     globalMetricIndex_(globalMetricIndex),
     reservationAmount_(reservationLoad)
@@ -146,7 +145,7 @@ DynamicNodeLoadSet::DynamicNodeLoadSet()
 {
 }
 
-DynamicNodeLoadSet::DynamicNodeLoadSet(vector<NodeEntry> const& nodeEntries, vector<LoadBalancingDomainEntry> const& lbDomainEntries, bool overlapping)
+DynamicNodeLoadSet::DynamicNodeLoadSet(std::vector<NodeEntry> const& nodeEntries, std::vector<LoadBalancingDomainEntry> const& lbDomainEntries, bool overlapping)
     : nodeCount_(nodeEntries.size()),
     version_(0),
     nodeLoads_(),
@@ -177,11 +176,11 @@ DynamicNodeLoadSet::DynamicNodeLoadSet(vector<NodeEntry> const& nodeEntries, vec
 
     for (int index = 0; index < nodeEntries.size(); ++index)
     {
-        nodeLoads_.push_back(move(LoadEntry(nodeEntries[index].Loads)));
-        nodeLoadBackup_.push_back(move(LoadEntry(nodeEntries[index].Loads)));
-        nodeCapacities_.push_back(move(LoadEntry(nodeEntries[index].TotalCapacities)));
-        fdIndexes_.push_back(move(TreeNodeIndex(nodeEntries[index].FaultDomainIndex)));
-        udIndexes_.push_back(move(TreeNodeIndex(nodeEntries[index].UpgradeDomainIndex)));
+        nodeLoads_.push_back(std::move(LoadEntry(nodeEntries[index].Loads)));
+        nodeLoadBackup_.push_back(std::move(LoadEntry(nodeEntries[index].Loads)));
+        nodeCapacities_.push_back(std::move(LoadEntry(nodeEntries[index].TotalCapacities)));
+        fdIndexes_.push_back(std::move(TreeNodeIndex(nodeEntries[index].FaultDomainIndex)));
+        udIndexes_.push_back(std::move(TreeNodeIndex(nodeEntries[index].UpgradeDomainIndex)));
         overlappingLoads_.push_back(0);
         moveCosts_.push_back(0);
         nodeUp_.push_back((nodeEntries[index].IsUp && !nodeEntries[index].IsDeactivated) ? true : false);
@@ -199,22 +198,22 @@ DynamicNodeLoadSet::DynamicNodeLoadSet(vector<NodeEntry> const& nodeEntries, vec
     }
 
     auto& globalLBDomainEntry = lbDomainEntries.back();
-    std::map<std::wstring, size_t> metricNameToGlobalIndex;
-    for (size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
+    std::map<std::wstring, std::size_t> metricNameToGlobalIndex;
+    for (std::size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
     {
         metricNameToGlobalIndex.insert(
-            make_pair(globalLBDomainEntry.Metrics[i].Name,
+            std::make_pair(globalLBDomainEntry.Metrics[i].Name,
                 i + globalLBDomainEntry.MetricStartIndex));
     }
 
-    auto prepareSetForMetric = [&](size_t totalMetricIndex, size_t globalMetricIndex, bool realMetric, size_t reservationLoad)
+    auto prepareSetForMetric = [&](std::size_t totalMetricIndex, std::size_t globalMetricIndex, bool realMetric, std::size_t reservationLoad)
     {
         NodeLoadComparator cmp(totalMetricIndex, globalMetricIndex, reservationLoad);
         std::set<DynamicNodeLoad*, NodeLoadComparator> nodeLoadIndex(cmp);
         std::vector<int> lastBeneficialVersion;
         std::map<TreeNodeIndex, int> fdDistribution;
         std::map<TreeNodeIndex, int> udDistribution;
-        auto threshold = make_pair(globalMetricIndex, reservationLoad);
+        auto threshold = std::make_pair(globalMetricIndex, reservationLoad);
 
         for (int index = 0; index < nodeEntries.size(); ++index)
         {
@@ -226,18 +225,18 @@ DynamicNodeLoadSet::DynamicNodeLoadSet(vector<NodeEntry> const& nodeEntries, vec
             lastBeneficialVersion.push_back(-1);
         }
 
-        nodeLoadIndexes_.insert(make_pair(totalMetricIndex, nodeLoadIndex));
-        lastBeneficialVersions_.insert(make_pair(totalMetricIndex, lastBeneficialVersion));
-        fdDistributionHelper_.insert(make_pair(totalMetricIndex, fdDistribution));
-        udDistributionHelper_.insert(make_pair(totalMetricIndex, udDistribution));
-        reservedLoads_.insert(make_pair(totalMetricIndex, threshold));
+        nodeLoadIndexes_.insert(std::make_pair(totalMetricIndex, nodeLoadIndex));
+        lastBeneficialVersions_.insert(std::make_pair(totalMetricIndex, lastBeneficialVersion));
+        fdDistributionHelper_.insert(std::make_pair(totalMetricIndex, fdDistribution));
+        udDistributionHelper_.insert(std::make_pair(totalMetricIndex, udDistribution));
+        reservedLoads_.insert(std::make_pair(totalMetricIndex, threshold));
     };
 
-    size_t totalMetricIndex = 0;
-    size_t domainIndex = 0;
+    std::size_t totalMetricIndex = 0;
+    std::size_t domainIndex = 0;
     for (auto it = lbDomainEntries.begin(); it != lbDomainEntries.end(); ++it, ++domainIndex)
     {
-        for (size_t i = 0; i < it->MetricCount; ++i, ++totalMetricIndex)
+        for (std::size_t i = 0; i < it->MetricCount; ++i, ++totalMetricIndex)
         {
             auto& metric = it->Metrics[i];
             if (metric.IsDefrag && metric.DefragmentationScopedAlgorithmEnabled)
@@ -248,7 +247,7 @@ DynamicNodeLoadSet::DynamicNodeLoadSet(vector<NodeEntry> const& nodeEntries, vec
                     metric.Name,
                     domainIndex);
 
-                size_t globalMetricIndex = it->IsGlobal ? i : mappingIt->second - globalLBDomainEntry.MetricStartIndex;
+                std::size_t globalMetricIndex = it->IsGlobal ? i : mappingIt->second - globalLBDomainEntry.MetricStartIndex;
 
                 if (it->IsGlobal)
                 {
@@ -274,20 +273,20 @@ DynamicNodeLoadSet::DynamicNodeLoadSet(DynamicNodeLoadSet && other)
 {
     nodeCount_ = other.nodeCount_;
     version_ = other.version_;
-    nodeLoads_ = move(other.nodeLoads_);
-    nodeLoadBackup_ = move(other.nodeLoadBackup_);
-    nodeCapacities_ = move(other.nodeCapacities_);
-    fdIndexes_ = move(other.fdIndexes_);
-    udIndexes_ = move(other.udIndexes_);
-    nodeUp_ = move(other.nodeUp_);
-    nodeLoadIndexes_ = move(other.nodeLoadIndexes_);
-    moveCosts_ = move(other.moveCosts_);
-    overlappingLoads_ = move(other.overlappingLoads_);
-    lastBeneficialVersions_ = move(other.lastBeneficialVersions_);
-    fdDistributionHelper_ = move(other.fdDistributionHelper_);
-    udDistributionHelper_ = move(other.udDistributionHelper_);
-    reservedLoads_ = move(other.reservedLoads_);
-    allDynamicNodeLoads_ = move(other.allDynamicNodeLoads_);
+    nodeLoads_ = std::move(other.nodeLoads_);
+    nodeLoadBackup_ = std::move(other.nodeLoadBackup_);
+    nodeCapacities_ = std::move(other.nodeCapacities_);
+    fdIndexes_ = std::move(other.fdIndexes_);
+    udIndexes_ = std::move(other.udIndexes_);
+    nodeUp_ = std::move(other.nodeUp_);
+    nodeLoadIndexes_ = std::move(other.nodeLoadIndexes_);
+    moveCosts_ = std::move(other.moveCosts_);
+    overlappingLoads_ = std::move(other.overlappingLoads_);
+    lastBeneficialVersions_ = std::move(other.lastBeneficialVersions_);
+    fdDistributionHelper_ = std::move(other.fdDistributionHelper_);
+    udDistributionHelper_ = std::move(other.udDistributionHelper_);
+    reservedLoads_ = std::move(other.reservedLoads_);
+    allDynamicNodeLoads_ = std::move(other.allDynamicNodeLoads_);
     overlapping_ = other.overlapping_;
 }
 
@@ -297,20 +296,20 @@ DynamicNodeLoadSet& DynamicNodeLoadSet::operator=(DynamicNodeLoadSet& other)
     {
         nodeCount_ = other.nodeCount_;
         version_ = other.version_;
-        nodeLoads_ = move(other.nodeLoads_);
-        nodeLoadBackup_ = move(other.nodeLoadBackup_);
-        nodeCapacities_ = move(other.nodeCapacities_);
-        fdIndexes_ = move(other.fdIndexes_);
-        udIndexes_ = move(other.udIndexes_);
-        nodeUp_ = move(other.nodeUp_);
-        nodeLoadIndexes_ = move(other.nodeLoadIndexes_);
-        moveCosts_ = move(other.moveCosts_);
-        overlappingLoads_ = move(other.overlappingLoads_);
-        lastBeneficialVersions_ = move(other.lastBeneficialVersions_);
-        fdDistributionHelper_ = move(other.fdDistributionHelper_);
-        udDistributionHelper_ = move(other.udDistributionHelper_);
-        reservedLoads_ = move(other.reservedLoads_);
-        allDynamicNodeLoads_ = move(other.allDynamicNodeLoads_);
+        nodeLoads_ = std::move(other.nodeLoads_);
+        nodeLoadBackup_ = std::move(other.nodeLoadBackup_);
+        nodeCapacities_ = std::move(other.nodeCapacities_);
+        fdIndexes_ = std::move(other.fdIndexes_);
+        udIndexes_ = std::move(other.udIndexes_);
+        nodeUp_ = std::move(other.nodeUp_);
+        nodeLoadIndexes_ = std::move(other.nodeLoadIndexes_);
+        moveCosts_ = std::move(other.moveCosts_);
+        overlappingLoads_ = std::move(other.overlappingLoads_);
+        lastBeneficialVersions_ = std::move(other.lastBeneficialVersions_);
+        fdDistributionHelper_ = std::move(other.fdDistributionHelper_);
+        udDistributionHelper_ = std::move(other.udDistributionHelper_);
+        reservedLoads_ = std::move(other.reservedLoads_);
+        allDynamicNodeLoads_ = std::move(other.allDynamicNodeLoads_);
         overlapping_ = other.overlapping_;
     }
 
@@ -353,9 +352,9 @@ DynamicNodeLoadSet::DynamicNodeLoadSet(DynamicNodeLoadSet const& other)
     {
         auto oldComparator = (NodeLoadComparator)it->second.value_comp();
 
-        size_t totalMetricIndex = oldComparator.TotalMetricIndex;
-        size_t globalMetricIndex = oldComparator.GlobalMetricIndex;
-        size_t reservationAmount = oldComparator.ReservationAmount;
+        std::size_t totalMetricIndex = oldComparator.TotalMetricIndex;
+        std::size_t globalMetricIndex = oldComparator.GlobalMetricIndex;
+        std::size_t reservationAmount = oldComparator.ReservationAmount;
 
         NodeLoadComparator cmp(totalMetricIndex, globalMetricIndex, reservationAmount);
         std::set<DynamicNodeLoad*, NodeLoadComparator> nodeLoadIndex(cmp);
@@ -368,11 +367,11 @@ DynamicNodeLoadSet::DynamicNodeLoadSet(DynamicNodeLoadSet const& other)
             nodeLoadIndex.insert(&allDynamicNodeLoads_[index]);
             lastBeneficialVersion.push_back(-1);
         }
-        nodeLoadIndexes_.insert(make_pair(totalMetricIndex, nodeLoadIndex));
-        lastBeneficialVersions_.insert(make_pair(totalMetricIndex, lastBeneficialVersion));
-        fdDistributionHelper_.insert(make_pair(totalMetricIndex, fdDistribution));
-        udDistributionHelper_.insert(make_pair(totalMetricIndex, udDistribution));
-        reservedLoads_.insert(make_pair(totalMetricIndex, other.reservedLoads_.find(totalMetricIndex)->second));
+        nodeLoadIndexes_.insert(std::make_pair(totalMetricIndex, nodeLoadIndex));
+        lastBeneficialVersions_.insert(std::make_pair(totalMetricIndex, lastBeneficialVersion));
+        fdDistributionHelper_.insert(std::make_pair(totalMetricIndex, fdDistribution));
+        udDistributionHelper_.insert(std::make_pair(totalMetricIndex, udDistribution));
+        reservedLoads_.insert(std::make_pair(totalMetricIndex, other.reservedLoads_.find(totalMetricIndex)->second));
     }
 }
 
@@ -386,7 +385,7 @@ void DynamicNodeLoadSet::ResetLoads()
 
     for (auto it = nodeLoadBackup_.begin(); it != nodeLoadBackup_.end(); ++it)
     {
-        nodeLoads_.push_back(move(LoadEntry(*it)));
+        nodeLoads_.push_back(std::move(LoadEntry(*it)));
     }
 
     for (auto it = nodeLoadIndexes_.begin(); it != nodeLoadIndexes_.end(); ++it)
@@ -401,20 +400,20 @@ void DynamicNodeLoadSet::ResetLoads()
     }
 }
 
-void DynamicNodeLoadSet::UpdateLoadOnNode(int nodeIndex, std::int64_t newNodeLoad, size_t metricIndex)
+void DynamicNodeLoadSet::UpdateLoadOnNode(int nodeIndex, std::int64_t newNodeLoad, std::size_t metricIndex)
 {
     auto it = nodeLoadIndexes_.find(metricIndex);
     auto& nodeLoadIndex = it->second;
 
     TESTASSERT_IF(nodeIndex >= nodeCount_, "Invalid node index");
 
-    size_t startCount = nodeLoadIndex.size();
+    std::size_t startCount = nodeLoadIndex.size();
 
     auto metricReservationLoad = reservedLoads_.find(metricIndex)->second;
     auto oldLoadPercent = allDynamicNodeLoads_[nodeIndex].Load(metricIndex, metricReservationLoad.first, metricReservationLoad.second);
     nodeLoadIndex.erase(&allDynamicNodeLoads_[nodeIndex]);
 
-    size_t removedCount = nodeLoadIndex.size();
+    std::size_t removedCount = nodeLoadIndex.size();
     TESTASSERT_IF(removedCount != startCount - 1, "Node not removed successfully");
 
     if (metricIndex == MoveCostIndex)
@@ -429,10 +428,10 @@ void DynamicNodeLoadSet::UpdateLoadOnNode(int nodeIndex, std::int64_t newNodeLoa
             //When load for metric is updated, update overlapping load also
             auto newLoadPercent = allDynamicNodeLoads_[nodeIndex].Load(metricIndex, metricReservationLoad.first, metricReservationLoad.second);
             auto& overlappingNodes = nodeLoadIndexes_.find(OverlappingIndex)->second;
-            size_t startCount1 = overlappingNodes.size();
+            std::size_t startCount1 = overlappingNodes.size();
             overlappingNodes.erase(&allDynamicNodeLoads_[nodeIndex]);
             CalculateOverlappingLoadOnNode(nodeIndex, newLoadPercent, oldLoadPercent);
-            size_t removedCount1 = overlappingNodes.size();
+            std::size_t removedCount1 = overlappingNodes.size();
             TESTASSERT_IF(removedCount1 != startCount1 - 1, "Node not removed successfully");
             overlappingNodes.insert(&allDynamicNodeLoads_[nodeIndex]);
         }
@@ -440,7 +439,7 @@ void DynamicNodeLoadSet::UpdateLoadOnNode(int nodeIndex, std::int64_t newNodeLoa
 
     nodeLoadIndex.insert(&allDynamicNodeLoads_[nodeIndex]);
 
-    size_t endCount = nodeLoadIndex.size();
+    std::size_t endCount = nodeLoadIndex.size();
     TESTASSERT_IF(startCount != endCount, "Node count shouldn't change");
 }
 
@@ -456,7 +455,7 @@ void DynamicNodeLoadSet::CalculateOverlappingLoadOnNode(int nodeIndex, double ne
     overlappingLoads_[nodeIndex] -= pow(1 - newLoadPercentage, 2);
 }
 
-void DynamicNodeLoadSet::UpdateNodeLoad(int nodeIndex, std::int64_t newNodeLoad, size_t metricIndex)
+void DynamicNodeLoadSet::UpdateNodeLoad(int nodeIndex, std::int64_t newNodeLoad, std::size_t metricIndex)
 {
     TESTASSERT_IF(metricIndex == MoveCostIndex || metricIndex == OverlappingIndex, "Invalid metric index, index:{0} is reserved for virtual metrics.", metricIndex);
 
@@ -469,20 +468,20 @@ void DynamicNodeLoadSet::UpdateMoveCost(int nodeIndex, std::int64_t moveCost)
 }
 
 void DynamicNodeLoadSet::ForEachCandidateNode(
-    size_t metricIndex,
+    std::size_t metricIndex,
     std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
-    size_t reservationLoad,
+    std::size_t reservationLoad,
     std::function<void(double nodeLoadPercentage)> processor)
 {
     ForEachCandidateNode(metricIndex, emptyNodesTarget, defragDistributionType, reservationLoad, processor, false);
 }
 
 void DynamicNodeLoadSet::ForEachCandidateNode(
-    size_t metricIndex,
+    std::size_t metricIndex,
     std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
-    size_t reservationLoad,
+    std::size_t reservationLoad,
     std::function<void(double nodeLoadPercentage)> processor,
     bool markingBeneficialNodes = false)
 {
@@ -493,7 +492,7 @@ void DynamicNodeLoadSet::ForEachCandidateNode(
         return;
     }
     //Comparator has globalMetricIndex
-    size_t globalMetricIndex = ((NodeLoadComparator)it->second.value_comp()).GlobalMetricIndex;
+    std::size_t globalMetricIndex = ((NodeLoadComparator)it->second.value_comp()).GlobalMetricIndex;
 
     if (overlapping_)
     {
@@ -562,10 +561,10 @@ void DynamicNodeLoadSet::ForEachCandidateNode(
                 processor(it->Load(metricIndex, globalMetricIndex, reservationLoad));
 
                 fdDistribution.erase(fdIndexes_[it->NodeIndex]);
-                fdDistribution.insert(make_pair(fdIndexes_[it->NodeIndex], version_));
+                fdDistribution.insert(std::make_pair(fdIndexes_[it->NodeIndex], version_));
 
                 udDistribution.erase(udIndexes_[it->NodeIndex]);
-                udDistribution.insert(make_pair(udIndexes_[it->NodeIndex], version_));
+                udDistribution.insert(std::make_pair(udIndexes_[it->NodeIndex], version_));
 
                 lastBeneficialVersion[it->NodeIndex] = version_;
                 ++count;
@@ -596,10 +595,10 @@ void DynamicNodeLoadSet::ForEachCandidateNode(
 }
 
 void DynamicNodeLoadSet::PrepareBeneficialNodes(
-    size_t metricIndex,
+    std::size_t metricIndex,
     std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
-    size_t reservationLoad)
+    std::size_t reservationLoad)
 {
     TESTASSERT_IF(metricIndex == MoveCostIndex, "Invalid metric index, this index is reserved for movecost.");
     ForEachCandidateNode(metricIndex, emptyNodesTarget, defragDistributionType, reservationLoad, [](double) {}, true);
@@ -613,7 +612,7 @@ void DynamicNodeLoadSet::PrepareMoveCostBeneficialNodes(
 }
 
 void DynamicNodeLoadSet::ForEachNodeOrdered(
-    size_t metricIndex,
+    std::size_t metricIndex,
     DynamicNodeLoadSet::Order order,
     std::function<bool(int nodeIndex, const LoadEntry* loadEntry)> processor)
 {
@@ -658,7 +657,7 @@ void DynamicNodeLoadSet::ForEachNodeOrdered(
     }
 }
 
-bool DynamicNodeLoadSet::IsNodeBeneficial(size_t nodeIndex, size_t metricIndex) const
+bool DynamicNodeLoadSet::IsNodeBeneficial(std::size_t nodeIndex, std::size_t metricIndex) const
 {
     if (!nodeUp_[nodeIndex]) return false;
 
@@ -669,23 +668,23 @@ bool DynamicNodeLoadSet::IsNodeBeneficial(size_t nodeIndex, size_t metricIndex) 
     return it->second[nodeIndex] == version_;
 }
 
-bool DynamicNodeLoadSet::IsBeneficialNode(size_t nodeIndex, size_t metricIndex) const
+bool DynamicNodeLoadSet::IsBeneficialNode(std::size_t nodeIndex, std::size_t metricIndex) const
 {
     TESTASSERT_IF(metricIndex == MoveCostIndex, "Invalid metric index, this index is reserved for movecost.");
 
     return IsNodeBeneficial(nodeIndex, metricIndex);
 }
 
-bool DynamicNodeLoadSet::IsBeneficialNodeByMoveCost(size_t nodeIndex) const
+bool DynamicNodeLoadSet::IsBeneficialNodeByMoveCost(std::size_t nodeIndex) const
 {
     return IsNodeBeneficial(nodeIndex, MoveCostIndex);
 }
 
 bool DynamicNodeLoadSet::IsEnoughLoadReserved(
-    size_t totalMetricIndex, 
+    std::size_t totalMetricIndex,
     std::int32_t numberOfNodesWithReservation,
     Metric::DefragDistributionType const & defragDistributionType, 
-    size_t reservedLoad)
+    std::size_t reservedLoad)
 {
     //Check if node is empty is calculated this way to keep consistency with calculation in Score
     //For empty nodes, percentage is 0, so we decrease emptyNodesTarget. If emptyNodesTarget=0, then least loaded nodes for all defrag metrics
@@ -696,7 +695,7 @@ bool DynamicNodeLoadSet::IsEnoughLoadReserved(
         emptyNodesTarget -= pow(1 - percentage, 2);
     }, false);
 
-    if (emptyNodesTarget > numeric_limits<float>::epsilon())
+    if (emptyNodesTarget > std::numeric_limits<float>::epsilon())
     {
         return false;
     }
@@ -719,7 +718,7 @@ void DynamicNodeLoadSet::AdvanceVersion()
         {
             auto curr = it->second;
 
-            for (size_t i = 0; i < nodeCount_; ++i)
+            for (std::size_t i = 0; i < nodeCount_; ++i)
             {
                 curr[i] = -1;
             }

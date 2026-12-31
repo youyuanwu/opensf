@@ -8,6 +8,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -19,7 +20,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::Infrastructure::ReliabilityUnitTest;
@@ -69,7 +69,7 @@ namespace Reliability
                             return false;
                         }
 
-                        rv.Data = make_shared<TestEntity>(InfrastructureTestUtility::Key, persistedState, inMemoryState);
+                        rv.Data = std::make_shared<TestEntity>(InfrastructureTestUtility::Key, persistedState, inMemoryState);
                         rv.Type.IsInMemoryOperation = isInMemory;
                         rv.Type.StoreOperationType = val;
                         return true;
@@ -152,47 +152,47 @@ protected:
         int inMemoryState);
 
     void SetupAndVerifyFailure(
-        function<EntityEntryBaseSPtr ()> factory,
-        function<void(LockedTestEntityPtr &)> setup,
-        function<void(LockedTestEntityPtr &)> func);
+        std::function<EntityEntryBaseSPtr ()> factory,
+        std::function<void(LockedTestEntityPtr &)> setup,
+        std::function<void(LockedTestEntityPtr &)> func);
 
     void SetupCreatedAndVerifyFailure(
-        function<void(LockedTestEntityPtr &)> setup,
-        function<void(LockedTestEntityPtr &)> func);
+        std::function<void(LockedTestEntityPtr &)> setup,
+        std::function<void(LockedTestEntityPtr &)> func);
 
     void SetupInsertedAndVerifyFailure(
-        function<void(LockedTestEntityPtr &)> setup,
-        function<void(LockedTestEntityPtr &)> func);
+        std::function<void(LockedTestEntityPtr &)> setup,
+        std::function<void(LockedTestEntityPtr &)> func);
 
     void SetupDeletedAndVerifyFailure(
-        function<void(LockedTestEntityPtr &)> setup,
-        function<void(LockedTestEntityPtr &)> func);
+        std::function<void(LockedTestEntityPtr &)> setup,
+        std::function<void(LockedTestEntityPtr &)> func);
 
     void SetupAndVerifyCommitDescription(
-        function<EntityEntryBaseSPtr()> factor,
-        function<void(LockedTestEntityPtr &)> func,
-        wstring const & expected);
+        std::function<EntityEntryBaseSPtr()> factor,
+        std::function<void(LockedTestEntityPtr &)> func,
+        std::wstring const & expected);
 
     void SetupAndVerifyLockedEntityAccessor(
-        function<EntityEntryBaseSPtr()> factory,
-        function<void(LockedTestEntityPtr &)> func,
-        function<void(LockedTestEntityPtr &)> verification);
+        std::function<EntityEntryBaseSPtr()> factory,
+        std::function<void(LockedTestEntityPtr &)> func,
+        std::function<void(LockedTestEntityPtr &)> verification);
 
     void SetupAndVerifyLockedEntityAccessorIsDeleted(
-        function<EntityEntryBaseSPtr()> factory,
-        function<void(LockedTestEntityPtr &)> func);
+        std::function<EntityEntryBaseSPtr()> factory,
+        std::function<void(LockedTestEntityPtr &)> func);
 
     void SetupAndVerifyLockedEntityAccessorIsNull(
-        function<EntityEntryBaseSPtr()> factory,
-        function<void(LockedTestEntityPtr &)> func);
+        std::function<EntityEntryBaseSPtr()> factory,
+        std::function<void(LockedTestEntityPtr &)> func);
 
     void SetupAndVerifyLockedEntityAccessorHasValue(
-        function<EntityEntryBaseSPtr()> factory,
-        function<void(LockedTestEntityPtr &)> func,
+        std::function<EntityEntryBaseSPtr()> factory,
+        std::function<void(LockedTestEntityPtr &)> func,
         int persistedState,
         int inMemoryState);
 
-    vector<TestEntitySPtr> GetAllEntitiesFromStore();    
+    std::vector<TestEntitySPtr> GetAllEntitiesFromStore();
 
     InfrastructureTestUtilityUPtr infrastructureUtility_;
     UnitTestContextUPtr utContext_;
@@ -203,7 +203,7 @@ bool EntityMapTest::TestSetup()
 {
     utContext_ = InfrastructureTestUtility::CreateUnitTestContextWithTestEntityMap();
     entityMap_ = &utContext_->ContextMap.Get<TestEntityMap>(TestContextMap::TestEntityMapKey);
-    infrastructureUtility_ = make_unique<InfrastructureTestUtility>(*utContext_);
+    infrastructureUtility_ = std::make_unique<InfrastructureTestUtility>(*utContext_);
     return true;
 }
 
@@ -223,7 +223,7 @@ ReadOnlyLockedTestEntityPtr EntityMapTest::CreateReadLock(EntityEntryBaseSPtr co
     return entry->As<EntityEntry<TestEntity>>().CreateReadLock();
 }
 
-vector<TestEntitySPtr> EntityMapTest::GetAllEntitiesFromStore()
+std::vector<TestEntitySPtr> EntityMapTest::GetAllEntitiesFromStore()
 {
     return infrastructureUtility_->GetAllEntitiesFromStore();
 }
@@ -280,9 +280,9 @@ void EntityMapTest::VerifyNullInEntityMap()
 }
 
 void EntityMapTest::SetupAndVerifyFailure(
-    function<EntityEntryBaseSPtr()> factory,
-    function<void(LockedTestEntityPtr &)> setup,
-    function<void(LockedTestEntityPtr &)> func)
+    std::function<EntityEntryBaseSPtr()> factory,
+    std::function<void(LockedTestEntityPtr &)> setup,
+    std::function<void(LockedTestEntityPtr &)> func)
 {
     auto entry = factory();
     LockedTestEntityPtr ptr(CreateLock(entry));
@@ -296,8 +296,8 @@ void EntityMapTest::SetupAndVerifyFailure(
 }
 
 void EntityMapTest::SetupCreatedAndVerifyFailure(
-    function<void(LockedTestEntityPtr &)> setup,
-    function<void(LockedTestEntityPtr &)> func)
+    std::function<void(LockedTestEntityPtr &)> setup,
+    std::function<void(LockedTestEntityPtr &)> func)
 {
     SetupAndVerifyFailure(
         [&]() { return infrastructureUtility_->SetupCreated(); },
@@ -306,8 +306,8 @@ void EntityMapTest::SetupCreatedAndVerifyFailure(
 }    
 
 void EntityMapTest::SetupInsertedAndVerifyFailure(
-    function<void(LockedTestEntityPtr &)> setup,
-    function<void(LockedTestEntityPtr &)> func)
+    std::function<void(LockedTestEntityPtr &)> setup,
+    std::function<void(LockedTestEntityPtr &)> func)
 {
     SetupAndVerifyFailure(
         [&]() { return infrastructureUtility_->SetupInserted(1, 2); },
@@ -316,8 +316,8 @@ void EntityMapTest::SetupInsertedAndVerifyFailure(
 }    
 
 void EntityMapTest::SetupDeletedAndVerifyFailure(
-    function<void(LockedTestEntityPtr &)> setup,
-    function<void(LockedTestEntityPtr &)> func)
+    std::function<void(LockedTestEntityPtr &)> setup,
+    std::function<void(LockedTestEntityPtr &)> func)
 {
     SetupAndVerifyFailure(
         [&]() { return infrastructureUtility_->SetupDeleted(); },
@@ -326,9 +326,9 @@ void EntityMapTest::SetupDeletedAndVerifyFailure(
 }
 
 void EntityMapTest::SetupAndVerifyCommitDescription(
-    function<EntityEntryBaseSPtr()> factory,
-    function<void(LockedTestEntityPtr &)> func,
-    wstring const & expectedStr)
+    std::function<EntityEntryBaseSPtr()> factory,
+    std::function<void(LockedTestEntityPtr &)> func,
+    std::wstring const & expectedStr)
 {
     auto entry = factory();
 
@@ -353,9 +353,9 @@ void EntityMapTest::SetupAndVerifyCommitDescription(
 }
 
 void EntityMapTest::SetupAndVerifyLockedEntityAccessor(
-    function<EntityEntryBaseSPtr()> factory,
-    function<void(LockedTestEntityPtr &)> func,
-    function<void(LockedTestEntityPtr &)> verification)
+    std::function<EntityEntryBaseSPtr()> factory,
+    std::function<void(LockedTestEntityPtr &)> func,
+    std::function<void(LockedTestEntityPtr &)> verification)
 {
     auto entry = factory();
 
@@ -367,8 +367,8 @@ void EntityMapTest::SetupAndVerifyLockedEntityAccessor(
 }
 
 void EntityMapTest::SetupAndVerifyLockedEntityAccessorIsDeleted(
-    function<EntityEntryBaseSPtr()> factory,
-    function<void(LockedTestEntityPtr &)> func)
+    std::function<EntityEntryBaseSPtr()> factory,
+    std::function<void(LockedTestEntityPtr &)> func)
 {
     SetupAndVerifyLockedEntityAccessor(
         factory, 
@@ -380,8 +380,8 @@ void EntityMapTest::SetupAndVerifyLockedEntityAccessorIsDeleted(
 }
 
 void EntityMapTest::SetupAndVerifyLockedEntityAccessorIsNull(
-    function<EntityEntryBaseSPtr()> factory,
-    function<void(LockedTestEntityPtr &)> func)
+    std::function<EntityEntryBaseSPtr()> factory,
+    std::function<void(LockedTestEntityPtr &)> func)
 {
     SetupAndVerifyLockedEntityAccessor(
         factory,
@@ -394,8 +394,8 @@ void EntityMapTest::SetupAndVerifyLockedEntityAccessorIsNull(
 }
 
 void EntityMapTest::SetupAndVerifyLockedEntityAccessorHasValue(
-    function<EntityEntryBaseSPtr()> factory,
-    function<void(LockedTestEntityPtr &)> func,
+    std::function<EntityEntryBaseSPtr()> factory,
+    std::function<void(LockedTestEntityPtr &)> func,
     int persistedState,
     int inMemoryState)
 {

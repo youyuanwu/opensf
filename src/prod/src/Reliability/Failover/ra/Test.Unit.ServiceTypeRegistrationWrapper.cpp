@@ -8,6 +8,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -19,7 +20,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 using namespace ServiceModel;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
@@ -57,7 +57,7 @@ protected:
             FailoverUnitId(DefaultPartitionId),
             ConsistencyUnitDescription(Default::GetInstance().SP1_FTContext.CUID));
 
-        strWrapper_ = make_unique<ServiceTypeRegistrationWrapper>(fd_, sd_);
+        strWrapper_ = std::make_unique<ServiceTypeRegistrationWrapper>(fd_, sd_);
     }
 
     void Initialize(bool isSharedActivationContext, RetryableErrorStateName::Enum state, int currentFailureCount, int warningThreshold, int dropThreshold)
@@ -131,7 +131,7 @@ protected:
         VerifyServiceTypeVectorCall(utContext_->Hosting.DecrementApi, L"decrement");
     }
 
-    void VerifyServiceTypeVectorCall(HostingStub::IncrementDecrementApiStub const & callList, wstring const & tag) const
+    void VerifyServiceTypeVectorCall(HostingStub::IncrementDecrementApiStub const & callList, std::wstring const & tag) const
     {
         auto actual = callList.GetParametersAt(0);
         Verify::AreEqual(CreateServiceTypeId(), actual.ServiceTypeId, wformatString("ST Id {0}", tag));
@@ -159,7 +159,7 @@ protected:
     void Drain()
     {
         queue_->ExecuteAllActions(L"a", entity_, utContext_->RA);
-        queue_ = make_unique<StateMachineActionQueue>();
+        queue_ = std::make_unique<StateMachineActionQueue>();
     }
 
     void Reset()
@@ -224,7 +224,7 @@ protected:
 
     void TryGetAndAddSTRAndVerify(Hosting2::ServiceTypeRegistrationSPtr const & incomingRegistration, Common::ErrorCode expectedError, Health::ReplicaHealthEvent::Enum expectedEvent, int expectedFailureCount, std::wstring const & message)
     {
-        auto healthReportInformation = make_pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr>(Health::ReplicaHealthEvent::OK, make_unique<ClearWarningErrorHealthReportDescriptor>());
+        auto healthReportInformation = std::make_pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr>(Health::ReplicaHealthEvent::OK, std::make_unique<ClearWarningErrorHealthReportDescriptor>());
         auto actualError = TryGetAndAddServiceTypeRegistration(incomingRegistration, healthReportInformation);
         Verify::AreEqualLogOnError(expectedError.ReadValue(), actualError.ReadValue(), message);
 
@@ -241,11 +241,11 @@ protected:
         Verify::AreEqual(0, actualFailureCount, L"RetryableErrorState.CurrentFailureCount should match");
     }
 
-    unique_ptr<StateMachineActionQueue> queue_;
+    std::unique_ptr<StateMachineActionQueue> queue_;
     UnitTestContextUPtr utContext_;
     ServiceDescription sd_;
     FailoverUnitDescription fd_;
-    unique_ptr<ServiceTypeRegistrationWrapper> strWrapper_;
+    std::unique_ptr<ServiceTypeRegistrationWrapper> strWrapper_;
     bool isSharedActivationContext_;
     EntityEntryBaseSPtr entity_;
     Storage::Api::IKeyValueStoreSPtr store_;
@@ -253,9 +253,9 @@ protected:
 
 bool TestServiceTypeRegistrationWrapper::TestSetup()
 {
-    store_ = make_shared<Storage::InMemoryKeyValueStore>();
-    entity_ = make_shared<TestEntityEntry>(L"a", store_);
-    queue_ = make_unique<StateMachineActionQueue>();
+    store_ = std::make_shared<Storage::InMemoryKeyValueStore>();
+    entity_ = std::make_shared<TestEntityEntry>(L"a", store_);
+    queue_ = std::make_unique<StateMachineActionQueue>();
     utContext_ = UnitTestContext::Create(UnitTestContext::Option::StubJobQueueManager | UnitTestContext::Option::TestAssertEnabled);
     return true;
 }

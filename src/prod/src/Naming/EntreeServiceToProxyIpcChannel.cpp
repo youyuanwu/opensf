@@ -14,14 +14,13 @@ import opensf.common.tracing;
 using namespace Naming;
 using namespace Common;
 using namespace Transport;
-using namespace std;
 using namespace Reliability;
 using namespace Federation;
 using namespace SystemServices;
 using namespace ServiceModel;
 
 StringLiteral const TraceType("EntreeServiceToProxyIpcChannel");
-GlobalWString const ComponentName = make_global<wstring>(L"EntreeService");
+GlobalWString const ComponentName = make_global<std::wstring>(L"EntreeService");
 
 class EntreeServiceToProxyIpcChannel::ClientRequestJobItem : public CommonTimedJobItem<EntreeServiceToProxyIpcChannel>
 {
@@ -31,8 +30,8 @@ public:
         ReceiverContextUPtr && context,
         TimeSpan &&timeout)
         : CommonTimedJobItem(timeout)
-        , message_(move(message))
-        , context_(move(context))
+        , message_(std::move(message))
+        , context_(std::move(context))
     {}
 
     virtual void Process(EntreeServiceToProxyIpcChannel &owner)
@@ -48,7 +47,7 @@ public:
             message_->Action,
             RemainingTime);
 
-        owner.ProcessQueuedIpcRequest(move(message_), move(context_), RemainingTime);
+        owner.ProcessQueuedIpcRequest(std::move(message_), std::move(context_), RemainingTime);
     }
 
     virtual void OnTimeout(EntreeServiceToProxyIpcChannel &owner) override
@@ -74,9 +73,9 @@ private:
 
 EntreeServiceToProxyIpcChannel::EntreeServiceToProxyIpcChannel(
     ComponentRoot const & root,
-    wstring const &listenAddress,
+    std::wstring const &listenAddress,
     Federation::NodeInstance const & instance,
-    wstring const &nodeName,
+    std::wstring const &nodeName,
     GatewayEventSource const &eventSource,
     bool useUnreliable)
     : EntreeServiceIpcChannelBase(root)
@@ -99,8 +98,8 @@ EntreeServiceToProxyIpcChannel::EntreeServiceToProxyIpcChannel(
         transport_ = DatagramTransportFactory::CreateUnreliable(root, transport_);
     }
 
-    demuxer_ = make_unique<Demuxer>(Root, transport_);
-    requestReply_ = make_unique<RequestReply>(root, transport_, false /* dispatchOnTransportThread */);
+    demuxer_ = std::make_unique<Demuxer>(Root, transport_);
+    requestReply_ = std::make_unique<RequestReply>(root, transport_, false /* dispatchOnTransportThread */);
 }
 
 EntreeServiceToProxyIpcChannel::~EntreeServiceToProxyIpcChannel()
@@ -133,7 +132,7 @@ ErrorCode EntreeServiceToProxyIpcChannel::OnOpen()
         Actor::EntreeServiceTransport,
         [this, root](MessageUPtr & message, ReceiverContextUPtr & receiverContext)
         {
-           this->ProcessOrQueueIpcRequest(move(message), move(receiverContext));
+           this->ProcessOrQueueIpcRequest(std::move(message), std::move(receiverContext));
         },
         true);
 
@@ -184,7 +183,7 @@ ErrorCode EntreeServiceToProxyIpcChannel::OnOpen()
         *ComponentName, 
         wformatString("{0}:{1}", nodeName_, nodeInstance_));
 
-    requestJobQueue_ = make_unique<CommonTimedJobQueue<EntreeServiceToProxyIpcChannel>>(
+    requestJobQueue_ = std::make_unique<CommonTimedJobQueue<EntreeServiceToProxyIpcChannel>>(
         *ComponentName + nodeName_,
         *this,
         false,
@@ -272,7 +271,7 @@ bool EntreeServiceToProxyIpcChannel::RegisterMessageHandler(
         actor,
         [this, root](MessageUPtr & message, ReceiverContextUPtr & receiverContext)
     {
-        this->ProcessOrQueueIpcRequest(move(message), move(receiverContext));
+        this->ProcessOrQueueIpcRequest(std::move(message), std::move(receiverContext));
     },
         true);
 
@@ -297,7 +296,7 @@ void EntreeServiceToProxyIpcChannel::ProcessOrQueueIpcRequest(MessageUPtr &&mess
 {
     if (message->Actor == Actor::EntreeServiceTransport)
     {
-        ProcessEntreeServiceTransportMessage(move(message), context);
+        ProcessEntreeServiceTransportMessage(std::move(message), context);
     }
     else
     {
@@ -309,7 +308,7 @@ void EntreeServiceToProxyIpcChannel::ProcessOrQueueIpcRequest(MessageUPtr &&mess
             return;
         }
 
-        if (!requestJobQueue_->Enqueue(make_unique<ClientRequestJobItem>(move(message->Clone()), move(context), move(timeoutHeader.Timeout))))
+        if (!requestJobQueue_->Enqueue(std::make_unique<ClientRequestJobItem>(std::move(message->Clone()), std::move(context), std::move(timeoutHeader.Timeout))))
         {
             WriteInfo(
                 TraceType,
@@ -389,7 +388,7 @@ void EntreeServiceToProxyIpcChannel::ProcessEntreeServiceTransportMessage(Messag
 
         EntreeServiceIpcInitResponseMessageBody body(nodeInstance_, nodeName_);
         auto reply = NamingMessage::GetInitialHandshakeReply(body);
-        SendIpcReply(move(reply), *context);
+        SendIpcReply(std::move(reply), *context);
     }
     else
     {
@@ -407,8 +406,8 @@ void EntreeServiceToProxyIpcChannel::ProcessQueuedIpcRequest(MessageUPtr &&messa
 {
     auto inner = AsyncOperation::CreateAndStart<ProcessIpcRequestAsyncOperation<Transport::ReceiverContext>>(
         *this,
-        move(message),
-        move(context),
+        std::move(message),
+        std::move(context),
         remainingTime,
         [this](AsyncOperationSPtr const &operation)
         {
@@ -422,7 +421,7 @@ void EntreeServiceToProxyIpcChannel::ProcessQueuedIpcRequest(MessageUPtr &&messa
 void EntreeServiceToProxyIpcChannel::OnIpcFailure(ErrorCode const &error, Transport::ReceiverContext const &receiverContext)
 {
     auto reply = NamingMessage::GetIpcOperationFailure(error, Actor::Enum::EntreeServiceProxy);
-    SendIpcReply(move(reply), receiverContext);
+    SendIpcReply(std::move(reply), receiverContext);
 }
 
 void EntreeServiceToProxyIpcChannel::SetConnectionFaultHandler(ConnectionFaultHandler const & handler)
@@ -467,7 +466,7 @@ AsyncOperationSPtr EntreeServiceToProxyIpcChannel::BeginSendToProxy(
     AsyncOperationSPtr const &parent)
 {
     return requestReply_->BeginRequest(
-        move(message),
+        std::move(message),
         GetProxySendTarget(),
         timeout,
         callback,

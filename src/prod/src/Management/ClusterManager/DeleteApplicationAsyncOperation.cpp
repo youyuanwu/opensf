@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "DeleteApplicationAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -27,12 +26,12 @@ AsyncOperationSPtr DeleteApplicationAsyncOperation::BeginAcceptRequest(
     {
         DeleteApplicationMessageBody body(
             ServiceModel::DeleteApplicationDescription(
-                move(internalBody),
+                std::move(internalBody),
                 false));
 
         return this->Replica.BeginAcceptDeleteApplication(
             body,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -40,7 +39,7 @@ AsyncOperationSPtr DeleteApplicationAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

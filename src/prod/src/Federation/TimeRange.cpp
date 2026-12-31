@@ -11,7 +11,6 @@
 
 import std;
 
-using namespace std;
 using namespace Federation;
 
 void TimeRange::Merge(TimeRange const & rhs)
@@ -29,8 +28,8 @@ void TimeRange::Merge(TimeRange const & rhs)
         {
             if (begin_ <= rhs.end_)
             {
-                begin_ = min(begin_, rhs.begin_);
-                end_ = max(end_, rhs.end_);
+                begin_ = std::min(begin_, rhs.begin_);
+                end_ = std::max(end_, rhs.end_);
             }
 
             return;

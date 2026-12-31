@@ -16,7 +16,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.loads;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -33,11 +32,11 @@ LoadOrMoveCostDescription::LoadOrMoveCostDescription() :
 
 LoadOrMoveCostDescription::LoadOrMoveCostDescription(
     Guid failoverUnitId,
-    wstring && serviceName,
+    std::wstring && serviceName,
     bool isStateful,
     bool isReset) :
     failoverUnitId_(failoverUnitId),
-    serviceName_(move(serviceName)),
+    serviceName_(std::move(serviceName)),
     isStateful_(isStateful),
     isReset_(isReset)
 {
@@ -45,12 +44,12 @@ LoadOrMoveCostDescription::LoadOrMoveCostDescription(
 
 LoadOrMoveCostDescription::LoadOrMoveCostDescription(LoadOrMoveCostDescription && other) :
     failoverUnitId_(other.failoverUnitId_),
-    serviceName_(move(other.serviceName_)),
+    serviceName_(std::move(other.serviceName_)),
     isStateful_(other.isStateful_),
     isReset_(other.isReset_),
-    primaryEntries_(move(other.primaryEntries_)),
-    secondaryEntries_(move(other.secondaryEntries_)),
-    secondaryEntriesMap_(move(other.secondaryEntriesMap_))
+    primaryEntries_(std::move(other.primaryEntries_)),
+    secondaryEntries_(std::move(other.secondaryEntries_)),
+    secondaryEntriesMap_(std::move(other.secondaryEntriesMap_))
 {
 }
 
@@ -59,12 +58,12 @@ LoadOrMoveCostDescription & LoadOrMoveCostDescription::operator=(LoadOrMoveCostD
     if (this != &other)
     {
         failoverUnitId_ = other.failoverUnitId_;
-        serviceName_ = move(other.serviceName_);
+        serviceName_ = std::move(other.serviceName_);
         isStateful_ = other.isStateful_;
         isReset_ = other.isReset_;
-        primaryEntries_ = move(other.primaryEntries_);
-        secondaryEntries_ = move(other.secondaryEntries_);
-        secondaryEntriesMap_ = move(other.secondaryEntriesMap_);
+        primaryEntries_ = std::move(other.primaryEntries_);
+        secondaryEntries_ = std::move(other.secondaryEntries_);
+        secondaryEntriesMap_ = std::move(other.secondaryEntriesMap_);
     }
 
     return *this;
@@ -84,7 +83,7 @@ void LoadOrMoveCostDescription::AdjustTimestamps(TimeSpan diff)
         }
         for (auto it = secondaryEntriesMap_.begin(); it != secondaryEntriesMap_.end(); ++it)
         {
-            vector<LoadMetricStats>& loads = it->second;
+            std::vector<LoadMetricStats>& loads = it->second;
             for (auto sIt = loads.begin(); sIt != loads.end(); ++sIt)
             {
                 sIt->AdjustTimestamp(diff);
@@ -109,15 +108,15 @@ bool LoadOrMoveCostDescription::CreateLoadReportForResources(
         loadDescription.serviceName_ = serviceName;
         loadDescription.isStateful_ = isStateful;
 
-        vector<LoadMetric> loads;
+        std::vector<LoadMetric> loads;
         //memory is in MB once it reaches the RA already
         //cpu is corrected for PLB
-        LoadMetric loadStatMemory(wstring(*ServiceModel::Constants::SystemMetricNameMemoryInMB), (unsigned int)(memoryUsage));
-        LoadMetric loadStatCpu(wstring(*ServiceModel::Constants::SystemMetricNameCpuCores), (unsigned int)(ceil(cpuUsage * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor)));
+        LoadMetric loadStatMemory(std::wstring(*ServiceModel::Constants::SystemMetricNameMemoryInMB), (unsigned int)(memoryUsage));
+        LoadMetric loadStatCpu(std::wstring(*ServiceModel::Constants::SystemMetricNameCpuCores), (unsigned int)(ceil(cpuUsage * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor)));
         loads.push_back(loadStatMemory);
         loads.push_back(loadStatCpu);
 
-        loadDescription.MergeLoads(replicaRole, move(loads), Stopwatch::Now(), true, nodeId);
+        loadDescription.MergeLoads(replicaRole, std::move(loads), Stopwatch::Now(), true, nodeId);
 
         return true;
     }
@@ -129,7 +128,7 @@ bool LoadOrMoveCostDescription::CreateLoadReportForResources(
 
 bool LoadOrMoveCostDescription::MergeLoads(
     ReplicaRole::Enum replicaRole,
-    vector<LoadMetric> && loads,
+    std::vector<LoadMetric> && loads,
     StopwatchTime timestamp,
     bool useNodeId,
     Federation::NodeId const& nodeId)
@@ -138,15 +137,15 @@ bool LoadOrMoveCostDescription::MergeLoads(
     ASSERT_IF(replicaRole == ReplicaRole::None || !isStateful_ && replicaRole == ReplicaRole::Primary, "Invalid role {0} for failover unit with stateful/less {1}", replicaRole, isStateful_);
 
     bool changed = false;
-    vector<LoadMetricStats> & entries = !isStateful_ || replicaRole == ReplicaRole::Secondary ? secondaryEntries_ : primaryEntries_;
+    std::vector<LoadMetricStats> & entries = !isStateful_ || replicaRole == ReplicaRole::Secondary ? secondaryEntries_ : primaryEntries_;
     for (auto it = loads.begin(); it != loads.end(); ++it)
     {
-        changed = FindAndUpdate(entries, move(*it), timestamp) || changed;
+        changed = FindAndUpdate(entries, std::move(*it), timestamp) || changed;
     }
 
     if (useNodeId && (!isStateful_ || replicaRole == ReplicaRole::Secondary))
     {
-        changed = FindAndUpdateSecondaryLoad(secondaryEntriesMap_, nodeId, move(loads), timestamp);
+        changed = FindAndUpdateSecondaryLoad(secondaryEntriesMap_, nodeId, std::move(loads), timestamp);
     }
 
     return changed;
@@ -160,15 +159,15 @@ bool LoadOrMoveCostDescription::MergeLoads(LoadOrMoveCostDescription && loads)
     bool changed = false;
     for (auto it = loads.primaryEntries_.begin(); it != loads.primaryEntries_.end(); ++it)
     {
-        changed = FindAndUpdate(primaryEntries_, move(*it)) || changed;
+        changed = FindAndUpdate(primaryEntries_, std::move(*it)) || changed;
     }
     for (auto it = loads.secondaryEntries_.begin(); it != loads.secondaryEntries_.end(); ++it)
     {
-        changed = FindAndUpdate(secondaryEntries_, move(*it)) || changed;
+        changed = FindAndUpdate(secondaryEntries_, std::move(*it)) || changed;
     }
     for (auto it = loads.secondaryEntriesMap_.begin(); it != loads.secondaryEntriesMap_.end(); ++it)
     {
-        changed = FindAndUpdateSecondaryLoad(secondaryEntriesMap_, it->first, move(it->second)) || changed;
+        changed = FindAndUpdateSecondaryLoad(secondaryEntriesMap_, it->first, std::move(it->second)) || changed;
     }
 
     return changed;
@@ -203,16 +202,16 @@ void LoadOrMoveCostDescription::WriteTo(Common::TextWriter& writer, Common::Form
 // private members
 //------------------------------------------------------------
 
-bool LoadOrMoveCostDescription::FindAndUpdate(vector<LoadMetricStats> & loadList, LoadMetric && newLoad, StopwatchTime timestamp)
+bool LoadOrMoveCostDescription::FindAndUpdate(std::vector<LoadMetricStats> & loadList, LoadMetric && newLoad, StopwatchTime timestamp)
 {
-    auto it = find_if(loadList.begin(), loadList.end(), [&](LoadMetricStats const & load) -> bool
+    auto it = std::find_if(loadList.begin(), loadList.end(), [&](LoadMetricStats const & load) -> bool
     {
         return load.Name == newLoad.Name;
     });
 
     if(it == loadList.end())
     {
-        loadList.push_back(LoadMetricStats(wstring(newLoad.Name), newLoad.Value, timestamp));
+        loadList.push_back(LoadMetricStats(std::wstring(newLoad.Name), newLoad.Value, timestamp));
         return true;
     }
     else
@@ -221,79 +220,79 @@ bool LoadOrMoveCostDescription::FindAndUpdate(vector<LoadMetricStats> & loadList
     }
 }
 
-bool LoadOrMoveCostDescription::FindAndUpdate(vector<LoadMetricStats> & loadList, LoadMetricStats && newLoad)
+bool LoadOrMoveCostDescription::FindAndUpdate(std::vector<LoadMetricStats> & loadList, LoadMetricStats && newLoad)
 {
-    auto it = find_if(loadList.begin(), loadList.end(), [&](LoadMetricStats const & load) -> bool
+    auto it = std::find_if(loadList.begin(), loadList.end(), [&](LoadMetricStats const & load) -> bool
     {
         return load.Name == newLoad.Name;
     });
 
     if(it == loadList.end())
     {
-        loadList.push_back(move(newLoad));
+        loadList.push_back(std::move(newLoad));
         return true;
     }
     else
     {
-        return it->Update(move(newLoad));
+        return it->Update(std::move(newLoad));
     }
 }
 
 bool LoadOrMoveCostDescription::FindAndUpdateSecondaryLoad(
-    map<Federation::NodeId, std::vector<LoadMetricStats>> & secondaryLoad,
+    std::map<Federation::NodeId, std::vector<LoadMetricStats>> & secondaryLoad,
     Federation::NodeId const& nodeId,
-    vector<LoadMetricStats> && newLoad)
+    std::vector<LoadMetricStats> && newLoad)
 {
-    auto it = find_if(secondaryLoad.begin(), secondaryLoad.end(), [&](pair<Federation::NodeId, vector<LoadMetricStats>> const & load) -> bool
+    auto it = std::find_if(secondaryLoad.begin(), secondaryLoad.end(), [&](std::pair<Federation::NodeId, std::vector<LoadMetricStats>> const & load) -> bool
     {
         return load.first == nodeId;
     });
 
     if (it == secondaryLoad.end())
     {
-        secondaryLoad.insert(pair<Federation::NodeId, vector<LoadMetricStats>>(nodeId, move(newLoad)));
+        secondaryLoad.insert(std::pair<Federation::NodeId, std::vector<LoadMetricStats>>(nodeId, std::move(newLoad)));
         return true;
     }
     else
     {
         bool changed = false;
-        vector<LoadMetricStats> & currentLoads = it->second;
+        std::vector<LoadMetricStats> & currentLoads = it->second;
         for (auto newIt = newLoad.begin(); newIt != newLoad.end(); ++newIt)
         {
-            changed = FindAndUpdate(currentLoads, move(*newIt)) || changed;
+            changed = FindAndUpdate(currentLoads, std::move(*newIt)) || changed;
         }
         return changed;
     }
 }
 
 bool LoadOrMoveCostDescription::FindAndUpdateSecondaryLoad(
-    map<Federation::NodeId, std::vector<LoadMetricStats>> & secondaryLoad,
+    std::map<Federation::NodeId, std::vector<LoadMetricStats>> & secondaryLoad,
     Federation::NodeId const& nodeId,
-    vector<LoadMetric> && newLoad,
+    std::vector<LoadMetric> && newLoad,
     StopwatchTime timestamp)
 {
-    auto it = find_if(secondaryLoad.begin(), secondaryLoad.end(), [&](pair<Federation::NodeId, vector<LoadMetricStats>> const & load) -> bool
+    auto it = std::find_if(secondaryLoad.begin(), secondaryLoad.end(), [&](std::pair<Federation::NodeId, std::vector<LoadMetricStats>> const & load) -> bool
     {
         return load.first == nodeId;
     });
 
     if (it == secondaryLoad.end())
     {
-        vector<LoadMetricStats> newLoadStats;
+        std::vector<LoadMetricStats> newLoadStats;
         for (auto itVec = newLoad.begin(); itVec != newLoad.end(); ++itVec)
         {
-            newLoadStats.push_back(LoadMetricStats(wstring(itVec->Name), itVec->Value, timestamp));
+            newLoadStats.push_back(LoadMetricStats(std::wstring(itVec->Name), itVec->Value, timestamp));
         }
-        secondaryLoad.insert(pair<Federation::NodeId, vector<LoadMetricStats>>(nodeId, move(newLoadStats)));
+        secondaryLoad.insert(std::pair<Federation::NodeId, std::vector<LoadMetricStats>>(nodeId, std::move(newLoadStats)));
         return true;
     }
     else
     {
         bool changed = false;
-        vector<LoadMetricStats> & currentLoads = it->second;
+        std::vector<LoadMetricStats> & currentLoads = it->second;
         for (auto newIt = newLoad.begin(); newIt != newLoad.end(); ++newIt)
         {
-            changed = FindAndUpdate(currentLoads, move(*newIt), timestamp) || changed;
+            changed = FindAndUpdate(currentLoads, std::move(*newIt), timestamp) || changed;
         }
         return changed;
     }

@@ -34,7 +34,6 @@ namespace Transport { class IpcServer; }
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Reliability;
@@ -44,9 +43,9 @@ using namespace Transport;
 
 StringLiteral const TraceFactory("Factory");
 
-GlobalWString FailoverManagerServiceFactory::FMStoreDirectory = make_global<wstring>(L"FM");
-GlobalWString FailoverManagerServiceFactory::FMStoreFilename = make_global<wstring>(L"FM.edb");
-GlobalWString FailoverManagerServiceFactory::FMSharedLogFilename = make_global<wstring>(L"fmshared.log");
+GlobalWString FailoverManagerServiceFactory::FMStoreDirectory = make_global<std::wstring>(L"FM");
+GlobalWString FailoverManagerServiceFactory::FMStoreFilename = make_global<std::wstring>(L"FM.edb");
+GlobalWString FailoverManagerServiceFactory::FMSharedLogFilename = make_global<std::wstring>(L"fmshared.log");
 
 FailoverManagerServiceFactory::FailoverManagerServiceFactory(
     /* [in] */ Reliability::IReliabilitySubsystem & reliabilitySubsystem,
@@ -82,9 +81,9 @@ FailoverManagerServiceFactory::~FailoverManagerServiceFactory()
 }
 
 ErrorCode FailoverManagerServiceFactory::CreateReplica(
-    wstring const & serviceType,
+    std::wstring const & serviceType,
     NamingUri const & serviceName,
-    vector<::byte> const & initializationData,
+    std::vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     /* [out] */ IStatefulServiceReplicaPtr & replicaResult)
@@ -111,11 +110,11 @@ ErrorCode FailoverManagerServiceFactory::CreateReplica(
         replicatorSettings);
     if (!error.IsSuccess()) { return error; }
 
-    shared_ptr<FailoverManagerService> fmServiceSPtr;
+    std::shared_ptr<FailoverManagerService> fmServiceSPtr;
     {
         AcquireWriteLock lock(fmServiceLock_);
 
-        fmServiceSPtr = make_shared<FailoverManagerService>(
+        fmServiceSPtr = std::make_shared<FailoverManagerService>(
             partitionId,
             replicaId,
             instance_,
@@ -128,7 +127,7 @@ ErrorCode FailoverManagerServiceFactory::CreateReplica(
             FMSharedLogFilename,
             config,
             partitionId,
-            move(replicatorSettings),
+            std::move(replicatorSettings),
             Store::ReplicatedStoreSettings(
                 FailoverConfig::GetConfig().CommitBatchingPeriod,
                 FailoverConfig::GetConfig().CommitBatchingSizeLimitInKB << 10,
@@ -191,7 +190,7 @@ Common::ErrorCode FailoverManagerServiceFactory::UpdateReplicatorSecuritySetting
         auto replica = fmServiceWPtr_.lock();
         if (replica)
         {
-            error = replica->UpdateReplicatorSettings(move(replicatorSettings));
+            error = replica->UpdateReplicatorSettings(std::move(replicatorSettings));
         }
     }
 
@@ -225,7 +224,7 @@ void FailoverManagerServiceFactory::OnServiceChangeRole(FABRIC_REPLICA_ROLE newR
     {
         ASSERT_IF(fm_ != nullptr, "Replica role changed to Primary although FM already exists");
 
-        auto fmStore = make_unique<FailoverManagerStore>(RootedObjectPointer<Store::IReplicatedStore>(
+        auto fmStore = std::make_unique<FailoverManagerStore>(RootedObjectPointer<Store::IReplicatedStore>(
             replica->ReplicatedStore,
             replica->CreateComponentRoot()));
 
@@ -246,12 +245,12 @@ void FailoverManagerServiceFactory::OnServiceChangeRole(FABRIC_REPLICA_ROLE newR
         }
 
         fm_ = FailoverManager::CreateFM(
-            move(localFederationSPtr),
+            std::move(localFederationSPtr),
             reliabilitySubsystem_.HealthClient,
             serviceManagementClient,
             reliabilitySubsystem_.ClientFactory,
             reliabilitySubsystem_.NodeConfig,
-            move(fmStore),
+            std::move(fmStore),
             servicePartition,
             replica->PartitionId,
             replica->ReplicaId);

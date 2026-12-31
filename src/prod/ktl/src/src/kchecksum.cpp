@@ -23,6 +23,9 @@ Revision History:
 
 #include <cstdint>
 #include <ktl.h>
+
+import std;
+
 inline std::uint64_t RotateRight64(std::uint64_t Value, int Shift)
 {
     return (Value >> Shift) | (Value << (64 - Shift));

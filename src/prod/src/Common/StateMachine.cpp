@@ -21,7 +21,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral TraceType_StateMachine = "StateMachine";
@@ -69,7 +68,7 @@ protected:
 
             if (!matching && !terminal)
             {
-                owner_.transitionWaiters_.insert(make_pair(waiterId_, thisSPtr));
+                owner_.transitionWaiters_.insert(std::make_pair(waiterId_, thisSPtr));
             }
         }
 
@@ -117,7 +116,7 @@ private:
 private:
     StateMachine const & owner_;
     std::uint64_t const targetStateMask_;
-    wstring waiterId_;
+    std::wstring waiterId_;
     friend class StateMachine;
 };
 
@@ -175,7 +174,7 @@ ErrorCode StateMachine::TransitionTo(std::uint64_t target, std::uint64_t entryMa
     std::uint64_t afterRefCount = 0;
 
     bool doAbort = false;
-    vector<AsyncOperationSPtr> waitersToComplete;
+    std::vector<AsyncOperationSPtr> waitersToComplete;
 
     {
         AcquireWriteLock lock(lock_);
@@ -338,7 +337,7 @@ void StateMachine::TransitionToAborted()
     std::uint64_t after;
     bool doAbort = false;
     std::uint64_t target = Aborted;
-    vector<AsyncOperationSPtr> waitersToComplete;
+    std::vector<AsyncOperationSPtr> waitersToComplete;
 
     {
         AcquireWriteLock lock(lock_);
@@ -405,7 +404,7 @@ void StateMachine::TransitionToAborted()
 
 void StateMachine::CancelTransitionWaiters()
 {
-    vector<AsyncOperationSPtr> waitersToCancel;
+    std::vector<AsyncOperationSPtr> waitersToCancel;
     {
         AcquireWriteLock lock(lock_);
         for(auto iter = transitionWaiters_.begin(); iter != transitionWaiters_.end(); ++iter)
@@ -422,7 +421,7 @@ void StateMachine::CancelTransitionWaiters()
     }
 }
 
-wstring StateMachine::StateToString(std::uint64_t const state) const
+std::wstring StateMachine::StateToString(std::uint64_t const state) const
 {
     if (state == Aborted)
     {
@@ -430,7 +429,7 @@ wstring StateMachine::StateToString(std::uint64_t const state) const
     }
     else
     {
-        wstring retval;
+        std::wstring retval;
         StringWriter writer(retval);
         writer.Write("Unknown:{0}", state);
         writer.Flush();

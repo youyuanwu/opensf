@@ -13,7 +13,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -69,8 +68,8 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
-        requestBody_(move(requestBody)),
-        receiverContext_(move(receiverContext)),
+        requestBody_(std::move(requestBody)),
+        receiverContext_(std::move(receiverContext)),
         timeoutHelper_(requestBody_.Timeout),
         activationContext_(),
         comFabricRuntime_()
@@ -253,7 +252,7 @@ private:
             requestBody_.CodeContext,
             requestBody_.ActivationId);
         auto operation = owner_.BeginCreateComFabricRuntime(
-            make_unique<FabricRuntimeContext>(owner_.HostContext, requestBody_.CodeContext),
+            std::make_unique<FabricRuntimeContext>(owner_.HostContext, requestBody_.CodeContext),
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnCreateRuntimeToHostCodePackageCompleted(operation); },
             thisSPtr);
@@ -384,8 +383,8 @@ private:
     void SendReplyAndComplete(AsyncOperationSPtr const & thisSPtr, ErrorCode const error)
     {
         ActivateCodePackageReply replyBody(error);
-        MessageUPtr reply = make_unique<Message>(replyBody);
-        receiverContext_->Reply(move(reply));
+        MessageUPtr reply = std::make_unique<Message>(replyBody);
+        receiverContext_->Reply(std::move(reply));
         WriteNoise(
             TraceType,
             owner_.TraceId,
@@ -437,8 +436,8 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
-        requestBody_(move(requestBody)),
-        receiverContext_(move(receiverContext)),
+        requestBody_(std::move(requestBody)),
+        receiverContext_(std::move(receiverContext)),
         timeoutHelper_(requestBody_.Timeout)
     {
     }
@@ -539,8 +538,8 @@ private:
     void SendReplyAndComplete(AsyncOperationSPtr const & thisSPtr, ErrorCode const error)
     {
         DeactivateCodePackageReply replyBody(error);
-        MessageUPtr reply = make_unique<Message>(replyBody);
-        receiverContext_->Reply(move(reply));
+        MessageUPtr reply = std::make_unique<Message>(replyBody);
+        receiverContext_->Reply(std::move(reply));
         WriteNoise(
             TraceType,
             owner_.TraceId,
@@ -636,7 +635,7 @@ private:
             codePackageInstanceId_,
             activationId_);
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnSendTerminationNotificationReplyReceived(operation); },
             thisSPtr);
@@ -709,12 +708,12 @@ private:
     {
         CodePackageTerminationNotificationRequest requestBody(codePackageInstanceId_, activationId_);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHostManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::CodePackageTerminationNotificationRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateCodePackageTerminationNotificationRequest: Message={0}, Body={1}", *request, requestBody);
-        return move(request);
+        return std::move(request);
     }
 
 
@@ -727,10 +726,10 @@ private:
 // MultiCodePackageApplicationHost Implementation
 //
 MultiCodePackageApplicationHost::MultiCodePackageApplicationHost(
-    wstring const & hostId,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & hostId,
+    std::wstring const & runtimeServiceAddress,
     Common::PCCertContext certContext,
-    wstring const & serverThumbprint,
+    std::wstring const & serverThumbprint,
     ComPointer<IFabricCodePackageHost> codePackageHost)
     : ApplicationHost(
         ApplicationHostContext(
@@ -778,10 +777,10 @@ ErrorCode MultiCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
         return error;
     }
 
-    fabricRuntime = make_shared<FabricRuntimeImpl>(
+    fabricRuntime = std::make_shared<FabricRuntimeImpl>(
         *this, /* ComponentRoot & */
         *this, /* ApplicationHost & */
-        move(*fabricRuntimeContextUPtr),
+        std::move(*fabricRuntimeContextUPtr),
         fabricExitHandler);
 
     auto error = this->AddFabricRuntime(fabricRuntime);
@@ -797,14 +796,14 @@ ErrorCode MultiCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
 }
 
 ErrorCode MultiCodePackageApplicationHost::Create(
-    wstring const & hostId,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & hostId,
+    std::wstring const & runtimeServiceAddress,
     PCCertContext certContext,
-    wstring const & serverThumbprint,
+    std::wstring const & serverThumbprint,
     ComPointer<IFabricCodePackageHost> codePackageHost,
     /* [out] */ ApplicationHostSPtr & host)
 {
-    host = make_shared<MultiCodePackageApplicationHost>(
+    host = std::make_shared<MultiCodePackageApplicationHost>(
         hostId,
         runtimeServiceAddress,
         certContext,
@@ -853,7 +852,7 @@ void MultiCodePackageApplicationHost::ProcessActivateCodePackageRequest(
 
     auto operation = AsyncOperation::CreateAndStart<ActivateCodePackageRequestAsyncProcessor>(
         *this,
-        move(requestBody),
+        std::move(requestBody),
         context,
         [this](AsyncOperationSPtr const & operation) { this->OnProcessActivateCodePackageRequestCompleted(operation); },
         this->CreateAsyncOperationRoot());
@@ -898,7 +897,7 @@ void MultiCodePackageApplicationHost::ProcessDeactivateCodePackageRequest(
 
     auto operation = AsyncOperation::CreateAndStart<DeactivateCodePackageRequestAsyncProcessor>(
         *this,
-        move(requestBody),
+        std::move(requestBody),
         context,
         [this](AsyncOperationSPtr const & operation) { this->OnProcessDeactivateCodePackageRequestCompleted(operation); },
         this->CreateAsyncOperationRoot());

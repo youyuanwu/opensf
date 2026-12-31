@@ -13,7 +13,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -27,7 +26,7 @@ namespace Store
 
     ReplicatedStore::TransactionBase::TransactionBase(
         /* [in] */ Store::ReplicatedStore & store,
-        shared_ptr<TransactionReplicator> const & txReplicator,
+        std::shared_ptr<TransactionReplicator> const & txReplicator,
         /* [in] */ Common::ActivityId const & activityId)
         : ILocalStore::TransactionBase()
         , ReplicaActivityTraceComponent(store.PartitionedReplicaId, activityId)

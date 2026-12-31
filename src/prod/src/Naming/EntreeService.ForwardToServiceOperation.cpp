@@ -35,7 +35,6 @@ namespace Naming
     using namespace Federation;
     using namespace Query;
     using namespace Reliability;
-    using namespace std;
     using namespace SystemServices;
     using namespace Transport;
     using namespace ClientServerTransport;
@@ -444,7 +443,7 @@ namespace Naming
         if (action_ == GatewayActions::FileStoreServiceTcpMessage::ListAction ||
             action_ == GatewayActions::FileStoreServiceTcpMessage::GetStoreLocationsAction)
         {
-            reply->Headers.Replace(SecondaryLocationsHeader(move(secondaryLocations_)));
+            reply->Headers.Replace(SecondaryLocationsHeader(std::move(secondaryLocations_)));
         }        
     }
 

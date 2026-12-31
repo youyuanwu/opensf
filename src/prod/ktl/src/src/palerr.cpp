@@ -3,6 +3,8 @@
 #include <ktrace.h>
 #include <palerr.h>
 
+import std;
+
 ktl::StatusCode LinuxError::LinuxErrorToNTStatus(int LinuxError)
 {
     ktl::StatusCode status = ktl::status::internal_error;

@@ -15,7 +15,6 @@ import opensf.common.tracing;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
 

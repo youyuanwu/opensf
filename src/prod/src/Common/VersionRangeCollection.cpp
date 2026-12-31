@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 INITIALIZE_SIZE_ESTIMATION( VersionRangeCollection )
@@ -37,8 +36,8 @@ VersionRangeCollection::VersionRangeCollection(VersionRangeCollection const& oth
     initialVersion_ = other.initialVersion_;
 }
 
-VersionRangeCollection::VersionRangeCollection(vector<VersionRange> && ranges, std::int64_t initialVersion)
-    : versionRanges_(move(ranges))
+VersionRangeCollection::VersionRangeCollection(std::vector<VersionRange> && ranges, std::int64_t initialVersion)
+    : versionRanges_(std::move(ranges))
     , initialVersion_(initialVersion)
 {
 }
@@ -50,7 +49,7 @@ std::int64_t VersionRangeCollection::get_EndVersion() const
 
 std::int64_t VersionRangeCollection::get_StartVersion() const
 {
-    return (versionRanges_.empty() ? numeric_limits<std::int64_t>::max() : versionRanges_[0].StartVersion);
+    return (versionRanges_.empty() ? std::numeric_limits<std::int64_t>::max() : versionRanges_[0].StartVersion);
 }
 
 bool VersionRangeCollection::AddRange(std::int64_t startVersion, std::int64_t endVersion)
@@ -68,16 +67,16 @@ bool VersionRangeCollection::Add(VersionRange versionRange)
     {
         result = true;
 
-        size_t startIndex;
+        std::size_t startIndex;
         for (startIndex = 0; startIndex < versionRanges_.size() && versionRanges_[startIndex].EndVersion < startVersion; startIndex++);
 
-        size_t endIndex;
+        std::size_t endIndex;
         for (endIndex = startIndex; endIndex < versionRanges_.size() && versionRanges_[endIndex].StartVersion <= endVersion; endIndex++);
 
         if (startIndex < endIndex)
         {
-            startVersion = min(startVersion, versionRanges_[startIndex].StartVersion);
-            endVersion = max(endVersion, versionRanges_[endIndex - 1].EndVersion);
+            startVersion = std::min(startVersion, versionRanges_[startIndex].StartVersion);
+            endVersion = std::max(endVersion, versionRanges_[endIndex - 1].EndVersion);
 
             if ((endIndex == startIndex + 1) &&
                 (versionRanges_[startIndex].StartVersion == startVersion) &&
@@ -94,15 +93,15 @@ bool VersionRangeCollection::Add(VersionRange versionRange)
 
         if (result)
         {
-            vector<VersionRange> newVersionRanges;
-            for (size_t i = 0; i < startIndex; i++)
+            std::vector<VersionRange> newVersionRanges;
+            for (std::size_t i = 0; i < startIndex; i++)
             {
                 newVersionRanges.push_back(versionRanges_[i]);
             }
 
             newVersionRanges.push_back(versionRange);
 
-            for (size_t i = endIndex; i < versionRanges_.size(); i++)
+            for (std::size_t i = endIndex; i < versionRanges_.size(); i++)
             {
                 newVersionRanges.push_back(versionRanges_[i]);
             }
@@ -151,7 +150,7 @@ void VersionRangeCollection::Merge(VersionRangeCollection const & sortedCollecti
         }
     }
 
-    vector<VersionRange> merged;
+    std::vector<VersionRange> merged;
 
     auto leftIt = left.begin();
     auto rightIt = right.begin();
@@ -186,7 +185,7 @@ void VersionRangeCollection::Merge(VersionRange const & range)
     this->Merge(VersionRangeCollection(range.StartVersion, range.EndVersion));
 }
 
-void VersionRangeCollection::MergeBack(vector<VersionRange> & sorted, VersionRange const & range)
+void VersionRangeCollection::MergeBack(std::vector<VersionRange> & sorted, VersionRange const & range)
 {
     if (sorted.empty() || sorted.back().EndVersion < range.StartVersion)
     {
@@ -202,7 +201,7 @@ void VersionRangeCollection::Split(
     std::int64_t endVersion,
     /* [out] */ VersionRangeCollection & remainder)
 {
-    vector<VersionRange> remainderRanges;
+    std::vector<VersionRange> remainderRanges;
 	for (auto index = versionRanges_.size(); index > 0; --index)
 	{
 		auto const & range = *(versionRanges_.data() + index - 1);
@@ -227,15 +226,15 @@ void VersionRangeCollection::Split(
 
     if (!remainderRanges.empty())
     {
-        reverse(remainderRanges.begin(), remainderRanges.end());
+        std::reverse(remainderRanges.begin(), remainderRanges.end());
     }
 
-    remainder.Swap(VersionRangeCollection(move(remainderRanges), initialVersion_));
+    remainder.Swap(VersionRangeCollection(std::move(remainderRanges), initialVersion_));
 }
 
 void VersionRangeCollection::Remove(std::int64_t versionToRemove)
 {
-    vector<VersionRange>::iterator where;
+    std::vector<VersionRange>::iterator where;
     if (this->Contains(versionToRemove, where))
     {
         if (versionToRemove == where->StartVersion)
@@ -268,10 +267,10 @@ void VersionRangeCollection::Remove(VersionRange const& versionRange)
 
     if (startVersion < endVersion)
     {
-        size_t startIndex;
+        std::size_t startIndex;
         for (startIndex = 0; startIndex < versionRanges_.size() && versionRanges_[startIndex].EndVersion <= startVersion; startIndex++) ;
 
-        size_t endIndex;
+        std::size_t endIndex;
         for (endIndex = startIndex; endIndex < versionRanges_.size() && versionRanges_[endIndex].StartVersion < endVersion; endIndex++) ;
 
         if (startIndex < endIndex)
@@ -314,19 +313,19 @@ void VersionRangeCollection::Remove(VersionRangeCollection const& versionRangeCo
 
     if (left.empty() || right.empty()) { return; }
 
-    vector<VersionRange> complement;
+    std::vector<VersionRange> complement;
 
     auto leftIt = left.begin();
     auto rightIt = right.begin();
 
-    unique_ptr<VersionRange> rangeToCheck;
-    unique_ptr<VersionRange> rangeRemainder;
+    std::unique_ptr<VersionRange> rangeToCheck;
+    std::unique_ptr<VersionRange> rangeRemainder;
 
     while (leftIt != left.end() && rightIt != right.end())
     {
         if (rangeRemainder)
         {
-            rangeToCheck = make_unique<VersionRange>(
+            rangeToCheck = std::make_unique<VersionRange>(
                 rangeRemainder->StartVersion,
                 rangeRemainder->EndVersion);
 
@@ -334,12 +333,12 @@ void VersionRangeCollection::Remove(VersionRangeCollection const& versionRangeCo
         }
         else
         {
-            rangeToCheck = make_unique<VersionRange>(
+            rangeToCheck = std::make_unique<VersionRange>(
                 leftIt->StartVersion,
                 leftIt->EndVersion);
         }
 
-        unique_ptr<VersionRange> rangeToKeep;
+        std::unique_ptr<VersionRange> rangeToKeep;
 
         bool advanceRangeToCheck = false;
         bool advanceRangeToRemove = false;
@@ -389,8 +388,8 @@ void VersionRangeCollection::Remove(VersionRangeCollection const& versionRangeCo
 void VersionRangeCollection::Remove(
     VersionRange const & rangeToCheck,
     VersionRange const & rangeToRemove,
-    /* [out] */ unique_ptr<VersionRange> & rangeToKeep,
-    /* [out] */ unique_ptr<VersionRange> & rangeRemainder,
+    /* [out] */ std::unique_ptr<VersionRange> & rangeToKeep,
+    /* [out] */ std::unique_ptr<VersionRange> & rangeRemainder,
     /* [out] */ bool & advanceRangeToCheck,
     /* [out] */ bool & advanceRangeToRemove)
 {
@@ -412,7 +411,7 @@ void VersionRangeCollection::Remove(
     else if (removeStart <= checkStart && removeEnd < checkEnd)
     {
         // remove range covers beginning of (but does not consume) check range
-        rangeRemainder = make_unique<VersionRange>(removeEnd, checkEnd);
+        rangeRemainder = std::make_unique<VersionRange>(removeEnd, checkEnd);
         advanceRangeToCheck = false;
         advanceRangeToRemove = true;
     }
@@ -425,22 +424,22 @@ void VersionRangeCollection::Remove(
     else if (removeStart >= checkEnd && removeEnd >= checkEnd)
     {
         // entire remove range > entire check range
-        rangeToKeep = make_unique<VersionRange>(checkStart, checkEnd);
+        rangeToKeep = std::make_unique<VersionRange>(checkStart, checkEnd);
         advanceRangeToCheck = true;
         advanceRangeToRemove = false;
     }
     else if (removeStart > checkStart && removeEnd >= checkEnd)
     {
         // remove range covers end of (but does not consume) check range
-        rangeToKeep = make_unique<VersionRange>(checkStart, removeStart);
+        rangeToKeep = std::make_unique<VersionRange>(checkStart, removeStart);
         advanceRangeToCheck = true;
         advanceRangeToRemove = false;
     }
     else // implicit final clause: if (removeStart > checkStart && removeEnd < checkEnd)
     {
         // check range consumes entirety of remove range
-        rangeToKeep = make_unique<VersionRange>(checkStart, removeStart);
-        rangeRemainder = make_unique<VersionRange>(removeEnd, checkEnd);
+        rangeToKeep = std::make_unique<VersionRange>(checkStart, removeStart);
+        rangeRemainder = std::make_unique<VersionRange>(removeEnd, checkEnd);
         advanceRangeToCheck = false;
         advanceRangeToRemove = true;
     }
@@ -459,13 +458,13 @@ void VersionRangeCollection::Swap(VersionRangeCollection && other)
 
 bool VersionRangeCollection::Contains(std::int64_t target)
 {
-    vector<VersionRange>::iterator where;
+    std::vector<VersionRange>::iterator where;
     return this->Contains(target, where);
 }
 
 bool VersionRangeCollection::Contains(std::int64_t target, /* [out] */ std::int64_t & endVersion)
 {
-    vector<VersionRange>::iterator where;
+    std::vector<VersionRange>::iterator where;
     if (this->Contains(target, where))
     {
         endVersion = where->EndVersion;
@@ -475,7 +474,7 @@ bool VersionRangeCollection::Contains(std::int64_t target, /* [out] */ std::int6
     return false;
 }
 
-bool VersionRangeCollection::Contains(std::int64_t target, /* [out] */ vector<VersionRange>::iterator & where)
+bool VersionRangeCollection::Contains(std::int64_t target, /* [out] */ std::vector<VersionRange>::iterator & where)
 {
     where = versionRanges_.end();
 
@@ -486,8 +485,8 @@ bool VersionRangeCollection::Contains(std::int64_t target, /* [out] */ vector<Ve
 
     // Can binary search since version ranges are always kept sorted
     //
-	size_t low = 0;
-	size_t high = versionRanges_.size() - 1;
+	std::size_t low = 0;
+	std::size_t high = versionRanges_.size() - 1;
 	auto startIter = versionRanges_.begin();
 
     while (low <= high)
@@ -538,14 +537,14 @@ void VersionRangeCollection::WriteTo(Common::TextWriter& w, Common::FormatOption
     w << "]";
 }
 
-string VersionRangeCollection::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+std::string VersionRangeCollection::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<vector<VersionRange>>(name + ".ranges");
+    traceEvent.AddField<std::vector<VersionRange>>(name + ".ranges");
         
     return "[{0}]";
 }
 
 void VersionRangeCollection::FillEventData(TraceEventContext & context) const
 {
-    context.Write<vector<VersionRange>>(versionRanges_);
+    context.Write<std::vector<VersionRange>>(versionRanges_);
 }

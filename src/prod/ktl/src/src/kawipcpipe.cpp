@@ -23,8 +23,6 @@ Revision History:
 
 --*/
 
-#include <chrono>
-#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kawipc.h>
@@ -32,6 +30,7 @@ Revision History:
 #include <unistd.h>
 #include <poll.h>
 
+import std;
 
 void KAWIpcPipe::CloseSocketHandleFd(
     /* [in] */ SOCKETHANDLEFD SocketHandleFd

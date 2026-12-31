@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,7 +27,7 @@ AzureBlobETWDescription::AzureBlobETWDescription(
 
 AzureBlobETWDescription::AzureBlobETWDescription(AzureBlobETWDescription && other) 
     : AzureBlobDescription((AzureBlobDescription &&)other),
-    LevelFilter(move(other.LevelFilter))
+    LevelFilter(std::move(other.LevelFilter))
 {
 }
 
@@ -47,7 +46,7 @@ AzureBlobETWDescription const & AzureBlobETWDescription::operator = (AzureBlobET
     if (this != &other)
     {
         AzureBlobDescription::operator=((AzureBlobDescription &&) other);
-        this->LevelFilter = move(other.LevelFilter);
+        this->LevelFilter = std::move(other.LevelFilter);
     }
     return *this;
 }

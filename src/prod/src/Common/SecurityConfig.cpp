@@ -18,7 +18,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 DEFINE_SINGLETON_COMPONENT_CONFIG(SecurityConfig)
 
@@ -31,9 +30,9 @@ SecurityConfig::IssuerStoreKeyValueMap SecurityConfig::IssuerStoreKeyValueMap::P
 
     for (auto const & entry : entries)
     {
-        vector<wstring> storeNamesVector;
-        StringUtility::Split<wstring>(entry.second, storeNamesVector, L",", true);
-        set<wstring, X509IssuerStoreNameIsLess> storeNamesSet(storeNamesVector.begin(), storeNamesVector.end());
+        std::vector<std::wstring> storeNamesVector;
+        StringUtility::Split<std::wstring>(entry.second, storeNamesVector, L",", true);
+        std::set<std::wstring, X509IssuerStoreNameIsLess> storeNamesSet(storeNamesVector.begin(), storeNamesVector.end());
         result.Add(entry.first, storeNamesSet);
     }
 
@@ -110,7 +109,7 @@ void SecurityConfig::IssuerStoreKeyValueMap::Add(std::wstring const & name, std:
     auto iter = find(name);
     if (iter == cend())
     {
-        emplace(pair<std::wstring, std::set<wstring, X509IssuerStoreNameIsLess>>(name, issuerStores));
+        emplace(std::pair<std::wstring, std::set<std::wstring, X509IssuerStoreNameIsLess>>(name, issuerStores));
     }
     else
     {
@@ -124,9 +123,9 @@ void SecurityConfig::IssuerStoreKeyValueMap::Add(std::wstring const & name, std:
     auto iter = find(name);
     if (iter == cend())
     {
-        std::set<wstring, X509IssuerStoreNameIsLess> issuerStores;
+        std::set<std::wstring, X509IssuerStoreNameIsLess> issuerStores;
         issuerStores.insert(issuerStore);
-        emplace(pair<std::wstring, std::set<wstring, X509IssuerStoreNameIsLess>>(name, issuerStores));
+        emplace(std::pair<std::wstring, std::set<std::wstring, X509IssuerStoreNameIsLess>>(name, issuerStores));
     }
     else
     {
@@ -189,7 +188,7 @@ SecurityConfig::X509NameMap SecurityConfig::X509NameMap::Parse(StringMap const &
         result.parseError_ = certIssuers.SetToThumbprints(entry.second).ReadValue();
         if (result.parseError_ != ErrorCodeValue::Success) return result;
 
-        result.emplace(pair<wstring, X509IdentitySet>(entry.first, move(certIssuers)));
+        result.emplace(std::pair<std::wstring, X509IdentitySet>(entry.first, std::move(certIssuers)));
     }
 
     return result;
@@ -202,11 +201,11 @@ ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, Wi
         if (x509Names[i].Name == nullptr)
             return parseError_ = ErrorCodeValue::InvalidX509NameList;
 
-        wstring name(x509Names[i].Name);
+        std::wstring name(x509Names[i].Name);
         if (name.empty())
             return parseError_ = ErrorCodeValue::InvalidX509NameList;
 
-        if (StringUtility::StartsWith<wstring>(name, L" ") || StringUtility::EndsWith<wstring>(name, L" "))
+        if (StringUtility::StartsWith<std::wstring>(name, L" ") || StringUtility::EndsWith<std::wstring>(name, L" "))
         {
             Trace.WriteWarning(TraceX509NameMap, "X509Name '{0}' has leading/trailing space, probably unintended", name); 
         }
@@ -222,7 +221,7 @@ ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, Wi
         auto iter = find(x509Names[i].Name);
         if (iter == cend())
         {
-            emplace(pair<wstring, X509IdentitySet>(move(name), move(issuers)));
+            emplace(std::pair<std::wstring, X509IdentitySet>(std::move(name), std::move(issuers)));
             continue;
         }
 
@@ -279,7 +278,7 @@ bool SecurityConfig::X509NameMap::operator != (X509NameMap const & rhs) const
 
 void SecurityConfig::X509NameMap::Add(std::wstring const & name, X509IdentitySet const & certIssuers, bool overwrite)
 {
-    if (StringUtility::StartsWith<wstring>(name, L" ") || StringUtility::EndsWith<wstring>(name, L" "))
+    if (StringUtility::StartsWith<std::wstring>(name, L" ") || StringUtility::EndsWith<std::wstring>(name, L" "))
     {
         Trace.WriteWarning(TraceX509NameMap, "X509Name '{0}' has leading/trailing space, probably unintended", name); 
     }
@@ -287,7 +286,7 @@ void SecurityConfig::X509NameMap::Add(std::wstring const & name, X509IdentitySet
     auto iter = find(name);
     if (iter == cend())
     {
-        emplace(pair<wstring, X509IdentitySet>(name, certIssuers));
+        emplace(std::pair<std::wstring, X509IdentitySet>(name, certIssuers));
         return;
     }
 
@@ -331,7 +330,7 @@ void SecurityConfig::X509NameMap::Add(std::wstring const & name, X509IdentitySet
     iter->second.Add(certIssuers);
 }
 
-ErrorCode SecurityConfig::X509NameMap::Add(wstring const & name, wstring const & issuerCertThumbprints)
+ErrorCode SecurityConfig::X509NameMap::Add(std::wstring const & name, std::wstring const & issuerCertThumbprints)
 {
     X509IdentitySet issuers;
     auto error = issuers.SetToThumbprints(issuerCertThumbprints);
@@ -356,10 +355,10 @@ void SecurityConfig::X509NameMap::Add(X509NameMap const & rhs)
     }
 }
 
-ErrorCode SecurityConfig::X509NameMap::AddNames(wstring const & names, wstring const & issuerCertThumbprints)
+ErrorCode SecurityConfig::X509NameMap::AddNames(std::wstring const & names, std::wstring const & issuerCertThumbprints)
 {
-    vector<wstring> nameList;
-    StringUtility::Split<wstring>(names, nameList, L",", true);
+    std::vector<std::wstring> nameList;
+    StringUtility::Split<std::wstring>(names, nameList, L",", true);
     ErrorCode error;
     for (auto const & name : nameList)
     {
@@ -392,7 +391,7 @@ bool SecurityConfig::X509NameMap::MatchIssuer(
 
 
 bool SecurityConfig::X509NameMap::Match(
-    wstring const & name,
+    std::wstring const & name,
     X509Identity::SPtr const & issuerId,
     X509NameMapBase::const_iterator & matched) const
 {
@@ -401,7 +400,7 @@ bool SecurityConfig::X509NameMap::Match(
 }
 
 bool SecurityConfig::X509NameMap::Match(
-    wstring const & name,
+    std::wstring const & name,
     X509Identity::SPtr const & issuerId1,
     X509Identity::SPtr const & issuerId2,
     X509NameMap::const_iterator & matched) const
@@ -447,28 +446,28 @@ ErrorCode SecurityConfig::X509NameMap::SetDefaultIssuers(X509IdentitySet const &
     return ErrorCodeValue::Success;
 }
 
-vector<pair<wstring, wstring>> SecurityConfig::X509NameMap::ToVector() const
+std::vector<std::pair<std::wstring, std::wstring>> SecurityConfig::X509NameMap::ToVector() const
 {
-    vector<pair<wstring, wstring>> nameList;
+    std::vector<std::pair<std::wstring, std::wstring>> nameList;
 
     for (auto const & name : *this)
     {
         if (name.second.IsEmpty())
         {
-            nameList.emplace_back(pair<wstring, wstring>(name.first, L""));
+            nameList.emplace_back(std::pair<std::wstring, std::wstring>(name.first, L""));
             continue;
         }
 
-        vector<wstring> thumbprints = name.second.ToStrings();
+        std::vector<std::wstring> thumbprints = name.second.ToStrings();
         if (thumbprints.empty())
         {
-            nameList.emplace_back(pair<wstring, wstring>(name.first, L""));
+            nameList.emplace_back(std::pair<std::wstring, std::wstring>(name.first, L""));
         }
         else
         {
             for (auto const & thumbprint : thumbprints)
             {
-                nameList.emplace_back(pair<wstring, wstring>(name.first, thumbprint));
+                nameList.emplace_back(std::pair<std::wstring, std::wstring>(name.first, thumbprint));
             }
         }
     }
@@ -482,9 +481,9 @@ vector<pair<wstring, wstring>> SecurityConfig::X509NameMap::ToVector() const
 #define ADD_CONFIG_MAP_ENTRY( ConfigName ) \
     ADD_CONFIG_MAP(ConfigName, GetConfig().ConfigName) \
 
-map<wstring, wstring> SecurityConfig::GetDefaultAzureActiveDirectoryConfigurations()
+std::map<std::wstring, std::wstring> SecurityConfig::GetDefaultAzureActiveDirectoryConfigurations()
 {
-    map<wstring, wstring> configs;
+    std::map<std::wstring, std::wstring> configs;
 
     ADD_CONFIG_MAP_ENTRY( AADTenantId )
     ADD_CONFIG_MAP_ENTRY( AADClusterApplication )

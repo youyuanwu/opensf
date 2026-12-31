@@ -67,7 +67,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Transport;
@@ -116,7 +115,7 @@ HRESULT ComFabricSendRequestAsyncOperation::End(/* [in] */ IFabricAsyncOperation
 void ComFabricSendRequestAsyncOperation::OnStart(AsyncOperationSPtr const & proxySPtr)
 {
     auto operation = impl_->BeginRequest(
-        move(request_),
+        std::move(request_),
         timeout_,
         [this](AsyncOperationSPtr const & operation)
     {
@@ -152,7 +151,7 @@ HRESULT Api::BeginSendRequest(
     auto operation = make_com<ComFabricSendRequestAsyncOperation>(sender);
     auto hr = operation->Initialize(message, timeout, callback, root);
     if (FAILED(hr)) { return hr; }
-    return ComAsyncOperationContext::StartAndDetach(move(operation), context);
+    return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
 }
 
 HRESULT Api::EndSendRequest(IFabricAsyncOperationContext * context, IFabricServiceCommunicationMessage ** reply)

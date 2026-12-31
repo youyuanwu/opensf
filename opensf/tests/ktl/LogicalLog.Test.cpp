@@ -2,7 +2,8 @@
 #include "serialization/inc/Serialization.h"
 #include "ktllogger/SharedLogSettings.h"
 #include <cstring>
-#include <filesystem>
+
+import std;
 
 static void CheckSettings()
 {

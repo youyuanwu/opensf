@@ -60,7 +60,6 @@ using namespace Reliability::FailoverManagerComponent;
 using namespace Reliability::LoadBalancingComponent;
 using namespace Management::NetworkInventoryManager;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 
 Global<FailoverManagerComponent::EventSource> FailoverManager::FMEventSource = make_global<FailoverManagerComponent::EventSource>(Common::TraceTaskCodes::FM);
@@ -89,7 +88,7 @@ StringLiteral const FailoverManager::TraceDeactivateNode("DeactivateNode");
 IFailoverManagerSPtr Reliability::FailoverManagerComponent::FMMFactory(FailoverManagerConstructorParameters & parameters)
 {
     return FailoverManager::CreateFMM(
-        move(parameters.Federation),
+        std::move(parameters.Federation),
         parameters.HealthClient,
         parameters.NodeConfig);
 }
@@ -99,11 +98,11 @@ FailoverManagerSPtr FailoverManager::CreateFMM(
     HealthReportingComponentSPtr const & healthClient,
     FabricNodeConfigSPtr const& nodeConfig)
 {
-    unique_ptr<Store::IReplicatedStore> replicatedStore = make_unique<FauxLocalStore>();
-    auto fmStore = make_unique<FailoverManagerStore>(move(replicatedStore));
-    wstring fmId = federation->Instance.ToString() + L":" + StringUtility::ToWString(SequenceNumber::GetNext());
+    std::unique_ptr<Store::IReplicatedStore> replicatedStore = std::make_unique<FauxLocalStore>();
+    auto fmStore = std::make_unique<FailoverManagerStore>(std::move(replicatedStore));
+    std::wstring fmId = federation->Instance.ToString() + L":" + StringUtility::ToWString(SequenceNumber::GetNext());
     ComPointer<IFabricStatefulServicePartition> servicePartition;
-    return make_shared<FailoverManager>(move(federation), healthClient, Api::IServiceManagementClientPtr(), nodeConfig, true, move(fmStore), servicePartition, fmId, fmId);
+    return std::make_shared<FailoverManager>(std::move(federation), healthClient, Api::IServiceManagementClientPtr(), nodeConfig, true, std::move(fmStore), servicePartition, fmId, fmId);
 }
 
 FailoverManagerSPtr FailoverManager::CreateFM(
@@ -117,15 +116,15 @@ FailoverManagerSPtr FailoverManager::CreateFM(
     Guid const& partitionId,
     std::int64_t replicaId)
 {
-    wstring fmId = federation->Instance.ToString() + L":" + StringUtility::ToWString(SequenceNumber::GetNext());
-    wstring performanceCounterInstanceName = partitionId.ToString() + L":" + wformatString(replicaId) + L":" + wformatString(Common::SequenceNumber::GetNext());
-    auto fm = make_shared<FailoverManager>(
-        move(federation),
+    std::wstring fmId = federation->Instance.ToString() + L":" + StringUtility::ToWString(SequenceNumber::GetNext());
+    std::wstring performanceCounterInstanceName = partitionId.ToString() + L":" + wformatString(replicaId) + L":" + wformatString(Common::SequenceNumber::GetNext());
+    auto fm = std::make_shared<FailoverManager>(
+        std::move(federation),
         healthClient,
         serviceManagementClient,
         nodeConfig,
         false, // IsMaster
-        move(fmStore),
+        std::move(fmStore),
         servicePartition,
         fmId,
         performanceCounterInstanceName);
@@ -142,14 +141,14 @@ FailoverManager::FailoverManager(
     bool isMaster,
     FailoverManagerStoreUPtr && fmStore,
     ComPointer<IFabricStatefulServicePartition> const& servicePartition,
-    wstring const& fmId,
-    wstring const& performanceCounterInstanceName)
+    std::wstring const& fmId,
+    std::wstring const& performanceCounterInstanceName)
     : WriteError(isMaster ? Common::TraceTaskCodes::FMM : Common::TraceTaskCodes::FM, LogLevel::Error),
     WriteWarning(isMaster ? Common::TraceTaskCodes::FMM : Common::TraceTaskCodes::FM, LogLevel::Warning),
     WriteInfo(isMaster ? Common::TraceTaskCodes::FMM : Common::TraceTaskCodes::FM, LogLevel::Info),
     WriteNoise(isMaster ? Common::TraceTaskCodes::FMM : Common::TraceTaskCodes::FM, LogLevel::Noise),
     FailoverManagerComponent::IFailoverManager(fmId),
-    federation_(move(federation)),
+    federation_(std::move(federation)),
     healthClient_(healthClient),
     serviceManagementClient_(serviceManagementClient),
     nodeConfig_(nodeConfig),
@@ -158,10 +157,10 @@ FailoverManager::FailoverManager(
     isActive_(false),
     isReady_(false),
     readyTime_(DateTime::MaxValue),
-    fmReadyEvent_(make_shared<Common::Event>()),
-    fmFailedEvent_(make_shared<Common::Event>()),
+    fmReadyEvent_(std::make_shared<Common::Event>()),
+    fmFailedEvent_(std::make_shared<Common::Event>()),
     backgroundManager_(),
-    fmStore_(move(fmStore)),
+    fmStore_(std::move(fmStore)),
     servicePartition_(servicePartition),
     serviceCache_(),
     failoverUnitCache_(),
@@ -224,7 +223,7 @@ void FailoverManager::Open(EventHandler const & readyEvent, EventHandler const &
     // LFUMUpload message needs to be processed before FM is ready so common queue needs
     // to be created earlier.
 
-    commonQueue_ = make_unique<CommonJobQueue>(
+    commonQueue_ = std::make_unique<CommonJobQueue>(
         L"FMCommon." + Id,
         *this, // Root
         false, // ForceEnqueue
@@ -268,13 +267,13 @@ void FailoverManager::Load()
 
     if (!storeOpenTimeoutHelper_.IsExpired)
     {
-        vector<NodeInfoSPtr> nodeInfos;
-        vector<FailoverUnitUPtr> failoverUnits;
-        vector<ApplicationInfoSPtr> applications;
-        vector<ServiceTypeSPtr> serviceTypes;
-        vector<ServiceInfoSPtr> serviceInfos;
-        vector<LoadInfoSPtr> loadInfos;
-        vector<InBuildFailoverUnitUPtr> inBuildFailoverUnits;
+        std::vector<NodeInfoSPtr> nodeInfos;
+        std::vector<FailoverUnitUPtr> failoverUnits;
+        std::vector<ApplicationInfoSPtr> applications;
+        std::vector<ServiceTypeSPtr> serviceTypes;
+        std::vector<ServiceInfoSPtr> serviceInfos;
+        std::vector<LoadInfoSPtr> loadInfos;
+        std::vector<InBuildFailoverUnitUPtr> inBuildFailoverUnits;
         FabricVersionInstance currentVersionInstance;
         FabricUpgradeUPtr fabricUpgrade;
 
@@ -348,7 +347,7 @@ void FailoverManager::Load()
             }
         }
 
-        map<wstring, wstring> keyValues;
+        std::map<std::wstring, std::wstring> keyValues;
         if (error.IsSuccess())
         {
             if (fabricUpgrade)
@@ -367,7 +366,7 @@ void FailoverManager::Load()
 
             if (!backgroundManager_)
             {
-                nodeCache_ = make_unique<NodeCache>(*this, nodeInfos);
+                nodeCache_ = std::make_unique<NodeCache>(*this, nodeInfos);
 
                 for (auto it = applications.begin(); it != applications.end(); ++it)
                 {
@@ -382,8 +381,8 @@ void FailoverManager::Load()
 
                 plb_ = CreatePLB(nodeInfos, applications, serviceTypes, serviceInfos, failoverUnits, loadInfos);
 
-                serviceCache_ = make_unique<ServiceCache>(*this, *fmStore_, *plb_, applications, serviceTypes, serviceInfos);
-                loadCache_ = make_unique<LoadCache>(*this, *fmStore_, *plb_, loadInfos);
+                serviceCache_ = std::make_unique<ServiceCache>(*this, *fmStore_, *plb_, applications, serviceTypes, serviceInfos);
+                loadCache_ = std::make_unique<LoadCache>(*this, *fmStore_, *plb_, loadInfos);
 
                 for (auto it = failoverUnits.begin(); it != failoverUnits.end(); it++)
                 {
@@ -404,8 +403,8 @@ void FailoverManager::Load()
                 i = keyValues.find(Constants::GenerationKey);
                 if (i != keyValues.end())
                 {
-                    vector<wstring> generationStrings;
-                    StringUtility::Split<wstring>(i->second, generationStrings, L":");
+                    std::vector<std::wstring> generationStrings;
+                    StringUtility::Split<std::wstring>(i->second, generationStrings, L":");
 
                     NodeId owner;
                     bool result = NodeId::TryParse(generationStrings[1], owner);
@@ -415,9 +414,9 @@ void FailoverManager::Load()
                     generation_ = GenerationNumber(Int64_Parse(generationStrings[0]), owner);
                 }
 
-                inBuildFailoverUnitCache_ = make_unique<InBuildFailoverUnitCache>(*this, move(inBuildFailoverUnits), *this);
+                inBuildFailoverUnitCache_ = std::make_unique<InBuildFailoverUnitCache>(*this, std::move(inBuildFailoverUnits), *this);
 
-                failoverUnitCache_ = make_unique<FailoverUnitCache>(*this, failoverUnits, savedLookupVersion, *this);
+                failoverUnitCache_ = std::make_unique<FailoverUnitCache>(*this, failoverUnits, savedLookupVersion, *this);
 
                 if (fabricUpgrade)
                 {
@@ -428,29 +427,29 @@ void FailoverManager::Load()
                 }
                 else
                 {
-                    plb_->UpdateClusterUpgrade(false, set<wstring>());
+                    plb_->UpdateClusterUpgrade(false, std::set<std::wstring>());
                 }
 
-                fabricUpgradeManager_ = make_unique<FailoverManagerComponent::FabricUpgradeManager>(*this, move(currentVersionInstance), move(fabricUpgrade));
+                fabricUpgradeManager_ = std::make_unique<FailoverManagerComponent::FabricUpgradeManager>(*this, std::move(currentVersionInstance), std::move(fabricUpgrade));
 
-                messageProcessor_ = make_unique<FailoverUnitMessageProcessor>(*this);
+                messageProcessor_ = std::make_unique<FailoverUnitMessageProcessor>(*this);
 
-                processingQueue_ = make_unique<FailoverUnitJobQueue>(*this);
-                commitQueue_ = make_unique<CommitJobQueue>(*this);
+                processingQueue_ = std::make_unique<FailoverUnitJobQueue>(*this);
+                commitQueue_ = std::make_unique<CommitJobQueue>(*this);
 
-                queryQueue_ = make_unique<CommonTimedJobQueue<FailoverManager>>(
+                queryQueue_ = std::make_unique<CommonTimedJobQueue<FailoverManager>>(
                     L"FMQuery." + Id,
                     *this, // Root
                     false, // ForceEnqueue
                     FailoverConfig::GetConfig().QueryQueueThreadCount,
                     JobQueuePerfCounters::CreateInstance(L"FMQuery", Id),
                     FailoverConfig::GetConfig().QueryQueueSize);
-                backgroundManager_ = make_unique<BackgroundManager>(*this, *this);
+                backgroundManager_ = std::make_unique<BackgroundManager>(*this, *this);
             }
 
             if (!fmQueryHelper_)
             {
-                fmQueryHelper_ = make_unique<FMQueryHelper>(*this);
+                fmQueryHelper_ = std::make_unique<FMQueryHelper>(*this);
                 error = fmQueryHelper_->Open();
                 if (!error.IsSuccess())
                 {
@@ -463,7 +462,7 @@ void FailoverManager::Load()
             {
                 if (!rebuildContext_)
                 {
-                    rebuildContext_ = make_unique<RebuildContext>(*this, lockObject_);
+                    rebuildContext_ = std::make_unique<RebuildContext>(*this, lockObject_);
                     rebuildContext_->Start();
                 }
 
@@ -521,12 +520,12 @@ Common::ErrorCode FailoverManager::InitializeNetworkInventoryService()
     }
 
     // Instantiate the NetworkInventoryService service.
-    auto nis = make_unique<NetworkInventoryService>(*this);
+    auto nis = std::make_unique<NetworkInventoryService>(*this);
     error = nis->Initialize();
 
     if (error.IsSuccess())
     {
-        networkInventoryServiceUPtr_ = move(nis);
+        networkInventoryServiceUPtr_ = std::move(nis);
     }
     else
     {
@@ -536,7 +535,7 @@ Common::ErrorCode FailoverManager::InitializeNetworkInventoryService()
     return error;
 }
 
-void FailoverManager::AdjustTimestamps(vector<LoadInfoSPtr> & loadInfos)
+void FailoverManager::AdjustTimestamps(std::vector<LoadInfoSPtr> & loadInfos)
 {
     StopwatchTime maxTime = StopwatchTime::Zero;
 
@@ -588,21 +587,21 @@ void FailoverManager::AdjustTimestamps(vector<LoadInfoSPtr> & loadInfos)
 }
 
 InstrumentedPLBUPtr FailoverManager::CreatePLB(
-    vector<NodeInfoSPtr> const& nodes,
+    std::vector<NodeInfoSPtr> const& nodes,
     std::vector<ApplicationInfoSPtr> const& applications,
-    vector<ServiceTypeSPtr> const& serviceTypes,
-    vector<ServiceInfoSPtr> const& services,
-    vector<FailoverUnitUPtr> const& failoverUnits,
-    vector<LoadInfoSPtr> const& loadInfos)
+    std::vector<ServiceTypeSPtr> const& serviceTypes,
+    std::vector<ServiceInfoSPtr> const& services,
+    std::vector<FailoverUnitUPtr> const& failoverUnits,
+    std::vector<LoadInfoSPtr> const& loadInfos)
 {
-    vector<LoadBalancingComponent::NodeDescription> plbNodes;
+    std::vector<LoadBalancingComponent::NodeDescription> plbNodes;
     plbNodes.reserve(nodes.size());
     for (NodeInfoSPtr const& nodeInfo : nodes)
     {
         plbNodes.push_back(nodeInfo->GetPLBNodeDescription());
     }
 
-    vector<LoadBalancingComponent::ApplicationDescription> plbApplications;
+    std::vector<LoadBalancingComponent::ApplicationDescription> plbApplications;
     plbApplications.reserve(applications.size());
 
     for (ApplicationInfoSPtr const & app : applications)
@@ -614,7 +613,7 @@ InstrumentedPLBUPtr FailoverManager::CreatePLB(
         }
     }
 
-    vector<LoadBalancingComponent::ServiceTypeDescription> plbServiceTypes;
+    std::vector<LoadBalancingComponent::ServiceTypeDescription> plbServiceTypes;
     plbServiceTypes.reserve(serviceTypes.size());
     for (ServiceTypeSPtr const& serviceType : serviceTypes)
     {
@@ -624,7 +623,7 @@ InstrumentedPLBUPtr FailoverManager::CreatePLB(
         }
     }
 
-    vector<LoadBalancingComponent::ServiceDescription> plbServices;
+    std::vector<LoadBalancingComponent::ServiceDescription> plbServices;
     plbServices.reserve(services.size());
     for (ServiceInfoSPtr const& serviceInfo : services)
     {
@@ -635,7 +634,7 @@ InstrumentedPLBUPtr FailoverManager::CreatePLB(
     }
 
     StopwatchTime now = Stopwatch::Now();
-    vector<LoadBalancingComponent::FailoverUnitDescription> plbFailoverUnits;
+    std::vector<LoadBalancingComponent::FailoverUnitDescription> plbFailoverUnits;
     plbFailoverUnits.reserve(failoverUnits.size());
     for (FailoverUnitUPtr const& failoverUnit : failoverUnits)
     {
@@ -645,7 +644,7 @@ InstrumentedPLBUPtr FailoverManager::CreatePLB(
         }
     }
 
-    vector<LoadBalancingComponent::LoadOrMoveCostDescription> plbLoads;
+    std::vector<LoadBalancingComponent::LoadOrMoveCostDescription> plbLoads;
     for (LoadInfoSPtr const& load : loadInfos)
     {
         plbLoads.push_back(load->GetPLBLoadOrMoveCostDescription());
@@ -656,17 +655,17 @@ InstrumentedPLBUPtr FailoverManager::CreatePLB(
         *this, // Root
         isMaster_,
         false, // MovementEnabled
-        move(plbNodes),
-        move(plbApplications),
-        move(plbServiceTypes),
-        move(plbServices),
-        move(plbFailoverUnits),
-        move(plbLoads),
+        std::move(plbNodes),
+        std::move(plbApplications),
+        std::move(plbServiceTypes),
+        std::move(plbServices),
+        std::move(plbFailoverUnits),
+        std::move(plbLoads),
         HealthClient,
         serviceManagementClient_,
         FailoverConfig::GetConfig().IsSingletonReplicaMoveAllowedDuringUpgradeEntry);
 
-    return InstrumentedPLB::CreateInstrumentedPLB(*this, move(plb));
+    return InstrumentedPLB::CreateInstrumentedPLB(*this, std::move(plb));
 }
 
 void FailoverManager::CompleteLoad()
@@ -688,11 +687,11 @@ void FailoverManager::CompleteLoad()
 
 void FailoverManager::CreateFMService()
 {
-    vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+    std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
     consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(
         ConsistencyUnitId(Constants::FMServiceGuid)));
 
-    ErrorCode error = ServiceCacheObj.CreateService(move(ServiceCache::GetFMServiceDescription()), move(consistencyUnitDescriptions), false);
+    ErrorCode error = ServiceCacheObj.CreateService(std::move(ServiceCache::GetFMServiceDescription()), std::move(consistencyUnitDescriptions), false);
 
     TESTASSERT_IF(!error.IsSuccess() && isActive_, "{0} failed to create service: {1}", Id, error);
 }
@@ -780,7 +779,7 @@ SerializedGFUMUPtr FailoverManager::Close(bool isStoreCloseNeeded)
     }
 
     // Save GFUM for potential transfer to the new FMM.
-    unique_ptr<GFUMMessageBody> savedGFUM;
+    std::unique_ptr<GFUMMessageBody> savedGFUM;
     if (isMaster_ && failoverUnitCache_)
     {
         LockedFailoverUnitPtr failoverUnit;
@@ -796,9 +795,9 @@ SerializedGFUMUPtr FailoverManager::Close(bool isStoreCloseNeeded)
 
                 if (error.IsSuccess())
                 {
-                    savedGFUM = make_unique<GFUMMessageBody>(
+                    savedGFUM = std::make_unique<GFUMMessageBody>(
                         generation_,
-                        move(nodes),
+                        std::move(nodes),
                         *failoverUnit,
                         serviceInfo->ServiceDescription,
                         failoverUnitCache_->ServiceLookupTable.EndVersion);
@@ -866,14 +865,14 @@ public:
         TimedRequestReceiverContextUPtr && context,
         TimeSpan timeout)
         : CommonTimedJobItem(timeout)
-        , message_(move(message))
-        , context_(move(context))
+        , message_(std::move(message))
+        , context_(std::move(context))
     {
     }
 
     virtual void Process(FailoverManager & fm)
     {
-        fm.GetQueryAsyncMessageHandler(message_, move(context_), RemainingTime);
+        fm.GetQueryAsyncMessageHandler(message_, std::move(context_), RemainingTime);
     }
 
     virtual void OnTimeout(FailoverManager &fm)
@@ -885,7 +884,7 @@ public:
             message_->Action);
     }
 
-    virtual void OnQueueFull(FailoverManager & fm, size_t actualQueueSize) override
+    virtual void OnQueueFull(FailoverManager & fm, std::size_t actualQueueSize) override
     {
         // Prevent performance issues by only sending out the reject messages once every couple of seconds
         if (fm.QueueFullThrottle.IsThrottling())
@@ -948,7 +947,7 @@ void FailoverManager::OneWayMessageHandler(Transport::MessageUPtr & message, One
             WriteWarning(TraceReceive, "TimeoutHeader not found: {0}", message->Action);
         }
 
-        commonQueue_->Enqueue(make_unique<OneWayMessageHandlerJobItem>(move(message), move(oneWayReceiverContext), timeout));
+        commonQueue_->Enqueue(std::make_unique<OneWayMessageHandlerJobItem>(std::move(message), std::move(oneWayReceiverContext), timeout));
     }
 }
 
@@ -979,24 +978,24 @@ void FailoverManager::RequestMessageHandler(Transport::MessageUPtr & message, Re
         WriteWarning(TraceReceive, "TimeoutHeader not found: {0}", message->Action);
     }
 
-    TimedRequestReceiverContextUPtr timedContext = make_unique<TimedRequestReceiverContext>(
+    TimedRequestReceiverContextUPtr timedContext = std::make_unique<TimedRequestReceiverContext>(
         *this,
-        move(requestReceiverContext),
+        std::move(requestReceiverContext),
         message->Action);
 
     if (message->Action == RSMessage::GetQueryRequest().Action)
     {
-        queryQueue_->Enqueue(make_unique<QueryMessageHandlerJobItem>(move(message), move(timedContext), timeout));
+        queryQueue_->Enqueue(std::make_unique<QueryMessageHandlerJobItem>(std::move(message), std::move(timedContext), timeout));
     }
     else
     {
-        commonQueue_->Enqueue(make_unique<RequestReplyMessageHandlerJobItem>(move(message), move(timedContext), timeout));
+        commonQueue_->Enqueue(std::make_unique<RequestReplyMessageHandlerJobItem>(std::move(message), std::move(timedContext), timeout));
     }
 }
 
 bool FailoverManager::ProcessFailoverUnitRequest(Message & request, NodeInstance const & from)
 {
-    wstring const& action = request.Action;
+    std::wstring const& action = request.Action;
 
     if (action == RSMessage::GetReplicaDropped().Action ||
         action == RSMessage::GetReplicaEndpointUpdated().Action)
@@ -1036,7 +1035,7 @@ void FailoverManager::GetQueryAsyncMessageHandler(
 {
     auto activityId = FabricActivityHeader::FromMessage(*message).ActivityId;
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     MessageEvents.QueryRequest(activityId);
 
@@ -1045,7 +1044,7 @@ void FailoverManager::GetQueryAsyncMessageHandler(
         timeout,
         [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
         {
-            OnProcessRequestComplete(activityId, operation, move(contextMover.TakeUPtr()));
+            OnProcessRequestComplete(activityId, operation, std::move(contextMover.TakeUPtr()));
         },
         CreateAsyncOperationRoot());
 }
@@ -1059,7 +1058,7 @@ MessageUPtr FailoverManager::ProcessOneWayMessage(Message & message, NodeInstanc
 
     MessageUPtr reply = nullptr;
 
-    wstring const& action = message.Action;
+    std::wstring const& action = message.Action;
 
     if (action == RSMessage::GetReportLoad().Action)
     {
@@ -1118,7 +1117,7 @@ MessageUPtr FailoverManager::ProcessRequestReplyMessage(Message & request, NodeI
 
     MessageUPtr reply = nullptr;
 
-    wstring const& action = request.Action;
+    std::wstring const& action = request.Action;
 
     if (action == RSMessage::GetNodeUp().Action)
     {
@@ -1216,7 +1215,7 @@ MessageUPtr FailoverManager::DeactivateNodeMessageHandler(Message & request)
 
     MessageEvents.DeactivateNodeRequest(body.NodeId, activityId, body.SequenceNumber, wformatString(body.DeactivationIntent));
 
-    map<NodeId, NodeDeactivationIntent::Enum> nodesToDeactivate;
+    std::map<NodeId, NodeDeactivationIntent::Enum> nodesToDeactivate;
     ErrorCode error = NodeDeactivationIntent::FromPublic(body.DeactivationIntent, nodesToDeactivate[body.NodeId]);
 
     if (error.IsSuccess())
@@ -1285,7 +1284,7 @@ MessageUPtr FailoverManager::NodeDeactivationStatusRequestMessageHandler(Message
         "Processing NodeDeactivationStatus request for batch {0}", body.BatchId);
 
     NodeDeactivationStatus::Enum nodeDeactivationStatus;
-    vector<NodeProgress> progressDetails;
+    std::vector<NodeProgress> progressDetails;
     ErrorCode error = NodeCacheObj.GetNodeDeactivationStatus(body.BatchId, nodeDeactivationStatus, progressDetails);
 
     WriteInfo(
@@ -1293,7 +1292,7 @@ MessageUPtr FailoverManager::NodeDeactivationStatusRequestMessageHandler(Message
         "NodeDeactivationStatus request for batch {0} completed with status {1} and error {2}.\r\n{3}",
         body.BatchId, nodeDeactivationStatus, error, progressDetails);
 
-    NodeDeactivationStatusReplyMessageBody replyBody(error.ReadValue(), nodeDeactivationStatus, move(progressDetails));
+    NodeDeactivationStatusReplyMessageBody replyBody(error.ReadValue(), nodeDeactivationStatus, std::move(progressDetails));
     MessageUPtr reply = RSMessage::GetNodeDeactivationStatusReply().CreateMessage(replyBody);
     return reply;
 }
@@ -1440,7 +1439,7 @@ void FailoverManager::NodeStateRemovedAsyncMessageHandler(Message & request, Tim
         {
             if (nodeInfo)
             {
-                MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+                MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
                 NodeCacheObj.BeginNodeStateRemoved(
                     nodeInfo->Id,
@@ -1448,7 +1447,7 @@ void FailoverManager::NodeStateRemovedAsyncMessageHandler(Message & request, Tim
                     {
                         ErrorCode error = NodeCacheObj.EndNodeStateRemoved(operation);
 
-                        OnNodeStateRemovedCompleted(move(contextMover.TakeUPtr()), activityId, error);
+                        OnNodeStateRemovedCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
                     },
                     CreateAsyncOperationRoot());
 
@@ -1461,7 +1460,7 @@ void FailoverManager::NodeStateRemovedAsyncMessageHandler(Message & request, Tim
         }
     }
 
-    OnNodeStateRemovedCompleted(move(context), activityId, error);
+    OnNodeStateRemovedCompleted(std::move(context), activityId, error);
 }
 
 void FailoverManager::OnNodeStateRemovedCompleted(
@@ -1472,7 +1471,7 @@ void FailoverManager::OnNodeStateRemovedCompleted(
     MessageEvents.NodeStateRemovedReply(activityId, error);
 
     MessageUPtr reply = RSMessage::GetNodeStateRemovedReply().CreateMessage(BasicFailoverReplyMessageBody(error.ReadValue()));
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 MessageUPtr FailoverManager::RecoverPartitionsMessageHandler(Message & request)
@@ -1550,7 +1549,7 @@ MessageUPtr FailoverManager::RecoverServicePartitionsMessageHandler(Message & re
 
     MessageEvents.RecoverServicePartitionsRequest(activityId, body.ServiceName);
 
-    wstring internalServiceName = SystemServiceApplicationNameHelper::GetInternalServiceName(body.ServiceName);
+    std::wstring internalServiceName = SystemServiceApplicationNameHelper::GetInternalServiceName(body.ServiceName);
 
     ErrorCode error = InBuildFailoverUnitCacheObj.RecoverServicePartitions(internalServiceName);
 
@@ -1618,7 +1617,7 @@ MessageUPtr FailoverManager::RecoverSystemPartitionsMessageHandler(Message & req
     return reply;
 }
 
-ErrorCode FailoverManager::RecoverPartitions(function<bool(FailoverUnit const& failoverUnit)> const& predicate)
+ErrorCode FailoverManager::RecoverPartitions(std::function<bool(FailoverUnit const& failoverUnit)> const& predicate)
 {
     ErrorCode error = ErrorCode::Success();
 
@@ -1687,7 +1686,7 @@ MessageUPtr FailoverManager::ServiceDescriptionRequestMessageHandler(Message & r
 
     MessageEvents.ServiceDescriptionRequest(activityId, body.ServiceName);
 
-    wstring serviceName = ServiceModel::SystemServiceApplicationNameHelper::GetInternalServiceName(body.ServiceName);
+    std::wstring serviceName = ServiceModel::SystemServiceApplicationNameHelper::GetInternalServiceName(body.ServiceName);
 
     ServiceDescription serviceDescription;
     ErrorCode error = ServiceCacheObj.GetServiceDescription(serviceName, serviceDescription);
@@ -1696,7 +1695,7 @@ MessageUPtr FailoverManager::ServiceDescriptionRequestMessageHandler(Message & r
         serviceDescription.AddDefaultMetrics();
     }
 
-    vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+    std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
     if (body.IncludeCuids)
     {
         error = FailoverUnitCacheObj.GetConsistencyUnitDescriptions(body.ServiceName, consistencyUnitDescriptions);
@@ -1707,7 +1706,7 @@ MessageUPtr FailoverManager::ServiceDescriptionRequestMessageHandler(Message & r
     MessageUPtr reply = RSMessage::GetServiceDescriptionReply().CreateMessage(ServiceDescriptionReplyMessageBody(
         serviceDescription,
         error.ReadValue(),
-        move(consistencyUnitDescriptions)));
+        std::move(consistencyUnitDescriptions)));
 
     return reply;
 }
@@ -1724,7 +1723,7 @@ MessageUPtr FailoverManager::FabricUpgradeRequestHandler(Message & request)
         TraceFabricUpgrade, "Processing upgrade request: {0}", requestBody);
 
     UpgradeFabricReplyMessageBody replyBody;
-    ErrorCode error = FabricUpgradeManager.ProcessFabricUpgrade(move(requestBody), replyBody);
+    ErrorCode error = FabricUpgradeManager.ProcessFabricUpgrade(std::move(requestBody), replyBody);
     if (!error.IsSuccess())
     {
         replyBody.ErrorCodeValue = error.ReadValue();
@@ -1750,10 +1749,10 @@ void FailoverManager::ApplicationUpgradeAsyncMessageHandler(
         TraceApplicationUpgrade, wformatString(requestBody.Specification.ApplicationId),
         "Processing upgrade request: {0}", requestBody);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     ServiceCacheObj.BeginProcessUpgrade(
-        move(requestBody),
+        std::move(requestBody),
         [this, contextMover](AsyncOperationSPtr const& operation) mutable
         {
             auto processUpgradeOperation = AsyncOperation::Get<ServiceCache::ProcessUpgradeAsyncOperation>(operation);
@@ -1777,7 +1776,7 @@ void FailoverManager::OnApplicationUpgradeCompleted(
         "Upgrade request for {0} completed with {1}", applicationId, replyBody.ErrorCodeValue);
 
     MessageUPtr reply = RSMessage::GetApplicationUpgradeReply().CreateMessage(replyBody);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 MessageUPtr FailoverManager::NodeUpMessageHandler(Message & request, NodeInstance const & from)
@@ -1793,7 +1792,7 @@ MessageUPtr FailoverManager::NodeUpMessageHandler(Message & request, NodeInstanc
         from, body);
 
     Common::FabricVersionInstance targetVersionInstance;
-    vector<UpgradeDescription> upgrades;
+    std::vector<UpgradeDescription> upgrades;
 
     ErrorCode error = NodeUp(from, body, targetVersionInstance, upgrades);
     if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::FMInvalidRolloutVersion))
@@ -1806,7 +1805,7 @@ MessageUPtr FailoverManager::NodeUpMessageHandler(Message & request, NodeInstanc
 
     bool isNodeActivated = (!nodeDeactivationInfo.IsDeactivated || nodeDeactivationInfo.IsSafetyCheckInProgress);
 
-    NodeUpAckMessageBody replyBody(move(targetVersionInstance), move(upgrades), isNodeActivated, nodeDeactivationInfo.SequenceNumber);
+    NodeUpAckMessageBody replyBody(std::move(targetVersionInstance), std::move(upgrades), isNodeActivated, nodeDeactivationInfo.SequenceNumber);
 
     WriteInfo(Constants::NodeUpSource, wformatString(from.Id), "Sending NodeUpAck message to {0}: {1}", from, replyBody);
 
@@ -1817,7 +1816,7 @@ ErrorCode FailoverManager::NodeUp(
     NodeInstance const & from,
     NodeUpMessageBody const & body,
     /* [out] */ FabricVersionInstance & targetVersionInstance,
-    /* [out] */ vector<UpgradeDescription> & upgrades)
+    /* [out] */ std::vector<UpgradeDescription> & upgrades)
 {
     NodeDescription nodeDescription(
         body.VersionInstance,
@@ -1832,10 +1831,10 @@ ErrorCode FailoverManager::NodeUp(
         body.ClusterConnectionPort,
         body.HttpGatewayPort);
 
-    NodeInfoSPtr nodeInfo = make_shared<NodeInfo>(from, move(nodeDescription), !body.AnyReplicaFound);
+    NodeInfoSPtr nodeInfo = std::make_shared<NodeInfo>(from, std::move(nodeDescription), !body.AnyReplicaFound);
 
-    wstring upgradeDomainId = nodeInfo->ActualUpgradeDomainId;
-    ErrorCode error = NodeCacheObj.NodeUp(move(nodeInfo), true /* IsVersionGatekeepingNeeded */, targetVersionInstance);
+    std::wstring upgradeDomainId = nodeInfo->ActualUpgradeDomainId;
+    ErrorCode error = NodeCacheObj.NodeUp(std::move(nodeInfo), true /* IsVersionGatekeepingNeeded */, targetVersionInstance);
     if (!error.IsSuccess())
     {
         return error;
@@ -1876,7 +1875,7 @@ ErrorCode FailoverManager::NodeUp(
 void FailoverManager::CheckUpgrade(
     NodeInstance const& from,
     ServicePackageInfo const & package,
-    wstring const & upgradeDomain,
+    std::wstring const & upgradeDomain,
     std::vector<UpgradeDescription> & upgrades)
 {
     ServicePackageVersionInstance versionInstance = ServicePackageVersionInstance::Invalid;
@@ -1886,7 +1885,7 @@ void FailoverManager::CheckUpgrade(
         return;
     }
 
-    auto it = find_if(upgrades.begin(), upgrades.end(),
+    auto it = std::find_if(upgrades.begin(), upgrades.end(),
         [&package, &versionInstance](UpgradeDescription const & upgrade) { return (upgrade.ApplicationId == package.PackageId.ApplicationId && upgrade.InstanceId == versionInstance.InstanceId); });
     if (it == upgrades.end())
     {
@@ -1898,16 +1897,16 @@ void FailoverManager::CheckUpgrade(
             UpgradeType::Rolling,
             false,
             false,
-            vector<ServicePackageUpgradeSpecification>(),
-            vector<ServiceTypeRemovalSpecification>(),
-            map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> ());
+            std::vector<ServicePackageUpgradeSpecification>(),
+            std::vector<ServiceTypeRemovalSpecification>(),
+            std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> ());
 
-        upgrades.push_back(UpgradeDescription(move(specification)));
+        upgrades.push_back(UpgradeDescription(std::move(specification)));
         it = upgrades.end();
         --it;
     }
 
-    wstring const & packageName = package.PackageId.ServicePackageName;
+    std::wstring const & packageName = package.PackageId.ServicePackageName;
 
     RolloutVersion packageVersion;
     bool found = it->Specification.GetUpgradeVersionForPackage(packageName, packageVersion);
@@ -1916,7 +1915,7 @@ void FailoverManager::CheckUpgrade(
         it->Specification.AddPackage(
             packageName,
             versionInstance.Version.RolloutVersionValue,
-            vector<wstring>()); // code package names
+            std::vector<std::wstring>()); // code package names
     }
     else
     {
@@ -1989,8 +1988,8 @@ MessageUPtr FailoverManager::ChangeNotificationMessageHandler(Message & request,
     }
 
     // The remaining alive nodes that fall in the range are in doubt.
-    vector<NodeInstance> nodesInDoubt;
-    vector<NodeInfoSPtr> nodes;
+    std::vector<NodeInstance> nodesInDoubt;
+    std::vector<NodeInfoSPtr> nodes;
     NodeCacheObj.GetNodes(nodes);
     for (NodeInfoSPtr const& node : nodes)
     {
@@ -2047,23 +2046,23 @@ void FailoverManager::CreateServiceAsyncMessageHandler(Message & request, TimedR
 
     if (error.IsSuccess())
     {
-        MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+        MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
         ServiceCacheObj.BeginCreateService(
-            move(const_cast<ServiceDescription &>(body.ServiceDescription)),
-            move(const_cast<vector<ConsistencyUnitDescription> &>(body.ConsistencyUnitDescriptions)),
+            std::move(const_cast<ServiceDescription &>(body.ServiceDescription)),
+            std::move(const_cast<std::vector<ConsistencyUnitDescription> &>(body.ConsistencyUnitDescriptions)),
             false, // IsCreateFromRebuild
             false, // IsServiceUpdateNeeded
             [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
             {
                 ErrorCode error = ServiceCacheObj.EndCreateService(operation);
-                OnCreateServiceCompleted(move(contextMover.TakeUPtr()), activityId, error);
+                OnCreateServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
             },
             CreateAsyncOperationRoot());
     }
     else
     {
-        OnCreateServiceCompleted(move(context), activityId, error);
+        OnCreateServiceCompleted(std::move(context), activityId, error);
     }
 }
 
@@ -2073,7 +2072,7 @@ void FailoverManager::OnCreateServiceCompleted(TimedRequestReceiverContextUPtr &
 
     CreateServiceReplyMessageBody replyBody = CreateServiceReplyMessageBody(error.ReadValue(), ServiceDescription());
     MessageUPtr reply = RSMessage::GetCreateServiceReply().CreateMessage(replyBody);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void FailoverManager::UpdateServiceAsyncMessageHandler(Message & request, TimedRequestReceiverContextUPtr && context)
@@ -2095,16 +2094,16 @@ void FailoverManager::UpdateServiceAsyncMessageHandler(Message & request, TimedR
         return;
     }
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     ServiceCacheObj.BeginUpdateService(
-        move(const_cast<ServiceDescription &>(body.ServiceDescription)),
-        move(const_cast<vector<ConsistencyUnitDescription> &>(body.AddedCuids)),
-        move(const_cast<vector<ConsistencyUnitDescription> &>(body.RemovedCuids)),
+        std::move(const_cast<ServiceDescription &>(body.ServiceDescription)),
+        std::move(const_cast<std::vector<ConsistencyUnitDescription> &>(body.AddedCuids)),
+        std::move(const_cast<std::vector<ConsistencyUnitDescription> &>(body.RemovedCuids)),
         [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndUpdateService(operation);
-            OnUpdateServiceCompleted(move(contextMover.TakeUPtr()), activityId, error);
+            OnUpdateServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
         },
         CreateAsyncOperationRoot());
 }
@@ -2114,7 +2113,7 @@ void FailoverManager::OnUpdateServiceCompleted(TimedRequestReceiverContextUPtr &
     MessageEvents.UpdateServiceReply(activityId, error);
 
     MessageUPtr reply = RSMessage::GetUpdateServiceReply().CreateMessage(BasicFailoverReplyMessageBody(error.ReadValue()));
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void FailoverManager::UpdateSystemServiceAsyncMessageHandler(Message & request, TimedRequestReceiverContextUPtr && context)
@@ -2136,15 +2135,15 @@ void FailoverManager::UpdateSystemServiceAsyncMessageHandler(Message & request, 
         return;
     }
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     ServiceCacheObj.BeginUpdateSystemService(
-        move(const_cast<wstring &>(body.ServiceName)),
-        move(const_cast<Naming::ServiceUpdateDescription &>(body.ServiceUpdateDescription)),
+        std::move(const_cast<std::wstring &>(body.ServiceName)),
+        std::move(const_cast<Naming::ServiceUpdateDescription &>(body.ServiceUpdateDescription)),
         [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndUpdateService(operation);
-            OnUpdateServiceCompleted(move(contextMover.TakeUPtr()), activityId, error);
+            OnUpdateServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
         },
         CreateAsyncOperationRoot());
 }
@@ -2159,11 +2158,11 @@ void FailoverManager::DeleteServiceAsyncMessageHandler(Message & request, TimedR
     }
 
     ActivityId const& activityId = RSMessage::GetActivityId(request);
-    wstring const& serviceName = body.Value;
+    std::wstring const& serviceName = body.Value;
 
     MessageEvents.DeleteServiceRequest(activityId, serviceName, body.InstanceId, body.IsForce);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     ServiceCacheObj.BeginDeleteService(
         serviceName,
@@ -2172,7 +2171,7 @@ void FailoverManager::DeleteServiceAsyncMessageHandler(Message & request, TimedR
         [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndDeleteService(operation);
-            OnDeleteServiceCompleted(move(contextMover.TakeUPtr()), activityId, error);
+            OnDeleteServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
         },
         CreateAsyncOperationRoot());
 }
@@ -2183,7 +2182,7 @@ void FailoverManager::OnDeleteServiceCompleted(TimedRequestReceiverContextUPtr &
 
     BasicFailoverReplyMessageBody replyBody = BasicFailoverReplyMessageBody(error.ReadValue());
     MessageUPtr reply = RSMessage::GetDeleteServiceReply().CreateMessage(replyBody);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void FailoverManager::CreateApplicationAsyncMessageHandler(Message & request, TimedRequestReceiverContextUPtr && context)
@@ -2200,7 +2199,7 @@ void FailoverManager::CreateApplicationAsyncMessageHandler(Message & request, Ti
 
     MessageEvents.CreateApplicationRequest(activityId, body.ApplicationId, body.InstanceId);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     ServiceCacheObj.BeginCreateApplication(
         body.ApplicationId,
@@ -2214,7 +2213,7 @@ void FailoverManager::CreateApplicationAsyncMessageHandler(Message & request, Ti
         [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndCreateApplication(operation);
-            OnCreateApplicationCompleted(move(contextMover.TakeUPtr()), activityId, error);
+            OnCreateApplicationCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
         },
         CreateAsyncOperationRoot());
 }
@@ -2224,7 +2223,7 @@ void FailoverManager::OnCreateApplicationCompleted(TimedRequestReceiverContextUP
     MessageEvents.CreateApplicationReply(activityId, error);
 
     MessageUPtr reply = RSMessage::GetCreateApplicationReply().CreateMessage(BasicFailoverReplyMessageBody(error.ReadValue()));
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void FailoverManager::DeleteApplicationAsyncMessageHandler(Message & request, TimedRequestReceiverContextUPtr && context)
@@ -2240,7 +2239,7 @@ void FailoverManager::DeleteApplicationAsyncMessageHandler(Message & request, Ti
 
     MessageEvents.DeleteApplicationRequest(activityId, body.ApplicationId, body.InstanceId);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     ServiceCacheObj.BeginDeleteApplication(
         body.ApplicationId,
@@ -2248,7 +2247,7 @@ void FailoverManager::DeleteApplicationAsyncMessageHandler(Message & request, Ti
         [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndDeleteApplication(operation);
-            OnDeleteApplicationCompleted(move(contextMover.TakeUPtr()), activityId, error);
+            OnDeleteApplicationCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
         },
         CreateAsyncOperationRoot());
 }
@@ -2259,7 +2258,7 @@ void FailoverManager::OnDeleteApplicationCompleted(TimedRequestReceiverContextUP
 
     BasicFailoverReplyMessageBody replyBody = BasicFailoverReplyMessageBody(error.ReadValue());
     MessageUPtr reply = RSMessage::GetDeleteApplicationReply().CreateMessage(replyBody);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 MessageUPtr FailoverManager::ServiceTableRequestMessageHandler(Message& request)
@@ -2274,10 +2273,10 @@ MessageUPtr FailoverManager::ServiceTableRequestMessageHandler(Message& request)
 
     MessageEvents.ResolutionRequest(activityId, wformatString(body));
 
-    auto pageSizeLimit = static_cast<size_t>(
+    auto pageSizeLimit = static_cast<std::size_t>(
         Federation::FederationConfig::GetConfig().SendQueueSizeLimit * FailoverConfig::GetConfig().MessageContentBufferRatio);
 
-    vector<ServiceTableEntry> entriesToUpdate;
+    std::vector<ServiceTableEntry> entriesToUpdate;
 
     VersionRangeCollection versionRangesToUpdate;
     std::int64_t endVersion;
@@ -2285,7 +2284,7 @@ MessageUPtr FailoverManager::ServiceTableRequestMessageHandler(Message& request)
         pageSizeLimit,
         body.Generation,
         body.ConsistencyUnitIds,
-        move(const_cast<VersionRangeCollection &>(body.VersionRangeCollection)),
+        std::move(const_cast<VersionRangeCollection &>(body.VersionRangeCollection)),
         entriesToUpdate,
         versionRangesToUpdate,
         endVersion);
@@ -2296,7 +2295,7 @@ MessageUPtr FailoverManager::ServiceTableRequestMessageHandler(Message& request)
 
     MessageEvents.ResolutionReply(activityId, wformatString(versionRangesToUpdate), static_cast<std::uint64_t>(entriesToUpdate.size()));
 
-    ServiceTableUpdateMessageBody replyBody(move(entriesToUpdate), generation_, move(versionRangesToUpdate), endVersion, IsMaster);
+    ServiceTableUpdateMessageBody replyBody(std::move(entriesToUpdate), generation_, std::move(versionRangesToUpdate), endVersion, IsMaster);
     return RSMessage::GetServiceTableUpdate().CreateMessage(replyBody);
 }
 
@@ -2312,7 +2311,7 @@ void FailoverManager::NodeFabricUpgradeReplyAsyncMessageHandler(Message & reques
         "Processing upgrade reply from {0}: {1}",
         from, body);
 
-    FabricUpgradeManager.ProcessNodeFabricUpgradeReplyAsync(move(body), from);
+    FabricUpgradeManager.ProcessNodeFabricUpgradeReplyAsync(std::move(body), from);
 }
 
 void FailoverManager::NodeUpgradeReplyHandler(Message & request, NodeInstance const& from)
@@ -2351,7 +2350,7 @@ void FailoverManager::CancelFabricUpgradeReplyHandler(Message & request, NodeIns
 
     WriteInfo(TraceFabricUpgrade, "Processing CancelFabricUpgradeReply from {0}: {1}", from, body);
 
-    FabricUpgradeManager.ProcessCancelFabricUpgradeReply(move(body), from);
+    FabricUpgradeManager.ProcessCancelFabricUpgradeReply(std::move(body), from);
 }
 
 void FailoverManager::CancelApplicationUpgradeReplyHandler(Message & request, NodeInstance const& from)
@@ -2377,7 +2376,7 @@ void FailoverManager::ReplicaUpAsyncMessageHandler(Message & request, NodeInstan
         return;
     }
 
-    shared_ptr<ReplicaUpProcessingOperation> operation = make_shared<ReplicaUpProcessingOperation>(*this, from);
+    std::shared_ptr<ReplicaUpProcessingOperation> operation = std::make_shared<ReplicaUpProcessingOperation>(*this, from);
     operation->Process(operation, *this, body);
 }
 
@@ -2389,8 +2388,8 @@ void FailoverManager::ReplicaDownAsyncMessageHandler(Message & request, NodeInst
         return;
     }
 
-    shared_ptr<ReplicaDownOperation> operation = make_shared<ReplicaDownOperation>(*this, from);
-    operation->Start(operation, *this, move(body));
+    std::shared_ptr<ReplicaDownOperation> operation = std::make_shared<ReplicaDownOperation>(*this, from);
+    operation->Start(operation, *this, std::move(body));
 }
 
 void FailoverManager::NodeUpdateServiceReplyHandler(Message & request, NodeInstance const& from)
@@ -2408,14 +2407,14 @@ void FailoverManager::ServiceTypeEnabledAsyncMessageHandler(
     Message & request,
     NodeInstance const& from)
 {
-    UpdateServiceTypeAsyncMessageHandler(request, move(from), ServiceTypeUpdateKind::Enabled);
+    UpdateServiceTypeAsyncMessageHandler(request, std::move(from), ServiceTypeUpdateKind::Enabled);
 }
 
 void FailoverManager::ServiceTypeDisabledAsyncMessageHandler(
     Message & request,
     NodeInstance const& from)
 {
-    UpdateServiceTypeAsyncMessageHandler(request, move(from), ServiceTypeUpdateKind::Disabled);
+    UpdateServiceTypeAsyncMessageHandler(request, std::move(from), ServiceTypeUpdateKind::Disabled);
 }
 
 void FailoverManager::UpdateServiceTypeAsyncMessageHandler(
@@ -2441,8 +2440,8 @@ void FailoverManager::UpdateServiceTypeAsyncMessageHandler(
         MessageEvents.ServiceTypeDisabledRequest(messageId, from, body.SequenceNumber);
     }
 
-    auto serviceTypeIds = make_unique<vector<ServiceTypeIdentifier>>(move(body.ServiceTypes));
-    MoveUPtr<vector<ServiceTypeIdentifier>> serviceTypeIdsMover(move(serviceTypeIds));
+    auto serviceTypeIds = std::make_unique<std::vector<ServiceTypeIdentifier>>(std::move(body.ServiceTypes));
+    MoveUPtr<std::vector<ServiceTypeIdentifier>> serviceTypeIdsMover(std::move(serviceTypeIds));
 
     NodeCacheObj.BeginUpdateNodeSequenceNumber(
         from,
@@ -2452,13 +2451,13 @@ void FailoverManager::UpdateServiceTypeAsyncMessageHandler(
             ErrorCode error = NodeCacheObj.EndUpdateNodeSequenceNumber(operation);
             if (error.IsSuccess())
             {
-                auto commitJobItem = make_unique<NodeSequenceNumberCommitJobItem>(
+                auto commitJobItem = std::make_unique<NodeSequenceNumberCommitJobItem>(
                     serviceTypeUpdateEvent,
-                    move(*serviceTypeIdsMover.TakeUPtr()),
+                    std::move(*serviceTypeIdsMover.TakeUPtr()),
                     sequenceNumber,
                     messageId,
                     from);
-                CommonQueue.Enqueue(move(commitJobItem));
+                CommonQueue.Enqueue(std::move(commitJobItem));
             }
         },
         CreateAsyncOperationRoot());
@@ -2466,13 +2465,13 @@ void FailoverManager::UpdateServiceTypeAsyncMessageHandler(
 
 void FailoverManager::OnNodeSequenceNumberUpdated(
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
-    vector<ServiceTypeIdentifier> && serviceTypes,
+    std::vector<ServiceTypeIdentifier> && serviceTypes,
     std::uint64_t sequenceNum,
     MessageId const& messageId,
     NodeInstance const& from)
 {
     ServiceCacheObj.BeginUpdateServiceTypes(
-        move(const_cast<vector<ServiceTypeIdentifier> &>(serviceTypes)),
+        std::move(const_cast<std::vector<ServiceTypeIdentifier> &>(serviceTypes)),
         sequenceNum,
         from.Id,
         serviceTypeUpdateEvent,
@@ -2506,7 +2505,7 @@ void FailoverManager::OnUpdateServiceTypeCompleted(
         }
 
         reply->Headers.Add(GenerationHeader(Generation, isMaster_));
-        SendToNodeAsync(move(reply), from);
+        SendToNodeAsync(std::move(reply), from);
     }
 
     if (serviceTypeUpdateEvent == ServiceTypeUpdateKind::Enabled)
@@ -2532,29 +2531,29 @@ void FailoverManager::ServiceTypeNotificationAsyncMessageHandler(Message & reque
     MessageEvents.ServiceTypeNotificationRequest(messageId, from, body);
 
     ServiceCacheObj.BeginProcessServiceTypeNotification(
-        move(const_cast<vector<ServiceTypeInfo> &>(body.Infos)),
+        std::move(const_cast<std::vector<ServiceTypeInfo> &>(body.Infos)),
         [this, messageId, from](AsyncOperationSPtr const& operation) mutable
         {
-            vector<ServiceTypeInfo> processedInfos;
+            std::vector<ServiceTypeInfo> processedInfos;
             ServiceCacheObj.EndProcessServiceTypeNotification(operation, processedInfos);
-            OnServiceTypeNotificationCompleted(messageId, move(processedInfos), from);
+            OnServiceTypeNotificationCompleted(messageId, std::move(processedInfos), from);
         },
         CreateAsyncOperationRoot());
 }
 
 void FailoverManager::OnServiceTypeNotificationCompleted(
     MessageId const& messageId,
-    vector<ServiceTypeInfo> && processedInfos,
+    std::vector<ServiceTypeInfo> && processedInfos,
     NodeInstance const& from)
 {
-    ServiceTypeNotificationReplyMessageBody replyBody(move(processedInfos));
+    ServiceTypeNotificationReplyMessageBody replyBody(std::move(processedInfos));
 
     MessageEvents.ServiceTypeNotificationReply(messageId, from, replyBody);
 
     MessageUPtr reply = RSMessage::GetServiceTypeNotificationReply().CreateMessage(replyBody);
 
     reply->Headers.Add(GenerationHeader(Generation, isMaster_));
-    SendToNodeAsync(move(reply), from);
+    SendToNodeAsync(std::move(reply), from);
 }
 
 Transport::MessageUPtr FailoverManager::ReportLoadMessageHandler(Message & request)
@@ -2573,7 +2572,7 @@ Transport::MessageUPtr FailoverManager::ReportLoadMessageHandler(Message & reque
         if (FailoverUnitCacheObj.IsFailoverUnitValid(FailoverUnitId(it->FailoverUnitId)))
         {
             it->AdjustTimestamps(diff);
-            loadCache_->UpdateLoads(move(*it));
+            loadCache_->UpdateLoads(std::move(*it));
         }
         else
         {
@@ -2598,8 +2597,8 @@ void FailoverManager::ProcessGFUMTransfer(GFUMMessageBody & body)
     TESTASSERT_IF(!error.IsSuccess() && isActive_, "{0} failed to persist GenerationNumber during GFUM tranfser: {1}", Id, error);
 
     // Initialize NodeCache
-    auto nodes = move(body.Nodes);
-    nodeCache_->Initialize(move(nodes));
+    auto nodes = std::move(body.Nodes);
+    nodeCache_->Initialize(std::move(nodes));
 
     // If an older version node is transferring the GFUM, it may not have the ServiceDescription
     ServiceDescription serviceDescription = body.ServiceDescription.Name.empty() ? ServiceCache::GetFMServiceDescription() : body.ServiceDescription;
@@ -2615,11 +2614,11 @@ void FailoverManager::ProcessGFUMTransfer(GFUMMessageBody & body)
         }
     }
 
-    vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+    std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
     consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(body.FailoverUnit.Id.Guid));
 
     // Create the FM Service
-    error = ServiceCacheObj.CreateServiceDuringRebuild(move(serviceDescription), move(consistencyUnitDescriptions), isServiceUpdateNeeded);
+    error = ServiceCacheObj.CreateServiceDuringRebuild(std::move(serviceDescription), std::move(consistencyUnitDescriptions), isServiceUpdateNeeded);
 
     TESTASSERT_IF(!error.IsSuccess() && isActive_, "{0} failed to create FM service during GFUM transfer: {1}", Id, error);
 
@@ -2629,7 +2628,7 @@ void FailoverManager::ProcessGFUMTransfer(GFUMMessageBody & body)
     // Create the FailoverUnit for FM Service
     ASSERT_IFNOT(body.FailoverUnit.Id.IsFM, "Incorrect FT during GFUM transfer: {0}", body);
 
-    FailoverUnitUPtr failoverUnit = make_unique<FailoverUnit>(move(body.FailoverUnit));
+    FailoverUnitUPtr failoverUnit = std::make_unique<FailoverUnit>(std::move(body.FailoverUnit));
 
     // Persist the FailoverUnit
     failoverUnit->PersistenceState = PersistenceState::ToBeInserted;
@@ -2638,7 +2637,7 @@ void FailoverManager::ProcessGFUMTransfer(GFUMMessageBody & body)
     if (error.IsSuccess())
     {
         failoverUnit->UpdatePointers(*this, *nodeCache_, *serviceCache_);
-        FailoverUnitCacheObj.InsertFailoverUnitInCache(move(failoverUnit));
+        FailoverUnitCacheObj.InsertFailoverUnitInCache(std::move(failoverUnit));
     }
     else
     {
@@ -2690,19 +2689,19 @@ MessageUPtr FailoverManager::LFUMUploadMessageHandler(Message & request, NodeIns
     return reply;
 }
 
-void FailoverManager::ProcessFailoverUnitMovements(map<Guid, FailoverUnitMovement> && failoverUnitMovements, LoadBalancingComponent::DecisionToken && decisionToken)
+void FailoverManager::ProcessFailoverUnitMovements(std::map<Guid, FailoverUnitMovement> && failoverUnitMovements, LoadBalancingComponent::DecisionToken && decisionToken)
 {
     Events.Movements(decisionToken.DecisionId, failoverUnitMovements.size());
 
     if (NodeCacheObj.IsClusterPaused)
     {
-        plb_->OnDroppedPLBMovements(move(failoverUnitMovements), PlbMovementIgnoredReasons::ClusterPaused, decisionToken.DecisionId);
+        plb_->OnDroppedPLBMovements(std::move(failoverUnitMovements), PlbMovementIgnoredReasons::ClusterPaused, decisionToken.DecisionId);
         return;
     }
 
     if (FailoverConfig::GetConfig().DropAllPLBMovements)
     {
-        plb_->OnDroppedPLBMovements(move(failoverUnitMovements), PlbMovementIgnoredReasons::DropAllPLBMovementsConfigTrue, decisionToken.DecisionId);
+        plb_->OnDroppedPLBMovements(std::move(failoverUnitMovements), PlbMovementIgnoredReasons::DropAllPLBMovementsConfigTrue, decisionToken.DecisionId);
         return;
     }
 
@@ -2710,7 +2709,7 @@ void FailoverManager::ProcessFailoverUnitMovements(map<Guid, FailoverUnitMovemen
     {
         FailoverUnitId failoverUnitId(itMovement->second.FailoverUnitId);
 
-        DynamicStateMachineTaskUPtr task(new MovementTask(*this, this->NodeCacheObj, move(itMovement->second), move(decisionToken)));
+        DynamicStateMachineTaskUPtr task(new MovementTask(*this, this->NodeCacheObj, std::move(itMovement->second), std::move(decisionToken)));
 
         bool result = failoverUnitCache_->TryProcessTaskAsync(failoverUnitId, task, this->Federation.Instance, true);
         if (!result)
@@ -2781,7 +2780,7 @@ void FailoverManager::SendToNodeAsync(MessageUPtr && message, NodeInstance targe
         if (node->Instance.InstanceId == target.InstanceId)
         {
             message->Idempotent = false;
-            federation_->PToPSend(move(message), node);
+            federation_->PToPSend(std::move(message), node);
         }
         else
         {
@@ -2828,7 +2827,7 @@ void FailoverManager::SendToNodeAsync(MessageUPtr && message, NodeInstance targe
         CreateAsyncOperationRoot());
 }
 
-void FailoverManager::RouteCallback(AsyncOperationSPtr const& routeOperation, wstring const & action, NodeInstance const & target)
+void FailoverManager::RouteCallback(AsyncOperationSPtr const& routeOperation, std::wstring const & action, NodeInstance const & target)
 {
     ErrorCode error = federation_->EndRoute(routeOperation);
 
@@ -2849,7 +2848,7 @@ void FailoverManager::RouteCallback(AsyncOperationSPtr const& routeOperation, ws
 
 void FailoverManager::Broadcast(MessageUPtr&& message)
 {
-    federation_->Broadcast(move(message));
+    federation_->Broadcast(std::move(message));
 }
 
 void FailoverManager::TraceInvalidMessage(Message & message)
@@ -2976,7 +2975,7 @@ void FailoverManager::UpdateApplicationAsyncMessageHandler(Message & request, Ti
 
     MessageEvents.UpdateApplicationRequest(activityId, body.ApplicationId, body.InstanceId, body.UpdateId);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(move(context));
+    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
 
     ServiceCacheObj.BeginUpdateApplication(
         body.ApplicationId,
@@ -2985,7 +2984,7 @@ void FailoverManager::UpdateApplicationAsyncMessageHandler(Message & request, Ti
         [this, activityId, contextMover, body](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndUpdateApplication(operation);
-            OnUpdateApplicationCompleted(move(contextMover.TakeUPtr()), activityId, error);
+            OnUpdateApplicationCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
         },
         CreateAsyncOperationRoot());
 }
@@ -2995,7 +2994,7 @@ void FailoverManager::OnUpdateApplicationCompleted(TimedRequestReceiverContextUP
     MessageEvents.UpdateApplicationReply(activityId, error);
 
     MessageUPtr reply = RSMessage::GetUpdateApplicationReply().CreateMessage(BasicFailoverReplyMessageBody(error.ReadValue()));
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void FailoverManager::AvailableContainerImagesMessageHandler(Transport::Message & request)

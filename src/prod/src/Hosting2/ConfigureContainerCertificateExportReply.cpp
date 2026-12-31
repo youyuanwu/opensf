@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <vector>
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerialization.h"
 #include "Hosting2/ConfigureContainerCertificateExportReply.h"
@@ -12,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -26,9 +23,9 @@ ConfigureContainerCertificateExportReply::ConfigureContainerCertificateExportRep
 
 ConfigureContainerCertificateExportReply::ConfigureContainerCertificateExportReply(
     Common::ErrorCode const & error,
-    wstring const & errorMessage,
-    map<std::wstring, std::wstring> certificatePaths,
-    map<std::wstring, std::wstring> certificatePasswordPaths)
+    std::wstring const & errorMessage,
+    std::map<std::wstring, std::wstring> certificatePaths,
+    std::map<std::wstring, std::wstring> certificatePasswordPaths)
     : error_(error),
     errorMessage_(errorMessage),
     certificatePaths_(certificatePaths),

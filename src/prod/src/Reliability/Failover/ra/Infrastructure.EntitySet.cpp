@@ -16,7 +16,6 @@ import opensf.failover.ra.events;
 import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.retry;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -80,7 +79,7 @@ EntityEntryBaseList EntitySet::GetEntities() const
 bool EntitySet::IsSubsetOf(Infrastructure::EntityEntryBaseSet const & s) const
 {
     AcquireReadLock grab(lock_);
-    return includes(
+    return std::includes(
         s.begin(),
         s.end(),
         entities_.begin(),
@@ -103,12 +102,12 @@ void EntitySet::ChangeSetMembershipAction::OnPerformAction(
     OnPerformAction(activityId, entity, ra.EntitySetCollectionObj);
 }
 
-string EntitySet::GetRandomEntityTraceId() const
+std::string EntitySet::GetRandomEntityTraceId() const
 {
     AcquireReadLock grab(lock_);
     if (entities_.empty())
     {
-        return string();
+        return std::string();
     }
     else
     {

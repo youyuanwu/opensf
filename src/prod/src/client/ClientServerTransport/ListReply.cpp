@@ -13,7 +13,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 ListReply::ListReply()
@@ -39,18 +38,18 @@ ListReply::ListReply(
     std::vector<StoreFileInfo> && files,
     std::vector<StoreFolderInfo> && folders,
     std::wstring const & primaryStoreShareLocation)
-    : files_(move(files))
-    , folders_(move(folders))
+    : files_(std::move(files))
+    , folders_(std::move(folders))
     , primaryStoreShareLocation_(primaryStoreShareLocation)
     , continuationToken_()
 {
 }
 
 ListReply::ListReply(
-    vector<StoreFileInfo> const & files,
-    vector<StoreFolderInfo> const & folders,
-    wstring const & primaryStoreShareLocation,
-    wstring const & continuationToken)
+    std::vector<StoreFileInfo> const & files,
+    std::vector<StoreFolderInfo> const & folders,
+    std::wstring const & primaryStoreShareLocation,
+    std::wstring const & continuationToken)
     : files_(files)
     , folders_(folders)
     , primaryStoreShareLocation_(primaryStoreShareLocation)
@@ -59,13 +58,13 @@ ListReply::ListReply(
 }
 
 ListReply::ListReply(
-    vector<StoreFileInfo> && files,
-    vector<StoreFolderInfo> && folders,
-    wstring const & primaryStoreShareLocation,
-    wstring && continuationToken)
-    : files_(move(files))
-    , folders_(move(folders))
+    std::vector<StoreFileInfo> && files,
+    std::vector<StoreFolderInfo> && folders,
+    std::wstring const & primaryStoreShareLocation,
+    std::wstring && continuationToken)
+    : files_(std::move(files))
+    , folders_(std::move(folders))
     , primaryStoreShareLocation_(primaryStoreShareLocation)
-    , continuationToken_(move(continuationToken))
+    , continuationToken_(std::move(continuationToken))
 {
 }

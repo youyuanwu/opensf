@@ -14,7 +14,6 @@ import opensf.failover.fm.manager;
 import opensf.failover.fm.replicas;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -36,7 +35,7 @@ ReplicaDownTask::ReplicaDownTask(
 
 void ReplicaDownTask::CheckFailoverUnit(
     LockedFailoverUnitPtr & lockedFailoverUnit,
-    vector<StateMachineActionUPtr> & actions)
+    std::vector<StateMachineActionUPtr> & actions)
 {
     fm_.MessageEvents.FTReplicaDownProcess(lockedFailoverUnit->Id.Guid, from_);
 
@@ -44,7 +43,7 @@ void ReplicaDownTask::CheckFailoverUnit(
 
     fm_.MessageProcessor.ReplicaDownProcessor(lockedFailoverUnit, replicaDescription_);
 
-    actions.push_back(make_unique<ReplicaDownAction>(*this));
+    actions.push_back(std::make_unique<ReplicaDownAction>(*this));
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -56,8 +55,8 @@ ReplicaDownTask::ReplicaDownAction::ReplicaDownAction(ReplicaDownTask & task)
 
 int ReplicaDownTask::ReplicaDownAction::OnPerformAction(FailoverManager & fm)
 {
-    ReplicaDownOperationSPtr operation = move(task_.operation_);
-    operation->AddResult(fm, task_.failoverUnitId_, move(task_.replicaDescription_));
+    ReplicaDownOperationSPtr operation = std::move(task_.operation_);
+    operation->AddResult(fm, task_.failoverUnitId_, std::move(task_.replicaDescription_));
 
     return 0;
 }

@@ -14,6 +14,8 @@
 
 #include "ktl.h"
 
+import std;
+
 //** KAsyncEvent implementation
 KAsyncEvent::KAsyncEvent(/* [in] */ bool IsManualReset, /* [in] */ bool InitialState)
     :   _IsManualReset(IsManualReset),

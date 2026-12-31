@@ -15,18 +15,17 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.security;
 
 using namespace Common;
-using namespace std;
 using namespace Transport;
 
-Global<wstring> const ClaimsRetrievalMetadata::InvalidMetadataValue = make_global<wstring>(L"");
+Global<std::wstring> const ClaimsRetrievalMetadata::InvalidMetadataValue = make_global<std::wstring>(L"");
 
-Global<wstring> const ClaimsRetrievalMetadata::MetadataType_AAD = make_global<wstring>(L"aad");
-Global<wstring> const ClaimsRetrievalMetadata::AAD_LoginUri = make_global<wstring>(L"login");
-Global<wstring> const ClaimsRetrievalMetadata::AAD_AuthorityUri = make_global<wstring>(L"authority");
-Global<wstring> const ClaimsRetrievalMetadata::AAD_TenantId = make_global<wstring>(L"tenant");
-Global<wstring> const ClaimsRetrievalMetadata::AAD_ClusterApplication = make_global<wstring>(L"cluster");
-Global<wstring> const ClaimsRetrievalMetadata::AAD_ClientApplication = make_global<wstring>(L"client");
-Global<wstring> const ClaimsRetrievalMetadata::AAD_ClientRedirectUri = make_global<wstring>(L"redirect");
+Global<std::wstring> const ClaimsRetrievalMetadata::MetadataType_AAD = make_global<std::wstring>(L"aad");
+Global<std::wstring> const ClaimsRetrievalMetadata::AAD_LoginUri = make_global<std::wstring>(L"login");
+Global<std::wstring> const ClaimsRetrievalMetadata::AAD_AuthorityUri = make_global<std::wstring>(L"authority");
+Global<std::wstring> const ClaimsRetrievalMetadata::AAD_TenantId = make_global<std::wstring>(L"tenant");
+Global<std::wstring> const ClaimsRetrievalMetadata::AAD_ClusterApplication = make_global<std::wstring>(L"cluster");
+Global<std::wstring> const ClaimsRetrievalMetadata::AAD_ClientApplication = make_global<std::wstring>(L"client");
+Global<std::wstring> const ClaimsRetrievalMetadata::AAD_ClientRedirectUri = make_global<std::wstring>(L"redirect");
 
 ClaimsRetrievalMetadata::ClaimsRetrievalMetadata()
     : type_()
@@ -34,15 +33,15 @@ ClaimsRetrievalMetadata::ClaimsRetrievalMetadata()
 {
 }
 
-ClaimsRetrievalMetadata::ClaimsRetrievalMetadata(wstring const & type)
+ClaimsRetrievalMetadata::ClaimsRetrievalMetadata(std::wstring const & type)
     : type_(type)
     , metadata_()
 {
 }
 
 ClaimsRetrievalMetadata::ClaimsRetrievalMetadata(ClaimsRetrievalMetadata && other)
-    : type_(move(other.type_))
-    , metadata_(move(other.metadata_))
+    : type_(std::move(other.type_))
+    , metadata_(std::move(other.metadata_))
 {
 }
 
@@ -79,32 +78,32 @@ bool ClaimsRetrievalMetadata::get_IsAAD() const
     return (type_ == *MetadataType_AAD);
 }
 
-wstring const & ClaimsRetrievalMetadata::get_AADLogin() const
+std::wstring const & ClaimsRetrievalMetadata::get_AADLogin() const
 {
     return GetMetadataValue(*AAD_LoginUri);
 }
 
-wstring const & ClaimsRetrievalMetadata::get_AADAuthority() const
+std::wstring const & ClaimsRetrievalMetadata::get_AADAuthority() const
 {
     return GetMetadataValue(*AAD_AuthorityUri);
 }
 
-wstring const & ClaimsRetrievalMetadata::get_AADTenant() const
+std::wstring const & ClaimsRetrievalMetadata::get_AADTenant() const
 {
     return GetMetadataValue(*AAD_TenantId);
 }
 
-wstring const & ClaimsRetrievalMetadata::get_AADCluster() const
+std::wstring const & ClaimsRetrievalMetadata::get_AADCluster() const
 {
     return GetMetadataValue(*AAD_ClusterApplication);
 }
 
-wstring const & ClaimsRetrievalMetadata::get_AADClient() const
+std::wstring const & ClaimsRetrievalMetadata::get_AADClient() const
 {
     return GetMetadataValue(*AAD_ClientApplication);
 }
 
-wstring const & ClaimsRetrievalMetadata::get_AADRedirect() const
+std::wstring const & ClaimsRetrievalMetadata::get_AADRedirect() const
 {
     return GetMetadataValue(*AAD_ClientRedirectUri);
 }
@@ -152,10 +151,10 @@ void ClaimsRetrievalMetadata::ToPublicApi(
 
 void ClaimsRetrievalMetadata::SetMetadataValue(std::wstring const & key, std::wstring const & value)
 {
-    metadata_.insert(make_pair(key, value));
+    metadata_.insert(std::make_pair(key, value));
 }
 
-wstring const & ClaimsRetrievalMetadata::GetMetadataValue(wstring const & key) const
+std::wstring const & ClaimsRetrievalMetadata::GetMetadataValue(std::wstring const & key) const
 {
     auto it = metadata_.find(key);
     if (it != metadata_.end())

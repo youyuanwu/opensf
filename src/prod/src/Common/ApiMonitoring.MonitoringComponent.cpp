@@ -4,9 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ApiMonitoring.MonitoringComponent.h"
-#include <tuple>
-#include <utility>
-#include <vector>
 #include "Common/ApiEventSource.h"
 #include "Common/ApiMonitoring.ApiCallDescription.h"
 #include "Common/ApiMonitoring.MonitoringComponentMetadata.h"
@@ -21,9 +18,9 @@
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
 
+import std;
 import opensf.fabrictypes;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ApiMonitoring;
@@ -83,7 +80,7 @@ namespace
 
 MonitoringComponentUPtr MonitoringComponent::Create(MonitoringComponentConstructorParameters parameters)
 {
-    return make_unique<MonitoringComponent>(
+    return std::make_unique<MonitoringComponent>(
         parameters,
         TraceApiStart,
         TraceApiSlow,
@@ -199,7 +196,7 @@ void MonitoringComponent::StopMonitoring(
 
 void MonitoringComponent::Test_OnTimer(StopwatchTime now)
 {
-	pair<vector<ExpiredApi>, vector<ExpiredApi>> actions;
+	std::pair<std::vector<ExpiredApi>, std::vector<ExpiredApi>> actions;
     
     {
         AcquireWriteLock grab(lock_);
@@ -212,9 +209,9 @@ void MonitoringComponent::Test_OnTimer(StopwatchTime now)
         actions = FindExpiredItemsCallerHoldsLock(now);
     }
     
-    TraceSlowIfEnabled(move(actions.first));
+    TraceSlowIfEnabled(std::move(actions.first));
     
-    auto callbackItems = GenerateSlowHealthCallbackList(move(actions.second));
+    auto callbackItems = GenerateSlowHealthCallbackList(std::move(actions.second));
     
     InvokeHealthReportCallback(callbackItems, slowHealthReportCallback_, metaData_);
 }
@@ -234,7 +231,7 @@ void MonitoringComponent::AddToStoreCallerHoldsLock(
 {
     MonitoredApiStore::iterator old;
     bool inserted;
-    tie(old, inserted) = store_.insert(description);
+    std::tie(old, inserted) = store_.insert(description);
 
     ASSERT_IF(!inserted, "Store already contains item");
 }
@@ -246,11 +243,11 @@ void MonitoringComponent::RemoveFromStoreCallerHoldsLock(
     ASSERT_IF(result != 1, "element not found in store");
 }
 
-std::pair<vector<MonitoringComponent::ExpiredApi>, vector<MonitoringComponent::ExpiredApi>> MonitoringComponent::FindExpiredItemsCallerHoldsLock(
+std::pair<std::vector<MonitoringComponent::ExpiredApi>, std::vector<MonitoringComponent::ExpiredApi>> MonitoringComponent::FindExpiredItemsCallerHoldsLock(
     Common::StopwatchTime now)
 {
-    vector<ExpiredApi> needTrace;
-	vector<ExpiredApi> needHealth;
+    std::vector<ExpiredApi> needTrace;
+	std::vector<ExpiredApi> needHealth;
 
     for (auto & it : store_)
     {
@@ -294,7 +291,7 @@ void MonitoringComponent::TraceEndIfEnabled(
 }
 
 void MonitoringComponent::TraceSlowIfEnabled(
-    vector<ExpiredApi> const & expiredApis)
+    std::vector<ExpiredApi> const & expiredApis)
 {
     for (auto const & i : expiredApis)
     {
@@ -307,10 +304,10 @@ void MonitoringComponent::OnTimer()
     Test_OnTimer(Stopwatch::Now());
 }
 
-vector<MonitoringHealthEvent> MonitoringComponent::GenerateSlowHealthCallbackList(
+std::vector<MonitoringHealthEvent> MonitoringComponent::GenerateSlowHealthCallbackList(
     std::vector<ExpiredApi> const & expiredApis)
 {
-    vector<MonitoringHealthEvent> callbackItems;
+    std::vector<MonitoringHealthEvent> callbackItems;
     
     for (auto const & i : expiredApis)
     {
@@ -320,11 +317,11 @@ vector<MonitoringHealthEvent> MonitoringComponent::GenerateSlowHealthCallbackLis
     return callbackItems;
 }
 
-vector<MonitoringHealthEvent> MonitoringComponent::GenerateClearHealthCallbackList(
+std::vector<MonitoringHealthEvent> MonitoringComponent::GenerateClearHealthCallbackList(
     ApiCallDescription const & description,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
-    vector<MonitoringHealthEvent> callbackItems;
+    std::vector<MonitoringHealthEvent> callbackItems;
     
     if (description.HasExpired && description.Parameters.IsHealthReportEnabled)
     {

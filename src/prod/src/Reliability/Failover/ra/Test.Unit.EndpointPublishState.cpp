@@ -10,6 +10,7 @@
 #include "Test.Utility.TestBase.h"
 #include "Test.Utility.FMMessageStateHolder.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -21,7 +22,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -130,9 +130,9 @@ protected:
     UnitTestContextUPtr utContext_;
     FailoverUnitDescription ftDesc_;
     ServiceDescription sdDesc_;
-    unique_ptr<ReconfigurationState> reconfigState_;
+    std::unique_ptr<ReconfigurationState> reconfigState_;
     FMMessageStateHolder fmMessageState_;
-    unique_ptr<EndpointPublishState> endpointPublishState_;
+    std::unique_ptr<EndpointPublishState> endpointPublishState_;
     StopwatchTime start_;
 
     bool wasMessageSent_;
@@ -142,9 +142,9 @@ protected:
 bool TestUnit_EndpointPublishState::TestSetup()
 {
     utContext_ = UnitTestContext::Create();
-    reconfigState_ = make_unique<ReconfigurationState>(&ftDesc_, &sdDesc_);
+    reconfigState_ = std::make_unique<ReconfigurationState>(&ftDesc_, &sdDesc_);
     
-    endpointPublishState_ = make_unique<EndpointPublishState>(&utContext_->Config.MaxWaitBeforePublishEndpointDurationEntry, reconfigState_.get(), &fmMessageState_.FMMessageStateObj);
+    endpointPublishState_ = std::make_unique<EndpointPublishState>(&utContext_->Config.MaxWaitBeforePublishEndpointDurationEntry, reconfigState_.get(), &fmMessageState_.FMMessageStateObj);
 
     start_ = utContext_->Clock.SetManualMode();
     wasMessageSent_ = false;

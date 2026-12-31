@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TextWriter.h"
 #include "Hosting2/FabricNodeContext.h"
 
@@ -11,7 +10,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -30,17 +28,17 @@ FabricNodeContext::FabricNodeContext()
 }
 
 FabricNodeContext::FabricNodeContext(
-    wstring const & nodeName,
-    wstring const & nodeId,
+    std::wstring const & nodeName,
+    std::wstring const & nodeId,
     std::uint64_t nodeInstanceId,
-    wstring const & nodeType,
-    wstring const & clientConnectionAddress, 
-    wstring const & runtimeConnectionAddress,
-    wstring const & deploymentDirectory,
-    wstring const & ipAddressOrFQDN,
-    wstring const & nodeWorkFolder,
-    std::map<wstring, wstring> const& logicalApplicationDirectories,
-    std::map<wstring, wstring> const& logicalNodeDirectories)
+    std::wstring const & nodeType,
+    std::wstring const & clientConnectionAddress,
+    std::wstring const & runtimeConnectionAddress,
+    std::wstring const & deploymentDirectory,
+    std::wstring const & ipAddressOrFQDN,
+    std::wstring const & nodeWorkFolder,
+    std::map<std::wstring, std::wstring> const& logicalApplicationDirectories,
+    std::map<std::wstring, std::wstring> const& logicalNodeDirectories)
     : nodeId_(nodeId),
     clientConnectionAddress_(clientConnectionAddress),
     runtimeConnectionAddress_(runtimeConnectionAddress),
@@ -72,17 +70,17 @@ FabricNodeContext::FabricNodeContext(FabricNodeContext const & other)
 }
 
 FabricNodeContext::FabricNodeContext(FabricNodeContext && other)
-    : nodeId_(move(other.nodeId_)),
-    clientConnectionAddress_(move(other.clientConnectionAddress_)),
-    runtimeConnectionAddress_(move(other.runtimeConnectionAddress_)),
-    deploymentDirectory_(move(other.deploymentDirectory_)),
+    : nodeId_(std::move(other.nodeId_)),
+    clientConnectionAddress_(std::move(other.clientConnectionAddress_)),
+    runtimeConnectionAddress_(std::move(other.runtimeConnectionAddress_)),
+    deploymentDirectory_(std::move(other.deploymentDirectory_)),
     nodeInstanceId_(other.nodeInstanceId_),
-    nodeName_(move(other.nodeName_)),
-    nodeType_(move(other.nodeType_)),
-    ipAddressOrFQDN_(move(other.ipAddressOrFQDN_)),
-    nodeWorkFolder_(move(other.nodeWorkFolder_)),
-    logicalApplicationDirectories_(move(other.logicalApplicationDirectories_)),
-    logicalNodeDirectories_(move(other.logicalNodeDirectories_))
+    nodeName_(std::move(other.nodeName_)),
+    nodeType_(std::move(other.nodeType_)),
+    ipAddressOrFQDN_(std::move(other.ipAddressOrFQDN_)),
+    nodeWorkFolder_(std::move(other.nodeWorkFolder_)),
+    logicalApplicationDirectories_(std::move(other.logicalApplicationDirectories_)),
+    logicalNodeDirectories_(std::move(other.logicalNodeDirectories_))
 {
 }
 
@@ -110,17 +108,17 @@ FabricNodeContext const & FabricNodeContext::operator = (FabricNodeContext && ot
 {
     if (this != &other)
     {
-        this->nodeId_ = move(other.nodeId_);
-        this->clientConnectionAddress_ = move(other.clientConnectionAddress_);
-        this->runtimeConnectionAddress_ = move(other.runtimeConnectionAddress_);
-        this->deploymentDirectory_ = move(other.deploymentDirectory_);
+        this->nodeId_ = std::move(other.nodeId_);
+        this->clientConnectionAddress_ = std::move(other.clientConnectionAddress_);
+        this->runtimeConnectionAddress_ = std::move(other.runtimeConnectionAddress_);
+        this->deploymentDirectory_ = std::move(other.deploymentDirectory_);
         this->nodeInstanceId_ = other.nodeInstanceId_;
-        this->nodeName_ = move(other.nodeName_);
-        this->nodeType_ = move(other.nodeType_);
-        this->ipAddressOrFQDN_ = move(other.ipAddressOrFQDN_);
-        this->nodeWorkFolder_ = move(other.nodeWorkFolder_);
-        this->logicalApplicationDirectories_ = move(other.logicalApplicationDirectories_);
-        this->logicalNodeDirectories_ = move(other.logicalNodeDirectories_);
+        this->nodeName_ = std::move(other.nodeName_);
+        this->nodeType_ = std::move(other.nodeType_);
+        this->ipAddressOrFQDN_ = std::move(other.ipAddressOrFQDN_);
+        this->nodeWorkFolder_ = std::move(other.nodeWorkFolder_);
+        this->logicalApplicationDirectories_ = std::move(other.logicalApplicationDirectories_);
+        this->logicalNodeDirectories_ = std::move(other.logicalNodeDirectories_);
     }
 
     return *this;
@@ -202,10 +200,10 @@ void FabricNodeContext::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write("}");
 }
 
-void FabricNodeContext::Test_SetLogicalApplicationDirectories(std::map<wstring, wstring> && logicalApplicationDirectories)
+void FabricNodeContext::Test_SetLogicalApplicationDirectories(std::map<std::wstring, std::wstring> && logicalApplicationDirectories)
 {
     if (!logicalApplicationDirectories.empty())
     {
-        this->logicalApplicationDirectories_ = move(logicalApplicationDirectories);
+        this->logicalApplicationDirectories_ = std::move(logicalApplicationDirectories);
     }
 }

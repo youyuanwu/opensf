@@ -21,7 +21,6 @@ import opensf.servicemodel.naming;
 #include "api/wrappers/ComGatewayInformationResult.h"
 #include "api/wrappers/ComProxyClientConnectionEventHandler.h"
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -54,8 +53,8 @@ ErrorCode ComProxyClientConnectionEventHandler::OnDisconnected(Naming::GatewayDe
 }
 
 ErrorCode ComProxyClientConnectionEventHandler::OnClaimsRetrieval(
-    shared_ptr<Transport::ClaimsRetrievalMetadata> const & metadata, 
-    /* [out] */ wstring & token)
+    std::shared_ptr<Transport::ClaimsRetrievalMetadata> const & metadata,
+    /* [out] */ std::wstring & token)
 {
     ComPointer<IFabricClientConnectionEventHandler2> comImpl2;
 

@@ -16,7 +16,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -75,7 +74,7 @@ bool SendBuffer::ConsumePreparedBuffers(ssize_t sent)
 {
     Invariant(sent > 0);
     auto pending = std::span(preparedBuffers_).subspan(firstBufferToSend_);
-    auto remaining = ConsumeSentBytes(pending, static_cast<size_t>(sent));
+    auto remaining = ConsumeSentBytes(pending, static_cast<std::size_t>(sent));
     firstBufferToSend_ += static_cast<unsigned int>(pending.size() - remaining.size());
     return remaining.empty();
 }
@@ -98,7 +97,7 @@ ErrorCode SendBuffer::TrackMessageIdIfNeeded(MessageId const & messageId)
     {
         if (!messageIdTable_)
         {
-            messageIdTable_ = make_unique<MessageIdHashSet>();
+            messageIdTable_ = std::make_unique<MessageIdHashSet>();
         }
 
         auto result = messageIdTable_->insert(messageId);
@@ -123,7 +122,7 @@ void SendBuffer::UntrackMessageIdIfNeeded(MessageId const & messageId)
     }
 }
 
-void SendBuffer::EnqueueMessagesDelayedBySecurityNegotiation(unique_ptr<Message> && claimsMessage)
+void SendBuffer::EnqueueMessagesDelayedBySecurityNegotiation(std::unique_ptr<Message> && claimsMessage)
 {
     Invariant(messagesDelayedBySecurityNegotiation_.size() == expirationOfDelayedMessages_.size());
 
@@ -137,7 +136,7 @@ void SendBuffer::EnqueueMessagesDelayedBySecurityNegotiation(unique_ptr<Message>
     // The claims message is only available upon completion of the handler. If a claims message
     // was already enqueued during connection initialization, then it should be replaced.
     //
-    size_t enqueueStartIndex = 0;
+    std::size_t enqueueStartIndex = 0;
 
     if (claimsMessage)
     {
@@ -155,13 +154,13 @@ void SendBuffer::EnqueueMessagesDelayedBySecurityNegotiation(unique_ptr<Message>
             }
         }
 
-        Enqueue(move(claimsMessage), TimeSpan::MaxValue, true);
+        Enqueue(std::move(claimsMessage), TimeSpan::MaxValue, true);
     }
 
-    for (size_t i = enqueueStartIndex; i < messagesDelayedBySecurityNegotiation_.size(); ++i)
+    for (std::size_t i = enqueueStartIndex; i < messagesDelayedBySecurityNegotiation_.size(); ++i)
     {
         Enqueue(
-            move(messagesDelayedBySecurityNegotiation_[i]),
+            std::move(messagesDelayedBySecurityNegotiation_[i]),
             expirationOfDelayedMessages_[i],
             true);
     }
@@ -180,10 +179,10 @@ ErrorCode SendBuffer::EnqueueMessage(MessageUPtr && message, TimeSpan expiration
         BeforeFirstEnqueue(shouldEncrypt);
     }
 
-    size_t bytesToAdd = message->SerializedSize() + sizeof(TcpFrameHeader);
+    std::size_t bytesToAdd = message->SerializedSize() + sizeof(TcpFrameHeader);
     if (shouldEncrypt && !canEnqueueEncrypt_)
     {
-        size_t delayedBytesAfter = totalDelayedBytes_ + bytesToAdd;
+        std::size_t delayedBytesAfter = totalDelayedBytes_ + bytesToAdd;
         if ((limitInBytes_ < delayedBytesAfter) && 
             //when frame size limit is disabled, ignore queue limit on empty queue to allow one large message
             (!connection_->OutgoingFrameSizeLimitDisabled() ||
@@ -201,19 +200,19 @@ ErrorCode SendBuffer::EnqueueMessage(MessageUPtr && message, TimeSpan expiration
                 message->Actor,
                 message->Action);
 
-            message->OnSendStatus(ErrorCodeValue::TransportSendQueueFull, move(message));
+            message->OnSendStatus(ErrorCodeValue::TransportSendQueueFull, std::move(message));
 
             return ErrorCodeValue::TransportSendQueueFull;
         }
 
         trace.SecurityNegotiationOngoing(connection_->TraceId(), message->TraceId());
         totalDelayedBytes_ = delayedBytesAfter;
-        messagesDelayedBySecurityNegotiation_.emplace_back(move(message));
+        messagesDelayedBySecurityNegotiation_.emplace_back(std::move(message));
         expirationOfDelayedMessages_.push_back(expiration);
         return ErrorCode();
     }
 
-    size_t bufferedBytesAfter = totalBufferedBytes_ + bytesToAdd;
+    std::size_t bufferedBytesAfter = totalBufferedBytes_ + bytesToAdd;
     if ((bufferedBytesAfter > limitInBytes_) &&
         //when frame size limit is disabled, ignore queue limit on empty queue to allow one large message
         (!connection_->OutgoingFrameSizeLimitDisabled() ||
@@ -231,12 +230,12 @@ ErrorCode SendBuffer::EnqueueMessage(MessageUPtr && message, TimeSpan expiration
             message->Actor,
             message->Action);
 
-        message->OnSendStatus(ErrorCodeValue::TransportSendQueueFull, move(message));
+        message->OnSendStatus(ErrorCodeValue::TransportSendQueueFull, std::move(message));
 
         return ErrorCodeValue::TransportSendQueueFull;
     }
 
-    return Enqueue(move(message), expiration, shouldEncrypt);
+    return Enqueue(std::move(message), expiration, shouldEncrypt);
 }
 
 ErrorCode SendBuffer::Enqueue(MessageUPtr && message, TimeSpan expiration, bool shouldEncrypt)
@@ -256,11 +255,11 @@ ErrorCode SendBuffer::Enqueue(MessageUPtr && message, TimeSpan expiration, bool 
     auto error = this->TrackMessageIdIfNeeded(message->MessageId);
     if (!error.IsSuccess())
     {
-        message->OnSendStatus(error, move(message));
+        message->OnSendStatus(error, std::move(message));
         return error;
     }
 
-    EnqueueImpl(move(message), expiration, shouldEncrypt);
+    EnqueueImpl(std::move(message), expiration, shouldEncrypt);
 
     if ((std::uint64_t)totalBufferedBytes_ > queuedBytesMax_)
     {

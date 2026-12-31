@@ -3,6 +3,7 @@ module;
 #include "Reliability/Replication/ReplicatorTypes.h"
 
 export module opensf.replication.engine;
+import std;
 
 // Parse the callback constructor before COM operations pass lambdas to Begin*.
 using Completion = void (*)(Common::AsyncOperationSPtr const &);

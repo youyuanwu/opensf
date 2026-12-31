@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,8 +31,8 @@ RunAsPolicyDescription::RunAsPolicyDescription(RunAsPolicyDescription const & ot
 }
 
 RunAsPolicyDescription::RunAsPolicyDescription(RunAsPolicyDescription && other)
-    : CodePackageRef(move(other.CodePackageRef)),
-    UserRef(move(other.UserRef)),
+    : CodePackageRef(std::move(other.CodePackageRef)),
+    UserRef(std::move(other.UserRef)),
     EntryPointType(other.EntryPointType)
 {
 }
@@ -54,8 +53,8 @@ RunAsPolicyDescription const & RunAsPolicyDescription::operator = (RunAsPolicyDe
 {
     if (this != &other)
     {
-        this->CodePackageRef = move(other.CodePackageRef);
-        this->UserRef = move(other.UserRef);
+        this->CodePackageRef = std::move(other.CodePackageRef);
+        this->UserRef = std::move(other.UserRef);
         this->EntryPointType = other.EntryPointType;
     }
 

@@ -3,15 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
-
 import std;
 import opensf.common.error;
 import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -31,7 +28,7 @@ void SecurityAccessPolicyTypeResourceType::WriteToTextWriter(TextWriter & w, Enu
     }
 }
 
-ErrorCode SecurityAccessPolicyTypeResourceType::FromString(wstring const & value, /* [out] */ Enum & val)
+ErrorCode SecurityAccessPolicyTypeResourceType::FromString(std::wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"Certificate")
     {
@@ -49,7 +46,7 @@ ErrorCode SecurityAccessPolicyTypeResourceType::FromString(wstring const & value
     }
 }
 
-wstring SecurityAccessPolicyTypeResourceType::ToString(SecurityAccessPolicyTypeResourceType::Enum val)
+std::wstring SecurityAccessPolicyTypeResourceType::ToString(SecurityAccessPolicyTypeResourceType::Enum val)
 {
 	switch (val)
 	{

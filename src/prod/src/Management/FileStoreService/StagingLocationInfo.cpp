@@ -10,7 +10,6 @@ import std;
 import opensf.filestore.metadata;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 StagingLocationInfo::StagingLocationInfo()
@@ -40,14 +39,14 @@ StagingLocationInfo const & StagingLocationInfo::operator = (StagingLocationInfo
 {
     if (this != &other)
     {
-        this->stagingLocation_ = move(other.ShareLocation);
+        this->stagingLocation_ = std::move(other.ShareLocation);
         this->sequenceNumber_ = other.SequenceNumber;
     }
 
     return *this;
 }
 
-StagingLocationInfo::StagingLocationInfo(wstring const & stagingLocation, std::uint64_t const sequenceNumber)
+StagingLocationInfo::StagingLocationInfo(std::wstring const & stagingLocation, std::uint64_t const sequenceNumber)
     : stagingLocation_(stagingLocation)
     , sequenceNumber_(sequenceNumber)
 {

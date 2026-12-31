@@ -4,6 +4,7 @@ module;
 #include "ServiceModel/EventTypes.h"
 
 export module opensf.servicemodel.events;
+import std;
 import opensf.common.com;
 
 // Clang may select this fragment's delayed COM copy constructor in settings importers.

@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::FileStoreService;
@@ -42,7 +41,7 @@ FileDeleteAsyncOperation::~FileDeleteAsyncOperation()
 
 ErrorCode FileDeleteAsyncOperation::TransitionToIntermediateState(StoreTransaction const & storeTx)
 {
-    vector<FileMetadata> metadataList;
+    std::vector<FileMetadata> metadataList;
     ErrorCode error;
     if(Directory::Exists(Path::Combine(this->RequestManagerObj.ReplicaObj.StoreRoot, this->StoreRelativePath)))
     {
@@ -108,7 +107,7 @@ ErrorCode FileDeleteAsyncOperation::TransitionToIntermediateState(StoreTransacti
 
 ErrorCode FileDeleteAsyncOperation::TransitionToReplicatingState(StoreTransaction const & storeTx)
 {
-    vector<FileMetadata> metadataList;
+    std::vector<FileMetadata> metadataList;
     ErrorCode error;
     if(isDirectory_)
     {
@@ -177,7 +176,7 @@ AsyncOperationSPtr FileDeleteAsyncOperation::OnBeginFileOperation(
     }
     else
     {
-        wstring versionedStoreRelativePath = Utility::GetVersionedFile(this->StoreRelativePath, fileVersionToDelete_.ToString());
+        std::wstring versionedStoreRelativePath = Utility::GetVersionedFile(this->StoreRelativePath, fileVersionToDelete_.ToString());
         auto error = Utility::DeleteVersionedStoreFile(this->RequestManagerObj.ReplicaObj.StoreRoot, versionedStoreRelativePath);
         WriteTrace(
             error.ToLogLevel(),

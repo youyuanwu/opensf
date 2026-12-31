@@ -1004,7 +1004,7 @@ void EnsureDllModule()
 	TRY_COM_PARSE_PUBLIC_STRING(fileName)
 	TRY_COM_PARSE_PUBLIC_STRING_ALLOW_NULL(password)
 
-	SecureString pwd(move(parsed_password));
+	SecureString pwd(std::move(parsed_password));
 
 	CertificateManager *cf;
 	if (DNS != NULL)
@@ -1201,9 +1201,9 @@ namespace
 
     BOOL CALLBACK InitOnceFunction(PINIT_ONCE, PVOID, PVOID *)
     {
-        wstring symPath;
+        std::wstring symPath;
         Environment::GetEnvironmentVariable(L"_NT_SYMBOL_PATH", symPath, NOTHROW());
-        wstring symPathAlt;
+        std::wstring symPathAlt;
         Environment::GetEnvironmentVariable(L"_NT_ALTERNATE_SYMBOL_PATH", symPathAlt, NOTHROW());
         auto symPathsW = wformatString("{0};{1};{2};{3}", Environment::GetExecutablePath(), Directory::GetCurrentDirectory(), symPath, symPathAlt);
         StringUtility::Utf16ToUtf8(symPathsW, *SymPaths);

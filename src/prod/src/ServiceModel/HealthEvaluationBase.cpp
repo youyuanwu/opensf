@@ -17,7 +17,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -62,14 +61,14 @@ void HealthEvaluationBase::GenerateDescription()
     this->SetDescription();
 }
 
-wstring HealthEvaluationBase::GetUnhealthyEvaluationDescription(wstring const & indent) const
+std::wstring HealthEvaluationBase::GetUnhealthyEvaluationDescription(std::wstring const & indent) const
 {
     if (indent.empty())
     {
         return description_;
     }
 
-    wstring result;
+    std::wstring result;
     StringWriter writer(result);
     // Add a newline to separate from the parent.
     writer.WriteLine();
@@ -77,7 +76,7 @@ wstring HealthEvaluationBase::GetUnhealthyEvaluationDescription(wstring const & 
     return result;
 }
 
-Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_t maxAllowedSize, /* [in][out] */ size_t & currentSize)
+Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(std::size_t maxAllowedSize, /* [in][out] */ std::size_t & currentSize)
 {
     this->SetDescription();
     return this->TryAdd(maxAllowedSize, currentSize);
@@ -86,8 +85,8 @@ Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_
 // Generate the description text and update currentSize with the string size.
 // If the total size doesn't respect maxAllowedSize, return error.
 Common::ErrorCode HealthEvaluationBase::TryAdd(
-    size_t maxAllowedSize,
-    /* [in][out] */ size_t & currentSize)
+    std::size_t maxAllowedSize,
+    /* [in][out] */ std::size_t & currentSize)
 {
     currentSize += EstimateSize();
     if (currentSize >= maxAllowedSize)
@@ -123,7 +122,7 @@ ErrorCode HealthEvaluationBase::FromPublicApi(
     return ErrorCode(ErrorCodeValue::InvalidArgument);
 }
 
-int HealthEvaluationBase::GetUnhealthyPercent(size_t unhealthyCount, std::uint32_t totalCount)
+int HealthEvaluationBase::GetUnhealthyPercent(std::size_t unhealthyCount, std::uint32_t totalCount)
 {
     if (totalCount == 0)
     {
@@ -245,7 +244,7 @@ HealthEvaluationBaseSPtr HealthEvaluationBase::CreateSPtr(FABRIC_HEALTH_EVALUATI
     case FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK:
         return HealthEvaluationSerializationTypeActivator<FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK>::CreateSPtr();
     default:
-        return make_shared<HealthEvaluationBase>(FABRIC_HEALTH_EVALUATION_KIND_INVALID);
+        return std::make_shared<HealthEvaluationBase>(FABRIC_HEALTH_EVALUATION_KIND_INVALID);
     }
 }
 
@@ -272,9 +271,9 @@ void HealthEvaluationBase::WriteToEtw(std::uint16_t contextSequenceId) const
         description_);
 }
 
-wstring HealthEvaluationBase::ToString() const
+std::wstring HealthEvaluationBase::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }

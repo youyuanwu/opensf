@@ -5,12 +5,6 @@
 
 #include "Common/Trace.h"
 #include <cstdint>
-#include <atomic>
-#include <map>
-#include <memory>
-#include <stdexcept>
-#include <string>
-#include <utility>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/Config.h"
@@ -38,7 +32,7 @@
 #include "Common/Utility.h"
 #include "Common/TraceManifestGenerator.h"
 
-using namespace std;
+import std;
 
 namespace Common
 {
@@ -46,14 +40,14 @@ namespace Common
 
     TextTraceComponent<TraceTaskCodes::General> Trace;
     
-    GlobalWString EtwTraceSection = make_global<wstring>(L"Trace/Etw");
-    GlobalWString FileTraceSection = make_global<wstring>(L"Trace/File");
-    GlobalWString ConsoleTraceSection = make_global<wstring>(L"Trace/Console");
+    GlobalWString EtwTraceSection = make_global<std::wstring>(L"Trace/Etw");
+    GlobalWString FileTraceSection = make_global<std::wstring>(L"Trace/File");
+    GlobalWString ConsoleTraceSection = make_global<std::wstring>(L"Trace/Console");
 
 #if defined(PLATFORM_UNIX)
     // TODO - Following code will be removed once fully transitioned to structured traces in Linux
-    GlobalWString CommonSection = make_global<wstring>(L"Common");
-    GlobalWString LinuxStructuredTracesEnabled = make_global<wstring>(L"LinuxStructuredTracesEnabled");
+    GlobalWString CommonSection = make_global<std::wstring>(L"Common");
+    GlobalWString LinuxStructuredTracesEnabled = make_global<std::wstring>(L"LinuxStructuredTracesEnabled");
 #endif
 
     class TraceProvider::EventSource
@@ -68,7 +62,7 @@ namespace Common
             {
                 LogLevel::Enum level = static_cast<LogLevel::Enum>(LogLevel::Error + i);
 
-                unique_ptr<TraceEvent> textEvent = make_unique<TraceEvent>(
+                std::unique_ptr<TraceEvent> textEvent = std::make_unique<TraceEvent>(
                     taskId,
                     taskName,
                     GetTextEventId(level),
@@ -82,7 +76,7 @@ namespace Common
 
                 provider.RefreshFilterStates(*textEvent);
 
-                RegisterEvent(move(textEvent));
+                RegisterEvent(std::move(textEvent));
             }
         }
 
@@ -104,7 +98,7 @@ namespace Common
             case LogLevel::Noise:
                 return "NoiseText";
             default:
-                throw runtime_error("Invalid text trace level");
+                throw std::runtime_error("Invalid text trace level");
             }
         }
 
@@ -118,25 +112,25 @@ namespace Common
             std::uint16_t index = GetTextEventId(level);
             if (!events_[index])
             {
-                throw runtime_error("Event not defined!");
+                throw std::runtime_error("Event not defined!");
             }
 
             return *events_[index];
         }
 
-        TraceEvent & RegisterEvent(unique_ptr<TraceEvent> && traceEvent)
+        TraceEvent & RegisterEvent(std::unique_ptr<TraceEvent> && traceEvent)
         {
             std::uint16_t index = traceEvent->GetLocalId();
             if (events_[index])
             {
                 if (traceEvent->GetName() != events_[index]->GetName())
                 {
-                    throw runtime_error("A different event already defined");
+                    throw std::runtime_error("A different event already defined");
                 }
             }
             else
             {
-                events_[index] = move(traceEvent);
+                events_[index] = std::move(traceEvent);
             }
 
             return *events_[index];
@@ -207,9 +201,9 @@ namespace Common
             auto it = mapValues_.find(key);
             if (it != mapValues_.end())
             {
-                throw runtime_error("Map key/value already defined");
+                throw std::runtime_error("Map key/value already defined");
             }
-            mapValues_.insert(make_pair(key, value));
+            mapValues_.insert(std::make_pair(key, value));
         }
 
         void WriteManifest(TraceManifestGenerator & manifest)
@@ -250,9 +244,9 @@ namespace Common
             auto it = mapValues_.find(key);
             if (it != mapValues_.end())
             {
-                throw runtime_error("Map key/value already defined");
+                throw std::runtime_error("Map key/value already defined");
             }
-            mapValues_.insert(make_pair(key, value));
+            mapValues_.insert(std::make_pair(key, value));
         }
 
         void WriteManifest(TraceManifestGenerator & manifest)
@@ -346,10 +340,10 @@ namespace Common
         {
             if (sources_[taskId])
             {
-                throw runtime_error("Task already defined");
+                throw std::runtime_error("Task already defined");
             }
 
-            sources_[taskId] = make_unique<EventSource>(taskId, taskName, *this);
+            sources_[taskId] = std::make_unique<EventSource>(taskId, taskName, *this);
         }
     }
 
@@ -362,7 +356,7 @@ namespace Common
         auto it = maps_.find(mapName);
         if (it == maps_.end())
         {
-            it = maps_.insert(ValueMapsPair(mapName, make_shared<ValueMapsEntry>(mapName))).first;
+            it = maps_.insert(ValueMapsPair(mapName, std::make_shared<ValueMapsEntry>(mapName))).first;
         }
 
         it->second->AddMapValue(key, value);
@@ -377,7 +371,7 @@ namespace Common
         auto it = bitmaps_.find(mapName);
         if (it == bitmaps_.end())
         {
-            it = bitmaps_.insert(BitMapsPair(mapName, make_shared<BitMapsEntry>(mapName))).first;
+            it = bitmaps_.insert(BitMapsPair(mapName, std::make_shared<BitMapsEntry>(mapName))).first;
         }
 
         it->second->AddMapValue(key, value);
@@ -389,7 +383,7 @@ namespace Common
         {
             if (!sources_[taskId])
             {
-                throw runtime_error("Source not defined");
+                throw std::runtime_error("Source not defined");
             }
 
             return sources_[taskId]->GetTextEvent(level);
@@ -457,18 +451,18 @@ namespace Common
     {
         AcquireWriteLock lock(lock_);
         {
-            unique_ptr<EventSource> const & source = sources_[taskId];
+            std::unique_ptr<EventSource> const & source = sources_[taskId];
             if (!source)
             {
-                throw runtime_error("Source not defined");
+                throw std::runtime_error("Source not defined");
             }
 
-            unique_ptr<TraceEvent> traceEvent = make_unique<TraceEvent>(taskId, source->GetTaskName(), eventId, eventName, level, channel, keywords, format, etwHandle_, filters_[TraceSinkType::Console]);
+            std::unique_ptr<TraceEvent> traceEvent = std::make_unique<TraceEvent>(taskId, source->GetTaskName(), eventId, eventName, level, channel, keywords, format, etwHandle_, filters_[TraceSinkType::Console]);
 
             RefreshFilterStates(*traceEvent);
             keywords_ |= keywords;
 
-            return source->RegisterEvent(move(traceEvent));
+            return source->RegisterEvent(std::move(traceEvent));
         }
     }
 
@@ -505,23 +499,23 @@ namespace Common
         return true;
     }
 
-    bool TraceProvider::InternalAddFilter(TraceSinkType::Enum sinkType, wstring const & filter)
+    bool TraceProvider::InternalAddFilter(TraceSinkType::Enum sinkType, std::wstring const & filter)
     {
-        size_t index = filter.find(':');
-        if (index == wstring::npos)
+        std::size_t index = filter.find(':');
+        if (index == std::wstring::npos)
         {
             return false;
         }
 
-        wstring source = filter.substr(0, index);
-        wstring levelString = filter.substr(index + 1);
+        std::wstring source = filter.substr(0, index);
+        std::wstring levelString = filter.substr(index + 1);
         StringUtility::TrimWhitespaces(levelString);
 
         int samplingRatio = 0;
         index = levelString.find('#');
-        if (index != wstring::npos)
+        if (index != std::wstring::npos)
         {
-            wstring ratioString = levelString.substr(index + 1);
+            std::wstring ratioString = levelString.substr(index + 1);
             StringUtility::TrimWhitespaces(ratioString);
 
             samplingRatio = ConvertSamplingRatio(Double_Parse(ratioString));
@@ -535,10 +529,10 @@ namespace Common
             return false;
         }
 
-        wstring secondLevel;
+        std::wstring secondLevel;
 
         index = source.find('.');
-        if (index != wstring::npos)
+        if (index != std::wstring::npos)
         {
             secondLevel = source.substr(index + 1);
             StringUtility::TrimWhitespaces(secondLevel);
@@ -611,7 +605,7 @@ namespace Common
 
             StringCollection sections;
             config.GetSections(sections, L"Trace");
-            for (size_t i = 0; i < sections.size(); ++i)
+            for (std::size_t i = 0; i < sections.size(); ++i)
             {
                 StaticInit_Singleton()->LoadConfiguration(config, sections[i], false);
             }
@@ -639,13 +633,13 @@ namespace Common
     {
         StringCollection sections;
         config.GetSections(sections, L"Trace");
-        for (size_t i = 0; i < sections.size(); ++i)
+        for (std::size_t i = 0; i < sections.size(); ++i)
         {
             StaticInit_Singleton()->LoadConfiguration(config, sections[i], true);
         }
     }
 
-    void TraceProvider::LoadConfiguration(Config & config, wstring const & section, bool isUpdate)
+    void TraceProvider::LoadConfiguration(Config & config, std::wstring const & section, bool isUpdate)
     {
 
 #if defined(PLATFORM_UNIX)
@@ -671,10 +665,10 @@ namespace Common
             sinkType = TraceSinkType::TextFile;
 
             std::wstring filePath;
-            config.ReadUnencryptedConfig<wstring>(section, L"Path", filePath, L"fabric.trace");
+            config.ReadUnencryptedConfig<std::wstring>(section, L"Path", filePath, L"fabric.trace");
 
             std::wstring option;
-            config.ReadUnencryptedConfig<wstring>(section, L"Option", option, L"");
+            config.ReadUnencryptedConfig<std::wstring>(section, L"Option", option, L"");
 
             if (isUpdate || TraceTextFileSink::GetPath().empty())
             {
@@ -707,14 +701,14 @@ namespace Common
 
             if (sinkType == TraceSinkType::ETW)
             {
-                wstring sampling;
-                config.ReadUnencryptedConfig<wstring>(section, L"Sampling", sampling, L"0");
+                std::wstring sampling;
+                config.ReadUnencryptedConfig<std::wstring>(section, L"Sampling", sampling, L"0");
                 filters_[sinkType].SetDefaultSamplingRatio(ConvertSamplingRatio(Double_Parse(sampling)));
             }
 
             filters_[sinkType].ClearFilters();
 
-            for (wstring const & filter : filters)
+            for (std::wstring const & filter : filters)
             {
                 InternalAddFilter(sinkType, filter);
             }
@@ -740,7 +734,7 @@ namespace Common
         case TraceKeywords::DataMessagingAll:
             return "DataMessagingAll";
         default:
-            throw runtime_error("Invalid keyword");
+            throw std::runtime_error("Invalid keyword");
         }
     }
 
@@ -840,7 +834,7 @@ namespace Common
         ULONG ulResult = EventRegister(&guid_.AsGUID(), NULL, NULL, &etwHandle_);
         if (ulResult != ERROR_SUCCESS)
         {
-            throw runtime_error("Event Source Registration Failed");
+            throw std::runtime_error("Event Source Registration Failed");
         }
 #endif
     }

@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <vector>
 #include "Common/TextWriter.h"
 #include "Common/FabricSerialization.h"
 #include "Hosting2/GetNetworkDeployedPackagesRequest.h"
@@ -12,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -26,11 +23,11 @@ GetNetworkDeployedPackagesRequest::GetNetworkDeployedPackagesRequest()
 }
 
 GetNetworkDeployedPackagesRequest::GetNetworkDeployedPackagesRequest(
-    vector<wstring> const & servicePackageIds,
-    wstring const & codepackageName,
-    wstring const & networkName,
-    wstring const & nodeId,
-    map<wstring, wstring> const & codePackageInstanceAppHostMap)
+    std::vector<std::wstring> const & servicePackageIds,
+    std::wstring const & codepackageName,
+    std::wstring const & networkName,
+    std::wstring const & nodeId,
+    std::map<std::wstring, std::wstring> const & codePackageInstanceAppHostMap)
     : servicePackageIds_(servicePackageIds),
     codePackageName_(codepackageName),
     networkName_(networkName),

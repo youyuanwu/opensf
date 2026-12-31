@@ -9,7 +9,8 @@ module;
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/macro.h"
-#include <queue>
+#include <cerrno>
+#include <cstdlib>
 #include <libcgroup.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
@@ -28,7 +29,6 @@ import std;
 import opensf.common.error;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -78,7 +78,7 @@ public:
     ErrorCode CreateProcess(char* filename, char** argv, char** envp, char* workdir, uid_t uid, bool detach,
       ProcessWait::WaitCallback const & callback, pid_t &processid, const ResourceGovernancePolicyDescription * rg,  const ServicePackageResourceGovernanceDescription * spRg, const std::string & cgroupName)
     {
-        auto item = make_shared<ProcessStartupInfoItem>(filename, argv, envp, workdir, uid, detach, callback, rg, spRg, cgroupName);
+        auto item = std::make_shared<ProcessStartupInfoItem>(filename, argv, envp, workdir, uid, detach, callback, rg, spRg, cgroupName);
         {
             std::lock_guard lock(queueLock_);
             queue_.push(item);
@@ -309,7 +309,7 @@ ErrorCode Hosting2::StartProcess(
     ProcessWait::WaitCallback const & callback, pid_t & processId,
     ResourceGovernancePolicyDescription const * resourceGovernance,
     ServicePackageResourceGovernanceDescription const * packageGovernance,
-    string const & cgroupName)
+    std::string const & cgroupName)
 {
     return ProcessActivatorThreadSingleton::GetSingleton()->CreateProcess(
         filename, argv, envp, workdir, uid, detach, callback, processId,

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -220,7 +219,7 @@ HostingStateHelper::HostingStateHelper(HostingStub & hosting)
 {
 }
 
-void HostingStateHelper::ValidateServiceModelUpgradeSpecification(ServiceModel::ApplicationUpgradeSpecification const & actual, size_t packageCountExpected, wstring const & tag)
+void HostingStateHelper::ValidateServiceModelUpgradeSpecification(ServiceModel::ApplicationUpgradeSpecification const & actual, std::size_t packageCountExpected, std::wstring const & tag)
 {
     Verify::AreEqualLogOnError(Default::GetInstance().ApplicationIdentifier, actual.ApplicationId, wformatString("{0}: ApplicationId", tag));
     Verify::AreEqualLogOnError(Default::GetInstance().ApplicationName, actual.AppName, wformatString("{0}: AppName", tag));
@@ -228,7 +227,7 @@ void HostingStateHelper::ValidateServiceModelUpgradeSpecification(ServiceModel::
     Verify::AreEqualLogOnError(packageCountExpected, actual.PackageUpgrades.size(), wformatString("{0}: Package Count", tag));
 }
 
-void HostingStateHelper::ValidateServiceModelUpgradePackageSpecification(std::vector<ServiceModel::ApplicationUpgradeSpecification> const & actual, size_t index, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName, wstring const & tag)
+void HostingStateHelper::ValidateServiceModelUpgradePackageSpecification(std::vector<ServiceModel::ApplicationUpgradeSpecification> const & actual, std::size_t index, std::size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, std::wstring const & packageName, std::wstring const & tag)
 {
     auto const & actualSpecification = actual[index].PackageUpgrades[packageIndex];
 
@@ -236,12 +235,12 @@ void HostingStateHelper::ValidateServiceModelUpgradePackageSpecification(std::ve
     Verify::AreEqualLogOnError(ServiceModel::RolloutVersion(rolloutMajorVersion, rolloutMinorVersion), actualSpecification.RolloutVersionValue, wformatString("{0} {1} Package {2} Version", tag, index, packageIndex));
 }
 
-void HostingStateHelper::ValidateDownloadCount(size_t expected)
+void HostingStateHelper::ValidateDownloadCount(std::size_t expected)
 {
     hosting_.DownloadApplicationAsyncApi.VerifyCallCount(expected);
 }
 
-void HostingStateHelper::ValidateDownloadSpecification(size_t downloadIndex, size_t packageCountExpected)
+void HostingStateHelper::ValidateDownloadSpecification(std::size_t downloadIndex, std::size_t packageCountExpected)
 {
     auto const & actualDownloadCall = hosting_.DownloadApplicationAsyncApi.GetParametersAt(downloadIndex);
     Verify::AreEqualLogOnError(Default::GetInstance().ApplicationIdentifier, actualDownloadCall.ApplicationId, L"Download: ApplicationId");
@@ -251,25 +250,25 @@ void HostingStateHelper::ValidateDownloadSpecification(size_t downloadIndex, siz
     Verify::AreEqualLogOnError(packageCountExpected, actualDownloadCall.PackageDownloads.size(), L"Download: Package count");
 }
 
-void HostingStateHelper::ValidateDownloadPackageSpecification(size_t downloadIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName)
+void HostingStateHelper::ValidateDownloadPackageSpecification(std::size_t downloadIndex, std::size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, std::wstring const & packageName)
 {
     auto const & actualSpecification = hosting_.DownloadApplicationAsyncApi.GetParametersAt(downloadIndex).PackageDownloads[packageIndex];
     Verify::AreEqualLogOnError(packageName, actualSpecification.ServicePackageName, wformatString("Download {0} Package {1} Name", downloadIndex, packageIndex));
     Verify::AreEqualLogOnError(ServiceModel::RolloutVersion(rolloutMajorVersion, rolloutMinorVersion), actualSpecification.RolloutVersionValue, wformatString("Download {0} Package {1} Version", downloadIndex, packageIndex));
 }
 
-void HostingStateHelper::ValidateUpgradeCount(size_t expected)
+void HostingStateHelper::ValidateUpgradeCount(std::size_t expected)
 {
     hosting_.UpgradeApplicationAsyncApi.VerifyCallCount(expected);
 }
 
-void HostingStateHelper::ValidateUpgradeSpecification(size_t upgradeIndex, size_t packageCountExpected)
+void HostingStateHelper::ValidateUpgradeSpecification(std::size_t upgradeIndex, std::size_t packageCountExpected)
 {
     auto const & actualUpgradeCall = hosting_.UpgradeApplicationAsyncApi.GetParametersAt(upgradeIndex);
     ValidateServiceModelUpgradeSpecification(actualUpgradeCall, packageCountExpected, L"Upgrade");
 }
 
-void HostingStateHelper::ValidateUpgradePackageSpecification(size_t upgradeIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName)
+void HostingStateHelper::ValidateUpgradePackageSpecification(std::size_t upgradeIndex, std::size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, std::wstring const & packageName)
 {
     ValidateServiceModelUpgradePackageSpecification(
         hosting_.UpgradeApplicationAsyncApi.GetParameterList(),
@@ -281,18 +280,18 @@ void HostingStateHelper::ValidateUpgradePackageSpecification(size_t upgradeIndex
         L"Upgrade");
 }
 
-void HostingStateHelper::ValidateAnalyzeCount(size_t expected)
+void HostingStateHelper::ValidateAnalyzeCount(std::size_t expected)
 {
     Verify::AreEqualLogOnError(expected, hosting_.AnalyzeApplicationUpgradeCalls.size(), L"Analyze: count");
 }
 
-void HostingStateHelper::ValidateAnalyzeSpecification(size_t analyzeIndex, size_t packageCountExpected)
+void HostingStateHelper::ValidateAnalyzeSpecification(std::size_t analyzeIndex, std::size_t packageCountExpected)
 {
     auto const & actualCall = hosting_.AnalyzeApplicationUpgradeCalls[analyzeIndex];
     ValidateServiceModelUpgradeSpecification(actualCall, packageCountExpected, L"Analyze");
 }
 
-void HostingStateHelper::ValidateAnalyzePackageSpecification(size_t analyzeIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName)
+void HostingStateHelper::ValidateAnalyzePackageSpecification(std::size_t analyzeIndex, std::size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, std::wstring const & packageName)
 {
     ValidateServiceModelUpgradePackageSpecification(
         hosting_.AnalyzeApplicationUpgradeCalls,
@@ -316,7 +315,7 @@ void HostingStateHelper::ValidateNoTerminateCalls()
 
 void HostingStateHelper::ValidateTerminateCall(std::wstring const & hostId)
 {
-    vector<wstring> hostIds;
+    std::vector<std::wstring> hostIds;
     hostIds.push_back(hostId);
     ValidateTerminateCall(hostIds);
 }
@@ -329,7 +328,7 @@ void HostingStateHelper::ValidateTerminateCall(std::vector<std::wstring> const &
         return;
     }
 
-    vector<wstring> actual;
+    std::vector<std::wstring> actual;
     for (auto const & it : hosting_.TerminateServiceHostApi.CallList)
     {
         actual.push_back(it->Parameters);
@@ -380,7 +379,7 @@ void ReliabilityStateHelper::ValidateLfumUpload(GenerationNumberSource::Enum sou
     Verify::AreEqual(anyReplicaFoundExpected, v[0].AnyReplicaFound, L"AnyReplicaFound");
 }
 
-void ReliabilityStateHelper::ValidateLfumUploadData(GenerationNumberSource::Enum source, size_t index, FailoverUnitInfo const & ftInfoExpected)
+void ReliabilityStateHelper::ValidateLfumUploadData(GenerationNumberSource::Enum source, std::size_t index, FailoverUnitInfo const & ftInfoExpected)
 {
     auto const & v = GetVector(source);
 
@@ -540,7 +539,7 @@ RequestReceiverContextStateHelper::RequestReceiverContextStateHelper(FederationW
 {
 }
 
-void RequestReceiverContextStateHelper::ValidateError(wstring const & tag, Common::ErrorCode const & expected)
+void RequestReceiverContextStateHelper::ValidateError(std::wstring const & tag, Common::ErrorCode const & expected)
 {
     RequestReceiverContextState * state = FindTag(tag);
 
@@ -558,10 +557,10 @@ void RequestReceiverContextStateHelper::ValidateError(wstring const & tag, Commo
     Verify::AreEqualLogOnError(wformatString(expected), wformatString(state->RejectErrorCode));
 }
 
-RequestReceiverContextState * RequestReceiverContextStateHelper::FindTag(wstring const & tag)
+RequestReceiverContextState * RequestReceiverContextStateHelper::FindTag(std::wstring const & tag)
 {
     FederationWrapperStub::RequestReceiverMap & m = federation_.RequestReceiverState;
-    for(auto it = begin(m); it != end(m); ++it)
+    for(auto it = std::begin(m); it != std::end(m); ++it)
     {
         if (it->second->Tag == tag)
         {

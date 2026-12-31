@@ -11,77 +11,76 @@ import std;
 import opensf.imagemodel;
 import opensf.imagemodel.names;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
 
-GlobalWString RunLayoutSpecification::SharedFolderSuffix = make_global<wstring>(L".lk");
+GlobalWString RunLayoutSpecification::SharedFolderSuffix = make_global<std::wstring>(L".lk");
 RunLayoutSpecification::RunLayoutSpecification()
     : runRoot_()
 {
 }
 
-RunLayoutSpecification::RunLayoutSpecification(wstring const & runRoot)
+RunLayoutSpecification::RunLayoutSpecification(std::wstring const & runRoot)
     : runRoot_(runRoot)
 {
 }
 
-wstring RunLayoutSpecification::GetApplicationFolder(
-    wstring const & applicationId) const
+std::wstring RunLayoutSpecification::GetApplicationFolder(
+    std::wstring const & applicationId) const
 {
     return Path::Combine(runRoot_, applicationId);
 }
 
-wstring RunLayoutSpecification::GetApplicationWorkFolder(
-    wstring const & applicationId) const
+std::wstring RunLayoutSpecification::GetApplicationWorkFolder(
+    std::wstring const & applicationId) const
 {
     return Path::Combine(GetApplicationFolder(applicationId), L"work");
 }
 
-wstring RunLayoutSpecification::GetApplicationLogFolder(
-    wstring const & applicationId) const
+std::wstring RunLayoutSpecification::GetApplicationLogFolder(
+    std::wstring const & applicationId) const
 {
     return Path::Combine(GetApplicationFolder(applicationId), L"log");
 }
 
-wstring RunLayoutSpecification::GetApplicationTempFolder(
-    wstring const & applicationId) const
+std::wstring RunLayoutSpecification::GetApplicationTempFolder(
+    std::wstring const & applicationId) const
 {
     return Path::Combine(GetApplicationFolder(applicationId), L"temp");
 }
 
-wstring RunLayoutSpecification::GetApplicationSettingsFolder(
-    wstring const & applicationId) const
+std::wstring RunLayoutSpecification::GetApplicationSettingsFolder(
+    std::wstring const & applicationId) const
 {
     return Path::Combine(GetApplicationFolder(applicationId), L"settings");
 }
 
-wstring RunLayoutSpecification::GetApplicationPackageFile(
-    wstring const & applicationId,
-    wstring const & applicationRolloutVersion) const
+std::wstring RunLayoutSpecification::GetApplicationPackageFile(
+    std::wstring const & applicationId,
+    std::wstring const & applicationRolloutVersion) const
 {
     return Path::Combine(
         GetApplicationFolder(applicationId),
         FileNamePattern::GetApplicationPackageFileName(applicationRolloutVersion));
 }
 
-wstring RunLayoutSpecification::GetServicePackageFile(
-    wstring const & applicationId,
-    wstring const & servicePackageName,
-    wstring const & servicePackageRolloutVersion) const
+std::wstring RunLayoutSpecification::GetServicePackageFile(
+    std::wstring const & applicationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & servicePackageRolloutVersion) const
 {
     return Path::Combine(
         GetApplicationFolder(applicationId),
         FileNamePattern::GetServicePackageFileName(servicePackageName, servicePackageRolloutVersion));
 }
 
-wstring RunLayoutSpecification::GetCurrentServicePackageFile(
-    wstring const & applicationId,
-    wstring const & servicePackageName,
-    wstring const & servicePackageActivationId) const
+std::wstring RunLayoutSpecification::GetCurrentServicePackageFile(
+    std::wstring const & applicationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & servicePackageActivationId) const
 {
-    wstring servicePackageFileName(servicePackageName);
+    std::wstring servicePackageFileName(servicePackageName);
 
     if (!servicePackageActivationId.empty())
     {
@@ -95,12 +94,12 @@ wstring RunLayoutSpecification::GetCurrentServicePackageFile(
         L"Current");
 }
 
-wstring RunLayoutSpecification::GetEndpointDescriptionsFile(
-    wstring const & applicationId,
-    wstring const & servicePackageName,
-    wstring const & servicePackageActivationId) const
+std::wstring RunLayoutSpecification::GetEndpointDescriptionsFile(
+    std::wstring const & applicationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & servicePackageActivationId) const
 {
-    wstring endpointDescriptionsFile(servicePackageName);
+    std::wstring endpointDescriptionsFile(servicePackageName);
 
     if (!servicePackageActivationId.empty())
     {
@@ -116,34 +115,34 @@ wstring RunLayoutSpecification::GetEndpointDescriptionsFile(
 }
 
 
-wstring RunLayoutSpecification::GetPrincipalSIDsFile(
-    wstring const & applicationId) const
+std::wstring RunLayoutSpecification::GetPrincipalSIDsFile(
+    std::wstring const & applicationId) const
 {
-    wstring sidsFile = L"Application.Sids.txt";
+    std::wstring sidsFile = L"Application.Sids.txt";
 
     return Path::Combine(
         GetApplicationFolder(applicationId),
         sidsFile);
 }
 
-wstring RunLayoutSpecification::GetServiceManifestFile(
-    wstring const & applicationId,
-    wstring const & serviceManifestName,
-    wstring const & serviceManifestVersion) const
+std::wstring RunLayoutSpecification::GetServiceManifestFile(
+    std::wstring const & applicationId,
+    std::wstring const & serviceManifestName,
+    std::wstring const & serviceManifestVersion) const
 {
     return Path::Combine(
         GetApplicationFolder(applicationId),
         FileNamePattern::GetServiceManifestFileName(serviceManifestName, serviceManifestVersion));
 }
 
-wstring RunLayoutSpecification::GetCodePackageFolder(
-    wstring const & applicationId,
-    wstring const & servicePackageName,
-    wstring const & codePackageName,
-    wstring const & codePackageVersion,
+std::wstring RunLayoutSpecification::GetCodePackageFolder(
+    std::wstring const & applicationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & codePackageName,
+    std::wstring const & codePackageVersion,
     bool isShared) const
 {
-    wstring path = Path::Combine(
+    std::wstring path = Path::Combine(
         GetApplicationFolder(applicationId),
         FolderNamePattern::GetCodePackageFolderName(
             servicePackageName,
@@ -157,14 +156,14 @@ wstring RunLayoutSpecification::GetCodePackageFolder(
     return path;
 }
 
-wstring RunLayoutSpecification::GetConfigPackageFolder(
-    wstring const & applicationId,
-    wstring const & servicePackageName,
-    wstring const & configPackageName,
-    wstring const & configPackageVersion,
+std::wstring RunLayoutSpecification::GetConfigPackageFolder(
+    std::wstring const & applicationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & configPackageName,
+    std::wstring const & configPackageVersion,
     bool isShared) const
 {
-    wstring path = Path::Combine(
+    std::wstring path = Path::Combine(
         GetApplicationFolder(applicationId),
         FolderNamePattern::GetConfigPackageFolderName(
             servicePackageName,
@@ -178,14 +177,14 @@ wstring RunLayoutSpecification::GetConfigPackageFolder(
     return path;
 }
 
-wstring RunLayoutSpecification::GetDataPackageFolder(
-    wstring const & applicationId,
-    wstring const & servicePackageName,
-    wstring const & dataPackageName,
-    wstring const & dataPackageVersion,
+std::wstring RunLayoutSpecification::GetDataPackageFolder(
+    std::wstring const & applicationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & dataPackageName,
+    std::wstring const & dataPackageVersion,
     bool isShared) const
 {
-    wstring path = Path::Combine(
+    std::wstring path = Path::Combine(
         GetApplicationFolder(applicationId),
         FolderNamePattern::GetDataPackageFolderName(
             servicePackageName,
@@ -199,14 +198,14 @@ wstring RunLayoutSpecification::GetDataPackageFolder(
     return path;
 }
 
-wstring RunLayoutSpecification::GetSettingsFile(
-    wstring const & configPackageFolder) const
+std::wstring RunLayoutSpecification::GetSettingsFile(
+    std::wstring const & configPackageFolder) const
 {
     return Path::Combine(configPackageFolder, *(FileNamePattern::SettingsFileName));
 }
 
-wstring RunLayoutSpecification::GetSubPackageArchiveFile(
-    wstring const & packageFolder) const
+std::wstring RunLayoutSpecification::GetSubPackageArchiveFile(
+    std::wstring const & packageFolder) const
 {
     return ImageModelUtility::GetSubPackageArchiveFileName(packageFolder);
 }

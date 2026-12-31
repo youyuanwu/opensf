@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -29,7 +28,7 @@ namespace Naming
         TimeSpan timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
-      : RequestAsyncOperationBase(properties, move(receivedMessage), timeout, callback, parent)
+      : RequestAsyncOperationBase(properties, std::move(receivedMessage), timeout, callback, parent)
     {
     }
 
@@ -92,7 +91,7 @@ namespace Naming
         auto const & thisSPtr = operation->Parent;
 
         SystemServiceLocation primaryLocation;
-        vector<wstring> secondaryLocations;
+        std::vector<std::wstring> secondaryLocations;
         auto error = this->Properties.SystemServiceResolver->EndResolve(
             operation, 
             primaryLocation, 
@@ -102,7 +101,7 @@ namespace Naming
         {
             auto body = std::make_unique<ResolveSystemServiceReplyBody>(primaryLocation.Location);
             auto reply = ClientServerTransport::NamingTcpMessage::GetResolveSystemServiceReply(std::move(body))->GetTcpMessage();
-            this->SetReplyAndComplete(thisSPtr, move(reply), error);
+            this->SetReplyAndComplete(thisSPtr, std::move(reply), error);
         }
         else if (NamingErrorCategories::IsRetryableAtGateway(error))
         {

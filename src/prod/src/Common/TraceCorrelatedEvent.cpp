@@ -8,6 +8,8 @@
 #include "Common/CommonEventSource.h"
 #include "Common/StringLiteral.h"
 
+import std;
+
 using namespace Common;
 
 void TraceCorrelatedEventBase::TraceConstantString(std::uint16_t contextSequenceId, StringLiteral const & optionalText)

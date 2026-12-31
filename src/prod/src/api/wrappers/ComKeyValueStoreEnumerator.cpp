@@ -71,7 +71,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -105,7 +104,7 @@ HRESULT ComKeyValueStoreEnumerator::EnumerateByKey(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, true /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 
@@ -137,7 +136,7 @@ HRESULT ComKeyValueStoreEnumerator::EnumerateMetadataByKey(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, true /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 
@@ -174,7 +173,7 @@ HRESULT ComKeyValueStoreEnumerator::EnumerateByKey2(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, true /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 
@@ -207,7 +206,7 @@ HRESULT ComKeyValueStoreEnumerator::EnumerateMetadataByKey2(
         return ComUtility::OnPublicApiReturn(E_POINTER); 
     }
 
-    wstring keyPrefixStr;
+    std::wstring keyPrefixStr;
     HRESULT hr = StringUtility::LpcwstrToWstring(keyPrefix, true /* acceptsNull */, keyPrefixStr);
     if (FAILED(hr)) 
     { 

@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
@@ -39,7 +38,7 @@ SingleInstanceDeploymentContext::SingleInstanceDeploymentContext()
 }
 
 SingleInstanceDeploymentContext::SingleInstanceDeploymentContext(
-    wstring const & deploymentName)
+    std::wstring const & deploymentName)
     : DeletableRolloutContext(SingleInstanceDeploymentContextType)
     , deploymentName_(deploymentName)
     , deploymentType_(DeploymentType::Enum::Invalid)
@@ -59,7 +58,7 @@ SingleInstanceDeploymentContext::SingleInstanceDeploymentContext(
 SingleInstanceDeploymentContext::SingleInstanceDeploymentContext(
     Common::ComponentRoot const & replica,
     ClientRequestSPtr const & clientRequest,
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     DeploymentType::Enum const deploymentType,
     NamingUri const & applicationName,
     SingleInstanceDeploymentStatus::Enum const deploymentStatus,
@@ -67,7 +66,7 @@ SingleInstanceDeploymentContext::SingleInstanceDeploymentContext(
     std::uint64_t globalInstanceCount,
     ServiceModelTypeName appTypeName,
     ServiceModelVersion appTypeVersion,
-    wstring statusDetails)
+    std::wstring statusDetails)
     : DeletableRolloutContext(SingleInstanceDeploymentContextType, replica, clientRequest)
     , deploymentName_(deploymentName)
     , deploymentType_(deploymentType)
@@ -94,10 +93,10 @@ void SingleInstanceDeploymentContext::AddPendingDefaultService(ServiceModelServi
 {
     AcquireExclusiveLock lock(pendingDefaultServicesLock_);
 
-    auto findIter = find(pendingDefaultServices_.begin(), pendingDefaultServices_.end(), name);
+    auto findIter = std::find(pendingDefaultServices_.begin(), pendingDefaultServices_.end(), name);
     if (findIter == pendingDefaultServices_.end())
     {
-        pendingDefaultServices_.push_back(move(name));
+        pendingDefaultServices_.push_back(std::move(name));
     }
 }
 
@@ -117,14 +116,14 @@ SingleInstanceDeploymentQueryResult SingleInstanceDeploymentContext::ToQueryResu
         statusDetails_);
 }
 
-wstring const & SingleInstanceDeploymentContext::get_Type() const
+std::wstring const & SingleInstanceDeploymentContext::get_Type() const
 {
     return Constants::StoreType_SingleInstanceDeploymentContext;
 }
 
-wstring SingleInstanceDeploymentContext::ConstructKey() const
+std::wstring SingleInstanceDeploymentContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}", deploymentName_);
     return temp;
@@ -158,7 +157,7 @@ ErrorCode SingleInstanceDeploymentContext::StartReplacing(Store::StoreTransactio
     return this->UpdateStatus(storeTx, RolloutStatus::Enum::Replacing);
 }
 
-ErrorCode SingleInstanceDeploymentContext::FinishCreating(Store::StoreTransaction const & storeTx, wstring const & statusDetails)
+ErrorCode SingleInstanceDeploymentContext::FinishCreating(Store::StoreTransaction const & storeTx, std::wstring const & statusDetails)
 {
     this->statusDetails_ = statusDetails;
     InnerUpdateStatus(SingleInstanceDeploymentStatus::Enum::Ready);
@@ -183,7 +182,7 @@ ErrorCode SingleInstanceDeploymentContext::StartUpgrading(
 
 ErrorCode SingleInstanceDeploymentContext::ClearUpgrading(
     Store::StoreTransaction const & storeTx,
-    wstring const & statusDetails)
+    std::wstring const & statusDetails)
 {
     return this->FinishCreating(storeTx, statusDetails);
 }

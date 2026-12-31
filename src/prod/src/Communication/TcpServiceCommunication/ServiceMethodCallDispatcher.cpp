@@ -18,7 +18,6 @@ import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 using namespace Transport;
 using namespace Api;
 
@@ -35,13 +34,13 @@ public:
         MessageUPtr && message,
         ReceiverContextUPtr && receiverContext,
         TimeSpan const & timeout,
-        wstring traceId,
+        std::wstring traceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : TimedAsyncOperation(timeout, callback, parent)
         , service_(service)
-        , request_(move(message))
-        , receiverContext_(move(receiverContext))
+        , request_(std::move(message))
+        , receiverContext_(std::move(receiverContext))
         , traceId_(traceId)
     {
     }
@@ -66,12 +65,12 @@ protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
        
-        wstring clientId = receiverContext_->ReplyTarget->Id();
+        std::wstring clientId = receiverContext_->ReplyTarget->Id();
         Protocol::TryReadClientId(request_->Headers, clientId);
 
         auto operation = this->Service.BeginProcessRequest(
             clientId,
-            move(request_),
+            std::move(request_),
             this->RemainingTime,
             [this](AsyncOperationSPtr const & operation)
         {
@@ -111,20 +110,20 @@ private:
             reply_ = ServiceCommunicationHelper::CreateReplyMessageWithError(error);
         }
 
-        error = receiverContext_->Reply(move(reply_));
+        error = receiverContext_->Reply(std::move(reply_));
 
         if (!error.IsSuccess())
         {
             WriteWarning(TraceType, this->traceId_, "Sending Reply with ErrorCode: {0}", error);
             reply_ = ServiceCommunicationHelper::CreateReplyMessageWithError(error);
-            receiverContext_->Reply(move(reply_));
+            receiverContext_->Reply(std::move(reply_));
         }
         this->TryComplete(operation->Parent, error);
     }
 
     IServiceCommunicationMessageHandler & service_;
     MessageUPtr request_;
-    wstring traceId_;
+    std::wstring traceId_;
     ReceiverContextUPtr receiverContext_;
     MessageUPtr reply_;
 
@@ -140,10 +139,10 @@ public:
         MessageUPtr && message,
         ReceiverContextUPtr && context,
         TimeSpan const &  timeout,
-        wstring const & traceId)
+        std::wstring const & traceId)
         :CommonTimedJobItem(timeout)
-        , message_(move(message))
-        , context_(move(context))
+        , message_(std::move(message))
+        , context_(std::move(context))
         ,traceId_(traceId)
     {
     }
@@ -167,8 +166,8 @@ public:
         MessageUPtr & message,
         ReceiverContextUPtr & context,
         TimeSpan const & timeout,
-        wstring const & traceId,
-        wstring const & serviceInfo)
+        std::wstring const & traceId,
+        std::wstring const & serviceInfo)
     {
         Transport::FabricActivityHeader activityHeader;
 
@@ -180,8 +179,8 @@ public:
 
         auto operation = AsyncOperation::CreateAndStart<DispatchMessageAsyncOperation>(
             *servicePtr.get(),
-            move(message),
-            move(context),
+            std::move(message),
+            std::move(context),
             timeout,
             traceId,
             [this](AsyncOperationSPtr const & operation) { this->OnDispatchMessageComplete(operation, false); },
@@ -208,13 +207,13 @@ public:
 private:
     MessageUPtr message_;
     ReceiverContextUPtr context_;
-    wstring const & traceId_;
+    std::wstring const & traceId_;
 };
 
 ServiceMethodCallDispatcher::ServiceMethodCallDispatcher(
     ComponentRoot const & root,
     ServiceCommunicationListener & queueRoot,
-    wstring const & location,
+    std::wstring const & location,
     IServiceCommunicationMessageHandlerPtr const & rootedServicePtr,
     IServiceConnectionHandlerPtr const & connectionHandler,
     int maxConcurrentCalls,
@@ -248,16 +247,16 @@ void ServiceMethodCallDispatcher::AddToQueue(MessageUPtr & message, ReceiverCont
     //Creating copy as it will be moved when its Enqueue and we needed this in case Enqueue fails
     auto recieverContext =  *context;
 
-    auto jobItem = make_unique<ServiceMethodCallWorkItem>(
+    auto jobItem = std::make_unique<ServiceMethodCallWorkItem>(
         message->Clone(),
-        move(context),
+        std::move(context),
         timeout,
         serviceInfo_);
 
-    if (!requestQueue_->Enqueue(move(jobItem)))
+    if (!requestQueue_->Enqueue(std::move(jobItem)))
     {
         Transport::FabricActivityHeader activityHeader;
-        wstring activityId = L"";
+        std::wstring activityId = L"";
         if (message->Headers.TryReadFirst(activityHeader))
         {
             activityId = activityHeader.ActivityId.ToString();
@@ -270,9 +269,9 @@ void ServiceMethodCallDispatcher::AddToQueue(MessageUPtr & message, ReceiverCont
             activityId,
             requestQueue_->GetQueueLength());
      
-         MessageUPtr reply = make_unique<Message>();
+         MessageUPtr reply = std::make_unique<Message>();
          Protocol::AddError(reply->Headers, ErrorCodeValue::ServiceTooBusy);
-         recieverContext.Reply(move(reply));
+         recieverContext.Reply(std::move(reply));
      }
  }
 

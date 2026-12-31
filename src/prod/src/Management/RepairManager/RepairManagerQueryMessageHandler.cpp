@@ -14,7 +14,6 @@ using namespace Transport;
 using namespace Query;
 using namespace Reliability;
 using namespace Naming;
-using namespace std;
 
 using namespace Management::RepairManager;
 
@@ -28,8 +27,8 @@ RepairManagerQueryMessageHandler::RepairManagerQueryMessageHandler(
     AsyncOperationSPtr const & root)
     : ClientRequestAsyncOperation(
         owner,
-        move(request),
-        move(receiverContext),
+        std::move(request),
+        std::move(receiverContext),
         timeout,
         callback,
         root)
@@ -54,7 +53,7 @@ ErrorCode RepairManagerQueryMessageHandler::EndAcceptRequest(AsyncOperationSPtr 
     ErrorCode error = queryMessageHandler_.EndProcessQueryMessage(operation, reply);
     if (error.IsSuccess())
     {
-        SetReply(move(reply));
+        SetReply(std::move(reply));
     }
    
     return error;

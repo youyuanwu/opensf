@@ -15,13 +15,12 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::Infrastructure::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
 
-wstring const InfrastructureTestUtility::Key(L"hello");
+std::wstring const InfrastructureTestUtility::Key(L"hello");
 
 InfrastructureTestUtility::InfrastructureTestUtility(UnitTestContext & utContext) :
     utContext_(utContext),
@@ -37,7 +36,7 @@ UnitTestContextUPtr InfrastructureTestUtility::CreateUnitTestContextWithTestEnti
     options.ConsoleTraceLevel = 1;
     auto test = UnitTestContext::Create(options);
 
-    auto testEntityMap = make_shared<TestEntityMap>(test->RA, test->Clock, test->RA.PerfCounters, make_shared<EntityPreCommitNotificationSink<TestEntity>>());
+    auto testEntityMap = std::make_shared<TestEntityMap>(test->RA, test->Clock, test->RA.PerfCounters, std::make_shared<EntityPreCommitNotificationSink<TestEntity>>());
     test->ContextMap.Add(TestContextMap::TestEntityMapKey, testEntityMap);
 
     return test;
@@ -98,16 +97,16 @@ void InfrastructureTestUtility::ValidateEntityIsDeleted(EntityEntryBaseSPtr cons
 
 TestEntitySPtr InfrastructureTestUtility::CreateEntity(int persistedState, int inMemoryState)
 {
-    return make_shared<TestEntity>(InfrastructureTestUtility::Key, persistedState, inMemoryState);
+    return std::make_shared<TestEntity>(InfrastructureTestUtility::Key, persistedState, inMemoryState);
 }
 
 std::vector<TestEntitySPtr> InfrastructureTestUtility::GetAllEntitiesFromStore()
 {
-    vector<Storage::Api::Row> rows;
+    std::vector<Storage::Api::Row> rows;
     auto error = utContext_.RA.LfumStore->Enumerate(Storage::Api::RowType::Test, rows);
     Verify::IsTrue(error.IsSuccess(), L"Get must succeed");
 
-    vector<shared_ptr<TestEntity>> v;
+    std::vector<std::shared_ptr<TestEntity>> v;
     for (auto & it : rows)
     {
         auto e = std::make_shared<TestEntity>();
@@ -195,7 +194,7 @@ void InfrastructureTestUtility::ExecuteUnderLockAndCommit(
     EntityEntryBaseSPtr const & entry,
     PersistenceResult::Enum persistenceResult,
     bool isStorePersistenceExpected,
-    function<void(LockedTestEntityPtr &)> func)
+    std::function<void(LockedTestEntityPtr &)> func)
 {
     auto & store = utContext_.FaultInjectedLfumStore;
     auto initial = store.PersistenceResult;

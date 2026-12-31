@@ -11,12 +11,11 @@ import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.os.identity;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceSecurityPrincipalHelper("SecurityPrincipalHelper");
 
-ErrorCode SecurityPrincipalHelper::AcquireMutex(wstring const & mutexName, /* [out] */ MutexHandleUPtr & mutex)
+ErrorCode SecurityPrincipalHelper::AcquireMutex(std::wstring const & mutexName, /* [out] */ MutexHandleUPtr & mutex)
 {
     mutex = MutexHandle::CreateUPtr(mutexName);
     WriteNoise(TraceSecurityPrincipalHelper, "{0}: Wait for mutex", mutexName);
@@ -29,10 +28,10 @@ ErrorCode SecurityPrincipalHelper::AcquireMutex(wstring const & mutexName, /* [o
     return error;
 }
 
-wstring SecurityPrincipalHelper::GetMembershipString(vector<wstring> const & membership)
+std::wstring SecurityPrincipalHelper::GetMembershipString(std::vector<std::wstring> const & membership)
 {
-    wstring result(L"Membership = ");
-    for (size_t i = 0; i < membership.size(); ++i)
+    std::wstring result(L"Membership = ");
+    for (std::size_t i = 0; i < membership.size(); ++i)
     {
         if (i) result += L",";
         result += membership[i];
@@ -40,12 +39,12 @@ wstring SecurityPrincipalHelper::GetMembershipString(vector<wstring> const & mem
     return result;
 }
 
-ErrorCode SecurityPrincipalHelper::GetMembers(wstring const & accountName, /* [out] */ vector<wstring> & members)
+ErrorCode SecurityPrincipalHelper::GetMembers(std::wstring const & accountName, /* [out] */ std::vector<std::wstring> & members)
 {
     auto result = opensf::os::group_members(LookupName(accountName));
     if (!result)
     {
-        if (result.error() == errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
+        if (result.error() == std::errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
         auto error = ErrorCode::FromWin32Error(result.error().value());
         WriteWarning(TraceSecurityPrincipalHelper, "Error getting group members for {0}: {1}", accountName, error);
         return error;
@@ -54,12 +53,12 @@ ErrorCode SecurityPrincipalHelper::GetMembers(wstring const & accountName, /* [o
     return ErrorCodeValue::Success;
 }
 
-ErrorCode SecurityPrincipalHelper::GetMembership(wstring const & accountName, /* [out] */ vector<wstring> & memberOf)
+ErrorCode SecurityPrincipalHelper::GetMembership(std::wstring const & accountName, /* [out] */ std::vector<std::wstring> & memberOf)
 {
     auto result = opensf::os::user_groups(LookupName(accountName));
     if (!result)
     {
-        auto error = result.error() == errc::no_such_file_or_directory
+        auto error = result.error() == std::errc::no_such_file_or_directory
             ? MissingMembershipError() : ErrorCode::FromWin32Error(result.error().value());
         WriteWarning(TraceSecurityPrincipalHelper, "Error getting membership for {0}: {1}", accountName, error);
         return error;
@@ -68,12 +67,12 @@ ErrorCode SecurityPrincipalHelper::GetMembership(wstring const & accountName, /*
     return ErrorCodeValue::Success;
 }
 
-ErrorCode SecurityPrincipalHelper::GetUserComment(wstring const & accountName, /* [out] */ wstring & comment)
+ErrorCode SecurityPrincipalHelper::GetUserComment(std::wstring const & accountName, /* [out] */ std::wstring & comment)
 {
     auto result = opensf::os::user_comment(LookupName(accountName));
     if (!result)
     {
-        if (result.error() == errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
+        if (result.error() == std::errc::no_such_file_or_directory) return ErrorCodeValue::NotFound;
         auto error = ErrorCode::FromWin32Error(result.error().value());
         WriteWarning(TraceSecurityPrincipalHelper, "Error getting user information for {0}: {1}", accountName, error);
         return error;

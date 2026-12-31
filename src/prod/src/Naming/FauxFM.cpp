@@ -17,7 +17,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -53,9 +52,9 @@ namespace Naming
         public:
             ServiceOperationAsyncOperation(
                 FauxFM & fm,
-                wstring const & operation,
-                wstring const & serviceName,
-                vector<ConsistencyUnitId> const & newCuids,
+                std::wstring const & operation,
+                std::wstring const & serviceName,
+                std::vector<ConsistencyUnitId> const & newCuids,
                 AsyncCallback const & callback,
                 AsyncOperationSPtr const & operationRoot)
                 : AsyncOperation(callback, operationRoot)
@@ -71,11 +70,11 @@ namespace Naming
 
             static ErrorCode End(
                 AsyncOperationSPtr const & asyncOperation,
-                /* [out] */ wstring & operation,
-                /* [out] */ vector<ServiceTableEntry> & result)
+                /* [out] */ std::wstring & operation,
+                /* [out] */ std::vector<ServiceTableEntry> & result)
             {
                 auto casted = AsyncOperation::End<ServiceOperationAsyncOperation>(asyncOperation);
-                swap(casted->locations_, result);
+                std::swap(casted->locations_, result);
                 operation = casted->operation_;
                 return casted->Error;
             }
@@ -91,13 +90,13 @@ namespace Naming
                         {
                             if (fm_.partitionLocations_.find(cuid) != fm_.partitionLocations_.end())
                             {
-                                wstring partitionLocation = fm_.partitionLocations_[cuid].first;
+                                std::wstring partitionLocation = fm_.partitionLocations_[cuid].first;
                                 ServiceReplicaSet repSet;
 
                                 if (serviceDescriptions_[pair.first].IsStateful)
                                 {
-                                    vector<wstring> secondaryLocations;
-                                    for (size_t i = 1; i < static_cast<size_t>(serviceDescriptions_[pair.first].TargetReplicaSetSize); ++i)
+                                    std::vector<std::wstring> secondaryLocations;
+                                    for (std::size_t i = 1; i < static_cast<std::size_t>(serviceDescriptions_[pair.first].TargetReplicaSetSize); ++i)
                                     {
                                         secondaryLocations.push_back(wformatString("secondary{0}", i));
                                     }
@@ -105,16 +104,16 @@ namespace Naming
                                     repSet = ServiceReplicaSet(
                                         true,
                                         true,
-                                        move(partitionLocation),
-                                        move(secondaryLocations),
+                                        std::move(partitionLocation),
+                                        std::move(secondaryLocations),
                                         fm_.partitionLocations_[cuid].second);
                                 }
                                 else
                                 {
-                                    wstring primary = L"";
-                                    vector<wstring> instanceLocations;
+                                    std::wstring primary = L"";
+                                    std::vector<std::wstring> instanceLocations;
                                     instanceLocations.push_back(partitionLocation);
-                                    for (size_t i = 1; i < static_cast<size_t>(serviceDescriptions_[pair.first].TargetReplicaSetSize); ++i)
+                                    for (std::size_t i = 1; i < static_cast<std::size_t>(serviceDescriptions_[pair.first].TargetReplicaSetSize); ++i)
                                     {
                                         instanceLocations.push_back(wformatString("instance{0}", i));
                                     }
@@ -123,25 +122,25 @@ namespace Naming
                                     repSet = ServiceReplicaSet(
                                         false,
                                         false,
-                                        move(primary),
-                                        move(instanceLocations),
+                                        std::move(primary),
+                                        std::move(instanceLocations),
                                         fm_.GetFMVersion());
                                 }
 
-                                locations_.push_back(ServiceTableEntry(cuid, pair.first, move(repSet)));
+                                locations_.push_back(ServiceTableEntry(cuid, pair.first, std::move(repSet)));
                             }
                             else
                             {
-                                wstring primary = L"";
-                                vector<wstring> replicas = vector<wstring>();
+                                std::wstring primary = L"";
+                                std::vector<std::wstring> replicas = std::vector<std::wstring>();
                                 fm_.IncrementFMVersion();
                                 ServiceReplicaSet repSet(
                                     true,
                                     false,
-                                    move(primary),
-                                    move(replicas),
+                                    std::move(primary),
+                                    std::move(replicas),
                                     fm_.GetFMVersion());
-                                locations_.push_back(ServiceTableEntry(cuid, pair.first, move(repSet)));
+                                locations_.push_back(ServiceTableEntry(cuid, pair.first, std::move(repSet)));
                             }
                         }
                     }
@@ -174,12 +173,12 @@ namespace Naming
             }
             
             FauxFM & fm_;
-            wstring serviceName_;
-            map<wstring, vector<ConsistencyUnitId>> & services_;
-            map<wstring, ServiceDescription> & serviceDescriptions_;
-            vector<ConsistencyUnitId> newCuids_;
-            vector<ServiceTableEntry> locations_;
-            wstring operation_;
+            std::wstring serviceName_;
+            std::map<std::wstring, std::vector<ConsistencyUnitId>> & services_;
+            std::map<std::wstring, ServiceDescription> & serviceDescriptions_;
+            std::vector<ConsistencyUnitId> newCuids_;
+            std::vector<ServiceTableEntry> locations_;
+            std::wstring operation_;
         };
 
         AsyncOperationSPtr FauxFM::BeginProcessRequest(
@@ -194,7 +193,7 @@ namespace Naming
                     *this,
                     message->Action,
                     L"",
-                    vector<ConsistencyUnitId>(),
+                    std::vector<ConsistencyUnitId>(),
                     callback,
                     operationRoot);
             }
@@ -206,7 +205,7 @@ namespace Naming
                     Assert::CodingError("Failed to get CreateService message body");
                 }
 
-                vector<ConsistencyUnitId> consistencyUnitIds;
+                std::vector<ConsistencyUnitId> consistencyUnitIds;
                 for (auto const& consistencyUnitDescription : body.ConsistencyUnitDescriptions)
                 {
                     consistencyUnitIds.push_back(consistencyUnitDescription.ConsistencyUnitId);
@@ -234,7 +233,7 @@ namespace Naming
                     *this,
                     message->Action,
                     body.get_Message(),
-                    vector<ConsistencyUnitId>(),
+                    std::vector<ConsistencyUnitId>(),
                     callback,
                     operationRoot);
             }
@@ -245,7 +244,7 @@ namespace Naming
                     *this,
                     message->Action,
                     L"",
-                    vector<ConsistencyUnitId>(),
+                    std::vector<ConsistencyUnitId>(),
                     callback,
                     operationRoot);
             }
@@ -259,12 +258,12 @@ namespace Naming
             AsyncOperationSPtr const & asyncOperation,
             /* [out] */ MessageUPtr & reply)
         {
-            vector<ServiceTableEntry> result;
-            wstring operation;
+            std::vector<ServiceTableEntry> result;
+            std::wstring operation;
             ErrorCode error = ServiceOperationAsyncOperation::End(asyncOperation, operation, result);
             if (operation == RSMessage::GetServiceTableRequest().Action)
             {
-                ServiceTableUpdateMessageBody body(move(result), GenerationNumber(), VersionRangeCollection(), 0, false);
+                ServiceTableUpdateMessageBody body(std::move(result), GenerationNumber(), VersionRangeCollection(), 0, false);
                 reply = RSMessage::GetServiceTableUpdate().CreateMessage<ServiceTableUpdateMessageBody>(body);
             }
             else if (operation == RSMessage::GetCreateService().Action)
@@ -295,7 +294,7 @@ namespace Naming
             {
                 if (service.Name == ServiceModel::SystemServiceApplicationNameHelper::InternalNamingServiceName)
                 {
-                    for (size_t i = 0; i < cuids.size(); ++i)
+                    for (std::size_t i = 0; i < cuids.size(); ++i)
                     {
                         ChangeCuidLocation(cuids[i], CreateStoreServiceLocation(
                                 NodeInstance(NodeId(LargeInteger(i+1,i+1)), i), 
@@ -317,7 +316,7 @@ namespace Naming
             std::wstring const & location)
         {
             ++fmVersion_;
-            partitionLocations_[cuid] = pair<wstring, std::int64_t>(location, fmVersion_);
+            partitionLocations_[cuid] = std::pair<std::wstring, std::int64_t>(location, fmVersion_);
             Trace.WriteInfo(Constants::TestSource, "FauxFM: Change CUID={0} location={1}, fmVersion={2}", cuid, location, fmVersion_);
         }
 
@@ -346,7 +345,7 @@ namespace Naming
             serviceDescriptions_.erase(serviceName);
         }
 
-        void FauxFM::PlaceCuids(vector<ConsistencyUnitId> const & cuids)
+        void FauxFM::PlaceCuids(std::vector<ConsistencyUnitId> const & cuids)
         {
             for (ConsistencyUnitId cuid : cuids)
             {
@@ -364,7 +363,7 @@ namespace Naming
                 },
                 [&](Transport::MessageUPtr & message, Federation::RequestReceiverContextUPtr & requestReceiverContext)
                 { 
-                    FMMessageHandler(*message, move(requestReceiverContext));
+                    FMMessageHandler(*message, std::move(requestReceiverContext));
                 },
                 true/*dispatchOnTransportThread*/);
         }
@@ -374,7 +373,7 @@ namespace Naming
             RequestReceiverContextUPtr && requestReceiverContext)
         {
             Trace.WriteNoise(Constants::TestSource, "Sending message {0} to the FauxFM", message);
-            MoveUPtr<RequestReceiverContext> contextMover(move(requestReceiverContext));
+            MoveUPtr<RequestReceiverContext> contextMover(std::move(requestReceiverContext));
             BeginProcessRequest(
                 message.Clone(),
                 TimeSpan::FromSeconds(15),

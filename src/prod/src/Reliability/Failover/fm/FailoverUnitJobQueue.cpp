@@ -15,7 +15,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -38,7 +37,7 @@ bool FailoverUnitJob::ProcessJob(FailoverManager & fm)
     fm.FailoverUnitCacheObj.TryGetLockedFailoverUnit(failoverUnitId_, failoverUnit, TimeSpan::Zero, true);
     if (failoverUnit)
     {
-        result = fm.BackgroundManagerObj.ProcessFailoverUnit(move(failoverUnit), false);
+        result = fm.BackgroundManagerObj.ProcessFailoverUnit(std::move(failoverUnit), false);
     }
     else
     {
@@ -48,7 +47,7 @@ bool FailoverUnitJob::ProcessJob(FailoverManager & fm)
     return result;
 }
 
-void FailoverUnitJob::OnQueueFull(FailoverManager & fm, size_t actualQueueSize)
+void FailoverUnitJob::OnQueueFull(FailoverManager & fm, std::size_t actualQueueSize)
 {
     if (fm.QueueFullThrottle.IsThrottling())
     {
@@ -59,7 +58,7 @@ void FailoverUnitJob::OnQueueFull(FailoverManager & fm, size_t actualQueueSize)
             Transport::MessageUPtr reply = RSMessage::GetServiceBusy().CreateMessage();
             GenerationHeader header(fm.Generation, fm.IsMaster);
             reply->Headers.Add(header);
-            fm.SendToNodeAsync(move(reply), from_);
+            fm.SendToNodeAsync(std::move(reply), from_);
         }
         else
         {

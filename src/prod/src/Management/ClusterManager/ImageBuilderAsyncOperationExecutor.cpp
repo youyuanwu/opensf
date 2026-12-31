@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.operations;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -73,7 +72,7 @@ bool ImageBuilderAsyncOperationExecutor::OnUpdateProgressDetails(
             return false;
         }
 
-        progressCallbackEvent_ = make_shared<ManualResetEvent>(false);
+        progressCallbackEvent_ = std::make_shared<ManualResetEvent>(false);
     } // endlock
     
     return true;
@@ -98,7 +97,7 @@ void ImageBuilderAsyncOperationExecutor::OnUpdateProgressDetailsComplete()
 
 void ImageBuilderAsyncOperationExecutor::WaitProgressCallback()
 {
-    shared_ptr<ManualResetEvent> progressCallbackEventCopy;
+    std::shared_ptr<ManualResetEvent> progressCallbackEventCopy;
 
     { // lock
         AcquireReadLock lock(imageBuilderAsyncOperationLock_);

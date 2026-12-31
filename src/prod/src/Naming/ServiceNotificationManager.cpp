@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -34,8 +33,8 @@ public:
         VersionRangeCollection const & updateVersions)
         : registration_(registration)
         , cacheGeneration_(cacheGeneration)
-        , cacheVersions_(make_shared<VersionRangeCollection>(cacheVersions))
-        , updateVersions_(make_shared<VersionRangeCollection>(updateVersions))
+        , cacheVersions_(std::make_shared<VersionRangeCollection>(cacheVersions))
+        , updateVersions_(std::make_shared<VersionRangeCollection>(updateVersions))
         , matchedPartitions_()
     {
     }
@@ -47,9 +46,9 @@ public:
         MatchedServiceTableEntryMap && partitions)
         : registration_(registration)
         , cacheGeneration_(cacheGeneration)
-        , cacheVersions_(make_shared<VersionRangeCollection>(cacheVersions))
-        , updateVersions_(make_shared<VersionRangeCollection>(cacheVersions))
-        , matchedPartitions_(move(partitions))
+        , cacheVersions_(std::make_shared<VersionRangeCollection>(cacheVersions))
+        , updateVersions_(std::make_shared<VersionRangeCollection>(cacheVersions))
+        , matchedPartitions_(std::move(partitions))
     {
     }
 
@@ -65,7 +64,7 @@ public:
         auto findIt = matchedPartitions_.find(matchedPartition->Version);
         if (findIt == matchedPartitions_.end())
         {
-            matchedPartitions_.insert(make_pair(matchedPartition->Version, matchedPartition));
+            matchedPartitions_.insert(std::make_pair(matchedPartition->Version, matchedPartition));
         }
         else
         {
@@ -83,9 +82,9 @@ public:
         registration_->CreateAndEnqueueNotification(
             notificationId,
             cacheGeneration_,
-            move(cacheVersions_),
-            move(matchedPartitions_),
-            move(updateVersions_));
+            std::move(cacheVersions_),
+            std::move(matchedPartitions_),
+            std::move(updateVersions_));
     }
 
     void CreateAndEnqueueNotificationForClientSynchronization(ActivityId const & notificationId)
@@ -93,9 +92,9 @@ public:
         registration_->CreateAndEnqueueNotificationForClientSynchronization(
             notificationId,
             cacheGeneration_,
-            move(cacheVersions_),
-            move(matchedPartitions_),
-            move(updateVersions_));
+            std::move(cacheVersions_),
+            std::move(matchedPartitions_),
+            std::move(updateVersions_));
     }
 
 private:
@@ -113,7 +112,7 @@ private:
     MatchedServiceTableEntryMap matchedPartitions_;
 };
 
-typedef shared_ptr<MatchedClientRegistration> MatchedClientRegistrationSPtr;
+typedef std::shared_ptr<MatchedClientRegistration> MatchedClientRegistrationSPtr;
 
 class MatchedClientRegistrationsTable : public TextTraceComponent<TraceTaskCodes::NamingGateway>        
 {
@@ -133,7 +132,7 @@ public:
         GenerationNumber const & cacheGeneration,
         VersionRangeCollection const & cacheVersions,
         VersionRangeCollection const & updateVersions,
-        unique_ptr<ClientRegistrationTable> const & clientTable)
+        std::unique_ptr<ClientRegistrationTable> const & clientTable)
     {
         for (auto const & match : matches)
         {
@@ -148,13 +147,13 @@ public:
                 auto registration = clientTable->TryGetRegistration(regId, L"");
                 if (registration)
                 {
-                    matchedRegistration = make_shared<MatchedClientRegistration>(
+                    matchedRegistration = std::make_shared<MatchedClientRegistration>(
                         registration, 
                         cacheGeneration, 
                         cacheVersions,
                         updateVersions);
 
-                    matchedRegistrations_.insert(make_pair(regId, matchedRegistration));
+                    matchedRegistrations_.insert(std::make_pair(regId, matchedRegistration));
                 }
                 else
                 {
@@ -185,7 +184,7 @@ public:
     }
 
 private:
-    map<ClientRegistrationId, MatchedClientRegistrationSPtr> matchedRegistrations_;
+    std::map<ClientRegistrationId, MatchedClientRegistrationSPtr> matchedRegistrations_;
 };
 
 class NameFilterIndexEntry
@@ -278,7 +277,7 @@ public:
 
         if (it == filtersByName_.end())
         {
-            it = filtersByName_.insert(FilterPair(filter->Name, make_shared<NameFilterIndexEntry>())).first;
+            it = filtersByName_.insert(FilterPair(filter->Name, std::make_shared<NameFilterIndexEntry>())).first;
         }
 
         auto indexEntry = it->second;
@@ -342,9 +341,9 @@ ServiceNotificationManager::ServiceNotificationManager(
     , serviceTableEntryCache_(serviceTableEntryCache)
     , trace_(trace)
     , transport_()
-    , clientTable_(make_unique<ClientRegistrationTable>())
-    , exactFilterIndex_(make_unique<NameFilterIndex>())
-    , prefixFilterIndex_(make_unique<NameFilterIndex>())
+    , clientTable_(std::make_unique<ClientRegistrationTable>())
+    , exactFilterIndex_(std::make_unique<NameFilterIndex>())
+    , prefixFilterIndex_(std::make_unique<NameFilterIndex>())
     , registrationsLock_()
 {
 }
@@ -382,7 +381,7 @@ ErrorCode ServiceNotificationManager::OnOpen()
         ActivityId const & a,
         GenerationNumber const& g, 
         VersionRangeCollection const& cacheVersions, 
-        vector<CachedServiceTableEntrySPtr> const& p,
+        std::vector<CachedServiceTableEntrySPtr> const& p,
         VersionRangeCollection const& updateVersions)
     {
         this->ProcessServiceTableEntries(a, g, cacheVersions, p, updateVersions);
@@ -474,8 +473,8 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
             error = this->RegisterFilter(
                 activityId, 
                 clientRegn, 
-                move(clientId), 
-                move(filter));
+                std::move(clientId),
+                std::move(filter));
 
             if (error.IsSuccess())
             {
@@ -486,7 +485,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
 
                 if (!cacheVersions)
                 {
-                    cacheVersions = make_shared<VersionRangeCollection>();
+                    cacheVersions = std::make_shared<VersionRangeCollection>();
                 }
 
                 reply = NamingTcpMessage::GetRegisterServiceNotificationFilterReply()->GetTcpMessage();
@@ -539,10 +538,10 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
             error = this->ConnectClient(
                 activityId,
                 clientRegn, 
-                move(clientId), 
+                std::move(clientId),
                 generation, 
-                move(versions),
-                move(filters),
+                std::move(versions),
+                std::move(filters),
                 cacheGeneration,
                 lastDeletedEmptyPartitionVersion);
 
@@ -570,21 +569,21 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
             auto partitions = body.TakePartitions();
 
             GenerationNumber cacheGeneration;
-            vector<std::int64_t> deletedVersions;
+            std::vector<std::int64_t> deletedVersions;
 
             error = this->SynchronizeClient(
                 activityId,
                 clientRegn, 
-                move(clientId),
+                std::move(clientId),
                 generation, 
-                move(partitions),
+                std::move(partitions),
                 cacheGeneration,
                 deletedVersions);
 
             if (error.IsSuccess())
             {
                 reply = NamingTcpMessage::GetNotificationClientSynchronizationReply(
-                    std::make_unique<NotificationClientSynchronizationReplyBody>(cacheGeneration, move(deletedVersions)))->GetTcpMessage();
+                    std::make_unique<NotificationClientSynchronizationReplyBody>(cacheGeneration, std::move(deletedVersions)))->GetTcpMessage();
             }
         }
         else
@@ -621,7 +620,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
 ErrorCode ServiceNotificationManager::RegisterFilters(
     ActivityId const & activityId,
     ClientRegistrationSPtr const & registration,
-    vector<ServiceNotificationFilterSPtr> const & filters)
+    std::vector<ServiceNotificationFilterSPtr> const & filters)
 {
     AcquireWriteLock lock(registrationsLock_);
 
@@ -652,7 +651,7 @@ ErrorCode ServiceNotificationManager::RegisterFilters(
 ErrorCode ServiceNotificationManager::RegisterFilter(
     ActivityId const & activityId,
     ClientIdentityHeader const & clientRegn,
-    wstring && clientId,
+    std::wstring && clientId,
     ServiceNotificationFilterSPtr const & filterSPtr)
 {
     WriteInfo(
@@ -664,12 +663,12 @@ ErrorCode ServiceNotificationManager::RegisterFilter(
         clientId,
         *filterSPtr);
 
-    auto registration = make_shared<ClientRegistration>(
+    auto registration = std::make_shared<ClientRegistration>(
         this->TraceId,
         this->Transport,
         clientRegn,
-        move(clientId),
-        make_shared<VersionRangeCollection>(),
+        std::move(clientId),
+        std::make_shared<VersionRangeCollection>(),
         [this](ClientIdentityHeader const & clientRegn) { this->RemoveClientRegistration(clientRegn); });
 
     AcquireWriteLock lock(registrationsLock_);
@@ -698,7 +697,7 @@ ErrorCode ServiceNotificationManager::RegisterFilterCallerHoldsLock(
 bool ServiceNotificationManager::UnregisterFilter(
     ActivityId const & activityId,
     ClientIdentityHeader const &clientIdentity,
-    wstring const & clientId,
+    std::wstring const & clientId,
     std::uint64_t filterId)
 {
     AcquireWriteLock lock(registrationsLock_);
@@ -730,10 +729,10 @@ bool ServiceNotificationManager::UnregisterFilter(
 ErrorCode ServiceNotificationManager::ConnectClient(
     ActivityId const & activityId,
     ClientIdentityHeader const & clientIdentity,
-    wstring && clientId,
+    std::wstring && clientId,
     GenerationNumber const & clientGeneration,
     VersionRangeCollectionSPtr && clientVersions,
-    vector<ServiceNotificationFilterSPtr> && filters,
+    std::vector<ServiceNotificationFilterSPtr> && filters,
     /* [out] */ GenerationNumber & cacheGeneration,
     /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
 {
@@ -751,7 +750,7 @@ ErrorCode ServiceNotificationManager::ConnectClient(
 
     ClientRegistrationSPtr registration;
 
-    if (this->TryRegisterNewClient(clientIdentity, move(clientId), registration))
+    if (this->TryRegisterNewClient(clientIdentity, std::move(clientId), registration))
     {
         // Must register filters before synchronizing with the cache since 
         // the cache might get updated with new entries immediately after
@@ -831,11 +830,11 @@ ErrorCode ServiceNotificationManager::ConnectClient(
 ErrorCode ServiceNotificationManager::SynchronizeClient(
     ActivityId const & activityId,
     ClientIdentityHeader const &clientIdentity,
-    wstring && clientId,
+    std::wstring && clientId,
     GenerationNumber const & clientGeneration,
-    vector<VersionedConsistencyUnitId> && partitionsToCheck,
+    std::vector<VersionedConsistencyUnitId> && partitionsToCheck,
     /* [out] */ GenerationNumber & cacheGeneration,
-    /* [out] */ vector<std::int64_t> & deletedVersions)
+    /* [out] */ std::vector<std::int64_t> & deletedVersions)
 {
     serviceTableEntryCache_.GetDeletedVersions(
         clientGeneration,
@@ -902,7 +901,7 @@ void ServiceNotificationManager::ProcessServiceTableEntries(
     ActivityId const & activityId,
     GenerationNumber const & cacheGeneration,
     VersionRangeCollection const & cacheVersions,
-    vector<CachedServiceTableEntrySPtr> const & cachePartitions,
+    std::vector<CachedServiceTableEntrySPtr> const & cachePartitions,
     VersionRangeCollection const & updateVersions)
 {
     auto const & notificationId = activityId;
@@ -998,15 +997,15 @@ void ServiceNotificationManager::ProcessServiceTableEntries(
 
 bool ServiceNotificationManager::TryRegisterNewClient(
     ClientIdentityHeader const &clientIdentity,
-    wstring && clientId,
+    std::wstring && clientId,
     /* [out] */ ClientRegistrationSPtr & registration)
 {
-    registration = make_shared<ClientRegistration>(
+    registration = std::make_shared<ClientRegistration>(
         this->TraceId,
         this->Transport,
         clientIdentity,
-        move(clientId),
-        make_shared<VersionRangeCollection>(),
+        std::move(clientId),
+        std::make_shared<VersionRangeCollection>(),
         [this](ClientIdentityHeader const & clientIdentity) { this->RemoveClientRegistration(clientIdentity); });
 
     {
@@ -1021,7 +1020,7 @@ void ServiceNotificationManager::ProcessServiceNotificationFilters(
     ClientRegistrationSPtr const & registration,
     GenerationNumber const & clientGeneration,
     VersionRangeCollectionSPtr const & clientVersions,
-    vector<ServiceNotificationFilterSPtr> const & filters,
+    std::vector<ServiceNotificationFilterSPtr> const & filters,
     /* [out] */ GenerationNumber & cacheGeneration,
     /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
 {
@@ -1049,7 +1048,7 @@ void ServiceNotificationManager::ProcessServiceNotificationFilters(
 
         if (!cacheVersions)
         {
-            cacheVersions = make_shared<VersionRangeCollection>();
+            cacheVersions = std::make_shared<VersionRangeCollection>();
         }
 
         // Always send at least one notification (even if empty) to update the client's
@@ -1066,11 +1065,11 @@ void ServiceNotificationManager::ProcessServiceNotificationFilters(
             lastDeletedEmptyPartitionVersion,
             partitionsByLookupVersion.size());
 
-        auto matchedRegistration = make_shared<MatchedClientRegistration>(
+        auto matchedRegistration = std::make_shared<MatchedClientRegistration>(
             registration, 
             cacheGeneration,
             *cacheVersions,
-            move(partitionsByLookupVersion));
+            std::move(partitionsByLookupVersion));
 
         matchedRegistration->CreateAndEnqueueNotificationForClientSynchronization(activityId);
     }
@@ -1087,11 +1086,11 @@ ServiceNotificationManager::MatchResultList ServiceNotificationManager::GetExact
     {
         for (auto const & it : indexEntry->FiltersByRegistrationId)
         {
-            results.push_back(make_pair(it.first, MatchedServiceTableEntry::CreateOnUpdateMatch(cachePartition, it.second->IsPrimaryOnly)));
+            results.push_back(std::make_pair(it.first, MatchedServiceTableEntry::CreateOnUpdateMatch(cachePartition, it.second->IsPrimaryOnly)));
         }
     }
 
-    return move(results);
+    return std::move(results);
 }
 
 ServiceNotificationManager::MatchResultList ServiceNotificationManager::GetPrefixMatches(
@@ -1110,7 +1109,7 @@ ServiceNotificationManager::MatchResultList ServiceNotificationManager::GetPrefi
         {
             for (auto const & it : indexEntry->FiltersByRegistrationId)
             {
-                results.push_back(make_pair(it.first, MatchedServiceTableEntry::CreateOnUpdateMatch(cachePartition, it.second->IsPrimaryOnly)));
+                results.push_back(std::make_pair(it.first, MatchedServiceTableEntry::CreateOnUpdateMatch(cachePartition, it.second->IsPrimaryOnly)));
             }
         }
 
@@ -1125,10 +1124,10 @@ ServiceNotificationManager::MatchResultList ServiceNotificationManager::GetPrefi
         }
     }
 
-    return move(results);
+    return std::move(results);
 }
 
-unique_ptr<ServiceNotificationManager::NameFilterIndex> const & ServiceNotificationManager::GetNameFilterIndex(
+std::unique_ptr<ServiceNotificationManager::NameFilterIndex> const & ServiceNotificationManager::GetNameFilterIndex(
     ServiceNotificationFilter const & filter) const
 {
     if (filter.IsPrefix)

@@ -7,17 +7,16 @@ import std;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 ApplicationUnhealthyEvaluation::ApplicationUnhealthyEvaluation(
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     FABRIC_HEALTH_STATE aggregatedHealthState,
-    vector<HealthEvaluation> && unhealthyEvaluations)
+    std::vector<HealthEvaluation> && unhealthyEvaluations)
     : ApplicationAggregatedHealthState(
         applicationName,
         aggregatedHealthState)
-    , unhealthyEvaluations_(move(unhealthyEvaluations))
+    , unhealthyEvaluations_(std::move(unhealthyEvaluations))
 {
 }

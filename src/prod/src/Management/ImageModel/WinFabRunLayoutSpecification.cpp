@@ -12,7 +12,6 @@ import std;
 import opensf.common.formatting;
 import opensf.imagemodel;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
@@ -22,35 +21,35 @@ WinFabRunLayoutSpecification::WinFabRunLayoutSpecification()
 {
 }
 
-WinFabRunLayoutSpecification::WinFabRunLayoutSpecification(wstring const & root)
+WinFabRunLayoutSpecification::WinFabRunLayoutSpecification(std::wstring const & root)
 	: windowsFabRoot_(root)
 {
 }
 
-wstring WinFabRunLayoutSpecification::GetPatchFile(wstring const & version) const
+std::wstring WinFabRunLayoutSpecification::GetPatchFile(std::wstring const & version) const
 {    
     return Path::Combine(
         windowsFabRoot_, 
         GetPatchFileName(version, false));
 }
 
-wstring WinFabRunLayoutSpecification::GetCabPatchFile(wstring const & version) const
+std::wstring WinFabRunLayoutSpecification::GetCabPatchFile(std::wstring const & version) const
 {
     return Path::Combine(
         windowsFabRoot_,
         GetPatchFileName(version, true));
 }
 
-wstring WinFabRunLayoutSpecification::GetPatchFileName(wstring const & version, bool useCabFile) const
+std::wstring WinFabRunLayoutSpecification::GetPatchFileName(std::wstring const & version, bool useCabFile) const
 {
     FabricCodeVersion codeVersion;
     auto error = FabricCodeVersion::FromString(version, codeVersion);
     ASSERT_IF(!error.IsSuccess(), "{0} is not FabricCodeVersion", version);
 
 #if defined(PLATFORM_UNIX)
-    wstring fileName(L"servicefabric_");
+    std::wstring fileName(L"servicefabric_");
 #else
-    wstring fileName(L"WindowsFabric.");
+    std::wstring fileName(L"WindowsFabric.");
 #endif
     fileName.append(version);
     if (useCabFile)
@@ -81,13 +80,13 @@ wstring WinFabRunLayoutSpecification::GetPatchFileName(wstring const & version, 
     return fileName;
 }
 
-wstring WinFabRunLayoutSpecification::GetCodePackageFolder(wstring const & version) const
+std::wstring WinFabRunLayoutSpecification::GetCodePackageFolder(std::wstring const & version) const
 {
     FabricCodeVersion codeVersion;
     auto error = FabricCodeVersion::FromString(version, codeVersion);
     ASSERT_IF(!error.IsSuccess(), "{0} is not FabricCodeVersion", version);
 
-    wstring wfCodePackageDirName(L"WindowsFabric.");
+    std::wstring wfCodePackageDirName(L"WindowsFabric.");
     wfCodePackageDirName.append(version);
 
     return Path::Combine(
@@ -95,9 +94,9 @@ wstring WinFabRunLayoutSpecification::GetCodePackageFolder(wstring const & versi
         wfCodePackageDirName);
 }
 
-wstring WinFabRunLayoutSpecification::GetClusterManifestFile(wstring const & clusterManifestVersion) const
+std::wstring WinFabRunLayoutSpecification::GetClusterManifestFile(std::wstring const & clusterManifestVersion) const
 {
-    wstring fileName(L"ClusterManifest.");
+    std::wstring fileName(L"ClusterManifest.");
     fileName.append(clusterManifestVersion);
     fileName.append(L".xml");
 

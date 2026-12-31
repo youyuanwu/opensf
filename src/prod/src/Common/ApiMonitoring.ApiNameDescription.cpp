@@ -11,14 +11,13 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ApiMonitoring;
 
-string ApiNameDescription::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ApiNameDescription::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}.{1}({2})";
-    size_t index = 0;
+    std::string format = "{0}.{1}({2})";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<InterfaceName::Trace>(format, name + ".interface", index);
     traceEvent.AddEventField<ApiName::Trace>(format, name + ".api", index);
@@ -39,9 +38,9 @@ void ApiNameDescription::WriteTo(TextWriter & writer, FormatOptions const &) con
     writer.Write("{0}.{1}({2})", interfaceName_, apiName_, metadata_);
 }
 
-wstring ApiNameDescription::ToString() const
+std::wstring ApiNameDescription::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write("{0}.{1}({2})", interfaceName_, apiName_, metadata_);
     return result;
 }

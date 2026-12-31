@@ -6,6 +6,7 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -14,7 +15,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -22,9 +22,9 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 namespace
 {
-    wstring const Persisted = L"SP1";
-    wstring const Volatile = L"SV1";
-    wstring const Stateless = L"SL1";
+    std::wstring const Persisted = L"SP1";
+    std::wstring const Volatile = L"SV1";
+    std::wstring const Stateless = L"SL1";
 }
 
 class TestStateMachine_ReplicaClose : public StateMachineTestBase
@@ -74,7 +74,7 @@ protected:
         }
     }
 
-    void TestSetup(wstring const & ftShortName)
+    void TestSetup(std::wstring const & ftShortName)
     {
         ft_ = ftShortName;
     }
@@ -204,7 +204,7 @@ protected:
 
     void ValidateReplicaDown(Reliability::ReplicaStates::Enum state)
     {
-        wstring role = state == Reliability::ReplicaStates::Dropped ? L"N" : L"P";
+        std::wstring role = state == Reliability::ReplicaStates::Dropped ? L"N" : L"P";
         bool isReportFromPrimary = Test.GetFT(ft_).LocalReplica.IsUp;
         if (state == Reliability::ReplicaStates::Dropped)
         {
@@ -289,14 +289,14 @@ protected:
         Reset();
     }
 
-    void StatefulSimpleDeleteScenarioTest(wstring const & ft);
+    void StatefulSimpleDeleteScenarioTest(std::wstring const & ft);
     void ReportFaultDuringDelete(FaultType::Enum faultType);
-    void ReportFaultPermanentSanityTest(wstring const &ft);
+    void ReportFaultPermanentSanityTest(std::wstring const &ft);
 
-    wstring ft_;
+    std::wstring ft_;
 };
 
-void TestStateMachine_ReplicaClose::StatefulSimpleDeleteScenarioTest(wstring const & ft)
+void TestStateMachine_ReplicaClose::StatefulSimpleDeleteScenarioTest(std::wstring const & ft)
 {
     TestSetup(ft);
 
@@ -334,7 +334,7 @@ void TestStateMachine_ReplicaClose::ReportFaultDuringDelete(FaultType::Enum faul
     Dump();
 }
 
-void TestStateMachine_ReplicaClose::ReportFaultPermanentSanityTest(wstring const &ft)
+void TestStateMachine_ReplicaClose::ReportFaultPermanentSanityTest(std::wstring const &ft)
 {
     TestSetup(ft);
 

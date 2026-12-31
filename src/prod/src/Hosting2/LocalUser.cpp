@@ -17,7 +17,6 @@ import std;
 import opensf.common.error;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -26,30 +25,30 @@ StringLiteral const TraceLocalUser("LocalUser");
 
 // Use a prefix that contains multiple different characters,
 // so the account password policy doesn't complain
-GlobalWString LocalUser::PasswordPrefix = make_global<wstring>(L"ABCD!abcd@#$");
-GlobalWString LocalUser::AccountNamePrefix = make_global<wstring>(L"WF-");
+GlobalWString LocalUser::PasswordPrefix = make_global<std::wstring>(L"ABCD!abcd@#$");
+GlobalWString LocalUser::AccountNamePrefix = make_global<std::wstring>(L"WF-");
 
 int const LocalUser::RandomAccountNameLength = 15;
 std::uint32_t const LocalUser::RandomDigitsInPassword = 10;
 
 LocalUser::LocalUser(
-    wstring const& applicationId, 
+    std::wstring const& applicationId,
     SecurityUserDescription const & userDescription)
     : SecurityUser(applicationId, userDescription)
 {
 }
 
 LocalUser::LocalUser(
-    wstring const & applicationId,
-    wstring const & name,
-    wstring const & accountName,
-    wstring const & password,
+    std::wstring const & applicationId,
+    std::wstring const & name,
+    std::wstring const & accountName,
+    std::wstring const & password,
     bool isPasswordEncrypted,
     bool loadProfile,
     bool performInteractiveLogon,
     NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
-    vector<wstring> parentApplicationGroups,
-    vector<wstring> parentSystemGroups)
+    std::vector<std::wstring> parentApplicationGroups,
+    std::vector<std::wstring> parentSystemGroups)
     : SecurityUser
     (
         applicationId,
@@ -70,7 +69,7 @@ LocalUser::~LocalUser()
 {
 }
 
-ErrorCode LocalUser::CreateAccountwithRandomName(wstring const& comment)
+ErrorCode LocalUser::CreateAccountwithRandomName(std::wstring const& comment)
 {
     ASSERT_IFNOT(get_AccountType() == SecurityPrincipalAccountType::LocalUser, "Account with random name is only applicable to local user");
     AcquireExclusiveLock grab(userLock_);
@@ -86,7 +85,7 @@ ErrorCode LocalUser::CreateAccountwithRandomName(wstring const& comment)
 #else
     password_ = L"";
     int passwordLength = 10;
-    wstring charset = L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    std::wstring charset = L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     for(int i = 0; i < passwordLength; i++)
     {
         password_ += charset[rand() % (charset.length() - 1)];
@@ -95,14 +94,14 @@ ErrorCode LocalUser::CreateAccountwithRandomName(wstring const& comment)
 
     bool done = false;
     ErrorCode error;
-    wstring userNameTemp;
+    std::wstring userNameTemp;
     while(!done)
     {
         done = true;
         // Create random account name
-        wstring randomString;
+        std::wstring randomString;
         StringUtility::GenerateRandomString(LocalUser::RandomAccountNameLength, randomString);
-        userNameTemp = (wstring)LocalUser::AccountNamePrefix;
+        userNameTemp = (std::wstring)LocalUser::AccountNamePrefix;
         userNameTemp.append(randomString);
         error = SecurityPrincipalHelper::CreateUserAccount(userNameTemp, password_, comment);
         if (!error.IsSuccess())
@@ -129,7 +128,7 @@ ErrorCode LocalUser::CreateAccountwithRandomName(wstring const& comment)
     return SetupGroupMembershipForNewUser();
 }
 
-ErrorCode LocalUser::CreateAccountwithName(wstring const& accountName, wstring const& comment)
+ErrorCode LocalUser::CreateAccountwithName(std::wstring const& accountName, std::wstring const& comment)
 {
     AcquireExclusiveLock grab(userLock_);
 
@@ -174,7 +173,7 @@ ErrorCode LocalUser::DeleteAccount()
 
     return error;
 }
-ErrorCode LocalUser::LoadAccount(wstring const& accountName)
+ErrorCode LocalUser::LoadAccount(std::wstring const& accountName)
 {
     auto error = SecurityUser::LoadAccount(accountName);
     if(!error.IsSuccess())
@@ -256,9 +255,9 @@ ErrorCode LocalUser::CreateLogonToken(/* [out] */ AccessTokenSPtr & userToken)
 
 
 ErrorCode LocalUser::GeneratePasswordForNTLMAuthenticatedUser(
-    wstring const & accountName,
+    std::wstring const & accountName,
     NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
-    /* [out] */ wstring & password)
+    /* [out] */ std::wstring & password)
 {
     SecureString passwordSecret;
     if(ntlmAuthenticationPolicy.IsPasswordSecretEncrypted)

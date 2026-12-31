@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -54,8 +53,8 @@ void ResourceMetricStatistics::RemoveResourceTotal(std::uint64_t res)
 
 std::string ResourceMetricStatistics::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "ResourceUsed={0}\r\nTotalResource={1}\r\nMinRequest={2}\r\nMaxRequest={3}";
-    size_t index = 0;
+    std::string format = "ResourceUsed={0}\r\nTotalResource={1}\r\nMinRequest={2}\r\nMaxRequest={3}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<double>(format, name + ".resourceUsed", index);
     traceEvent.AddEventField<std::uint64_t>(format, name + ".totalResource", index);
@@ -237,10 +236,10 @@ void RGStatistics::Update(Snapshot const & snapshot)
     }
 }
 
-string RGStatistics::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string RGStatistics::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "ServicePackages={0}\r\nGovernedServicePackages={1}\r\nExclusiveServiceCount={2}\r\nSharedServiceCount={3}\r\nAutoDetectResources=({4})\r\nCpuCores=({5})\r\nMemoryInMB=({6})";
-    size_t index = 0;
+    std::string format = "ServicePackages={0}\r\nGovernedServicePackages={1}\r\nExclusiveServiceCount={2}\r\nSharedServiceCount={3}\r\nAutoDetectResources=({4})\r\nCpuCores=({5})\r\nMemoryInMB=({6})";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<std::uint64_t>(format, name + ".servicePackageCount", index);
     traceEvent.AddEventField<std::uint64_t>(format, name + ".governedServicePackageCount", index);

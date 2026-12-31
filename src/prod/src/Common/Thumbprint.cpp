@@ -7,7 +7,6 @@
 #include "Common/Thumbprint.h"
 #include "Common/CryptoUtility.Linux.h"
 #include <cstring>
-#include <limits>
 #include <openssl/types.h>
 #include <stddef.h>
 #include "Common/ErrorCode.h"
@@ -24,7 +23,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType = "Security";
 
@@ -38,7 +36,7 @@ Thumbprint::Thumbprint(Thumbprint const & other) : buffer_(other.buffer_), certC
     SetBlobValue();
 }
 
-Thumbprint::Thumbprint(Thumbprint && other) : buffer_(move(other.buffer_)), certChainShouldBeVerified_(other.certChainShouldBeVerified_)
+Thumbprint::Thumbprint(Thumbprint && other) : buffer_(std::move(other.buffer_)), certChainShouldBeVerified_(other.certChainShouldBeVerified_)
 {
     SetBlobValue();
     other.SetBlobValue();
@@ -51,7 +49,7 @@ X509Identity::Type Thumbprint::IdType() const
 
 ErrorCode Thumbprint::Create(std::wstring const & str, SPtr & result)
 {
-    result = make_shared<Thumbprint>();
+    result = std::make_shared<Thumbprint>();
     auto error = result->Initialize(str);
     if (!error.IsSuccess())
     {
@@ -63,7 +61,7 @@ ErrorCode Thumbprint::Create(std::wstring const & str, SPtr & result)
 
 ErrorCode Thumbprint::Create(PCCertContext certContext, SPtr & result)
 {
-    result = make_shared<Thumbprint>();
+    result = std::make_shared<Thumbprint>();
     auto error = result->Initialize(certContext);
     if (!error.IsSuccess())
     {
@@ -93,8 +91,8 @@ Thumbprint & Thumbprint::operator = (Thumbprint && other)
         return *this;
     }
 
-    X509FindValue::operator=(move(other));
-    buffer_ = move(other.buffer_);
+    X509FindValue::operator=(std::move(other));
+    buffer_ = std::move(other.buffer_);
     SetBlobValue();
     other.SetBlobValue();
     return *this;
@@ -208,10 +206,10 @@ bool Thumbprint::CertChainShouldBeVerified() const
     return certChainShouldBeVerified_;
 }
 
-ErrorCode Thumbprint::Initialize(wstring const & inputHashString)
+ErrorCode Thumbprint::Initialize(std::wstring const & inputHashString)
 {
-    vector<wstring> strings;
-    StringUtility::Split<wstring>(inputHashString, strings, L"?", true);
+    std::vector<std::wstring> strings;
+    StringUtility::Split<std::wstring>(inputHashString, strings, L"?", true);
     if (strings.empty()) return ErrorCodeValue::InvalidX509Thumbprint;
 
     if (strings.size() > 1)
@@ -222,11 +220,11 @@ ErrorCode Thumbprint::Initialize(wstring const & inputHashString)
 
     // Parse from input string, examples:
     // "2855e9bbedc65d3dc82c7335d1ec074586b09006" or "28 55 e9 bb ed c6 5d 3d c8 2c 73 35 d1 ec 07 45 86 b0 90 06"
-    wstring & normalizedHashString = strings.front();
+    std::wstring & normalizedHashString = strings.front();
     StringUtility::TrimWhitespaces(normalizedHashString);
 
     // Add " " for number parsing if needed
-    if (normalizedHashString.find(L" ") == wstring::npos)
+    if (normalizedHashString.find(L" ") == std::wstring::npos)
     {
         for (int i = (int)normalizedHashString.size()-2; i >0; )
         {
@@ -239,7 +237,7 @@ ErrorCode Thumbprint::Initialize(wstring const & inputHashString)
     while(!stringStream.eof())
     {
         unsigned int hashByte;
-        if((stringStream >> std::hex >> hashByte).fail() || (hashByte > numeric_limits<byte>().max()))
+        if((stringStream >> std::hex >> hashByte).fail() || (hashByte > std::numeric_limits<byte>().max()))
         {
             TraceError(
                 TraceTaskCodes::Common,

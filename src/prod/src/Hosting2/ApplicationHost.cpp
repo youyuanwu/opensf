@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Stopwatch.h"
 #include "Common/AsyncOperation.h"
 #include "Common/Atomics.h"
@@ -24,7 +23,6 @@ import opensf.hosting.hosts;
 import opensf.hosting.process;
 import opensf.os.process;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Hosting2;
@@ -218,7 +216,7 @@ public:
         bool isValid_;
         friend class ApplicationHost::CodePackageTable;
     };
-    typedef shared_ptr<Entry> EntrySPtr;
+    typedef std::shared_ptr<Entry> EntrySPtr;
 
     typedef std::function<bool(EntrySPtr const &)> Visitor;
 
@@ -245,14 +243,14 @@ public:
             auto iter = map_.find(activationContext->CodePackageInstanceId);
             if (iter == map_.end())
             {
-                EntrySPtr entry = make_shared<Entry>(activationId, activationContext);
+                EntrySPtr entry = std::make_shared<Entry>(activationId, activationContext);
                 if(validate)
                 {
                     entry->Validate();
                 }
 
                 map_.insert(
-                    make_pair(
+                    std::make_pair(
                     activationContext->CodePackageInstanceId,
                     entry));
 
@@ -362,7 +360,7 @@ public:
 
 private:
     RwLock lock_;
-    map<CodePackageInstanceIdentifier, EntrySPtr> map_;
+    std::map<CodePackageInstanceIdentifier, EntrySPtr> map_;
     bool isClosed_;
 };
 
@@ -462,7 +460,7 @@ public:
         friend class ApplicationHost::RuntimeTable;
     };
 
-    typedef shared_ptr<Entry> EntrySPtr;
+    typedef std::shared_ptr<Entry> EntrySPtr;
 
     typedef std::function<bool(EntrySPtr const &)> Visitor;
 
@@ -486,7 +484,7 @@ public:
                 return ErrorCode(ErrorCodeValue::HostingFabricRuntimeAlreadyRegistered);
             }
 
-            map_.insert(make_pair(runtime->RuntimeId, make_shared<Entry>(runtime)));
+            map_.insert(std::make_pair(runtime->RuntimeId, std::make_shared<Entry>(runtime)));
         }
 
         return ErrorCode(ErrorCodeValue::Success);
@@ -512,7 +510,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Remove(wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
+    ErrorCode Remove(std::wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
     {
         {
             AcquireWriteLock writeLock(lock_);
@@ -535,7 +533,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Find(wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
+    ErrorCode Find(std::wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
     {
         {
             AcquireReadLock readLock(lock_);
@@ -574,9 +572,9 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    vector<FabricRuntimeImplSPtr> Close()
+    std::vector<FabricRuntimeImplSPtr> Close()
     {
-        vector<FabricRuntimeImplSPtr> removed;
+        std::vector<FabricRuntimeImplSPtr> removed;
         {
             AcquireWriteLock writeLock(lock_);
             if (!isClosed_)
@@ -597,7 +595,7 @@ public:
     }
 
 private:
-    map<wstring, EntrySPtr> map_;
+    std::map<std::wstring, EntrySPtr> map_;
     RwLock lock_;
     bool isClosed_;
 };
@@ -771,7 +769,7 @@ private:
             timeout,
             *request);
         auto operation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation){ OnGetFabricProcessSidRequestCompleted(operation); },
             thisSPtr);
@@ -888,7 +886,7 @@ private:
 
         auto requestTime = Stopwatch::Now();
         auto startHostRegistrationOperation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this, requestTime](AsyncOperationSPtr const & operation){ OnStartRegisterApplicationHostCompleted(operation, requestTime); },
             thisSPtr);
@@ -999,7 +997,7 @@ private:
 
         {
             AcquireWriteLock lock(owner_.nodeContextLock_);
-            owner_.nodeContext_ = make_shared<FabricNodeContext>(
+            owner_.nodeContext_ = std::make_shared<FabricNodeContext>(
                 replyBody.NodeName,
                 replyBody.NodeId,
                 replyBody.NodeInstanceId,
@@ -1041,7 +1039,7 @@ private:
             timeout,
             *request);
         auto finishHostRegistrationOperation = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation){ OnFinishRegisterApplicationHostCompleted(operation); },
             thisSPtr);
@@ -1117,7 +1115,7 @@ private:
 
     void OpenReplicatorFactory(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring nodeId;
+        std::wstring nodeId;
         {
             AcquireReadLock lock(owner_.nodeContextLock_);
             ASSERT_IFNOT(owner_.nodeContext_, "NodeContext should be available");
@@ -1386,13 +1384,13 @@ private:
 
     MessageUPtr CreateGetFabricProcessSidRequestMessage()
     {
-        MessageUPtr request = make_unique<Message>();
+        MessageUPtr request = std::make_unique<Message>();
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHostManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::GetFabricProcessSidRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateGetFabricProcessSidRequestMessage: Message={0}", *request);
 
-        return move(request);
+        return std::move(request);
     }
 
     MessageUPtr CreateStartRegisterApplicationHostRequestMessage()
@@ -1405,26 +1403,26 @@ private:
             owner_.hostContext_.IsCodePackageActivatorHost,
             timeoutHelper_.GetRemainingTime());
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHostManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::StartRegisterApplicationHostRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateStartRegisterApplicationHostRequest: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
     MessageUPtr CreateFinishRegisterApplicationHostRequestMessage()
     {
         FinishRegisterApplicationHostRequest requestBody(owner_.Id);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHostManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::FinishRegisterApplicationHostRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateFinishRegisterApplicationHostRequest: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -1689,7 +1687,7 @@ private:
             timeout,
             *request);
         auto unregisterHostRequest = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation){ OnUnregisterApplicationHostReplyRecevied(operation); },
             thisSPtr);
@@ -1824,7 +1822,7 @@ private:
             activityDescription_);
 
         {
-            auto runtimes = move(removedRuntimes_);
+            auto runtimes = std::move(removedRuntimes_);
             if (owner_.nodeHostProcessClosed_.load())
             {
                 // raise nodehost closed event, notify the exit handlers 
@@ -1914,20 +1912,20 @@ private:
     {
         UnregisterApplicationHostRequest requestBody(activityDescription, owner_.Id);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHostManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::UnregisterApplicationHostRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateUnregisterApplicationHostRequestMessage: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
     ActivityDescription activityDescription_;
     ApplicationHost & owner_;
     TimeoutHelper timeoutHelper_;
-    vector<FabricRuntimeImplSPtr> removedRuntimes_;
+    std::vector<FabricRuntimeImplSPtr> removedRuntimes_;
 };
 
 // ********************************************************************************************************************
@@ -1949,7 +1947,7 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
-        fabricRuntimeContextUPtr_(move(fabricRuntimeContextUPtr)),
+        fabricRuntimeContextUPtr_(std::move(fabricRuntimeContextUPtr)),
         fabricExitHandler_(fabricExitHandler),
         timeoutHelper_(timeout)
     {
@@ -2097,7 +2095,7 @@ protected:
             timeout,
             *request);
         auto registerRuntimeRequest = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation){ OnRegisterFabricRuntimeReplyReceived(operation); },
             thisSPtr);
@@ -2188,13 +2186,13 @@ private:
     {
         RegisterFabricRuntimeRequest requestBody(runtime_->GetRuntimeContext());
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricRuntimeManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::RegisterFabricRuntimeRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateRegisterFabricRuntimeRequestMessage: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -2215,7 +2213,7 @@ class ApplicationHost::UnregisterFabricRuntimeAsyncOperation :
 public:
     UnregisterFabricRuntimeAsyncOperation(
         ApplicationHost & owner,
-        wstring const & runtimeId,
+        std::wstring const & runtimeId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -2259,7 +2257,7 @@ private:
             timeout,
             *request);
         auto unregisterRuntimeRequest = owner_.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation){ OnUnregisterFabricRuntimeReplyReceived(operation); },
             thisSPtr);
@@ -2353,18 +2351,18 @@ private:
     {
         UnregisterFabricRuntimeRequest requestBody(runtimeId_);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricRuntimeManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::UnregisterFabricRuntimeRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateUnregisterFabricRuntimeRequestMessage: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
     ApplicationHost & owner_;
-    wstring const runtimeId_;
+    std::wstring const runtimeId_;
 };
 
 // ********************************************************************************************************************
@@ -2379,10 +2377,10 @@ class ApplicationHost::GetFactoryAndCreateInstanceAsyncOperation :
 public:
     GetFactoryAndCreateInstanceAsyncOperation(
         ApplicationHost & owner,
-        wstring const & runtimeId,
+        std::wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
-        wstring const & serviceName,
-        vector<std::uint8_t> const & initializationData,
+        std::wstring const & serviceName,
+        std::vector<std::uint8_t> const & initializationData,
         Guid const & partitionId,
         std::int64_t & instanceId,
         AsyncCallback const & callback,
@@ -2505,10 +2503,10 @@ class ApplicationHost::GetFactoryAndCreateReplicaAsyncOperation :
 public:
     GetFactoryAndCreateReplicaAsyncOperation(
         ApplicationHost & owner,
-        wstring const & runtimeId,
+        std::wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
-        wstring const & serviceName,
-        vector<std::uint8_t> const & initializationData,
+        std::wstring const & serviceName,
+        std::vector<std::uint8_t> const & initializationData,
         Guid const & partitionId,
         std::int64_t & replicaId,
         AsyncCallback const & callback,
@@ -2624,9 +2622,9 @@ private:
 //
 ApplicationHost::ApplicationHost(
     ApplicationHostContext const & hostContext,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & runtimeServiceAddress,
     PCCertContext certContext,
-    wstring const & serverThumbprint,
+    std::wstring const & serverThumbprint,
     bool useSystemServiceSharedLogSettings,
     KtlSystem * ktlSystem)
     : ComponentRoot(),
@@ -2658,25 +2656,25 @@ ApplicationHost::ApplicationHost(
     ASSERT_IF(hostContext_.HostId.length() == 0, "HostId must not be empty.");
     hostContext_.ProcessId = opensf::os::process_id();
 
-    auto runtimeTable = make_unique<RuntimeTable>(*this);
+    auto runtimeTable = std::make_unique<RuntimeTable>(*this);
 
-    auto ipcClient = make_unique<IpcClient>(
+    auto ipcClient = std::make_unique<IpcClient>(
         *this,
         Id,
         runtimeServiceAddress,
         true /* allow use of unreliable transport */,
         L"ApplicationHost");
 
-    auto ktlSystemWrapper = make_unique<KtlSystemWrapper>(
+    auto ktlSystemWrapper = std::make_unique<KtlSystemWrapper>(
         *this, 
         ktlSystem, 
         CommonConfig::GetConfig().UseGlobalKtlSystem);
 
     this->SetTraceId(L"AppHost-" + Id, Constants::ApplicationHostTraceIdMaxLength);
-    throttledIpcHealthReportingClient_ = make_shared<Client::IpcHealthReportingClient>(*this, *ipcClient.get(), true, this->get_TraceId(),
+    throttledIpcHealthReportingClient_ = std::make_shared<Client::IpcHealthReportingClient>(*this, *ipcClient.get(), true, this->get_TraceId(),
         Transport::Actor::ApplicationHostManager, HostingConfig::GetConfig().IsApplicationHostHealthReportingEnabled);
 
-    ipcHealthReportingClient_ = make_shared<Client::IpcHealthReportingClient>(*this, *ipcClient.get(), false, L"RAP", Transport::Actor::RA, true);
+    ipcHealthReportingClient_ = std::make_shared<Client::IpcHealthReportingClient>(*this, *ipcClient.get(), false, L"RAP", Transport::Actor::RA, true);
     
     // Invoke RAP via factory function
     Reliability::ReplicationComponent::ReplicatorFactoryConstructorParameters replicatorFactoryConstructorParameters;
@@ -2713,17 +2711,17 @@ ApplicationHost::ApplicationHost(
 #endif
 
     // Assignments
-    runtimeTable_ = move(runtimeTable);
-    ipcClient_ = move(ipcClient);
-    comReplicatorFactory_ = move(comReplicatorFactory);
-    comTransactionalReplicatorFactory_ = move(comTransactionalReplicatorFactory);
-    raProxy_ = move(raProxy);
+    runtimeTable_ = std::move(runtimeTable);
+    ipcClient_ = std::move(ipcClient);
+    comReplicatorFactory_ = std::move(comReplicatorFactory);
+    comTransactionalReplicatorFactory_ = std::move(comTransactionalReplicatorFactory);
+    raProxy_ = std::move(raProxy);
 #if !defined(PLATFORM_UNIX)
-    baProxy_ = isBackupRestoreServiceConfigured ? move(baProxy) : nullptr;
+    baProxy_ = isBackupRestoreServiceConfigured ? std::move(baProxy) : nullptr;
 #endif
-    auto codePackageTable = make_unique<CodePackageTable>(*this);
-    codePackageTable_ = move(codePackageTable);
-    ktlSystemWrapper_ = move(ktlSystemWrapper);
+    auto codePackageTable = std::make_unique<CodePackageTable>(*this);
+    codePackageTable_ = std::move(codePackageTable);
+    ktlSystemWrapper_ = std::move(ktlSystemWrapper);
 
     WriteNoise(
         TraceType,
@@ -2746,7 +2744,7 @@ AsyncOperationSPtr ApplicationHost::BeginCreateComFabricRuntime(
     AsyncOperationSPtr const & parent)
 {
     return BeginCreateComFabricRuntime(
-        move(FabricRuntimeContextUPtr()),
+        std::move(FabricRuntimeContextUPtr()),
         ComPointer<IFabricProcessExitHandler>(),
         timeout,
         callback,
@@ -2760,7 +2758,7 @@ AsyncOperationSPtr ApplicationHost::BeginCreateComFabricRuntime(
     AsyncOperationSPtr const & parent)
 {
     return BeginCreateComFabricRuntime(
-        move(FabricRuntimeContextUPtr()),
+        std::move(FabricRuntimeContextUPtr()),
         fabricExitHandler,
         timeout,
         callback,
@@ -2774,7 +2772,7 @@ AsyncOperationSPtr ApplicationHost::BeginCreateComFabricRuntime(
     AsyncOperationSPtr const & parent)
 {
     return BeginCreateComFabricRuntime(
-        move(fabricRuntimeContextUPtr),
+        std::move(fabricRuntimeContextUPtr),
         ComPointer<IFabricProcessExitHandler>(),
         timeout,
         callback,
@@ -2790,7 +2788,7 @@ AsyncOperationSPtr ApplicationHost::BeginCreateComFabricRuntime(
 {
     return AsyncOperation::CreateAndStart<CreateComFabricRuntimeAsyncOperation>(
         *this,
-        move(fabricRuntimeContextUPtr),
+        std::move(fabricRuntimeContextUPtr),
         fabricExitHandler,
         timeout,
         callback,
@@ -2812,12 +2810,12 @@ ErrorCode ApplicationHost::CreateBackupRestoreAgent(/* [out] */ ComPointer<ComFa
         return ErrorCodeValue::InvalidOperation;
     }
 
-    comBackupRestoreAgent = make_com<ComFabricBackupRestoreAgent>(make_shared<FabricBackupRestoreAgentImpl>(*this, *this));
+    comBackupRestoreAgent = make_com<ComFabricBackupRestoreAgent>(std::make_shared<FabricBackupRestoreAgentImpl>(*this, *this));
     return ErrorCode::Success();
 }
 #endif
 
-ErrorCode ApplicationHost::GetFabricRuntime(wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
+ErrorCode ApplicationHost::GetFabricRuntime(std::wstring const & runtimeId, /* [out] */ FabricRuntimeImplSPtr & runtime)
 {
     return runtimeTable_->Find(runtimeId, runtime);
 }
@@ -2854,11 +2852,11 @@ bool ApplicationHost::IsLeaseExpired()
 }
 
 AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateInstance(
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & serviceName,
-    vector<std::uint8_t> const & initializationData,
+    std::wstring const & serviceName,
+    std::vector<std::uint8_t> const & initializationData,
     Guid const & partitionId,
     std::int64_t instanceId,
     AsyncCallback const & callback,
@@ -2887,11 +2885,11 @@ ErrorCode ApplicationHost::EndGetFactoryAndCreateInstance(
 }
 
 AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateReplica(
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & serviceName,
-    vector<std::uint8_t> const & initializationData,
+    std::wstring const & serviceName,
+    std::vector<std::uint8_t> const & initializationData,
     Guid const & partitionId,
     std::int64_t replicaId,
     AsyncCallback const & callback,
@@ -2920,10 +2918,10 @@ ErrorCode ApplicationHost::EndGetFactoryAndCreateReplica(
 }
 
 ErrorCode ApplicationHost::GetHostInformation(
-    wstring & nodeIdOut,
+    std::wstring & nodeIdOut,
     std::uint64_t & nodeInstanceIdOut,
-    wstring & hostIdOut,
-    wstring & nodeNameOut)
+    std::wstring & hostIdOut,
+    std::wstring & nodeNameOut)
 {
     Hosting2::FabricNodeContextSPtr nodeContext;
     auto error = GetFabricNodeContext(nodeContext);
@@ -2958,7 +2956,7 @@ Common::ErrorCode ApplicationHost::OnCodePackageEvent(CodePackageEventDescriptio
 }
 
 ErrorCode ApplicationHost::GetCodePackageActivationContext(
-    /* [in] */ wstring const & runtimeId,
+    /* [in] */ std::wstring const & runtimeId,
     /* [out] */ ComPointer<IFabricCodePackageActivationContext> & outCodePackageActivationContext)
 {
     FabricRuntimeImplSPtr fabricRuntime;
@@ -3160,7 +3158,7 @@ ErrorCode ApplicationHost::EndRegisterFabricRuntime(
     return RegisterFabricRuntimeAsyncOperation::End(operation);
 }
 
-void ApplicationHost::UnregisterRuntimeAsync(wstring const & runtimeId)
+void ApplicationHost::UnregisterRuntimeAsync(std::wstring const & runtimeId)
 {
     auto operation = AsyncOperation::CreateAndStart<UnregisterFabricRuntimeAsyncOperation>(
         *this,
@@ -3249,9 +3247,9 @@ void ApplicationHost::ProcessInvalidateLeaseRequest(Message &, IpcReceiverContex
     }
 
     InvalidateLeaseReplyBody replyBody(result);
-    MessageUPtr reply = make_unique<Message>(replyBody);
+    MessageUPtr reply = std::make_unique<Message>(replyBody);
     WriteNoise(TraceType, TraceId, "Sending InvalidateLeaseReply. Message={0}, Body={1}", *reply, replyBody);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ApplicationHost::ProcessUpdateCodePackageContextRequest(Message & message, IpcReceiverContextUPtr & context)
@@ -3333,9 +3331,9 @@ void ApplicationHost::ProcessUpdateCodePackageContextRequest(Message & message, 
 
     UpdateCodePackageContextReply replyBody(error);
 
-    MessageUPtr reply = make_unique<Message>(replyBody);
+    MessageUPtr reply = std::make_unique<Message>(replyBody);
     WriteNoise(TraceType, TraceId, "Sending UpdateCodePackageContextReply. Message={0}, Body={1}", *reply, replyBody);
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 void ApplicationHost::ProcessCodePackageEventRequest(Message & message, IpcReceiverContextUPtr & context)
@@ -3362,11 +3360,11 @@ void ApplicationHost::ProcessCodePackageEventRequest(Message & message, IpcRecei
     auto error = this->OnCodePackageEvent(requestBody.CodePackageEvent);
 
     CodePackageEventNotificationReply replyBody(error);
-    auto reply = make_unique<Message>(move(replyBody));
+    auto reply = std::make_unique<Message>(std::move(replyBody));
     
     WriteNoise(TraceType, TraceId, "Sending {0}.", replyBody);
     
-    context->Reply(move(reply));
+    context->Reply(std::move(reply));
 }
 
 ErrorCode ApplicationHost::InitializeNodeHostMonitoring(std::uint32_t nodeHostProcessId)
@@ -3409,7 +3407,7 @@ ErrorCode ApplicationHost::InitializeLeaseMonitoring(NodeLeaseHandle leaseHandle
     // In case of container host use IPC for lease
     bool useDirectLease = hostContext_.IsContainerHost ? false : true;
 #endif
-    leaseMonitor_ = make_unique<LeaseMonitor>(*this, TraceId, *ipcClient_, leaseHandle, initialLeaseExpiration, leaseDuration, useDirectLease);
+    leaseMonitor_ = std::make_unique<LeaseMonitor>(*this, TraceId, *ipcClient_, leaseHandle, initialLeaseExpiration, leaseDuration, useDirectLease);
 
     WriteNoise(
         TraceType,
@@ -3450,7 +3448,7 @@ bool ApplicationHost::UnregisterNodeHostProcessClosedEventHandler(NodeHostProces
 
 void ApplicationHost::RaiseNodeHostProcessClosedEvent()
 {
-    wstring nodeId;
+    std::wstring nodeId;
     {
         AcquireReadLock lock(this->nodeContextLock_);
         if(!nodeContext_)

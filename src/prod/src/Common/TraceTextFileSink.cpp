@@ -25,8 +25,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
-
 namespace Common
 {
     WStringLiteral const Extension(L".trace");
@@ -120,8 +118,8 @@ namespace Common
             return;
         }
 
-        wstring fileName;
-        if (StringUtility::EndsWithCaseInsensitive(path_, wstring(Extension.begin(), Extension.end())))
+        std::wstring fileName;
+        if (StringUtility::EndsWithCaseInsensitive(path_, std::wstring(Extension.begin(), Extension.end())))
         {
             fileName = path_.substr(0, path_.size() - Extension.size());
         }
@@ -131,7 +129,7 @@ namespace Common
         }
 
         StringCollection options;
-        StringUtility::Split<wstring>(option_, options, L",");
+        StringUtility::Split<std::wstring>(option_, options, L",");
 
         bool foundSegmentOption = false;
         DateTime now = DateTime::Now();
@@ -140,13 +138,13 @@ namespace Common
         int maxFilesToKeep = DefaultMaxFilesToKeep;
         for (auto iter = options.begin(); iter != options.end(); iter++)
         {
-            wstring const& option = *iter;
+            std::wstring const& option = *iter;
             if (option == processNameOption_)
             {
-                wstring processPath;
+                std::wstring processPath;
                 Environment::GetExecutableFileName(processPath);
-                wstring processName = Path::GetFileName(processPath);
-                StringUtility::Replace<wstring>(processName, L".", L"_");
+                std::wstring processName = Path::GetFileName(processPath);
+                StringUtility::Replace<std::wstring>(processName, L".", L"_");
 
                 fileName += wformatString("-{0}", processName);
             }
@@ -176,7 +174,7 @@ namespace Common
             {
                 if (option.size() > (fileCountOption_.size() + 1) && option[fileCountOption_.size()] == L':')
                 {
-                    wstring fileCountString = option.substr(fileCountOption_.size() + 1, option.size() - (fileCountOption_.size() + 1));
+                    std::wstring fileCountString = option.substr(fileCountOption_.size() + 1, option.size() - (fileCountOption_.size() + 1));
                     maxFilesToKeep = Int32_Parse(fileCountString);
                 }
             }
@@ -186,7 +184,7 @@ namespace Common
                 ASSERT_IF(foundSegmentOption, "Trace file is already segemented on time or size.");
                 if (option.size() > (segmentHoursOption_.size() + 1) && option[segmentHoursOption_.size()] == L':')
                 {
-                    wstring segmentTimeStringInHours = option.substr(segmentHoursOption_.size() + 1, option.size() - (segmentHoursOption_.size() + 1));
+                    std::wstring segmentTimeStringInHours = option.substr(segmentHoursOption_.size() + 1, option.size() - (segmentHoursOption_.size() + 1));
                     int segmentTimeInHours = Int32_Parse(segmentTimeStringInHours);
                     foundSegmentOption = true;
                     segmentTime_ = CalculateCheckTime(now, segmentTimeInHours * 60);
@@ -198,7 +196,7 @@ namespace Common
                 ASSERT_IF(foundSegmentOption, "Trace file is already segemented on time or size.");
                 if (option.size() > (segmentMinutesOption_.size() + 1) && option[segmentMinutesOption_.size()] == L':')
                 {
-                    wstring segmentTimeStringInMins = option.substr(segmentMinutesOption_.size() + 1, option.size() - (segmentMinutesOption_.size() + 1));
+                    std::wstring segmentTimeStringInMins = option.substr(segmentMinutesOption_.size() + 1, option.size() - (segmentMinutesOption_.size() + 1));
                     int segmentTimeInMins = Int32_Parse(segmentTimeStringInMins);
                     foundSegmentOption = true;
                     segmentTime_ = CalculateCheckTime(now, segmentTimeInMins);
@@ -212,8 +210,8 @@ namespace Common
                 if (option.size() > (segmentSizeOption_.size() + 1) && option[segmentSizeOption_.size()] == L':')
                 {
                     Common::StringCollection sizeOptions;
-                    wstring sizeOptionsString = option.substr(segmentSizeOption_.size() + 1, option.size() - (segmentSizeOption_.size() + 1));
-                    StringUtility::Split<wstring>(sizeOptionsString, sizeOptions, L":");
+                    std::wstring sizeOptionsString = option.substr(segmentSizeOption_.size() + 1, option.size() - (segmentSizeOption_.size() + 1));
+                    StringUtility::Split<std::wstring>(sizeOptionsString, sizeOptions, L":");
                     
                     if (sizeOptions.size() > 0)
                     {
@@ -239,20 +237,20 @@ namespace Common
         if (!error.IsSuccess())
         {
             TraceConsoleSink::Write(LogLevel::Error, wformatString("Unable to open text trace file '{0}': {1}", fileName, error));
-            throw runtime_error(formatString("Unable to open text trace file '{0}': {1}", fileName, error));
+            throw std::runtime_error(formatString("Unable to open text trace file '{0}': {1}", fileName, error));
         }
 
         files_.push_back(fileName);
-        if (files_.size() > static_cast<size_t>(maxFilesToKeep))
+        if (files_.size() > static_cast<std::size_t>(maxFilesToKeep))
         {
             File::Delete(files_[0], NOTHROW());
             files_.erase(files_.begin());
         }
     }
 
-    wstring TraceTextFileSink::TimeToFileNameSuffix(DateTime const & now)
+    std::wstring TraceTextFileSink::TimeToFileNameSuffix(DateTime const & now)
     {
-        wstring result = wformatString("-{0:local}", now);
+        std::wstring result = wformatString("-{0:local}", now);
         return result.substr(0, 11) + L"-" + result.substr(12, 2) + L"-" + result.substr(15, 2);  
     }
 
@@ -287,7 +285,7 @@ namespace Common
         w.Write(',');
         w.WriteUnicodeBuffer(data);
 
-        size_t newLineIndex = 0;
+        std::size_t newLineIndex = 0;
         while ((newLineIndex = text.find('\n', newLineIndex)) != std::string::npos)
         {
             text[newLineIndex] = '\t';

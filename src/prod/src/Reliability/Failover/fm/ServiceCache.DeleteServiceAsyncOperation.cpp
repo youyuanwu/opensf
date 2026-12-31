@@ -12,7 +12,6 @@ import opensf.failover.fm.operations;
 
 #include "ServiceCache.DeleteServiceAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -20,7 +19,7 @@ using namespace Reliability::FailoverManagerComponent;
 
 ServiceCache::DeleteServiceAsyncOperation::DeleteServiceAsyncOperation(
     ServiceCache & serviceCache,
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     bool const isForce,
     std::uint64_t serviceInstance,
     AsyncCallback const& callback,
@@ -51,7 +50,7 @@ void ServiceCache::DeleteServiceAsyncOperation::OnStart(AsyncOperationSPtr const
     {
         serviceCache_.BeginCreateService(
             ServiceCache::GetTombstoneServiceDescription(),
-            vector<ConsistencyUnitDescription>(),
+            std::vector<ConsistencyUnitDescription>(),
             true, // IsCreateFromRebuild
             false, // IsServiceUpdateNeeded
             [this](AsyncOperationSPtr const& createOperation) { OnTombstoneServiceCreated(createOperation); },
@@ -106,7 +105,7 @@ void ServiceCache::DeleteServiceAsyncOperation::StartDeleteService(AsyncOperatio
         return;
     }
 
-    newServiceInfo_ = make_shared<ServiceInfo>(*lockedServiceInfo_);
+    newServiceInfo_ = std::make_shared<ServiceInfo>(*lockedServiceInfo_);
     newServiceInfo_->IsToBeDeleted = true;
     newServiceInfo_->IsForceDelete = isForce_;
     newServiceInfo_->AddDeleteOperation(thisSPtr);
@@ -128,7 +127,7 @@ void ServiceCache::DeleteServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOper
         ServiceInfoSPtr serviceInfo = newServiceInfo_;
 
         std::int64_t plbDuration(0);
-        serviceCache_.InternalUpdateServiceInfoCache(lockedServiceInfo_, move(newServiceInfo_), commitDuration, plbDuration);
+        serviceCache_.InternalUpdateServiceInfoCache(lockedServiceInfo_, std::move(newServiceInfo_), commitDuration, plbDuration);
 
         for (auto const& failoverUnitId : serviceInfo->FailoverUnitIds)
         {

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -30,9 +29,9 @@ UpgradeStubBase::UpgradeStubBase(
     activityId_(L"A"),
     startState_(state1->Name)
 {
-    AddToMap(move(state1));
-    AddToMap(move(state2));
-    AddToMap(move(state3));
+    AddToMap(std::move(state1));
+    AddToMap(std::move(state2));
+    AddToMap(std::move(state3));
 }
 
 void UpgradeStubBase::AddToMap(UpgradeStateDescriptionUPtr && state)
@@ -44,9 +43,9 @@ void UpgradeStubBase::AddToMap(UpgradeStateDescriptionUPtr && state)
 
     auto name = state->Name;
 
-    pair<UpgradeStateName::Enum, UpgradeStateDescriptionUPtr> p = make_pair(move(name), move(state));
+    std::pair<UpgradeStateName::Enum, UpgradeStateDescriptionUPtr> p = std::make_pair(std::move(name), std::move(state));
 
-    stateMap_.insert(move(p));
+    stateMap_.insert(std::move(p));
 }
 
 void UpgradeStubBase::SendReply()
@@ -59,7 +58,7 @@ void UpgradeStubBase::SendReply()
 
 UpgradeStateName::Enum UpgradeStubBase::GetStartState(RollbackSnapshotUPtr && rollbackSnapshot)
 {
-    rollbackSnapshotPassedAtStart_ = move(rollbackSnapshot);
+    rollbackSnapshotPassedAtStart_ = std::move(rollbackSnapshot);
     return startState_;
 }
 
@@ -106,5 +105,5 @@ UpgradeStateName::Enum UpgradeStubBase::ExitAsyncOperationState(
 
 RollbackSnapshotUPtr UpgradeStubBase::CreateRollbackSnapshot(UpgradeStateName::Enum state) const
 {
-    return make_unique<RollbackSnapshot>(state, UpgradeStubBase::DefaultSnapshotWereReplicasClosed);
+    return std::make_unique<RollbackSnapshot>(state, UpgradeStubBase::DefaultSnapshotWereReplicasClosed);
 }

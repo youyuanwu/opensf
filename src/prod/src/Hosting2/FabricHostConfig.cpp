@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/ComponentConfigMacros.h"
 #include "Common/Global.h"
@@ -14,7 +13,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.config;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -70,7 +68,7 @@ void FabricHostConfig::GetKeyValues(std::wstring const & section, StringMap & en
     this->config_.GetKeyValues(section, entries);
 }
 
-bool FabricHostConfig::IsConfigSettingEncrypted(wstring const & section, wstring const & key) const
+bool FabricHostConfig::IsConfigSettingEncrypted(std::wstring const & section, std::wstring const & key) const
 {
     bool isConfigSettingEncrypted;
     this->config_.ReadString(section, key, isConfigSettingEncrypted);

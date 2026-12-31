@@ -10,7 +10,6 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -50,7 +49,7 @@ public:
             return hr;
         }
 
-        auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+        auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
         hr = this->ComAsyncOperationContext::Initialize(root, callback);
         if (FAILED(hr)) 
         {
@@ -104,7 +103,7 @@ private:
 
 private:
     ComFabricTransportListener & owner_;
-    wstring serviceAddress_;
+    std::wstring serviceAddress_;
 };
 
 static const GUID CLSID_ComFabricTransportListener_CloseOperationContext =
@@ -142,7 +141,7 @@ public:
         {
             return hr;
         }
-        auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+        auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
         hr = this->ComAsyncOperationContext::Initialize(root, callback);
         
         if (FAILED(hr))
@@ -221,7 +220,7 @@ HRESULT ComFabricTransportListener::BeginOpen(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricTransportListener::EndOpen(
@@ -245,7 +244,7 @@ HRESULT  ComFabricTransportListener::BeginClose(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricTransportListener::EndClose(

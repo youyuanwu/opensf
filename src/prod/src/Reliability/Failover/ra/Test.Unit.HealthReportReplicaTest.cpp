@@ -6,6 +6,7 @@
 #include "ReplicaStateTypes.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.testing;
@@ -14,7 +15,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -64,7 +64,7 @@ struct Cases : TestHealthReportReplica
 void Cases::HealthReportReplicaStringRepresentationTest()
 {
     //NodeId is 14 in string because its a hex value
-    wstring expected = L"S/P InBuild 14 2";
+    std::wstring expected = L"S/P InBuild 14 2";
     auto hrp = GenerateHealthReportReplica(ReplicaRole::Secondary, ReplicaRole::Primary, true, ReconfigurationAgentComponent::ReplicaStates::InBuild, 2, 20);
 
     Verify::AreEqual(expected, hrp.GetStringRepresentation());
@@ -73,7 +73,7 @@ void Cases::HealthReportReplicaStringRepresentationTest()
 void Cases::HealthReportReplicaStringRepresentation2Test()
 {
     //NodeId is f in string because its a hex value
-    wstring expected = L"I/S Down f 6";
+    std::wstring expected = L"I/S Down f 6";
     auto hrp = GenerateHealthReportReplica(ReplicaRole::Idle, ReplicaRole::Secondary, false, ReconfigurationAgentComponent::ReplicaStates::Ready, 6, 15);
 
     Verify::AreEqual(expected, hrp.GetStringRepresentation());
@@ -82,7 +82,7 @@ void Cases::HealthReportReplicaStringRepresentation2Test()
 void Cases::HealthReportReplicaStringRepresentation3Test()
 {
     //NodeId is f in string because its a hex value
-    wstring expected = L"P/S Dropped 10 3";
+    std::wstring expected = L"P/S Dropped 10 3";
     auto hrp = GenerateHealthReportReplica(ReplicaRole::Primary, ReplicaRole::Secondary, false, ReconfigurationAgentComponent::ReplicaStates::Dropped, 3, 16);
 
     Verify::AreEqual(expected, hrp.GetStringRepresentation());

@@ -20,7 +20,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Transport;
 
 StringLiteral const TraceUpdate("Update");
@@ -41,7 +40,7 @@ UpdateManager::UpdateManager(SiteNode & siteNode)
     stepSize += LargeInteger::One; // half the number space size
     targets_.push_back(siteNode_.Id + stepSize);
 
-    while ((targets_.size() + 2) <= static_cast<size_t>(FederationConfig::GetConfig().MaxUpdateTarget) && (stepSize > LargeInteger::Zero))
+    while ((targets_.size() + 2) <= static_cast<std::size_t>(FederationConfig::GetConfig().MaxUpdateTarget) && (stepSize > LargeInteger::Zero))
     {
         stepSize >>= 1;
         targets_.push_back(siteNode_.Id + stepSize);
@@ -139,7 +138,7 @@ void UpdateManager::ProcessUpdateRequestMessage(Message & message, RequestReceiv
 
     TimeSpan delta = Stopwatch::Now() - updateRequest.RequestTime;
 
-    vector<VoteTicket> tickets;
+    std::vector<VoteTicket> tickets;
     siteNode_.GetVoteManager().GenerateGlobalLease(tickets);
 
     siteNode_.Table.ProcessGlobalTimeExchangeHeader(message, requestReceiverContext.FromWithSameInstance);
@@ -147,7 +146,7 @@ void UpdateManager::ProcessUpdateRequestMessage(Message & message, RequestReceiv
     ProcessIncomingRange(updateRequest.Range);
 
     UpdateReplyBody updateMessageBody(
-        GlobalLease(move(tickets), delta),
+        GlobalLease(std::move(tickets), delta),
         siteNode_.Table.GetCombinedNeighborHoodTokenRange(),
         updateRequest.IsToExponentialTarget);
 
@@ -155,7 +154,7 @@ void UpdateManager::ProcessUpdateRequestMessage(Message & message, RequestReceiv
     reply->AddBody(siteNode_.GetGlobalStore().AddOutputState(&(requestReceiverContext.From->Instance)), true);
 
     siteNode_.Table.AddGlobalTimeExchangeHeader(*reply, requestReceiverContext.From);
-    requestReceiverContext.Reply(move(reply));
+    requestReceiverContext.Reply(std::move(reply));
 }
 
 void UpdateManager::ProcessIncomingRange(NodeIdRange const & range)
@@ -176,7 +175,7 @@ bool UpdateManager::TryGetNonExponentialTarget(NodeIdRange const & neighborhoodR
             TimeSpan interval = now - ranges_[0].ReceiveTime;
             StopwatchTime expireTime = now - TimeSpan::FromTicks(interval.get_Ticks() / 2);
 
-            size_t i;
+            std::size_t i;
             for (i = 0; i < ranges_.size() && ranges_[i].ReceiveTime < expireTime; i++);
             ranges_.erase(ranges_.begin(), ranges_.begin() + i);
         }
@@ -198,8 +197,8 @@ bool UpdateManager::TryGetNonExponentialTarget(NodeIdRange const & neighborhoodR
     }
 
     LargeInteger maxGap = LargeInteger::Zero;
-    size_t offset = static_cast<size_t>(now.Ticks % gaps_.size());
-    for (size_t i = 0; i < gaps_.size(); i++)
+    std::size_t offset = static_cast<std::size_t>(now.Ticks % gaps_.size());
+    for (std::size_t i = 0; i < gaps_.size(); i++)
     {
         NodeIdRange const & gap = gaps_[offset];
         LargeInteger size = gap.Begin.SuccDist(gap.End);
@@ -302,13 +301,13 @@ void UpdateManager::RouteCallback(AsyncOperationSPtr const & contextSPtr, NodeId
     }
 }
 
-size_t UpdateManager::FindGapEndGreaterThan(NodeId target)
+std::size_t UpdateManager::FindGapEndGreaterThan(NodeId target)
 {
-    size_t lower = 0;
-    size_t upper = gaps_.size();
+    std::size_t lower = 0;
+    std::size_t upper = gaps_.size();
     while (lower < upper)
     {
-        size_t mid = (lower + upper) / 2;
+        std::size_t mid = (lower + upper) / 2;
         if (gaps_[mid].End <= target)
         {
             lower = mid + 1;
@@ -324,7 +323,7 @@ size_t UpdateManager::FindGapEndGreaterThan(NodeId target)
 
 void UpdateManager::AddGap(NodeIdRange const & gap)
 {
-    size_t index = FindGapEndGreaterThan(gap.End);
+    std::size_t index = FindGapEndGreaterThan(gap.End);
     gaps_.insert(gaps_.begin() + index, gap);
 }
 
@@ -341,9 +340,9 @@ void UpdateManager::AddRange(NodeIdRange const & range, bool newRange)
         ranges_.push_back(TimedRange(range, now));
     }
 
-    vector<NodeIdRange> newGaps;
+    std::vector<NodeIdRange> newGaps;
 
-    size_t index = FindGapEndGreaterThan(range.Begin);
+    std::size_t index = FindGapEndGreaterThan(range.Begin);
     while (gaps_.size() > 0)
     {
         if (index == gaps_.size())

@@ -11,20 +11,19 @@ import opensf.servicemodel.management;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace ClientServerTransport;
 
-GlobalWString UpgradeOrchestrationServiceTcpMessage::StartClusterConfigurationUpgradeAction = make_global<wstring>(L"StartClusterConfigurationUpgradeAction");
-GlobalWString UpgradeOrchestrationServiceTcpMessage::GetClusterConfigurationUpgradeStatusAction = make_global<wstring>(L"GetClusterConfigurationUpgradeStatusAction");
-GlobalWString UpgradeOrchestrationServiceTcpMessage::GetClusterConfigurationAction = make_global<wstring>(L"GetClusterConfigurationAction");
-GlobalWString UpgradeOrchestrationServiceTcpMessage::GetUpgradesPendingApprovalAction = make_global<wstring>(L"GetUpgradesPendingApprovalAction");
-GlobalWString UpgradeOrchestrationServiceTcpMessage::StartApprovedUpgradesAction = make_global<wstring>(L"StartApprovedUpgradesAction");
-GlobalWString UpgradeOrchestrationServiceTcpMessage::GetUpgradeOrchestrationServiceStateAction = make_global<wstring>(L"GetUpgradeOrchestrationServiceStateAction");
-GlobalWString UpgradeOrchestrationServiceTcpMessage::SetUpgradeOrchestrationServiceStateAction = make_global<wstring>(L"SetUpgradeOrchestrationServiceStateAction");
+GlobalWString UpgradeOrchestrationServiceTcpMessage::StartClusterConfigurationUpgradeAction = make_global<std::wstring>(L"StartClusterConfigurationUpgradeAction");
+GlobalWString UpgradeOrchestrationServiceTcpMessage::GetClusterConfigurationUpgradeStatusAction = make_global<std::wstring>(L"GetClusterConfigurationUpgradeStatusAction");
+GlobalWString UpgradeOrchestrationServiceTcpMessage::GetClusterConfigurationAction = make_global<std::wstring>(L"GetClusterConfigurationAction");
+GlobalWString UpgradeOrchestrationServiceTcpMessage::GetUpgradesPendingApprovalAction = make_global<std::wstring>(L"GetUpgradesPendingApprovalAction");
+GlobalWString UpgradeOrchestrationServiceTcpMessage::StartApprovedUpgradesAction = make_global<std::wstring>(L"StartApprovedUpgradesAction");
+GlobalWString UpgradeOrchestrationServiceTcpMessage::GetUpgradeOrchestrationServiceStateAction = make_global<std::wstring>(L"GetUpgradeOrchestrationServiceStateAction");
+GlobalWString UpgradeOrchestrationServiceTcpMessage::SetUpgradeOrchestrationServiceStateAction = make_global<std::wstring>(L"SetUpgradeOrchestrationServiceStateAction");
 
 void UpgradeOrchestrationServiceTcpMessage::WrapForUpgradeOrchestrationService()
 {

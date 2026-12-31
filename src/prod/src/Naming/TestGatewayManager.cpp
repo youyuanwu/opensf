@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace FabricGateway;
@@ -30,7 +29,7 @@ IGatewayManagerSPtr TestGatewayManager::CreateGatewayManager(
     FabricNodeConfigSPtr const &nodeConfig,
     ComponentRoot const &root)
 {
-    return shared_ptr<TestGatewayManager>(new TestGatewayManager(nodeConfig, root));
+    return std::shared_ptr<TestGatewayManager>(new TestGatewayManager(nodeConfig, root));
 }
 
 bool TestGatewayManager::RegisterGatewaySettingsUpdateHandler()
@@ -39,7 +38,7 @@ bool TestGatewayManager::RegisterGatewaySettingsUpdateHandler()
 }
 
 AsyncOperationSPtr TestGatewayManager::BeginActivateGateway(
-    wstring const &ipcServerAddress,
+    std::wstring const &ipcServerAddress,
     TimeSpan const &timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)

@@ -14,7 +14,6 @@ import std;
 import opensf.federation.events;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -63,7 +62,7 @@ protected:
             return nullptr;
         }
 
-        return make_unique<VoterStoreSequenceEntry>(newEpoch);
+        return std::make_unique<VoterStoreSequenceEntry>(newEpoch);
     }
 
 private:
@@ -361,7 +360,7 @@ void GlobalTimeManager::OnUpdateCompleted(AsyncOperationSPtr const & operation)
                 upperLimit_ = lowerLimit_ + decreaseInterval;
             }
 
-            TimeSpan delta = min(TimeSpan::FromTicks(decreaseInterval.get_Ticks() * (epoch - epoch_)), upperLimit_ - lowerLimit_);
+            TimeSpan delta = std::min(TimeSpan::FromTicks(decreaseInterval.get_Ticks() * (epoch - epoch_)), upperLimit_ - lowerLimit_);
             lowerLimit_ = lowerLimit_ + delta;
 
             site_.Table.IncreaseGlobalTimeUpperLimitForNodes(delta);

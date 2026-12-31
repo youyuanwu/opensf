@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -63,21 +62,21 @@ DebugParametersDescription const & DebugParametersDescription::operator=(DebugPa
 {
     if (this != &other)
     {
-        this->ExePath = move(other.ExePath);
-        this->Arguments = move(other.Arguments);
-        this->CodePackageLinkFolder = move(other.CodePackageLinkFolder);
-        this->ConfigPackageLinkFolder = move(other.ConfigPackageLinkFolder);
-        this->DataPackageLinkFolder = move(other.DataPackageLinkFolder);
-        this->LockFile = move(other.LockFile);
-        this->WorkingFolder = move(other.WorkingFolder);
-        this->DebugParametersFile = move(other.DebugParametersFile);
-        this->EnvironmentBlock = move(other.EnvironmentBlock);
-        this->EntryPointType = move(other.EntryPointType);
-        this->ContainerEntryPoints = move(other.ContainerEntryPoints);
-        this->ContainerMountedVolumes = move(other.ContainerMountedVolumes);
-        this->ContainerEnvironmentBlock = move(other.ContainerEnvironmentBlock);
-        this->ContainerLabels = move(other.ContainerLabels);
-        this->DisableReliableCollectionReplicationMode = move(other.DisableReliableCollectionReplicationMode);
+        this->ExePath = std::move(other.ExePath);
+        this->Arguments = std::move(other.Arguments);
+        this->CodePackageLinkFolder = std::move(other.CodePackageLinkFolder);
+        this->ConfigPackageLinkFolder = std::move(other.ConfigPackageLinkFolder);
+        this->DataPackageLinkFolder = std::move(other.DataPackageLinkFolder);
+        this->LockFile = std::move(other.LockFile);
+        this->WorkingFolder = std::move(other.WorkingFolder);
+        this->DebugParametersFile = std::move(other.DebugParametersFile);
+        this->EnvironmentBlock = std::move(other.EnvironmentBlock);
+        this->EntryPointType = std::move(other.EntryPointType);
+        this->ContainerEntryPoints = std::move(other.ContainerEntryPoints);
+        this->ContainerMountedVolumes = std::move(other.ContainerMountedVolumes);
+        this->ContainerEnvironmentBlock = std::move(other.ContainerEnvironmentBlock);
+        this->ContainerLabels = std::move(other.ContainerLabels);
+        this->DisableReliableCollectionReplicationMode = std::move(other.DisableReliableCollectionReplicationMode);
     }
     return *this;
 }
@@ -369,8 +368,8 @@ void DebugParametersDescription::clear()
 }
 
 bool DebugParametersDescription::AreEqual(
-    vector<wstring> const & first,
-    vector<wstring> const & second)
+    std::vector<std::wstring> const & first,
+    std::vector<std::wstring> const & second)
 {
     if (first.size() != second.size())
     {

@@ -10,6 +10,7 @@
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -19,7 +20,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     static Common::StringLiteral const ReliableOperationSenderTestSource("ReliableOpSenderTest");
@@ -38,7 +38,7 @@ namespace ReplicationUnitTest
     };
 
     class ReliableOperationSenderWrapper;
-    typedef shared_ptr<ReliableOperationSenderWrapper> ReliableOperationSenderWrapperSPtr;
+    typedef std::shared_ptr<ReliableOperationSenderWrapper> ReliableOperationSenderWrapperSPtr;
 
     enum TimerState { TimerEnabled, TimerDisabled, UnknownTimerState };
     enum SendWindowSizeState { SwsConstant, SwsReduced, SwsIncreased };
@@ -47,8 +47,8 @@ namespace ReplicationUnitTest
     {
     public:
 
-        static wstring const PartitionId;
-        static wstring const Purpose;
+        static std::wstring const PartitionId;
+        static std::wstring const Purpose;
         static DWORD const WaitMsec;
         static int const CheckRequestACKRetryCount;
         
@@ -74,14 +74,14 @@ namespace ReplicationUnitTest
         void CheckSender(
             FABRIC_SEQUENCE_NUMBER receivedLSN, 
             FABRIC_SEQUENCE_NUMBER quorumLSN, 
-            wstring const & expectedOps,
+            std::wstring const & expectedOps,
             TimerState expectedTimerState,
             SendWindowSizeState expectedSwsState = SwsConstant);
 
-        void CheckSws(size_t sws, SendWindowSizeState expectedSwsState);
+        void CheckSws(std::size_t sws, SendWindowSizeState expectedSwsState);
         
         void CheckRequestAck(std::uint64_t minExpectedValue);
-        void WaitUntilSWSReduced(size_t sws);
+        void WaitUntilSWSReduced(std::size_t sws);
 
         void Open();
 
@@ -89,13 +89,13 @@ namespace ReplicationUnitTest
         REConfigSPtr config_;
         OperationQueue queue_;
         ReliableOperationSender sender_;
-        vector<FABRIC_SEQUENCE_NUMBER> operationsSent_;
+        std::vector<FABRIC_SEQUENCE_NUMBER> operationsSent_;
         atomic_uint64 requestAckCount_;
-        size_t sendWindowSize_;
+        std::size_t sendWindowSize_;
     };
 
-    wstring const ReliableOperationSenderWrapper::PartitionId(Common::Guid::NewGuid().ToString());
-    wstring const ReliableOperationSenderWrapper::Purpose(L"REPL");
+    std::wstring const ReliableOperationSenderWrapper::PartitionId(Common::Guid::NewGuid().ToString());
+    std::wstring const ReliableOperationSenderWrapper::Purpose(L"REPL");
     DWORD const ReliableOperationSenderWrapper::WaitMsec = 500;
     int const ReliableOperationSenderWrapper::CheckRequestACKRetryCount = 20;
 
@@ -125,7 +125,7 @@ namespace ReplicationUnitTest
         auto config = CreateGenericConfig();
         config->InitialCopyQueueSize = 16;
         config->MaxCopyQueueSize = 16;
-        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestReceiveACKProgress",ReplicationEndpointId(),1, move(config));
+        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestReceiveACKProgress",ReplicationEndpointId(),1, std::move(config));
 
         ReliableOperationSenderWrapper & wrapper = *wrapperSPtr;
         wrapper.Open();
@@ -168,7 +168,7 @@ namespace ReplicationUnitTest
         auto config = CreateGenericConfig();
         config->InitialCopyQueueSize = 16;
         config->MaxCopyQueueSize = 16;
-        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestAddRemove",ReplicationEndpointId(), 1, move(config));
+        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestAddRemove",ReplicationEndpointId(), 1, std::move(config));
 
         ReliableOperationSenderWrapper & wrapper = *wrapperSPtr;
         wrapper.Open();
@@ -225,7 +225,7 @@ namespace ReplicationUnitTest
         auto config = CreateGenericConfig();
         config->InitialCopyQueueSize = 4;
         config->MaxCopyQueueSize = 4;
-        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestAddMoreThanContinuousSend", ReplicationEndpointId(), 1, move(config));
+        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestAddMoreThanContinuousSend", ReplicationEndpointId(), 1, std::move(config));
 
         ReliableOperationSenderWrapper & wrapper = *wrapperSPtr;
         wrapper.Open();
@@ -263,7 +263,7 @@ namespace ReplicationUnitTest
         config->InitialCopyQueueSize = 8;
         config->MaxCopyQueueSize = 0;
 
-        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestMaxSendingWindowSize1", ReplicationEndpointId(), 1, move(config));
+        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestMaxSendingWindowSize1", ReplicationEndpointId(), 1, std::move(config));
         ReliableOperationSenderWrapper & wrapper = *wrapperSPtr;
         wrapper.Open();
         wrapper.AddOps(1, 1, false /*shuffle*/);
@@ -283,7 +283,7 @@ namespace ReplicationUnitTest
         config->InitialCopyQueueSize = 2048;
         config->MaxCopyQueueSize = 0;
 
-        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestMaxSendingWindowSize2", ReplicationEndpointId(), 1, move(config));
+        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestMaxSendingWindowSize2", ReplicationEndpointId(), 1, std::move(config));
         ReliableOperationSenderWrapper & wrapper = *wrapperSPtr;
         wrapper.Open();
         wrapper.AddOps(1, 1, false /*shuffle*/);
@@ -315,7 +315,7 @@ namespace ReplicationUnitTest
         config->InitialCopyQueueSize = 8;
         config->MaxCopyQueueSize = 0;
 
-        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestMaxSendingWindowSize3", ReplicationEndpointId(), 1, move(config));
+        auto wrapperSPtr = std::make_shared<ReliableOperationSenderWrapper>(L"TestMaxSendingWindowSize3", ReplicationEndpointId(), 1, std::move(config));
         ReliableOperationSenderWrapper & wrapper = *wrapperSPtr;
         wrapper.Open();
         wrapper.AddOps(1, 1, false /*shuffle*/);
@@ -442,7 +442,7 @@ namespace ReplicationUnitTest
 
         auto it = items.begin();
 
-        while (it != end(items))
+        while (it != std::end(items))
         {
             if (it->first <= applyWatchMustBeStoppedAfter)
             {
@@ -483,7 +483,7 @@ namespace ReplicationUnitTest
         ReplicationEndpointId const & endpoint,
         FABRIC_REPLICA_ID const & id, 
         REConfigSPtr && config) 
-        :   config_(move(config)),
+        :   config_(std::move(config)),
             queue_(
                 PartitionId, 
                 description, 
@@ -508,7 +508,7 @@ namespace ReplicationUnitTest
                 -1),
             operationsSent_(),
             requestAckCount_(0),
-            sendWindowSize_(static_cast<size_t>(config_->InitialCopyQueueSize))
+            sendWindowSize_(static_cast<std::size_t>(config_->InitialCopyQueueSize))
     {
     }
 
@@ -550,7 +550,7 @@ namespace ReplicationUnitTest
     {
         // Enqueue the operations in order, 
         // but add them in sender shuffled if so specified
-        vector<ComOperationRawPtr> ops;
+        std::vector<ComOperationRawPtr> ops;
         for (auto i = fromLSN; i <= toLSN; ++i)
         {
             ComPointer<IFabricOperationData> op = make_com<ComTestOperation,IFabricOperationData>(L"Dummy op generated by ReliableOperationSender test");   
@@ -559,7 +559,7 @@ namespace ReplicationUnitTest
             metadata.SequenceNumber = i;
             metadata.Reserved = NULL;
             ComPointer<ComOperation> opPointer = make_com<ComUserDataOperation,ComOperation>(
-                move(op), 
+                std::move(op),
                 metadata);
 
             ComOperationRawPtr opRawPtr = opPointer.GetRawPointer();
@@ -572,16 +572,16 @@ namespace ReplicationUnitTest
         {
             if (ops.size() == 2)
             {
-                swap(ops[0], ops[1]);
+                std::swap(ops[0], ops[1]);
             }
             else
             {
                 random_shuffle(ops.begin(), ops.end());
             }
 
-            wstring shuffledOps;
+            std::wstring shuffledOps;
             StringWriter writer(shuffledOps);
-            for(size_t i = 0; i < ops.size(); ++i)
+            for(std::size_t i = 0; i < ops.size(); ++i)
             {
                 writer.Write(ops[i]->SequenceNumber);
                 writer.Write(L';');
@@ -605,7 +605,7 @@ namespace ReplicationUnitTest
         metadata.SequenceNumber = lsn;
         metadata.Reserved = NULL;
         ComPointer<ComOperation> opPointer = make_com<ComUserDataOperation,ComOperation>(
-            move(op), 
+            std::move(op),
             metadata);
 
         ComOperationRawPtr opRawPtr = opPointer.GetRawPointer();
@@ -627,7 +627,7 @@ namespace ReplicationUnitTest
     void ReliableOperationSenderWrapper::CheckSender(
         FABRIC_SEQUENCE_NUMBER receivedLSN,
         FABRIC_SEQUENCE_NUMBER quorumLSN,
-        wstring const & expectedOps,
+        std::wstring const & expectedOps,
         TimerState expectedTimerState,
         SendWindowSizeState expectedSwsState)
     {
@@ -640,9 +640,9 @@ namespace ReplicationUnitTest
         expect(actualQuorumLSN == quorumLSN) << Common::formatString("Quorum LSN: expected {0}, actual {1}", quorumLSN, actualQuorumLSN) << fatal;
         expect(actualReceivedLSN == receivedLSN) << Common::formatString("Received LSN: expected {0}, actual {1}", receivedLSN, actualReceivedLSN) << fatal;
 
-        list<std::pair<ComOperationRawPtr, Common::DateTime>> ops;
+        std::list<std::pair<ComOperationRawPtr, Common::DateTime>> ops;
         bool timerActive;
-        size_t sws;
+        std::size_t sws;
         sender_.Test_GetPendingOperationsCopy(ops, timerActive, sws);
         if (expectedTimerState == TimerEnabled)
         {
@@ -655,7 +655,7 @@ namespace ReplicationUnitTest
 
         CheckSws(sws, expectedSwsState);
         
-        wstring actualOps;
+        std::wstring actualOps;
         StringWriter writer(actualOps);
 
         auto it = ops.begin();
@@ -672,9 +672,9 @@ namespace ReplicationUnitTest
 
         expect(actualOps == expectedOps) << Common::formatString("Pending ops: expected \"{0}\", actual \"{1}\"", expectedOps, actualOps) << fatal;
 
-        wstring actual;
+        std::wstring actual;
         StringWriter writer2(actual);
-        for(size_t i = 0; i < operationsSent_.size(); ++i)
+        for(std::size_t i = 0; i < operationsSent_.size(); ++i)
         {
             writer2.Write(operationsSent_[i]);
             writer2.Write(L';');
@@ -683,7 +683,7 @@ namespace ReplicationUnitTest
         Trace.WriteInfo(ReliableOperationSenderTestSource, "Operations sent: \"{0}\"", actual);
     }
 
-    static wstring PrintSwsState(SendWindowSizeState state)
+    static std::wstring PrintSwsState(SendWindowSizeState state)
     {
         switch (state)
         {
@@ -695,7 +695,7 @@ namespace ReplicationUnitTest
     }
 
     void ReliableOperationSenderWrapper::CheckSws(
-        size_t sws,
+        std::size_t sws,
         SendWindowSizeState expectedSwsState)
     {
         Trace.WriteInfo(
@@ -707,7 +707,7 @@ namespace ReplicationUnitTest
         if (expectedSwsState == SwsConstant)
         {
             if (sws != sendWindowSize_ && 
-                sws != static_cast<size_t>(config_->InitialCopyQueueSize) &&
+                sws != static_cast<std::size_t>(config_->InitialCopyQueueSize) &&
                 sws != sendWindowSize_ / 2 /*accept one extra callback*/)
             {
                 expect(false) << "sws is not constant or defaulted to start capacity" << fatal;
@@ -753,16 +753,16 @@ namespace ReplicationUnitTest
         expect(requestAckCount > minExpectedValue) << Common::formatString("requestAckCount is {0}", requestAckCount) << fatal;
     }
 
-    void ReliableOperationSenderWrapper::WaitUntilSWSReduced(size_t sws)
+    void ReliableOperationSenderWrapper::WaitUntilSWSReduced(std::size_t sws)
     {
-        size_t reducedSws;
+        std::size_t reducedSws;
         for (int retry = 0; retry < CheckRequestACKRetryCount; retry++)
         {
             // Sleep more than retry interval and 
             // the timer callback should request ack
             std::this_thread::sleep_for(std::chrono::milliseconds(ReliableOperationSenderWrapper::WaitMsec));
     
-            list<std::pair<ComOperationRawPtr, Common::DateTime>> ops;
+            std::list<std::pair<ComOperationRawPtr, Common::DateTime>> ops;
             bool timerActive;
             sender_.Test_GetPendingOperationsCopy(ops, timerActive, reducedSws);
 

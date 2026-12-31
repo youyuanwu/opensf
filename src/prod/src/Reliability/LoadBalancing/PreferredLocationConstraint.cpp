@@ -10,7 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.constraints;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -90,7 +89,7 @@ void PreferredLocationSubspace::GetNodesForReplicaDrop(
 
     if (!blocklistedAndMoveInProgressNodes.empty())
     {
-        candidateNodes.Intersect([&](function<void(NodeEntry const *)> f)
+        candidateNodes.Intersect([&](std::function<void(NodeEntry const *)> f)
         {
             for (auto itNode = blocklistedAndMoveInProgressNodes.begin(); itNode != blocklistedAndMoveInProgressNodes.end(); ++itNode)
             {
@@ -100,7 +99,7 @@ void PreferredLocationSubspace::GetNodesForReplicaDrop(
     }
     else if (!moveInProgressReplicasNodes.empty())
     {
-        candidateNodes.Intersect([&](function<void(NodeEntry const *)> f)
+        candidateNodes.Intersect([&](std::function<void(NodeEntry const *)> f)
         {
             for (auto itNode = moveInProgressReplicasNodes.begin(); itNode != moveInProgressReplicasNodes.end(); ++itNode)
             {
@@ -110,7 +109,7 @@ void PreferredLocationSubspace::GetNodesForReplicaDrop(
     }
     else if (!blocklistedNodesWithReplicas.empty())
     {
-        candidateNodes.Intersect([&](function<void(NodeEntry const *)> f)
+        candidateNodes.Intersect([&](std::function<void(NodeEntry const *)> f)
         {
             for (auto itNode = blocklistedNodesWithReplicas.begin(); itNode != blocklistedNodesWithReplicas.end(); ++itNode)
             {
@@ -120,7 +119,7 @@ void PreferredLocationSubspace::GetNodesForReplicaDrop(
     }
     else if (!udNodesWithMoreThanQuorumReplicas.empty())
     {
-        candidateNodes.Intersect([&](function<void(NodeEntry const *)> f)
+        candidateNodes.Intersect([&](std::function<void(NodeEntry const *)> f)
         {
             for (auto itNode = udNodesWithMoreThanQuorumReplicas.begin(); itNode != udNodesWithMoreThanQuorumReplicas.end(); ++itNode)
             {
@@ -130,7 +129,7 @@ void PreferredLocationSubspace::GetNodesForReplicaDrop(
     }
     else if (!fdNodesWithMoreThanQuorumReplicas.empty())
     {
-        candidateNodes.Intersect([&](function<void(NodeEntry const *)> f)
+        candidateNodes.Intersect([&](std::function<void(NodeEntry const *)> f)
         {
             for (auto itNode = fdNodesWithMoreThanQuorumReplicas.begin(); itNode != fdNodesWithMoreThanQuorumReplicas.end(); ++itNode)
             {
@@ -152,11 +151,11 @@ bool PreferredLocationSubspace::IsNodeInOverloadedDomain(
 
     if (FaultDomainConstraint::GetTempAndBaseTrees(tempSolution, partition, isFaultDomain, false, replicaTreeTemp, replicaTreeBase, nodeTree))
     {
-        size_t level = 0;
-        size_t targetSegment = 0;
-        size_t childDomainsCount = 0;
-        size_t targetDomainReplicasTemp = 0;
-        size_t targetDomainReplicasBase = 0;
+        std::size_t level = 0;
+        std::size_t targetSegment = 0;
+        std::size_t childDomainsCount = 0;
+        std::size_t targetDomainReplicasTemp = 0;
+        std::size_t targetDomainReplicasBase = 0;
         auto& candidateNodeIndex = isFaultDomain ? node->FaultDomainIndex : node->UpgradeDomainIndex;
 
         if (FaultDomainConstraint::GetFirstChildSubDomain(
@@ -170,7 +169,7 @@ bool PreferredLocationSubspace::IsNodeInOverloadedDomain(
             targetDomainReplicasTemp,
             targetDomainReplicasBase))
         {
-            size_t replicaLimit = partition->MaxReplicasPerDomain;
+            std::size_t replicaLimit = partition->MaxReplicasPerDomain;
 
             if (childDomainsCount * replicaLimit < partition->TargetReplicaSetSize)
             {
@@ -194,7 +193,7 @@ bool PreferredLocationSubspace::PromoteSecondary(TempSolution const& tempSolutio
         return false;
     }
 
-    set<Common::TreeNodeIndex> const& upgradedUDs = PreferredLocationConstraint::GetUpgradedUDs(tempSolution, partition);
+    std::set<Common::TreeNodeIndex> const& upgradedUDs = PreferredLocationConstraint::GetUpgradedUDs(tempSolution, partition);
     if (!upgradedUDs.empty())
     {
         NodeSet nodesUpgradedUDs(candidateNodes);
@@ -244,11 +243,11 @@ ConstraintCheckResult PreferredLocationConstraint::CheckSolutionAndGenerateSubsp
                 ? (*(diagnosticsDataPtr->plbNodesPtr_)).at(r->Node->NodeIndex).NodeDescriptionObj.NodeName
                 : L"");
 
-            pref->AddBasicDiagnosticsInfo(move(info));
+            pref->AddBasicDiagnosticsInfo(std::move(info));
         }
     }
 
-    return ConstraintCheckResult(make_unique<PreferredLocationSubspace>(this), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<PreferredLocationSubspace>(this), std::move(invalidReplicas));
 }
 
 void PreferredLocationConstraint::GetTargetNodes(
@@ -267,7 +266,7 @@ void PreferredLocationConstraint::GetTargetNodes(
 
     bool hasPreferredLocations = partition->ExistsUpgradeLocation || !partition->StandByLocations.empty();
 
-    set<Common::TreeNodeIndex> const& upgradedUDs = PreferredLocationConstraint::GetUpgradedUDs(tempSolution, partition);
+    std::set<Common::TreeNodeIndex> const& upgradedUDs = PreferredLocationConstraint::GetUpgradedUDs(tempSolution, partition);
     bool hasUpgradeCompletedUDs = !upgradedUDs.empty();
 
     // preferred container placement is enabled if config for it is enabled and replica has some required images
@@ -300,7 +299,7 @@ void PreferredLocationConstraint::GetTargetNodes(
     }
 
     bool preferExistingReplicaLocations = tempSolution.OriginalPlacement->Settings.PreferExistingReplicaLocations;
-    candidateNodes.Intersect([=](function<void(NodeEntry const *)> f)
+    candidateNodes.Intersect([=](std::function<void(NodeEntry const *)> f)
     {
         // During singleton replica upgrade, there could be replicas which are not in upgrade,
         // but are correlated to the ones that are in upgrade (affinity or scaleout), 
@@ -379,7 +378,7 @@ bool PreferredLocationConstraint::CheckReplica(TempSolution const& tempSolution,
     }
 
     bool hasPreferredLocations = partition->ExistsUpgradeLocation || !partition->StandByLocations.empty();
-    set<Common::TreeNodeIndex> const& upgradedUDs = PreferredLocationConstraint::GetUpgradedUDs(tempSolution, partition);
+    std::set<Common::TreeNodeIndex> const& upgradedUDs = PreferredLocationConstraint::GetUpgradedUDs(tempSolution, partition);
     bool hasUpgradCompletedUDs = !upgradedUDs.empty();
 
     if (replica->IsNew && !hasPreferredLocations && !hasUpgradCompletedUDs)
@@ -398,7 +397,7 @@ bool PreferredLocationConstraint::CheckReplica(TempSolution const& tempSolution,
         }
         else
         {
-            auto it = find(partition->SecondaryUpgradeLocations.begin(), partition->SecondaryUpgradeLocations.end(), target);
+            auto it = std::find(partition->SecondaryUpgradeLocations.begin(), partition->SecondaryUpgradeLocations.end(), target);
             if (it != partition->SecondaryUpgradeLocations.end())
             {
                 return true;
@@ -406,8 +405,8 @@ bool PreferredLocationConstraint::CheckReplica(TempSolution const& tempSolution,
         }
     }
 
-    vector<NodeEntry const*> const& locations = replica->Partition->StandByLocations;
-    auto it = find(locations.begin(), locations.end(), target);
+    std::vector<NodeEntry const*> const& locations = replica->Partition->StandByLocations;
+    auto it = std::find(locations.begin(), locations.end(), target);
     if (it != locations.end())
     {
         return true;
@@ -435,7 +434,7 @@ bool PreferredLocationConstraint::CheckReplica(TempSolution const& tempSolution,
     return true;
 }
 
-set<Common::TreeNodeIndex> const& PreferredLocationConstraint::GetUpgradedUDs(TempSolution const& tempSolution, PartitionEntry const* partition)
+std::set<Common::TreeNodeIndex> const& PreferredLocationConstraint::GetUpgradedUDs(TempSolution const& tempSolution, PartitionEntry const* partition)
 {
 
     if (!tempSolution.OriginalPlacement->Settings.PreferUpgradedUDs)
@@ -443,7 +442,7 @@ set<Common::TreeNodeIndex> const& PreferredLocationConstraint::GetUpgradedUDs(Te
         return PreferredLocationConstraint::EmptyUpgradedUDs;
     }
 
-    set<Common::TreeNodeIndex> const& fabricUpgradedUDs = tempSolution.BaseSolution.OriginalPlacement->BalanceCheckerObj->UpgradeCompletedUDs;
+    std::set<Common::TreeNodeIndex> const& fabricUpgradedUDs = tempSolution.BaseSolution.OriginalPlacement->BalanceCheckerObj->UpgradeCompletedUDs;
 
     ApplicationEntry const* application = partition->Service->Application;
     if (!application)
@@ -451,7 +450,7 @@ set<Common::TreeNodeIndex> const& PreferredLocationConstraint::GetUpgradedUDs(Te
         return fabricUpgradedUDs;
     }
 
-    set<Common::TreeNodeIndex> const& applicationUpgradedUDs = application->UpgradeCompletedUDs;
+    std::set<Common::TreeNodeIndex> const& applicationUpgradedUDs = application->UpgradeCompletedUDs;
 
     if (!fabricUpgradedUDs.empty() && !applicationUpgradedUDs.empty())
     {
@@ -477,7 +476,7 @@ set<Common::TreeNodeIndex> const& PreferredLocationConstraint::GetUpgradedUDs(Te
             }
         }
 
-        set<Common::TreeNodeIndex> const& upgradedUDsToUse =
+        std::set<Common::TreeNodeIndex> const& upgradedUDsToUse =
             (fabricUpgradedUDs.size() > applicationUpgradedUDs.size()) ? fabricUpgradedUDs : applicationUpgradedUDs;
 
         return upgradedUDsToUse;
@@ -492,7 +491,7 @@ set<Common::TreeNodeIndex> const& PreferredLocationConstraint::GetUpgradedUDs(Te
 
 }
 
-bool PreferredLocationConstraint::CheckUpgradedUDs(set<Common::TreeNodeIndex> const& upgradedUDsToUse, NodeEntry const* target)
+bool PreferredLocationConstraint::CheckUpgradedUDs(std::set<Common::TreeNodeIndex> const& upgradedUDsToUse, NodeEntry const* target)
 {
     TreeNodeIndex const& targetUDindex = target->UpgradeDomainIndex;
     if (0 == targetUDindex.Length || upgradedUDsToUse.empty())

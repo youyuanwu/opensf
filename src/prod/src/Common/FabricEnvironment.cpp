@@ -26,25 +26,24 @@ import opensf.common.formatting;
 import opensf.common.strings;
 
 using namespace Common;
-using namespace std;
 
 // Environment variables
-GlobalWString FabricEnvironment::FabricDataRootEnvironmentVariable = make_global<wstring>(L"FabricDataRoot");
-GlobalWString FabricEnvironment::FabricRootEnvironmentVariable = make_global<wstring>(L"FabricRoot");
-GlobalWString FabricEnvironment::FabricBinRootEnvironmentVariable = make_global<wstring>(L"FabricBinRoot");
-GlobalWString FabricEnvironment::FabricLogRootEnvironmentVariable = make_global<wstring>(L"FabricLogRoot");
-GlobalWString FabricEnvironment::EnableCircularTraceSessionEnvironmentVariable = make_global<wstring>(L"EnableCircularTraceSession");
-GlobalWString FabricEnvironment::FabricCodePathEnvironmentVariable = make_global<wstring>(L"FabricCodePath");
-GlobalWString FabricEnvironment::HostedServiceNameEnvironmentVariable = make_global<wstring>(L"HostedServiceName");
-GlobalWString FabricEnvironment::FileConfigStoreEnvironmentVariable = make_global<wstring>(L"FabricConfigFileName");
-GlobalWString FabricEnvironment::PackageConfigStoreEnvironmentVariable = make_global<wstring>(L"FabricPackageFileName");
-GlobalWString FabricEnvironment::SettingsConfigStoreEnvironmentVariable = make_global<wstring>(L"FabricSettingsFileName");
-GlobalWString FabricEnvironment::RemoveNodeConfigurationEnvironmentVariable = make_global<wstring>(L"RemoveNodeConfiguration");
-GlobalWString FabricEnvironment::WindowsFabricRemoveNodeConfigurationRegValue = make_global<wstring>(L"RemoveNodeConfiguration");
-GlobalWString FabricEnvironment::FabricDnsServerIPAddressEnvironmentVariable = make_global<wstring>(L"FabricDnsServerIPAddress");
-GlobalWString FabricEnvironment::FabricIsolatedNetworkInterfaceNameEnvironmentVariable = make_global<wstring>(L"FabricIsolatedNetworkInterfaceName");
-GlobalWString FabricEnvironment::FabricHostServicePathEnvironmentVariable = make_global<wstring>(L"FabricHostServicePath");
-GlobalWString FabricEnvironment::UpdaterServicePathEnvironmentVariable = make_global<wstring>(L"UpdaterServicePath");
+GlobalWString FabricEnvironment::FabricDataRootEnvironmentVariable = make_global<std::wstring>(L"FabricDataRoot");
+GlobalWString FabricEnvironment::FabricRootEnvironmentVariable = make_global<std::wstring>(L"FabricRoot");
+GlobalWString FabricEnvironment::FabricBinRootEnvironmentVariable = make_global<std::wstring>(L"FabricBinRoot");
+GlobalWString FabricEnvironment::FabricLogRootEnvironmentVariable = make_global<std::wstring>(L"FabricLogRoot");
+GlobalWString FabricEnvironment::EnableCircularTraceSessionEnvironmentVariable = make_global<std::wstring>(L"EnableCircularTraceSession");
+GlobalWString FabricEnvironment::FabricCodePathEnvironmentVariable = make_global<std::wstring>(L"FabricCodePath");
+GlobalWString FabricEnvironment::HostedServiceNameEnvironmentVariable = make_global<std::wstring>(L"HostedServiceName");
+GlobalWString FabricEnvironment::FileConfigStoreEnvironmentVariable = make_global<std::wstring>(L"FabricConfigFileName");
+GlobalWString FabricEnvironment::PackageConfigStoreEnvironmentVariable = make_global<std::wstring>(L"FabricPackageFileName");
+GlobalWString FabricEnvironment::SettingsConfigStoreEnvironmentVariable = make_global<std::wstring>(L"FabricSettingsFileName");
+GlobalWString FabricEnvironment::RemoveNodeConfigurationEnvironmentVariable = make_global<std::wstring>(L"RemoveNodeConfiguration");
+GlobalWString FabricEnvironment::WindowsFabricRemoveNodeConfigurationRegValue = make_global<std::wstring>(L"RemoveNodeConfiguration");
+GlobalWString FabricEnvironment::FabricDnsServerIPAddressEnvironmentVariable = make_global<std::wstring>(L"FabricDnsServerIPAddress");
+GlobalWString FabricEnvironment::FabricIsolatedNetworkInterfaceNameEnvironmentVariable = make_global<std::wstring>(L"FabricIsolatedNetworkInterfaceName");
+GlobalWString FabricEnvironment::FabricHostServicePathEnvironmentVariable = make_global<std::wstring>(L"FabricHostServicePath");
+GlobalWString FabricEnvironment::UpdaterServicePathEnvironmentVariable = make_global<std::wstring>(L"UpdaterServicePath");
 
 #if defined(PLATFORM_UNIX)
 LinuxPackageManagerType::Enum FabricEnvironment::packageManagerType_ = LinuxPackageManagerType::Enum::Unknown;
@@ -61,7 +60,7 @@ LinuxPackageManagerType::Enum FabricEnvironment::packageManagerType_ = LinuxPack
 ErrorCode FabricEnvironment::GetStoreTypeAndLocation(
     ModuleHandle dllModule,
     /* [out] */ ConfigStoreType::Enum & storeType,
-    /* [out] */ wstring & storeLocation)
+    /* [out] */ std::wstring & storeLocation)
 {
     storeType = ConfigStoreType::Unknown;
     storeLocation.resize(0);
@@ -87,8 +86,8 @@ ErrorCode FabricEnvironment::GetStoreTypeAndLocation(
         return (File::Exists(storeLocation) ? ErrorCode(ErrorCodeValue::Success) : ErrorCode(ErrorCodeValue::NotFound));
     }
 
-    wstring executableFileName;
-    wstring executablePath;
+    std::wstring executableFileName;
+    std::wstring executablePath;
 
     // option 1: PACKAGE: check if Fabric.Package.Current.xml is present in [exepath]\\..
     Environment::GetExecutablePath(executablePath);
@@ -104,8 +103,8 @@ ErrorCode FabricEnvironment::GetStoreTypeAndLocation(
     }
 
     // option 2: PACKAGE: check if Fabric.Package.Current.xml is present in [dllModulePath]\\..
-    wstring dllModulePath;
-    wstring moduleFileName;
+    std::wstring dllModulePath;
+    std::wstring moduleFileName;
     auto moduleError = Environment::GetModuleFileName2(dllModule, moduleFileName);
     if (!moduleError.IsSuccess()) return moduleError;
     dllModulePath = Path::GetDirectoryName(moduleFileName);
@@ -153,7 +152,7 @@ ErrorCode FabricEnvironment::GetStoreTypeAndLocation(
     }
 
     // option 6: Settings: check if FabricHostSettings.xml is present in the dataroot
-    wstring fabricDataRoot;
+    std::wstring fabricDataRoot;
     auto error = GetFabricDataRoot(fabricDataRoot);
     if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::FabricDataRootNotFound))
     {
@@ -210,10 +209,10 @@ ErrorCode FabricEnvironment::GetStoreTypeAndLocation(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode FabricEnvironment::GetFabricVersion(/* [out] */ wstring & fabricVersion)
+ErrorCode FabricEnvironment::GetFabricVersion(/* [out] */ std::wstring & fabricVersion)
 {
 #if defined(PLATFORM_UNIX)
-    wstring versionFile = Path::Combine(Environment::GetExecutablePath(), L"ClusterVersion");
+    std::wstring versionFile = Path::Combine(Environment::GetExecutablePath(), L"ClusterVersion");
     File fileReader;
     auto error = fileReader.TryOpen(versionFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
     if (!error.IsSuccess())
@@ -222,9 +221,9 @@ ErrorCode FabricEnvironment::GetFabricVersion(/* [out] */ wstring & fabricVersio
     }
 
     std::int64_t fileSize = fileReader.size();
-    size_t size = static_cast<size_t>(fileSize);
+    std::size_t size = static_cast<std::size_t>(fileSize);
 
-    string text;
+    std::string text;
     text.resize(size);
     fileReader.Read(&text[0], static_cast<int>(size));
     fileReader.Close();
@@ -261,43 +260,43 @@ ErrorCode FabricEnvironment::GetLinuxPackageManagerType(/* [out] */ LinuxPackage
 }
 #endif
 
-ErrorCode FabricEnvironment::GetFabricRoot(/* [out] */ wstring & fabricRoot)
+ErrorCode FabricEnvironment::GetFabricRoot(/* [out] */ std::wstring & fabricRoot)
 {
     return GetFabricRoot(nullptr, fabricRoot);
 }
 
-ErrorCode FabricEnvironment::GetFabricRoot(wchar_t const * machineName, /* [out] */ wstring & fabricRoot)
+ErrorCode FabricEnvironment::GetFabricRoot(wchar_t const * machineName, /* [out] */ std::wstring & fabricRoot)
 {
     return GetRegistryKeyHelper(FabricConstants::FabricRootRegKeyName, FabricRootEnvironmentVariable, ErrorCodeValue::FabricDataRootNotFound, machineName, fabricRoot);
 }
 
-ErrorCode FabricEnvironment::GetFabricBinRoot(/* [out] */ wstring & fabricBinRoot)
+ErrorCode FabricEnvironment::GetFabricBinRoot(/* [out] */ std::wstring & fabricBinRoot)
 {
     return GetFabricBinRoot(nullptr, fabricBinRoot);
 
 }
 
-ErrorCode FabricEnvironment::GetFabricBinRoot(wchar_t const * machineName, /* [out] */ wstring & fabricBinRoot)
+ErrorCode FabricEnvironment::GetFabricBinRoot(wchar_t const * machineName, /* [out] */ std::wstring & fabricBinRoot)
 {
     return GetRegistryKeyHelper(FabricConstants::FabricBinRootRegKeyName, FabricBinRootEnvironmentVariable, ErrorCodeValue::FabricBinRootNotFound, machineName, fabricBinRoot);
 }
 
-ErrorCode FabricEnvironment::GetFabricCodePath(/* [out] */ wstring & fabricCodePath)
+ErrorCode FabricEnvironment::GetFabricCodePath(/* [out] */ std::wstring & fabricCodePath)
 {
     return GetFabricCodePath(nullptr, nullptr, fabricCodePath);
 }
 
-ErrorCode FabricEnvironment::GetFabricCodePath(wchar_t const * machineName, /* [out] */ wstring & fabricCodePath)
+ErrorCode FabricEnvironment::GetFabricCodePath(wchar_t const * machineName, /* [out] */ std::wstring & fabricCodePath)
 {
     return GetFabricCodePath(nullptr, machineName, fabricCodePath);
 }
 
-ErrorCode FabricEnvironment::GetFabricCodePath(ModuleHandle dllModule, /* [out] */ wstring & fabricCodePath)
+ErrorCode FabricEnvironment::GetFabricCodePath(ModuleHandle dllModule, /* [out] */ std::wstring & fabricCodePath)
 {
     return GetFabricCodePath(dllModule, nullptr, fabricCodePath);
 }
 
-ErrorCode FabricEnvironment::GetFabricCodePath(ModuleHandle dllModule, wchar_t const * machineName, /* [out] */ wstring & fabricCodePath)
+ErrorCode FabricEnvironment::GetFabricCodePath(ModuleHandle dllModule, wchar_t const * machineName, /* [out] */ std::wstring & fabricCodePath)
 {
     if (machineName == nullptr || machineName[0] == 0)
     {
@@ -325,7 +324,7 @@ ErrorCode FabricEnvironment::GetFabricCodePath(ModuleHandle dllModule, wchar_t c
         if (dllModule)
         {
             // incase of xcopy deployment return the path of the DLL (FabricCommon)
-            wstring moduleFileName;
+            std::wstring moduleFileName;
             auto moduleError = Environment::GetModuleFileName2(dllModule, moduleFileName);
             if (!moduleError.IsSuccess()) return moduleError;
 
@@ -346,22 +345,22 @@ ErrorCode FabricEnvironment::GetFabricCodePath(ModuleHandle dllModule, wchar_t c
     }
 }
 
-ErrorCode FabricEnvironment::GetFabricDataRoot(/* [out] */ wstring & fabricDataRoot)
+ErrorCode FabricEnvironment::GetFabricDataRoot(/* [out] */ std::wstring & fabricDataRoot)
 {
     return GetFabricDataRoot(nullptr, fabricDataRoot);
 }
 
-ErrorCode FabricEnvironment::GetFabricDataRoot(wchar_t const * machineName, /* [out] */ wstring & fabricDataRoot)
+ErrorCode FabricEnvironment::GetFabricDataRoot(wchar_t const * machineName, /* [out] */ std::wstring & fabricDataRoot)
 {
     return GetRegistryKeyHelper(FabricConstants::FabricDataRootRegKeyName, FabricDataRootEnvironmentVariable, ErrorCodeValue::FabricDataRootNotFound, machineName, fabricDataRoot);
 }
 
-ErrorCode FabricEnvironment::GetFabricLogRoot(/* [out] */ wstring & fabricLogRoot)
+ErrorCode FabricEnvironment::GetFabricLogRoot(/* [out] */ std::wstring & fabricLogRoot)
 {
     return GetFabricLogRoot(nullptr, fabricLogRoot);
 }
 
-ErrorCode FabricEnvironment::GetFabricLogRoot(wchar_t const * machineName, /* [out] */ wstring & fabricLogRoot)
+ErrorCode FabricEnvironment::GetFabricLogRoot(wchar_t const * machineName, /* [out] */ std::wstring & fabricLogRoot)
 {
     return GetRegistryKeyHelper(FabricConstants::FabricLogRootRegKeyName, FabricLogRootEnvironmentVariable, ErrorCodeValue::FabricLogRootNotFound, machineName, fabricLogRoot);
 }
@@ -380,17 +379,17 @@ ErrorCode FabricEnvironment::GetEnableCircularTraceSession(wchar_t const * machi
     return err;
 }
 
-ErrorCode FabricEnvironment::GetRemoveNodeConfigurationValue(/* [out] */ wstring & removeNodeConfigurationValue)
+ErrorCode FabricEnvironment::GetRemoveNodeConfigurationValue(/* [out] */ std::wstring & removeNodeConfigurationValue)
 {
     return GetRegistryKeyHelper(WindowsFabricRemoveNodeConfigurationRegValue, RemoveNodeConfigurationEnvironmentVariable, ErrorCodeValue::FabricRemoveConfigurationValueNotFound, nullptr, removeNodeConfigurationValue);
 }
 
-ErrorCode FabricEnvironment::GetFabricDnsServerIPAddress(/* [out] */ wstring & dnsServerIPAddress)
+ErrorCode FabricEnvironment::GetFabricDnsServerIPAddress(/* [out] */ std::wstring & dnsServerIPAddress)
 {
     return GetFabricDnsServerIPAddress(nullptr, dnsServerIPAddress);
 }
 
-ErrorCode FabricEnvironment::GetFabricDnsServerIPAddress(wchar_t const * machineName, /* [out] */ wstring & dnsServerIPAddress)
+ErrorCode FabricEnvironment::GetFabricDnsServerIPAddress(wchar_t const * machineName, /* [out] */ std::wstring & dnsServerIPAddress)
 {
     return GetRegistryKeyHelper(FabricConstants::FabricDnsServerIPAddressRegKeyName, FabricDnsServerIPAddressEnvironmentVariable, ErrorCodeValue::DnsServerIPAddressNotFound, machineName, dnsServerIPAddress);
 }
@@ -406,27 +405,27 @@ ErrorCode FabricEnvironment::GetFabricIsolatedNetworkInterfaceName(wchar_t const
         ErrorCodeValue::IsolatedNetworkInterfaceNameNotFound, machineName, isolatedNetworkInterfaceName);
 }
 
-ErrorCode FabricEnvironment::GetFabricHostServicePath(/* [out] */ wstring & fabricHostServicePath)
+ErrorCode FabricEnvironment::GetFabricHostServicePath(/* [out] */ std::wstring & fabricHostServicePath)
 {
     return GetFabricHostServicePath(nullptr, fabricHostServicePath);
 }
 
-ErrorCode FabricEnvironment::GetFabricHostServicePath(wchar_t const * machineName, /* [out] */ wstring & fabricHostServicePath)
+ErrorCode FabricEnvironment::GetFabricHostServicePath(wchar_t const * machineName, /* [out] */ std::wstring & fabricHostServicePath)
 {
     return GetRegistryKeyHelper(FabricConstants::FabricHostServicePathRegKeyName, FabricHostServicePathEnvironmentVariable, ErrorCodeValue::FabricHostServicePathNotFound, machineName, fabricHostServicePath);
 }
 
-ErrorCode FabricEnvironment::GetUpdaterServicePath(/* [out] */ wstring & updaterServicePath)
+ErrorCode FabricEnvironment::GetUpdaterServicePath(/* [out] */ std::wstring & updaterServicePath)
 {
     return GetUpdaterServicePath(nullptr, updaterServicePath);
 }
 
-ErrorCode FabricEnvironment::GetUpdaterServicePath(wchar_t const * machineName, /* [out] */ wstring & updaterServicePath)
+ErrorCode FabricEnvironment::GetUpdaterServicePath(wchar_t const * machineName, /* [out] */ std::wstring & updaterServicePath)
 {
     return GetRegistryKeyHelper(FabricConstants::UpdaterServicePathRegKeyName, UpdaterServicePathEnvironmentVariable, ErrorCodeValue::UpdaterServicePathNotFound, machineName, updaterServicePath);
 }
 
-ErrorCode FabricEnvironment::GetRegistryKeyHelper(const wstring & name, const wstring & environmentVariable, ErrorCode valueNotFound, wchar_t const * machineName, /* [out] */ wstring & value)
+ErrorCode FabricEnvironment::GetRegistryKeyHelper(const std::wstring & name, const std::wstring & environmentVariable, ErrorCode valueNotFound, wchar_t const * machineName, /* [out] */ std::wstring & value)
 {
     if (machineName == nullptr || machineName[0] == 0)
     {
@@ -455,12 +454,12 @@ ErrorCode FabricEnvironment::GetRegistryKeyHelper(const wstring & name, const ws
     }
 }
 
-ErrorCode FabricEnvironment::GetRegistryKeyHelper(const wstring & name, const wstring & environmentVariable, ErrorCode valueNotFound, wchar_t const * machineName, /* [out] */ std::uint32_t & value)
+ErrorCode FabricEnvironment::GetRegistryKeyHelper(const std::wstring & name, const std::wstring & environmentVariable, ErrorCode valueNotFound, wchar_t const * machineName, /* [out] */ std::uint32_t & value)
 {
     if (machineName == nullptr || machineName[0] == 0)
     {
 
-        wstring envValue;
+        std::wstring envValue;
         bool envVarFound = Environment::GetEnvironmentVariable(environmentVariable, envValue, Common::NOTHROW());
         if (envVarFound)
         {
@@ -486,9 +485,9 @@ ErrorCode FabricEnvironment::GetRegistryKeyHelper(const wstring & name, const ws
     }
 }
 
-ErrorCode FabricEnvironment::SetEtcConfigValue(const wstring & name, const wstring & value)
+ErrorCode FabricEnvironment::SetEtcConfigValue(const std::wstring & name, const std::wstring & value)
 {
-    wstring pathToConfigSetting = Path::Combine(FabricConstants::FabricEtcConfigPath, name);
+    std::wstring pathToConfigSetting = Path::Combine(FabricConstants::FabricEtcConfigPath, name);
     try
     {
         FileWriter fileWriter;
@@ -510,14 +509,14 @@ ErrorCode FabricEnvironment::SetEtcConfigValue(const wstring & name, const wstri
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FabricEnvironment::SetEtcConfigValue(const wstring & name, std::uint32_t value)
+ErrorCode FabricEnvironment::SetEtcConfigValue(const std::wstring & name, std::uint32_t value)
 {
     return SetEtcConfigValue(name, wformatString("{0}", value));
 }
 
-ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode valueNotFound, /* [out] */ wstring & value)
+ErrorCode FabricEnvironment::GetEtcConfigValue(const std::wstring & name, ErrorCode valueNotFound, /* [out] */ std::wstring & value)
 {
-    wstring pathToConfigSetting = Path::Combine(FabricConstants::FabricEtcConfigPath, name);
+    std::wstring pathToConfigSetting = Path::Combine(FabricConstants::FabricEtcConfigPath, name);
     if (!File::Exists(pathToConfigSetting))
     {
         return valueNotFound;
@@ -533,9 +532,9 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode v
         }
 
         std::int64_t fileSize = fileReader.size();
-        size_t size = static_cast<size_t>(fileSize);
+        std::size_t size = static_cast<std::size_t>(fileSize);
 
-        string text;
+        std::string text;
         text.resize(size);
         fileReader.Read(&text[0], static_cast<int>(size));
         fileReader.Close();
@@ -550,9 +549,9 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode v
     return Environment::Expand(value, value);
 }
 
-ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode valueNotFound, /* [out] */ std::uint32_t & value)
+ErrorCode FabricEnvironment::GetEtcConfigValue(const std::wstring & name, ErrorCode valueNotFound, /* [out] */ std::uint32_t & value)
 {
-    wstring stringValue;
+    std::wstring stringValue;
     auto err = GetEtcConfigValue(name, valueNotFound, stringValue);
     if (!err.IsSuccess())
     {
@@ -565,7 +564,7 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode v
     return ErrorCode::Success();
 }
 
-ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, ErrorCode valueNotFound, /* [out] */ wstring & value)
+ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const std::wstring & name, ErrorCode valueNotFound, /* [out] */ std::wstring & value)
 {
     if (!regKey.IsValid)
     {
@@ -580,7 +579,7 @@ ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const ws
     return Environment::Expand(value, value);
 }
 
-ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, ErrorCode valueNotFound, /* [out] */ std::uint32_t & value)
+ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const std::wstring & name, ErrorCode valueNotFound, /* [out] */ std::uint32_t & value)
 {
     if (!regKey.IsValid)
     {
@@ -595,52 +594,52 @@ ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const ws
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FabricEnvironment::SetFabricRoot(const wstring & fabricRoot)
+ErrorCode FabricEnvironment::SetFabricRoot(const std::wstring & fabricRoot)
 {
     return SetFabricRoot(fabricRoot, nullptr);
 }
 
-ErrorCode FabricEnvironment::SetFabricRoot(const wstring & fabricRoot, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetFabricRoot(const std::wstring & fabricRoot, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::FabricRootRegKeyName, fabricRoot, machineName);
 }
 
-ErrorCode FabricEnvironment::SetFabricBinRoot(const wstring & fabricBinRoot)
+ErrorCode FabricEnvironment::SetFabricBinRoot(const std::wstring & fabricBinRoot)
 {
     return SetFabricBinRoot(fabricBinRoot, nullptr);
 }
 
-ErrorCode FabricEnvironment::SetFabricBinRoot(const wstring & fabricBinRoot, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetFabricBinRoot(const std::wstring & fabricBinRoot, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::FabricBinRootRegKeyName, fabricBinRoot, machineName);
 }
 
-ErrorCode FabricEnvironment::SetFabricCodePath(const wstring & fabricCodePath)
+ErrorCode FabricEnvironment::SetFabricCodePath(const std::wstring & fabricCodePath)
 {
     return SetFabricCodePath(fabricCodePath, nullptr);
 }
 
-ErrorCode FabricEnvironment::SetFabricCodePath(const wstring & fabricCodePath, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetFabricCodePath(const std::wstring & fabricCodePath, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::FabricCodePathRegKeyName, fabricCodePath, machineName);
 }
 
-ErrorCode FabricEnvironment::SetFabricDataRoot(const wstring & fabricDataRoot)
+ErrorCode FabricEnvironment::SetFabricDataRoot(const std::wstring & fabricDataRoot)
 {
     return SetFabricDataRoot(fabricDataRoot, nullptr);
 }
 
-ErrorCode FabricEnvironment::SetFabricDataRoot(const wstring & fabricDataRoot, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetFabricDataRoot(const std::wstring & fabricDataRoot, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::FabricDataRootRegKeyName, fabricDataRoot, machineName);
 }
 
-ErrorCode FabricEnvironment::SetFabricLogRoot(const wstring & fabricLogRoot)
+ErrorCode FabricEnvironment::SetFabricLogRoot(const std::wstring & fabricLogRoot)
 {
     return SetFabricLogRoot(fabricLogRoot, nullptr);
 }
 
-ErrorCode FabricEnvironment::SetFabricLogRoot(const wstring & fabricLogRoot, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetFabricLogRoot(const std::wstring & fabricLogRoot, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::FabricLogRootRegKeyName, fabricLogRoot, machineName);
 }
@@ -685,7 +684,7 @@ ErrorCode FabricEnvironment::SetSfInstalledMoby(wchar_t const * fileContents)
 }
 #endif
 
-ErrorCode FabricEnvironment::SetRegistryKeyHelper(const wstring & name, const wstring & value, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetRegistryKeyHelper(const std::wstring & name, const std::wstring & value, wchar_t const * machineName)
 {
     if (machineName == nullptr || machineName[0] == 0)
     {
@@ -707,7 +706,7 @@ ErrorCode FabricEnvironment::SetRegistryKeyHelper(const wstring & name, const ws
     }
 }
 
-ErrorCode FabricEnvironment::SetRegistryKeyHelper(const wstring & name, std::uint32_t value, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetRegistryKeyHelper(const std::wstring & name, std::uint32_t value, wchar_t const * machineName)
 {
     if (machineName == nullptr || machineName[0] == 0)
     {
@@ -729,7 +728,7 @@ ErrorCode FabricEnvironment::SetRegistryKeyHelper(const wstring & name, std::uin
     }
 }
 
-ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, const wstring & value)
+ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const std::wstring & name, const std::wstring & value)
 {
     if (regKey.IsValid)
     {
@@ -742,7 +741,7 @@ ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const ws
 }
 
 
-ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, std::uint32_t value)
+ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const std::wstring & name, std::uint32_t value)
 {
     if (regKey.IsValid)
     {

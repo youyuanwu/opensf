@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -37,7 +36,7 @@ HealthEvaluationWithChildrenBase::HealthEvaluationWithChildrenBase(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     HealthEvaluationList && evaluations)
     : HealthEvaluationBase(kind, aggregatedHealthState)
-    , unhealthyEvaluations_(move(evaluations))
+    , unhealthyEvaluations_(std::move(evaluations))
 {
 }
 
@@ -46,14 +45,14 @@ HealthEvaluationWithChildrenBase::~HealthEvaluationWithChildrenBase()
 }
 
 Common::ErrorCode HealthEvaluationWithChildrenBase::GenerateDescriptionAndTrimIfNeeded(
-    size_t maxAllowedSize,
-    /* [in][out] */ size_t & currentSize)
+    std::size_t maxAllowedSize,
+    /* [in][out] */ std::size_t & currentSize)
 {
     // First generate description using all children, which may be needed for statistics
     this->SetDescription();
 
     // Estimate size without any unhealthy evaluations
-    auto evaluations = move(unhealthyEvaluations_);
+    auto evaluations = std::move(unhealthyEvaluations_);
 
     auto error = this->TryAdd(maxAllowedSize, currentSize);
     if (!error.IsSuccess()) { return error; }
@@ -62,7 +61,7 @@ Common::ErrorCode HealthEvaluationWithChildrenBase::GenerateDescriptionAndTrimIf
     error = HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(evaluations, maxAllowedSize, currentSize);
     if (error.IsSuccess() || !evaluations.empty())
     {
-        unhealthyEvaluations_ = move(evaluations);
+        unhealthyEvaluations_ = std::move(evaluations);
     }
 
     // Since the description fit, return success even if no child evaluation can be added.
@@ -75,14 +74,14 @@ void HealthEvaluationWithChildrenBase::GenerateDescription()
     HealthEvaluation::GenerateDescription(unhealthyEvaluations_);
 }
 
-wstring HealthEvaluationWithChildrenBase::GetUnhealthyEvaluationDescription(wstring const & indent) const
+std::wstring HealthEvaluationWithChildrenBase::GetUnhealthyEvaluationDescription(std::wstring const & indent) const
 {
-    wstring ret;
+    std::wstring ret;
     StringWriter writer(ret);
     writer.Write("{0}{1}", indent, description_);
     if (!unhealthyEvaluations_.empty())
     {
-        wstring newIndent = indent + L"  ";
+        std::wstring newIndent = indent + L"  ";
         for (auto const & eval : unhealthyEvaluations_)
         {
             // Write each child on a new line

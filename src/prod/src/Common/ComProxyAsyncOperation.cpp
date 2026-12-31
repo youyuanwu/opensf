@@ -5,8 +5,6 @@
 
 #include "Common/ComBaseImports.h"
 import opensf.fabriccommon;
-#include <memory>
-#include <utility>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
@@ -14,6 +12,8 @@ import opensf.fabriccommon;
 #include "Common/CommonConfig.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
+
+import std;
 
 namespace Common
 {

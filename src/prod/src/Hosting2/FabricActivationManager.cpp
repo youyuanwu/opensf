@@ -20,14 +20,13 @@ import opensf.common.tracing;
 import opensf.hosting.config;
 import opensf.hosting.process;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
 using namespace Hosting2;
 
 StringLiteral const TraceType_ActivationManager("FabricActivationManager");
-GlobalWString FabricActivationManager::SecurityGroupFileName = make_global<wstring>(L"WFAppGroupCleanup.txt");
+GlobalWString FabricActivationManager::SecurityGroupFileName = make_global<std::wstring>(L"WFAppGroupCleanup.txt");
 
 class FabricActivationManager::FabricSetupAsyncOperation: public AsyncOperation
 {
@@ -68,7 +67,7 @@ protected:
             return;
         }
 
-        wstring fabricDataRoot;
+        std::wstring fabricDataRoot;
         error = FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
         if (!error.IsSuccess())
         {
@@ -79,8 +78,8 @@ protected:
             return;
         }
 
-        wstring currentDir = Directory::GetCurrentDirectoryW();
-        wstring binPath;
+        std::wstring currentDir = Directory::GetCurrentDirectoryW();
+        std::wstring binPath;
         if(File::Exists(Path::Combine(currentDir, Hosting2::Constants::FabricSetup::ExeName)))
         {
             binPath = currentDir;
@@ -191,13 +190,13 @@ protected:
 
     ErrorCode FixupApplicationGroupMemberships()
     {
-        wstring dataPath;
+        std::wstring dataPath;
         auto error = FabricEnvironment::GetFabricDataRoot(dataPath);
         if (!error.IsSuccess())
         {
             WriteWarning(TraceType_ActivationManager, activationManager_.TraceId, "Failed to get fabricdatapath", error);
         }
-        wstring fullPath = Path::Combine(dataPath, *FabricActivationManager::SecurityGroupFileName);
+        std::wstring fullPath = Path::Combine(dataPath, *FabricActivationManager::SecurityGroupFileName);
         if (!File::Exists(fullPath))
         {
             error = ClearApplicationGroupMemberships();
@@ -220,7 +219,7 @@ protected:
                     return error;
                 }
 
-                wstring text;
+                std::wstring text;
                 text.append(L"Cleanup success");
                 std::string result;
                 StringUtility::UnicodeToAnsi(text, result);
@@ -266,12 +265,12 @@ protected:
             {
                 for (DWORD i = 0; i < entriesRead; i++)
                 {
-                    wstring comment(p->lgrpi1_comment);
-                    wstring name(p->lgrpi1_name);
+                    std::wstring comment(p->lgrpi1_comment);
+                    std::wstring name(p->lgrpi1_name);
                     if (StringUtility::StartsWithCaseInsensitive(name, *ApplicationPrincipals::GroupNamePrefix) &&
                         StringUtility::StartsWithCaseInsensitive(comment, *ApplicationPrincipals::WinFabAplicationLocalGroupComment))
                     {
-                        ErrorCode err = SecurityPrincipalHelper::SetLocalGroupMembers(name, vector<PSID>());
+                        ErrorCode err = SecurityPrincipalHelper::SetLocalGroupMembers(name, std::vector<PSID>());
                         WriteTrace(err.ToLogLevel(),
                             TraceType_ActivationManager,
                             this->activationManager_.TraceId,
@@ -387,7 +386,7 @@ private:
 
         if (!rules.empty())
         {
-            wstring traceId = activationManager_.TraceId;
+            std::wstring traceId = activationManager_.TraceId;
 
             //Cleanup firewall on a thread
             Threadpool::Post([rules, traceId]() {
@@ -504,7 +503,7 @@ private:
     {
         // This need to happen before FabricDCA is launched by FabricHost.
         // If this folder is not there FabricDCA will fail to monitor container log directory for runtime traces.
-        wstring fabricLogRoot;
+        std::wstring fabricLogRoot;
         auto error = FabricEnvironment::GetFabricLogRoot(fabricLogRoot);
         if (!error.IsSuccess())
         {
@@ -513,7 +512,7 @@ private:
             return;
         }
 
-        wstring fabricContainerLogRoot = Path::Combine(fabricLogRoot, L"Containers");
+        std::wstring fabricContainerLogRoot = Path::Combine(fabricLogRoot, L"Containers");
 
         if (!Directory::Exists(fabricContainerLogRoot))
         {
@@ -952,11 +951,11 @@ FabricActivationManager::FabricActivationManager(
     timerLock_(),
     certificateAclingManager_()
 {
-    auto activator = make_unique<ProcessActivator>(*this);
-    auto traceSessionManager = make_unique<TraceSessionManager>(*this);
+    auto activator = std::make_unique<ProcessActivator>(*this);
+    auto traceSessionManager = std::make_unique<TraceSessionManager>(*this);
 
-    processActivator_ = move(activator);
-    traceSessionManager_ = move(traceSessionManager);
+    processActivator_ = std::move(activator);
+    traceSessionManager_ = std::move(traceSessionManager);
 }
 
 FabricActivationManager::~FabricActivationManager()
@@ -1001,7 +1000,7 @@ AsyncOperationSPtr FabricActivationManager::OnBeginOpen(
 
 ErrorCode FabricActivationManager::Initialize()
 {
-    auto ipcServer = make_unique<IpcServer>(
+    auto ipcServer = std::make_unique<IpcServer>(
         *this,
         FabricHostConfig::GetConfig().ActivatorServiceAddress,
         FabricHostConfig::GetConfig().ActivatorServerId,
@@ -1035,21 +1034,21 @@ ErrorCode FabricActivationManager::Initialize()
         return error;
     }
 
-    ipcServer_ = move(ipcServer);
+    ipcServer_ = std::move(ipcServer);
 
-    auto serviceActivator = make_shared<HostedServiceActivationManager>(
+    auto serviceActivator = std::make_shared<HostedServiceActivationManager>(
         *this, // Common::ComponentRoot const &
         *this, // FabricActivationManager const &
         hostedServiceActivateHidden_,
         skipFabricSetup_);
-    serviceActivator_ = move(serviceActivator);
+    serviceActivator_ = std::move(serviceActivator);
 
-    auto processActivationManager = make_shared<ProcessActivationManager>(
+    auto processActivationManager = std::make_shared<ProcessActivationManager>(
         *this,
         *this);
-    processActivationManager_ = move(processActivationManager);
+    processActivationManager_ = std::move(processActivationManager);
 
-    fabricRestartManager_ = make_unique<FabricRestartManager>(
+    fabricRestartManager_ = std::make_unique<FabricRestartManager>(
         *this,
         *this);
 
@@ -1058,7 +1057,7 @@ ErrorCode FabricActivationManager::Initialize()
     if (geteuid() == 0)
 #endif
     {
-        certificateAclingManager_ = make_shared<CertificateAclingManager>(*this);
+        certificateAclingManager_ = std::make_shared<CertificateAclingManager>(*this);
     }
     return error;
 }

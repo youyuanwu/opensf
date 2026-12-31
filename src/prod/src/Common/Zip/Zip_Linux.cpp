@@ -31,7 +31,6 @@ import opensf.common.formatting;
 
 namespace Common
 {
-    using namespace std;
 
     int Zip::TryZipDirectory(
         wchar_t const * srcDirectoryPath,
@@ -46,10 +45,10 @@ namespace Common
             return ErrorCodeValue::OperationFailed;
         }
 
-        wstring const currentPath = Directory::GetCurrentDirectory();
+        std::wstring const currentPath = Directory::GetCurrentDirectory();
         Directory::SetCurrentDirectory(srcDirectoryPath);
-        vector<wstring> allDirectories = Directory::GetSubDirectories(L".", L"*", true /* fullpath */, false);
-        vector<wstring> allFiles = Directory::GetFiles(L".", L"*", true /* fullpath */, false);
+        std::vector<std::wstring> allDirectories = Directory::GetSubDirectories(L".", L"*", true /* fullpath */, false);
+        std::vector<std::wstring> allFiles = Directory::GetFiles(L".", L"*", true /* fullpath */, false);
         Directory::SetCurrentDirectory(currentPath);
 
         int err = ZIP_OK;
@@ -60,8 +59,8 @@ namespace Common
             {
                 directoryW = directoryW.substr(2, directoryW.length()-2);
             }
-            string directoryName = StringUtility::Utf16ToUtf8(directoryW);
-            string directoryNameFullPath = Path::Combine(StringUtility::Utf16ToUtf8(srcDirectoryPath), directoryName);
+            std::string directoryName = StringUtility::Utf16ToUtf8(directoryW);
+            std::string directoryNameFullPath = Path::Combine(StringUtility::Utf16ToUtf8(srcDirectoryPath), directoryName);
 
             // ensure directory ends with '/'
             if (directoryName[directoryName.length() -1] != '/')
@@ -82,8 +81,8 @@ namespace Common
             {
                 filenameW = filenameW.substr(2, filenameW.length() -2);
             }
-            string filename = StringUtility::Utf16ToUtf8(filenameW);
-            string filenameFullPath = Path::Combine(StringUtility::Utf16ToUtf8(srcDirectoryPath), filename);
+            std::string filename = StringUtility::Utf16ToUtf8(filenameW);
+            std::string filenameFullPath = Path::Combine(StringUtility::Utf16ToUtf8(srcDirectoryPath), filename);
 
             err = Zip::ArchiveEntry(zipFile, filename, filenameFullPath, errorMessageBuffer, errorMessageBufferSize);
             if (err != ZIP_OK)
@@ -99,12 +98,12 @@ namespace Common
 
     int Zip::ArchiveEntry(
         zipFile const & zipFile,
-        string const & filename,
-        string const & filenameFullPath,
+        std::string const & filename,
+        std::string const & filenameFullPath,
         wchar_t * errorMessageBuffer,
         int const errorMessageBufferSize)
     {
-        ifstream input(filenameFullPath.c_str(), ios::binary);
+        std::ifstream input(filenameFullPath.c_str(), std::ios::binary);
 
         zip_fileinfo zi;
 
@@ -133,14 +132,14 @@ namespace Common
             return err;
         }
 
-        size_t sizeRead;
-        vector<char> buff;
+        std::size_t sizeRead;
+        std::vector<char> buff;
         buff.resize(WRITEBUFFERSIZE);
 
         do
         {
             input.read(buff.data(), buff.size());
-            sizeRead = static_cast<size_t>(input.gcount());
+            sizeRead = static_cast<std::size_t>(input.gcount());
 
             if (sizeRead < buff.size() && !input.eof() && !input.good())
             {
@@ -174,7 +173,7 @@ namespace Common
     }
 
     void Zip::GetFileDate(
-        string filename,
+        std::string filename,
         tm_zip & tmzip)
     {
         DateTime lastWriteTime;
@@ -190,7 +189,7 @@ namespace Common
         tmzip.tm_year = st.tm_year + 1900;
     }
 
-    bool Zip::IsLargeFile(istream& inputStream)
+    bool Zip::IsLargeFile(std::istream& inputStream)
     {
         ZPOS64_T pos = 0;
         inputStream.seekg(0, std::ios::end);
@@ -259,7 +258,7 @@ namespace Common
             return err;
         }
 
-        string filenameStr = Path::Combine(StringUtility::Utf16ToUtf8(destDirectoryPath), filename_inzip);
+        std::string filenameStr = Path::Combine(StringUtility::Utf16ToUtf8(destDirectoryPath), filename_inzip);
         char * filename = filenameStr.data();
         // Is a directory
         if (filename[strlen(filename) - 1] == '/')
@@ -291,14 +290,14 @@ namespace Common
 
             }
 
-            ofstream outputFile(filename, ofstream::binary);
+            std::ofstream outputFile(filename, std::ofstream::binary);
             if (!outputFile.good())
             {
                 Zip::CopyFromString(wformatString(StringResource::Get(IDS_COMMON_UNIX_Unzip_Failure), wformatString("open file: {0}", filename), ""), errorMessageBuffer, errorMessageBufferSize);
                 return err;
             }
 
-            vector<char> buffer;
+            std::vector<char> buffer;
             buffer.resize(WRITEBUFFERSIZE);
 
             do
@@ -326,12 +325,12 @@ namespace Common
     }
 
     void Zip::CopyFromString(
-        wstring const & str,
+        std::wstring const & str,
         wchar_t * out,
         int outSize)
     {
         auto temp = str.c_str();
-        wcsncpy(out, temp, min(wcslen(temp) + 1, static_cast<size_t>(outSize)));
+        wcsncpy(out, temp, std::min(wcslen(temp) + 1, static_cast<std::size_t>(outSize)));
     }
 
     void Zip::ChangeFileDate(char const * filename, tm_unz tmuDate)

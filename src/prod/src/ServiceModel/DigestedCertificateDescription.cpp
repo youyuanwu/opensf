@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,9 +29,9 @@ DigestedCertificatesDescription::DigestedCertificatesDescription(DigestedCertifi
 }
 
 DigestedCertificatesDescription::DigestedCertificatesDescription(DigestedCertificatesDescription && other) :
-    RolloutVersionValue(move(other.RolloutVersionValue)),    
-    SecretsCertificate(move(other.SecretsCertificate)),
-    EndpointCertificates(move(other.EndpointCertificates))
+    RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    SecretsCertificate(std::move(other.SecretsCertificate)),
+    EndpointCertificates(std::move(other.EndpointCertificates))
 {
 }
 
@@ -52,9 +51,9 @@ DigestedCertificatesDescription const & DigestedCertificatesDescription::operato
 {
     if (this != & other)
     {
-        this->RolloutVersionValue = move(other.RolloutVersionValue);        
-        this->SecretsCertificate = move(other.SecretsCertificate);
-        this->EndpointCertificates = move(other.EndpointCertificates);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
+        this->SecretsCertificate = std::move(other.SecretsCertificate);
+        this->EndpointCertificates = std::move(other.EndpointCertificates);
     }
 
     return *this;
@@ -113,7 +112,7 @@ void DigestedCertificatesDescription::ReadFromXml(
         *SchemaNames::Element_DigestedCertificates,
         *SchemaNames::Namespace);
 
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);
@@ -168,7 +167,7 @@ ErrorCode DigestedCertificatesDescription::WriteToXml(XmlWriterUPtr const & xmlW
 	{
 		return er;
 	}
-	for (size_t i = 0; i < SecretsCertificate.size(); i++)
+	for (std::size_t i = 0; i < SecretsCertificate.size(); i++)
 	{
 		er = SecretsCertificate[i].WriteToXml(xmlWriter);
 		if (!er.IsSuccess())

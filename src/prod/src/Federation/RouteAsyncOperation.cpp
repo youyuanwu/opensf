@@ -15,7 +15,6 @@ import opensf.common.tracing;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
 
@@ -99,7 +98,7 @@ namespace Federation
                         true);
                 }
 
-                timer_->Change(min(this->retryTimeout_, remainingTime));
+                timer_->Change(std::min(this->retryTimeout_, remainingTime));
                 timeout = TimeSpan::MaxValue;
             }
 
@@ -133,7 +132,7 @@ namespace Federation
                     remainingTime);
 
                 siteNode_->pointToPointManager_->BeginPToPSendRequest(
-                    move(request),
+                    std::move(request),
                     to,
                     false,
                     PToPActor::Routing,
@@ -156,7 +155,7 @@ namespace Federation
                     remainingTime);
 
                 siteNode_->pointToPointManager_->RetryPToPSendRequest(
-                    move(request),
+                    std::move(request),
                     to, 
                     false,
                     PToPActor::Routing,

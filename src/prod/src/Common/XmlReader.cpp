@@ -18,12 +18,11 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceType_XmlReader = "XmlReader";
 
-ErrorCode XmlReader::Create(wstring const & fileName, /* [out] */ XmlReaderUPtr & reader)
+ErrorCode XmlReader::Create(std::wstring const & fileName, /* [out] */ XmlReaderUPtr & reader)
 {
     ComProxyXmlLiteReaderUPtr liteReader;
 
@@ -32,15 +31,15 @@ ErrorCode XmlReader::Create(wstring const & fileName, /* [out] */ XmlReaderUPtr 
     auto error = ComProxyXmlLiteReader::Create(uncPath, liteReader);
     if (!error.IsSuccess()) { return error; } 
 
-    reader = move(make_unique<XmlReader>(liteReader));
+    reader = std::move(std::make_unique<XmlReader>(liteReader));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode XmlReader::ReadXmlFile(
-    wstring const & fileName, 
-    wstring const & rootElementName,  
-    wstring const & namespaceUri, 
-    /* [out] */ wstring & xmlContent)
+    std::wstring const & fileName,
+    std::wstring const & rootElementName,
+    std::wstring const & namespaceUri,
+    /* [out] */ std::wstring & xmlContent)
 {
     auto error = ErrorCode(ErrorCodeValue::Success);
 
@@ -74,7 +73,7 @@ ErrorCode XmlReader::ReadXmlFile(
 }
 
 XmlReader::XmlReader(ComProxyXmlLiteReaderUPtr & xmlLiteReader)
-    : liteReader_(move(xmlLiteReader)),
+    : liteReader_(std::move(xmlLiteReader)),
     attrValues_()
 {
 }
@@ -84,7 +83,7 @@ XmlReader::~XmlReader()
 }
 
 
-bool XmlReader::IsStartElement(wstring const & localName, wstring const & namespaceUri, bool readAttrs)
+bool XmlReader::IsStartElement(std::wstring const & localName, std::wstring const & namespaceUri, bool readAttrs)
 {
     XmlNodeType nodeType = MoveToContent();
     bool success;
@@ -106,7 +105,7 @@ bool XmlReader::IsStartElement(wstring const & localName, wstring const & namesp
     return success;
 }
 
-void XmlReader::StartElement(wstring const & localName, wstring const & namespaceUri, bool readAttrs)
+void XmlReader::StartElement(std::wstring const & localName, std::wstring const & namespaceUri, bool readAttrs)
 {
     XmlNodeType nodeType = MoveToContent();
 
@@ -115,8 +114,8 @@ void XmlReader::StartElement(wstring const & localName, wstring const & namespac
         ThrowInvalidContent(::XmlNodeType_Element, nodeType);
     }
 
-    wstring nodeLocalName = GetLocalName();
-    wstring nodeNamespaceUri = GetNamespaceUri();
+    std::wstring nodeLocalName = GetLocalName();
+    std::wstring nodeNamespaceUri = GetNamespaceUri();
 
     if ((nodeLocalName != localName) || (nodeNamespaceUri != namespaceUri))
     {
@@ -166,7 +165,7 @@ void XmlReader::MoveToNextElement()
      Read(nodeType);
 }
 
-void XmlReader::SkipElement(wstring const & localName, wstring const & namespaceUri, bool isOptional)
+void XmlReader::SkipElement(std::wstring const & localName, std::wstring const & namespaceUri, bool isOptional)
 {
     if (isOptional && !IsStartElement(localName, namespaceUri, false)) return;
 
@@ -207,15 +206,15 @@ void XmlReader::SkipElement(wstring const & localName, wstring const & namespace
     }
 }
 
-bool XmlReader::HasAttribute(wstring const & attrName, wstring const & namespaceUri)
+bool XmlReader::HasAttribute(std::wstring const & attrName, std::wstring const & namespaceUri)
 {
     auto iter = attrValues_.find(GetFullyQualifiedName(namespaceUri, attrName));
     return (iter != attrValues_.end());
 }
 
-wstring XmlReader::ReadAttributeValue(wstring const & attrName, wstring const & namespaceUri, bool trim)
+std::wstring XmlReader::ReadAttributeValue(std::wstring const & attrName, std::wstring const & namespaceUri, bool trim)
 {
-    wstring key = GetFullyQualifiedName(namespaceUri, attrName);
+    std::wstring key = GetFullyQualifiedName(namespaceUri, attrName);
 
     auto iter = attrValues_.find(key);
     if (iter == attrValues_.end())
@@ -223,7 +222,7 @@ wstring XmlReader::ReadAttributeValue(wstring const & attrName, wstring const & 
         ThrowInvalidContent(L"Attribute: " + key, L"none");
     }
 
-    wstring retval = iter->second;
+    std::wstring retval = iter->second;
     if (trim)
     {
         StringUtility::TrimWhitespaces(retval);
@@ -232,9 +231,9 @@ wstring XmlReader::ReadAttributeValue(wstring const & attrName, wstring const & 
     return retval;
 }
 
-wstring XmlReader::ReadElementValue(bool trim)
+std::wstring XmlReader::ReadElementValue(bool trim)
 {
-    wstring retval;
+    std::wstring retval;
     ::XmlNodeType nodeType = GetNodeType();
     bool done = false;
     while(!done)
@@ -270,7 +269,7 @@ wstring XmlReader::ReadElementValue(bool trim)
     return retval;
 }
 
-wstring XmlReader::ReadOuterXml()
+std::wstring XmlReader::ReadOuterXml()
 {
     ::XmlNodeType nodeType = MoveToContent();
     if (nodeType != ::XmlNodeType_Element)
@@ -313,7 +312,7 @@ wstring XmlReader::ReadOuterXml()
     hr = memoryStream->Seek(position, STREAM_SEEK_SET, nullptr);
     ThrowIfNotSuccess(hr, L"memoryStream->Seek");
 
-    wstring result(size / sizeof(wchar_t), L'\0');
+    std::wstring result(size / sizeof(wchar_t), L'\0');
     ULONG read = 0;
     hr = memoryStream->Read(result.data(), static_cast<ULONG>(size), &read);
     ThrowIfNotSuccess(hr, L"memoryStream->Read");
@@ -391,7 +390,7 @@ void XmlReader::ReadAttributes()
     while(attrFound)
     {
         attrValues_.insert(
-            make_pair(
+            std::make_pair(
             GetFullyQualifiedName(), 
             GetValue()));
         attrFound = MoveToNextAttribute();
@@ -403,14 +402,14 @@ void XmlReader::ReadAttributes()
     }
 }
 
-wstring XmlReader::GetFullyQualifiedName()
+std::wstring XmlReader::GetFullyQualifiedName()
 {
     return GetFullyQualifiedName(GetNamespaceUri(), GetLocalName());
 }
 
-wstring XmlReader::GetFullyQualifiedName(wstring const & namespaceUri, wstring const & attrName)
+std::wstring XmlReader::GetFullyQualifiedName(std::wstring const & namespaceUri, std::wstring const & attrName)
 {
-    return wstring(namespaceUri + L":" + attrName);
+    return std::wstring(namespaceUri + L":" + attrName);
 }
 
 UINT XmlReader::GetAttributeCount()
@@ -449,18 +448,18 @@ UINT XmlReader::GetLinePosition()
     return linePosition;
 }
 
-wstring XmlReader::GetLocalName()
+std::wstring XmlReader::GetLocalName()
 {
-    wstring localName;
+    std::wstring localName;
     auto error = liteReader_->GetLocalName(localName);
     ThrowIfNotSuccess(error);
 
     return localName;
 }
 
-wstring XmlReader::GetNamespaceUri()
+std::wstring XmlReader::GetNamespaceUri()
 {
-    wstring namespaceUri;
+    std::wstring namespaceUri;
     auto error = liteReader_->GetNamespaceUri(namespaceUri);
     ThrowIfNotSuccess(error);
 
@@ -477,27 +476,27 @@ wstring XmlReader::GetNamespaceUri()
     return nodeType;
 }
 
-wstring XmlReader::GetPrefix()
+std::wstring XmlReader::GetPrefix()
 {
-    wstring prefix;
+    std::wstring prefix;
     auto error = liteReader_->GetPrefix(prefix);
     ThrowIfNotSuccess(error);
 
     return prefix;
 }
 
-wstring XmlReader::GetQualifiedName()
+std::wstring XmlReader::GetQualifiedName()
 {
-    wstring qualifiedName;
+    std::wstring qualifiedName;
     auto error = liteReader_->GetQualifiedName(qualifiedName);
     ThrowIfNotSuccess(error);
 
     return qualifiedName;
 }
 
-wstring XmlReader::GetValue()
+std::wstring XmlReader::GetValue()
 {
-    wstring value;
+    std::wstring value;
     auto error = liteReader_->GetValue(value);
     ThrowIfNotSuccess(error);
 
@@ -546,7 +545,7 @@ bool XmlReader::IsEmptyElement()
     return liteReader_->IsEmptyElement();
 }
 
-void XmlReader::ThrowUnexpectedEOF(wstring const & operationName)
+void XmlReader::ThrowUnexpectedEOF(std::wstring const & operationName)
 {
     WriteError(
         TraceType_XmlReader,
@@ -574,7 +573,7 @@ void XmlReader::ThrowInvalidContent(::XmlNodeType expectedContentType, ::XmlNode
     throw XmlException(ErrorCode(ErrorCodeValue::XmlInvalidContent));
 }
 
-void XmlReader::ThrowInvalidContent(wstring const & expectedContent, wstring const & actualContent)
+void XmlReader::ThrowInvalidContent(std::wstring const & expectedContent, std::wstring const & actualContent)
 {
     UINT lineNo = GetLineNumber();
     UINT linePos = GetLinePosition();
@@ -591,7 +590,7 @@ void XmlReader::ThrowInvalidContent(wstring const & expectedContent, wstring con
     throw XmlException(ErrorCode(ErrorCodeValue::XmlInvalidContent));
 }
 
-void XmlReader::ThrowIfNotSuccess(HRESULT hr, wstring const& operationNAme)
+void XmlReader::ThrowIfNotSuccess(HRESULT hr, std::wstring const& operationNAme)
 {
     if (hr != S_OK)
     {
@@ -604,7 +603,7 @@ void XmlReader::ThrowIfNotSuccess(HRESULT hr, wstring const& operationNAme)
     }
 }
 
-void XmlReader::ThrowIfNotSuccess(ErrorCode const & error, wstring const& operationNAme)
+void XmlReader::ThrowIfNotSuccess(ErrorCode const & error, std::wstring const& operationNAme)
 {
     if (!error.IsSuccess())
     {

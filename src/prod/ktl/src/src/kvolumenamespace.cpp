@@ -2,6 +2,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
+import std;
 import opensf.os.error;
 
 namespace fs = std::filesystem;

@@ -8,7 +8,6 @@
 import opensf.win32.scalars;
 import opensf.win32.certificates;
 import opensf.win32.errors;
-#include <limits>
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -21,7 +20,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType = "CryptoBitBlob";
 
@@ -29,7 +27,7 @@ CryptoBitBlob::CryptoBitBlob(unsigned int unusedBits) : unusedBits_(unusedBits)
 {
 }
 
-CryptoBitBlob::CryptoBitBlob(ByteBuffer && data) : data_(move(data))
+CryptoBitBlob::CryptoBitBlob(ByteBuffer && data) : data_(std::move(data))
 {
 }
 
@@ -52,15 +50,15 @@ bool CryptoBitBlob::operator != (CryptoBitBlob const & rhs) const
     return !(*this == rhs);
 }
 
-ErrorCode CryptoBitBlob::Initialize(wstring const & hexString)
+ErrorCode CryptoBitBlob::Initialize(std::wstring const & hexString)
 {
     // Normalize the input hex string to something like "3a 4b 2c ..."
-    wstring normalizedString = hexString;
+    std::wstring normalizedString = hexString;
     StringUtility::TrimWhitespaces(normalizedString);
     data_.reserve(normalizedString.size() / 2);
 
     // Add " " for number parsing if needed
-    if (normalizedString.find(L" ") == wstring::npos)
+    if (normalizedString.find(L" ") == std::wstring::npos)
     {
         for (int i = (int)normalizedString.size()-2; i >0; )
         {
@@ -73,7 +71,7 @@ ErrorCode CryptoBitBlob::Initialize(wstring const & hexString)
     while(!stringStream.eof())
     {
         unsigned int byteValue;
-        if((stringStream >> std::hex >> byteValue).fail() || (byteValue > numeric_limits<byte>().max()))
+        if((stringStream >> std::hex >> byteValue).fail() || (byteValue > std::numeric_limits<byte>().max()))
         {
             TraceError(
                 TraceTaskCodes::Common,

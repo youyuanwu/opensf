@@ -8,6 +8,7 @@ module;
 #include "Management/ClusterManager/ProcessProvisionContextAsyncOperationBase.h"
 
 export module opensf.clustermanager.operations;
+import std;
 
 // ReadPrefix relies on unqualified Common names. Parse both templates here
 // while their parameters are visible to Clang's delayed parser.

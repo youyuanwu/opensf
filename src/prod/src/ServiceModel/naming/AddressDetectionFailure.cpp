@@ -16,7 +16,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -44,10 +43,10 @@ namespace Naming
     }
 
     AddressDetectionFailure::AddressDetectionFailure(AddressDetectionFailure && other)
-      : name_(move(other.name_))
-      , partitionData_(move(other.partitionData_))
-      , error_(move(other.error_))
-      , storeVersion_(move(other.storeVersion_))
+      : name_(std::move(other.name_))
+      , partitionData_(std::move(other.partitionData_))
+      , error_(std::move(other.error_))
+      , storeVersion_(std::move(other.storeVersion_))
     {
     }
         
@@ -55,10 +54,10 @@ namespace Naming
     {
         if (this != &other)
         {
-            name_ = move(other.name_);
-            partitionData_ = move(other.partitionData_);
-            error_ = move(other.error_);
-            storeVersion_ = move(other.storeVersion_);
+            name_ = std::move(other.name_);
+            partitionData_ = std::move(other.partitionData_);
+            error_ = std::move(other.error_);
+            storeVersion_ = std::move(other.storeVersion_);
         }
 
         return *this;
@@ -132,7 +131,7 @@ namespace Naming
             storeVersion_);
     }
 
-    wstring AddressDetectionFailure::ToString() const
+    std::wstring AddressDetectionFailure::ToString() const
     {
         std::wstring product;
         Common::StringWriter writer(product);

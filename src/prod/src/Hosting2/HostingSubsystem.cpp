@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <iterator>
 #include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/RuntimeManagerTypes.h"
 #include "Hosting2/HostingHealthManager.h"
@@ -31,7 +32,6 @@ import std;
 import opensf.os.error;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Client;
 using namespace ClientServerTransport;
@@ -52,9 +52,9 @@ class HostingSubsystem::ServicePackageInstanceInfoMap
 private:
     struct InstanceInfo
     {
-        wstring ServiceName;
-        wstring PublicActivationId;
-        wstring ApplicationName;
+        std::wstring ServiceName;
+        std::wstring PublicActivationId;
+        std::wstring ApplicationName;
     };
 
     bool TryGetInstanceInfo(
@@ -90,7 +90,7 @@ public:
     bool TryGetActivationId(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        /* [out] */ wstring & activationId) const
+        /* [out] */ std::wstring & activationId) const
     {
         if (!activationContext.IsExclusive)
         {
@@ -112,7 +112,7 @@ public:
     bool TryGetServiceName(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        /* [out] */ wstring & serviceName) const
+        /* [out] */ std::wstring & serviceName) const
     {
         ASSERT_IFNOT(activationContext.IsExclusive, "ServiceName requested for shared service package activation.");
 
@@ -130,7 +130,7 @@ public:
     bool TryGetApplicationName(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        /* [out] */ wstring & applicationName) const
+        /* [out] */ std::wstring & applicationName) const
     {
         InstanceInfo instanceInfo;
         if (!TryGetInstanceInfo(servicePackageId, activationContext, instanceInfo))
@@ -143,13 +143,13 @@ public:
         return true;
     }
 
-    wstring GetOrAddActivationId(
+    std::wstring GetOrAddActivationId(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        wstring const & serviceName,
-        wstring const & applicationName)
+        std::wstring const & serviceName,
+        std::wstring const & applicationName)
     {
-        wstring activationId;
+        std::wstring activationId;
         if (this->TryGetActivationId(servicePackageId, activationContext, activationId))
         {
             return activationId;
@@ -173,7 +173,7 @@ public:
             info.PublicActivationId = Guid::NewGuid().ToString();
             info.ApplicationName = applicationName;
 
-            map_.insert(make_pair(key, info));
+            map_.insert(std::make_pair(key, info));
 
             WriteNoise(
                 TraceType,
@@ -189,7 +189,7 @@ public:
     }
 
 private:
-    wstring CreateKey(
+    std::wstring CreateKey(
         ServicePackageIdentifier const & servicePackageId, 
         ServicePackageActivationContext const & activationContext) const
     {
@@ -203,7 +203,7 @@ private:
     //
     // uses <ServicePackageIdentifier.ToString()>_<Guid.ToString()> as key.
     //
-    map<wstring, InstanceInfo, IsLessCaseInsensitiveComparer<wstring>> map_;
+    std::map<std::wstring, InstanceInfo, IsLessCaseInsensitiveComparer<std::wstring>> map_;
 };
 
 class HostingSubsystem::HostingSubsystemQueryHandler : public AsyncOperation
@@ -218,8 +218,8 @@ public:
         Common::AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
         , hostingQueryManager_(hostingQueryManager)
-        , request_(move(request))
-        , requestContext_(move(requestContext))
+        , request_(std::move(request))
+        , requestContext_(std::move(requestContext))
         , timeoutHelper_(timeout)
         , reply_()
     {
@@ -232,11 +232,11 @@ public:
     {
         auto casted = AsyncOperation::End<HostingSubsystemQueryHandler>(asyncOperation);
 
-        requestContext = move(casted->requestContext_);
+        requestContext = std::move(casted->requestContext_);
 
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
@@ -1176,11 +1176,11 @@ IHostingSubsystemSPtr Hosting2::HostingSubsystemFactory(HostingSubsystemConstruc
 HostingSubsystem::HostingSubsystem(
     ComponentRoot const & root,
     Federation::FederationSubsystem & federation,
-    wstring const & nodeWorkingDir,
+    std::wstring const & nodeWorkingDir,
     /* [in] */ FabricNodeConfigSPtr const & fabricNodeConfig,
     /* [in] */ Transport::IpcServer & ipcServer,
     bool serviceTypeBlocklistingEnabled,
-    wstring const & deploymentFolder,
+    std::wstring const & deploymentFolder,
     /* [in] */ KtlLogger::KtlLoggerNodeSPtr const & ktlLoggerNode)
     : RootedObject(root),
     nodeId_(federation.Id.ToString()),
@@ -1224,40 +1224,40 @@ HostingSubsystem::HostingSubsystem(
 
     nodeIdAsLargeInteger_ = nodeIdAsLargeInteger;
 
-    auto runtimeManager = make_unique<FabricRuntimeManager>(root, *this);
-    auto applicationManager = make_unique<ApplicationManager>(root, *this);    
-    auto downloadManager = make_unique<DownloadManager>(root, *this, fabricNodeConfig_);
-    auto deletionManager = make_unique<DeletionManager>(root, *this);
-    auto hostManager = make_unique<ApplicationHostManager>(root, *this);
-    auto typeHostManager = make_unique<GuestServiceTypeHostManager>(root, *this);
-    auto fabricUpgradeManager = make_unique<FabricUpgradeManager>(root, *this);
-    auto eventDispatcher = make_unique<EventDispatcher>(root, *this);
-    auto hostingQueryManager = make_unique<HostingQueryManager>(root, *this);
-    auto healthManager = make_unique<HostingHealthManager>(root, *this);
-    auto activatorClient = make_shared<FabricActivatorClient>(root, *this, nodeId_, fabricBinFolder_, federation_.Instance.getInstanceId());
-    auto restartManagerClient = make_shared<NodeRestartManagerClient>(root, *this, nodeId_);
-    auto svcPkgInstanceInfoMap = make_shared<ServicePackageInstanceInfoMap>(*this);
-    auto localResourceManager = make_unique<LocalResourceManager>(root, fabricNodeConfig_, *this);
-    auto localSecretServiceManager = make_unique<LocalSecretServiceManager>(root, *this);
-    auto dnsEnvManager = make_unique<DnsServiceEnvironmentManager>(root, *this);
+    auto runtimeManager = std::make_unique<FabricRuntimeManager>(root, *this);
+    auto applicationManager = std::make_unique<ApplicationManager>(root, *this);
+    auto downloadManager = std::make_unique<DownloadManager>(root, *this, fabricNodeConfig_);
+    auto deletionManager = std::make_unique<DeletionManager>(root, *this);
+    auto hostManager = std::make_unique<ApplicationHostManager>(root, *this);
+    auto typeHostManager = std::make_unique<GuestServiceTypeHostManager>(root, *this);
+    auto fabricUpgradeManager = std::make_unique<FabricUpgradeManager>(root, *this);
+    auto eventDispatcher = std::make_unique<EventDispatcher>(root, *this);
+    auto hostingQueryManager = std::make_unique<HostingQueryManager>(root, *this);
+    auto healthManager = std::make_unique<HostingHealthManager>(root, *this);
+    auto activatorClient = std::make_shared<FabricActivatorClient>(root, *this, nodeId_, fabricBinFolder_, federation_.Instance.getInstanceId());
+    auto restartManagerClient = std::make_shared<NodeRestartManagerClient>(root, *this, nodeId_);
+    auto svcPkgInstanceInfoMap = std::make_shared<ServicePackageInstanceInfoMap>(*this);
+    auto localResourceManager = std::make_unique<LocalResourceManager>(root, fabricNodeConfig_, *this);
+    auto localSecretServiceManager = std::make_unique<LocalSecretServiceManager>(root, *this);
+    auto dnsEnvManager = std::make_unique<DnsServiceEnvironmentManager>(root, *this);
 
-    runtimeManager_ = move(runtimeManager);
-    applicationManager_ = move(applicationManager);
-    downloadManager_ = move(downloadManager);
-    deletionManager_ = move(deletionManager);
-    hostManager_ = move(hostManager);
-    typeHostManager_ = move(typeHostManager);
-    localResourceManager_ = move(localResourceManager);
-    localSecretServiceManager_ = move(localSecretServiceManager);
+    runtimeManager_ = std::move(runtimeManager);
+    applicationManager_ = std::move(applicationManager);
+    downloadManager_ = std::move(downloadManager);
+    deletionManager_ = std::move(deletionManager);
+    hostManager_ = std::move(hostManager);
+    typeHostManager_ = std::move(typeHostManager);
+    localResourceManager_ = std::move(localResourceManager);
+    localSecretServiceManager_ = std::move(localSecretServiceManager);
 
-    fabricUpgradeManager_ = move(fabricUpgradeManager);
-    eventDispatcher_ = move(eventDispatcher);
-    hostingQueryManager_ = move(hostingQueryManager);
-    healthManager_ = move(healthManager);
-    fabricActivatorClient_ = move(activatorClient);
-    nodeRestartManagerClient_ = move(restartManagerClient);
-    svcPkgInstanceInfoMap_ = move(svcPkgInstanceInfoMap);
-    dnsEnvManager_ = move(dnsEnvManager);
+    fabricUpgradeManager_ = std::move(fabricUpgradeManager);
+    eventDispatcher_ = std::move(eventDispatcher);
+    hostingQueryManager_ = std::move(hostingQueryManager);
+    healthManager_ = std::move(healthManager);
+    fabricActivatorClient_ = std::move(activatorClient);
+    nodeRestartManagerClient_ = std::move(restartManagerClient);
+    svcPkgInstanceInfoMap_ = std::move(svcPkgInstanceInfoMap);
+    dnsEnvManager_ = std::move(dnsEnvManager);
 
     WriteInfo(
         TraceType,
@@ -1382,7 +1382,7 @@ ErrorCode HostingSubsystem::IncrementUsageCount(
     }
     else
     {
-        wstring svcPkgPublicActivationId;
+        std::wstring svcPkgPublicActivationId;
         auto res = this->svcPkgInstanceInfoMap_->TryGetActivationId(
             serviceTypeId.ServicePackageId, 
             activationContext, 
@@ -1403,7 +1403,7 @@ void HostingSubsystem::DecrementUsageCount(
 {
     if (!serviceTypeId.ApplicationId.IsAdhoc())
     {
-        wstring svcPkgPublicActivationId;
+        std::wstring svcPkgPublicActivationId;
         auto res = this->svcPkgInstanceInfoMap_->TryGetActivationId(
             serviceTypeId.ServicePackageId,
             activationContext,
@@ -1435,8 +1435,8 @@ ErrorCode HostingSubsystem::FindServiceTypeRegistration(
 
 ErrorCode HostingSubsystem::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
-    wstring const & applicationName,
-    /* [out] */ wstring & hostId)
+    std::wstring const & applicationName,
+    /* [out] */ std::wstring & hostId)
 {
     return FabricRuntimeManagerObj->GetHostId(
         versionedServiceTypeId,
@@ -1446,9 +1446,9 @@ ErrorCode HostingSubsystem::GetHostId(
 
 ErrorCode HostingSubsystem::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     ServicePackageActivationContext const & activationContext,
-    /* [out] */ wstring & hostId)
+    /* [out] */ std::wstring & hostId)
 {
     return FabricRuntimeManagerObj->GetHostId(
         versionedServiceTypeId,
@@ -1571,7 +1571,7 @@ ErrorCode HostingSubsystem::EndFabricUpgrade(
 }
 
 AsyncOperationSPtr HostingSubsystem::BeginTerminateServiceHost(
-    wstring const & hostId,
+    std::wstring const & hostId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -1672,8 +1672,8 @@ bool HostingSubsystem::UnregisterSendAvailableContainerImagesEventHandler(
 
 ErrorCode HostingSubsystem::GetDeploymentFolder(
     /* [in] */ FabricNodeConfig & fabricNodeConfig,
-    wstring const & nodeWorkingDirectory,
-    /* [out] */ wstring & deploymentFolder)
+    std::wstring const & nodeWorkingDirectory,
+    /* [out] */ std::wstring & deploymentFolder)
 {
     ErrorCode error(ErrorCodeValue::Success);
     
@@ -1710,9 +1710,9 @@ ErrorCode HostingSubsystem::GetDeploymentFolder(
 }
 
 
-wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(/* [in] */ FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
+std::wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(/* [in] */ FabricNodeConfig & fabricNodeConfig, std::wstring const & nodeWorkingDirectory)
 {
-    wstring fabricUpgradedeploymentFolder(ManagementConfig::GetConfig().FabricUpgradeDeploymentDirectory);
+    std::wstring fabricUpgradedeploymentFolder(ManagementConfig::GetConfig().FabricUpgradeDeploymentDirectory);
     if (fabricUpgradedeploymentFolder.empty())
     {
         // deployment folder path is not specified, use the node working directory
@@ -1733,9 +1733,9 @@ wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(/* [in] */ FabricNode
 }
 
 
-wstring HostingSubsystem::GetImageCacheFolder(/* [in] */ FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
+std::wstring HostingSubsystem::GetImageCacheFolder(/* [in] */ FabricNodeConfig & fabricNodeConfig, std::wstring const & nodeWorkingDirectory)
 {
-    wstring imageCacheFolder(ManagementConfig::GetConfig().ImageCacheDirectory);
+    std::wstring imageCacheFolder(ManagementConfig::GetConfig().ImageCacheDirectory);
 
     if (ManagementConfig::GetConfig().ImageCachingEnabled)
     {
@@ -1811,8 +1811,8 @@ void HostingSubsystem::RequestMessageHandler(Transport::MessageUPtr & message, R
     auto selfRoot = this->Root.CreateComponentRoot();
 
     BeginProcessRequest(
-        move(message),
-        move(requestReceiverContext),
+        std::move(message),
+        std::move(requestReceiverContext),
         timeout,
         [this, selfRoot, activityId](AsyncOperationSPtr const & asyncOperation) mutable
     {
@@ -1829,14 +1829,14 @@ AsyncOperationSPtr HostingSubsystem::BeginProcessRequest(
     AsyncOperationSPtr const & parent)
 {
     ErrorCode error(ErrorCodeValue::Success);
-    wstring const& action = request->Action;
+    std::wstring const& action = request->Action;
 
     if (action == QueryTcpMessage::QueryAction)
     {
         return AsyncOperation::CreateAndStart<HostingSubsystemQueryHandler>(
             hostingQueryManager_,
-            move(request),
-            move(requestContext),
+            std::move(request),
+            std::move(requestContext),
             timeout,
             callback,
             parent);
@@ -1855,9 +1855,9 @@ AsyncOperationSPtr HostingSubsystem::BeginProcessRequest(
 
 AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
     std::int64_t codePackageInstanceId,
-    wstring applicationNameArgument,
-    wstring serviceManifestNameArgument,
-    wstring codePackageNameArgument,
+    std::wstring applicationNameArgument,
+    std::wstring serviceManifestNameArgument,
+    std::wstring codePackageNameArgument,
     ActivityId const activityId,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -1876,10 +1876,10 @@ AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
 
 AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
     std::int64_t codePackageInstanceId,
-    wstring const & applicationNameArgument,
-    wstring const & serviceManifestNameArgument,
-    wstring const & servicePackageActivationId,
-    wstring const & codePackageNameArgument,
+    std::wstring const & applicationNameArgument,
+    std::wstring const & serviceManifestNameArgument,
+    std::wstring const & servicePackageActivationId,
+    std::wstring const & codePackageNameArgument,
     ActivityId const activityId,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -1948,10 +1948,10 @@ void HostingSubsystem::SendToHealthManager(
     MessageUPtr && messagePtr,
     IpcReceiverContextUPtr && ipcTransportContext)
 {
-    healthManager_->ForwardHealthReportFromApplicationHostToHealthManager(move(messagePtr), move(ipcTransportContext));
+    healthManager_->ForwardHealthReportFromApplicationHostToHealthManager(std::move(messagePtr), std::move(ipcTransportContext));
 }
 
-ErrorCode HostingSubsystem::GetDllHostPathAndArguments(wstring & dllHostPath, wstring & dllHostArguments)
+ErrorCode HostingSubsystem::GetDllHostPathAndArguments(std::wstring & dllHostPath, std::wstring & dllHostArguments)
 {
     {
         AcquireReadLock readLock(this->hostPathInitializationLock_);
@@ -1974,8 +1974,8 @@ ErrorCode HostingSubsystem::GetDllHostPathAndArguments(wstring & dllHostPath, ws
         else
         {
             // initialize
-            wstring configuredPath = HostingConfig::GetConfig().DllHostExePath;
-            wstring dllHostExePathAndArguments;
+            std::wstring configuredPath = HostingConfig::GetConfig().DllHostExePath;
+            std::wstring dllHostExePathAndArguments;
             if (!Environment::ExpandEnvironmentStringsW(configuredPath, dllHostExePathAndArguments))
             {
                 WriteError(
@@ -1986,8 +1986,8 @@ ErrorCode HostingSubsystem::GetDllHostPathAndArguments(wstring & dllHostPath, ws
                 return ErrorCode(ErrorCodeValue::OperationFailed);
             }
 
-            wstring exePath;
-            wstring arguments;
+            std::wstring exePath;
+            std::wstring arguments;
             auto error = ProcessUtility::ParseCommandLine(dllHostExePathAndArguments, exePath, arguments);
             if (!error.IsSuccess()) { return error; }
 
@@ -2016,7 +2016,7 @@ ErrorCode HostingSubsystem::GetDllHostPathAndArguments(wstring & dllHostPath, ws
     }
 }
 
-ErrorCode HostingSubsystem::GetTypeHostPath(wstring & typeHostPath, bool useReplicatedStore)
+ErrorCode HostingSubsystem::GetTypeHostPath(std::wstring & typeHostPath, bool useReplicatedStore)
 {
     {
         AcquireReadLock readLock(this->hostPathInitializationLock_);
@@ -2037,7 +2037,7 @@ ErrorCode HostingSubsystem::GetTypeHostPath(wstring & typeHostPath, bool useRepl
         else
         {
             // initialize
-            wstring configuredPath;
+            std::wstring configuredPath;
             if (useReplicatedStore)
             {
                 configuredPath = HostingConfig::GetConfig().SFBlockStoreSvcPath;
@@ -2046,7 +2046,7 @@ ErrorCode HostingSubsystem::GetTypeHostPath(wstring & typeHostPath, bool useRepl
             {
                 configuredPath = HostingConfig::GetConfig().FabricTypeHostPath;
             }
-            wstring fabricTypeHostExePath;
+            std::wstring fabricTypeHostExePath;
             if (!Environment::ExpandEnvironmentStringsW(configuredPath, fabricTypeHostExePath))
             {
                 WriteError(
@@ -2094,7 +2094,7 @@ void HostingSubsystem::Test_SetFabricActivatorClient(
             TraceType,
             Root.TraceId,
             "Moving testFabricActivator to fabricActivatorClient");
-        fabricActivatorClient_ = move(testFabricActivatorClient);
+        fabricActivatorClient_ = std::move(testFabricActivatorClient);
     }
 }
 
@@ -2110,7 +2110,7 @@ void HostingSubsystem::Test_SetSecretStoreClient(Api::ISecretStoreClientPtr test
 bool HostingSubsystem::TryGetServicePackagePublicActivationId(
     ServicePackageIdentifier const & servicePackageId,
     ServicePackageActivationContext const & activationContext,
-    wstring & activationId)
+    std::wstring & activationId)
 {
     return svcPkgInstanceInfoMap_->TryGetActivationId(servicePackageId, activationContext, activationId);
 }
@@ -2118,7 +2118,7 @@ bool HostingSubsystem::TryGetServicePackagePublicActivationId(
 bool HostingSubsystem::TryGetExclusiveServicePackageServiceName(
     ServicePackageIdentifier const & servicePackageId,
     ServicePackageActivationContext const & activationContext,
-    wstring & serviceName) const
+    std::wstring & serviceName) const
 {
     return svcPkgInstanceInfoMap_->TryGetServiceName(servicePackageId, activationContext, serviceName);
 }
@@ -2126,16 +2126,16 @@ bool HostingSubsystem::TryGetExclusiveServicePackageServiceName(
 bool HostingSubsystem::TryGetServicePackagePublicApplicationName(
     ServicePackageIdentifier const & servicePackageId,
     ServicePackageActivationContext const & activationContext,
-    wstring & applicationName) const
+    std::wstring & applicationName) const
 {
     return svcPkgInstanceInfoMap_->TryGetApplicationName(servicePackageId, activationContext, applicationName);
 }
 
-wstring HostingSubsystem::GetOrAddServicePackagePublicActivationId(
+std::wstring HostingSubsystem::GetOrAddServicePackagePublicActivationId(
     ServicePackageIdentifier const & servicePackageId,
     ServicePackageActivationContext const & activationContext,
-    wstring const & serviceName,
-    wstring const & applicationName)
+    std::wstring const & serviceName,
+    std::wstring const & applicationName)
 {
     return svcPkgInstanceInfoMap_->GetOrAddActivationId(servicePackageId, activationContext, serviceName, applicationName);
 }
@@ -2178,8 +2178,8 @@ void HostingSubsystem::ProcessIpcMessage(MessageUPtr & message, IpcReceiverConte
         "ProcessIpcMessage: ttl = {0}",
         leaseReply.TTL());
 
-    auto reply = make_unique<Message>(leaseReply);
-    context->Reply(move(reply));
+    auto reply = std::make_unique<Message>(leaseReply);
+    context->Reply(std::move(reply));
 }
 
 std::uint64_t HostingSubsystem::GetResourceNodeCapacity(std::wstring const& resourceName) const
@@ -2191,7 +2191,7 @@ void HostingSubsystem::Test_SetFabricNodeConfig(Common::FabricNodeConfigSPtr && 
 {
     if (fabricNodeConfig)
     {
-        fabricNodeConfig_ = move(fabricNodeConfig);
+        fabricNodeConfig_ = std::move(fabricNodeConfig);
     }
 }
 

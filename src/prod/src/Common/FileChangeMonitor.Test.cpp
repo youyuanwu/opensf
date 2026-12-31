@@ -18,18 +18,18 @@
 #include "Common/Path.h"
 #include "Common/TimeSpan.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 
 #define FAIL_TEST( fmt, ...) \
     { \
-        wstring tmp; \
+        std::wstring tmp; \
         StringWriter writer(tmp); \
         writer.Write(fmt, __VA_ARGS__); \
         Trace.WriteError(TraceType, "{0}", tmp); \
@@ -43,21 +43,21 @@ protected:
     bool CleanupTestCase();
 
     class TestContext;
-    typedef shared_ptr<TestContext> TestContextSPtr;
+    typedef std::shared_ptr<TestContext> TestContextSPtr;
     
-    wstring ReadFromFile(wstring const & filepath);
-    void WriteToFile(wstring const & filepath, wstring const & filetext);
-    void TouchFile(wstring const &, int round);
+    std::wstring ReadFromFile(std::wstring const & filepath);
+    void WriteToFile(std::wstring const & filepath, std::wstring const & filetext);
+    void TouchFile(std::wstring const &, int round);
     void VerifyNotificationCount(std::int32_t expectedNotificationCount, TimeSpan waitTimeMax);
     
-    vector<TestContextSPtr> contexts_;
+    std::vector<TestContextSPtr> contexts_;
 
-    wstring testCaseFolder_;
-    wstring testFilePath_;
+    std::wstring testCaseFolder_;
+    std::wstring testFilePath_;
 
-    static wstring TestDirectoryName;
-    static wstring TestFileName;
-    static wstring TestFileContents;
+    static std::wstring TestDirectoryName;
+    static std::wstring TestFileName;
+    static std::wstring TestFileContents;
 };
 
 class FileChangeMonitorTest::TestContext
@@ -87,9 +87,9 @@ public:
     AutoResetEvent readyToProcessFileChange_;
 };
 
-wstring FileChangeMonitorTest::TestDirectoryName = L"FileChangeMonitorTest.Data";
-wstring FileChangeMonitorTest::TestFileName = L"MonitoredFile.txt";
-wstring FileChangeMonitorTest::TestFileContents = L".";
+std::wstring FileChangeMonitorTest::TestDirectoryName = L"FileChangeMonitorTest.Data";
+std::wstring FileChangeMonitorTest::TestFileName = L"MonitoredFile.txt";
+std::wstring FileChangeMonitorTest::TestFileContents = L".";
 
 Common::StringLiteral const TraceType("FileChangeMonitor");
 namespace FileChangeMonitor
@@ -171,7 +171,7 @@ bool FileChangeMonitorTest::SetupTestCase(int count)
 
     for (int i = 0; i < count; ++i)
     {
-        TestContextSPtr context = make_shared<TestContext>();
+        TestContextSPtr context = std::make_shared<TestContext>();
         context->changeNotificationCount_.store(0);
         context->changeMonitor_ = FileChangeMonitor2::Create(testFilePath_);
         error = context->changeMonitor_->Open([context](FileChangeMonitor2SPtr const & monitor){ context->OnChange(monitor);} );
@@ -187,7 +187,7 @@ bool FileChangeMonitorTest::SetupTestCase(int count)
         }
 
         context->readyToProcessFileChange_.Set();
-        contexts_.emplace_back(move(context));
+        contexts_.emplace_back(std::move(context));
     }
 
     return true;
@@ -208,11 +208,11 @@ bool FileChangeMonitorTest::CleanupTestCase()
     return true;
 }
 
-void FileChangeMonitorTest::WriteToFile(wstring const & filePath, wstring const & fileText)
+void FileChangeMonitorTest::WriteToFile(std::wstring const & filePath, std::wstring const & fileText)
 {
-    wstring directoryName = Path::GetDirectoryName(filePath);
-    wstring tempFileName = Guid::NewGuid().ToString();
-    wstring tempFilePath = Path::Combine(directoryName, tempFileName);
+    std::wstring directoryName = Path::GetDirectoryName(filePath);
+    std::wstring tempFileName = Guid::NewGuid().ToString();
+    std::wstring tempFilePath = Path::Combine(directoryName, tempFileName);
 
     File file;
     auto error = file.TryOpen(tempFilePath, FileMode::Create, FileAccess::Write, FileShare::ReadWrite);
@@ -238,7 +238,7 @@ void FileChangeMonitorTest::WriteToFile(wstring const & filePath, wstring const 
     File::Delete(tempFilePath, Common::NOTHROW());
 }
 
-wstring FileChangeMonitorTest::ReadFromFile(wstring const & filePath)
+std::wstring FileChangeMonitorTest::ReadFromFile(std::wstring const & filePath)
 {
     File file;
     auto error = file.TryOpen(filePath, FileMode::Open, FileAccess::Read);
@@ -248,7 +248,7 @@ wstring FileChangeMonitorTest::ReadFromFile(wstring const & filePath)
     }
 
     int fileSize = static_cast<int>(file.size()+1); //+1 for string terminator
-    vector<wchar_t> buffer(fileSize);
+    std::vector<wchar_t> buffer(fileSize);
     int readCount = file.TryRead(buffer.data(), fileSize);
     if (!error.IsSuccess())
     {
@@ -257,12 +257,12 @@ wstring FileChangeMonitorTest::ReadFromFile(wstring const & filePath)
     
     file.Close();
 
-    return wstring(buffer.data());
+    return std::wstring(buffer.data());
 }
 
-void FileChangeMonitorTest::TouchFile(wstring const & filePath, int round)
+void FileChangeMonitorTest::TouchFile(std::wstring const & filePath, int round)
 {
-    wstring fileContents = FileChangeMonitorTest::ReadFromFile(filePath);
+    std::wstring fileContents = FileChangeMonitorTest::ReadFromFile(filePath);
     std::this_thread::sleep_for(std::chrono::milliseconds(30)); // NTFS last write time has a resolution greater than 1 millisecond
 
     for(auto const & context : contexts_)

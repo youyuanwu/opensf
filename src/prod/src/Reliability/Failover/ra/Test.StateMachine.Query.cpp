@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/Guid.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -22,7 +22,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -33,7 +32,7 @@ class TestStateMachine_Query : public StateMachineTestBase
 {
 protected:
 
-    void TranslationTestHelper(wstring const & ftShortName, wstring const & ft, wstring const & message)
+    void TranslationTestHelper(std::wstring const & ftShortName, std::wstring const & ft, std::wstring const & message)
     {
         Recreate();
         Test.AddFT(ftShortName, ft);
@@ -259,13 +258,13 @@ protected:
         holder_->Recreate();
     }
 
-    void InvalidFTStateTestHelper(wstring const & ftShortName, wstring const & ftState, wstring const & msg, wstring const & error);
-    void ValidateErrorForRequest(wstring const & tag, wstring const & replyBody);
+    void InvalidFTStateTestHelper(std::wstring const & ftShortName, std::wstring const & ftState, std::wstring const & msg, std::wstring const & error);
+    void ValidateErrorForRequest(std::wstring const & tag, std::wstring const & replyBody);
     void AddFTAndProcess();
-    void AddFTAndProcess(wstring const & shortName, wstring const & contextId);
-    void ProcessMessageAndValidateError(wstring const & message, wstring const & error);
-    void ValidateRAPMessage(size_t index, wstring const & ft, wstring const & message);
-    void ProcessQuery(wstring const & shortName, wstring const & contextId);
+    void AddFTAndProcess(std::wstring const & shortName, std::wstring const & contextId);
+    void ProcessMessageAndValidateError(std::wstring const & message, std::wstring const & error);
+    void ValidateRAPMessage(std::size_t index, std::wstring const & ft, std::wstring const & message);
+    void ProcessQuery(std::wstring const & shortName, std::wstring const & contextId);
 
 private:
     ScenarioTestHolderUPtr holder_;
@@ -283,19 +282,19 @@ bool TestStateMachine_QueryDeployedServiceReplicaDetail::TestCleanup()
     return true;
 }
 
-void TestStateMachine_QueryDeployedServiceReplicaDetail::ProcessQuery(wstring const & shortName, wstring const & contextId)
+void TestStateMachine_QueryDeployedServiceReplicaDetail::ProcessQuery(std::wstring const & shortName, std::wstring const & contextId)
 {
     Test.ProcessRequestReceiverContextAndDrain<MessageType::DeployedServiceReplicaDetailQueryRequest>(contextId, wformatString("DeployedServiceReplicaDetailQueryRequest {0} 1", shortName));
 }
 
-void TestStateMachine_QueryDeployedServiceReplicaDetail::AddFTAndProcess(wstring const & shortName, wstring const & contextId)
+void TestStateMachine_QueryDeployedServiceReplicaDetail::AddFTAndProcess(std::wstring const & shortName, std::wstring const & contextId)
 {
     Test.AddFT(shortName, L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
 
     ProcessQuery(shortName, contextId);
 }
 
-void TestStateMachine_QueryDeployedServiceReplicaDetail::ValidateErrorForRequest(wstring const & tag, wstring const & replyBody)
+void TestStateMachine_QueryDeployedServiceReplicaDetail::ValidateErrorForRequest(std::wstring const & tag, std::wstring const & replyBody)
 {
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaDetailQueryReply>(tag, replyBody);
 }
@@ -305,19 +304,19 @@ void TestStateMachine_QueryDeployedServiceReplicaDetail::AddFTAndProcess()
     AddFTAndProcess(L"SP1", L"q1");
 }
 
-void TestStateMachine_QueryDeployedServiceReplicaDetail::ProcessMessageAndValidateError(wstring const & message, wstring const & error)
+void TestStateMachine_QueryDeployedServiceReplicaDetail::ProcessMessageAndValidateError(std::wstring const & message, std::wstring const & error)
 {
     Test.ProcessRequestReceiverContextAndDrain<MessageType::DeployedServiceReplicaDetailQueryRequest>(L"z", message);
 
     ValidateErrorForRequest(L"z", error);
 }
 
-void TestStateMachine_QueryDeployedServiceReplicaDetail::ValidateRAPMessage(size_t, wstring const & ft, wstring const & message)
+void TestStateMachine_QueryDeployedServiceReplicaDetail::ValidateRAPMessage(std::size_t, std::wstring const & ft, std::wstring const & message)
 {
     Test.ValidateRAPRequestReplyMessage<MessageType::ProxyDeployedServiceReplicaDetailQueryRequest>(ft, message);
 }
 
-void TestStateMachine_QueryDeployedServiceReplicaDetail::InvalidFTStateTestHelper(wstring const & ftShortName, wstring const & ftState, wstring const & msg, wstring const & error)
+void TestStateMachine_QueryDeployedServiceReplicaDetail::InvalidFTStateTestHelper(std::wstring const & ftShortName, std::wstring const & ftState, std::wstring const & msg, std::wstring const & error)
 {
     Recreate();
 
@@ -387,7 +386,7 @@ void Cases::ReplicaDetailQuery_FailureFromRAPSendsBackFailure()
     AddFTAndProcess(L"SP1", L"z");
 
     auto message = Test.ParseMessage<MessageType::ProxyDeployedServiceReplicaDetailQueryReply>(L"SP1", L"000/411 [N/P RD U 1:1] GlobalLeaseLost 2 [abc]");
-    rapTransport.RequestReplyApi.FinishOperationWithSuccess(move(message));
+    rapTransport.RequestReplyApi.FinishOperationWithSuccess(std::move(message));
     ValidateErrorForRequest(L"z", L"GlobalLeaseLost");
 }
 
@@ -399,7 +398,7 @@ void Cases::ReplicaDetailQuery_SuccessFromRAPSendsBackReply()
     AddFTAndProcess(L"SP1", L"z");
 
     auto message = Test.ParseMessage<MessageType::ProxyDeployedServiceReplicaDetailQueryReply>(L"SP1", L"000/411 [N/P RD U 1:1] Success 2 [abc]");
-    rapTransport.RequestReplyApi.FinishOperationWithSuccess(move(message));
+    rapTransport.RequestReplyApi.FinishOperationWithSuccess(std::move(message));
 
     Test.ValidateRequestReceiverContextReply<MessageType::DeployedServiceReplicaDetailQueryReply>(L"z", L"Success DeployedServiceReplicaDetailQueryResult [abc]");
 }

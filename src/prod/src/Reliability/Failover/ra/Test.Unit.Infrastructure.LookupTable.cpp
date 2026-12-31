@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.infrastructure;
@@ -12,7 +13,6 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -32,12 +32,12 @@ class LookupTableTest : public TestBase
 protected:
     void TestSetup(bool defaultValue)
     {
-        builder_ = make_unique<LookupTableBuilderType>(defaultValue);
+        builder_ = std::make_unique<LookupTableBuilderType>(defaultValue);
     }
 
     void Build()
     {
-        lookupTable_ = make_unique<LookupTableType>(builder_->CreateTable());
+        lookupTable_ = std::make_unique<LookupTableType>(builder_->CreateTable());
     }
 
     void Verify(std::initializer_list<char> expected)
@@ -48,7 +48,7 @@ protected:
         
         for (auto const & it : expected)
         {
-            wstring msg = wformatString("Element {0}. Row {1}. Column {2}", it, row, col);
+            std::wstring msg = wformatString("Element {0}. Row {1}. Column {2}", it, row, col);
 
             bool actual = false;
             bool didAssert = false;
@@ -57,7 +57,7 @@ protected:
             {
                 actual = lookupTable_->Lookup(static_cast<Enum>(row), static_cast<Enum>(col));
             }
-            catch (const system_error &)
+            catch (const std::system_error &)
             {
                 didAssert = true;
             }
@@ -89,8 +89,8 @@ protected:
         Verify(expected);
     }
 
-    unique_ptr<LookupTableType> lookupTable_;
-    unique_ptr<LookupTableBuilderType> builder_;
+    std::unique_ptr<LookupTableType> lookupTable_;
+    std::unique_ptr<LookupTableBuilderType> builder_;
 };
 
 namespace Unit

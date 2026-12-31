@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using Naming::INamingMessageProcessorSPtr;
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Client;
@@ -63,7 +62,7 @@ ErrorCode ClientFactory::CreateClientFactory(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    vector<wstring> connectionStringList;
+    std::vector<std::wstring> connectionStringList;
     auto error = ParseConnectionStringsParameter(
         connectionStringSize,
         connectionStrings,
@@ -72,8 +71,8 @@ ErrorCode ClientFactory::CreateClientFactory(
     if (!error.IsSuccess()) { return error; }
 
     return CreateClientFactory(
-        make_shared<FabricClientImpl>(
-            move(connectionStringList),
+        std::make_shared<FabricClientImpl>(
+            std::move(connectionStringList),
             notificationHandler,
             connectionHandler),
         clientFactoryPtr);
@@ -83,14 +82,14 @@ ErrorCode ClientFactory::CreateClientFactory(
     std::vector<std::wstring> &&connectionStringList,
     /* [out] */ IClientFactoryPtr &clientFactoryPtr)
 {
-    return CreateClientFactory(make_shared<FabricClientImpl>(move(connectionStringList)), clientFactoryPtr);
+    return CreateClientFactory(std::make_shared<FabricClientImpl>(std::move(connectionStringList)), clientFactoryPtr);
 }
 
 ErrorCode ClientFactory::CreateClientFactory(
     FabricClientImplSPtr const & fabricClientImpl,
     /* [out] */ IClientFactoryPtr & clientFactoryPtr)
 {
-    shared_ptr<ClientFactory> clientFactorySPtr(new ClientFactory(fabricClientImpl));
+    std::shared_ptr<ClientFactory> clientFactorySPtr(new ClientFactory(fabricClientImpl));
 
     clientFactoryPtr = RootedObjectPointer<IClientFactory>(clientFactorySPtr.get(), clientFactorySPtr->CreateComponentRoot());
 
@@ -109,7 +108,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
     RoleMask::Enum role,
     /* [out] */ IClientFactoryPtr &clientFactoryPtr)
 {
-    return CreateClientFactory(make_shared<FabricClientImpl>(config, role), clientFactoryPtr);
+    return CreateClientFactory(std::make_shared<FabricClientImpl>(config, role), clientFactoryPtr);
 }
 
 ErrorCode ClientFactory::CreateLocalClientFactory(
@@ -120,7 +119,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
     /* [out] */ Api::IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(
-        make_shared<FabricClientImpl>(
+        std::make_shared<FabricClientImpl>(
             config,
             clientRole,
             notificationHandler,
@@ -134,7 +133,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
     /* [out] */ Api::IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(
-        make_shared<FabricClientImpl>(
+        std::make_shared<FabricClientImpl>(
             namingMessageProcessor,
             notificationHandler,
             IClientConnectionEventHandlerPtr()),
@@ -147,7 +146,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
     bool isClientRoleAuthorized,
     /* [out] */ IClientFactoryPtr &clientFactoryPtr)
 {
-    return CreateClientFactory(make_shared<FabricClientImpl>(config, clientRole, isClientRoleAuthorized), clientFactoryPtr);
+    return CreateClientFactory(std::make_shared<FabricClientImpl>(config, clientRole, isClientRoleAuthorized), clientFactoryPtr);
 }
 
 ErrorCode ClientFactory::ParseConnectionStringsParameter(
@@ -165,7 +164,7 @@ ErrorCode ClientFactory::ParseConnectionStringsParameter(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    for(size_t i = 0; i < connectionStringsSize; i++)
+    for(std::size_t i = 0; i < connectionStringsSize; i++)
     {
         auto rawConnectionString = connectionStrings[i];
         auto error = ParameterValidator::IsValid(
@@ -178,8 +177,8 @@ ErrorCode ClientFactory::ParseConnectionStringsParameter(
             return error;
         }
 
-        wstring connectionString(rawConnectionString);
-        connectionStringList.push_back(move(connectionString));
+        std::wstring connectionString(rawConnectionString);
+        connectionStringList.push_back(std::move(connectionString));
     }
 
     return ErrorCode::Success();
@@ -187,7 +186,7 @@ ErrorCode ClientFactory::ParseConnectionStringsParameter(
 
 ServiceModel::FabricClientSettings ClientFactory::GetFabricClientDefaultSettings()
 {
-    wstring traceId(Guid::Empty().ToString());
+    std::wstring traceId(Guid::Empty().ToString());
     FabricClientInternalSettings settings(traceId);
     return settings.GetSettings();
 }

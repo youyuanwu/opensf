@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <thread>
 #include "Transport/ComponentImports.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
@@ -12,6 +11,7 @@
 #include "Transport/AcceptThrottle.h"
 #include "TestCommon.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -21,7 +21,6 @@ using boost::ut::fatal;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 void TTestUtil::EnterTest(char const * testName)
 {
@@ -87,7 +86,7 @@ void TTestUtil::LeaveTest(char const * testName)
     AcceptThrottle::GetThrottle()->Test_Reset();
 }
 
-wstring TTestUtil::GetListenAddress(ListenAddressType::Enum listenAddressType)
+std::wstring TTestUtil::GetListenAddress(ListenAddressType::Enum listenAddressType)
 {
     switch (listenAddressType)
     {
@@ -102,7 +101,7 @@ wstring TTestUtil::GetListenAddress(ListenAddressType::Enum listenAddressType)
 
     case ListenAddressType::Fqdn:
     {
-        wstring localFqdn;
+        std::wstring localFqdn;
         auto error = TcpTransportUtility::GetLocalFqdn(localFqdn);
         ASSERT_IFNOT(error.IsSuccess(), "TcpTransportUtility::GetLocalFqdn failed: {0}", error);
         return GetListenAddress(localFqdn);
@@ -113,7 +112,7 @@ wstring TTestUtil::GetListenAddress(ListenAddressType::Enum listenAddressType)
     }
 }
 
-wstring TTestUtil::GetListenAddress(wstring const & addressWithoutPort)
+std::wstring TTestUtil::GetListenAddress(std::wstring const & addressWithoutPort)
 {
     std::uint16_t listenPort = 0;
     for(int i = 0; i < 600; ++i)
@@ -123,7 +122,7 @@ wstring TTestUtil::GetListenAddress(wstring const & addressWithoutPort)
         if (portInUse.find(listenPort) != portInUse.cend())
         {
             Trace.WriteInfo("Test", "listen port {0} is already in use", listenPort);
-            this_thread::yield();
+            std::this_thread::yield();
             continue;
         }
 
@@ -133,14 +132,14 @@ wstring TTestUtil::GetListenAddress(wstring const & addressWithoutPort)
     Assert::CodingError("failed to get a listen port");
 }
 
-wstring TTestUtil::GetGuidAction()
+std::wstring TTestUtil::GetGuidAction()
 {
     return Guid::NewGuid().ToString();
 }
 
 void TTestUtil::SetMessageHandler(
     IDatagramTransportSPtr transport,
-    wstring const & action,
+    std::wstring const & action,
     IDatagramTransport::MessageHandler const & handler)
 {
     transport->SetMessageHandler(
@@ -156,7 +155,7 @@ void TTestUtil::SetMessageHandler(
     });
 }
 
-bool TTestUtil::WaitUntil(function<bool(void)> const & becomeTrue, TimeSpan timeout, TimeSpan interval)
+bool TTestUtil::WaitUntil(std::function<bool(void)> const & becomeTrue, TimeSpan timeout, TimeSpan interval)
 {
     auto timeElapsed = TimeSpan::Zero;
     while (!becomeTrue() && (timeElapsed < timeout))
@@ -183,7 +182,7 @@ SecuritySettings TTestUtil::CreateTestSecuritySettings(SecurityProvider::Enum pr
     return securitySettings;
 }
 
-SecuritySettings TTestUtil::CreateSvrX509Settings_ClaimsTest(wstring const & svrCertThumbprint, wstring const & clientCertThumbprints)
+SecuritySettings TTestUtil::CreateSvrX509Settings_ClaimsTest(std::wstring const & svrCertThumbprint, std::wstring const & clientCertThumbprints)
 {
     SecuritySettings securitySettings;
     auto error = SecuritySettings::FromConfiguration(
@@ -208,7 +207,7 @@ SecuritySettings TTestUtil::CreateSvrX509Settings_ClaimsTest(wstring const & svr
 }
 
 SecuritySettings TTestUtil::CreateX509Settings(
-    wstring const & subjectNameFindValue,
+    std::wstring const & subjectNameFindValue,
     SecurityConfig::X509NameMap const & remoteX509Names)
 {
     SecuritySettings securitySettings;
@@ -234,7 +233,7 @@ SecuritySettings TTestUtil::CreateX509Settings(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings2(
-    wstring const & thumbprintFindValue,
+    std::wstring const & thumbprintFindValue,
     SecurityConfig::X509NameMap const & remoteX509Names)
 {
     SecuritySettings securitySettings;
@@ -260,7 +259,7 @@ SecuritySettings TTestUtil::CreateX509Settings2(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings(
-    wstring const & subjectNameFindValue,
+    std::wstring const & subjectNameFindValue,
     SecurityConfig::X509NameMap const & remoteX509Names,
     SecurityConfig::IssuerStoreKeyValueMap const & issuerStores)
 {
@@ -287,10 +286,10 @@ SecuritySettings TTestUtil::CreateX509Settings(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings(
-    wstring const & subjectNameFindValue,
-    wstring const & subjectNameFindValueSecondary,
-    wstring const & remoteCommonNames,
-    wstring const & certIssuerThumbprints)
+    std::wstring const & subjectNameFindValue,
+    std::wstring const & subjectNameFindValueSecondary,
+    std::wstring const & remoteCommonNames,
+    std::wstring const & certIssuerThumbprints)
 {
     SecurityConfig::X509NameMap remoteNames;
     auto error = remoteNames.AddNames(remoteCommonNames, certIssuerThumbprints);
@@ -319,16 +318,16 @@ SecuritySettings TTestUtil::CreateX509Settings(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings(
-    wstring const & subjectNameFindValue,
-    wstring const & remoteCommonNames,
-    wstring const & certIssuerThumbprints)
+    std::wstring const & subjectNameFindValue,
+    std::wstring const & remoteCommonNames,
+    std::wstring const & certIssuerThumbprints)
 {
     return CreateX509Settings(subjectNameFindValue, L"", remoteCommonNames, certIssuerThumbprints);
 }
 
 SecuritySettings TTestUtil::CreateX509Settings(
-    wstring const & subjectNameFindValue,
-    wstring const & remoteCommonNames,
+    std::wstring const & subjectNameFindValue,
+    std::wstring const & remoteCommonNames,
     SecurityConfig::IssuerStoreKeyValueMap const & certIssuerStores)
 {
     SecurityConfig::X509NameMap remoteNames;
@@ -358,9 +357,9 @@ SecuritySettings TTestUtil::CreateX509Settings(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings3(
-    wstring const & findBySubjectAltName,
-    wstring const & remoteCommonNames,
-    wstring const & certIssuerThumbprints)
+    std::wstring const & findBySubjectAltName,
+    std::wstring const & remoteCommonNames,
+    std::wstring const & certIssuerThumbprints)
 {
     SecurityConfig::X509NameMap remoteNames;
     auto error = remoteNames.AddNames(remoteCommonNames, certIssuerThumbprints);
@@ -389,10 +388,10 @@ SecuritySettings TTestUtil::CreateX509Settings3(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings2(
-    wstring const & thumbprintFindValue,
-    wstring const & thumbprintFindValueSecondary,
-    wstring const & remoteCommonNames,
-    wstring const & certIssuerThumbprints)
+    std::wstring const & thumbprintFindValue,
+    std::wstring const & thumbprintFindValueSecondary,
+    std::wstring const & remoteCommonNames,
+    std::wstring const & certIssuerThumbprints)
 {
     SecurityConfig::X509NameMap remoteNames;
     auto error = remoteNames.AddNames(remoteCommonNames, certIssuerThumbprints);
@@ -421,9 +420,9 @@ SecuritySettings TTestUtil::CreateX509Settings2(
 }
 
 SecuritySettings TTestUtil::CreateX509SettingsBySan(
-    wstring const & storeName,
-    wstring const & localDnsNameInSan,
-    wstring const & remoteDnsNameInSan)
+    std::wstring const & storeName,
+    std::wstring const & localDnsNameInSan,
+    std::wstring const & remoteDnsNameInSan)
 {
     SecurityConfig::X509NameMap remoteNames;
     auto error = remoteNames.AddNames(remoteDnsNameInSan, L"");
@@ -452,17 +451,17 @@ SecuritySettings TTestUtil::CreateX509SettingsBySan(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings2(
-    wstring const & thumbprintFindValue,
-    wstring const & remoteCommonNames,
-    wstring const & certIssuerThumbprints)
+    std::wstring const & thumbprintFindValue,
+    std::wstring const & remoteCommonNames,
+    std::wstring const & certIssuerThumbprints)
 {
     return CreateX509Settings2(thumbprintFindValue, L"", remoteCommonNames, certIssuerThumbprints);
 }
 
 SecuritySettings TTestUtil::CreateX509SettingsForRoundTripTest(
-    wstring const & certIssuerThumbprints,
-    wstring const & remoteCertThumbprints,
-    wstring const & findValueSecondary,
+    std::wstring const & certIssuerThumbprints,
+    std::wstring const & remoteCertThumbprints,
+    std::wstring const & findValueSecondary,
     X509FindType::Enum findType)
 {
     SecuritySettings securitySettings;
@@ -488,10 +487,10 @@ SecuritySettings TTestUtil::CreateX509SettingsForRoundTripTest(
 }
 
 SecuritySettings TTestUtil::CreateX509SettingsTp(
-    wstring const & localCertThumbprint,
-    wstring const & localCertThumbprint2,
-    wstring const & remoteCertThumbprint,
-    wstring const & remoteCertThumbprint2)
+    std::wstring const & localCertThumbprint,
+    std::wstring const & localCertThumbprint2,
+    std::wstring const & remoteCertThumbprint,
+    std::wstring const & remoteCertThumbprint2)
 {
     auto remoteTpList = remoteCertThumbprint2.empty() ? remoteCertThumbprint : wformatString("{0},{1}", remoteCertThumbprint, remoteCertThumbprint2);
 
@@ -518,8 +517,8 @@ SecuritySettings TTestUtil::CreateX509SettingsTp(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings_LoadByName_AuthByThumbprint(
-    wstring const & localCertCommonName,
-    wstring const & remoteCertThumbprint)
+    std::wstring const & localCertCommonName,
+    std::wstring const & remoteCertThumbprint)
 {
     SecuritySettings securitySettings;
     auto error = SecuritySettings::FromConfiguration(
@@ -544,7 +543,7 @@ SecuritySettings TTestUtil::CreateX509Settings_LoadByName_AuthByThumbprint(
 }
 
 SecuritySettings TTestUtil::CreateX509Settings_CertRefresh_IssuerStore(
-    wstring const & localCertCommonName,
+    std::wstring const & localCertCommonName,
     SecurityConfig::X509NameMap remoteNames,
     SecurityConfig::IssuerStoreKeyValueMap issuerStores)
 {
@@ -571,7 +570,7 @@ SecuritySettings TTestUtil::CreateX509Settings_CertRefresh_IssuerStore(
     return securitySettings;
 }
 
-SecuritySettings TTestUtil::CreateX509SettingsExpired(wstring const & remoteCommonNames)
+SecuritySettings TTestUtil::CreateX509SettingsExpired(std::wstring const & remoteCommonNames)
 {
     SecuritySettings securitySettings;
     auto error = SecuritySettings::FromConfiguration(
@@ -605,8 +604,8 @@ SecuritySettings TTestUtil::CreateKerbSettings()
 
 void TTestUtil::CopyFile(std::wstring const & file, std::wstring const & srcDir, std::wstring & destDir)
 {
-    wstring srcPath = Path::Combine(srcDir, Path::GetFileName(file));
-    wstring destPath = Path::Combine(destDir, Path::GetFileName(file));
+    std::wstring srcPath = Path::Combine(srcDir, Path::GetFileName(file));
+    std::wstring destPath = Path::Combine(destDir, Path::GetFileName(file));
     auto error = File::Copy(srcPath, destPath, true);
     Invariant(error.IsSuccess());
 }
@@ -642,9 +641,9 @@ void TTestUtil::DisableSendThrottling()
 #ifndef PLATFORM_UNIX
 
 void TTestUtil::CreateRemoteProcessWithPsExec(
-    wstring const & computer, 
-    wstring const & cmdline,
-    wstring const & workDir,
+    std::wstring const & computer,
+    std::wstring const & cmdline,
+    std::wstring const & workDir,
     DWORD flags)
 {
     //vector<wstring> tokens;
@@ -653,9 +652,9 @@ void TTestUtil::CreateRemoteProcessWithPsExec(
 
     //wstring cmd = wformatString("psexec -c -w {0} {1} {2} > {3}", workDir, computer, cmdline, outputFile);
     auto cmd = wformatString("psexec -c -f -w {0} {1} {2}", workDir, computer, cmdline);
-    wcout << "TTestUtil::CreateRemoteProcess: " << cmd << endl;
+    std::wcout << "TTestUtil::CreateRemoteProcess: " << cmd << std::endl;
     HandleUPtr processHandle, threadHandle;
-    vector<wchar_t> environmentBlock;
+    std::vector<wchar_t> environmentBlock;
     auto error = ProcessUtility::CreateProcess(
         cmd,
         workDir,
@@ -691,9 +690,9 @@ static BOOL CALLBACK ComSecInitConfigFunction(PINIT_ONCE, PVOID, PVOID *)
 static INIT_ONCE comSecInitOnceFlag = INIT_ONCE_STATIC_INIT; // CoInitializeSecurity needs to be called exactly once
 
 void TTestUtil::CreateRemoteProcess(
-    wstring const & computer,
-    wstring const & cmdline,
-    wstring const & workDir,
+    std::wstring const & computer,
+    std::wstring const & cmdline,
+    std::wstring const & workDir,
     DWORD/*flags*/)
 {
     PVOID lpContext = nullptr;;
@@ -712,8 +711,8 @@ void TTestUtil::CreateRemoteProcess(
     ComPointer<IWbemServices> services;
 
     // Connect to remote root\default namespace with the current user.
-    wstring remoteNamespace = computer + L"\\root\\cimv2";
-    wcout << "remote namespace = " << remoteNamespace << endl;
+    std::wstring remoteNamespace = computer + L"\\root\\cimv2";
+    std::wcout << "remote namespace = " << remoteNamespace << std::endl;
     BSTR rns = SysAllocString(remoteNamespace.c_str());
     KFinally([=] { SysFreeString(rns); });
 

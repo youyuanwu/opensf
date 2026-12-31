@@ -12,15 +12,14 @@ import opensf.servicemodel.naming;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace ClientServerTransport;
 
-GlobalWString TokenValidationServiceTcpMessage::GetMetadataAction = make_global<wstring>(L"GetMetadataAction");
-GlobalWString TokenValidationServiceTcpMessage::ValidateTokenAction = make_global<wstring>(L"ValidateTokenAction");
+GlobalWString TokenValidationServiceTcpMessage::GetMetadataAction = make_global<std::wstring>(L"GetMetadataAction");
+GlobalWString TokenValidationServiceTcpMessage::ValidateTokenAction = make_global<std::wstring>(L"ValidateTokenAction");
 
 const Actor::Enum TokenValidationServiceTcpMessage::actor_ = Actor::Tvs;
 

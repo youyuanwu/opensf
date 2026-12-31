@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
@@ -16,7 +15,6 @@ import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
@@ -52,7 +50,7 @@ bool AverageLoadScalingTrigger::Equals(AutoScalingTriggerSPtr const & other, boo
         return false;
     }
 
-    auto castedOther = static_pointer_cast<AverageLoadScalingTrigger> (other);
+    auto castedOther = std::static_pointer_cast<AverageLoadScalingTrigger> (other);
 
     if (!ignoreDynamicContent)
     {

@@ -12,7 +12,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -25,7 +24,7 @@ ProcessReportEntityJobItem::ProcessReportEntityJobItem(
     , contexts_()
     , isDeleteRequest_(context.Report.IsForDelete)
 {
-    contexts_.push_back(move(context));
+    contexts_.push_back(std::move(context));
 }
 
 ProcessReportEntityJobItem::~ProcessReportEntityJobItem()
@@ -59,7 +58,7 @@ void ProcessReportEntityJobItem::OnComplete(Common::ErrorCode const & error)
     {
         // Notify caller of result
         auto copyError = error;
-        this->Entity->HealthManagerReplicaObj.QueueReportForCompletion(move(context), move(copyError));
+        this->Entity->HealthManagerReplicaObj.QueueReportForCompletion(std::move(context), std::move(copyError));
     }
 
     contexts_.clear();
@@ -107,12 +106,12 @@ bool ProcessReportEntityJobItem::CanCombine(IHealthJobItemSPtr const & other) co
 
 #ifdef DBG
     // All merged reports in a job item should be for the same instance
-    for (size_t i = 1; i < contexts_.size(); ++i)
+    for (std::size_t i = 1; i < contexts_.size(); ++i)
     {
         ASSERT_IF(contexts_[i].Report.EntityInformation->EntityInstance != instance1, "{0}: all merged reports in a job item should have the same instance", *this);
     }
 
-    for (size_t i = 1; i < otherAsReport->contexts_.size(); ++i)
+    for (std::size_t i = 1; i < otherAsReport->contexts_.size(); ++i)
     {
         ASSERT_IF(otherAsReport->contexts_[i].Report.EntityInformation->EntityInstance != instance2, "{0}: all merged reports in a job item should have the same instance", *otherAsReport);
     }
@@ -142,7 +141,7 @@ void ProcessReportEntityJobItem::Append(IHealthJobItemSPtr && other)
     ASSERT_IF(newContexts.empty(), "{0}: append job item: can't have empty contexts", *this);
     for (auto && context : newContexts)
     {
-        contexts_.push_back(move(context));
+        contexts_.push_back(std::move(context));
     }
 
     HealthManagerReplica::WriteNoise(

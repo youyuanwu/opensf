@@ -14,7 +14,6 @@ import std;
 import opensf.common.error;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -22,7 +21,7 @@ using namespace ServiceModel;
 StringLiteral const TraceServiceAccount("ServiceAccount");
 
 ServiceAccount::ServiceAccount(
-    wstring const& applicationId, 
+    std::wstring const& applicationId,
     SecurityUserDescription const & userDescription)
     : SecurityUser(applicationId, userDescription),
     serviceAccountName_(),
@@ -40,15 +39,15 @@ ServiceAccount::ServiceAccount(
 }
 
 ServiceAccount::ServiceAccount(
-    wstring const & applicationId,
-    wstring const & name,
-    wstring const & accountName,
-    wstring const & password,
+    std::wstring const & applicationId,
+    std::wstring const & name,
+    std::wstring const & accountName,
+    std::wstring const & password,
     bool isPasswordEncrypted,
     bool loadProfile,
     SecurityPrincipalAccountType::Enum accountType,
-    vector<wstring> parentApplicationGroups,
-    vector<wstring> parentSystemGroups) : SecurityUser(applicationId, name, accountName, password, isPasswordEncrypted, accountType, parentApplicationGroups, parentSystemGroups, loadProfile)
+    std::vector<std::wstring> parentApplicationGroups,
+    std::vector<std::wstring> parentSystemGroups) : SecurityUser(applicationId, name, accountName, password, isPasswordEncrypted, accountType, parentApplicationGroups, parentSystemGroups, loadProfile)
 {
     auto error = AccountHelper::GetServiceAccountName(accountName_, serviceAccountName_, domain_, accountName_);
     if(!error.IsSuccess())
@@ -65,7 +64,7 @@ ServiceAccount::~ServiceAccount()
 {
 }
 
-ErrorCode ServiceAccount::LoadAccount(wstring const& accountName)
+ErrorCode ServiceAccount::LoadAccount(std::wstring const& accountName)
 {
     SecurityPrincipalHelper::SetupServiceAccount(serviceAccountName_, accountName_);
 

@@ -9,6 +9,8 @@
 
 #include "KtlLogShimKernel.h"
 
+import std;
+
 OverlayLog::~OverlayLog()
 {
 }

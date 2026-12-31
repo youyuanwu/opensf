@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/management/ResourceManager/ResourceTypes.h"
@@ -11,14 +10,13 @@
 import std;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ResourceManager;
 using namespace Management::CentralSecretService;
 
 SecretResourceMetadata::SecretResourceMetadata(
-    wstring const & secretName,
-    wstring const & secretVersion)
+    std::wstring const & secretName,
+    std::wstring const & secretVersion)
     : ResourceMetadata(ResourceTypes::Secret)
 {
     this->Metadata[MetadataNames::SecretName] = secretName;

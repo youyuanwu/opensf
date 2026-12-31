@@ -16,14 +16,13 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
 template <class T>
-CacheEntry<T>::CacheEntry(shared_ptr<T> && entry)
-    : entry_(move(entry)),
+CacheEntry<T>::CacheEntry(std::shared_ptr<T> && entry)
+    : entry_(std::move(entry)),
       isLocked_(false),
       lockObject_(),
       waitCount_(0),
@@ -32,7 +31,7 @@ CacheEntry<T>::CacheEntry(shared_ptr<T> && entry)
 }
 
 template <class T>
-shared_ptr<T> CacheEntry<T>::Get()
+std::shared_ptr<T> CacheEntry<T>::Get()
 {
     AcquireMutexLock lock(lockObject_);
 
@@ -40,7 +39,7 @@ shared_ptr<T> CacheEntry<T>::Get()
 }
 
 template <class T>
-ErrorCode CacheEntry<T>::Lock(shared_ptr<CacheEntry<T>> const & thisSPtr, LockedCacheEntry<T> & lockedEntry, TimeSpan timeout)
+ErrorCode CacheEntry<T>::Lock(std::shared_ptr<CacheEntry<T>> const & thisSPtr, LockedCacheEntry<T> & lockedEntry, TimeSpan timeout)
 {
     AcquireMutexLock lock(lockObject_);
 
@@ -79,7 +78,7 @@ ErrorCode CacheEntry<T>::Lock(shared_ptr<CacheEntry<T>> const & thisSPtr, Locked
 }
 
 template <class T>
-void CacheEntry<T>::Commit(shared_ptr<T> && entry)
+void CacheEntry<T>::Commit(std::shared_ptr<T> && entry)
 {
     bool waiting = false;
 
@@ -95,7 +94,7 @@ void CacheEntry<T>::Commit(shared_ptr<T> && entry)
             entry_->IsStale = true;
         }
 
-        entry_ = move(entry);
+        entry_ = std::move(entry);
 
         if (waitCount_ > 0)
         {
@@ -230,7 +229,7 @@ template <class T>
 void LockedCacheEntry<T>::Commit(std::shared_ptr<T> && entry)
 {
     ASSERT_IF(!isLocked_, "Commit called on LockedCacheEntry that is already released");
-    entry_->Commit(move(entry));
+    entry_->Commit(std::move(entry));
     isLocked_ = false;
 }
 

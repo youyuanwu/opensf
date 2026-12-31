@@ -11,7 +11,6 @@ import opensf.clustermanager.operations;
 #include "DeleteApplicationTypeContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -77,7 +76,7 @@ void DeleteApplicationTypeContextAsyncOperation::OnStart(AsyncOperationSPtr cons
         }
     }
 
-    vector<StoreDataServiceManifest> existingManifests;
+    std::vector<StoreDataServiceManifest> existingManifests;
     if (error.IsSuccess())
     {
         error = storeTx.ReadPrefix(Constants::StoreType_ServiceManifest, storeDataServiceManifest.GetTypeNameKeyPrefix(), existingManifests);
@@ -137,7 +136,7 @@ void DeleteApplicationTypeContextAsyncOperation::OnStart(AsyncOperationSPtr cons
 void DeleteApplicationTypeContextAsyncOperation::CommitDeleteApplicationType(Common::AsyncOperationSPtr const& thisSPtr, StoreTransaction& storeTx)
 {
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         context_,
         [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
         thisSPtr);
@@ -166,7 +165,7 @@ ErrorCode DeleteApplicationTypeContextAsyncOperation::CheckCleanup_IgnoreCase(
     /* [out] */ bool & shouldCleanup,
     /* [out] */ bool & isLastApplicationType)
 {
-    vector<ApplicationTypeContext> appTypeContexts;
+    std::vector<ApplicationTypeContext> appTypeContexts;
     auto error = storeTx.ReadPrefix<ApplicationTypeContext>(Constants::StoreType_ApplicationTypeContext, L"", appTypeContexts);    
 
     if (!error.IsSuccess())

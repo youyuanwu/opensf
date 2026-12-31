@@ -18,7 +18,6 @@ import opensf.common.serialization;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,8 +25,8 @@ StringLiteral const TraceType_ApplicationIdentifier("ApplicationIdentifier");
 
 Global<ApplicationIdentifier> ApplicationIdentifier::FabricSystemAppId = make_global<ApplicationIdentifier>(L"__FabricSystem", 4294967295);
 
-GlobalWString ApplicationIdentifier::Delimiter = make_global<wstring>(L"_App");
-GlobalWString ApplicationIdentifier::EnvVarName_ApplicationId = make_global<wstring>(L"Fabric_ApplicationId");
+GlobalWString ApplicationIdentifier::Delimiter = make_global<std::wstring>(L"_App");
+GlobalWString ApplicationIdentifier::EnvVarName_ApplicationId = make_global<std::wstring>(L"Fabric_ApplicationId");
 
 INITIALIZE_SIZE_ESTIMATION(ApplicationIdentifier)
 
@@ -38,7 +37,7 @@ ApplicationIdentifier::ApplicationIdentifier()
 }
 
 ApplicationIdentifier::ApplicationIdentifier(
-    wstring const & applicationTypeName, 
+    std::wstring const & applicationTypeName,
     std::uint32_t applicationNumber)
     : applicationTypeName_(applicationTypeName),
     applicationNumber_(applicationNumber)
@@ -54,7 +53,7 @@ ApplicationIdentifier::ApplicationIdentifier(ApplicationIdentifier const & other
 }
 
 ApplicationIdentifier::ApplicationIdentifier(ApplicationIdentifier && other)
-    : applicationTypeName_(move(other.applicationTypeName_)),
+    : applicationTypeName_(std::move(other.applicationTypeName_)),
     applicationNumber_(other.applicationNumber_)
 {
 }
@@ -89,7 +88,7 @@ ApplicationIdentifier const & ApplicationIdentifier::operator = (ApplicationIden
 {
     if (this != &other)
     {
-        this->applicationTypeName_ = move(other.applicationTypeName_);
+        this->applicationTypeName_ = std::move(other.applicationTypeName_);
         this->applicationNumber_ = other.applicationNumber_;
     }
 
@@ -140,7 +139,7 @@ void ApplicationIdentifier::WriteTo(TextWriter & w, FormatOptions const &) const
    w.Write(ToString());
 }
 
-wstring ApplicationIdentifier::ToString() const
+std::wstring ApplicationIdentifier::ToString() const
 {
     if (IsEmpty())
     {
@@ -152,7 +151,7 @@ wstring ApplicationIdentifier::ToString() const
     }
 }
 
-ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, /* [out] */ ApplicationIdentifier & applicationId)
+ErrorCode ApplicationIdentifier::FromString(std::wstring const & applicationIdStr, /* [out] */ ApplicationIdentifier & applicationId)
 {
     if (applicationIdStr.empty())
     {
@@ -161,7 +160,7 @@ ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, /*
     else
     {
         auto pos = applicationIdStr.find_last_of(*Delimiter);
-        if (pos == wstring::npos)
+        if (pos == std::wstring::npos)
         {
             TraceNoise(
                 TraceTaskCodes::ServiceModel,
@@ -170,8 +169,8 @@ ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, /*
             return ErrorCode(ErrorCodeValue::InvalidArgument);
         }
 
-        wstring applicationTypeName = applicationIdStr.substr(0, pos - Delimiter->length() + 1);
-        wstring applicationNumberStr = applicationIdStr.substr(pos + 1);
+        std::wstring applicationTypeName = applicationIdStr.substr(0, pos - Delimiter->length() + 1);
+        std::wstring applicationNumberStr = applicationIdStr.substr(pos + 1);
         std::uint32_t appNumber;
         if (!StringUtility::TryFromWString<std::uint32_t>(applicationNumberStr, appNumber))
         {
@@ -206,7 +205,7 @@ ErrorCode ApplicationIdentifier::FromEnvironmentMap(EnvironmentMap const & envMa
     }
 }
 
-string ApplicationIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
+std::string ApplicationIdentifier::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {            
     traceEvent.AddField<bool>(name + ".isEmpty");
     traceEvent.AddField<std::wstring>(name + ".typeName");

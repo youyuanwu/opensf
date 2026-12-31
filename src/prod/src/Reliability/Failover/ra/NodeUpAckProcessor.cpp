@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -41,11 +40,11 @@ NodeUpAckProcessor::NodeUpAckProcessor(ReconfigurationAgent & ra)
 }
 
 void NodeUpAckProcessor::ProcessNodeUpAck(
-    wstring && ,
+    std::wstring && ,
     NodeUpAckMessageBody && body,
     FailoverManagerId const & sender)
 {
-    wstring activityId = sender.IsFmm ? L"NodeUpAck_FMM" : L"NodeUpAck_FM";
+    std::wstring activityId = sender.IsFmm ? L"NodeUpAck_FMM" : L"NodeUpAck_FM";
 
     if (TryUpgradeFabric(sender, activityId, body))
     {
@@ -55,7 +54,7 @@ void NodeUpAckProcessor::ProcessNodeUpAck(
     NodeDeactivationInfo info(body.IsNodeActivated, body.NodeActivationSequenceNumber);
     ra_.NodeDeactivationMessageProcessorObj.ProcessNodeUpAck(activityId, sender, info);
 
-    ProcessNodeUpAck(sender, move(activityId), move(body));
+    ProcessNodeUpAck(sender, std::move(activityId), std::move(body));
 }
 
 bool NodeUpAckProcessor::TryUpgradeFabric(
@@ -92,8 +91,8 @@ bool NodeUpAckProcessor::TryUpgradeFabric(
                 true,
                 false);
 
-            auto upgrade = make_unique<Upgrade::FabricUpgrade>(activityId, nodeVersion.Version.CodeVersion, move(upgradeSpec), true, ra_);
-            auto upgradeStateMachine = Upgrade::UpgradeStateMachine::Create(move(upgrade), ra_);
+            auto upgrade = std::make_unique<Upgrade::FabricUpgrade>(activityId, nodeVersion.Version.CodeVersion, std::move(upgradeSpec), true, ra_);
+            auto upgradeStateMachine = Upgrade::UpgradeStateMachine::Create(std::move(upgrade), ra_);
 
             ra_.UpgradeMessageProcessorObj.ProcessUpgradeMessage(*Reliability::Constants::FabricApplicationId, upgradeStateMachine);
 
@@ -109,20 +108,20 @@ void NodeUpAckProcessor::ProcessNodeUpAck(
     std::wstring && activityId,
     NodeUpAckMessageBody && body)
 {
-    NodeUpAckInput input(move(body));
+    NodeUpAckInput input(std::move(body));
 
     auto failoverUnits = ra_.LocalFailoverUnitMapObj.GetFailoverUnitEntries(sender);
 
     auto isNodeActivated = ra_.NodeStateObj.GetNodeDeactivationState(sender).IsActivated;
 
-    auto work = make_shared<MultipleFailoverUnitWorkWithInput<NodeUpAckInput>>(
+    auto work = std::make_shared<MultipleFailoverUnitWorkWithInput<NodeUpAckInput>>(
         activityId,
         [this, sender, isNodeActivated](MultipleEntityWork & inner, ReconfigurationAgent & )
         {
             ra_.StateObj.OnNodeUpAckProcessed(sender);
             ra_.NodeStateObj.GetPendingReplicaUploadStateProcessor(sender).ProcessNodeUpAck(inner.ActivityId, isNodeActivated);
         },
-        move(input));
+        std::move(input));
 
     auto handler = [](HandlerParameters & handlerParameters, JobItemContextBase & context)
     {
@@ -140,9 +139,9 @@ void NodeUpAckProcessor::ProcessNodeUpAck(
                 handler,
                 JobItemCheck::Default,
                 *JobItemDescription::NodeUpAck,
-                move(JobItemContextBase()));
+                std::move(JobItemContextBase()));
 
-            return make_shared<NodeUpAckJobItem>(move(jobItemParameters));
+            return std::make_shared<NodeUpAckJobItem>(std::move(jobItemParameters));
         });
 }
 

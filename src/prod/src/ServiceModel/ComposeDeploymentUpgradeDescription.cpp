@@ -14,7 +14,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,18 +34,18 @@ ComposeDeploymentUpgradeDescription::ComposeDeploymentUpgradeDescription(
     bool isHealthPolicyValid,
     ServiceModel::ApplicationHealthPolicy &&healthPolicy,
     Common::TimeSpan const &replicaSetCheckTimeout)
-    : deploymentName_(move(deploymentName))
-    , applicationName_(move(applicationName))
-    , composeFiles_(move(composeFiles))
-    , sfSettingsFiles_(move(sfSettingsFiles))
-    , repositoryUserName_(move(repositoryUserName))
-    , repositoryPassword_(move(repositoryPassword))
+    : deploymentName_(std::move(deploymentName))
+    , applicationName_(std::move(applicationName))
+    , composeFiles_(std::move(composeFiles))
+    , sfSettingsFiles_(std::move(sfSettingsFiles))
+    , repositoryUserName_(std::move(repositoryUserName))
+    , repositoryPassword_(std::move(repositoryPassword))
     , isPasswordEncrypted_(isPasswordEncrypted)
     , upgradeType_(upgradeType)
     , rollingUpgradeMode_(upgradeMode)
     , forceRestart_(forceRestart)
-    , monitoringPolicy_(move(monitoringPolicy))
-    , healthPolicy_(move(healthPolicy))
+    , monitoringPolicy_(std::move(monitoringPolicy))
+    , healthPolicy_(std::move(healthPolicy))
     , isHealthPolicyValid_(isHealthPolicyValid)
     , replicaSetCheckTimeout_(replicaSetCheckTimeout)
 {}
@@ -67,7 +66,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::FromPublicApi(FABRIC_COMPOSE_DEPL
     composeFiles_.reserve(publicDesc.ComposeFilePaths.Count);
     for (unsigned int i = 0; i < publicDesc.ComposeFilePaths.Count; ++i)
     {
-        wstring filePath;
+        std::wstring filePath;
         error = StringUtility::LpcwstrToWstring2(publicDesc.ComposeFilePaths.Items[i], false, filePath);
         if (!error.IsSuccess())
         {
@@ -90,13 +89,13 @@ ErrorCode ComposeDeploymentUpgradeDescription::FromPublicApi(FABRIC_COMPOSE_DEPL
             return error;
         }
 
-        composeFiles_.push_back(move(fileContents));
+        composeFiles_.push_back(std::move(fileContents));
     }
 
     sfSettingsFiles_.reserve(publicDesc.ServiceFabricSettingsFilePaths.Count);
     for (unsigned int i = 0; i < publicDesc.ServiceFabricSettingsFilePaths.Count; ++i)
     {
-        wstring filePath;
+        std::wstring filePath;
         error = StringUtility::LpcwstrToWstring2(publicDesc.ServiceFabricSettingsFilePaths.Items[i], false, filePath);
         if (!error.IsSuccess())
         {
@@ -120,7 +119,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::FromPublicApi(FABRIC_COMPOSE_DEPL
             return error;
         }
 
-        sfSettingsFiles_.push_back(move(fileContents));
+        sfSettingsFiles_.push_back(std::move(fileContents));
     }
 
     // TODO : Make this common code between all upgrade input parsing.
@@ -185,7 +184,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::Validate()
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &filePath, /* [out] */ ByteBuffer &fileContents)
+ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(std::wstring const &filePath, /* [out] */ ByteBuffer &fileContents)
 {
     File composeFile;
     auto error = composeFile.TryOpen(
@@ -197,7 +196,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &fi
 
     if (!error.IsSuccess()) { return error; }
 
-    size_t fileSize = composeFile.size();
+    std::size_t fileSize = composeFile.size();
 
     Common::Win32ULong bytesRead;
     int size = static_cast<int>(fileSize);
@@ -206,6 +205,6 @@ ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &fi
 
     if (!error.IsSuccess()) { return error; }
 
-    fileContents = move(temp);
+    fileContents = std::move(temp);
     return error;
 }

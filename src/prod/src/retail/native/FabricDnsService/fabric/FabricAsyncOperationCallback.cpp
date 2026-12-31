@@ -6,6 +6,8 @@
 #include "DnsComTypes.h"
 #include "FabricAsyncOperationCallback.h"
 
+import std;
+
 using namespace DNS;
 
 /*static*/

@@ -10,16 +10,15 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
 using namespace LeaseWrapper;
 
-GlobalWString WindowsAzureProxy::SeedMappingSection = make_global<wstring>(L"SeedMapping");
-GlobalWString WindowsAzureProxy::SeedInfoFileName = make_global<wstring>(L"SeedInfo.ini");
+GlobalWString WindowsAzureProxy::SeedMappingSection = make_global<std::wstring>(L"SeedMapping");
+GlobalWString WindowsAzureProxy::SeedInfoFileName = make_global<std::wstring>(L"SeedInfo.ini");
 
-WindowsAzureProxy::WindowsAzureProxy(NodeId voteId, wstring const & connectionString, wstring const & ringName, NodeId proxyId)
+WindowsAzureProxy::WindowsAzureProxy(NodeId voteId, std::wstring const & connectionString, std::wstring const & ringName, NodeId proxyId)
     :   connectionString_(connectionString),
         SeedNodeProxy(ResolveAzureEndPoint(voteId, connectionString, ringName, proxyId), proxyId, false)
 {
@@ -30,13 +29,13 @@ NodeConfig WindowsAzureProxy::GetConfig()
     return ResolveAzureEndPoint(VoteId, connectionString_, GetRingName(), ProxyId);
 }
 
-NodeConfig WindowsAzureProxy::ResolveAzureEndPoint(NodeId voteId, wstring const & connectionString, wstring const & ringName, NodeId proxyId)
+NodeConfig WindowsAzureProxy::ResolveAzureEndPoint(NodeId voteId, std::wstring const & connectionString, std::wstring const & ringName, NodeId proxyId)
 {
-    wstring address;
+    std::wstring address;
     try
     {
         bool isEncrypted;
-	    wstring fabricDataRoot;
+	    std::wstring fabricDataRoot;
 	    ErrorCode errorCode = FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
         ASSERT_IF(!errorCode.IsSuccess(), "Unable to get FabricDataRoot");
         FileConfigStore file(Path::Combine(fabricDataRoot,SeedInfoFileName));

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -143,7 +142,7 @@ Federation::NodeId AccumulatorWithMinMax::get_MaxNode() const
     return maxNode_;
 }
 
-void AccumulatorWithMinMax::AddEmptyNodes(size_t nodeCount){
+void AccumulatorWithMinMax::AddEmptyNodes(std::size_t nodeCount){
     emptyNodeCount_ += nodeCount;
 }
 

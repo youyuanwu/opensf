@@ -11,7 +11,6 @@ import opensf.servicemodel.naming;
 #include "api/wrappers/ComNameEnumerationResult.h"
 
 using namespace Common;
-using namespace std;
 using namespace Api;
 using namespace Naming;
 

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/Throw.h"
 #include "Common/Win32Types.h"
@@ -17,7 +16,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 { 
-    using namespace std;
     using namespace Common;
 
     ServiceGroupServiceDescription::ServiceGroupServiceDescription()
@@ -159,7 +157,7 @@ namespace Naming
 
         serviceGroupDescription_.ServiceGroupMemberData.resize(description.MemberCount);
 
-        for (size_t index = 0; index < serviceGroupDescription_.ServiceGroupMemberData.size(); index++)
+        for (std::size_t index = 0; index < serviceGroupDescription_.ServiceGroupMemberData.size(); index++)
         {
             auto hr = ProcessMemberDescription(description.MemberDescriptions[index], index);
             if (hr < 0) { return hr; }
@@ -168,7 +166,7 @@ namespace Naming
         return Common::HResultValues::Success;
     }
 
-    Common::SfResult ServiceGroupServiceDescription::ProcessMemberDescription(FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & memberDescription, size_t memberIndex)
+    Common::SfResult ServiceGroupServiceDescription::ProcessMemberDescription(FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & memberDescription, std::size_t memberIndex)
     {
         NamingUri memberName;
 
@@ -256,7 +254,7 @@ namespace Naming
 
     Common::SfResult ServiceGroupServiceDescription::AddLoadMetric(/* [in] */ FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric)
     {
-        wstring name;
+        std::wstring name;
         auto hr = StringUtility::LpcwstrToWstring(loadMetric.Name, false /*acceptNull*/, name);
         if (hr < 0) { return hr; }
 
@@ -266,7 +264,7 @@ namespace Naming
         }
 
         auto it = loadMetrics_.find(name);
-        if (it == end(loadMetrics_))
+        if (it == std::end(loadMetrics_))
         {
             loadMetrics_[name].PrimaryDefaultLoad = loadMetric.PrimaryDefaultLoad;
             loadMetrics_[name].SecondaryDefaultLoad = loadMetric.SecondaryDefaultLoad;
@@ -289,7 +287,7 @@ namespace Naming
 
             it->second.PrimaryDefaultLoad += loadMetric.PrimaryDefaultLoad;
             it->second.SecondaryDefaultLoad += loadMetric.SecondaryDefaultLoad;
-            it->second.Weight = max(it->second.Weight, loadMetric.Weight);
+            it->second.Weight = std::max(it->second.Weight, loadMetric.Weight);
         }
 
         return Common::HResultValues::Success;
@@ -337,7 +335,7 @@ namespace Naming
         auto metrics = heap_.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(count);
 
         std::size_t index = 0;
-        for (auto it = begin(loadMetrics_); it != end(loadMetrics_); ++it, ++index)
+        for (auto it = std::begin(loadMetrics_); it != std::end(loadMetrics_); ++it, ++index)
         {
             metrics[index].PrimaryDefaultLoad = it->second.PrimaryDefaultLoad;
             metrics[index].SecondaryDefaultLoad = it->second.SecondaryDefaultLoad;

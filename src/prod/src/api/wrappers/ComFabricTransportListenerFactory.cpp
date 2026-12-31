@@ -17,7 +17,6 @@ import std;
 import opensf.api.communication;
 import opensf.transport.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Api;
@@ -47,7 +46,7 @@ ComFabricTransportListenerFactory::~ComFabricTransportListenerFactory()
     if (riid != IID_IFabricTransportListener) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (listener == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
-    wstring ipAddressOrFQDN;
+    std::wstring ipAddressOrFQDN;
     auto  hr = StringUtility::LpcwstrToWstring(address->IPAddressOrFQDN,
                                                false,
                                                ParameterValidator::MinStringSize,
@@ -58,7 +57,7 @@ ComFabricTransportListenerFactory::~ComFabricTransportListenerFactory()
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
-    wstring servicePath;
+    std::wstring servicePath;
     hr = StringUtility::LpcwstrToWstring(address->Path,
                                          false,
                                          ParameterValidator::MinStringSize,
@@ -87,7 +86,7 @@ ComFabricTransportListenerFactory::~ComFabricTransportListenerFactory()
     
     auto rootedProxy = Common::RootedObjectPointer<IServiceCommunicationMessageHandler>((IServiceCommunicationMessageHandler*)proxy.get(), proxy->CreateComponentRoot());
 
-    error = impl_.CreateServiceCommunicationListener(move(transportsettings),
+    error = impl_.CreateServiceCommunicationListener(std::move(transportsettings),
                                                      listenAddress,
                                                      servicePath,
                                                      rootedProxy,
@@ -106,7 +105,7 @@ ComFabricTransportListenerFactory::~ComFabricTransportListenerFactory()
 }
 
 
-wstring ComFabricTransportListenerFactory::GetListenerAddress(wstring const & ipAddressOrFQDN,
+std::wstring ComFabricTransportListenerFactory::GetListenerAddress(std::wstring const & ipAddressOrFQDN,
                                                                          ULONG port)
 {
     return TcpTransportUtility::ConstructAddressString(ipAddressOrFQDN, port);

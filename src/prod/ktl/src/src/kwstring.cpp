@@ -26,6 +26,8 @@ Revision History:
 #include <opensf/detail/guid_text.h>
 #include <ktl.h>
 
+import std;
+
 static wchar_t gs_Null = 0;
 
 static auto guid_text(const opensf::guid& guid)

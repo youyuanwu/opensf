@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,7 +27,7 @@ AzureBlobDescription::AzureBlobDescription(
 
 AzureBlobDescription::AzureBlobDescription(AzureBlobDescription && other) 
     : AzureStoreBaseDescription((AzureStoreBaseDescription &&)other),
-    ContainerName(move(other.ContainerName))
+    ContainerName(std::move(other.ContainerName))
 {
 }
 
@@ -47,7 +46,7 @@ AzureBlobDescription const & AzureBlobDescription::operator = (AzureBlobDescript
     if (this != &other)
     {
         AzureStoreBaseDescription::operator=((AzureStoreBaseDescription &&) other);
-        this->ContainerName = move(other.ContainerName);
+        this->ContainerName = std::move(other.ContainerName);
     }
     return *this;
 }

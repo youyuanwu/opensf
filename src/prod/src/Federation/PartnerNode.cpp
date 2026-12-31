@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Transport;
     using namespace Common;
 
@@ -122,10 +121,10 @@ namespace Federation
     PartnerNode::PartnerNode(
         NodeId const& id,
         std::uint64_t instanceId,
-        wstring const& address,
-        wstring const &leaseAgentAddress,
+        std::wstring const& address,
+        std::wstring const &leaseAgentAddress,
         Uri const & nodeFaultDomainId,
-        wstring const & ringName)
+        std::wstring const & ringName)
         :   siteId_(id),
             nodeInstance_(id, instanceId),
             address_(address),

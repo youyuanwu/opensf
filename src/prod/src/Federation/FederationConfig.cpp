@@ -15,12 +15,11 @@ import opensf.common.tracing;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
 
     DEFINE_SINGLETON_COMPONENT_CONFIG(FederationConfig)
 
-    VoteConfig::const_iterator VoteConfig::find(NodeId nodeId, wstring const & ringName) const
+    VoteConfig::const_iterator VoteConfig::find(NodeId nodeId, std::wstring const & ringName) const
     {
         for (auto it = begin(); it != end(); ++it)
         {
@@ -43,20 +42,20 @@ namespace Federation
         StringMap connectionStringsToKeyMap;
         for (auto entry = entries.begin(); entry != entries.end(); ++entry)
         {
-            wstring const & key = entry->first;
-            wstring const & value = entry->second;
-            size_t index = value.find(L',');
-            ASSERT_IF(index == wstring::npos, "VoteEntry for vote {0} is incorrectly formatted: {1}", key, value);
-            wstring type = value.substr(0, index);
-            wstring connectionString = value.substr(index + 1);
-            wstring ringName;
+            std::wstring const & key = entry->first;
+            std::wstring const & value = entry->second;
+            std::size_t index = value.find(L',');
+            ASSERT_IF(index == std::wstring::npos, "VoteEntry for vote {0} is incorrectly formatted: {1}", key, value);
+            std::wstring type = value.substr(0, index);
+            std::wstring connectionString = value.substr(index + 1);
+            std::wstring ringName;
 
             NodeId nodeId;
             if (type ==  Constants::SeedNodeVoteType || type == Constants::WindowsAzureVoteType)
             {
-                wstring idString;
+                std::wstring idString;
                 index = key.find(L'@');
-                if (index != wstring::npos)
+                if (index != std::wstring::npos)
                 {
                     ringName = key.substr(index + 1);
                     idString = key.substr(0, index);
@@ -82,7 +81,7 @@ namespace Federation
                         existing->second);
                 }
 
-                connectionStringsToKeyMap.insert(pair<wstring, wstring>(connectionString, key));
+                connectionStringsToKeyMap.insert(std::pair<std::wstring, std::wstring>(connectionString, key));
             }
             else
             {
@@ -108,9 +107,9 @@ namespace Federation
         }
     }
 
-    bool ParseThresholds(vector<double> & thresholds, StringMap const & entries, wstring const & name, wstring const & defaultThresholds)
+    bool ParseThresholds(std::vector<double> & thresholds, StringMap const & entries, std::wstring const & name, std::wstring const & defaultThresholds)
     {
-        wstring data;
+        std::wstring data;
 
         auto it = entries.find(name + L"Threshold");
         if (it != entries.end())
@@ -126,12 +125,12 @@ namespace Federation
             data = defaultThresholds;
         }
 
-        vector<wstring> values;
-        StringUtility::Split<wstring>(data, values, L",");
+        std::vector<std::wstring> values;
+        StringUtility::Split<std::wstring>(data, values, L",");
 
         ASSERT_IF(values.size() > 3, "Too many thresholds configured: {0}", data);
         
-        for (wstring const & value : values)
+        for (std::wstring const & value : values)
         {
             double threshold;
             if (!Config::TryParse<double>(threshold, value))

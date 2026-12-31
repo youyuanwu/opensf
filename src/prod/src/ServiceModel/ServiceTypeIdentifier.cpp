@@ -13,11 +13,10 @@ import opensf.common.serialization;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-GlobalWString ServiceTypeIdentifier::Delimiter = make_global<wstring>(L":");
+GlobalWString ServiceTypeIdentifier::Delimiter = make_global<std::wstring>(L":");
 
 Global<ServiceTypeIdentifier> ServiceTypeIdentifier::FailoverManagerServiceTypeId = make_global<ServiceTypeIdentifier>(ServicePackageIdentifier(), L"FMServiceType");
 Global<ServiceTypeIdentifier> ServiceTypeIdentifier::ClusterManagerServiceTypeId = make_global<ServiceTypeIdentifier>(ServicePackageIdentifier(), L"ClusterManagerServiceType");
@@ -43,7 +42,7 @@ ServiceTypeIdentifier::ServiceTypeIdentifier()
 
 ServiceTypeIdentifier::ServiceTypeIdentifier(
     ServicePackageIdentifier const & packageIdentifier, 
-    wstring const & serviceTypeName)
+    std::wstring const & serviceTypeName)
     : packageIdentifier_(packageIdentifier),
     serviceTypeName_(serviceTypeName)
 {
@@ -56,8 +55,8 @@ ServiceTypeIdentifier::ServiceTypeIdentifier(ServiceTypeIdentifier const & other
 }
 
 ServiceTypeIdentifier::ServiceTypeIdentifier(ServiceTypeIdentifier && other)
-    : packageIdentifier_(move(other.packageIdentifier_)),
-    serviceTypeName_(move(other.serviceTypeName_))
+    : packageIdentifier_(std::move(other.packageIdentifier_)),
+    serviceTypeName_(std::move(other.serviceTypeName_))
 {
 }
 
@@ -76,8 +75,8 @@ ServiceTypeIdentifier const & ServiceTypeIdentifier::operator = (ServiceTypeIden
 {
     if (this != &other)
     {
-        this->packageIdentifier_ = move(other.packageIdentifier_);
-        this->serviceTypeName_ = move(other.serviceTypeName_);
+        this->packageIdentifier_ = std::move(other.packageIdentifier_);
+        this->serviceTypeName_ = std::move(other.serviceTypeName_);
     }
 
     return *this;
@@ -130,25 +129,25 @@ void ServiceTypeIdentifier::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring ServiceTypeIdentifier::ToString() const 
+std::wstring ServiceTypeIdentifier::ToString() const
 {
     return ServiceTypeIdentifier::GetQualifiedServiceTypeName(packageIdentifier_, serviceTypeName_);
 }
 
 ErrorCode ServiceTypeIdentifier::FromString(
-    wstring const & qualifiedServiceTypeName, 
+    std::wstring const & qualifiedServiceTypeName,
     /* [out] */ ServiceTypeIdentifier & serviceTypeIdentifier)
 {
     auto pos = qualifiedServiceTypeName.find_last_of(*ServiceTypeIdentifier::Delimiter);
-    if (pos == wstring::npos)
+    if (pos == std::wstring::npos)
     {
         serviceTypeIdentifier = ServiceTypeIdentifier(ServicePackageIdentifier(), qualifiedServiceTypeName);
         return ErrorCode(ErrorCodeValue::Success);
     }
     else
     {
-        wstring servicePackageIdString = qualifiedServiceTypeName.substr(0, pos);
-        wstring serviceTypeName = qualifiedServiceTypeName.substr(pos + 1);
+        std::wstring servicePackageIdString = qualifiedServiceTypeName.substr(0, pos);
+        std::wstring serviceTypeName = qualifiedServiceTypeName.substr(pos + 1);
 
         ServicePackageIdentifier servicePackageId;
         auto error = ServicePackageIdentifier::FromString(servicePackageIdString, servicePackageId);
@@ -159,7 +158,7 @@ ErrorCode ServiceTypeIdentifier::FromString(
     }
 }
 
-wstring ServiceTypeIdentifier::GetQualifiedServiceTypeName(std::wstring const & applicationId, wstring const & servicePackageName, wstring const & serviceTypeName)
+std::wstring ServiceTypeIdentifier::GetQualifiedServiceTypeName(std::wstring const & applicationId, std::wstring const & servicePackageName, std::wstring const & serviceTypeName)
 {
     if (applicationId.empty())
     {
@@ -171,7 +170,7 @@ wstring ServiceTypeIdentifier::GetQualifiedServiceTypeName(std::wstring const & 
     }
 }
 
-wstring ServiceTypeIdentifier::GetQualifiedServiceTypeName(ServicePackageIdentifier const & packageIdentifier, wstring const & serviceTypeName)
+std::wstring ServiceTypeIdentifier::GetQualifiedServiceTypeName(ServicePackageIdentifier const & packageIdentifier, std::wstring const & serviceTypeName)
 {
     if (packageIdentifier.ApplicationId.IsEmpty())
     {

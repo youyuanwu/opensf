@@ -13,6 +13,7 @@
 #include "ServiceModel/naming/UserServiceState.h"
 #include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

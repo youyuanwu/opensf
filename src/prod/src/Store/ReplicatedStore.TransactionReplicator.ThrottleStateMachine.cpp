@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -21,7 +20,7 @@ namespace Store
 
     ReplicatedStore::TransactionReplicator::ThrottleStateMachineUPtr ReplicatedStore::TransactionReplicator::ThrottleStateMachine::Create(ReplicatedStore & replicatedStore)
     {
-        return make_unique<ThrottleStateMachine>(replicatedStore);
+        return std::make_unique<ThrottleStateMachine>(replicatedStore);
     }
 
     ReplicatedStore::TransactionReplicator::ThrottleStateMachine::~ThrottleStateMachine()

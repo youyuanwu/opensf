@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IMovePrimaryResult.h"
 #include "MovePrimaryResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 MovePrimaryResult::MovePrimaryResult(
     MovePrimaryStatus && status)
-    : status_(move(status))
+    : status_(std::move(status))
 {
 }
 
-shared_ptr<PrimaryMoveResult> const & MovePrimaryResult::GetMovePrimaryResult()
+std::shared_ptr<PrimaryMoveResult> const & MovePrimaryResult::GetMovePrimaryResult()
 {
     return status_.GetMovePrimaryResult();
 }

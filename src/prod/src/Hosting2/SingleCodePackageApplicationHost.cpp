@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.hosting.activators;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -27,9 +26,9 @@ StringLiteral const TraceType("SingleCodePackageApplicationHost");
 //
 SingleCodePackageApplicationHost::SingleCodePackageApplicationHost(
     ApplicationHostContext const & hostContext,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & runtimeServiceAddress,
     Common::PCCertContext certContext,
-    wstring const & serverThumbprint,
+    std::wstring const & serverThumbprint,
     CodePackageContext const & codeContext)
     : ApplicationHost(
         hostContext,
@@ -54,13 +53,13 @@ SingleCodePackageApplicationHost::~SingleCodePackageApplicationHost()
 
 ErrorCode SingleCodePackageApplicationHost::Create(
     ApplicationHostContext const & hostContext,
-    wstring const & runtimeServiceAddress,
+    std::wstring const & runtimeServiceAddress,
     PCCertContext certContext,
-    wstring const & serverThumbprint,
+    std::wstring const & serverThumbprint,
     CodePackageContext const & codeContext,
     /* [out] */ ApplicationHostSPtr & applicationHost)
 {
-    applicationHost = make_shared<SingleCodePackageApplicationHost>(
+    applicationHost = std::make_shared<SingleCodePackageApplicationHost>(
         hostContext,
         runtimeServiceAddress,
         certContext,
@@ -99,12 +98,12 @@ ErrorCode SingleCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
     {
         AcquireReadLock grab(codeContextLock_);
 
-        wstring runtimeId = Guid::NewGuid().ToString();
+        std::wstring runtimeId = Guid::NewGuid().ToString();
         FabricRuntimeContext fabricRuntimeContext(runtimeId, this->HostContext, codeContext_);
-        fabricRuntime = make_shared<FabricRuntimeImpl>(
+        fabricRuntime = std::make_shared<FabricRuntimeImpl>(
             *this, /* ComponentRoot & */
             *this, /* ApplicationHost & */
-            move(fabricRuntimeContext),
+            std::move(fabricRuntimeContext),
             ComPointer<IFabricProcessExitHandler>());
 
         error = this->AddFabricRuntime(fabricRuntime);

@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-
 import std;
 import opensf.hosting.activation;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -23,7 +20,7 @@ ConfigureContainerCertificateExportRequest::ConfigureContainerCertificateExportR
 
 ConfigureContainerCertificateExportRequest::ConfigureContainerCertificateExportRequest(
     std::map<std::wstring, std::vector<ServiceModel::ContainerCertificateDescription>> const & certificateRef,
-    wstring const & workDirectoryPath)
+    std::wstring const & workDirectoryPath)
     : certificateRef_(certificateRef),
     workDirectoryPath_(workDirectoryPath)
 {
@@ -37,7 +34,7 @@ void ConfigureContainerCertificateExportRequest::WriteTo(TextWriter & w, FormatO
     {
         w.Write("CodePackageName = {0}", iter->first);
         w.Write("Certificates {");
-        vector<ContainerCertificateDescription> certDesc = iter->second;		
+        std::vector<ContainerCertificateDescription> certDesc = iter->second;
         for (auto it = certDesc.begin(); it != certDesc.end(); ++it)
         {
             w.Write("Name = {0}", it->Name);

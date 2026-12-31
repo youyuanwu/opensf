@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.win32.security;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -22,7 +21,7 @@ StringLiteral const TraceType("CertificateAclingManager");
 #define AnonymousCertStoreName  L"My"
 
 #define RegisterConfigUpdateHandler(title, section, storeNameKey, findTypeKey, findValueKey) \
-certificateConfigs_.push_back(CertificateConfig((wstring)title, (wstring)section, (wstring)storeNameKey, (wstring)findTypeKey, (wstring)findValueKey))
+certificateConfigs_.push_back(CertificateConfig((std::wstring)title, (std::wstring)section, (std::wstring)storeNameKey, (std::wstring)findTypeKey, (std::wstring)findValueKey))
 
 CertificateAclingManager::CertificateAclingManager(Common::ComponentRoot const & root) :
     RootedObject(root),
@@ -48,7 +47,7 @@ ErrorCode CertificateAclingManager::OnOpen()
         traceId_,
         "Open");
 
-    weak_ptr<const ComponentRoot> rootWPtr = this->Root.shared_from_this();
+    std::weak_ptr<const ComponentRoot> rootWPtr = this->Root.shared_from_this();
 
     timer_ = Common::Timer::Create("CertificateAclingManager", [this](TimerSPtr const & t) { this->TimerCallback(t); }, false);
     timer_->SetCancelWait();
@@ -78,14 +77,14 @@ ErrorCode CertificateAclingManager::OnOpen()
     RegisterConfigUpdateHandler(L"BackupRestoreServiceEncryptionCertificate", L"BackupRestoreService", L"SecretEncryptionCertX509StoreName", L"#FindByThumbprint", L"SecretEncryptionCertThumbprint");
 #endif
 
-    vector<wstring> sectionsToTrack;
+    std::vector<std::wstring> sectionsToTrack;
     for (auto certIter = certificateConfigs_.begin(); certIter != certificateConfigs_.end(); certIter++)
     {
         sectionsToTrack.push_back(certIter->GetSectionName());
     }
 
-    sort(sectionsToTrack.begin(), sectionsToTrack.end());
-    sectionsToTrack.erase(unique(sectionsToTrack.begin(), sectionsToTrack.end()), sectionsToTrack.end());
+    std::sort(sectionsToTrack.begin(), sectionsToTrack.end());
+    sectionsToTrack.erase(std::unique(sectionsToTrack.begin(), sectionsToTrack.end()), sectionsToTrack.end());
 
     for (auto sectionIter = sectionsToTrack.begin(); sectionIter != sectionsToTrack.end(); sectionIter++)
     {
@@ -210,7 +209,7 @@ Common::ErrorCode CertificateAclingManager::AclCertificates()
         return error;
     }
 
-    wstring sidString;
+    std::wstring sidString;
     error = fabAdminSid->ToString(sidString);
     if (!error.IsSuccess())
     {
@@ -220,7 +219,7 @@ Common::ErrorCode CertificateAclingManager::AclCertificates()
             "Can't convert SID to string , ErrorCode {0}", error);
     }
 
-    vector<SidSPtr> targetSids;
+    std::vector<SidSPtr> targetSids;
     targetSids.push_back(fabAdminSid);
 
     error = AclAnonymousCertificate(targetSids);
@@ -244,15 +243,15 @@ Common::ErrorCode CertificateAclingManager::AclCertificates()
     return ErrorCode::Success();
 }
 
-Common::ErrorCode CertificateAclingManager::AclConfiguredCertificates(vector<SidSPtr> const & targetSids)
+Common::ErrorCode CertificateAclingManager::AclConfiguredCertificates(std::vector<SidSPtr> const & targetSids)
 {
     bool errorsFound = false;
-    vector<wstring> acledCertificates;
+    std::vector<std::wstring> acledCertificates;
 
     for (auto certIter = certificateConfigs_.begin(); certIter != certificateConfigs_.end(); certIter++)
     {
         auto sectionName = certIter->GetSectionName();
-        wstring storeName, findType, findValue;
+        std::wstring storeName, findType, findValue;
         auto certificateName = sectionName + L"/" + certIter->GetFindValueKeyName();
         if (!TryReadConfigKey(sectionName, certIter->GetStoreNameKeyName(), storeName))
         {
@@ -278,7 +277,7 @@ Common::ErrorCode CertificateAclingManager::AclConfiguredCertificates(vector<Sid
             continue;
         }
 
-        wstring certificateKey = storeName + L";" + findType + L";" + findValue;
+        std::wstring certificateKey = storeName + L";" + findType + L";" + findValue;
         StringUtility::ToUpper(certificateKey);
         if (std::find(acledCertificates.begin(), acledCertificates.end(), certificateKey) != acledCertificates.end())
         {
@@ -316,16 +315,16 @@ Common::ErrorCode CertificateAclingManager::AclConfiguredCertificates(vector<Sid
     return errorsFound ? ErrorCode::FromHResult(Common::HResultValues::OperationFailed) : ErrorCode::Success();
 }
 
-bool CertificateAclingManager::TryReadConfigKey(wstring const & section, wstring const & key, wstring & value)
+bool CertificateAclingManager::TryReadConfigKey(std::wstring const & section, std::wstring const & key, std::wstring & value)
 {
     if (key[0] == L'#')
     {
         value = key;
-        StringUtility::TrimLeading(value, (wstring)L"#");
+        StringUtility::TrimLeading(value, (std::wstring)L"#");
         return true;
     }
 
-    if (!config_.ReadUnencryptedConfig<wstring>(section, key, value, L""))
+    if (!config_.ReadUnencryptedConfig<std::wstring>(section, key, value, L""))
     {
         WriteWarning(
             TraceType,
@@ -338,11 +337,11 @@ bool CertificateAclingManager::TryReadConfigKey(wstring const & section, wstring
 }
 
 bool CertificateAclingManager::TrySetCertificateAcls(
-    wstring const & certificateName,
-    wstring const & findValue,
-    wstring const & findType,
-    wstring const & storeName,
-    vector<SidSPtr> const & targetSids,
+    std::wstring const & certificateName,
+    std::wstring const & findValue,
+    std::wstring const & findType,
+    std::wstring const & storeName,
+    std::vector<SidSPtr> const & targetSids,
     bool& errorsFound)
 {
     auto error = SetCertificateAcls(findValue, findType, storeName, targetSids);
@@ -359,9 +358,9 @@ bool CertificateAclingManager::TrySetCertificateAcls(
     return true;
 }
 
-Common::ErrorCode CertificateAclingManager::AclAnonymousCertificate(vector<SidSPtr> const & targetSids)
+Common::ErrorCode CertificateAclingManager::AclAnonymousCertificate(std::vector<SidSPtr> const & targetSids)
 {
-    wstring privateKeyFileName;
+    std::wstring privateKeyFileName;
     auto error = SecurityUtility::GetCertificatePrivateKeyFile(
         AnonymousCertCommonName,
         AnonymousCertStoreName,
@@ -411,7 +410,7 @@ Common::ErrorCode CertificateAclingManager::AclAnonymousCertificate(vector<SidSP
         }
 
         // Try to get certificate thumbprint for tracing it only.
-        wstring thumbprintStr;
+        std::wstring thumbprintStr;
         Thumbprint thumbprint;
         error = thumbprint.Initialize(cert.get());
         if (!error.IsSuccess())
@@ -448,10 +447,10 @@ Common::ErrorCode CertificateAclingManager::AclAnonymousCertificate(vector<SidSP
 }
 
 Common::ErrorCode CertificateAclingManager::SetCertificateAcls(
-    wstring const & findValue,
-    wstring const & findTypeString,
-    wstring const & storeName,
-    vector<SidSPtr> const & targetSids)
+    std::wstring const & findValue,
+    std::wstring const & findTypeString,
+    std::wstring const & storeName,
+    std::vector<SidSPtr> const & targetSids)
 {
     X509FindType::Enum findType;
     auto error = X509FindType::Parse(findTypeString, findType);
@@ -469,10 +468,10 @@ Common::ErrorCode CertificateAclingManager::SetCertificateAcls(
 }
 
 Common::ErrorCode CertificateAclingManager::SetCertificateAcls(
-    wstring const & findValue,
+    std::wstring const & findValue,
     X509FindType::Enum findType,
-    wstring const & storeName,
-    vector<SidSPtr> const & targetSids)
+    std::wstring const & storeName,
+    std::vector<SidSPtr> const & targetSids)
 {
     auto error = ErrorCode::Success();
 
@@ -509,7 +508,7 @@ Common::ErrorCode CertificateAclingManager::SetCertificateAcls(
 
 
 #ifdef PLATFORM_UNIX
-    vector<string> userNames;
+    std::vector<std::string> userNames;
     userNames.push_back(StringUtility::Utf16ToUtf8(Constants::AppRunAsAccountGroup));
     error = SecurityUtility::SetCertificateAcls(
         findValue,
@@ -583,11 +582,11 @@ const std::wstring &CertificateAclingManager::GetTraceId() const
 }
 
 CertificateAclingManager::CertificateConfig::CertificateConfig(
-    wstring const & title,
-    wstring const & sectionName,
-    wstring const & storeNameKeyName,
-    wstring const & findTypeKeyName,
-    wstring const & findValueKeyName)
+    std::wstring const & title,
+    std::wstring const & sectionName,
+    std::wstring const & storeNameKeyName,
+    std::wstring const & findTypeKeyName,
+    std::wstring const & findValueKeyName)
     :title_(title),
     sectionName_(sectionName),
     storeNameKeyName_(storeNameKeyName),

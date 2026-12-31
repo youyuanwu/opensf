@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 ListRequest::ListRequest()
@@ -46,10 +45,10 @@ ListRequest::ListRequest(
 }
 
 ListRequest::ListRequest(
-    wstring const & storeRelativePath,
+    std::wstring const & storeRelativePath,
     bool shouldIncludeDetails,
     bool isRecursive,
-    wstring const & continuationToken,
+    std::wstring const & continuationToken,
     bool isPaging)
     : storeRelativePath_(storeRelativePath)
     , shouldIncludeDetails_(shouldIncludeDetails)

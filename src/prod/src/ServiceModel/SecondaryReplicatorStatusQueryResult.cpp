@@ -12,7 +12,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,16 +24,16 @@ ReplicatorStatusQueryResultSPtr SecondaryReplicatorStatusQueryResult::Create(
     Common::DateTime && lastCopyOperationReceivedTime,
     Common::DateTime && lastAcknowledgementSentTime)
 {
-    auto result = shared_ptr<SecondaryReplicatorStatusQueryResult>(
+    auto result = std::shared_ptr<SecondaryReplicatorStatusQueryResult>(
         new SecondaryReplicatorStatusQueryResult(
-            move(replicationQueueStatus),
-            move(lastReplicationOperationReceivedTime),
+            std::move(replicationQueueStatus),
+            std::move(lastReplicationOperationReceivedTime),
             isInBuild,
-            move(copyQueueStatus),
-            move(lastCopyOperationReceivedTime),
-            move(lastAcknowledgementSentTime)));
+            std::move(copyQueueStatus),
+            std::move(lastCopyOperationReceivedTime),
+            std::move(lastAcknowledgementSentTime)));
 
-    return move(result);
+    return std::move(result);
 }
          
 SecondaryReplicatorStatusQueryResult::SecondaryReplicatorStatusQueryResult()
@@ -56,12 +55,12 @@ SecondaryReplicatorStatusQueryResult::SecondaryReplicatorStatusQueryResult(
     DateTime && lastCopyOperationReceivedTime,
     DateTime && lastAcknowledgementSentTime)
     : ReplicatorStatusQueryResult(FABRIC_REPLICA_ROLE_UNKNOWN)
-    , replicationQueueStatus_(move(replicationQueueStatus))
-    , lastReplicationOperationReceivedTime_(move(lastReplicationOperationReceivedTime))
+    , replicationQueueStatus_(std::move(replicationQueueStatus))
+    , lastReplicationOperationReceivedTime_(std::move(lastReplicationOperationReceivedTime))
     , isInBuild_(isInBuild)
-    , copyQueueStatus_(move(copyQueueStatus))
-    , lastCopyOperationReceivedTime_(move(lastCopyOperationReceivedTime))
-    , lastAcknowledgementSentTime_(move(lastAcknowledgementSentTime))
+    , copyQueueStatus_(std::move(copyQueueStatus))
+    , lastCopyOperationReceivedTime_(std::move(lastCopyOperationReceivedTime))
+    , lastAcknowledgementSentTime_(std::move(lastAcknowledgementSentTime))
 {
     if (isInBuild_)
     {
@@ -74,13 +73,13 @@ SecondaryReplicatorStatusQueryResult::SecondaryReplicatorStatusQueryResult(
 }
 
 SecondaryReplicatorStatusQueryResult::SecondaryReplicatorStatusQueryResult(SecondaryReplicatorStatusQueryResult && other)
-    : ReplicatorStatusQueryResult(move(other))
-    , replicationQueueStatus_(move(other.replicationQueueStatus_))
-    , lastReplicationOperationReceivedTime_(move(other.lastReplicationOperationReceivedTime_))
+    : ReplicatorStatusQueryResult(std::move(other))
+    , replicationQueueStatus_(std::move(other.replicationQueueStatus_))
+    , lastReplicationOperationReceivedTime_(std::move(other.lastReplicationOperationReceivedTime_))
     , isInBuild_(other.isInBuild_)
-    , copyQueueStatus_(move(other.copyQueueStatus_))
-    , lastCopyOperationReceivedTime_(move(other.lastCopyOperationReceivedTime_))
-    , lastAcknowledgementSentTime_(move(other.lastAcknowledgementSentTime_))
+    , copyQueueStatus_(std::move(other.copyQueueStatus_))
+    , lastCopyOperationReceivedTime_(std::move(other.lastCopyOperationReceivedTime_))
+    , lastAcknowledgementSentTime_(std::move(other.lastAcknowledgementSentTime_))
 {
 }
 
@@ -88,14 +87,14 @@ SecondaryReplicatorStatusQueryResult const & SecondaryReplicatorStatusQueryResul
 {
     if (this != &other)
     {
-        this->replicationQueueStatus_ = move(other.replicationQueueStatus_);
-        this->lastReplicationOperationReceivedTime_ = move(other.lastReplicationOperationReceivedTime_);
+        this->replicationQueueStatus_ = std::move(other.replicationQueueStatus_);
+        this->lastReplicationOperationReceivedTime_ = std::move(other.lastReplicationOperationReceivedTime_);
         this->isInBuild_ = other.isInBuild_;
-        this->copyQueueStatus_ = move(other.copyQueueStatus_);
-        this->lastCopyOperationReceivedTime_ = move(other.lastCopyOperationReceivedTime_);
-        this->lastAcknowledgementSentTime_ = move(other.lastAcknowledgementSentTime_);
+        this->copyQueueStatus_ = std::move(other.copyQueueStatus_);
+        this->lastCopyOperationReceivedTime_ = std::move(other.lastCopyOperationReceivedTime_);
+        this->lastAcknowledgementSentTime_ = std::move(other.lastAcknowledgementSentTime_);
 
-        ReplicatorStatusQueryResult::operator=(move(other));
+        ReplicatorStatusQueryResult::operator=(std::move(other));
     }
 
     return *this;
@@ -166,12 +165,12 @@ ErrorCode SecondaryReplicatorStatusQueryResult::FromPublicApi(
 
     ErrorCode ec;
 
-    this->copyQueueStatus_ = make_shared<ReplicatorQueueStatus>();
+    this->copyQueueStatus_ = std::make_shared<ReplicatorQueueStatus>();
     ec = this->copyQueueStatus_->FromPublicApi(*secondaryStatus->CopyQueueStatus);
     
     if (ec.IsSuccess())
     {
-        this->replicationQueueStatus_ = make_shared<ReplicatorQueueStatus>();
+        this->replicationQueueStatus_ = std::make_shared<ReplicatorQueueStatus>();
         ec = this->replicationQueueStatus_->FromPublicApi(*secondaryStatus->ReplicationQueueStatus);
     }
 
@@ -198,7 +197,7 @@ void SecondaryReplicatorStatusQueryResult::WriteTo(TextWriter& w, FormatOptions 
     w.Write(ToString());
 }
 
-wstring SecondaryReplicatorStatusQueryResult::ToString() const
+std::wstring SecondaryReplicatorStatusQueryResult::ToString() const
 {
     return wformatString(
         "ReplicationQueueStatus = '{0}', LastReplicationOperationReceivedTimeUtc = '{1}', IsInBuild = '{2}', CopyQueueStatus = '{3}', LastCopyOperationReceivedTime = '{4}', LastAcknowledgementSentTime = '{5}'",

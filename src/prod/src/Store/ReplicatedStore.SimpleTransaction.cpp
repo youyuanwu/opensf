@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -69,7 +68,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::SimpleTransaction::AddReplicationOperation(ReplicationOperation && operation)
     {
-        return parent_.AddReplicationOperation(move(operation), this->ActivityId);
+        return parent_.AddReplicationOperation(std::move(operation), this->ActivityId);
     }
 
     AsyncOperationSPtr ReplicatedStore::SimpleTransaction::BeginCommit(

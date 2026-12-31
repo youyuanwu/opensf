@@ -10,7 +10,6 @@ import std;
 import opensf.fabricruntime;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace Reliability;
@@ -30,7 +29,7 @@ CentralSecretServiceFactory::CentralSecretServiceFactory(
     ComPointer<IFabricRuntime> const & fabricRuntimeCPtr,
     FabricNodeConfigSPtr const & fabricNodeConfig,
     std::wstring const & workingDir,
-    shared_ptr<ManualResetEvent> const & exitServiceHostEvent)
+    std::shared_ptr<ManualResetEvent> const & exitServiceHostEvent)
     : NodeTraceComponent(Federation::NodeInstance())
     , fabricRuntimeCPtr_(fabricRuntimeCPtr)
     , fabricNodeConfig_(fabricNodeConfig)
@@ -70,7 +69,7 @@ ErrorCode CentralSecretServiceFactory::Initialize()
         return error;
     }
 
-    this->clusterSecuritySettings_ = move(clusterSecuritySettings);
+    this->clusterSecuritySettings_ = std::move(clusterSecuritySettings);
 
     this->RegisterForConfigUpdate();
 
@@ -189,7 +188,7 @@ ErrorCode CentralSecretServiceFactory::LoadClusterSecuritySettings(SecuritySetti
 void CentralSecretServiceFactory::RegisterForConfigUpdate()
 {
     WriteInfo(TraceComponent, TraceId, "Register for configuration updates");
-    weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
+    std::weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
 
     // Global security settings
     // X509 related
@@ -226,7 +225,7 @@ void CentralSecretServiceFactory::RegisterForConfigUpdate()
         [this, rootWPtr] (EventArgs const&) { ClusterSecuritySettingUpdateHandler(rootWPtr); });
 }
 
-void CentralSecretServiceFactory::ClusterSecuritySettingUpdateHandler(weak_ptr<ComponentRoot> const & rootWPtr)
+void CentralSecretServiceFactory::ClusterSecuritySettingUpdateHandler(std::weak_ptr<ComponentRoot> const & rootWPtr)
 {
     auto rootSPtr = rootWPtr.lock();
     if (rootSPtr)
@@ -248,9 +247,9 @@ void CentralSecretServiceFactory::ClusterSecuritySettingUpdateHandler(weak_ptr<C
 }
 
 ErrorCode CentralSecretServiceFactory::CreateReplica(
-    wstring const & serviceType,
+    std::wstring const & serviceType,
     NamingUri const & serviceName,
-    vector<::byte> const & initializationData,
+    std::vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     /* [out] */ IStatefulServiceReplicaPtr & serviceReplica)
@@ -277,7 +276,7 @@ ErrorCode CentralSecretServiceFactory::CreateReplica(
     {
         AcquireWriteLock lock(lock_);
 
-        centralSecretServiceReplicaSPtr = make_shared<CentralSecretServiceReplica>(
+        centralSecretServiceReplicaSPtr = std::make_shared<CentralSecretServiceReplica>(
             partitionId,
             replicaId,
             serviceName.ToString(),
@@ -292,7 +291,7 @@ ErrorCode CentralSecretServiceFactory::CreateReplica(
             Constants::SharedLogFilename,
             config,
             partitionId,
-            move(replicatorSettings),
+            std::move(replicatorSettings),
             Store::ReplicatedStoreSettings(),
             Store::EseLocalStoreSettings(
                 Constants::DatabaseFilename,
@@ -310,7 +309,7 @@ ErrorCode CentralSecretServiceFactory::CreateReplica(
             replicaMap_.erase(iter);
         }
 
-        replicaMap_.insert(make_pair(partitionId, centralSecretServiceReplicaSPtr));
+        replicaMap_.insert(std::make_pair(partitionId, centralSecretServiceReplicaSPtr));
     }
 
     auto selfRoot = this->CreateComponentRoot();
@@ -350,7 +349,7 @@ Common::ErrorCode CentralSecretServiceFactory::UpdateReplicatorSecuritySettings(
 
             if (replica)
             {
-                error = replica->UpdateReplicatorSettings(move(replicatorSettings));
+                error = replica->UpdateReplicatorSettings(std::move(replicatorSettings));
                 if (error.IsSuccess())
                 {
                     WriteInfo(

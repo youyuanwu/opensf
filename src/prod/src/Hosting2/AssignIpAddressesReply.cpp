@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -21,7 +20,7 @@ AssignIpAddressesReply::AssignIpAddressesReply()
 
 AssignIpAddressesReply::AssignIpAddressesReply(
     ErrorCode const & error,
-    vector<wstring> const & assignedIps)
+    std::vector<std::wstring> const & assignedIps)
     : error_(error),
     assignedIps_(assignedIps)
 {

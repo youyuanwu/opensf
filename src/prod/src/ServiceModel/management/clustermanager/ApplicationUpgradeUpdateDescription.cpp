@@ -15,7 +15,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -30,10 +29,10 @@ ApplicationUpgradeUpdateDescription::ApplicationUpgradeUpdateDescription()
 }
 
 ApplicationUpgradeUpdateDescription::ApplicationUpgradeUpdateDescription(ApplicationUpgradeUpdateDescription && other) 
-    : applicationName_(move(other.applicationName_))
-    , upgradeType_(move(other.upgradeType_))
-    , updateDescription_(move(other.updateDescription_))
-    , healthPolicy_(move(other.healthPolicy_))
+    : applicationName_(std::move(other.applicationName_))
+    , upgradeType_(std::move(other.upgradeType_))
+    , updateDescription_(std::move(other.updateDescription_))
+    , healthPolicy_(std::move(other.healthPolicy_))
 { 
 }
 
@@ -69,7 +68,7 @@ void ApplicationUpgradeUpdateDescription::WriteTo(TextWriter & w, FormatOptions 
 Common::ErrorCode ApplicationUpgradeUpdateDescription::FromPublicApi(
     FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION const & publicDescription)
 {
-    wstring applicationNameString;
+    std::wstring applicationNameString;
     auto hr = StringUtility::LpcwstrToWstring(publicDescription.ApplicationName, false, applicationNameString);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
 

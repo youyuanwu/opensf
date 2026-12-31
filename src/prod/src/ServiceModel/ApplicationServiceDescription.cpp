@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -87,30 +86,30 @@ bool ApplicationServiceDescription::operator == (ApplicationServiceDescription c
     equals = (this->IsDefaultMoveCostSpecified == other.IsDefaultMoveCostSpecified);
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
     {
-        auto it = find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
+        auto it = std::find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
         equals = it != other.LoadMetrics.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->ServiceCorrelations.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServiceCorrelations.size(); ++ix)
     {
-        auto it = find(other.ServiceCorrelations.begin(), other.ServiceCorrelations.end(), this->ServiceCorrelations[ix]);
+        auto it = std::find(other.ServiceCorrelations.begin(), other.ServiceCorrelations.end(), this->ServiceCorrelations[ix]);
         equals = it != other.ServiceCorrelations.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->ServiceGroupMembers.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServiceGroupMembers.size(); ++ix)
     {
-        auto it = find(other.ServiceGroupMembers.begin(), other.ServiceGroupMembers.end(), this->ServiceGroupMembers[ix]);
+        auto it = std::find(other.ServiceGroupMembers.begin(), other.ServiceGroupMembers.end(), this->ServiceGroupMembers[ix]);
         equals = it != other.ServiceGroupMembers.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->ServicePlacementPolicies.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServicePlacementPolicies.size(); ++ix)
     {
-        auto it = find(other.ServicePlacementPolicies.begin(), other.ServicePlacementPolicies.end(), this->ServicePlacementPolicies[ix]);
+        auto it = std::find(other.ServicePlacementPolicies.begin(), other.ServicePlacementPolicies.end(), this->ServicePlacementPolicies[ix]);
         equals = it != other.ServicePlacementPolicies.end();
         if (!equals) { return equals; }
     }
@@ -120,7 +119,7 @@ bool ApplicationServiceDescription::operator == (ApplicationServiceDescription c
         equals = (ScalingPolicies.size() == other.ScalingPolicies.size());
         if (equals)
         {
-            for (size_t index = 0; index < ScalingPolicies.size(); ++index)
+            for (std::size_t index = 0; index < ScalingPolicies.size(); ++index)
             {
                 auto error = ScalingPolicies[index].Equals(other.ScalingPolicies[index], true);
                 if (!error.IsSuccess())
@@ -221,7 +220,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
 
         if(xmlReader->HasAttribute(*SchemaNames::Attribute_TargetReplicaSetSize))
         {
-            wstring targetReplicaSetSizeCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_TargetReplicaSetSize);
+            std::wstring targetReplicaSetSizeCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_TargetReplicaSetSize);
             if (!StringUtility::TryFromWString<unsigned int>(
                 targetReplicaSetSizeCount, 
                 this->TargetReplicaSetSize) || this->TargetReplicaSetSize < 1)
@@ -237,7 +236,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
 
         if(xmlReader->HasAttribute(*SchemaNames::Attribute_MinReplicaSetSize))
         {
-            wstring minReplicaSetSizeCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_MinReplicaSetSize);
+            std::wstring minReplicaSetSizeCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_MinReplicaSetSize);
             if (!StringUtility::TryFromWString<unsigned int>(
                 minReplicaSetSizeCount, 
                 this->MinReplicaSetSize) || this->MinReplicaSetSize < 1)
@@ -254,7 +253,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_ReplicaRestartWaitDurationSeconds))
         {
             double replicaRestartWaitDurationSeconds;
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ReplicaRestartWaitDurationSeconds);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ReplicaRestartWaitDurationSeconds);
             if (StringUtility::TryFromWString<double>(attrValue, replicaRestartWaitDurationSeconds))
             {
 				if (replicaRestartWaitDurationSeconds < 0)
@@ -272,7 +271,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_QuorumLossWaitDurationSeconds))
         {
             double quorumLossWaitDurationSeconds;
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_QuorumLossWaitDurationSeconds);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_QuorumLossWaitDurationSeconds);
             if (StringUtility::TryFromWString<double>(attrValue, quorumLossWaitDurationSeconds))
             {
 				if (quorumLossWaitDurationSeconds < 0)
@@ -290,7 +289,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_StandByReplicaKeepDurationSeconds))
         {
             double standByReplicaKeepDurationSeconds;
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_StandByReplicaKeepDurationSeconds);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_StandByReplicaKeepDurationSeconds);
             if (StringUtility::TryFromWString<double>(attrValue, standByReplicaKeepDurationSeconds))
             {
 				if (standByReplicaKeepDurationSeconds < 0)
@@ -322,7 +321,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
 
         if(xmlReader->HasAttribute(*SchemaNames::Attribute_InstanceCount))
         {
-            wstring instanceCountValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_InstanceCount);
+            std::wstring instanceCountValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_InstanceCount);
             if (!StringUtility::TryFromWString<int>(
                 instanceCountValue, 
                 this->InstanceCount) || this->InstanceCount == 0 || this->InstanceCount < -1)
@@ -342,7 +341,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_DefaultMoveCost))
     {
         IsDefaultMoveCostSpecified = true;
-        wstring defaultMoveCostStr = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultMoveCost);
+        std::wstring defaultMoveCostStr = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultMoveCost);
         if (StringUtility::AreEqualCaseInsensitive(defaultMoveCostStr, L"Zero"))
         {
             DefaultMoveCost = FABRIC_MOVE_COST_ZERO;
@@ -536,7 +535,7 @@ void ApplicationServiceDescription::PlacementPoliciesToPlacementConstraints(
     /* [in] */ const std::vector<ServicePlacementPolicyDescription> & policies,
     /* [out] */ std::wstring & placementConstraints)
 {
-    std::map<FABRIC_PLACEMENT_POLICY_TYPE, vector<ServicePlacementPolicyDescription>> typePolicies;
+    std::map<FABRIC_PLACEMENT_POLICY_TYPE, std::vector<ServicePlacementPolicyDescription>> typePolicies;
     for (auto it = policies.begin(); it != policies.end(); it++)
     {
         typePolicies[it->Type].push_back(*it);
@@ -790,7 +789,7 @@ ErrorCode ApplicationServiceDescription::WriteLoadMetrics(XmlWriterUPtr const & 
 	{
 		return er;
 	}
-	for (vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != this->LoadMetrics.end(); ++it){
+	for (std::vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != this->LoadMetrics.end(); ++it){
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
 		{
@@ -890,7 +889,7 @@ ErrorCode ApplicationServiceDescription::WriteMembers(XmlWriterUPtr const & xmlW
 	//Close <Members>
 	return xmlWriter->WriteEndElement();
 }
-wstring ApplicationServiceDescription::DefaultMoveCostToString()
+std::wstring ApplicationServiceDescription::DefaultMoveCostToString()
 {
 
 	switch (this->DefaultMoveCost)

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeSpan.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Global.h"
@@ -21,7 +20,6 @@ import opensf.fabrictypes;
 import opensf.hosting.packages;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -42,7 +40,7 @@ public:
     {
     }
 
-    void Add(wstring const& directoryName, wstring const& directoryPath)
+    void Add(std::wstring const& directoryName, std::wstring const& directoryPath)
     {
         {
             auto iter = workDirectoriesMap_.find(directoryName);
@@ -50,13 +48,13 @@ public:
             ASSERT_IF(iter != workDirectoriesMap_.end(), "Directory Already Present: Name={0}, Path={1}", directoryName, iter->second);
 
             workDirectoriesMap_.insert(
-              make_pair(
+              std::make_pair(
               directoryName,
               directoryPath));
         }
     }
 
-    ErrorCode Get(wstring const& directoryName, /* [out] */ wstring & directoryPath)
+    ErrorCode Get(std::wstring const& directoryName, /* [out] */ std::wstring & directoryPath)
     {
         {
             auto iter = workDirectoriesMap_.find(directoryName);
@@ -82,7 +80,7 @@ public:
     }
 
 private:
-    std::map<wstring, wstring> workDirectoriesMap_;
+    std::map<std::wstring, std::wstring> workDirectoriesMap_;
     CodePackageActivationContext & owner_;
 };
 
@@ -95,7 +93,7 @@ private:
 ErrorCode CodePackageActivationContext::CreateCodePackageActivationContext(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     ServiceModel::RolloutVersion const & applicationRolloutVersion,
-    wstring const & deploymentRoot,
+    std::wstring const & deploymentRoot,
     Client::IpcHealthReportingClientSPtr & ipcHealthReportingClient,
     FabricNodeContextSPtr & nodeContext,
     bool isContainerHost,
@@ -111,7 +109,7 @@ ErrorCode CodePackageActivationContext::CreateCodePackageActivationContext(
     auto error = temp->EnsureData();
     if (error.IsSuccess())
     {
-        codePackageActivationContextSPtr = move(temp);
+        codePackageActivationContextSPtr = std::move(temp);
     }
 
     return error;
@@ -120,7 +118,7 @@ ErrorCode CodePackageActivationContext::CreateCodePackageActivationContext(
 CodePackageActivationContext::CodePackageActivationContext(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     ServiceModel::RolloutVersion const & applicationRolloutVersion,
-    wstring const & deploymentRoot,
+    std::wstring const & deploymentRoot,
     Client::IpcHealthReportingClientSPtr & ipcHealthReportingClient,
     FabricNodeContextSPtr & nodeContext,
     bool isContainerHost)
@@ -147,17 +145,17 @@ CodePackageActivationContext::CodePackageActivationContext(
     serviceTypeList_(),
     serviceGroupTypeList_(),
     applicationPrincipals_(),
-    servicePackage_(make_shared<ServicePackageDescription>()),
-    serviceManifest_(make_shared<ServiceManifestDescription>()),
+    servicePackage_(std::make_shared<ServicePackageDescription>()),
+    serviceManifest_(std::make_shared<ServiceManifestDescription>()),
     configSettingsMap_(),
     ipcHealthReportingClient_(ipcHealthReportingClient),
-    nodeContext_(move(nodeContext)),
+    nodeContext_(std::move(nodeContext)),
     isContainerHost_(isContainerHost),
     serviceListenAddress_(),
     servicePublishAddress_()
 {
-    auto workDirectoriesUPtr = make_unique<WorkDirectories>(*this);
-    this->workDirectoriesUPtr_ = move(workDirectoriesUPtr);
+    auto workDirectoriesUPtr = std::make_unique<WorkDirectories>(*this);
+    this->workDirectoriesUPtr_ = std::move(workDirectoriesUPtr);
 
     WriteNoise(
         TraceType,
@@ -170,7 +168,7 @@ CodePackageActivationContext::CodePackageActivationContext(
 ErrorCode CodePackageActivationContext::EnsureData()
 {
     AcquireWriteLock lock(dataLock_);
-    wstring containerHost;
+    std::wstring containerHost;
     ApplicationPackageDescription applicationPackageDescription;
     auto error = ReadData(applicationPackageDescription, *servicePackage_, *serviceManifest_, configSettingsMap_);
     if (!error.IsSuccess()) { return error; }
@@ -197,7 +195,7 @@ ErrorCode CodePackageActivationContext::EnsureData()
 
     if (this->isContainerHost_)
     {
-        wstring networkingMode;
+        std::wstring networkingMode;
         bool envVarFound = TryGetContainerNetworkingMode(networkingMode);
         ASSERT_IF(!envVarFound, "Networking mode not found for container");
 
@@ -232,14 +230,14 @@ ErrorCode CodePackageActivationContext::EnsureData()
         else if (hasOther)
         {
             // Use NAT
-            map<wstring, vector<Common::IPPrefix>> ipAddressPerAdapter;
+            std::map<std::wstring, std::vector<Common::IPPrefix>> ipAddressPerAdapter;
             error = IpUtility::GetIpAddressesPerAdapter(ipAddressPerAdapter);
 
             ASSERT_IF(!error.IsSuccess(), "Getting container IP failed - {0}", error);
             ASSERT_IF(ipAddressPerAdapter.size() > 2, "Found more than two adapters in container");
 
-            wstring localIp = L"";
-            error = IpUtility::GetFirstNonLoopbackAddress(move(ipAddressPerAdapter), localIp);
+            std::wstring localIp = L"";
+            error = IpUtility::GetFirstNonLoopbackAddress(std::move(ipAddressPerAdapter), localIp);
 
             ASSERT_IF(!error.IsSuccess(), "Getting container IP failed - {0}", error);
             ASSERT_IF(localIp.empty(), "By this time we should have an IP.");
@@ -276,8 +274,8 @@ ErrorCode CodePackageActivationContext::EnsureData()
     serviceGroupTypeList_ = heap_.AddItem<FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST>();
     ServiceGroupTypeDescription::ToPublicApi(heap_, serviceManifest_->ServiceGroupTypes, *serviceGroupTypeList_);
 
-    map<wstring, wstring> sids;
-    wstring sidsFileName = runLayout_.GetPrincipalSIDsFile(applicationId_);
+    std::map<std::wstring, std::wstring> sids;
+    std::wstring sidsFileName = runLayout_.GetPrincipalSIDsFile(applicationId_);
     bool success = PrincipalsDescription::ReadSIDsFromFile(sidsFileName, sids);
     if (!success)
     {
@@ -325,7 +323,7 @@ Common::ErrorCode CodePackageActivationContext::ReadData(
     /* [in][out] */ ServiceManifestDescription & serviceManifestResult,
     /* [in][out] */ ConfigSettingsMap & configSettingsMapResult)
 {
-    wstring applicationPackageFileName = runLayout_.GetApplicationPackageFile(
+    std::wstring applicationPackageFileName = runLayout_.GetApplicationPackageFile(
         applicationId_,
         applicationRolloutVersion_);
 
@@ -348,7 +346,7 @@ ErrorCode CodePackageActivationContext::ReadData(
     /* [in][out] */ ConfigSettingsMap & configSettingsMapResult)
 {
 
-    wstring currentServicePackageFileName = runLayout_.GetCurrentServicePackageFile(
+    std::wstring currentServicePackageFileName = runLayout_.GetCurrentServicePackageFile(
         applicationId_,
         codePackageInstanceIdentifier_.ServicePackageInstanceId.ServicePackageName,
         codePackageInstanceIdentifier_.ServicePackageInstanceId.PublicActivationId);
@@ -364,7 +362,7 @@ ErrorCode CodePackageActivationContext::ReadData(
     if (!error.IsSuccess()) { return error; }
 
 
-    wstring manifestFilePath = runLayout_.GetServiceManifestFile(
+    std::wstring manifestFilePath = runLayout_.GetServiceManifestFile(
         applicationId_,
         servicePackageResult.ManifestName,
         servicePackageResult.ManifestVersion);
@@ -380,7 +378,7 @@ ErrorCode CodePackageActivationContext::ReadData(
     if (!error.IsSuccess()) { return error; }
 
     // update the endpoint information from the endpoints file
-    wstring endpointDescriptionsFile = runLayout_.GetEndpointDescriptionsFile(
+    std::wstring endpointDescriptionsFile = runLayout_.GetEndpointDescriptionsFile(
         applicationId_,
         codePackageInstanceIdentifier_.ServicePackageInstanceId.ServicePackageName,
         codePackageInstanceIdentifier_.ServicePackageInstanceId.PublicActivationId);
@@ -414,14 +412,14 @@ ErrorCode CodePackageActivationContext::ReadData(
         iter != servicePackageResult.DigestedConfigPackages.end();
         ++iter)
     {
-        wstring configPackageFolder = runLayout_.GetConfigPackageFolder(
+        std::wstring configPackageFolder = runLayout_.GetConfigPackageFolder(
             applicationId_,
             codePackageInstanceIdentifier_.ServicePackageInstanceId.ServicePackageName,
             iter->ConfigPackage.Name,
             iter->ConfigPackage.Version,
             iter->IsShared);
 
-        wstring settingsFile = runLayout_.GetSettingsFile(configPackageFolder);
+        std::wstring settingsFile = runLayout_.GetSettingsFile(configPackageFolder);
 
         ConfigSettings configSettings;
         error = Parser::ParseConfigSettings(settingsFile, configSettings);
@@ -438,7 +436,7 @@ ErrorCode CodePackageActivationContext::ReadData(
             configSettings.ApplyOverrides(iter->ConfigOverrides.SettingsOverride);
         }
 
-        configSettingsMapResult[iter->ConfigPackage.Name] = move(configSettings);
+        configSettingsMapResult[iter->ConfigPackage.Name] = std::move(configSettings);
     }
 
     return ErrorCode::Success();
@@ -480,19 +478,19 @@ void CodePackageActivationContext::GetDataPackageNames(StringCollection & names)
     }
 }
 
-void CodePackageActivationContext::GetServiceManifestName(wstring & serviceManifestName)
+void CodePackageActivationContext::GetServiceManifestName(std::wstring & serviceManifestName)
 {
     AcquireReadLock lock(dataLock_);
     serviceManifestName = serviceManifest_->Name;
 }
 
-void CodePackageActivationContext::GetServiceManifestVersion(wstring & serviceManifestVersion)
+void CodePackageActivationContext::GetServiceManifestVersion(std::wstring & serviceManifestVersion)
 {
     AcquireReadLock lock(dataLock_);
     serviceManifestVersion = serviceManifest_->Version;
 }
 
-ErrorCode CodePackageActivationContext::GetCodePackage(wstring const& codePackageName, ComPointer<IFabricCodePackage> & codePackage)
+ErrorCode CodePackageActivationContext::GetCodePackage(std::wstring const& codePackageName, ComPointer<IFabricCodePackage> & codePackage)
 {
     {
         AcquireReadLock lock(dataLock_);
@@ -516,7 +514,7 @@ ErrorCode CodePackageActivationContext::GetCodePackage(wstring const& codePackag
     return ErrorCode(ErrorCodeValue::CodePackageNotFound);
 }
 
-ErrorCode CodePackageActivationContext::GetConfigurationPackage(wstring const& configPackageName, ComPointer<IFabricConfigurationPackage> & configPackage)
+ErrorCode CodePackageActivationContext::GetConfigurationPackage(std::wstring const& configPackageName, ComPointer<IFabricConfigurationPackage> & configPackage)
 {
     {
         AcquireReadLock lock(dataLock_);
@@ -539,7 +537,7 @@ ErrorCode CodePackageActivationContext::GetConfigurationPackage(wstring const& c
     return ErrorCode(ErrorCodeValue::ConfigurationPackageNotFound);
 }
 
-ErrorCode CodePackageActivationContext::GetDataPackage(wstring const& dataPackageName, ComPointer<IFabricDataPackage> & dataPackage)
+ErrorCode CodePackageActivationContext::GetDataPackage(std::wstring const& dataPackageName, ComPointer<IFabricDataPackage> & dataPackage)
 {
     {
         AcquireReadLock lock(dataLock_);
@@ -567,7 +565,7 @@ ErrorCode CodePackageActivationContext::GetServiceManifestDescription(
 {
     {
         AcquireReadLock lock(dataLock_);
-        serviceManifest = make_shared<ServiceModel::ServiceManifestDescription>(*serviceManifest_);
+        serviceManifest = std::make_shared<ServiceModel::ServiceManifestDescription>(*serviceManifest_);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -577,9 +575,9 @@ Common::ErrorCode CodePackageActivationContext::ReportApplicationHealth(
     ServiceModel::HealthInformation && healthInfoObj,
     ServiceModel::HealthReportSendOptionsUPtr && sendOptions)
 {
-    auto healthReport = HealthReport::GenerateApplicationHealthReport(move(healthInfoObj), applicationName_);
+    auto healthReport = HealthReport::GenerateApplicationHealthReport(std::move(healthInfoObj), applicationName_);
     ASSERT_IFNOT(ipcHealthReportingClient_, "IpcHealthReporting client cannot be null");
-    return ipcHealthReportingClient_->AddReport(move(healthReport), move(sendOptions));
+    return ipcHealthReportingClient_->AddReport(std::move(healthReport), std::move(sendOptions));
 }
 
 Common::ErrorCode CodePackageActivationContext::ReportDeployedApplicationHealth(
@@ -588,9 +586,9 @@ Common::ErrorCode CodePackageActivationContext::ReportDeployedApplicationHealth(
 {
     LargeInteger nodeId;
     ASSERT_IF(!LargeInteger::TryParse(nodeContext_->NodeId, nodeId), "Could not parse node id");
-    auto healthReport = HealthReport::GenerateDeployedApplicationHealthReport(move(healthInfoObj), applicationName_, nodeId, nodeContext_->NodeName);
+    auto healthReport = HealthReport::GenerateDeployedApplicationHealthReport(std::move(healthInfoObj), applicationName_, nodeId, nodeContext_->NodeName);
     ASSERT_IFNOT(ipcHealthReportingClient_, "IpcHealthReporting client cannot be null");
-    return ipcHealthReportingClient_->AddReport(move(healthReport), move(sendOptions));
+    return ipcHealthReportingClient_->AddReport(std::move(healthReport), std::move(sendOptions));
 }
 
 Common::ErrorCode CodePackageActivationContext::ReportDeployedServicePackageHealth(
@@ -600,14 +598,14 @@ Common::ErrorCode CodePackageActivationContext::ReportDeployedServicePackageHeal
     LargeInteger nodeId;
     ASSERT_IF(!LargeInteger::TryParse(nodeContext_->NodeId, nodeId), "Could not parse node id");
     auto healthReport = HealthReport::GenerateDeployedServicePackageHealthReport(
-        move(healthInfoObj),
+        std::move(healthInfoObj),
         applicationName_,
         serviceManifest_->Name,
         codePackageInstanceIdentifier_.ServicePackageInstanceId.PublicActivationId,
         nodeId,
         nodeContext_->NodeName);
     ASSERT_IFNOT(ipcHealthReportingClient_, "IpcHealthReporting client cannot be null");
-    return ipcHealthReportingClient_->AddReport(move(healthReport), move(sendOptions));
+    return ipcHealthReportingClient_->AddReport(std::move(healthReport), std::move(sendOptions));
 }
 
 Common::ErrorCode CodePackageActivationContext::GetDirectory(
@@ -625,7 +623,7 @@ void CodePackageActivationContext::RegisterITentativeCodePackageActivationContex
     auto iter = sourcePointers_.find(sourceId);
     ASSERT_IFNOT(iter == sourcePointers_.end(), "Source {0} already exists", sourceId);
     ReferencePointer<ITentativeCodePackageActivationContext> sourcePointer = ReferencePointer<ITentativeCodePackageActivationContext>(const_cast<ITentativeCodePackageActivationContext *>(&source));
-    sourcePointers_.insert(make_pair(sourceId, sourcePointer));
+    sourcePointers_.insert(std::make_pair(sourceId, sourcePointer));
 }
 
 void CodePackageActivationContext::UnregisterITentativeCodePackageActivationContext(
@@ -639,7 +637,7 @@ void CodePackageActivationContext::UnregisterITentativeCodePackageActivationCont
 
 std::int64_t CodePackageActivationContext::RegisterCodePackageChangeHandler(
     ComPointer<IFabricCodePackageChangeHandler> const & handlerCPtr,
-    wstring const & sourceId)
+    std::wstring const & sourceId)
 {
     std::int64_t handleId;
 
@@ -648,7 +646,7 @@ std::int64_t CodePackageActivationContext::RegisterCodePackageChangeHandler(
 
         handleId = nextHandlerId_++;
 
-        codeChangeHandlers_.push_back(make_shared<PackageChangeHandler<IFabricCodePackageChangeHandler>>(
+        codeChangeHandlers_.push_back(std::make_shared<PackageChangeHandler<IFabricCodePackageChangeHandler>>(
             handleId,
             handlerCPtr,
             sourceId));
@@ -666,7 +664,7 @@ void CodePackageActivationContext::UnregisterCodePackageChangeHandler(std::int64
 
 std::int64_t CodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
     ComPointer<IFabricConfigurationPackageChangeHandler> const & handlerCPtr,
-    wstring const & sourceId)
+    std::wstring const & sourceId)
 {
     std::int64_t handleId;
 
@@ -675,7 +673,7 @@ std::int64_t CodePackageActivationContext::RegisterConfigurationPackageChangeHan
 
         handleId = nextHandlerId_++;
 
-        configChangeHandlers_.push_back(make_shared<PackageChangeHandler<IFabricConfigurationPackageChangeHandler>>(
+        configChangeHandlers_.push_back(std::make_shared<PackageChangeHandler<IFabricConfigurationPackageChangeHandler>>(
             handleId,
             handlerCPtr,
             sourceId));
@@ -693,7 +691,7 @@ void CodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(s
 
 std::int64_t CodePackageActivationContext::RegisterDataPackageChangeHandler(
     ComPointer<IFabricDataPackageChangeHandler> const & handlerCPtr,
-    wstring const & sourceId)
+    std::wstring const & sourceId)
 {
     std::int64_t handleId;
 
@@ -702,7 +700,7 @@ std::int64_t CodePackageActivationContext::RegisterDataPackageChangeHandler(
 
         handleId = nextHandlerId_++;
 
-        dataChangeHandlers_.push_back(make_shared<PackageChangeHandler<IFabricDataPackageChangeHandler>>(
+        dataChangeHandlers_.push_back(std::make_shared<PackageChangeHandler<IFabricDataPackageChangeHandler>>(
             handleId,
             handlerCPtr,
             sourceId));
@@ -859,15 +857,15 @@ namespace Hosting2
 
 void CodePackageActivationContext::OnServicePackageChanged()
 {
-    auto updatedServiceManifest = make_shared<ServiceManifestDescription>();
-    auto updatedServicePackage = make_shared<ServicePackageDescription>();
+    auto updatedServiceManifest = std::make_shared<ServiceManifestDescription>();
+    auto updatedServicePackage = std::make_shared<ServicePackageDescription>();
     ConfigSettingsMap updatedConfigSettingsMap;
     auto error = ReadData(*updatedServicePackage, *updatedServiceManifest, updatedConfigSettingsMap);
     if (error.IsSuccess())
     {
-        vector<PackageChangeDescription<IFabricCodePackage>> changedCodePackages;
-        vector<PackageChangeDescription<IFabricConfigurationPackage>> changedConfigPackages;
-        vector<PackageChangeDescription<IFabricDataPackage>> changedDataPackages;
+        std::vector<PackageChangeDescription<IFabricCodePackage>> changedCodePackages;
+        std::vector<PackageChangeDescription<IFabricConfigurationPackage>> changedConfigPackages;
+        std::vector<PackageChangeDescription<IFabricDataPackage>> changedDataPackages;
         {
             AcquireWriteLock lock(dataLock_);
             changedCodePackages = ComputePackageChanges<IFabricCodePackage, DigestedCodePackageDescription>(
@@ -914,9 +912,9 @@ void CodePackageActivationContext::OnServicePackageChanged()
 }
 
 void CodePackageActivationContext::NotifyAllPackageChangeHandlers(
-    vector<PackageChangeDescription<IFabricCodePackage>> const & changedCodePackages,
-    vector<PackageChangeDescription<IFabricConfigurationPackage>> const & changedConfigPackages,
-    vector<PackageChangeDescription<IFabricDataPackage>> const & changedDataPackages)
+    std::vector<PackageChangeDescription<IFabricCodePackage>> const & changedCodePackages,
+    std::vector<PackageChangeDescription<IFabricConfigurationPackage>> const & changedConfigPackages,
+    std::vector<PackageChangeDescription<IFabricDataPackage>> const & changedDataPackages)
 {
     NotifyChangeHandlers<IFabricCodePackage, IFabricCodePackageChangeHandler>(changedCodePackages);
     NotifyChangeHandlers<IFabricConfigurationPackage, IFabricConfigurationPackageChangeHandler>(changedConfigPackages);

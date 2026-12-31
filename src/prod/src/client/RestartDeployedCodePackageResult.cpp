@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IRestartDeployedCodePackageResult.h"
 #include "RestartDeployedCodePackageResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 RestartDeployedCodePackageResult::RestartDeployedCodePackageResult(
     RestartDeployedCodePackageStatus && status)
-    : status_(move(status))
+    : status_(std::move(status))
 {
 }
 
-shared_ptr<DeployedCodePackageResult> const & RestartDeployedCodePackageResult::GetRestartDeployedCodePackageResult()
+std::shared_ptr<DeployedCodePackageResult> const & RestartDeployedCodePackageResult::GetRestartDeployedCodePackageResult()
 {
     return status_.GetRestartDeployedCodePackageResult();
 }

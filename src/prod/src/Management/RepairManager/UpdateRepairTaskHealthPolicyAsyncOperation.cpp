@@ -14,7 +14,6 @@ using namespace Federation;
 using namespace Transport;
 using namespace Reliability;
 using namespace Naming;
-using namespace std;
 using namespace ClientServerTransport;
 
 using namespace Management::RepairManager;
@@ -30,8 +29,8 @@ UpdateRepairTaskHealthPolicyAsyncOperation::UpdateRepairTaskHealthPolicyAsyncOpe
     AsyncOperationSPtr const & root)
     : ClientRequestAsyncOperation(
     owner,
-    move(request),
-    move(receiverContext),
+    std::move(request),
+    std::move(receiverContext),
     timeout,
     callback,
     root)
@@ -48,7 +47,7 @@ AsyncOperationSPtr UpdateRepairTaskHealthPolicyAsyncOperation::BeginAcceptReques
     if (this->HasRequest && !this->Request.GetBody(body_))
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
@@ -56,7 +55,7 @@ AsyncOperationSPtr UpdateRepairTaskHealthPolicyAsyncOperation::BeginAcceptReques
     if (!body_.Scope)
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
@@ -67,7 +66,7 @@ AsyncOperationSPtr UpdateRepairTaskHealthPolicyAsyncOperation::BeginAcceptReques
         body_.Version,        
         body_.PerformPreparingHealthCheck,
         body_.PerformRestoringHealthCheck,
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);

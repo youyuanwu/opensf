@@ -36,6 +36,7 @@ module;
 #include "ServiceModel/WeightType.h"
 
 export module opensf.servicemodel.manifest;
+import std;
 
 template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
 

@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.events;
 
-using namespace std;
 using namespace Common;
 using namespace Common::ApiMonitoring;
 using namespace Reliability;
@@ -121,7 +120,7 @@ ApiCallDescriptionSPtr OperationManager::FinishOperation(ApiName::Enum operation
 
 void OperationManager::CancelOperations()
 {
-    vector<AsyncOperationSPtr> outstandingAsyncOperations;
+    std::vector<AsyncOperationSPtr> outstandingAsyncOperations;
 
     {
         AcquireReadLock grab(lock_);
@@ -167,7 +166,7 @@ bool OperationManager::TryStartMultiInstanceOperation(
 
     ExecutingOperation executingOp;
     executingOp.StartOperation(operation);
-    storage = move(executingOp);
+    storage = std::move(executingOp);
 
     outstandingOperations_.AddInstance(name);
 

@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/FormatHandler.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.scenarios;
@@ -18,7 +18,6 @@ using boost::ut::fatal;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -31,8 +30,8 @@ protected:
     ~TestStateMachine_GetLSNReply() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void RunUpReplicaReplyGetLSNTest(wstring const & replicaInitial, wstring const & reply, wstring const & replicaExpected);
-    void RunUpReplicaReplyGetLSNTest(wstring const & reply, wstring const & replicaExpected);
+    void RunUpReplicaReplyGetLSNTest(std::wstring const & replicaInitial, std::wstring const & reply, std::wstring const & replicaExpected);
+    void RunUpReplicaReplyGetLSNTest(std::wstring const & reply, std::wstring const & replicaExpected);
     ScenarioTestHolderUPtr holder_;
 };
 
@@ -48,9 +47,9 @@ bool TestStateMachine_GetLSNReply::TestCleanup()
     return true;
 }
 
-void TestStateMachine_GetLSNReply::RunUpReplicaReplyGetLSNTest(wstring const & replicaInitial, wstring const & reply, wstring const & replicaExpected)
+void TestStateMachine_GetLSNReply::RunUpReplicaReplyGetLSNTest(std::wstring const & replicaInitial, std::wstring const & reply, std::wstring const & replicaExpected)
 {
-    auto ftMaker = [](wstring const & remoteReplica) { return wformatString("O Phase1_GetLSN 411/000/522 1:1 CM [S/N/P RD U N F 1:1] {0} [S/N/S RD U RA F 5:1]", remoteReplica); };
+    auto ftMaker = [](std::wstring const & remoteReplica) { return wformatString("O Phase1_GetLSN 411/000/522 1:1 CM [S/N/P RD U N F 1:1] {0} [S/N/S RD U RA F 5:1]", remoteReplica); };
 
     auto shortName = L"SP1";
     auto & test = holder_->Recreate();
@@ -62,7 +61,7 @@ void TestStateMachine_GetLSNReply::RunUpReplicaReplyGetLSNTest(wstring const & r
     test.ValidateFT(shortName, ftMaker(replicaExpected));
 }
 
-void TestStateMachine_GetLSNReply::RunUpReplicaReplyGetLSNTest(wstring const & reply, wstring const & replicaExpected)
+void TestStateMachine_GetLSNReply::RunUpReplicaReplyGetLSNTest(std::wstring const & reply, std::wstring const & replicaExpected)
 {
     RunUpReplicaReplyGetLSNTest(L"[S/N/S RD U RA F 2:1:2:1]", reply, replicaExpected);
 }

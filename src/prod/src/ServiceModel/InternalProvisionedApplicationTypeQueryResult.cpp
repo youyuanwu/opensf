@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -21,11 +20,11 @@ InternalProvisionedApplicationTypeQueryResult::InternalProvisionedApplicationTyp
 }
 
 InternalProvisionedApplicationTypeQueryResult::InternalProvisionedApplicationTypeQueryResult(
-    wstring const & appTypeName,
-    vector<wstring> const & serviceManifests,
-    vector<wstring> const & codePackages,
-    vector<wstring> const & configPackages,
-    vector<wstring> const & dataPackages)
+    std::wstring const & appTypeName,
+    std::vector<std::wstring> const & serviceManifests,
+    std::vector<std::wstring> const & codePackages,
+    std::vector<std::wstring> const & configPackages,
+    std::vector<std::wstring> const & dataPackages)
     : appTypeName_(appTypeName), 
     serviceManifests_(serviceManifests),
     codePackages_(codePackages),
@@ -37,11 +36,11 @@ InternalProvisionedApplicationTypeQueryResult::InternalProvisionedApplicationTyp
 
 InternalProvisionedApplicationTypeQueryResult::InternalProvisionedApplicationTypeQueryResult(
     InternalProvisionedApplicationTypeQueryResult && other) 
-    : appTypeName_(move(other.appTypeName_)),
-    serviceManifests_(move(other.serviceManifests_)),
-    codePackages_(move(other.codePackages_)),
-    configPackages_(move(other.configPackages_)),
-    dataPackages_(move(other.dataPackages_))
+    : appTypeName_(std::move(other.appTypeName_)),
+    serviceManifests_(std::move(other.serviceManifests_)),
+    codePackages_(std::move(other.codePackages_)),
+    configPackages_(std::move(other.configPackages_)),
+    dataPackages_(std::move(other.dataPackages_))
 
 {
 }
@@ -50,11 +49,11 @@ InternalProvisionedApplicationTypeQueryResult const & InternalProvisionedApplica
 {
     if(this != &other)
     {
-        this->appTypeName_ = move(other.appTypeName_);
-        this->serviceManifests_ = move(other.serviceManifests_);
-        this->codePackages_ = move(other.codePackages_);
-        this->configPackages_ = move(other.configPackages_);
-        this->dataPackages_ = move(other.dataPackages_);
+        this->appTypeName_ = std::move(other.appTypeName_);
+        this->serviceManifests_ = std::move(other.serviceManifests_);
+        this->codePackages_ = std::move(other.codePackages_);
+        this->configPackages_ = std::move(other.configPackages_);
+        this->dataPackages_ = std::move(other.dataPackages_);
     }
     return *this;
 }

@@ -14,7 +14,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -83,7 +82,7 @@ protected:
 
         if (!innerError.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(innerError));
+            this->TryComplete(thisSPtr, std::move(innerError));
             return;
         }
         owner_.TryScheduleRetry(error, thisSPtr, [callback, thisSPtr](AsyncOperationSPtr const &) { callback(thisSPtr); });
@@ -236,7 +235,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOpera
     if (error.IsSuccess())
     {
         auto operation = owner_.BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnValidateServicesComplete(operation, false); },
             thisSPtr);
         this->OnValidateServicesComplete(operation, true);
@@ -248,7 +247,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOpera
             "{0} could not update validated upgrade context due to {1}",
             owner_.TraceId,
             error);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -268,7 +267,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOpera
             "{0} could not commit validated upgrade context due to {1}",
             owner_.TraceId,
             error);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
     else
     {
@@ -290,7 +289,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOpera
         owner_,
         owner_.UpgradeContext,
         static_cast<long>(owner_.activeDefaultServiceDescriptions_.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleLoadActiveDefaultService(parallelAsyncOperation, operationIndex, callback);
         },
@@ -301,7 +300,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOpera
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOperation::ScheduleLoadActiveDefaultService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     ParallelOperationsCompletedCallback const & callback)
 {
     return owner_.Replica.ScheduleNamingAsyncWork(
@@ -314,7 +313,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsync
 
 AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOperation::BeginLoadActiveDefaultService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     AsyncCallback const & jobQueueCallback)
 {
     ASSERT_IF(
@@ -337,7 +336,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::InitializeUpg
 
 void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOperation::EndLoadActiveDefaultService(
     AsyncOperationSPtr const & operation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     ParallelOperationsCompletedCallback const & callback)
 {
     PartitionedServiceDescriptor activePSD;
@@ -348,8 +347,8 @@ void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOpera
         //
         auto & targetDescription = owner_.activeDefaultServiceDescriptions_[operationIndex];
 
-        shared_ptr<ServiceUpdateDescription> serviceUpdateDescription;
-        shared_ptr<ServiceUpdateDescription> rollbackServiceUpdateDescription;
+        std::shared_ptr<ServiceUpdateDescription> serviceUpdateDescription;
+        std::shared_ptr<ServiceUpdateDescription> rollbackServiceUpdateDescription;
 
         error = ServiceUpdateDescription::TryDiffForUpgrade(
             targetDescription, 
@@ -378,8 +377,8 @@ void ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOpera
 
             AcquireWriteLock lock(upgradeContextLock_);
 
-            owner_.UpgradeContext.InsertDefaultServiceUpdateDescriptions(StringToNamingUri(activePSD.Service.Name), move(*serviceUpdateDescription));
-            owner_.UpgradeContext.InsertRollbackDefaultServiceUpdateDescriptions(StringToNamingUri(activePSD.Service.Name), move(*rollbackServiceUpdateDescription));
+            owner_.UpgradeContext.InsertDefaultServiceUpdateDescriptions(StringToNamingUri(activePSD.Service.Name), std::move(*serviceUpdateDescription));
+            owner_.UpgradeContext.InsertRollbackDefaultServiceUpdateDescriptions(StringToNamingUri(activePSD.Service.Name), std::move(*rollbackServiceUpdateDescription));
         }
     }
     else if (error.IsError(ErrorCodeValue::UserServiceNotFound) || error.IsError(ErrorCodeValue::NameNotFound))
@@ -592,7 +591,7 @@ ProcessApplicationUpgradeContextAsyncOperation::ProcessApplicationUpgradeContext
 ProcessApplicationUpgradeContextAsyncOperation::ProcessApplicationUpgradeContextAsyncOperation(
     /* [in] */ RolloutManager & rolloutManager,
     /* [in] */ ApplicationUpgradeContext & upgradeContext,
-    string const & traceComponent,
+    std::string const & traceComponent,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : ProcessUpgradeContextAsyncOperationBase(
@@ -642,8 +641,8 @@ TimeSpan ProcessApplicationUpgradeContextAsyncOperation::GetHealthCheckInterval(
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollforwardMessageBody(
     /* [out] */ UpgradeApplicationRequestMessageBody & requestBody)
 {
-    vector<StoreDataServicePackage> affectedTypes;
-    vector<StoreDataServicePackage> movedTypes;
+    std::vector<StoreDataServicePackage> affectedTypes;
+    std::vector<StoreDataServicePackage> movedTypes;
     DigestedApplicationDescription::CodePackageNameMap codePackages;
     bool shouldRestartPackages;
 
@@ -698,7 +697,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollforwardMessage
     ServiceModel::ServicePackageResourceGovernanceMap spRGSettings = targetApplication_.ResourceGovernanceDescriptions;
     ServiceModel::CodePackageContainersImagesMap cpContainersImages = targetApplication_.CodePackageContainersImages;
 
-    vector<wstring> networks(targetApplication_.Networks);
+    std::vector<std::wstring> networks(targetApplication_.Networks);
 
     return LoadMessageBody(
         targetApplication_.Application,
@@ -710,17 +709,17 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollforwardMessage
         codePackages,
         this->GetRollforwardReplicaSetCheckTimeout(),
         this->UpgradeContext.RollforwardInstance,
-        move(spRGSettings),
-        move(cpContainersImages),
-        move(networks),
+        std::move(spRGSettings),
+        std::move(cpContainersImages),
+        std::move(networks),
         requestBody);
 }
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollbackMessageBody(
     /* [out] */ UpgradeApplicationRequestMessageBody & requestBody)
 {
-    vector<StoreDataServicePackage> affectedTypes;
-    vector<StoreDataServicePackage> movedTypes;
+    std::vector<StoreDataServicePackage> affectedTypes;
+    std::vector<StoreDataServicePackage> movedTypes;
     DigestedApplicationDescription::CodePackageNameMap codePackages;
     bool shouldRestartPackages;
 
@@ -751,7 +750,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollbackMessageBod
     ServiceModel::ServicePackageResourceGovernanceMap spRGSettings = currentApplication_.ResourceGovernanceDescriptions;
     ServiceModel::CodePackageContainersImagesMap cpContainersImages = currentApplication_.CodePackageContainersImages;
 
-    vector<wstring> networks(currentApplication_.Networks);
+    std::vector<std::wstring> networks(currentApplication_.Networks);
 
     return LoadMessageBody(
         currentApplication_.Application, 
@@ -759,13 +758,13 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadRollbackMessageBod
         this->UpgradeContext.UpgradeDescription.IsUnmonitoredManual,
         true, // IsRollback
         affectedTypes,
-        vector<StoreDataServicePackage>(), // added types not available until upgrade finishes 
+        std::vector<StoreDataServicePackage>(), // added types not available until upgrade finishes
         codePackages,
         this->GetRollbackReplicaSetCheckTimeout(),
         this->UpgradeContext.RollbackInstance,
-        move(spRGSettings),
-        move(cpContainersImages),
-        move(networks),
+        std::move(spRGSettings),
+        std::move(cpContainersImages),
+        std::move(networks),
         requestBody);
 }
 
@@ -874,7 +873,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::OnRefreshUpgradeContex
         return ErrorCodeValue::Success;
     };
 
-    auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
+    auto goalStateContext = std::make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
 
     auto error = storeTx.ReadExact(*goalStateContext);
 
@@ -945,12 +944,12 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadVerifiedUpgradeDom
     /* [in] */ StoreTransaction & storeTx,
     /* [out] */ std::vector<std::wstring> & verifiedDomains)
 {
-    auto storeData = make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId);
+    auto storeData = std::make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId);
     auto error = storeTx.ReadExact(*storeData);
 
     if (error.IsSuccess())
     {
-        verifiedDomains = move(storeData->UpgradeDomains);
+        verifiedDomains = std::move(storeData->UpgradeDomains);
     }
 
     return error;
@@ -960,9 +959,9 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::UpdateVerifiedUpgradeD
     /* [in] */ StoreTransaction & storeTx,
     std::vector<std::wstring> && verifiedDomains)
 {
-    auto verifiedDomainsStoreData = make_unique<StoreDataVerifiedUpgradeDomains>(
+    auto verifiedDomainsStoreData = std::make_unique<StoreDataVerifiedUpgradeDomains>(
         appContextUPtr_->ApplicationId,
-        move(verifiedDomains));
+        std::move(verifiedDomains));
     return storeTx.UpdateOrInsertIfNotFound(*verifiedDomainsStoreData);
 }
 
@@ -971,7 +970,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginUpdateHe
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    vector<ServiceModel::HealthReport> reports;
+    std::vector<ServiceModel::HealthReport> reports;
     this->Replica.CreateApplicationHealthReport(
         appContextUPtr_->ApplicationName,
         Common::SystemHealthReportCode::CM_ApplicationUpdated,
@@ -984,7 +983,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginUpdateHe
 
     return this->HealthAggregator.BeginUpdateApplicationsHealth(
         this->ActivityId,
-        move(reports),
+        std::move(reports),
         this->GetCommunicationTimeout(),
         callback,
         parent);
@@ -1025,7 +1024,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::StartSendRequest(
         if (error.IsSuccess())
         {
             auto operation = this->BeginCommitUpgradeContext(
-                move(storeTx),
+                std::move(storeTx),
                 [this](AsyncOperationSPtr const & operation) { this->OnPrepareUpdateDefaultServicesComplete(operation, false); },
                 thisSPtr);
             this->OnPrepareUpdateDefaultServicesComplete(operation, true);
@@ -1100,7 +1099,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::UpdateDefaultServices(
         *this,
         this->UpgradeContext,
         static_cast<long>(this->UpgradeContext.DefaultServiceUpdateDescriptions.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleUpdateDefaultService(parallelAsyncOperation, operationIndex, false, callback);
         },
@@ -1111,7 +1110,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::UpdateDefaultServices(
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ScheduleUpdateDefaultService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     bool isRollback,
     ParallelOperationsCompletedCallback const & callback)
 {
@@ -1125,7 +1124,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ScheduleUpdateDefaultS
 
 AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginUpdateDefaultService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     bool isRollback,
     AsyncCallback const & jobQueueCallback)
 {
@@ -1137,7 +1136,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginUpdateDe
         operationIndex,
         serviceUpdateDescriptions.size());
     auto it = serviceUpdateDescriptions.begin();
-    advance(it, operationIndex);
+    std::advance(it, operationIndex);
     Common::ActivityId innerActivityId(this->UpgradeContext.ActivityId, static_cast<std::uint64_t>(operationIndex));
     return this->Client.BeginUpdateService(
         it->first,
@@ -1194,7 +1193,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::OnUpdateDefaultServicesComp
     if (error.IsSuccess())
     {
         auto commitUpgradeContextOperation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this, error](AsyncOperationSPtr const & operation) { this->OnUpdateDefaultServicesFailureComplete(operation, false); },
             thisSPtr);
         this->OnUpdateDefaultServicesFailureComplete(commitUpgradeContextOperation, true);
@@ -1216,7 +1215,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::PrepareRequestToFM(AsyncOpe
     if (error.IsSuccess())
     {
         auto operation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnPrepareRequestToFMComplete(operation, false); },
             thisSPtr);
         this->OnPrepareRequestToFMComplete(operation, true);
@@ -1284,7 +1283,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinalizeUpgrade(AsyncOperat
         if (error.IsSuccess())
         {
             auto operation = this->BeginCommitUpgradeContext(
-                move(storeTx),
+                std::move(storeTx),
                 [this](AsyncOperationSPtr const & operation) { this->OnPrepareCreateDefaultServicesComplete(operation, false); },
                 thisSPtr);
             this->OnPrepareCreateDefaultServicesComplete(operation, true);
@@ -1345,7 +1344,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::CreateDefaultServices(Async
         *this,
         this->UpgradeContext,
         static_cast<long>(this->UpgradeContext.AddedDefaultServices.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleCreateService(parallelAsyncOperation, operationIndex, callback);
         },
@@ -1356,7 +1355,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::CreateDefaultServices(Async
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ScheduleCreateService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     ParallelOperationsCompletedCallback const & callback)
 {
     return this->Replica.ScheduleNamingAsyncWork(
@@ -1369,7 +1368,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ScheduleCreateService(
 
 AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginCreateService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     AsyncCallback const & jobQueueCallback)
 {
     ASSERT_IF(
@@ -1434,7 +1433,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::PrepareDeleteDefaultService
         if (error.IsSuccess())
         {
             auto operation = this->BeginCommitUpgradeContext(
-                move(storeTx),
+                std::move(storeTx),
                 [this](AsyncOperationSPtr const & operation) { this->OnPrepareDeleteDefaultServicesComplete(operation, false); },
                 thisSPtr);
             this->OnPrepareDeleteDefaultServicesComplete(operation, true);
@@ -1499,7 +1498,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::DeleteDefaultServices(Async
         *this,
         this->UpgradeContext,
         static_cast<long>(this->UpgradeContext.DeletedDefaultServices.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleDeleteService(parallelAsyncOperation, operationIndex, false, callback);
         },
@@ -1510,7 +1509,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::DeleteDefaultServices(Async
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ScheduleDeleteService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     bool isRollback,
     ParallelOperationsCompletedCallback const & callback)
 {
@@ -1524,7 +1523,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ScheduleDeleteService(
 
 AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginDeleteService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     bool isRollback,
     AsyncCallback const & jobQueueCallback)
 {
@@ -1603,7 +1602,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::CommitDeleteDefaultServices
     if (error.IsSuccess())
     {
         auto operation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnCommitDeleteDefaultServicesComplete(operation, false); },
             thisSPtr);
         this->OnCommitDeleteDefaultServicesComplete(operation, true);
@@ -1806,7 +1805,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinishUpgrade(AsyncOperatio
         return;
     }
 
-    error = this->ClearVerifiedUpgradeDomains(storeTx, *make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId));
+    error = this->ClearVerifiedUpgradeDomains(storeTx, *std::make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId));
     if (!error.IsSuccess())
     {
         this->TrySchedulePrepareFinishUpgrade(error, thisSPtr);
@@ -1814,7 +1813,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinishUpgrade(AsyncOperatio
     }
 
     auto operation = this->BeginCommitUpgradeContext(
-        move(storeTx),
+        std::move(storeTx),
         [this](AsyncOperationSPtr const & operation) { this->OnFinishUpgradeCommitComplete(operation, false); },
         thisSPtr);
     this->OnFinishUpgradeCommitComplete(operation, true);
@@ -1941,8 +1940,8 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::FinishUpgradeServicePa
         }
     }
 
-    vector<StoreDataServicePackage> modifiedServicePackages;
-    vector<StoreDataServicePackage> movedServicePackages;
+    std::vector<StoreDataServicePackage> modifiedServicePackages;
+    std::vector<StoreDataServicePackage> movedServicePackages;
     DigestedApplicationDescription::CodePackageNameMap codePackages;
     bool unused;
     error = currentApplication_.ComputeAffectedServiceTypes(
@@ -1989,14 +1988,14 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::FinishDeleteGoalState(
     // after rollback when the goal state upgrade is restarted and when
     // accepting a new upgrade to replace a previously failed upgrade.
     //
-    auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
+    auto goalStateContext = std::make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
 
     return storeTx.DeleteIfFound(*goalStateContext);
 }
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::FinishCreateDefaultServices(StoreTransaction const & storeTx)
 {
-    vector<ServiceContext> & defaultServices = const_cast<vector<ServiceContext> &>(this->UpgradeContext.AddedDefaultServices);
+    std::vector<ServiceContext> & defaultServices = const_cast<std::vector<ServiceContext> &>(this->UpgradeContext.AddedDefaultServices);
 
     for (auto iter = defaultServices.begin(); iter != defaultServices.end(); ++iter)
     {
@@ -2013,7 +2012,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::FinishCreateDefaultSer
 
 ErrorCode ProcessApplicationUpgradeContextAsyncOperation::FinishDeleteDefaultServices(StoreTransaction const & storeTx)
 {
-    vector<NamingUri> const & deletedDefaultServices = this->UpgradeContext.DeletedDefaultServices;
+    std::vector<NamingUri> const & deletedDefaultServices = this->UpgradeContext.DeletedDefaultServices;
 
     for (auto iter = deletedDefaultServices.begin(); iter != deletedDefaultServices.end(); ++iter)
     {
@@ -2060,7 +2059,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::RemoveCreatedDefaultService
         *this,
         this->UpgradeContext,
         static_cast<long>(this->UpgradeContext.AddedDefaultServices.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleDeleteService(parallelAsyncOperation, operationIndex, true, callback);
         },
@@ -2100,7 +2099,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::CommitRemoveCreatedDefaultS
     if (error.IsSuccess())
     {
         auto operation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnCommitRemoveCreatedDefaultServicesComplete(operation, false); },
             thisSPtr);
         this->OnCommitRemoveCreatedDefaultServicesComplete(operation, true);
@@ -2150,7 +2149,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinalizeRollback(AsyncOpera
         if (error.IsSuccess())
         {
             auto operation = this->BeginCommitUpgradeContext(
-                move(storeTx),
+                std::move(storeTx),
                 [this](AsyncOperationSPtr const & operation) { this->OnPrepareRollbackUpdatedDefaultServicesComplete(operation, false); },
                 thisSPtr);
             this->OnPrepareRollbackUpdatedDefaultServicesComplete(operation, true);
@@ -2219,7 +2218,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::RollbackUpdatedDefaultServi
         *this,
         this->UpgradeContext,
         static_cast<long>(this->UpgradeContext.RollbackDefaultServiceUpdateDescriptions.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleUpdateDefaultService(parallelAsyncOperation, operationIndex, true /*isRollback*/, callback);
         },
@@ -2273,7 +2272,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::OnRollbackUpdatedDefaultSer
     if (innerError.IsSuccess())
     {
          auto commitUpgradeContextOperation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this, error](AsyncOperationSPtr const & operation) { this->OnRollbackUpdatedDefaultServicesFailureComplete(error, operation, false); },
             thisSPtr);
         this->OnRollbackUpdatedDefaultServicesFailureComplete(error, commitUpgradeContextOperation, true);
@@ -2314,7 +2313,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::PrepareFinishRollback(Async
     if (error.IsSuccess())
     {
          auto operation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnPrepareFinishRollbackComplete(operation, false); },
             thisSPtr);
         this->OnPrepareFinishRollbackComplete(operation, true);
@@ -2395,7 +2394,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinishRollback(AsyncOperati
         return;
     }
 
-    error = this->ClearVerifiedUpgradeDomains(storeTx, *make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId));
+    error = this->ClearVerifiedUpgradeDomains(storeTx, *std::make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId));
     if (!error.IsSuccess())
     {
         this->TryScheduleFinishRollback(error, thisSPtr);
@@ -2419,7 +2418,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinishRollback(AsyncOperati
         }
 
         auto operation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnFinishRollbackCommitComplete(operation, false); },
             thisSPtr);
         this->OnFinishRollbackCommitComplete(operation, true);
@@ -2428,7 +2427,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::FinishRollback(AsyncOperati
 
 bool ProcessApplicationUpgradeContextAsyncOperation::TryAcceptGoalStateUpgrade(AsyncOperationSPtr const & thisSPtr, /* [in] */ StoreTransaction & storeTx)
 {
-    auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
+    auto goalStateContext = std::make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
 
     auto error = storeTx.ReadExact(*goalStateContext);
 
@@ -2460,7 +2459,7 @@ bool ProcessApplicationUpgradeContextAsyncOperation::TryAcceptGoalStateUpgrade(A
     {
         auto rollbackInstance = this->UpgradeContext.RollbackInstance;
 
-        auto newUpgradeContext = make_unique<ApplicationUpgradeContext>(
+        auto newUpgradeContext = std::make_unique<ApplicationUpgradeContext>(
             this->UpgradeContext.ReplicaActivityId,
             goalStateContext->UpgradeDescription,
             goalStateContext->RollbackApplicationTypeVersion,
@@ -2510,7 +2509,7 @@ bool ProcessApplicationUpgradeContextAsyncOperation::TryAcceptGoalStateUpgrade(A
 
         if (error.IsSuccess())
         {
-            this->ResetUpgradeContext(move(*newUpgradeContext));
+            this->ResetUpgradeContext(std::move(*newUpgradeContext));
 
             error = storeTx.Delete(*goalStateContext);
         }
@@ -2518,7 +2517,7 @@ bool ProcessApplicationUpgradeContextAsyncOperation::TryAcceptGoalStateUpgrade(A
         if (error.IsSuccess())
         {
             auto operation = this->BeginCommitUpgradeContext(
-                move(storeTx),
+                std::move(storeTx),
                 [this](AsyncOperationSPtr const & operation) { this->OnFinishAcceptGoalStateUpgrade(operation, false); },
                 thisSPtr);
             this->OnFinishAcceptGoalStateUpgrade(operation, true);
@@ -2663,7 +2662,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::FinishRollbackServiceP
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    vector<StoreDataServicePackage> & modifiedServicePackages = currentApplication_.ServicePackages;
+    std::vector<StoreDataServicePackage> & modifiedServicePackages = currentApplication_.ServicePackages;
 
     for (auto iter = modifiedServicePackages.begin(); iter != modifiedServicePackages.end(); ++iter)
     {
@@ -2729,7 +2728,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::StartRollback(AsyncOperatio
     {
         if (this->UpgradeContext.UpgradeState != ApplicationUpgradeState::RollingBack)
         {
-            auto goalStateContext = make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
+            auto goalStateContext = std::make_unique<GoalStateApplicationUpgradeContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
 
             error = storeTx.ReadExact(*goalStateContext);
 
@@ -2749,7 +2748,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::StartRollback(AsyncOperatio
                     this->AppendDynamicUpgradeStatusDetails(GET_RC(Delete_Default_Service));
                 }
 
-                error = this->ClearVerifiedUpgradeDomains(storeTx, *make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId));
+                error = this->ClearVerifiedUpgradeDomains(storeTx, *std::make_unique<StoreDataVerifiedUpgradeDomains>(appContextUPtr_->ApplicationId));
             }
         }
 
@@ -2767,7 +2766,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::StartRollback(AsyncOperatio
     if (error.IsSuccess())
     {
         auto rollbackCommitOperation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnStartRollbackCommitComplete(operation, false); },
             thisSPtr);
         this->OnStartRollbackCommitComplete(rollbackCommitOperation, true);
@@ -2894,7 +2893,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadApplicationContext
         "{0} loading application context",
         this->TraceId);
     
-    auto tempAppContextUPtr = make_unique<ApplicationContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
+    auto tempAppContextUPtr = std::make_unique<ApplicationContext>(this->UpgradeContext.UpgradeDescription.ApplicationName);
     auto storeTx = this->CreateTransaction();
 
     auto error = storeTx.ReadExact(*tempAppContextUPtr);
@@ -2961,10 +2960,10 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::EndLoadApplicationDesc
         //
         addedPackages_ = currentApplication_.ComputeAddedServicePackages(targetApplication_);
 
-        wstring errorDetails;
+        std::wstring errorDetails;
         if (!targetApplication_.TryValidate(errorDetails) || !currentApplication_.TryValidate(errorDetails))
         {
-            error = this->TraceAndGetErrorDetails(ErrorCodeValue::ApplicationUpgradeValidationError, move(errorDetails));
+            error = this->TraceAndGetErrorDetails(ErrorCodeValue::ApplicationUpgradeValidationError, std::move(errorDetails));
         }
     }
     else
@@ -3004,7 +3003,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginValidate
     validateNetworkMessage->Idempotent = true;
 
     return this->Router.BeginRequestToFM(
-        move(validateNetworkMessage),
+        std::move(validateNetworkMessage),
         TimeSpan::MaxValue,
         this->GetCommunicationTimeout(),
         callback,
@@ -3066,7 +3065,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadUpgradePolicies()
 
     if (error.IsSuccess())
     {
-        manifestHealthPolicy_ = move(healthPolicy);
+        manifestHealthPolicy_ = std::move(healthPolicy);
     }
 
     return error;
@@ -3109,7 +3108,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadActiveServices()
         "{0} loading active service types",
         this->TraceId);
 
-    vector<ServiceContext> serviceContexts;
+    std::vector<ServiceContext> serviceContexts;
     auto storeTx = this->CreateTransaction();
 
     auto error = ServiceContext::ReadApplicationServices(storeTx, appContextUPtr_->ApplicationId, /*out*/ serviceContexts);
@@ -3126,8 +3125,8 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadActiveServices()
     }
     else
     {
-        wstring types(L"[");
-        wstring serviceNames(L"[");
+        std::wstring types(L"[");
+        std::wstring serviceNames(L"[");
         for (auto iter = serviceContexts.begin(); iter != serviceContexts.end(); ++iter)
         {
             if (!iter->IsComplete && !iter->IsPending)
@@ -3164,7 +3163,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadActiveServices()
             }
 
             if (allActiveServices_.insert(
-                pair<NamingUri, PartitionedServiceDescriptor>(iter->AbsoluteServiceName, iter->ServiceDescriptor)).second == true)
+                std::pair<NamingUri, PartitionedServiceDescriptor>(iter->AbsoluteServiceName, iter->ServiceDescriptor)).second == true)
             {
                 serviceNames.append(iter->ServiceName.Value);
                 serviceNames.append(L" ");
@@ -3217,7 +3216,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ValidateRemovedService
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ValidateMovedServiceTypes(vector<StoreDataServicePackage> const & movedTypes)
+ErrorCode ProcessApplicationUpgradeContextAsyncOperation::ValidateMovedServiceTypes(std::vector<StoreDataServicePackage> const & movedTypes)
 {
     WriteNoise(
         TraceComponent, 
@@ -3245,14 +3244,14 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
     bool isMonitored,
     bool isManual,
     bool isRollback,
-    vector<StoreDataServicePackage> const & packageUpgrades,
-    vector<StoreDataServicePackage> const & removedTypes,
-    map<ServiceModelPackageName, vector<wstring>> const & codePackages,
+    std::vector<StoreDataServicePackage> const & packageUpgrades,
+    std::vector<StoreDataServicePackage> const & removedTypes,
+    std::map<ServiceModelPackageName, std::vector<std::wstring>> const & codePackages,
     TimeSpan const replicaSetCheckTimeout,
     std::uint64_t instanceId,
     ServiceModel::ServicePackageResourceGovernanceMap && spRGSettings,
     ServiceModel::CodePackageContainersImagesMap && cpContainersImages,
-    vector<wstring> && networks,
+    std::vector<std::wstring> && networks,
     /* [out] */ UpgradeApplicationRequestMessageBody & requestMessage)
 {
     auto sequenceNumber = this->UpgradeContext.SequenceNumber;
@@ -3291,7 +3290,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
         removedTypes,
         codePackages);
 
-    map<ServiceModelPackageName, RolloutVersion> packageVersions;    
+    std::map<ServiceModelPackageName, RolloutVersion> packageVersions;
     for (auto iter = packageUpgrades.begin(); iter != packageUpgrades.end(); ++iter)
     {
         ServiceModelPackageName const & packageName = iter->PackageName;        
@@ -3316,13 +3315,13 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
         }     
     }
 
-    vector<ServicePackageUpgradeSpecification> packageUpgradeSpecifications;
+    std::vector<ServicePackageUpgradeSpecification> packageUpgradeSpecifications;
     for (auto iter = packageVersions.begin(); iter != packageVersions.end(); ++iter)
     {
         ServiceModelPackageName const & packageName = iter->first;
         RolloutVersion const & packageVersion = iter->second;
 
-        vector<wstring> codePackageNames;
+        std::vector<std::wstring> codePackageNames;
         auto findIter = codePackages.find(packageName);
         if (findIter != codePackages.end())
         {
@@ -3335,7 +3334,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
             codePackageNames));
     }
 
-    map<ServiceModelPackageName, ServiceTypeRemovalSpecification> typeRemovalSpecificationsMap;
+    std::map<ServiceModelPackageName, ServiceTypeRemovalSpecification> typeRemovalSpecificationsMap;
     for (auto it = removedTypes.begin(); it != removedTypes.end(); ++it)
     {
         ServiceModelPackageName const & packageName = it->PackageName;        
@@ -3373,7 +3372,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
             ServiceTypeRemovalSpecification specification(it->PackageName.Value, version);
             specification.AddServiceTypeName(it->TypeName.Value);
 
-            typeRemovalSpecificationsMap.insert(pair<ServiceModelPackageName, ServiceTypeRemovalSpecification>(it->PackageName, move(specification)));
+            typeRemovalSpecificationsMap.insert(std::pair<ServiceModelPackageName, ServiceTypeRemovalSpecification>(it->PackageName, std::move(specification)));
         }
         else
         {
@@ -3381,10 +3380,10 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
         }
     }
 
-    vector<ServiceTypeRemovalSpecification> typeRemovalSpecifications;
+    std::vector<ServiceTypeRemovalSpecification> typeRemovalSpecifications;
     for (auto it=typeRemovalSpecificationsMap.begin(); it!=typeRemovalSpecificationsMap.end(); ++it)
     {
-        typeRemovalSpecifications.push_back(move(it->second));
+        typeRemovalSpecifications.push_back(std::move(it->second));
     }
     
     ApplicationIdentifier appId;
@@ -3402,7 +3401,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
 
     ApplicationVersion appVersion = ApplicationVersion(appDescription.ApplicationPackageReference.RolloutVersionValue);
 
-    wstring applicationName = appContextUPtr_->ApplicationName.ToString();
+    std::wstring applicationName = appContextUPtr_->ApplicationName.ToString();
 
     ApplicationUpgradeSpecification upgradeSpecification(
         appId,
@@ -3412,34 +3411,34 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
         this->GetUpgradeType(),
         isMonitored,
         isManual,
-        move(packageUpgradeSpecifications),
-        move(typeRemovalSpecifications),
-        move(spRGSettings),
-        move(cpContainersImages),
-        move(networks));
+        std::move(packageUpgradeSpecifications),
+        std::move(typeRemovalSpecifications),
+        std::move(spRGSettings),
+        std::move(cpContainersImages),
+        std::move(networks));
 
     requestMessage = UpgradeApplicationRequestMessageBody(
-        move(upgradeSpecification),
+        std::move(upgradeSpecification),
         replicaSetCheckTimeout,
-        vector<wstring>(),
+        std::vector<std::wstring>(),
         sequenceNumber,
         isRollback);
 
     return ErrorCodeValue::Success;
 }
 
-NamingUri ProcessApplicationUpgradeContextAsyncOperation::StringToNamingUri(wstring const & name)
+NamingUri ProcessApplicationUpgradeContextAsyncOperation::StringToNamingUri(std::wstring const & name)
 {
     NamingUri namingUri;
     ASSERT_IFNOT(NamingUri::TryParse(name, namingUri), "Could not parse {0} into a NamingUri", name);
     return namingUri;
 }
 
-void ProcessApplicationUpgradeContextAsyncOperation::AppendDynamicUpgradeStatusDetails(wstring const & statusToAppend)
+void ProcessApplicationUpgradeContextAsyncOperation::AppendDynamicUpgradeStatusDetails(std::wstring const & statusToAppend)
 {
     // Status details causing upgrade failure should always be preserved
     //
-    wstring statusDetails(this->UpgradeContext.CommonUpgradeContextData.UpgradeStatusDetailsAtFailure);
+    std::wstring statusDetails(this->UpgradeContext.CommonUpgradeContextData.UpgradeStatusDetailsAtFailure);
 
     if (!this->UpgradeContext.CommonUpgradeContextData.UpgradeStatusDetails.empty())
     {
@@ -3464,7 +3463,7 @@ void ProcessApplicationUpgradeContextAsyncOperation::AppendDynamicUpgradeStatusD
     this->UpgradeContext.CommonUpgradeContextData.UpgradeStatusDetails = statusDetails;
 }
 
-void ProcessApplicationUpgradeContextAsyncOperation::SetDynamicUpgradeStatusDetails(wstring const & statusDetails)
+void ProcessApplicationUpgradeContextAsyncOperation::SetDynamicUpgradeStatusDetails(std::wstring const & statusDetails)
 {
     this->UpgradeContext.CommonUpgradeContextData.UpgradeStatusDetails = L"";
 
@@ -3486,8 +3485,8 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadDefaultServices()
     this->UpgradeContext.ClearDeletedDefaultServices();
     activeDefaultServiceDescriptions_.clear();
 
-    vector<PartitionedServiceDescriptor> const & targetDefaultServices = targetApplication_.DefaultServices;
-    vector<PartitionedServiceDescriptor> const & currentDefaultServices = currentApplication_.DefaultServices;
+    std::vector<PartitionedServiceDescriptor> const & targetDefaultServices = targetApplication_.DefaultServices;
+    std::vector<PartitionedServiceDescriptor> const & currentDefaultServices = currentApplication_.DefaultServices;
 
     for (auto iter = targetDefaultServices.begin(); iter != targetDefaultServices.end(); ++iter)
     {
@@ -3537,7 +3536,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadDefaultServices()
                 this->TraceId,
                 serviceContextToAdd.ServiceName);
 
-            this->UpgradeContext.PushAddedDefaultService(move(serviceContextToAdd));
+            this->UpgradeContext.PushAddedDefaultService(std::move(serviceContextToAdd));
         }
         else if (isDefaultServicesUpgradeEnabled)
         {
@@ -3554,7 +3553,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadDefaultServices()
                     wformatString(GET_RC(Validate_Update_Default_Service_Fail), error.TakeMessage()));
             }
 
-            activeDefaultServiceDescriptions_.push_back(move(completePSD));
+            activeDefaultServiceDescriptions_.push_back(std::move(completePSD));
         }
         else
         {
@@ -3584,7 +3583,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadDefaultServices()
                 continue;
             }
 
-            auto targetIter = find_if(targetDefaultServices.begin(), targetDefaultServices.end(),
+            auto targetIter = std::find_if(targetDefaultServices.begin(), targetDefaultServices.end(),
                 [&iter](PartitionedServiceDescriptor const & psd)
                 {
                     return psd.Service.Name == iter->Service.Name;

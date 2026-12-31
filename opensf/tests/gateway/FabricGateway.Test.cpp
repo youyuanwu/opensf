@@ -16,6 +16,7 @@
 #include "Naming/TestGatewayManager.h"
 #include "systemservices/ServiceDirectMessagingAgentMessage.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

@@ -6,6 +6,7 @@
 #include "Common/Types.h"
 #include "Common/X509PubKey.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 

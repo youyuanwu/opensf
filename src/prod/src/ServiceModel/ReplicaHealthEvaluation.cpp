@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,7 +34,7 @@ ReplicaHealthEvaluation::ReplicaHealthEvaluation(
     FABRIC_REPLICA_ID replicaId,
     FABRIC_HEALTH_STATE aggregatedHealthState,
     HealthEvaluationList && unhealthyEvaluations)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_REPLICA, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_REPLICA, aggregatedHealthState, std::move(unhealthyEvaluations))
     , partitionId_(partitionId)
     , replicaId_(replicaId)
 {

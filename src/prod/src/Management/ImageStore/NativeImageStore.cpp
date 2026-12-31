@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Management;
@@ -25,15 +24,15 @@ using namespace FileStoreService;
 #if defined(PLATFORM_UNIX)
 inline static bool AreEqualPaths(std::wstring const & a, std::wstring const & b)
 {
-    wstring aa(a), bb(b);
+    std::wstring aa(a), bb(b);
     std::replace(aa.begin(), aa.end(), '\\', '/');
     std::replace(bb.begin(), bb.end(), '\\', '/');
     return StringUtility::AreEqualCaseInsensitive(aa, bb);
 }
-inline static bool StartsWithPaths(wstring const & bigStr, wstring const & smallStr)
+inline static bool StartsWithPaths(std::wstring const & bigStr, std::wstring const & smallStr)
 {
-    wstring bigStrToLower(bigStr);
-    wstring smallStrToLower(smallStr);
+    std::wstring bigStrToLower(bigStr);
+    std::wstring smallStrToLower(smallStr);
     for(auto i=smallStrToLower.begin(); i!=smallStrToLower.end(); i++)
         *i = tolower(*i);
     for(auto j=bigStrToLower.begin(); j!=bigStrToLower.end(); j++)
@@ -46,7 +45,7 @@ inline static bool StartsWithPaths(wstring const & bigStr, wstring const & small
 
 StringLiteral const TraceComponent("NativeImageStore");
 
-GlobalWString NativeImageStore::DirectoryMarkerFileName = make_global<wstring>(L"_.dir");
+GlobalWString NativeImageStore::DirectoryMarkerFileName = make_global<std::wstring>(L"_.dir");
 
 class NativeImageStore::OperationBaseAsyncOperation 
     : public AsyncOperation
@@ -54,8 +53,8 @@ class NativeImageStore::OperationBaseAsyncOperation
 {
 public:
     OperationBaseAsyncOperation(
-        wstring const & operationName,
-        shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & operationName,
+        std::shared_ptr<IFileStoreClient> const & client,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -113,7 +112,7 @@ protected:
         return shortTimeoutInterval < this->GetRemainingTime() ? shortTimeoutInterval : this->GetRemainingTime();
     }
 
-    typedef function<void(AsyncOperationSPtr const &)> RetryCallback;
+    typedef std::function<void(AsyncOperationSPtr const &)> RetryCallback;
 
     ErrorCode TryScheduleRetry(AsyncOperationSPtr const & thisSPtr, RetryCallback const & callback)
     {
@@ -157,15 +156,15 @@ protected:
         }
     }
 
-    wstring GetOperationName() const { return operationName_; }
-    shared_ptr<IFileStoreClient> const & GetClient() const { return client_; }
+    std::wstring GetOperationName() const { return operationName_; }
+    std::shared_ptr<IFileStoreClient> const & GetClient() const { return client_; }
     TimeSpan GetRemainingTime() const { return timeoutHelper_.GetRemainingTime(); }
 
 private:
 
     ErrorCode error_;
-    wstring operationName_;
-    shared_ptr<IFileStoreClient> client_;
+    std::wstring operationName_;
+    std::shared_ptr<IFileStoreClient> client_;
     TimeoutHelper timeoutHelper_;
     TimerSPtr retryTimer_;
     ExclusiveLock timerLock_;
@@ -177,9 +176,9 @@ class NativeImageStore::ListFileAsyncOperation: public NativeImageStore::Operati
 {
 public:
     ListFileAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & target,
-        wstring const & continuationToken,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & target,
+        std::wstring const & continuationToken,
         bool isRecursive,
         bool isPaging,
         TimeSpan const & timeout,
@@ -279,16 +278,16 @@ private:
             }
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
     std::wstring target_;
     std::wstring continuationToken_;
     bool isRecursive_;
     bool isPaging_;
-    vector<StoreFolderInfo> storeFolders_;
-    vector<StoreFileInfo> storeFiles_;
-    vector<wstring> shares_;
+    std::vector<StoreFolderInfo> storeFolders_;
+    std::vector<StoreFileInfo> storeFiles_;
+    std::vector<std::wstring> shares_;
     std::wstring returnedContinuationToken_;
 };
 
@@ -296,8 +295,8 @@ class NativeImageStore::FileExistsAsyncOperation : public NativeImageStore::Oper
 {
 public:
     FileExistsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & target,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & target,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -322,12 +321,12 @@ public:
 
 protected:
 
-    virtual bool IsTargetPath(wstring const & listResultItem)
+    virtual bool IsTargetPath(std::wstring const & listResultItem)
     {
 #if !defined(PLATFORM_UNIX)
         return StringUtility::AreEqualCaseInsensitive(target_, listResultItem);
 #else
-        wstring listResult(listResultItem);
+        std::wstring listResult(listResultItem);
         std::replace(listResult.begin(), listResult.end(), '\\', '/');
         return AreEqualPaths(target_, listResult);
 #endif
@@ -417,7 +416,7 @@ private:
                 exists_);
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
     void OnListComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
@@ -427,9 +426,9 @@ private:
         AsyncOperationSPtr const & thisSPtr = operation->Parent;
 
         StoreFileInfoMap files;
-        vector<StoreFolderInfo> folders;
-        vector<wstring> shares;
-        wstring continuationToken;
+        std::vector<StoreFolderInfo> folders;
+        std::vector<std::wstring> shares;
+        std::wstring continuationToken;
 
         auto error = this->GetClient()->EndList(operation, files, folders, shares, continuationToken);
         if (!error.IsSuccess())
@@ -473,10 +472,10 @@ private:
                 exists_);
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring target_;
+    std::wstring target_;
     bool exists_;
     unsigned int retryCount_;
 };
@@ -485,8 +484,8 @@ class NativeImageStore::DirectoryExistsAsyncOperation : public NativeImageStore:
 {
 public:
     DirectoryExistsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & target,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & target,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -506,8 +505,8 @@ class NativeImageStore::ObjectExistsAsyncOperation : public NativeImageStore::Fi
 public:
 
     ObjectExistsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & target,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & target,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -523,7 +522,7 @@ public:
 
 protected:
 
-    virtual bool IsTargetPath(wstring const & listResultItem)
+    virtual bool IsTargetPath(std::wstring const & listResultItem)
     {
         return FileExistsAsyncOperation::IsTargetPath(listResultItem)
 #if !defined(PLATFORM_UNIX)
@@ -536,15 +535,15 @@ protected:
 
 private:
 
-    wstring targetDirectoryMarker_;
+    std::wstring targetDirectoryMarker_;
 };
 
 class NativeImageStore::DeleteAsyncOperation : public NativeImageStore::OperationBaseAsyncOperation
 {
 public:
     DeleteAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & target,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & target,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -616,10 +615,10 @@ private:
                 error);
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring target_;
+    std::wstring target_;
     unsigned int retryCount_;
 };
 
@@ -627,9 +626,9 @@ class NativeImageStore::UploadFileAsyncOperation : public NativeImageStore::Oper
 {
 public:
     UploadFileAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & localFullPath,
-        wstring const & remoteRelativePath,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & localFullPath,
+        std::wstring const & remoteRelativePath,
         CopyFlag::Enum const flag,
         NativeImageStoreProgressStateSPtr const & progressState,
         TimeSpan const timeout,
@@ -701,7 +700,7 @@ private:
                 remoteRelativePath_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -758,11 +757,11 @@ private:
             uploaded_ = true;
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring localFullPath_;
-    wstring remoteRelativePath_;
+    std::wstring localFullPath_;
+    std::wstring remoteRelativePath_;
     CopyFlag::Enum flag_;
     NativeImageStoreProgressStateSPtr progressState_;
     bool uploaded_;
@@ -774,19 +773,19 @@ class NativeImageStore::ParallelOperationsBaseAsyncOperation : public NativeImag
 {
 public:
     ParallelOperationsBaseAsyncOperation(
-        wstring const & operationName,
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && sources,
-        vector<wstring> && destinations,
-        vector<CopyFlag::Enum> && flags,
+        std::wstring const & operationName,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && sources,
+        std::vector<std::wstring> && destinations,
+        std::vector<CopyFlag::Enum> && flags,
         NativeImageStoreProgressStateSPtr const & progressState,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : OperationBaseAsyncOperation(operationName, client, timeout, callback, root)
-        , sources_(move(sources))
-        , destinations_(move(destinations))
-        , flags_(move(flags))
+        , sources_(std::move(sources))
+        , destinations_(std::move(destinations))
+        , flags_(std::move(flags))
         , progressState_(progressState)
         , pendingCount_(0)
         , errorCount_(0)
@@ -794,11 +793,11 @@ public:
     }
 
     ParallelOperationsBaseAsyncOperation(
-        wstring const & operationName,
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> const& sources,
-        vector<wstring> const& destinations,
-        vector<CopyFlag::Enum> const& flags,
+        std::wstring const & operationName,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> const& sources,
+        std::vector<std::wstring> const& destinations,
+        std::vector<CopyFlag::Enum> const& flags,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -813,15 +812,15 @@ public:
     }
 
     ParallelOperationsBaseAsyncOperation(
-        wstring const & operationName,
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && destinations,
+        std::wstring const & operationName,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && destinations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : OperationBaseAsyncOperation(operationName, client, timeout, callback, root)
         , sources_()
-        , destinations_(move(destinations))
+        , destinations_(std::move(destinations))
         , flags_()
         , progressState_()
         , pendingCount_(0)
@@ -830,9 +829,9 @@ public:
     }
 
     ParallelOperationsBaseAsyncOperation(
-        wstring const & operationName,
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> const& destinations,
+        std::wstring const & operationName,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> const& destinations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -856,16 +855,16 @@ protected:
     NativeImageStoreProgressStateSPtr GetProgressState() const { return progressState_; }
 
     virtual AsyncOperationSPtr OnBeginOperation(
-        wstring const & src, 
-        wstring const & dest, 
+        std::wstring const & src,
+        std::wstring const & dest,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root) = 0;
 
     virtual ErrorCode OnEndOperation(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         AsyncOperationSPtr const & operation)
     {
         (void)src;
@@ -953,8 +952,8 @@ protected:
 private:
 
     void OnOperationComplete(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         AsyncOperationSPtr const & operation, 
         bool expectedCompletedSynchronously)
     {
@@ -1010,9 +1009,9 @@ private:
         }
     }
 
-    vector<wstring> sources_;
-    vector<wstring> destinations_;
-    vector<CopyFlag::Enum> flags_;
+    std::vector<std::wstring> sources_;
+    std::vector<std::wstring> destinations_;
+    std::vector<CopyFlag::Enum> flags_;
     NativeImageStoreProgressStateSPtr progressState_;
     Common::atomic_long pendingCount_;
     Common::atomic_long errorCount_;
@@ -1022,11 +1021,11 @@ class NativeImageStore::ParallelUploadObjectsAsyncOperation : public NativeImage
 {
 public:
     ParallelUploadObjectsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & workingDirectory,
-        vector<wstring> && sources,
-        vector<wstring> && destinations,
-        vector<CopyFlag::Enum> && flags,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & workingDirectory,
+        std::vector<std::wstring> && sources,
+        std::vector<std::wstring> && destinations,
+        std::vector<CopyFlag::Enum> && flags,
         NativeImageStoreProgressStateSPtr const & progressState,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1034,9 +1033,9 @@ public:
         : ParallelOperationsBaseAsyncOperation(
         L"P-UploadObjects",
         client,
-        move(sources),
-        move(destinations),
-        move(flags),
+        std::move(sources),
+        std::move(destinations),
+        std::move(flags),
         progressState,
         timeout,
         callback,
@@ -1047,11 +1046,11 @@ public:
     }
 
     ParallelUploadObjectsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & workingDirectory,
-        vector<wstring> const& sources,
-        vector<wstring> const& destinations,
-        vector<CopyFlag::Enum> const& flags,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & workingDirectory,
+        std::vector<std::wstring> const& sources,
+        std::vector<std::wstring> const& destinations,
+        std::vector<CopyFlag::Enum> const& flags,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -1076,8 +1075,8 @@ public:
 
 protected:
     AsyncOperationSPtr OnBeginOperation(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1097,7 +1096,7 @@ protected:
     }
 
 private:
-    wstring workingDirectory_;
+    std::wstring workingDirectory_;
     bool isRecursive_;
 };
 
@@ -1106,10 +1105,10 @@ class NativeImageStore::UploadDirectoryAsyncOperation : public NativeImageStore:
 public:
 
     UploadDirectoryAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & workingDirectory,
-        wstring const & localDirectory,
-        wstring const & remoteDirectory,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & workingDirectory,
+        std::wstring const & localDirectory,
+        std::wstring const & remoteDirectory,
         CopyFlag::Enum const flag,
         NativeImageStoreProgressStateSPtr const & progressState,
         bool isRecursive,  
@@ -1200,7 +1199,7 @@ private:
                 Directory::GetCurrentDirectory(),
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
 
         return error.IsSuccess();
@@ -1224,7 +1223,7 @@ private:
                 remoteDirectoryMarker_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -1271,7 +1270,7 @@ private:
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -1286,11 +1285,11 @@ private:
         // replication operations on the secondaries. So we must upload each individual
         // file and directory (recursively) from the source folder.
         //
-        vector<wstring> sources;
-        vector<wstring> destinations;
-        vector<CopyFlag::Enum> flags;
+        std::vector<std::wstring> sources;
+        std::vector<std::wstring> destinations;
+        std::vector<CopyFlag::Enum> flags;
         
-        vector<wstring> srcFiles = Directory::GetFiles(localDirectory_);
+        std::vector<std::wstring> srcFiles = Directory::GetFiles(localDirectory_);
         for (auto it=srcFiles.begin(); it!=srcFiles.end(); ++it)
         {
             // Don't upload directory marker until all files at this level are uploaded
@@ -1303,7 +1302,7 @@ private:
             }
         }
 
-        vector<wstring> srcDirectories = Directory::GetSubDirectories(localDirectory_);
+        std::vector<std::wstring> srcDirectories = Directory::GetSubDirectories(localDirectory_);
         for (auto it=srcDirectories.begin(); it!=srcDirectories.end(); ++it)
         {
             sources.push_back(Path::Combine(localDirectory_, *it));
@@ -1314,9 +1313,9 @@ private:
         auto operation = AsyncOperation::CreateAndStart<NativeImageStore::ParallelUploadObjectsAsyncOperation>(
             this->GetClient(),
             workingDirectory_,
-            move(sources),
-            move(destinations),
-            move(flags),
+            std::move(sources),
+            std::move(destinations),
+            std::move(flags),
             progressState_,
             this->GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation){ this->OnParallelUploadComplete(operation, false); },
@@ -1340,7 +1339,7 @@ private:
                 remoteDirectory_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -1373,14 +1372,14 @@ private:
             uploaded_ = true;
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring workingDirectory_;
-    wstring localDirectory_;
-    wstring remoteDirectory_;
-    wstring localDirectoryMarker_;
-    wstring remoteDirectoryMarker_;
+    std::wstring workingDirectory_;
+    std::wstring localDirectory_;
+    std::wstring remoteDirectory_;
+    std::wstring localDirectoryMarker_;
+    std::wstring remoteDirectoryMarker_;
     CopyFlag::Enum flag_;
     NativeImageStoreProgressStateSPtr progressState_;
     bool uploaded_;
@@ -1393,10 +1392,10 @@ class NativeImageStore::UploadObjectAsyncOperation : public NativeImageStore::Op
 {
 public:
     UploadObjectAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & workingDirectory,
-        wstring const & localFullPath,
-        wstring const & remoteRelativePath,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & workingDirectory,
+        std::wstring const & localFullPath,
+        std::wstring const & remoteRelativePath,
         CopyFlag::Enum const flag,
         bool isRecursive,
         NativeImageStoreProgressStateSPtr const & progressState,
@@ -1416,10 +1415,10 @@ public:
     }
 
     UploadObjectAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & workingDirectory,
-        wstring const & localFullPath,
-        wstring const & remoteRelativePath,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & workingDirectory,
+        std::wstring const & localFullPath,
+        std::wstring const & remoteRelativePath,
         CopyFlag::Enum const flag,
         bool isRecursive,
         TimeSpan const timeout,
@@ -1438,10 +1437,10 @@ public:
     }
 
     UploadObjectAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & workingDirectory,
-        wstring const & localFullPath,
-        wstring const & remoteRelativePath,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & workingDirectory,
+        std::wstring const & localFullPath,
+        std::wstring const & remoteRelativePath,
         CopyFlag::Enum const flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1542,12 +1541,12 @@ private:
             error = UploadDirectoryAsyncOperation::End(operation, uploaded_);
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring workingDirectory_;
-    wstring localFullPath_;
-    wstring remoteRelativePath_;
+    std::wstring workingDirectory_;
+    std::wstring localFullPath_;
+    std::wstring remoteRelativePath_;
     CopyFlag::Enum flag_;
     NativeImageStoreProgressStateSPtr progressState_;
     bool uploaded_;
@@ -1559,12 +1558,12 @@ class NativeImageStore::DownloadFileAsyncOperation : public NativeImageStore::Op
 {
 public:
     DownloadFileAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & remoteRelativePath,
-        wstring const & localFullPath,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & remoteRelativePath,
+        std::wstring const & localFullPath,
         StoreFileVersion const & version,
         CopyFlag::Enum const flag,
-        vector<wstring> const & shares,
+        std::vector<std::wstring> const & shares,
         NativeImageStoreProgressStateSPtr const & progressState,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1640,14 +1639,14 @@ private:
                 localFullPath_);
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring remoteRelativePath_;
-    wstring localFullPath_;
+    std::wstring remoteRelativePath_;
+    std::wstring localFullPath_;
     StoreFileVersion version_;
     CopyFlag::Enum flag_;
-    vector<wstring> shares_;
+    std::vector<std::wstring> shares_;
     NativeImageStoreProgressStateSPtr progressState_;
 };
 
@@ -1655,28 +1654,28 @@ class NativeImageStore::ParallelDownloadFilesAsyncOperation : public NativeImage
 {
 public:
     ParallelDownloadFilesAsyncOperation(
-        wstring const & traceTag,
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && sources,
-        vector<wstring> && destinations,
-        vector<CopyFlag::Enum> && flags,
+        std::wstring const & traceTag,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && sources,
+        std::vector<std::wstring> && destinations,
+        std::vector<CopyFlag::Enum> && flags,
         NativeImageStoreProgressStateSPtr && progressState,
         StoreFileInfoMap && versions,
-        vector<wstring> const & shares,
+        std::vector<std::wstring> const & shares,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ParallelOperationsBaseAsyncOperation(
             wformatString("P-DownloadFiles({0})", traceTag), 
             client,
-            move(sources),
-            move(destinations),
-            move(flags),
-            move(progressState),
+            std::move(sources),
+            std::move(destinations),
+            std::move(flags),
+            std::move(progressState),
             timeout,
             callback, 
             root)
-        , versions_(move(versions))
+        , versions_(std::move(versions))
         , shares_(shares)
     {
     }
@@ -1696,8 +1695,8 @@ protected:
     }
 
     AsyncOperationSPtr OnBeginOperation(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1734,16 +1733,16 @@ protected:
 
 private:
     StoreFileInfoMap versions_;
-    vector<wstring> shares_;
+    std::vector<std::wstring> shares_;
 };
 
 class NativeImageStore::DownloadObjectAsyncOperation : public NativeImageStore::OperationBaseAsyncOperation
 {
 public:
     DownloadObjectAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & remoteRelativePath,
-        wstring const & localFullPath,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & remoteRelativePath,
+        std::wstring const & localFullPath,
         CopyFlag::Enum flag,
         INativeImageStoreProgressEventHandlerPtr const & progressHandler,
         TimeSpan const timeout,
@@ -1814,7 +1813,7 @@ private:
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
         AsyncOperationSPtr const & thisSPtr = operation->Parent;
-        vector<StoreFolderInfo> folders;
+        std::vector<StoreFolderInfo> folders;
         StoreFileInfoMap currentVersion;
 
         auto error = this->GetClient()->EndList(operation, currentVersion, folders, shares_, continuationToken_);
@@ -1842,7 +1841,7 @@ private:
                 remoteRelativePath_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -1867,8 +1866,8 @@ private:
             // API, which uses the FileTransferClient and provides byte-level
             // progress details.
             //
-            auto progressState = make_shared<NativeImageStoreProgressState>(
-                move(progressHandler_),
+            auto progressState = std::make_shared<NativeImageStoreProgressState>(
+                std::move(progressHandler_),
                 wformatString(L"Download({0})", remoteRelativePath_),
                 ProgressUnitType::Files);
 
@@ -1910,7 +1909,7 @@ private:
 
                         // Download only directories that have completed upload.                    
                         matchedDirectory_ = true;
-                        directoryMarkerStoreFileInfo_ = make_shared<StoreFileInfo>(it->second);
+                        directoryMarkerStoreFileInfo_ = std::make_shared<StoreFileInfo>(it->second);
                     }
                 }
 #if !defined(PLATFORM_UNIX)
@@ -1964,11 +1963,11 @@ private:
                 auto parallelDownloadOperation = AsyncOperation::CreateAndStart<ParallelDownloadFilesAsyncOperation>(
                     remoteRelativePath_,
                     this->GetClient(),
-                    move(sources_),
-                    move(destinations_),
-                    move(flags_),
-                    move(progressState),
-                    move(versions_),
+                    std::move(sources_),
+                    std::move(destinations_),
+                    std::move(flags_),
+                    std::move(progressState),
+                    std::move(versions_),
                     shares_,
                     this->GetRemainingTime(),
                     [this](AsyncOperationSPtr const & operation) { this->OnParallelDownloadComplete(operation, false); },
@@ -1994,7 +1993,7 @@ private:
                     [this](AsyncOperationSPtr const & thisSPtr) { this->StartList(thisSPtr); });
                 if (!error.IsSuccess())
                 {
-                    this->TryComplete(thisSPtr, move(error));
+                    this->TryComplete(thisSPtr, std::move(error));
                 }
 
                 return;
@@ -2016,10 +2015,10 @@ private:
             return;
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    void ValidateDirectoryMarkerFile(shared_ptr<StoreFileInfo> const & directoryMarkerStoreFileInfo, AsyncOperationSPtr const & thisSPtr)
+    void ValidateDirectoryMarkerFile(std::shared_ptr<StoreFileInfo> const & directoryMarkerStoreFileInfo, AsyncOperationSPtr const & thisSPtr)
     {
         auto operation = AsyncOperation::CreateAndStart<ListFileAsyncOperation>(
             this->GetClient(),
@@ -2082,23 +2081,23 @@ private:
         return;
     }
 
-    wstring GetTemporaryDirectoryPath(wstring const & localFullPath)
+    std::wstring GetTemporaryDirectoryPath(std::wstring const & localFullPath)
     {
         return wformatString("{0}.isstmp", localFullPath);
     }
 
-    wstring remoteRelativePath_;
-    wstring localFullPath_;
+    std::wstring remoteRelativePath_;
+    std::wstring localFullPath_;
     CopyFlag::Enum flag_;
     INativeImageStoreProgressEventHandlerPtr progressHandler_;
     StoreFileInfoMap versions_;
-    vector<wstring> shares_;
+    std::vector<std::wstring> shares_;
     unsigned int retryCount_;
-    vector<wstring> sources_;
-    vector<wstring> destinations_;
-    vector<CopyFlag::Enum> flags_;
-    shared_ptr<StoreFileInfo> directoryMarkerStoreFileInfo_;
-    wstring continuationToken_;
+    std::vector<std::wstring> sources_;
+    std::vector<std::wstring> destinations_;
+    std::vector<CopyFlag::Enum> flags_;
+    std::shared_ptr<StoreFileInfo> directoryMarkerStoreFileInfo_;
+    std::wstring continuationToken_;
     bool matchedDirectory_;
 };
 
@@ -2106,9 +2105,9 @@ class NativeImageStore::CopyFileAsyncOperation : public NativeImageStore::Operat
 {
 public:
     CopyFileAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & source,
-        wstring const & destination,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & source,
+        std::wstring const & destination,
         StoreFileVersion const & version,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
@@ -2186,8 +2185,8 @@ protected:
     }
 
 private:
-    wstring const source_;
-    wstring const destination_;
+    std::wstring const source_;
+    std::wstring const destination_;
     StoreFileVersion const version_;
     CopyFlag::Enum const flag_;
 
@@ -2199,24 +2198,24 @@ class NativeImageStore::ParallelCopyFilesAsyncOperation : public NativeImageStor
 public:
 public:
     ParallelCopyFilesAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && sources,
-        vector<wstring> && destinations,        
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && sources,
+        std::vector<std::wstring> && destinations,
         StoreFileInfoMap && versions,
-        vector<CopyFlag::Enum> && flags,
+        std::vector<CopyFlag::Enum> && flags,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ParallelOperationsBaseAsyncOperation(
         L"P-CopyFiles",
         client,
-        move(sources),
-        move(destinations),
-        move(flags),
+        std::move(sources),
+        std::move(destinations),
+        std::move(flags),
         timeout,
         callback,
         root)
-        , versions_(move(versions))
+        , versions_(std::move(versions))
     {
     }
 
@@ -2228,8 +2227,8 @@ public:
 protected:
 
     AsyncOperationSPtr OnBeginOperation(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -2270,20 +2269,20 @@ class NativeImageStore::CopyDirectoryAsyncOperation : public NativeImageStore::O
 {
 public:
     CopyDirectoryAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && sources,
-        vector<wstring> && destinations,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && sources,
+        std::vector<std::wstring> && destinations,
         StoreFileInfoMap && versions,
         CopyFlag::Enum flag,
         StoreFileInfo const & sourceDirectoryCompletionMarker,
-        wstring const & destinationRoot,
+        std::wstring const & destinationRoot,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : OperationBaseAsyncOperation(L"CopyDirectory", client, timeout, callback, root)
-        , sources_(move(sources))
-        , destinations_(move(destinations))
-        , versions_(move(versions))
+        , sources_(std::move(sources))
+        , destinations_(std::move(destinations))
+        , versions_(std::move(versions))
         , flag_(flag)
         , sourceDirectoryCompletionMarker_(sourceDirectoryCompletionMarker)
         , destinationRoot_(destinationRoot)
@@ -2355,7 +2354,7 @@ private:
                 destinationRoot_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -2404,7 +2403,7 @@ private:
                 destinationRoot_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -2415,7 +2414,7 @@ private:
     void StartCopy(AsyncOperationSPtr const & thisSPtr)
     {      
         // Copy flag will be same for all the items
-        vector<CopyFlag::Enum> flags;
+        std::vector<CopyFlag::Enum> flags;
         for(int i = 0; i < destinations_.size(); ++i)
         {
             flags.push_back(flag_);
@@ -2423,10 +2422,10 @@ private:
 
         auto operation = AsyncOperation::CreateAndStart<ParallelCopyFilesAsyncOperation>(
             this->GetClient(),
-            move(sources_),
-            move(destinations_),
-            move(versions_),
-            move(flags),
+            std::move(sources_),
+            std::move(destinations_),
+            std::move(versions_),
+            std::move(flags),
             this->GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation){ this->OnParallelCopyComplete(operation, false); },
             thisSPtr);
@@ -2449,7 +2448,7 @@ private:
                 destinationRoot_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -2489,14 +2488,14 @@ private:
                 error);
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
 private:
     StoreFileInfo const sourceDirectoryCompletionMarker_;
-    wstring const destinationRoot_;
-    vector<wstring> sources_;
-    vector<wstring> destinations_;
+    std::wstring const destinationRoot_;
+    std::vector<std::wstring> sources_;
+    std::vector<std::wstring> destinations_;
     StoreFileInfoMap versions_;
     CopyFlag::Enum flag_;
 
@@ -2507,10 +2506,10 @@ class NativeImageStore::CopyObjectAsyncOperation : public NativeImageStore::Oper
 {
 public:
     CopyObjectAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & sourceStoreRelativePath,
-        wstring const & destStoreRelativePath,
-        shared_ptr<vector<wstring>> const & skipFiles,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & sourceStoreRelativePath,
+        std::wstring const & destStoreRelativePath,
+        std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
         CopyFlag::Enum flag,
         bool checkMarkFile,
         TimeSpan const timeout,
@@ -2581,10 +2580,10 @@ private:
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-        vector<wstring> shares;
-        vector<StoreFolderInfo> folders;
+        std::vector<std::wstring> shares;
+        std::vector<StoreFolderInfo> folders;
         AsyncOperationSPtr thisSPtr = operation->Parent;
-        wstring continuationToken;
+        std::wstring continuationToken;
         StoreFileInfoMap currentVersion;
 
         auto error = this->GetClient()->EndList(operation, currentVersion, folders, shares, continuationToken_);
@@ -2612,7 +2611,7 @@ private:
                 sourceStoreRelativePath_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -2664,7 +2663,7 @@ private:
 
             if (addToCopy)
             {
-                wstring commonPath = it->first.substr(sourceStoreRelativePath_.size());
+                std::wstring commonPath = it->first.substr(sourceStoreRelativePath_.size());
 
                 bool shouldSkipFile = false;
                 if (skipFiles_)
@@ -2735,9 +2734,9 @@ private:
             {
                 auto copyDirectoryOperation = AsyncOperation::CreateAndStart<CopyDirectoryAsyncOperation>(
                     this->GetClient(),
-                    move(copyingSources_),
-                    move(copyingDestinations_),
-                    move(versions_),
+                    std::move(copyingSources_),
+                    std::move(copyingDestinations_),
+                    std::move(versions_),
                     flag_,
                     sourceDirectoryMarkerFile_,
                     destStoreRelativePath_,
@@ -2754,7 +2753,7 @@ private:
                     [this](AsyncOperationSPtr const & thisSPtr) { this->StartList(thisSPtr); });
                 if (!error.IsSuccess())
                 {
-                    this->TryComplete(thisSPtr, move(error));    
+                    this->TryComplete(thisSPtr, std::move(error));
                 }
 
                 return;
@@ -2780,19 +2779,19 @@ private:
             error = CopyFileAsyncOperation::End(operation, copied_);
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring const sourceStoreRelativePath_;
-    wstring const destStoreRelativePath_;
-    shared_ptr<vector<wstring>> skipFiles_;
+    std::wstring const sourceStoreRelativePath_;
+    std::wstring const destStoreRelativePath_;
+    std::shared_ptr<std::vector<std::wstring>> skipFiles_;
     CopyFlag::Enum const flag_;
     bool const checkMakeFile_;
 
     StoreFileInfoMap versions_;
     bool copied_;
-    vector<wstring> copyingSources_;
-    vector<wstring> copyingDestinations_;
+    std::vector<std::wstring> copyingSources_;
+    std::vector<std::wstring> copyingDestinations_;
     std::wstring continuationToken_;
     StoreFileInfo sourceDirectoryMarkerFile_;
     bool matchedDirectory_;
@@ -2803,19 +2802,19 @@ class NativeImageStore::ParallelDownloadObjectsAsyncOperation : public NativeIma
 {
 public:
     ParallelDownloadObjectsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && sources,
-        vector<wstring> && destinations,
-        vector<CopyFlag::Enum> && flags,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && sources,
+        std::vector<std::wstring> && destinations,
+        std::vector<CopyFlag::Enum> && flags,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ParallelOperationsBaseAsyncOperation(
             L"P-DownloadObjects", 
             client,
-            move(sources),
-            move(destinations),
-            move(flags),
+            std::move(sources),
+            std::move(destinations),
+            std::move(flags),
             timeout,
             callback, 
             root)
@@ -2823,10 +2822,10 @@ public:
     }
 
     ParallelDownloadObjectsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> const& sources,
-        vector<wstring> const& destinations,
-        vector<CopyFlag::Enum> const& flags,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> const& sources,
+        std::vector<std::wstring> const& destinations,
+        std::vector<CopyFlag::Enum> const& flags,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -2850,8 +2849,8 @@ public:
 protected:
 
     AsyncOperationSPtr OnBeginOperation(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -2873,17 +2872,17 @@ class NativeImageStore::ParallelExistsAsyncOperation : public NativeImageStore::
 {
 public:
     ParallelExistsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && targets,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && targets,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ParallelOperationsBaseAsyncOperation(
             L"P-Exists", 
             client,
-            vector<wstring>(),
-            move(targets),
-            vector<CopyFlag::Enum>(),
+            std::vector<std::wstring>(),
+            std::move(targets),
+            std::vector<CopyFlag::Enum>(),
             timeout,
             callback, 
             root)
@@ -2892,17 +2891,17 @@ public:
     }
 
     ParallelExistsAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> const& targets,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> const& targets,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ParallelOperationsBaseAsyncOperation(
             L"P-Exists", 
             client,
-            vector<wstring>(),
+            std::vector<std::wstring>(),
             targets,
-            vector<CopyFlag::Enum>(),
+            std::vector<CopyFlag::Enum>(),
             timeout,
             callback, 
             root)
@@ -2910,13 +2909,13 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ map<wstring, bool> & exists)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::map<std::wstring, bool> & exists)
     {
         auto casted = AsyncOperation::End<ParallelExistsAsyncOperation>(operation);
 
         if (casted->Error.IsSuccess())
         {
-            exists = move(casted->exists_);
+            exists = std::move(casted->exists_);
         }
 
         return casted->Error;
@@ -2925,8 +2924,8 @@ public:
 protected:
 
     AsyncOperationSPtr OnBeginOperation(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -2943,7 +2942,7 @@ protected:
             root);
     }
 
-    ErrorCode OnEndOperation(wstring const & src, wstring const & dest, AsyncOperationSPtr const & operation)
+    ErrorCode OnEndOperation(std::wstring const & src, std::wstring const & dest, AsyncOperationSPtr const & operation)
     {
         (void)src;
 
@@ -2959,24 +2958,24 @@ protected:
     }
 
 private:
-    map<wstring, bool> exists_;
+    std::map<std::wstring, bool> exists_;
 };
 
 class NativeImageStore::ParallelDeleteAsyncOperation : public NativeImageStore::ParallelOperationsBaseAsyncOperation
 {
 public:
     ParallelDeleteAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> && targets,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> && targets,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ParallelOperationsBaseAsyncOperation(
             L"P-Delete", 
             client,
-            vector<wstring>(),
-            move(targets),
-            vector<CopyFlag::Enum>(),
+            std::vector<std::wstring>(),
+            std::move(targets),
+            std::vector<CopyFlag::Enum>(),
             timeout,
             callback, 
             root)
@@ -2984,17 +2983,17 @@ public:
     }
 
     ParallelDeleteAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        vector<wstring> const& targets,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::vector<std::wstring> const& targets,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ParallelOperationsBaseAsyncOperation(
             L"P-Delete", 
             client,
-            vector<wstring>(),
+            std::vector<std::wstring>(),
             targets,
-            vector<CopyFlag::Enum>(),
+            std::vector<CopyFlag::Enum>(),
             timeout,
             callback, 
             root)
@@ -3009,8 +3008,8 @@ public:
 protected:
 
     AsyncOperationSPtr OnBeginOperation(
-        wstring const & src,
-        wstring const & dest,
+        std::wstring const & src,
+        std::wstring const & dest,
         CopyFlag::Enum flag,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -3034,8 +3033,8 @@ class NativeImageStore::ListUploadSessionAsyncOperation
 public: 
 
     ListUploadSessionAsyncOperation(
-        shared_ptr<IFileStoreClient> const& client,
-        wstring const & remoteLocation,
+        std::shared_ptr<IFileStoreClient> const& client,
+        std::wstring const & remoteLocation,
         Common::Guid const & sessionId,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
@@ -3101,10 +3100,10 @@ private:
                 this->result_.UploadSessions.size());
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring remoteLocation_;
+    std::wstring remoteLocation_;
     Common::Guid sessionId_;
     UploadSession result_;
 };
@@ -3115,9 +3114,9 @@ class NativeImageStore::UploadChunkAsyncOperation
 public:
 
     UploadChunkAsyncOperation(
-        shared_ptr<IFileStoreClient> const & client,
-        wstring const & remoteDestination,
-        wstring const & localSource,
+        std::shared_ptr<IFileStoreClient> const & client,
+        std::wstring const & remoteDestination,
+        std::wstring const & localSource,
         Common::Guid const & sessionId,
         std::uint64_t startPosition,
         std::uint64_t endPosition,
@@ -3187,7 +3186,7 @@ private:
                 sessionId_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -3272,7 +3271,7 @@ private:
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -3315,11 +3314,11 @@ private:
             this->endPosition_,
             error);
           
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
     
-    wstring remoteDestination_;
-    wstring localSource_;
+    std::wstring remoteDestination_;
+    std::wstring localSource_;
     Common::Guid sessionId_;
     std::uint64_t startPosition_;
     std::uint64_t endPosition_;
@@ -3333,7 +3332,7 @@ class NativeImageStore::DeleteUploadSessionAsyncOperation
 public:
 
     DeleteUploadSessionAsyncOperation(
-        shared_ptr<IFileStoreClient> const& client,
+        std::shared_ptr<IFileStoreClient> const& client,
         Common::Guid const & sessionId,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
@@ -3383,7 +3382,7 @@ private:
                 error);
         }
        
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
     Common::Guid const & sessionId_;
@@ -3394,7 +3393,7 @@ class NativeImageStore::CommitUploadSessionAsyncOperation
 {
 public:
     CommitUploadSessionAsyncOperation(
-        shared_ptr<IFileStoreClient> const& client,
+        std::shared_ptr<IFileStoreClient> const& client,
         Common::Guid const & sessionId,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
@@ -3446,7 +3445,7 @@ private:
                 sessionId_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -3497,7 +3496,7 @@ private:
             this->sessionId_,
             error);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
     Common::Guid sessionId_;
@@ -3507,9 +3506,9 @@ private:
 // class NativeImageStore
 //
 NativeImageStore::NativeImageStore(
-    wstring const & rootUri,
-    wstring const & imageCacheDirectory,
-    wstring const & workingDirectory, 
+    std::wstring const & rootUri,
+    std::wstring const & imageCacheDirectory,
+    std::wstring const & workingDirectory,
     std::shared_ptr<FileStoreService::IFileStoreClient> const & client)
     : IImageStore(L"", imageCacheDirectory)
     , workingDirectory_(workingDirectory)
@@ -3526,19 +3525,19 @@ NativeImageStore::NativeImageStore(
 
 ErrorCode NativeImageStore::CreateNativeImageStoreClient(
     bool const isInternal,
-    wstring const & imageCacheDirectory,
-    wstring const & workingDirectory,    
+    std::wstring const & imageCacheDirectory,
+    std::wstring const & workingDirectory,
     Api::IClientFactoryPtr const & clientFactory,
     /* [out] */ ImageStoreUPtr & imageStoreClientUPtr)
 {
-    shared_ptr<FileStoreService::IFileStoreClient> fileStoreClient;
+    std::shared_ptr<FileStoreService::IFileStoreClient> fileStoreClient;
     auto error = GetFileStoreClient(isInternal, clientFactory, fileStoreClient);
     if(!error.IsSuccess())
     {
         return error;
     }
 
-    imageStoreClientUPtr = make_unique<NativeImageStore>(
+    imageStoreClientUPtr = std::make_unique<NativeImageStore>(
         *Management::ImageStore::Constants::NativeImageStoreSchemaTag,
         imageCacheDirectory,
         workingDirectory, 
@@ -3549,18 +3548,18 @@ ErrorCode NativeImageStore::CreateNativeImageStoreClient(
 
 ErrorCode NativeImageStore::CreateNativeImageStoreClient(
     bool const isInternal,
-    wstring const & workingDirectory,
+    std::wstring const & workingDirectory,
     Api::IClientFactoryPtr const & clientFactory,
     /* [out] */ Api::INativeImageStoreClientPtr & imageStoreClient)
 {
-    shared_ptr<FileStoreService::IFileStoreClient> fileStoreClient;
+    std::shared_ptr<FileStoreService::IFileStoreClient> fileStoreClient;
     auto error = GetFileStoreClient(isInternal, clientFactory, fileStoreClient);
     if(!error.IsSuccess())
     {
         return error;
     }
 
-    auto nativeImageStorePtr = make_shared<NativeImageStore>(
+    auto nativeImageStorePtr = std::make_shared<NativeImageStore>(
         *Management::ImageStore::Constants::NativeImageStoreSchemaTag,
         L"" /*imageCacheDirectory*/,
         workingDirectory,
@@ -3576,17 +3575,17 @@ ErrorCode NativeImageStore::CreateNativeImageStoreClient(
 ErrorCode NativeImageStore::GetFileStoreClient(
     bool const isInternal, 
     IClientFactoryPtr const & clientFactory,    
-    /* [out] */ shared_ptr<FileStoreService::IFileStoreClient> & fileStoreClient)
+    /* [out] */ std::shared_ptr<FileStoreService::IFileStoreClient> & fileStoreClient)
 {        
     if(isInternal)
     {
-        fileStoreClient = make_shared<InternalFileStoreClient>(
+        fileStoreClient = std::make_shared<InternalFileStoreClient>(
             *SystemServiceApplicationNameHelper::PublicImageStoreServiceName,
             clientFactory);        
     }
     else
     {        
-        fileStoreClient = make_shared<FileStoreClient>(
+        fileStoreClient = std::make_shared<FileStoreClient>(
             *SystemServiceApplicationNameHelper::PublicImageStoreServiceName,
             clientFactory);
     }
@@ -3594,7 +3593,7 @@ ErrorCode NativeImageStore::GetFileStoreClient(
     return ErrorCodeValue::Success;
 }
 
-wstring NativeImageStore::RemoveSchemaTag(wstring const & uri)
+std::wstring NativeImageStore::RemoveSchemaTag(std::wstring const & uri)
 {
     return uri.substr(Management::ImageStore::Constants::NativeImageStoreSchemaTag->size());
 }
@@ -3606,7 +3605,7 @@ ErrorCode NativeImageStore::SetSecurity(Transport::SecuritySettings && securityS
         "Applying security settings: {0}",
         securitySettings);
 
-    return client_->SetSecurity(move(securitySettings));
+    return client_->SetSecurity(std::move(securitySettings));
 }
 
 ErrorCode NativeImageStore::UploadContent(
@@ -3629,8 +3628,8 @@ ErrorCode NativeImageStore::UploadContent(
 
 
 Common::AsyncOperationSPtr NativeImageStore::BeginUploadContent(
-    wstring const & remoteDestination,
-    wstring const & localSource,
+    std::wstring const & remoteDestination,
+    std::wstring const & localSource,
     Common::TimeSpan const timeout,
     CopyFlag::Enum copyFlag,
     Common::AsyncCallback const & callback,
@@ -3983,8 +3982,8 @@ ErrorCode NativeImageStore::OnDownloadFromStore(
     std::vector<CopyFlag::Enum> const & flags,
     Common::TimeSpan const timeout)
 {
-    vector<wstring> localFileNames;    
-    for(size_t i = 0; i < localObjects.size(); i++)
+    std::vector<std::wstring> localFileNames;
+    for(std::size_t i = 0; i < localObjects.size(); i++)
     {           
         localFileNames.push_back(GetLocalFileNameForDownload(localObjects[i]));        
     }
@@ -4008,8 +4007,8 @@ ErrorCode NativeImageStore::OnRemoveObjectFromStore(
 }
 
 ErrorCode NativeImageStore::SynchronousUpload(
-    wstring const & src,
-    wstring const & dest,
+    std::wstring const & src,
+    std::wstring const & dest,
     Common::TimeSpan timeout,
     CopyFlag::Enum const flag,
     /* [out] */ bool & uploaded)
@@ -4037,8 +4036,8 @@ ErrorCode NativeImageStore::SynchronousUpload(
 }
 
 ErrorCode NativeImageStore::SynchronousUpload(
-    wstring const & src,
-    wstring const & dest,
+    std::wstring const & src,
+    std::wstring const & dest,
     INativeImageStoreProgressEventHandlerPtr const & progressHandler,
     Common::TimeSpan timeout,
     CopyFlag::Enum const flag,
@@ -4050,7 +4049,7 @@ ErrorCode NativeImageStore::SynchronousUpload(
     }
 
     ManualResetEvent completionEvent(false);
-    auto progressState = make_shared<NativeImageStoreProgressState>(progressHandler, wformatString("Upload({0})", src), ProgressUnitType::Bytes);
+    auto progressState = std::make_shared<NativeImageStoreProgressState>(progressHandler, wformatString("Upload({0})", src), ProgressUnitType::Bytes);
 
     auto operation = AsyncOperation::CreateAndStart<UploadObjectAsyncOperation>(
         client_,
@@ -4072,9 +4071,9 @@ ErrorCode NativeImageStore::SynchronousUpload(
 }
 
 ErrorCode NativeImageStore::SynchronousCopy(
-    wstring const & src,
-    wstring const & dest,
-    shared_ptr<vector<wstring>> const & skipFiles,
+    std::wstring const & src,
+    std::wstring const & dest,
+    std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
     CopyFlag::Enum const flag,
     bool checkMarkFile,
     Common::TimeSpan const timeout,
@@ -4104,9 +4103,9 @@ ErrorCode NativeImageStore::SynchronousCopy(
 }
 
 ErrorCode NativeImageStore::SynchronousUpload(
-    vector<wstring> const & sources,
-    vector<wstring> const & destinations,
-    vector<CopyFlag::Enum> const & flags,
+    std::vector<std::wstring> const & sources,
+    std::vector<std::wstring> const & destinations,
+    std::vector<CopyFlag::Enum> const & flags,
     Common::TimeSpan const timeout)
 {
     if (timeout <= Common::TimeSpan::Zero)
@@ -4132,8 +4131,8 @@ ErrorCode NativeImageStore::SynchronousUpload(
 }
 
 ErrorCode NativeImageStore::SynchronousDownload(
-    wstring const & src,
-    wstring const & dest,
+    std::wstring const & src,
+    std::wstring const & dest,
     CopyFlag::Enum const flag,
     INativeImageStoreProgressEventHandlerPtr const & progressHandler,
     Common::TimeSpan timeout,
@@ -4169,9 +4168,9 @@ ErrorCode NativeImageStore::SynchronousDownload(
 }
 
 ErrorCode NativeImageStore::SynchronousDownload(
-    vector<wstring> const & sources,
-    vector<wstring> const & destinations,
-    vector<CopyFlag::Enum> const & flags,
+    std::vector<std::wstring> const & sources,
+    std::vector<std::wstring> const & destinations,
+    std::vector<CopyFlag::Enum> const & flags,
     Common::TimeSpan timeout)
 {
     if (timeout <= Common::TimeSpan::Zero)
@@ -4196,7 +4195,7 @@ ErrorCode NativeImageStore::SynchronousDownload(
 }
 
 ErrorCode NativeImageStore::SynchronousExists(
-    wstring const & target,
+    std::wstring const & target,
     Common::TimeSpan const timeout,
     /* [out] */ bool & exists)
 {
@@ -4273,9 +4272,9 @@ ErrorCode NativeImageStore::SynchronousList(
 }
 
 ErrorCode NativeImageStore::SynchronousExists(
-    vector<wstring> const & targets,
+    std::vector<std::wstring> const & targets,
     Common::TimeSpan const timeout,
-    /* [out] */ map<wstring, bool> & exists)
+    /* [out] */ std::map<std::wstring, bool> & exists)
 {
     if (timeout <= Common::TimeSpan::Zero)
     {
@@ -4297,7 +4296,7 @@ ErrorCode NativeImageStore::SynchronousExists(
 }
 
 ErrorCode NativeImageStore::SynchronousDelete(
-    wstring const & target,
+    std::wstring const & target,
     Common::TimeSpan const timeout,
     /* [out] */ bool & result)
 {
@@ -4328,7 +4327,7 @@ ErrorCode NativeImageStore::SynchronousDelete(
 }
 
 ErrorCode NativeImageStore::SynchronousDelete(
-    vector<wstring> const & target, 
+    std::vector<std::wstring> const & target,
     Common::TimeSpan const timeout)
 {
     if (timeout <= Common::TimeSpan::Zero)
@@ -4447,7 +4446,7 @@ ErrorCode NativeImageStore::SynchronousCommitUploadSession(
     return CommitUploadSessionAsyncOperation::End(operation);
 }
 
-wstring NativeImageStore::GetDirectoryMarkerFileName(wstring const & directory)
+std::wstring NativeImageStore::GetDirectoryMarkerFileName(std::wstring const & directory)
 {
     return Path::Combine(directory, *NativeImageStore::DirectoryMarkerFileName); 
 }

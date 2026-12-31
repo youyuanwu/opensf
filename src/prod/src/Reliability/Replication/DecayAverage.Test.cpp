@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
 #include "Common/StopwatchTime.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
@@ -11,6 +10,7 @@
 #include "DecayAverage.h"
 #include "standarddeviation.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -20,7 +20,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     static StringLiteral const PublicTestSource("TESTDecayAverage");
@@ -56,9 +55,9 @@ namespace ReplicationUnitTest
     void Cases::NoDecay_Overflow()
     {
         DecayAverage avg(0.0, TimeSpan::FromTicks(1));
-        avg.Update(TimeSpan::FromMinutes(numeric_limits<double>::max()));
+        avg.Update(TimeSpan::FromMinutes(std::numeric_limits<double>::max()));
         expect(avg.Value == TimeSpan::FromMilliseconds(std::numeric_limits<unsigned int>::max())) << fatal;
-        avg.Update(TimeSpan::FromMinutes(numeric_limits<double>::max()));
+        avg.Update(TimeSpan::FromMinutes(std::numeric_limits<double>::max()));
         expect(avg.Value == TimeSpan::FromMilliseconds(std::numeric_limits<unsigned int>::max())) << fatal;
     }
 
@@ -77,7 +76,7 @@ namespace ReplicationUnitTest
     {
         DecayAverage avg(1.0, TimeSpan::FromTicks(1));
         std::this_thread::sleep_for(std::chrono::seconds(1));
-        avg.Update(TimeSpan::FromMinutes(numeric_limits<double>::max()));
+        avg.Update(TimeSpan::FromMinutes(std::numeric_limits<double>::max()));
         expect(avg.Value == TimeSpan::FromMilliseconds(std::numeric_limits<unsigned int>::max())) << fatal;
     }
 

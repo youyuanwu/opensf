@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include "ReplicaDescription.h"
 #include "PLBFailoverUnitDescriptionFlags.h"
 

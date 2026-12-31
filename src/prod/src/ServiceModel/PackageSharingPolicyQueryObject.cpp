@@ -8,7 +8,6 @@ import opensf.common.formatting;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -19,7 +18,7 @@ PackageSharingPolicyQueryObject::PackageSharingPolicyQueryObject()
 }
 
 PackageSharingPolicyQueryObject::PackageSharingPolicyQueryObject(
-    wstring const & packageName,
+    std::wstring const & packageName,
     ServicePackageSharingType::Enum sharingScope)
     : packageName_(packageName),
     sharingScope_(sharingScope)
@@ -28,8 +27,8 @@ PackageSharingPolicyQueryObject::PackageSharingPolicyQueryObject(
 
 PackageSharingPolicyQueryObject::PackageSharingPolicyQueryObject(
     PackageSharingPolicyQueryObject && other) 
-    : packageName_(move(other.packageName_)),
-    sharingScope_(move(other.sharingScope_))
+    : packageName_(std::move(other.packageName_)),
+    sharingScope_(std::move(other.sharingScope_))
 {
 }
 
@@ -37,8 +36,8 @@ PackageSharingPolicyQueryObject const & PackageSharingPolicyQueryObject::operato
 {
     if(this != &other)
     {
-        this->packageName_ = move(other.packageName_);
-        this->sharingScope_ = move(other.sharingScope_);
+        this->packageName_ = std::move(other.packageName_);
+        this->sharingScope_ = std::move(other.sharingScope_);
     }
     return *this;
 }

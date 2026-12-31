@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -99,7 +98,7 @@ void EndpointDescription::ToPublicApi(
     {
         auto items = heap.AddArray<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION>(endpointsCount);
 
-        for (size_t i = 0; i < items.GetCount(); ++i)
+        for (std::size_t i = 0; i < items.GetCount(); ++i)
         {
             endpoints[i].ToPublicApi(heap, items[i]);
         }
@@ -118,11 +117,11 @@ void EndpointDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [
 
     publicDescription.Name = heap.AddString(this->Name);
 
-    wstring protocolString;
+    std::wstring protocolString;
     StringWriter(protocolString).Write(this->Protocol);
     publicDescription.Protocol = heap.AddString(protocolString);
     
-    wstring typeString;
+    std::wstring typeString;
     StringWriter(typeString).Write(this->Type);
     publicDescription.Type = heap.AddString(typeString);
     
@@ -157,13 +156,13 @@ void EndpointDescription::ReadFromXml(XmlReaderUPtr const & xmlReader)
 
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_Protocol))
     {
-        wstring protocol = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Protocol);
+        std::wstring protocol = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Protocol);
         this->Protocol = ProtocolType::GetProtocolType(protocol);
     }
 
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_Type))
     {
-        wstring type = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Type);
+        std::wstring type = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Type);
         this->Type = EndpointType::GetEndpointType(type);
     }
 
@@ -278,7 +277,7 @@ ErrorCode EndpointDescription::WriteToXml(Common::XmlWriterUPtr const & xmlWrite
     return xmlWriter->WriteEndElement();
 }
 
-bool EndpointDescription::WriteToFile(wstring const& fileName, vector<EndpointDescription> const& endpointDescriptions)
+bool EndpointDescription::WriteToFile(std::wstring const& fileName, std::vector<EndpointDescription> const& endpointDescriptions)
 {
     try
     {
@@ -294,7 +293,7 @@ bool EndpointDescription::WriteToFile(wstring const& fileName, vector<EndpointDe
             return false;
         }
 
-        wstring text;
+        std::wstring text;
         auto iter = endpointDescriptions.begin();
         while(iter != endpointDescriptions.end())
         {
@@ -336,9 +335,9 @@ bool EndpointDescription::WriteToFile(wstring const& fileName, vector<EndpointDe
     return true;
 }
 
-bool EndpointDescription::ReadFromFile(wstring const& fileName, vector<EndpointDescription> & endpointDescriptions)
+bool EndpointDescription::ReadFromFile(std::wstring const& fileName, std::vector<EndpointDescription> & endpointDescriptions)
 {
-    wstring textW;
+    std::wstring textW;
     try
     {
         File fileReader;
@@ -350,9 +349,9 @@ bool EndpointDescription::ReadFromFile(wstring const& fileName, vector<EndpointD
         }
 
         std::int64_t fileSize = fileReader.size();
-        size_t size = static_cast<size_t>(fileSize);
+        std::size_t size = static_cast<std::size_t>(fileSize);
 
-        string text;
+        std::string text;
         text.resize(size);
         fileReader.Read(&text[0], static_cast<int>(size));
         fileReader.Close();
@@ -368,12 +367,12 @@ bool EndpointDescription::ReadFromFile(wstring const& fileName, vector<EndpointD
     Trace.WriteNoise("EndpointDescription.ReadFromFile", "FileName={0}. Text Read: {1}.", fileName, textW);
 
     StringCollection endpointDescriptionStrings;
-    StringUtility::Split<wstring>(textW, endpointDescriptionStrings, L",");
+    StringUtility::Split<std::wstring>(textW, endpointDescriptionStrings, L",");
     for (auto iter = endpointDescriptionStrings.begin(); iter != endpointDescriptionStrings.end(); ++iter)
     {
-        wstring const& endpointDescriptionString = *iter;
+        std::wstring const& endpointDescriptionString = *iter;
         StringCollection endpointDescriptionValues;
-        StringUtility::Split<wstring>(endpointDescriptionString, endpointDescriptionValues, L";", false /* skip empty tokens */);
+        StringUtility::Split<std::wstring>(endpointDescriptionString, endpointDescriptionValues, L";", false /* skip empty tokens */);
 
         ASSERT_IFNOT(endpointDescriptionValues.size() == 9, "Invalid format for {0}", endpointDescriptionStrings);
 
@@ -392,7 +391,7 @@ bool EndpointDescription::ReadFromFile(wstring const& fileName, vector<EndpointD
         endpointDescription.CodePackageRef = endpointDescriptionValues[7];
         endpointDescription.IpAddressOrFqdn = endpointDescriptionValues[8];
 
-        endpointDescriptions.push_back(move(endpointDescription));
+        endpointDescriptions.push_back(std::move(endpointDescription));
     }
 
     return true;

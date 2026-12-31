@@ -22,7 +22,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace ServiceModel;
-using namespace std;
 
 StringLiteral const TraceRebuild("Rebuild");
 
@@ -39,11 +38,11 @@ InBuildFailoverUnitCache::InBuildFailoverUnitCache(
       fullRebuildTimer_(),
       lock_()
 {
-    for (size_t i = 0; i < inBuildFailoverUnits.size(); ++i)
+    for (std::size_t i = 0; i < inBuildFailoverUnits.size(); ++i)
     {
         UpdateServiceInstance(inBuildFailoverUnits[i]->Description.Name, inBuildFailoverUnits[i]->Description.Instance);
         fm_.WriteInfo(TraceRebuild, wformatString(inBuildFailoverUnits[i]->Id), "Loaded InBuildFT {0}", *inBuildFailoverUnits[i]);
-        inBuildFailoverUnits_.insert(make_pair(inBuildFailoverUnits[i]->Id, move(inBuildFailoverUnits[i])));
+        inBuildFailoverUnits_.insert(std::make_pair(inBuildFailoverUnits[i]->Id, std::move(inBuildFailoverUnits[i])));
     }
 
     for (auto it = inBuildFailoverUnits_.begin(); it != inBuildFailoverUnits_.end(); ++it)
@@ -65,7 +64,7 @@ void InBuildFailoverUnitCache::InitializeHealthSequence(/* [in][out] */ FABRIC_S
     }
 }
 
-size_t InBuildFailoverUnitCache::get_Count() const
+std::size_t InBuildFailoverUnitCache::get_Count() const
 {
     AcquireReadLock grab(lock_);
     return inBuildFailoverUnits_.size(); 
@@ -77,7 +76,7 @@ void InBuildFailoverUnitCache::GetInBuildFailoverUnits(std::vector<InBuildFailov
 
     for (auto it = inBuildFailoverUnits_.begin(); it != inBuildFailoverUnits_.end(); ++it)
     {
-        result.push_back(make_unique<InBuildFailoverUnit>(*(it->second)));
+        result.push_back(std::make_unique<InBuildFailoverUnit>(*(it->second)));
     }
 }
 
@@ -123,7 +122,7 @@ ErrorCode InBuildFailoverUnitCache::CreateServiceIfNotPresent(
         if (serviceInfo->ServiceDescription.UpdateVersion < serviceDescription.UpdateVersion)
         {
             ServiceDescription targetServiceDescription = serviceDescription;
-            ErrorCode error = fm_.ServiceCacheObj.UpdateService(move(targetServiceDescription));
+            ErrorCode error = fm_.ServiceCacheObj.UpdateService(std::move(targetServiceDescription));
             if (!error.IsSuccess())
             {
                 fm_.WriteWarning(
@@ -155,13 +154,13 @@ ErrorCode InBuildFailoverUnitCache::CreateServiceIfNotPresent(
     }
     else
     {
-        vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+        std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
         consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(failoverUnitId.Guid));
 
         bool isServiceUpdateNeeded = (inBuildFailoverUnitUPtr ? inBuildFailoverUnitUPtr->IsServiceUpdateNeeded() : false);
 
         auto description = serviceDescription;
-        ErrorCode error = fm_.ServiceCacheObj.CreateServiceDuringRebuild(move(description), move(consistencyUnitDescriptions), isServiceUpdateNeeded);
+        ErrorCode error = fm_.ServiceCacheObj.CreateServiceDuringRebuild(std::move(description), std::move(consistencyUnitDescriptions), isServiceUpdateNeeded);
         if (!error.IsSuccess())
         {
             fm_.WriteWarning(
@@ -186,11 +185,11 @@ ErrorCode InBuildFailoverUnitCache::CreateServiceIfNotPresent(
 
 ErrorCode InBuildFailoverUnitCache::OnRebuildComplete()
 {
-    vector<StateMachineActionUPtr> actions;
+    std::vector<StateMachineActionUPtr> actions;
     return ProcessFailoverUnits(false, actions);
 }
 
-ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineReplicas, vector<StateMachineActionUPtr> & actions)
+ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineReplicas, std::vector<StateMachineActionUPtr> & actions)
 {
     FailoverConfig const & config = FailoverConfig::GetConfig();
 
@@ -205,7 +204,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
     }
 
     ErrorCode result(ErrorCodeValue::Success);
-    vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
+    std::vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
 
     for (auto iterator = inBuildFailoverUnits_.begin(); iterator != inBuildFailoverUnits_.end(); iterator++)
     {
@@ -214,7 +213,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
         bool dropOfflineReplicas = false;
         if (!fm_.IsMaster &&
             shouldDropOfflineReplicas &&
-            DateTime::Now() - max(inBuildFailoverUnit->LastUpdated, fm_.ReadyTime) >= inBuildFailoverUnit->Description.QuorumLossWaitDuration)
+            DateTime::Now() - std::max(inBuildFailoverUnit->LastUpdated, fm_.ReadyTime) >= inBuildFailoverUnit->Description.QuorumLossWaitDuration)
         {
             dropOfflineReplicas = true;
         }
@@ -226,7 +225,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
             fm_.FailoverUnitCacheObj.ServiceLookupTable.UpdateLookupVersion(*failoverUnit);
 
             // Generation is complete so we need to persist the new FailoverUnit and delete the InBuildFT in one transaction
-            ErrorCode e = PersistGeneratedFailoverUnit(move(failoverUnit), inBuildFailoverUnit, inBuildFailoverUnit->Description);
+            ErrorCode e = PersistGeneratedFailoverUnit(std::move(failoverUnit), inBuildFailoverUnit, inBuildFailoverUnit->Description);
             if (e.IsSuccess())
             {
                 inBuildFailoverUnitsToDelete.push_back(inBuildFailoverUnit->Id);
@@ -250,7 +249,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
                 (fm_.IsMaster || fm_.FailoverUnitCacheObj.IsHealthInitialized) &&
                 (!fm_.IsMaster || fm_.BackgroundManagerObj.IsStateTraceEnabled))
             {
-                auto newInBuildFailoverUnit = make_unique<InBuildFailoverUnit>(*inBuildFailoverUnit);
+                auto newInBuildFailoverUnit = std::make_unique<InBuildFailoverUnit>(*inBuildFailoverUnit);
                 newInBuildFailoverUnit->PersistenceState = PersistenceState::ToBeUpdated;
 
                 if (!fm_.IsMaster)
@@ -270,7 +269,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
                         TraceRebuild, wformatString(newInBuildFailoverUnit->Id),
                         "InBuildFailoverUnit updated: {0}\r\nCommit Duration = {1} ms", *newInBuildFailoverUnit, commitDuration);
 
-                    inBuildFailoverUnits_[newInBuildFailoverUnit->Id] = move(newInBuildFailoverUnit);
+                    inBuildFailoverUnits_[newInBuildFailoverUnit->Id] = std::move(newInBuildFailoverUnit);
                 }
                 else
                 {
@@ -294,7 +293,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
 
                     if (canDelete)
                     {
-                        auto newInBuildFailoverUnit = make_unique<InBuildFailoverUnit>(*inBuildFailoverUnit);
+                        auto newInBuildFailoverUnit = std::make_unique<InBuildFailoverUnit>(*inBuildFailoverUnit);
                         newInBuildFailoverUnit->PersistenceState = PersistenceState::ToBeDeleted;
 
                         newInBuildFailoverUnit->HealthSequence = fm_.FailoverUnitCacheObj.GetHealthSequence();
@@ -375,11 +374,11 @@ bool InBuildFailoverUnitCache::RecoverFMServicePartition()
             isServiceUpdateNeeded = inBuildFailoverUnits_[FailoverUnitId(Constants::FMServiceGuid)]->IsServiceUpdateNeeded();
         }
 
-        vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+        std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
         consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(Constants::FMServiceGuid));
 
         // Create the FMService
-        ErrorCode error = fm_.ServiceCacheObj.CreateServiceDuringRebuild(move(serviceDescription), move(consistencyUnitDescriptions), isServiceUpdateNeeded);
+        ErrorCode error = fm_.ServiceCacheObj.CreateServiceDuringRebuild(std::move(serviceDescription), std::move(consistencyUnitDescriptions), isServiceUpdateNeeded);
 
         TESTASSERT_IF(!error.IsSuccess() && fm_.IsActive, "Failed to create FM service during full rebuild: {0}", error);
 
@@ -387,7 +386,7 @@ bool InBuildFailoverUnitCache::RecoverFMServicePartition()
         auto serviceInfo = fm_.ServiceCacheObj.GetService(ServiceModel::SystemServiceApplicationNameHelper::InternalFMServiceName);
 
         // Create an empty FailoverUnit for the FMService.
-        FailoverUnitUPtr failoverUnit = make_unique<FailoverUnit>(
+        FailoverUnitUPtr failoverUnit = std::make_unique<FailoverUnit>(
             FailoverUnitId(Constants::FMServiceGuid),
             ConsistencyUnitDescription(ConsistencyUnitId(Constants::FMServiceGuid)),
             serviceInfo->ServiceDescription.IsStateful,
@@ -417,7 +416,7 @@ bool InBuildFailoverUnitCache::RecoverFMServicePartition()
         failoverUnit->UpdatePointers(fm_, fm_.NodeCacheObj, fm_.ServiceCacheObj);
 
         // Insert the FailoverUnit into the FailoverUnitCache
-        fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(move(failoverUnit));
+        fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(std::move(failoverUnit));
 
         result = true;
     }
@@ -429,7 +428,7 @@ void InBuildFailoverUnitCache::CheckQuorumLoss()
 {
     if (isRebuildComplete_)
     {
-        vector<StateMachineActionUPtr> actions;
+        std::vector<StateMachineActionUPtr> actions;
         ErrorCode error = ProcessFailoverUnits(true, actions);
         if (!error.IsSuccess())
         {
@@ -483,7 +482,7 @@ ErrorCode InBuildFailoverUnitCache::AddFailoverUnitReport(FailoverUnitInfo const
     
     if (inBuildFailoverUnitExists)
     {
-        inBuildFailoverUnit = make_unique<InBuildFailoverUnit>(*it->second);
+        inBuildFailoverUnit = std::make_unique<InBuildFailoverUnit>(*it->second);
     }
     else
     {
@@ -494,7 +493,7 @@ ErrorCode InBuildFailoverUnitCache::AddFailoverUnitReport(FailoverUnitInfo const
         }
 
         // InbuildFailoverUnit and FailoverUnit does not exist so we need to create a new one
-        inBuildFailoverUnit = make_unique<InBuildFailoverUnit>(
+        inBuildFailoverUnit = std::make_unique<InBuildFailoverUnit>(
             report.FailoverUnitDescription.FailoverUnitId, 
             report.FailoverUnitDescription.ConsistencyUnitDescription,
             report.ServiceDescription);
@@ -523,12 +522,12 @@ ErrorCode InBuildFailoverUnitCache::AddFailoverUnitReport(FailoverUnitInfo const
             if (inBuildFailoverUnitExists)
             {
                 // Generation is complete so we need to persist the new FailoverUnit and delete the InBuildFT in one transaction
-                e = PersistGeneratedFailoverUnit(move(failoverUnit), inBuildFailoverUnit, report.ServiceDescription);
+                e = PersistGeneratedFailoverUnit(std::move(failoverUnit), inBuildFailoverUnit, report.ServiceDescription);
             }
             else
             {
                 // If InBuildFailoverUnit did not exist before this report so we don't need to delete it
-                e = PersistGeneratedFailoverUnit(move(failoverUnit), nullptr, report.ServiceDescription);
+                e = PersistGeneratedFailoverUnit(std::move(failoverUnit), nullptr, report.ServiceDescription);
             }
 
             // If persistence is successful, remove the InBuildFailoverUnit from the cache.
@@ -556,7 +555,7 @@ ErrorCode InBuildFailoverUnitCache::AddFailoverUnitReport(FailoverUnitInfo const
             TraceRebuild, wformatString(report.FailoverUnitDescription.FailoverUnitId),
             "InBuildFailoverUnit updated: {0}\r\nCommit Duration = {1} ms", *inBuildFailoverUnit, commitDuration);
 
-        inBuildFailoverUnits_[inBuildFailoverUnit->Id] = move(inBuildFailoverUnit);
+        inBuildFailoverUnits_[inBuildFailoverUnit->Id] = std::move(inBuildFailoverUnit);
     }
     else
     {
@@ -625,7 +624,7 @@ ErrorCode InBuildFailoverUnitCache::PersistGeneratedFailoverUnit(
                 *inBuildFailoverUnitUPtr);
         }
 
-        fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(move(failoverUnit));
+        fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(std::move(failoverUnit));
     }
 
     return result;
@@ -666,7 +665,7 @@ ErrorCode InBuildFailoverUnitCache::OnReplicaDropped(FailoverUnitId const& failo
         return ErrorCodeValue::FMFailoverUnitNotFound;
     }
 
-    InBuildFailoverUnitUPtr inBuildFailoverUnit = make_unique<InBuildFailoverUnit>(*it->second);
+    InBuildFailoverUnitUPtr inBuildFailoverUnit = std::make_unique<InBuildFailoverUnit>(*it->second);
     
     bool isUpdated = inBuildFailoverUnit->OnReplicaDropped(nodeId, isDeleted);
 
@@ -683,7 +682,7 @@ ErrorCode InBuildFailoverUnitCache::OnReplicaDropped(FailoverUnitId const& failo
                 TraceRebuild, wformatString(failoverUnitId),
                 "InBuildFailoverUnit updated: {0}\r\nCommit Duration = {1} ms", *inBuildFailoverUnit, commitDuration);
 
-            inBuildFailoverUnits_[failoverUnitId] = move(inBuildFailoverUnit);
+            inBuildFailoverUnits_[failoverUnitId] = std::move(inBuildFailoverUnit);
         }
     }
 
@@ -701,7 +700,7 @@ ErrorCode InBuildFailoverUnitCache::RecoverPartitions()
         return error;
     }
 
-    vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
+    std::vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
 
     AcquireWriteLock grab(lock_);
 
@@ -763,7 +762,7 @@ ErrorCode InBuildFailoverUnitCache::RecoverPartition(FailoverUnitId const& failo
     return error;
 }
 
-ErrorCode InBuildFailoverUnitCache::RecoverServicePartitions(wstring const& serviceName)
+ErrorCode InBuildFailoverUnitCache::RecoverServicePartitions(std::wstring const& serviceName)
 {
     ErrorCode error = ErrorCodeValue::Success;
     bool isFound = false;
@@ -780,7 +779,7 @@ ErrorCode InBuildFailoverUnitCache::RecoverServicePartitions(wstring const& serv
         return error;
     }
 
-    vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
+    std::vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
 
     AcquireWriteLock grab(lock_);
 
@@ -827,7 +826,7 @@ ErrorCode InBuildFailoverUnitCache::RecoverSystemPartitions()
         return error;
     }
 
-    vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
+    std::vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
 
     AcquireWriteLock grab(lock_);
 
@@ -870,7 +869,7 @@ ErrorCode InBuildFailoverUnitCache::RecoverPartition(InBuildFailoverUnitUPtr & i
     fm_.FailoverUnitCacheObj.ServiceLookupTable.UpdateLookupVersion(*failoverUnit);
 
     // Persiste the generated FailoverUnit and delete the InBuildFailoverUnit in a single transaction.
-    error = PersistGeneratedFailoverUnit(move(failoverUnit), inBuildFailoverUnit, inBuildFailoverUnit->Description);
+    error = PersistGeneratedFailoverUnit(std::move(failoverUnit), inBuildFailoverUnit, inBuildFailoverUnit->Description);
 
     if (!error.IsSuccess())
     {
@@ -882,12 +881,12 @@ ErrorCode InBuildFailoverUnitCache::RecoverPartition(InBuildFailoverUnitUPtr & i
     return error;
 }
 
-ErrorCode InBuildFailoverUnitCache::DeleteInBuildFailoverUnitsForService(wstring const& serviceName)
+ErrorCode InBuildFailoverUnitCache::DeleteInBuildFailoverUnitsForService(std::wstring const& serviceName)
 {
     AcquireWriteLock grab(lock_);
 
     ErrorCode error = ErrorCodeValue::Success;
-    vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
+    std::vector<FailoverUnitId> inBuildFailoverUnitsToDelete;
 
     for (auto it = inBuildFailoverUnits_.begin(); it != inBuildFailoverUnits_.end(); ++it)
     {
@@ -924,7 +923,7 @@ ErrorCode InBuildFailoverUnitCache::DeleteInBuildFailoverUnitsForService(wstring
     return error;
 }
 
-ErrorCode InBuildFailoverUnitCache::MarkInBuildFailoverUnitsToBeDeletedForService(wstring const& serviceName)
+ErrorCode InBuildFailoverUnitCache::MarkInBuildFailoverUnitsToBeDeletedForService(std::wstring const& serviceName)
 {
     AcquireWriteLock grab(lock_);
 

@@ -28,7 +28,6 @@ import opensf.common.tracing;
 import opensf.failover.fm.events;
 
 using namespace Common;
-using namespace std;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace ServiceModel;
@@ -81,17 +80,17 @@ BackgroundManager::BackgroundManager(FailoverManager & fm, Common::ComponentRoot
         TimerTagDefault, 
         [this, componentRoot] (Common::TimerSPtr const&) mutable { this->fm_.BackgroundManagerObj.Start(); }, true);
 
-    statelessTasks_.push_back(make_unique<StateUpdateTask>(fm, fm.NodeCacheObj));
-    statelessTasks_.push_back(make_unique<StatelessCheckTask>(fm, fm.NodeCacheObj));
-    statelessTasks_.push_back(make_unique<PendingTask>(fm));
+    statelessTasks_.push_back(std::make_unique<StateUpdateTask>(fm, fm.NodeCacheObj));
+    statelessTasks_.push_back(std::make_unique<StatelessCheckTask>(fm, fm.NodeCacheObj));
+    statelessTasks_.push_back(std::make_unique<PendingTask>(fm));
 
-    statefulTasks_.push_back(make_unique<StateUpdateTask>(fm, fm.NodeCacheObj));
-    statefulTasks_.push_back(make_unique<ReconfigurationTask>(&fm));
-    statefulTasks_.push_back(make_unique<PlacementTask>(fm));
-    statefulTasks_.push_back(make_unique<PendingTask>(fm));
+    statefulTasks_.push_back(std::make_unique<StateUpdateTask>(fm, fm.NodeCacheObj));
+    statefulTasks_.push_back(std::make_unique<ReconfigurationTask>(&fm));
+    statefulTasks_.push_back(std::make_unique<PlacementTask>(fm));
+    statefulTasks_.push_back(std::make_unique<PendingTask>(fm));
 }
 
-wstring const& BackgroundManager::get_Id() const { return fm_.Id; }
+std::wstring const& BackgroundManager::get_Id() const { return fm_.Id; }
 
 void BackgroundManager::Start()
 {
@@ -150,8 +149,8 @@ void BackgroundManager::CreateThreadContexts()
     fm_.Events.PeriodicTaskBegin(fm_.Id, PeriodicTaskName::CreateContexts);
     auto startTime = Stopwatch::Now();
 
-    vector<BackgroundThreadContextUPtr> contexts;
-    vector<BackgroundThreadContextUPtr> applicationUpgradeContexts;
+    std::vector<BackgroundThreadContextUPtr> contexts;
+    std::vector<BackgroundThreadContextUPtr> applicationUpgradeContexts;
 
     // Add ThreadContext for node deactivation.
     fm_.NodeCacheObj.AddDeactivateNodeContext(contexts);
@@ -171,13 +170,13 @@ void BackgroundManager::CreateThreadContexts()
     int r = ThreadRandom::Next(count);
     if (r < static_cast<int>(contexts.size()))
     {
-        AddThreadContext(move(contexts[r]));
+        AddThreadContext(std::move(contexts[r]));
     }
     else
     {
         for (auto it = applicationUpgradeContexts.begin(); it != applicationUpgradeContexts.end(); it++)
         {
-            AddThreadContext(move(*it));
+            AddThreadContext(std::move(*it));
         }
     }
 
@@ -190,7 +189,7 @@ void BackgroundManager::CreateThreadContexts()
     // Add ThreadContext for performance counters.
     if (!(fm_.IsMaster))
     {
-        AddThreadContext(make_unique<FailoverUnitCountsContext>());
+        AddThreadContext(std::make_unique<FailoverUnitCountsContext>());
     }
 
     oldContexts_.clear();
@@ -215,7 +214,7 @@ void BackgroundManager::AddThreadContext(BackgroundThreadContextUPtr && context)
         }
     }
 
-    currentContexts_.push_back(move(context));
+    currentContexts_.push_back(std::move(context));
 }
 
 void BackgroundManager::RunPeriodicTask()
@@ -332,7 +331,7 @@ void BackgroundManager::OnPeriodicTaskEnd()
         }
     }
 
-    swap(currentContexts_, oldContexts_);
+    std::swap(currentContexts_, oldContexts_);
 
     if (fm_.IsMaster &&
         (isStateTraceEnabled_ || !isFMServiceHealthReported_))
@@ -386,7 +385,7 @@ void BackgroundManager::ScheduleNextRun()
 
 void BackgroundManager::CleanupLoadMetrics()
 {
-    vector<FailoverUnitId> failoverUnitIds;
+    std::vector<FailoverUnitId> failoverUnitIds;
     fm_.LoadCacheObj.GetAllFailoverUnitIds(failoverUnitIds);
 
     for (FailoverUnitId const& id : failoverUnitIds)
@@ -421,13 +420,13 @@ bool BackgroundManager::EnableThrottledThread()
     }
 
     isThrottled_ = true;
-    vector<BackgroundThreadContextUPtr> threadContexts;
+    std::vector<BackgroundThreadContextUPtr> threadContexts;
     for (BackgroundThreadContextUPtr const & context : currentContexts_)
     {
         threadContexts.push_back(context->CreateNewContext());
     }
 
-    throttleContext_.Reset(move(threadContexts));
+    throttleContext_.Reset(std::move(threadContexts));
 
     return true;
 }
@@ -449,13 +448,13 @@ void BackgroundManager::Process()
 {
     fm_.Events.BackgroundThreadStart();
 
-    vector<BackgroundThreadContextUPtr> threadContexts;
+    std::vector<BackgroundThreadContextUPtr> threadContexts;
     for (BackgroundThreadContextUPtr const & context : currentContexts_)
     {
         threadContexts.push_back(context->CreateNewContext());
     }
 
-    EnumerationContext enumerationContext(move(threadContexts));
+    EnumerationContext enumerationContext(std::move(threadContexts));
     Process(enumerationContext, false);
 }
 
@@ -483,7 +482,7 @@ bool BackgroundManager::Process(EnumerationContext & enumerationContext, bool is
                 }
             }
 
-            bool isSync = ProcessFailoverUnit(move(failoverUnit), true);
+            bool isSync = ProcessFailoverUnit(std::move(failoverUnit), true);
             if (isSync)
             {
                 for (auto it = enumerationContext.threadContexts_.begin(); it != enumerationContext.threadContexts_.end(); ++it)
@@ -497,7 +496,7 @@ bool BackgroundManager::Process(EnumerationContext & enumerationContext, bool is
                     // but the chance is very small and if there is bug it can
                     // cause infinite loop, so for now we are not doing such
                     // optimization.
-                    ProcessFailoverUnit(move(failoverUnit), false);
+                    ProcessFailoverUnit(std::move(failoverUnit), false);
                 }
             }
             else
@@ -546,7 +545,7 @@ bool BackgroundManager::Process(EnumerationContext & enumerationContext, bool is
 
         unprocessedFailoverUnits_.insert(enumerationContext.unprocessedFailoverUnits_.begin(), enumerationContext.unprocessedFailoverUnits_.end());
 
-        for (size_t i = 0; i < enumerationContext.threadContexts_.size(); i++)
+        for (std::size_t i = 0; i < enumerationContext.threadContexts_.size(); i++)
         {
             currentContexts_[i]->Merge(*(enumerationContext.threadContexts_[i]));
         }
@@ -606,10 +605,10 @@ void BackgroundManager::ProcessThreadContexts(FailoverUnit const & failoverUnit,
 
 void BackgroundManager::PreProcessFailoverUnit(
     LockedFailoverUnitPtr & failoverUnit,
-    vector<StateMachineActionUPtr> & actions)
+    std::vector<StateMachineActionUPtr> & actions)
 {
-    vector<StateMachineTaskUPtr> const & tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
-    vector<DynamicStateMachineTaskUPtr> const & dynamicTasks = failoverUnit.GetExecutingTasks();
+    std::vector<StateMachineTaskUPtr> const & tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
+    std::vector<DynamicStateMachineTaskUPtr> const & dynamicTasks = failoverUnit.GetExecutingTasks();
 
     fm_.FTEvents.FTProcessing(failoverUnit->Id.Guid, static_cast<std::uint16_t>(dynamicTasks.size()));
 
@@ -643,7 +642,7 @@ void BackgroundManager::PreProcessFailoverUnit(
 
 void BackgroundManager::PostProcessFailoverUnit(
     LockedFailoverUnitPtr & failoverUnit,
-    vector<StateMachineActionUPtr> const & actions,
+    std::vector<StateMachineActionUPtr> const & actions,
     bool updated,
     int replicaDifference,
     std::int64_t commitDuration,
@@ -679,7 +678,7 @@ bool BackgroundManager::ProcessFailoverUnit(
     LockedFailoverUnitPtr && failoverUnit,
     bool isBackground)
 {
-    vector<StateMachineActionUPtr> actions;
+    std::vector<StateMachineActionUPtr> actions;
 
     PreProcessFailoverUnit(failoverUnit, actions);
 
@@ -737,7 +736,7 @@ bool BackgroundManager::ProcessFailoverUnit(
         return true;
     }
 
-    fm_.FailoverUnitCacheObj.UpdateFailoverUnitAsync(move(failoverUnit), move(actions), isBackground);
+    fm_.FailoverUnitCacheObj.UpdateFailoverUnitAsync(std::move(failoverUnit), std::move(actions), isBackground);
 
     return false;
 }
@@ -763,7 +762,7 @@ void BackgroundManager::ReportFMHealth()
                 SystemHealthReportCode::FMM_ServiceCreated,
                 EntityHealthInformation::CreateServiceEntityHealthInformation(SystemServiceApplicationNameHelper::PublicFMServiceName, failoverUnit->ServiceInfoObj->Instance),
                 L"" /*extraDescription*/,
-                move(attributes)));
+                std::move(attributes)));
 
             isFMServiceHealthReported_ = true;
         }

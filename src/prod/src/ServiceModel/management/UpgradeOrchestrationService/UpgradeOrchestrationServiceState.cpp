@@ -13,7 +13,6 @@ import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::UpgradeOrchestrationService;
 
@@ -29,11 +28,11 @@ UpgradeOrchestrationServiceState::UpgradeOrchestrationServiceState()
 }
 
 UpgradeOrchestrationServiceState::UpgradeOrchestrationServiceState(UpgradeOrchestrationServiceState && other)
-    : currentCodeVersion_(move(other.currentCodeVersion_)),
-	currentManifestVersion_(move(other.currentManifestVersion_)),
-	targetCodeVersion_(move(other.targetCodeVersion_)),
-	targetManifestVersion_(move(other.targetManifestVersion_)),
-	pendingUpgradeType_(move(other.pendingUpgradeType_))
+    : currentCodeVersion_(std::move(other.currentCodeVersion_)),
+	currentManifestVersion_(std::move(other.currentManifestVersion_)),
+	targetCodeVersion_(std::move(other.targetCodeVersion_)),
+	targetManifestVersion_(std::move(other.targetManifestVersion_)),
+	pendingUpgradeType_(std::move(other.pendingUpgradeType_))
 { 
 }
 
@@ -41,11 +40,11 @@ UpgradeOrchestrationServiceState & UpgradeOrchestrationServiceState::operator=(U
 {
     if (this != &other)
     {
-		currentCodeVersion_ = move(other.currentCodeVersion_),
-		currentManifestVersion_ = move(other.currentManifestVersion_),
-		targetCodeVersion_ = move(other.targetCodeVersion_),
-		targetManifestVersion_ = move(other.targetManifestVersion_),
-		pendingUpgradeType_ = move(other.pendingUpgradeType_);
+		currentCodeVersion_ = std::move(other.currentCodeVersion_),
+		currentManifestVersion_ = std::move(other.currentManifestVersion_),
+		targetCodeVersion_ = std::move(other.targetCodeVersion_),
+		targetManifestVersion_ = std::move(other.targetManifestVersion_),
+		pendingUpgradeType_ = std::move(other.pendingUpgradeType_);
     }
 
     return *this;
@@ -57,11 +56,11 @@ UpgradeOrchestrationServiceState::UpgradeOrchestrationServiceState(
 	const std::wstring &targetCodeVersion,
 	const std::wstring &targetManifestVersion,
 	const std::wstring &pendingUpgradeType)
-	: currentCodeVersion_(move(currentCodeVersion)),
-	currentManifestVersion_(move(currentManifestVersion)),
-	targetCodeVersion_(move(targetCodeVersion)),
-	targetManifestVersion_(move(targetManifestVersion)),
-	pendingUpgradeType_(move(pendingUpgradeType))
+	: currentCodeVersion_(std::move(currentCodeVersion)),
+	currentManifestVersion_(std::move(currentManifestVersion)),
+	targetCodeVersion_(std::move(targetCodeVersion)),
+	targetManifestVersion_(std::move(targetManifestVersion)),
+	pendingUpgradeType_(std::move(pendingUpgradeType))
 { 
 }
 

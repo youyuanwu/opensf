@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -23,7 +22,7 @@ namespace
 }
 
 PLBScheduler::PLBScheduler(
-    wstring const& serviceDomainId,
+    std::wstring const& serviceDomainId,
     PLBEventSource const & trace,
     bool constraintCheckEnabled,
     bool balancingEnabled,
@@ -71,7 +70,7 @@ PLBScheduler::PLBScheduler(PLBScheduler && other)
       lastBalancing_(other.lastBalancing_),
       hasLastBalancingAvgStdDev_(other.hasLastBalancingAvgStdDev_),
       lastBalancingAvgStdDev_(other.lastBalancingAvgStdDev_),
-      movementCounterPerFU_(move(other.movementCounterPerFU_))
+      movementCounterPerFU_(std::move(other.movementCounterPerFU_))
 {
 }
 
@@ -149,7 +148,7 @@ void PLBScheduler::RefreshAction(ISystemState const & systemState, StopwatchTime
     // To handle the Test cases in plbscheduler.test.cpp
     if (stageDiagnosticsSPtr == nullptr)
     {
-        stageDiagnosticsSPtr = make_shared<ServiceDomainSchedulerStageDiagnostics>();
+        stageDiagnosticsSPtr = std::make_shared<ServiceDomainSchedulerStageDiagnostics>();
     }
 
     currentAction_.IsSkip = false;
@@ -160,7 +159,7 @@ void PLBScheduler::RefreshAction(ISystemState const & systemState, StopwatchTime
     Common::TimeSpan minPlacementInterval = GetMinPlacementInterval();
 
     // This list takes all actions that are due to run.
-    vector<pair<Common::StopwatchTime, SchedulerStage::Stage>> expiredActions;
+    std::vector<std::pair<Common::StopwatchTime, SchedulerStage::Stage>> expiredActions;
 
     //Diagnostics
     {
@@ -211,17 +210,17 @@ void PLBScheduler::RefreshAction(ISystemState const & systemState, StopwatchTime
 
     if (placementExpired)
     {
-        expiredActions.push_back(make_pair(lastPlacement_ + minPlacementInterval, SchedulerStage::Stage::Placement));
+        expiredActions.push_back(std::make_pair(lastPlacement_ + minPlacementInterval, SchedulerStage::Stage::Placement));
     }
 
     if (hasMovableReplica && isConstraintCheckEnabled && constraintCheckExpired)
     {
-        expiredActions.push_back(make_pair(lastConstraintCheck_ + minConstraintCheckInterval, SchedulerStage::Stage::ConstraintCheck));
+        expiredActions.push_back(std::make_pair(lastConstraintCheck_ + minConstraintCheckInterval, SchedulerStage::Stage::ConstraintCheck));
     }
 
     if (hasMovableReplica && isBalancingEnabled && balancingExpired)
     {
-        expiredActions.push_back(make_pair(lastBalancing_ + config.MinLoadBalancingInterval, SchedulerStage::Stage::Balancing));
+        expiredActions.push_back(std::make_pair(lastBalancing_ + config.MinLoadBalancingInterval, SchedulerStage::Stage::Balancing));
     }
 
     bool const noExpiredTimerActions = expiredActions.empty();
@@ -246,7 +245,7 @@ void PLBScheduler::RefreshAction(ISystemState const & systemState, StopwatchTime
     }
 
     // Look at the actions in order: from the one that waited the longest
-    stable_sort(expiredActions.begin(), expiredActions.end(), [](std::pair<Common::StopwatchTime, SchedulerStage::Stage> first, std::pair<Common::StopwatchTime, SchedulerStage::Stage> second){
+    std::stable_sort(expiredActions.begin(), expiredActions.end(), [](std::pair<Common::StopwatchTime, SchedulerStage::Stage> first, std::pair<Common::StopwatchTime, SchedulerStage::Stage> second){
         return first.first < second.first;
     });
 
@@ -330,7 +329,7 @@ void PLBScheduler::RefreshAction(ISystemState const & systemState, StopwatchTime
             {
                 //Diagnostics
                 {
-                    stageDiagnosticsSPtr->constraintsDiagnosticsData_ = move(constraintsDiagnosticsData);
+                    stageDiagnosticsSPtr->constraintsDiagnosticsData_ = std::move(constraintsDiagnosticsData);
                 }
 
                 bool nodeThrottled = IsConstraintCheckThrottled(timeStamp);
@@ -463,15 +462,15 @@ Common::TimeSpan PLBScheduler::GetNextRefreshInterval(Common::StopwatchTime time
     Common::TimeSpan minPlacementInterval = GetMinPlacementInterval();
 
     Common::StopwatchTime nextStageTime = lastPlacement_ + minPlacementInterval;
-    nextStageTime = min(nextStageTime, lastConstraintCheck_ + minConstraintCheckInterval);
-    nextStageTime = min(nextStageTime, lastBalancing_ + config.MinLoadBalancingInterval);
+    nextStageTime = std::min(nextStageTime, lastConstraintCheck_ + minConstraintCheckInterval);
+    nextStageTime = std::min(nextStageTime, lastBalancing_ + config.MinLoadBalancingInterval);
 
     Common::TimeSpan interval = nextStageTime < timestamp ? Common::TimeSpan::Zero : nextStageTime - timestamp;
 
     return interval;
 }
 
-void PLBScheduler::OnMovementGenerated(StopwatchTime timeStamp, double newAvgStdDev, map<Guid, FailoverUnitMovement> const& movementList)
+void PLBScheduler::OnMovementGenerated(StopwatchTime timeStamp, double newAvgStdDev, std::map<Guid, FailoverUnitMovement> const& movementList)
 {
     if (currentAction_.Action == PLBSchedulerActionType::NoActionNeeded || currentAction_.IsSkip)
     {
@@ -507,12 +506,12 @@ void PLBScheduler::OnMovementGenerated(StopwatchTime timeStamp, double newAvgStd
 
 void PLBScheduler::Merge(StopwatchTime timeStamp, PLBScheduler && other)
 {
-    lastNodeDown_ = max(lastNodeDown_, other.lastNodeDown_);
-    lastNewNode_ = max(lastNewNode_, other.lastNewNode_);
-    lastLoadChange_ = max(lastLoadChange_, other.lastLoadChange_);
+    lastNodeDown_ = std::max(lastNodeDown_, other.lastNodeDown_);
+    lastNewNode_ = std::max(lastNewNode_, other.lastNewNode_);
+    lastLoadChange_ = std::max(lastLoadChange_, other.lastLoadChange_);
 
-    lastActionTime_ = max(lastActionTime_, other.lastActionTime_);
-    lastBalancing_ = max(lastBalancing_, other.lastBalancing_);
+    lastActionTime_ = std::max(lastActionTime_, other.lastActionTime_);
+    lastBalancing_ = std::max(lastBalancing_, other.lastBalancing_);
 
     // if two schedulers are getting merged, we assume the system has changed so we update lastStateChange_ to the current timestamp
     lastStateChange_ = timeStamp;
@@ -560,9 +559,9 @@ void PLBScheduler::RefreshTimedCounters(StopwatchTime timeStamp)
     }
 }
 
-set<Guid> PLBScheduler::GetMovementThrottledFailoverUnits() const
+std::set<Guid> PLBScheduler::GetMovementThrottledFailoverUnits() const
 {
-    set<Guid> throttled;
+    std::set<Guid> throttled;
     unsigned int threshold = PLBConfig::GetConfig().MovementPerPartitionThrottleThreshold;
     for (auto it = movementCounterPerFU_.begin(); it != movementCounterPerFU_.end(); it++)
     {
@@ -703,11 +702,11 @@ bool PLBScheduler::ThrottleBalancingForSmallStdDevChange(ISystemState const & sy
 }
 
 bool PLBScheduler::AreMovementsThrottled(ISystemState const & systemState,
-    size_t currentMovementCount,
+    std::size_t currentMovementCount,
     double allowedPercentageToMove,
     unsigned int maxReplicasToMove)
 {
-    size_t maxMovements = SIZE_MAX;
+    std::size_t maxMovements = SIZE_MAX;
     // First check if we have a throttle on absolute number of movements.
     if (maxReplicasToMove != 0)
     {
@@ -716,7 +715,7 @@ bool PLBScheduler::AreMovementsThrottled(ISystemState const & systemState,
     // Then check if we have a throttle on percentage of replicas in the cluster.
     if (allowedPercentageToMove > 0.0)
     {
-        size_t maxMovementsByPercentage = static_cast<size_t> (ceil(allowedPercentageToMove * systemState.ExistingReplicaCount()));
+        std::size_t maxMovementsByPercentage = static_cast<std::size_t> (ceil(allowedPercentageToMove * systemState.ExistingReplicaCount()));
         // If we have both throttles, pick the one that is more conservative.
         if (maxMovementsByPercentage < maxMovements)
         {
@@ -731,7 +730,7 @@ bool PLBScheduler::ThrottleGlobalBalancingMovements(ISystemState const & systemS
 {
     // global throttle
     PLBConfig const& config = PLBConfig::GetConfig();
-    size_t balancingMovements = systemState.BalancingMovementCount();
+    std::size_t balancingMovements = systemState.BalancingMovementCount();
     unsigned int balancingThreshold = config.GlobalMovementThrottleThresholdForBalancing;
     if (AreMovementsThrottled(systemState, balancingMovements, config.GlobalMovementThrottleThresholdPercentageForBalancing, balancingThreshold))
     {
@@ -740,7 +739,7 @@ bool PLBScheduler::ThrottleGlobalBalancingMovements(ISystemState const & systemS
                 balancingMovements,
                 config.GlobalMovementThrottleCountingInterval,
                 balancingThreshold,
-                static_cast<size_t>(ceil(systemState.ExistingReplicaCount() * config.GlobalMovementThrottleThresholdPercentageForBalancing))));
+                static_cast<std::size_t>(ceil(systemState.ExistingReplicaCount() * config.GlobalMovementThrottleThresholdPercentageForBalancing))));
         return true;
     }
     return false;
@@ -750,7 +749,7 @@ bool PLBScheduler::ThrottleGlobalPlacementMovements(ISystemState const & systemS
 {
     // global throttle
     PLBConfig const& config = PLBConfig::GetConfig();
-    size_t placementMovements = systemState.PlacementMovementCount();
+    std::size_t placementMovements = systemState.PlacementMovementCount();
     unsigned int placementThreshold = config.GlobalMovementThrottleThresholdForPlacement;
     if (AreMovementsThrottled(systemState, placementMovements, config.GlobalMovementThrottleThresholdPercentageForPlacement, placementThreshold))
     {
@@ -759,7 +758,7 @@ bool PLBScheduler::ThrottleGlobalPlacementMovements(ISystemState const & systemS
                 placementMovements,
                 config.GlobalMovementThrottleCountingInterval,
                 placementThreshold,
-                static_cast<size_t>(ceil(systemState.ExistingReplicaCount() * config.GlobalMovementThrottleThresholdPercentageForPlacement))));
+                static_cast<std::size_t>(ceil(systemState.ExistingReplicaCount() * config.GlobalMovementThrottleThresholdPercentageForPlacement))));
         return true;
     }
     return false;
@@ -769,7 +768,7 @@ bool PLBScheduler::ThrottleGlobalMovements(ISystemState const & systemState, std
 {
     // global throttle
     PLBConfig const& config = PLBConfig::GetConfig();
-    size_t totalMovements = systemState.BalancingMovementCount() +systemState.PlacementMovementCount();
+    std::size_t totalMovements = systemState.BalancingMovementCount() +systemState.PlacementMovementCount();
     unsigned int threshold = config.GlobalMovementThrottleThreshold;
     if (AreMovementsThrottled(systemState, totalMovements, config.GlobalMovementThrottleThresholdPercentage, threshold))
     {
@@ -779,7 +778,7 @@ bool PLBScheduler::ThrottleGlobalMovements(ISystemState const & systemState, std
                 totalMovements,
                 config.GlobalMovementThrottleCountingInterval,
                 threshold,
-                static_cast<size_t>(ceil(systemState.ExistingReplicaCount() * config.GlobalMovementThrottleThresholdPercentage))));
+                static_cast<std::size_t>(ceil(systemState.ExistingReplicaCount() * config.GlobalMovementThrottleThresholdPercentage))));
         return true;
     }
     return false;
@@ -826,7 +825,7 @@ void PLBScheduler::UpdateMovements(StopwatchTime timeStamp, FailoverUnitMovement
         auto counterIt = movementCounterPerFU_.find(it->first);
         if (counterIt == movementCounterPerFU_.end())
         {
-            counterIt = movementCounterPerFU_.insert(make_pair(it->first, TimedCounter(interval, FUMovementCounterWindowCount))).first;
+            counterIt = movementCounterPerFU_.insert(std::make_pair(it->first, TimedCounter(interval, FUMovementCounterWindowCount))).first;
         }
         counterIt->second.Record(1, timeStamp);
     }

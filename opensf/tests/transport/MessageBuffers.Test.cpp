@@ -6,6 +6,7 @@
 #include "api/wrappers/ComFabricTransportMessage.h"
 #include "api/wrappers/ComFabricServiceCommunicationMessage.h"
 
+import std;
 import boost.ut;
 
 namespace

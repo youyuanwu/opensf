@@ -20,7 +20,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -59,7 +58,7 @@ bool AverageServiceLoadScalingTrigger::Equals(ScalingTriggerSPtr const & other, 
         return false;
     }
 
-    auto castedOther = static_pointer_cast<AverageServiceLoadScalingTrigger> (other);
+    auto castedOther = std::static_pointer_cast<AverageServiceLoadScalingTrigger> (other);
 
     if (!ignoreDynamicContent)
     {
@@ -164,25 +163,25 @@ void AverageServiceLoadScalingTrigger::ReadFromXml(XmlReaderUPtr const & xmlRead
             *SchemaNames::Namespace,
             true);
 
-        wstring attrValueName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMetricName);
-        this->metricName_ = move(attrValueName);
+        std::wstring attrValueName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMetricName);
+        this->metricName_ = std::move(attrValueName);
 
         double metricLimitLow;
-        wstring attrValueLimitLow = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyLowerLoadThreshold);
+        std::wstring attrValueLimitLow = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyLowerLoadThreshold);
         if (StringUtility::TryFromWString<double>(attrValueLimitLow, metricLimitLow))
         {
             this->lowerLoadThreshold_ = metricLimitLow;
         }
 
         double metricLimitHigh;
-        wstring attrValueLimitHigh = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyUpperLoadThreshold);
+        std::wstring attrValueLimitHigh = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyUpperLoadThreshold);
         if (StringUtility::TryFromWString<double>(attrValueLimitHigh, metricLimitHigh))
         {
             this->upperLoadThreshold_ = metricLimitHigh;
         }
 
         std::uint64_t scaleIntervalSeconds;
-        wstring attrValueScaleInterval = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleInterval);
+        std::wstring attrValueScaleInterval = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleInterval);
         if (StringUtility::TryFromWString<std::uint64_t>(attrValueScaleInterval, scaleIntervalSeconds))
         {
             this->scaleIntervalInSeconds_ = (std::uint32_t)scaleIntervalSeconds;
@@ -191,7 +190,7 @@ void AverageServiceLoadScalingTrigger::ReadFromXml(XmlReaderUPtr const & xmlRead
         bool useOnlyPrimaryLoad;
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_ScalingPolicyUseOnlyPrimaryLoad))
         {
-            wstring attrValuePrimaryOnly = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyUseOnlyPrimaryLoad);
+            std::wstring attrValuePrimaryOnly = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyUseOnlyPrimaryLoad);
             if (StringUtility::TryFromWString<bool>(attrValuePrimaryOnly, useOnlyPrimaryLoad))
             {
                 this->useOnlyPrimaryLoad_ = useOnlyPrimaryLoad;

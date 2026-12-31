@@ -18,7 +18,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     class LargeIntegerTests
     {

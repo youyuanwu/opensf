@@ -15,16 +15,15 @@ import opensf.common.strings;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
-CommonName::CommonName(wstring const & name) : name_(name)
+CommonName::CommonName(std::wstring const & name) : name_(name)
 {
     Initialize();
 }
 
 ErrorCode CommonName::Create(std::wstring const & name, SPtr & result)
 {
-    result = make_shared<CommonName>(name);
+    result = std::make_shared<CommonName>(name);
     return ErrorCode::Success();
 }
 
