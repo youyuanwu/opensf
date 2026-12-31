@@ -4,9 +4,8 @@
 #include <optional>
 #include <vector>
 #include <ktl.h>
-#include <KxmFile.h>
-#include "KtlAsyncFile.h"
 
+import opensf.os.async_file;
 import opensf.os.block_file;
 
 namespace ktl
@@ -22,7 +21,6 @@ namespace ktl
                       KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size);
         void Close();
         bool IsOpen();
-        void* QueryFileHandle(std::uint32_t workers);
         static constexpr std::uint32_t MaxIoSize = 1024 * 1024;
         static constexpr auto MaxBuffers = MaxIoSize / KBlockFile::BlockSize;
 
@@ -70,7 +68,6 @@ namespace ktl
         std::optional<opensf::os::async_file> Binding();
         std::mutex lock_;
         opensf::os::file file_;
-        KxmFile kxm_;
-        std::optional<AsyncFileBinding> async_;
+        std::optional<opensf::os::async_file> async_;
     };
 }

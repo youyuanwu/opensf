@@ -259,9 +259,7 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(file->Flush(flushed) == STATUS_PENDING);
     KInvariant(flushStarted.try_acquire_for(std::chrono::seconds(5)));
     file->Close();
-    void* token;
-    file->QueryFileHandle(token);
-    KInvariant(!token && file->SetSparseFile(true) == STATUS_INVALID_HANDLE);
+    KInvariant(file->SetSparseFile(true) == STATUS_INVALID_HANDLE);
     releaseFlush.release();
     KInvariant(flushed.WaitForCompletion(5000) == STATUS_SUCCESS);
 }
@@ -389,12 +387,8 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     File::QueryAllocationsContext::SPtr query;
     KInvariant(file->AllocateTrim(trim) == STATUS_NOT_SUPPORTED);
     KInvariant(file->AllocateQueryAllocations(query) == STATUS_NOT_SUPPORTED);
-    void* original;
-    file->QueryFileHandle(original);
     KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);
-    void* current;
-    file->QueryFileHandle(current);
-    KInvariant(original && current == original);
+    KInvariant(file->IsSparseFile());
     KInvariant(file->AllocateTrim(trim) == STATUS_SUCCESS);
     KInvariant(file->AllocateQueryAllocations(query) == STATUS_SUCCESS);
     KSynchronizer done;
@@ -415,8 +409,6 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
         KInvariant(ranges[i].Offset == 2 * block * i && ranges[i].Length == block);
     }
     file->Close();
-    file->QueryFileHandle(current);
-    KInvariant(!current);
     KInvariant(read(0) == STATUS_INVALID_HANDLE);
 }
 

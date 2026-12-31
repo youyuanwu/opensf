@@ -1,4 +1,5 @@
 #include "KtlFile.h"
+#include "KtlAsyncFile.h"
 #include "LinuxBlockFile.h"
 
 import std;
@@ -61,7 +62,7 @@ namespace ktl
         }
         const auto page = os::page_size();
         size = truncate ? 0 : (*eof + page - 1) & ~(page - 1);
-        async_ = std::move(*bound);
+        async_ = std::move(bound->file);
         file_ = std::move(*opened);
         return ktl::status::success;
     }
@@ -71,7 +72,6 @@ namespace ktl
     void LinuxBlockFile::Close()
     {
         std::lock_guard guard(lock_);
-        kxm_.Close();
         async_.reset();
         file_.close();
     }
@@ -82,17 +82,10 @@ namespace ktl
         return async_.has_value();
     }
 
-    void* LinuxBlockFile::QueryFileHandle(std::uint32_t workers)
-    {
-        std::lock_guard guard(lock_);
-        return async_ ? kxm_.Token(*async_, workers) : nullptr;
-    }
-
     std::optional<os::async_file> LinuxBlockFile::Binding()
     {
         std::lock_guard guard(lock_);
-        if (!async_) { return std::nullopt; }
-        return async_->file;
+        return async_;
     }
 
     ktl::StatusCode LinuxBlockFile::GetEndOfFile(std::int64_t& size)

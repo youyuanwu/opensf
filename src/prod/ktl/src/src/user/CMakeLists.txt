@@ -76,7 +76,6 @@ set( FULL_SOURCES
     ../kxm/user/KXMApiUser.cpp
     ../kxm/user/KXMApiKernel.cpp
     ../kxm/user/KxmCompletionQueue.cpp
-    ../kxm/user/KxmFile.cpp
 
     ../kthreadpool.cpp
 

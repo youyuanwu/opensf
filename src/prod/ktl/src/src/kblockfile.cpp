@@ -172,11 +172,6 @@ class KBlockFileStandard final : public KBlockFile {
         QueryFileSize(
             ) override;
 
-        void
-        QueryFileHandle(
-            /* [out] */ void*& Handle
-            ) override;
-
         bool
         IsWriteThrough(
             ) override;
@@ -818,14 +813,6 @@ KBlockFileStandard::QueryFileSize(
     )
 {
     return _FileSize;
-}
-
-void
-KBlockFileStandard::QueryFileHandle(
-    /* [out] */ void*& Handle
-    )
-{
-    Handle = _Backend.QueryFileHandle(GetThisKtlSystem().DefaultThreadPool().GetThreadCount());
 }
 
 

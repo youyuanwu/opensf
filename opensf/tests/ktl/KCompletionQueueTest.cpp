@@ -35,7 +35,7 @@ namespace
 
     std::mutex lock;
     std::map<int, Port> ports;
-    int nextPort = 1;
+    std::atomic<int> nextPort = 1;
     int device = -1;
     constexpr int fileDescriptor = 4096;
     thread_local int registeredPort = 0;
@@ -328,6 +328,7 @@ static void CheckDirectBlockTransfers()
     // A single packet must be recycled to finish a transfer larger than 1 MiB.
     using File = KBlockFile;
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    auto portBefore = nextPort.load();
     File::SPtr file;
     KInvariant(ktl::SyncAwait(File::CreateAsync(Utf8To16(path), false, File::eOpenExisting,
         File::eAlwaysUseFileSystem, 1, file, nullptr, allocator)) == STATUS_SUCCESS);
@@ -360,37 +361,13 @@ static void CheckDirectBlockTransfers()
         size, data, size)) == STATUS_SUCCESS);
     auto bytes = static_cast<std::byte*>(data);
     KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == std::byte{0x3a}; }));
-    KInvariant(ioPosts == before && workPosts == workBefore);
-
-    // Only an explicit query allocates the legacy handle, even after sparse conversion.
     KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);
-    ktl::KxmDevice shared;
-    auto& paged = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator();
-    auto allocations = paged.GetAllocsRemaining();
-    void* token;
-    file->QueryFileHandle(token);
-    KInvariant(paged.GetAllocsRemaining() == allocations + 1);
-    KInvariant(token && KXMFlushBuffersFile(shared.Get(), token) == STATUS_SUCCESS);
-    KXMHandle port;
-    std::uintptr_t key;
-    std::uint32_t workers;
-    KXMGetCompletionPortInfo(token, port, key, workers);
-    KInvariant(port && key && workers == KtlSystem::GetDefaultKtlSystem().DefaultThreadPool().GetThreadCount());
-    KInvariant(KXMRegisterCompletionThread(shared.Get(), port));
-    OVERLAPPED request{};
     std::memset(data, 0, File::BlockSize);
-    KInvariant(KXMReadFileAsync(shared.Get(), token, data, 1, &request) == STATUS_PENDING);
-    auto result = ktl::kxm::Take(shared.Get(), port, 5000);
-    KInvariant(result && result->Request == &request && result->Key == key && result->Bytes == File::BlockSize);
-    KInvariant(request.Internal == STATUS_SUCCESS && bytes[0] == std::byte{0x3a});
-    KInvariant(KXMUnregisterCompletionThread(shared.Get(), port));
+    KInvariant(ktl::SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
+        0, data, File::BlockSize)) == STATUS_SUCCESS);
+    KInvariant(std::all_of(bytes, bytes + File::BlockSize, [](auto byte) { return byte == std::byte{0x3a}; }));
     file->Close();
-    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-    while (paged.GetAllocsRemaining() != allocations)
-    {
-        KInvariant(std::chrono::steady_clock::now() < deadline);
-        std::this_thread::yield();
-    }
+    KInvariant(nextPort == portBefore && ioPosts == before && workPosts == workBefore);
 }
 
 static void CheckDriverQueue(KtlSystem& system)

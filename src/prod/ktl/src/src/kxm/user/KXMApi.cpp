@@ -242,22 +242,7 @@ KXMFileHandle::KXMFileHandle()
     _MaxConcurrentThreads = 0;
 }
 
-KXMFileHandle::~KXMFileHandle()
-{
-    if (_OwnedPortDevice && _CompletionPort)
-    {
-        KInvariant(KXMCloseIoCompletionPort(_OwnedPortDevice->Get(), _CompletionPort));
-    }
-}
-
-bool KXMFileHandle::CreateCompletionPort(std::uint32_t workers)
-{
-    // The borrowed block-file token owns its port. Pending requests retain
-    // both through their reference to the handle, even after the file closes.
-    _OwnedPortDevice.emplace();
-    return KXMCreateIoCompletionPort(_OwnedPortDevice->Get(), this, nullptr,
-        reinterpret_cast<std::uintptr_t>(this), workers) != nullptr;
-}
+KXMFileHandle::~KXMFileHandle() = default;
 
 KXMFileHandle::SPtr KXMFileHandle::Create()
 {

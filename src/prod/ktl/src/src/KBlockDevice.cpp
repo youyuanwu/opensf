@@ -69,11 +69,6 @@ public:
         /* [out] */ DeviceAttributes& Attributes
         ) override;
 
-    void
-    QueryDeviceHandle(
-        /* [out] */ void*& Handle
-        ) override;
-
     ktl::StatusCode
     AllocateReadContext(
         /* [out] */ KAsyncContextBase::SPtr& Async,
@@ -1610,32 +1605,6 @@ Return Value:
 
 {
     Attributes = _Attributes;
-}
-
-
-void
-KDiskBlockDevice::QueryDeviceHandle(
-    /* [out] */ void*& Handle
-    )
-
-/*++
-
-Routine Description:
-
-    This routine queries the fixed device underlying handle.
-
-Arguments:
-
-    Handle - Returns the borrowed KXM token of the device
-
-Return Value:
-
-    None
-
---*/
-
-{
-    _File->QueryFileHandle(Handle);
 }
 
 

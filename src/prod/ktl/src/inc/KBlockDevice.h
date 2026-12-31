@@ -113,12 +113,6 @@ public:
         ) = 0;
 
     virtual
-    void
-    QueryDeviceHandle(
-        /* [out] */ void*& Handle
-        ) = 0;
-
-    virtual
     ktl::StatusCode
     AllocateReadContext(
         /* [out] */ KAsyncContextBase::SPtr& Async,

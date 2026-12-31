@@ -1987,13 +1987,10 @@ transfers by bytes. The backend maps errors to `ktl::StatusCode` and treats
 EOF before any data as `STATUS_INTERNAL_ERROR`. Asio callbacks submit the
 write half of a copy and recycle packets directly. Once all packets for a
 transfer finish, its KTL async context dispatches the caller's callback
-on the configured KTL pool. Only an explicit `QueryFileHandle` creates a borrowed
-[KXM token](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp), not a POSIX
-descriptor. It shares the existing Asio binding and remains stable until
-close. The token owns a pre-associated completion port for legacy requests;
-use `KXMGetCompletionPortInfo` to retrieve it and drain requests before
-closing the block file. Standalone `KXMCreateFile` callers still bind their
-own ports. Use a filesystem supporting direct I/O, sparse files
+on the configured KTL pool. Block files and block devices do not expose
+native handles or KXM tokens. Standalone `KXMCreateFile` callers bind their
+own completion ports independently of `KBlockFile`.
+Use a filesystem supporting direct I/O, sparse files
 and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
@@ -2092,7 +2089,7 @@ processor count is not the worker pool size.
 Each dedicated KTL pool owns a queue of work items, I/O completions and
 worker-stop messages. Workers drain nested work before taking the next
 global message. Without `/dev/sfkxm`, the queue is an in-process FIFO.
-With the driver, files and pools share the same open device. Workers
+With the driver, pools share the same open device. Workers
 register before reporting ready and unregister before the pool closes
 the driver queue. `KCompletionQueue` exercises the ioctl path with a
 simulated device, including registration failure and I/O errors.
