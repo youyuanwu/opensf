@@ -1,14 +1,13 @@
 #pragma once
 
-#if defined(PLATFORM_UNIX)
-import std;
-import opensf.win32.scalars;
-import opensf.win32.records;
+#include <filesystem>
+#include <system_error>
+#include "Common/FileProperties.h"
 
-extern DWORD FileErrorFromErrno(int error);
-extern std::error_code RenamePath(std::filesystem::path const & source, std::filesystem::path const & destination,
-    bool overwrite, std::filesystem::file_type type);
-extern std::string FileNormalizePath(LPCWSTR pathW);
-extern bool GlobMatch(const char *str, const char *pat);
-extern bool ReadFileFindData(std::filesystem::directory_entry const & entry, WIN32_FIND_DATA & data);
-#endif
+namespace Common::FilePlatform
+{
+    std::error_code RenamePath(std::filesystem::path const & source, std::filesystem::path const & destination,
+        bool overwrite, std::filesystem::file_type type);
+    bool GlobMatch(char const * str, char const * pattern);
+    bool ReadProperties(std::filesystem::directory_entry const & entry, FileProperties & properties);
+}

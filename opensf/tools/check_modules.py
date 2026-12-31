@@ -218,7 +218,7 @@ SDK_IMPORTS = {
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
     "opensf.win32.scalars": (),
     "opensf.win32.errors": (),
-    "opensf.win32.records": ("/Common/File.Linux.h", "/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"),
+    "opensf.win32.records": ("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"),
     "opensf.win32.security": ("/Common/Sid.h",),
     "opensf.win32.certificates": ("/Common/CommonName.h", "/Common/X509FindSubjectAltName.h"),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
@@ -261,7 +261,7 @@ TRANSACTION_RUNTIME_FIXTURES = {
     "TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp", "TestComStateProviderFactory.cpp",
 }
 FILE_ADAPTERS = (
-    "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
+    "/Common/File.Linux.cpp", "/Common/Directory.cpp",
 )
 XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",

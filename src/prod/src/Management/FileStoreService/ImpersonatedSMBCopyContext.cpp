@@ -5,6 +5,7 @@
 
 #include "FileClientTypes.h"
 #include "Common/AccessToken.h"
+#include "Common/ScpFileTransfer.h"
 
 import std;
 import opensf.win32.errors;
@@ -264,7 +265,7 @@ ErrorCode ImpersonatedSMBCopyContext::ImpersonateAndCopyFile(
 #if !defined(PLATFORM_UNIX)
     auto error = File::SafeCopy(sourcePath, destinationPath, true /*overwrite*/, false /*shouldAcquireLock*/);
 #else
-    auto error = File::Copy(sourcePath, destinationPath, accessToken->AccountName, accessToken->Password, true /*overwrite*/);
+    auto error = ScpFileTransfer::Copy(sourcePath, destinationPath, accessToken->AccountName, accessToken->Password);
 #endif
     watch.Stop();
     WriteTrace(

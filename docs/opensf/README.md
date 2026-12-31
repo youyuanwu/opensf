@@ -1374,10 +1374,16 @@ directly instead of including `Common/InternalComContracts.h`.
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the
 native build. Both the unsuffixed and `W`-suffixed directory and temporary
-path calls use the existing Unicode entry points. Keep raw Linux file calls
-in [File.Linux.h](../../src/prod/src/Common/File.Linux.h) and its adapters.
-Use `opensf.win32.records` for the file records. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
-accessing the find record.
+path calls use the existing Unicode entry points.
+
+Keep [File.cpp](../../src/prod/src/Common/File.cpp) free of platform
+conditionals. It owns file lifetimes, whole-buffer transfers and shared
+`std::filesystem` operations. CMake selects [File.Linux.cpp](../../src/prod/src/Common/File.Linux.cpp)
+or [File.Windows.cpp](../../src/prod/src/Common/File.Windows.cpp) for native
+handles, sharing, durable flushes and OS-specific metadata. File and directory
+operations share the path and error adapters in
+[FilePlatform.h](../../src/prod/src/Common/FilePlatform.h). Linux remote
+copies use `ScpFileTransfer::Copy` separately from local `File::Copy`.
 
 `Common::File::open(path, options)` returns a move-only file in
 `std::expected<File, std::error_code>`. Pass a native `std::filesystem::path`
@@ -1398,10 +1404,12 @@ seek offsets and errors at the COM boundary.
 
 On Linux, Common converts SF paths to UTF-8 before using `std::filesystem`
 for directory creation, enumeration and path-based metadata. `File::Search`
-snapshots matching entries and follows links for target attributes;
-`Directory::FindWithFileProperties` skips links during traversal. Only symlinks
-carry `ReparsePoint`. Convert `file_clock` timestamps through `to_sys` before
-creating an SF `DateTime`. Keep handle-based queries on the open descriptor:
+and `Directory::FindWithFileProperties` return `Common::FileProperties`
+with a UTF-16 name, attributes, a 64-bit size and SF timestamps. Linux
+reports inode status-change time in `creationTime` for compatibility.
+`File::Search` snapshots matching entries and follows links for target
+attributes; `Directory::FindWithFileProperties` skips links during traversal.
+Only symlinks carry `ReparsePoint`. Keep handle-based queries on the open descriptor:
 the pathname may have been replaced since the file was opened.
 
 `Path::GetFullPath` normalizes `.` and `..` lexically, without resolving

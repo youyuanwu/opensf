@@ -14,7 +14,7 @@
 #include "Common/Win32Types.h"
 
 #if defined(PLATFORM_UNIX)
-#include "Common/File.Linux.h"
+#include "Common/FilePlatform.h"
 #include <sys/stat.h>
 #endif
 
@@ -330,7 +330,7 @@ namespace Common
             subDirCount,
             subDirDepth);
 
-        std::string pathA = FileNormalizePath(Path::ConvertToNtPath(testDir).c_str());
+        auto pathA = FilePlatform::NativePath(testDir);
         struct stat stat_data;
         expect(stat(pathA.c_str(), &stat_data) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
         // Directory::Create requests 0777; the process umask determines the actual mode.

@@ -5,11 +5,13 @@
 
 import opensf.win32.scalars;
 import opensf.win32.errors;
+import opensf.win32.records;
 #include "Common/Directory.h"
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
+#include "Common/FilePlatform.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
 #include "Common/macro.h"
@@ -41,30 +43,13 @@ namespace Common
     {
         namespace fs = std::filesystem;
 
-#if defined(PLATFORM_UNIX)
-        fs::path NativePath(std::wstring const & path)
-        {
-            return FileNormalizePath(path.c_str());
-        }
-
-        std::wstring SfPath(fs::path const & path)
-        {
-            return StringUtility::Utf8ToUtf16(path.native());
-        }
+        using FilePlatform::NativePath;
+        using FilePlatform::SfPath;
 
         DWORD DirectoryError(std::error_code error)
         {
-            return error ? FileErrorFromErrno(error.value()) : opensf::win32::Success;
+            return FilePlatform::ToWin32Error(error);
         }
-#else
-        fs::path NativePath(std::wstring const & path)
-        {
-            return Path::ConvertToNtPath(path);
-        }
-
-        std::wstring SfPath(fs::path const & path) { return path.native(); }
-        DWORD DirectoryError(std::error_code error) { return error.value(); }
-#endif
 
         DWORD CreateDirectories(std::wstring const & path)
         {
@@ -188,9 +173,8 @@ namespace Common
                 ErrorCode err;
                 while ((err = find.MoveNext()).IsSuccess())
                 {
-                    auto currentName = &(find.GetCurrent().cFileName[0]);
-                    if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                        ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))
+                    auto const & currentName = find.GetCurrentPath();
+                    if (currentName == L"." || currentName == L"..")
                     {
                         // Skip . and ..
                         continue;
@@ -355,7 +339,7 @@ namespace Common
     ErrorCode Directory::MoveFile(const std::wstring& source, const std::wstring& destination, bool overwrite)
     {
 #if defined(PLATFORM_UNIX)
-        auto error = RenamePath(NativePath(source), NativePath(destination), overwrite, fs::file_type::directory);
+        auto error = FilePlatform::RenamePath(NativePath(source), NativePath(destination), overwrite, fs::file_type::directory);
         return ErrorCode::FromWin32Error(DirectoryError(error));
 #else
         auto uncSrc = Path::ConvertToNtPath(source);
@@ -576,10 +560,8 @@ namespace Common
         auto find = File::Search(std::move(pattern));
         while ((err = find.MoveNext()).IsSuccess())
         {
-            auto currentName = &(find.GetCurrent().cFileName[0]);
-            if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)) ||
-                HasFileLockExtension(currentName))
+            auto const & currentName = find.GetCurrentPath();
+            if (currentName == L"." || currentName == L".." || HasFileLockExtension(currentName))
             {
                 // Skip ., .. and .ReadLock/.WriteLock
                 continue;
@@ -624,21 +606,16 @@ namespace Common
     std::vector<std::wstring> Directory::Find(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
         std::vector<std::wstring> fileList;
-        std::map<std::wstring, WIN32_FIND_DATA> fileListMap = FindWithFileProperties(path, filePattern, expectedFileCount, findRecursively);
-        typedef std::map<std::wstring, WIN32_FIND_DATA>::value_type pair_type;
-
-        std::transform(
-            fileListMap.begin(), 
-            fileListMap.end(), 
-            std::back_inserter(fileList),
-            std::bind (&pair_type::first, std::placeholders::_1));
+        auto entries = FindWithFileProperties(path, filePattern, expectedFileCount, findRecursively);
+        fileList.reserve(entries.size());
+        for (auto const & name : entries | std::views::keys) { fileList.push_back(name); }
 
         return fileList;
     }
 
-    std::map<std::wstring, WIN32_FIND_DATA> Directory::FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
+    std::map<std::wstring, FileProperties> Directory::FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
-        std::map<std::wstring, WIN32_FIND_DATA> fileList;
+        std::map<std::wstring, FileProperties> fileList;
 
 #if defined(PLATFORM_UNIX)
         std::queue<fs::path> directoriesToSearch;
@@ -662,11 +639,11 @@ namespace Common
                     directoriesToSearch.push(it->path());
                     continue;
                 }
-                if (type == fs::file_type::regular && GlobMatch(it->path().filename().c_str(), pattern.c_str()))
+                if (type == fs::file_type::regular && FilePlatform::GlobMatch(it->path().filename().c_str(), pattern.c_str()))
                 {
-                    WIN32_FIND_DATA data;
-                    if (!ReadFileFindData(*it, data)) { continue; }
-                    fileList.emplace(SfPath(it->path()), data);
+                    FileProperties data;
+                    if (!FilePlatform::ReadProperties(*it, data)) { continue; }
+                    fileList.emplace(SfPath(it->path()), std::move(data));
                     if (fileList.size() == expectedFileCount) { return fileList; }
                 }
             }
@@ -686,13 +663,9 @@ namespace Common
             ErrorCode err;
             while ((err = findFiles.MoveNext()).IsSuccess())
             {
-                auto fileProperties = findFiles.GetCurrent();
-                auto currentName = &(fileProperties.cFileName[0]);
-
                 if (!(findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory))
                 {
-                    fileList.insert(
-                        std::make_pair(Path::Combine(currentDirectory, currentName), fileProperties));
+                    fileList.emplace(Path::Combine(currentDirectory, findFiles.GetCurrentPath()), findFiles.GetCurrent());
 
                     if(fileList.size() == expectedFileCount)
                     {
@@ -709,10 +682,8 @@ namespace Common
                 ErrorCode err2;
                 while ((err2 = findDirectories.MoveNext()).IsSuccess())
                 {
-                    auto currentName = &(findDirectories.GetCurrent().cFileName[0]);
-
-                    if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                        ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))
+                    auto const & currentName = findDirectories.GetCurrentPath();
+                    if (currentName == L"." || currentName == L"..")
                     {
                         // Skip ., ..
                         continue;
@@ -796,8 +767,7 @@ namespace Common
         ErrorCode err;
         while ((err = findFiles.MoveNext()).IsSuccess())
         {
-            auto fileProperties = findFiles.GetCurrent();
-            auto currentName = &(fileProperties.cFileName[0]);            
+            auto const & currentName = findFiles.GetCurrentPath();
 
             if (!(findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory))
             {
@@ -859,11 +829,8 @@ namespace Common
         ErrorCode err;
         while ((err = findFiles.MoveNext()).IsSuccess())
         {
-            auto fileProperties = findFiles.GetCurrent();
-            auto currentName = &(fileProperties.cFileName[0]);
-
-            if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))                        
+            auto const & currentName = findFiles.GetCurrentPath();
+            if (currentName == L"." || currentName == L"..")
             {
                 // Skip ., ..
                 continue;

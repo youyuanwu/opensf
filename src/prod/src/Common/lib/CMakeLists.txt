@@ -224,11 +224,12 @@ set( LINUX_SOURCES
 )
 
 if(WIN32)
-    set(common_os_sources ../Environment.Windows.cpp ../ProcessUtility.Windows.cpp
+    set(common_os_sources ../Environment.Windows.cpp ../File.Windows.cpp ../ProcessUtility.Windows.cpp
         ../SecurityPrincipalHelper.Windows.cpp ../StructuredTrace.Windows.cpp)
 else()
-    set(common_os_sources ../Environment.Linux.cpp ../ProcessUtility.Linux.cpp
+    set(common_os_sources ../Environment.Linux.cpp ../File.Linux.cpp ../ScpFileTransfer.cpp ../ProcessUtility.Linux.cpp
         ../SecurityPrincipalHelper.Linux.cpp ../LinuxAccounts.cpp ../StructuredTrace.Linux.cpp)
+    set(common_os_libraries PkgConfig::LIBSSH2)
 endif()
 list(APPEND LINUX_SOURCES ${common_os_sources})
 
@@ -436,14 +437,14 @@ if(BUILD_SF_NATIVE)
         ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
-    target_link_libraries(objects_Common PRIVATE PkgConfig::ICU_UC ${UUID_LIBRARY})
+    target_link_libraries(objects_Common PRIVATE PkgConfig::ICU_UC ${UUID_LIBRARY} ${common_os_libraries})
     foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL
-            LibXml2::LibXml2 PkgConfig::LIBSSH2)
+            LibXml2::LibXml2)
     endforeach()
     target_link_libraries(${lib_Common}
         PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE OpenSFWorkerPool OpenSFTimerService opensf::os_module ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
+        PRIVATE OpenSFWorkerPool OpenSFTimerService opensf::os_module ZLIB::ZLIB ${common_os_libraries} PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} minizip z)

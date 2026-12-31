@@ -88,10 +88,10 @@ namespace Common
             expect(linkFrom.has_value()) << fatal;
 
             std::wstring linkName = fprefix + Guid::NewGuid().ToString();
-            auto linked = File::CreateHardLink(linkName, fname);
+            auto linked = File::create_hard_link(linkName, fname);
             expect(linked) << fatal;
 
-            auto linkedAgain = File::CreateHardLink(linkName, fname);
+            auto linkedAgain = File::create_hard_link(linkName, fname);
             expect(!linkedAgain) << fatal;
 
             expect(File::Exists(linkName)) << fatal;

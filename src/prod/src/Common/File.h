@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 #include "Common/ErrorCode.h"
-#include "Common/FileRecordsFwd.h"
+#include "Common/FileProperties.h"
 #include "Common/SeekOrigin.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"
@@ -29,7 +29,6 @@ import opensf.fabrictypes.internal;
 
 namespace Common
 {
-    class DateTime;
     struct NOTHROW;
 
     namespace FileMode {
@@ -64,7 +63,7 @@ namespace Common
     };
 
     namespace FileAttributes {
-        enum Enum
+        enum Enum : std::uint32_t
         {
             None = 0,
 
@@ -138,16 +137,16 @@ namespace Common
 #if defined(PLATFORM_UNIX)
         using NativeHandle = int;
 #else
-        using NativeHandle = ::HANDLE;
+        using NativeHandle = void *;
 #endif
         File();
 
-        File(File &&);
+        File(File &&) noexcept;
 
         // Borrows an existing handle. Only open() creates an owning File.
         explicit File(NativeHandle handle);
 
-        File& operator = (File &&);
+        File& operator = (File &&) noexcept;
 
         template<class T>
         using Result = std::expected<T, std::error_code>;
@@ -228,15 +227,6 @@ namespace Common
             const std::wstring& destFileName,
             bool overwrite = false);
 
-#if defined(PLATFORM_UNIX)
-        static ErrorCode Copy(
-                const std::wstring& sourceFileName,
-                const std::wstring& destFileName,
-                const std::wstring& accountName,
-                const std::wstring& password,
-                bool overwrite = false);
-#endif
-
         static ErrorCode SafeCopy(
             const std::wstring& sourceFileName,
             const std::wstring& destFileName,
@@ -264,31 +254,29 @@ namespace Common
 
         static bool Exists(const std::wstring& path);
 
-        static bool CreateHardLink(std::wstring const & fileName, std::wstring const & existingFileName);
+        static bool create_hard_link(std::wstring const & fileName, std::wstring const & existingFileName);
 
 #if !defined(PLATFORM_UNIX)
-        static ErrorCode FlushVolume(const WCHAR driveLetter);
+        static ErrorCode FlushVolume(wchar_t driveLetter);
 #endif
 
         static ErrorCode Touch(std::wstring const & fileName);
 
         static std::string GetFileAccessDiagnostics(std::string const & path);
 
-    public:
-
         class SearchResults
         {
         public:
             explicit SearchResults(std::wstring pattern);
-            ~SearchResults();
             ErrorCode MoveNext();
-            WIN32_FIND_DATA const & GetCurrent() const;
-            FileAttributes::Enum GetCurrentAttributes() const;
-            std::wstring GetCurrentPath() const;
+            FileProperties const & GetCurrent() const { return entries_[next_ - 1]; }
+            FileAttributes::Enum GetCurrentAttributes() const { return GetCurrent().attributes; }
+            std::wstring const & GetCurrentPath() const { return GetCurrent().name; }
 
         private:
+            ErrorCode Load();
             std::wstring pattern_;
-            std::vector<WIN32_FIND_DATA> entries_;
+            std::vector<FileProperties> entries_;
             std::size_t next_ = 0;
             bool initialized_ = false;
         };
@@ -296,29 +284,11 @@ namespace Common
         static SearchResults Search(std::wstring pattern);
 
     private:
+        static NativeHandle InvalidHandle() noexcept;
+        static Result<void> CloseNative(NativeHandle handle);
         std::wstring fileName_;
-#if defined(PLATFORM_UNIX)
-        class Descriptor
-        {
-        public:
-            Descriptor() = default;
-            explicit Descriptor(int value, bool owned = true) : value_(value), owned_(owned) {}
-            Descriptor(Descriptor && other) noexcept;
-            Descriptor & operator=(Descriptor && other) noexcept;
-            ~Descriptor();
-
-            int Get() const noexcept { return value_; }
-            int Close() noexcept;
-
-        private:
-            int value_ = -1;
-            bool owned_ = false;
-        };
-        Descriptor descriptor_;
-#else
-        NativeHandle handle_;
-        bool isHandleOwned_;
-#endif
+        NativeHandle handle_ = InvalidHandle();
+        bool owned_ = false;
     };
 
     ///

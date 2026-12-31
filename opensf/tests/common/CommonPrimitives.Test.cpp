@@ -3,12 +3,12 @@
 #include "Common/ComponentConfig.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
-#include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/IntrusivePtr.h"
 #include "Common/PerformanceCounterData.h"
 #include "Common/Random.h"
 #include "Common/RwLock.h"
+#include "Common/ScpFileTransfer.h"
 #include "Common/SequenceNumber.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
@@ -215,7 +215,7 @@ int main()
         auto copy = []
         {
             // A malformed destination fails address resolution before any transfer.
-            return File::Copy(L"unused", L"invalid host:/unused", L"", L"").IsError(ErrorCodeValue::ObjectClosed);
+            return ScpFileTransfer::Copy(L"unused", L"invalid host:/unused", L"", L"").IsError(ErrorCodeValue::ObjectClosed);
         };
         std::latch start(4);
         std::atomic<int> closed = 0;

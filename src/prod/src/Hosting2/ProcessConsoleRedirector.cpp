@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
-#include "Common/DateTimeInterop.h"
+#include "Common/Directory.h"
 #include "Common/ThreadpoolCallbacks.Windows.h"
 
 using namespace std;
@@ -452,7 +452,7 @@ ErrorCode ProcessConsoleRedirector::SetRedirectionFile(bool isOpening)
     fileFindPattern.append(L"*");
     fileFindPattern.append(isOutFile_ ? L".out" : L".err");
 
-    map<wstring, WIN32_FIND_DATA> files = Directory::FindWithFileProperties(redirectedFileLocation_, fileFindPattern, MaxFileRetentionCount, false);
+    auto files = Directory::FindWithFileProperties(redirectedFileLocation_, fileFindPattern, MaxFileRetentionCount, false);
 
     // first file for redirection
     if (files.size() == 0) 
@@ -491,7 +491,7 @@ ErrorCode ProcessConsoleRedirector::SetRedirectionFile(bool isOpening)
                 max = fileNum;
             }
 
-            auto updatedTime = Common::DateTimeInterop::FromFileTime(file.second.ftCreationTime);
+            auto updatedTime = file.second.creationTime;
             if (updatedTime < firstAccessedTime || firstAccessedFile == L"")
             {
                 firstAccessedTime = updatedTime;

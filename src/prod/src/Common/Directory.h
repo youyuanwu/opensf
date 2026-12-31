@@ -9,7 +9,7 @@
 #include <map>
 #include <string>
 #include <vector>
-#include "Common/FileRecordsFwd.h"
+#include "Common/FileProperties.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"
 
@@ -99,7 +99,7 @@ namespace Common
         static std::vector<std::wstring> GetFiles(std::wstring const & path, std::wstring const & pattern, bool fullPath, bool topDirectoryOnly);
 
         static std::vector<std::wstring> Find(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively);
-        static std::map<std::wstring, WIN32_FIND_DATA> FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively);
+        static std::map<std::wstring, FileProperties> FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively);
 
         static ErrorCode GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime);
 

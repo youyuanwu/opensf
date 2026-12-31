@@ -5,6 +5,7 @@
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/Path.h"
+#include "Common/ScpFileTransfer.h"
 
 import std;
 import boost.ut;
@@ -215,6 +216,16 @@ namespace
             expect(File::Exists(path));
         };
 
+        "NativeDirectory/ScpRejectsLocalCopy"_test = []
+        {
+            TestDirectory test;
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            std::ofstream(test.root / "source") << "data";
+            auto result = Common::ScpFileTransfer::Copy(root + L"/source", root + L"/target", L"", L"");
+            expect(result.IsError(Common::ErrorCodeValue::OperationFailed));
+            expect(!fs::exists(test.root / "target"));
+        };
+
         "NativeDirectory/CopyProtectsExistingFiles"_test = []
         {
             TestDirectory test;
@@ -338,8 +349,33 @@ namespace
             expect(search.MoveNext().IsSuccess()) << fatal;
             expect(search.GetCurrentPath() == L"b.txt");
             expect(search.GetCurrentAttributes() == attributes::ReparsePoint);
+            expect(search.GetCurrent().size == 4u);
             expect(search.MoveNext().IsWin32Error(opensf::win32::NoMoreFiles));
             expect(File::Search(path + L"/*.bin").MoveNext().IsWin32Error(opensf::win32::FileNotFound));
+        };
+
+        "NativeDirectory/PortableFileProperties"_test = []
+        {
+            TestDirectory test;
+            auto path = test.root / "\xe4\xb8\xad.dat";
+            std::ofstream(path) << "x";
+            constexpr std::uint64_t length = (std::uint64_t{1} << 32) + 7;
+            fs::resize_file(path, length);
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            auto name = root + L"/\u4e2d.dat";
+            Common::DateTime modified;
+            expect(File::GetLastWriteTime(name, modified).IsSuccess()) << fatal;
+            auto files = Directory::FindWithFileProperties(root, L"*.dat", 1, false);
+            expect(files.size() == 1u && files.contains(name)) << fatal;
+            auto const & properties = files.at(name);
+            expect(properties.name == L"\u4e2d.dat" && properties.size == length);
+            expect(properties.lastWriteTime == modified);
+            expect(properties.creationTime.IsValid() && properties.lastAccessTime.IsValid());
+
+            auto search = File::Search(root + L"/*.dat");
+            expect(search.MoveNext().IsSuccess()) << fatal;
+            fs::remove(path);
+            expect(search.GetCurrent().size == length && search.GetCurrent().lastWriteTime == modified);
         };
 
         "NativeDirectory/FileAttributes"_test = []

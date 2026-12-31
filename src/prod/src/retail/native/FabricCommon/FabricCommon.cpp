@@ -779,7 +779,7 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(fileName)
     TRY_COM_PARSE_PUBLIC_FILEPATH(existingFileName)
 
-    *succeeded = File::CreateHardLink(parsed_fileName, parsed_existingFileName);
+    *succeeded = File::create_hard_link(parsed_fileName, parsed_existingFileName);
 
     return ComUtility::OnPublicApiReturn(S_OK);
 }
