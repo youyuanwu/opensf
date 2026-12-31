@@ -4,11 +4,13 @@
 #include "Common/DateTime.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
+#include "Common/Path.h"
 
 import std;
 import boost.ut;
 import opensf.common.error;
 import opensf.common.strings;
+import opensf.os.environment;
 import opensf.win32.errors;
 
 extern template class boost::ut::reporter_junit<boost::ut::printer>;
@@ -20,6 +22,7 @@ namespace
     using boost::ut::operator""_test;
     using Common::Directory;
     using Common::File;
+    using Common::Path;
     using Common::StringUtility;
     namespace attributes = Common::FileAttributes;
     namespace fs = std::filesystem;
@@ -48,6 +51,59 @@ namespace
 
     const boost::ut::suite<"NativeDirectory"> tests = []
     {
+        "NativeDirectory/LexicalPaths"_test = []
+        {
+            expect(Path::GetFullPath(L"/app.v1/file.xml") == L"/app.v1/file.xml");
+            expect(Path::GetFullPath(L"/missing/../\u4e2d/./\U0001f30d//") == L"/\u4e2d/\U0001f30d");
+            expect(Path::GetFullPath(L"/../../") == L"/");
+            expect(Path::GetFullPath(L"//server/share/./dir/../file") == L"//server/share/file");
+            expect(Path::GetFullPath(L"C:/dir/../file") == L"C:/file");
+            expect(Path::GetFullPath(L".") == Directory::GetCurrentDirectory());
+            expect(Path::NormalizePathSeparators(L"  //server///share//") == L"//server/share");
+            expect(Path::Combine(L"parent", L"/child") == L"parent//child");
+        };
+
+        "NativeDirectory/ExtensionsStayInFilename"_test = []
+        {
+            std::wstring package = L"/store.v1/package";
+            expect(Path::GetExtension(package).empty());
+            Path::AddSfpkgExtension(package);
+            expect(package == L"/store.v1/package.sfpkg");
+            std::string key = "C:\\keys.v2\\client";
+            Path::ChangeExtension(key, "pem");
+            expect(key == "C:\\keys.v2\\client.pem");
+            expect(Path::GetFileNameWithoutExtension(key) == "client");
+            expect(Path::GetFileName(L"file:package.xml") == L"package.xml");
+            expect(Path::GetExtension(L".hidden") == L".hidden");
+        };
+
+        "NativeDirectory/RegularFilePaths"_test = []
+        {
+            TestDirectory test;
+            auto file = test.root / "\xe4\xb8\xad";
+            std::ofstream(file) << "content";
+            fs::create_symlink(file, test.root / "alias");
+            expect(Path::IsRegularFile(file.native()));
+            expect(Path::IsRegularFile(StringUtility::Utf8ToUtf16(file.native())));
+            expect(Path::IsRegularFile((test.root / "alias").native()));
+            expect(!Path::IsRegularFile(test.root.native()));
+            fs::remove(file);
+            expect(!Path::IsRegularFile((test.root / "alias").native()));
+        };
+
+        "NativeDirectory/ConfiguredTempPath"_test = []
+        {
+            auto previous = opensf::os::getenv("TMPDIR");
+            auto configured = "/tmp/" + std::string(1100, 'a') + "/\xe4\xb8\xad";
+            expect(!opensf::os::setenv("TMPDIR", configured)) << fatal;
+            std::wstring path;
+            auto result = Path::GetTempPath(path);
+            auto restore = previous ? opensf::os::setenv("TMPDIR", *previous) : opensf::os::unsetenv("TMPDIR");
+            expect(!restore) << fatal;
+            expect(result.IsSuccess());
+            expect(path == StringUtility::Utf8ToUtf16(configured) + L"/");
+        };
+
         "NativeDirectory/DescriptorOwnership"_test = []
         {
             TestDirectory test;

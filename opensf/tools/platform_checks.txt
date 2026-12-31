@@ -39,7 +39,7 @@ src/prod/src/Common/MutexHandle.test.cpp 2
 src/prod/src/Common/NamingUri.Test.cpp 1
 src/prod/src/Common/NamingUri.cpp 2
 src/prod/src/Common/Path.Test.cpp 7
-src/prod/src/Common/Path.cpp 7
+src/prod/src/Common/Path.cpp 6
 src/prod/src/Common/PerformanceCounter.Test.cpp 1
 src/prod/src/Common/PerformanceCounterSet.cpp 1
 src/prod/src/Common/PerformanceCounterSetInstance.cpp 4

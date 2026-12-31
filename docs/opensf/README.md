@@ -1392,6 +1392,12 @@ carry `ReparsePoint`. Convert `file_clock` timestamps through `to_sys` before
 creating an SF `DateTime`. Keep handle-based queries on the open descriptor:
 the pathname may have been replaced since the file was opened.
 
+`Path::GetFullPath` normalizes `.` and `..` lexically, without resolving
+symlinks or requiring the target to exist. Keep SF drive and `//server`
+prefixes outside the native path parser. Use `Path::Combine` for SF strings:
+it appends a rooted second argument instead of replacing the first. SF also
+recognizes backslashes and colons when extracting filenames on Linux.
+
 Directory copies skip SF lock files. File copies lock the destination before
 truncating it and apply permissions before `IN_CLOSE_WRITE`, which
 `std::filesystem::copy_file` cannot guarantee. Use `std::filesystem::rename`
