@@ -42,7 +42,8 @@ namespace ktl
         auto opened = os::file::open(path, native);
         if (!opened) { return LinuxError::LinuxErrorToNTStatus(opened.error().value()); }
 
-        if (!kxm_.Open(static_cast<int>(opened->native_handle()), writeThrough)) { return ktl::status::unsuccessful; }
+        async_ = kxm_.Open(static_cast<int>(opened->native_handle()), writeThrough);
+        if (!async_) { return ktl::status::unsuccessful; }
         file_ = std::move(*opened);
         std::int64_t eof;
         status = GetEndOfFile(eof);
@@ -55,7 +56,15 @@ namespace ktl
 
     void LinuxBlockFile::Close()
     {
+        std::lock_guard guard(lock_);
+        async_.reset();
         if (kxm_.Close()) { file_.close(); }
+    }
+
+    std::optional<os::async_file> LinuxBlockFile::Binding()
+    {
+        std::lock_guard guard(lock_);
+        return async_;
     }
 
     ktl::StatusCode LinuxBlockFile::GetEndOfFile(std::int64_t& size)
@@ -121,8 +130,39 @@ namespace ktl
     catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
     ktl::StatusCode LinuxBlockFile::Submit(KBlockFile::TransferType type, std::uint64_t offset,
-                                   std::span<KxmFile::Fragment> buffers, IoRequest& completion)
+                                          std::span<std::span<std::byte> const> buffers, void* context, Completion done)
+    try
     {
-        return kxm_.Submit(type == KBlockFile::eWrite, offset, buffers, completion);
+        auto file = Binding();
+        if (!file) { return status::invalid_handle; }
+        if (buffers.empty() || buffers.size() > MaxBuffers) { return status::invalid_parameter; }
+        auto complete = [context, done](std::error_code error, std::size_t bytes) {
+            // KTL treats EOF before any data as a failed request.
+            done(context, error ? LinuxError::LinuxErrorToNTStatus(error.value())
+                                : bytes ? status::success : status::internal_error);
+        };
+        if (type == KBlockFile::eWrite)
+        {
+            std::span<std::byte const> writes[MaxBuffers];
+            std::copy(buffers.begin(), buffers.end(), writes);
+            file->async_write_at(offset, {writes, buffers.size()}, complete);
+        }
+        else { file->async_read_at(offset, buffers, complete); }
+        return status::pending;
     }
+    catch (const std::bad_alloc&) { return status::insufficient_resources; }
+    catch (const std::system_error& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
+
+    ktl::StatusCode LinuxBlockFile::SubmitFlush(void* context, Completion done)
+    try
+    {
+        auto file = Binding();
+        if (!file) { return status::invalid_handle; }
+        file->async_flush([context, done](std::error_code error, std::size_t) {
+            done(context, error ? LinuxError::LinuxErrorToNTStatus(error.value()) : status::success);
+        });
+        return status::pending;
+    }
+    catch (const std::bad_alloc&) { return status::insufficient_resources; }
+    catch (const std::system_error& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
 }

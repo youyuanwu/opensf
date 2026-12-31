@@ -6,7 +6,6 @@
 #include <palerr.h>
 #include <ktrace.h>
 #include "KxmCompletionQueue.h"
-#include "KxmFile.h"
 #include "KXMUKApi.h"
 
 import std;
@@ -39,6 +38,7 @@ namespace
     {
         if (!request || !fragments || count <= 0 || count > KXM_MAX_FILE_SG) { return ktl::status::invalid_parameter; }
         if (!file.IsOpen()) { return ktl::status::invalid_handle; }
+        if (!file.GetCompletionPort()) { return ktl::status::invalid_device_request; }
         std::span<Byte> buffers[KXM_MAX_FILE_SG];
         // Completion byte counts are 32-bit.
         std::uint32_t total = 0;
@@ -111,20 +111,6 @@ ktl::StatusCode KXMWriteFileGatherAsyncU(KXMHandle device, KXMFileHandle& file, 
 {
     return Submit<std::byte const>(device, file, fragments, count, request);
 }
-
-ktl::StatusCode ktl::KxmFile::SubmitFlush(void* context, FlushCompletion done)
-try
-{
-    if (!done) { return status::invalid_parameter; }
-    auto token = Token();
-    if (!token) { return status::invalid_handle; }
-    ResolveFile(token)->GetFile().async_flush([context, done](std::error_code error, std::size_t) {
-        done(context, error ? LinuxError::LinuxErrorToNTStatus(error.value()) : status::success);
-    });
-    return status::pending;
-}
-catch (std::bad_alloc const&) { return status::insufficient_resources; }
-catch (std::system_error const& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
 
 ktl::StatusCode KXMFlushBuffersFileU(KXMHandle, KXMFileHandle& file)
 try

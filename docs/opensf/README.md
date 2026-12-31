@@ -1736,13 +1736,11 @@ returns `false`. Map failures to the caller's error domain at the boundary.
 Keep `KXMApi.h` and `KUShared.h` inside the KXM adapter and its driver
 tests. `KXMHandle` retains the `void*` ABI. The invalid handle and user
 emulation tokens remain `-1` and `-2`, respectively. `KThreadPool` uses
-`ktl::CompletionQueue` for work, stop messages and I/O. Its callback takes
-an opaque `ktl::IoRequest*`
-with the original C++ type identity. The SDK-free
-[request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
-is embedded at the start of each block-file packet, so completion returns
-the original packet without another allocation. Only the driver interface
-needs the `OVERLAPPED` typedef.
+`ktl::CompletionQueue` for work, stop messages and legacy I/O. Its legacy
+callback takes an opaque `ktl::IoRequest*` with the original C++ type
+identity. Keep the [request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
+inside the KXM adapter and its tests. `KBlockFile` packets are reusable
+KTL work items and do not embed driver requests.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
@@ -1928,32 +1926,33 @@ The logger keeps the existing UTF-16 master-block fields, including the
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
 `opensf::os::file` opens the file with direct I/O, optional write-through
-and mode `0700` before umask. Each filesystem KXM token holds one duplicate
-descriptor so queued transfers survive reuse of the original descriptor.
+and mode `0700` before umask. At open, the backend and its compatibility
+token share one `opensf::os::async_file` bound to a duplicate descriptor.
+Accepted operations retain this binding even if the original file closes.
 The [block-file module](../../opensf/modules/os/block_file.cppm)
 keeps `fallocate` and FIEMAP out of KTL. FIEMAP is used only for allocation
 queries, which combine adjacent logical ranges. Non-sparse growth reserves
 space before extending the file and flushing it. Unwritten ranges read as
 zeroes through the filesystem, so growth needs no zero-fill writes.
 
-All KXM block transfers use filesystem offsets, even when `/dev/sfkxm`
+All block transfers use filesystem offsets, even when `/dev/sfkxm`
 is present. `O_DIRECT` bypasses the page cache, not the filesystem.
 `eAvoidUseFileSystem` returns `STATUS_NOT_SUPPORTED` before opening the
 file, and KXM rejects `KXMFLAG_AVOID_FILESYSTEM`. The optional driver still
-supports event files and completion ports. The thread pool binds each
-block file to its completion queue. Filesystem reads and writes share a
-process-lifetime `async_file_service`. Each outstanding transfer borrows
-the token's descriptor in a separate Asio file object so same-direction
-requests can run concurrently on io_uring. `KBlockFile` submits filesystem
-flushes directly to `async_file::async_flush` without queuing a KTL work
-item. The service retries interruptions at the same offset and advances partial
-transfers by bytes. The KXM adapter maps errors to `ktl::StatusCode` and
-posts the result to the original completion port. Completions still
-run on KTL's dedicated workers. `QueryFileHandle` returns a
-borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)
-keeps the same token and registration when a file becomes sparse.
-Use a filesystem supporting
-direct I/O, sparse files and FIEMAP for the block-file tests.
+supports event files and completion ports.
+
+`KBlockFile` submits byte spans and flushes directly to `async_file` without
+registering a KXM completion callback. The process-lifetime `async_file_service`
+uses a separate Asio file object per transfer so same-direction requests
+can overlap on io_uring. It retries interruptions and advances partial
+transfers by bytes. The backend maps errors to `ktl::StatusCode` and treats
+EOF before any data as `STATUS_INTERNAL_ERROR`. Asio queues the original
+packet on KTL's dedicated pool for copy sequencing, packet reuse and
+transfer completion. `QueryFileHandle` still returns a borrowed
+[KXM token](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp), not a POSIX
+descriptor. Legacy asynchronous KXM callers must bind a completion port
+before submitting I/O. Use a filesystem supporting direct I/O, sparse files
+and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
 keep printf syntax through `std::vsnprintf`. KTL's environment and executable

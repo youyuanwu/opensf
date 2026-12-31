@@ -1,5 +1,7 @@
 #pragma once
 
+#include <mutex>
+#include <optional>
 #include <span>
 #include <vector>
 #include <ktl.h>
@@ -20,12 +22,12 @@ namespace ktl
                       KBlockFile::CreateOptions options, bool writeThrough, std::uint64_t& size);
         void Close();
         void* CompletionHandle() const { return kxm_.Token(); }
-        ktl::StatusCode Submit(KBlockFile::TransferType type, std::uint64_t offset, std::span<KxmFile::Fragment> buffers,
-                        IoRequest& completion);
-        ktl::StatusCode SubmitFlush(void* context, KxmFile::FlushCompletion done)
-        {
-            return kxm_.SubmitFlush(context, done);
-        }
+        static constexpr std::uint32_t MaxIoSize = 1024 * 1024;
+        static constexpr auto MaxBuffers = MaxIoSize / KBlockFile::BlockSize;
+        using Completion = void (*)(void*, ktl::StatusCode);
+        ktl::StatusCode Submit(KBlockFile::TransferType type, std::uint64_t offset,
+                              std::span<std::span<std::byte> const> buffers, void* context, Completion done);
+        ktl::StatusCode SubmitFlush(void* context, Completion done);
         ktl::StatusCode Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse);
         ktl::StatusCode GetEndOfFile(std::int64_t& size);
         ktl::StatusCode SetEndOfFile(std::int64_t size);
@@ -33,8 +35,10 @@ namespace ktl
         ktl::StatusCode QueryAllocations(std::uint64_t start, std::uint64_t length, std::vector<KBlockFile::AllocatedRange>& results);
 
     private:
-        // Release the KXM token before closing the original file.
+        std::optional<opensf::os::async_file> Binding();
+        std::mutex lock_;
         opensf::os::file file_;
         KxmFile kxm_;
+        std::optional<opensf::os::async_file> async_;
     };
 }

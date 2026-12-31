@@ -1,19 +1,21 @@
+#include <ktl.h>
+#include "KXMUKApi.h"
 #include "KxmFile.h"
-#include "KXMApi.h"
 
 import std;
 
 namespace ktl
 {
-    bool KxmFile::Open(int fd, bool writeThrough)
+    std::optional<opensf::os::async_file> KxmFile::Open(int fd, bool writeThrough)
     {
-        if (Token()) { return false; }
+        if (Token()) { return std::nullopt; }
         std::uint32_t mode = KXMFLAG_USE_FILESYSTEM_ONLY;
         auto file = KXMCreateFile(device_.Get(), fd, nullptr, nullptr, false,
                                   writeThrough ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
-        if (file == KXM_INVALID_HANDLE_VALUE) { return false; }
+        if (file == KXM_INVALID_HANDLE_VALUE) { return std::nullopt; }
+        auto binding = ResolveFile(file)->GetFile();
         file_ = file;
-        return true;
+        return binding;
     }
 
     bool KxmFile::Close()
@@ -22,22 +24,5 @@ namespace ktl
         if (!file) { return false; }
         KXMCloseFile(device_.Get(), file);
         return true;
-    }
-
-    ktl::StatusCode KxmFile::Flush()
-    {
-        auto file = Token();
-        return file ? KXMFlushBuffersFile(device_.Get(), file) : ktl::status::invalid_handle;
-    }
-
-    ktl::StatusCode KxmFile::Submit(bool write, std::uint64_t offset, std::span<Fragment> fragments, OVERLAPPED& request)
-    {
-        auto file = Token();
-        if (!file) { return ktl::status::invalid_handle; }
-        if (fragments.empty() || fragments.size() > MaxFragments) { return ktl::status::invalid_parameter; }
-        request.Offset = static_cast<std::uint32_t>(offset);
-        request.OffsetHigh = static_cast<std::uint32_t>(offset >> 32);
-        auto submit = write ? KXMWriteFileGatherAsync : KXMReadFileScatterAsync;
-        return submit(device_.Get(), file, fragments.data(), static_cast<int>(fragments.size()), &request);
     }
 }

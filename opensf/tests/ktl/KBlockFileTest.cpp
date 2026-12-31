@@ -137,9 +137,12 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     KIoBuffer::SPtr storage;
     void* data;
     KInvariant(KIoBuffer::CreateSimple(block, storage, data, allocator) == STATUS_SUCCESS);
+    auto read = [&](std::uint64_t offset) {
+        return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead, offset, data, block));
+    };
+    KInvariant(read(size) == STATUS_INTERNAL_ERROR);
     std::memset(data, 0xff, block);
-    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
-        size - block, data, block)) == STATUS_SUCCESS);
+    KInvariant(read(size - block) == STATUS_SUCCESS);
     auto bytes = static_cast<std::byte*>(data);
     KInvariant(std::all_of(bytes, bytes + block, [](auto b) { return b == std::byte{}; }));
     void* original;
@@ -159,6 +162,8 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     {
         KInvariant(ranges[i].Offset == 2 * block * i && ranges[i].Length == block);
     }
+    file->Close();
+    KInvariant(read(0) == STATUS_INVALID_HANDLE);
 }
 
 static void CheckSparseTransfers(KAllocator& allocator, const fs::path& directory)

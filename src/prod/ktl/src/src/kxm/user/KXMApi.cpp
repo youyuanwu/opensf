@@ -240,6 +240,7 @@ KXMFileHandle::KXMFileHandle()
     _KxmHandle = NULL;
     _CompletionPort = NULL;
     _CompletionKey = 0;
+    _MaxConcurrentThreads = 0;
 }
 
 KXMFileHandle::~KXMFileHandle()
