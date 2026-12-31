@@ -1407,10 +1407,13 @@ Use standard fixed-width types in native C++: `std::uint32_t` for IPC process
 IDs, message indexes and rollout counters, and `std::int64_t` for LSNs.
 Include `<cstdint>` in headers or use `import std;` in implementations.
 Use `std::uintptr_t` for pointer-sized integers. `check_modules.py` rejects
-dependencies on the retired `Common/IntegerTypes.h` alias header.
+the retired `Common/IntegerTypes.h` header and checks native C++ sources
+and their Ninja header dependencies for `uint`, `int16` through `int64`
+and their unsigned counterparts. Use `unsigned int` for the former `uint`.
 
 Keep transport retry counts signed (`std::int32_t`) and frame sizes,
-replication queue limits and health counters unsigned (`std::uint32_t`).
+replication segment sizes, backup indexes and health counters unsigned
+(`std::uint32_t`). Use `std::size_t` for offsets into local buffers.
 Use the SDK type at the call boundary, for example `Common::Win32ULong`
 for a buffer count passed by pointer to `IFabricOperation::GetData`.
 

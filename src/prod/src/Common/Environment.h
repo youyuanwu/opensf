@@ -19,7 +19,6 @@
 #include "Common/StringLiteral.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
-#include "Common/Win32Types.h"
 
 #if defined(PLATFORM_UNIX)
 // Keep the same overloads visible with or without the SDK's Unicode aliases.
@@ -96,7 +95,7 @@ namespace Common
         static void GetCurrentModuleFileName(std::wstring & buffer);
         static std::wstring GetCurrentModuleFileName() {std::wstring result; GetCurrentModuleFileName(result); return result;}
         static void GetModuleFileName(ModuleHandle module, std::wstring & buffer);
-        static Win32ULong GetNumberOfProcessors();
+        static std::uint32_t GetNumberOfProcessors();
         static Common::ErrorCode GetAvailableMemoryInBytes(/* [out] */ std::uint64_t & memoryInBytes);
 
         static Common::ErrorCode GetCurrentModuleFileName2(/* [out] */ std::wstring & moduleFileName);

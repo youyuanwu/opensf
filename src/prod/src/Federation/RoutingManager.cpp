@@ -293,7 +293,7 @@ void RoutingManager::ProcessRoutedMessages(RoutingContextUPtr && context)
     RoutingHeader const & routingHeader = context->routingHeader_;
     auto & requestReceiverContext = context->requestReceiverContext_;
     auto & request = context->message_;
-    Common::Win32Long retryCount = request->RetryCount;
+    std::int32_t retryCount = request->RetryCount;
 
     TimeSpan remainingTime = context->timeoutHelper_.GetRemainingTime();
 

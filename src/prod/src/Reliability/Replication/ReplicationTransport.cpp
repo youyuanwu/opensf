@@ -301,8 +301,8 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
 
     FABRIC_SEQUENCE_NUMBER sequenceNumber = operation->SequenceNumber;
     vector<Common::const_buffer> buffers;
-    vector<Common::Win32ULong> segmentSizes;
-    vector<Common::Win32ULong> bufferCounts(1, bufferCount);
+    vector<std::uint32_t> segmentSizes;
+    vector<std::uint32_t> bufferCounts(1, bufferCount);
 
     for (std::uint32_t i = 0; i < bufferCount; ++i)
     {
@@ -446,8 +446,8 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
 
     if (bodyHeaderDetected || message.Headers.TryReadFirst(header))
     {
-        vector<Common::Win32ULong> segmentSizes = std::move(header.SegmentSizes);
-        vector<Common::Win32ULong> bufferCounts = std::move(header.BufferCounts);
+        vector<std::uint32_t> segmentSizes = std::move(header.SegmentSizes);
+        vector<std::uint32_t> bufferCounts = std::move(header.BufferCounts);
 
         FABRIC_SEQUENCE_NUMBER firstSequenceNumber = header.FirstSequenceNumber;
         FABRIC_SEQUENCE_NUMBER lastSequenceNumber = header.LastSequenceNumber;
@@ -470,7 +470,7 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
             //
 
             bufferCounts.clear();
-            bufferCounts.push_back(static_cast<Common::Win32ULong>(segmentSizes.size()));
+            bufferCounts.push_back(static_cast<std::uint32_t>(segmentSizes.size()));
         }
 
         if (lastSequenceNumber < firstSequenceNumber || 
@@ -490,8 +490,8 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
 
         for (FABRIC_SEQUENCE_NUMBER lsn = firstSequenceNumber; lsn <= lastSequenceNumber; lsn++)
         {
-            Common::Win32ULong bufferCount = bufferCounts[static_cast<Common::Win32ULong>(lsn - firstSequenceNumber)];
-            vector<Common::Win32ULong> segment(bufferCount);
+            std::uint32_t bufferCount = bufferCounts[static_cast<std::uint32_t>(lsn - firstSequenceNumber)];
+            vector<std::uint32_t> segment(bufferCount);
             if (start + bufferCount > segmentSizes.size())
             {
                 return false;
@@ -553,7 +553,7 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
 
 MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
     ComOperationCPtr const & operation,
-    vector<Common::Win32ULong> & segmentSizes)
+    vector<std::uint32_t> & segmentSizes)
 {
     const wstring NullOperationTraceString(L"Null Operation");
     const wstring EmptyOperationTraceString(L"Empty Operation");
@@ -626,7 +626,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
     Common::Win32ULong bufferCount;
     FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
     vector<Common::const_buffer> buffers;
-    vector<Common::Win32ULong> segmentSizes;
+    vector<std::uint32_t> segmentSizes;
     
     FABRIC_SEQUENCE_NUMBER sequenceNumber;
 
@@ -712,7 +712,7 @@ MessageUPtr ReplicationTransport::CreateCopyOperationMessage(
 {
     if (!enableReplicationOperationHeaderInBody)
     {
-        std::vector<Common::Win32ULong> segmentSizes;
+        std::vector<std::uint32_t> segmentSizes;
 
         MessageUPtr message = CreateMessageFromCopyOperation(operation, segmentSizes);
 
@@ -783,7 +783,7 @@ MessageUPtr ReplicationTransport::CreateCopyContextOperationMessage(
     ComOperationCPtr const & operation,
     bool isLast)
 {
-    std::vector<Common::Win32ULong> segmentSizes;
+    std::vector<std::uint32_t> segmentSizes;
 
     MessageUPtr message = CreateMessageFromCopyOperation(operation, segmentSizes);
 

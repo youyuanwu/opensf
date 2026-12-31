@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -14,7 +15,6 @@
 #endif
 #include "Common/CertificateTypes.h"
 #include "Common/ErrorCode.h"
-#include "Common/Win32Types.h"
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
 #include "Common/X509Identity.h"
@@ -43,7 +43,7 @@ namespace Common
         X509FindType::Enum Type() const override;
         void const * Value() const override; // returns address of CRYPT_HASH_BLOB
         unsigned char const * Hash() const;
-        Win32ULong HashSizeInBytes() const;
+        std::uint32_t HashSizeInBytes() const;
 
         bool CertChainShouldBeVerified() const;
 

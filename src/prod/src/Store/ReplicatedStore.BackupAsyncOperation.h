@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStore::BackupAsyncOperation
@@ -67,7 +69,7 @@ namespace Store
         Api::IStorePostBackupHandlerPtr postBackupHandler_;        
         ScopedActiveBackupStateSPtr activeBackupState_;
         Common::Guid backupChainGuid_;
-        Common::Win32ULong backupIndex_;
+        std::uint32_t backupIndex_;
         ::FABRIC_STORE_BACKUP_INFO backupInfo_;
         ::FABRIC_STORE_BACKUP_INFO_EX1 backupInfoEx1_;
     };

@@ -149,7 +149,7 @@ namespace Naming
                             FauxStore::PropertyData data;
                             if (store_.TryGetProperty(name, body.Operations[i].PropertyName, data))
                             {
-                                NamePropertyMetadata metadata(data.Name, data.TypeId, static_cast<Common::Win32ULong>(data.PropertyValue.size()), data.CustomTypeId);
+                                NamePropertyMetadata metadata(data.Name, data.TypeId, static_cast<std::uint32_t>(data.PropertyValue.size()), data.CustomTypeId);
                                 if (body.Operations[i].BoolParam)
                                 {
                                     // IncludeValues

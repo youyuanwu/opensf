@@ -409,7 +409,7 @@ namespace Naming
         }
         else
         {
-            pendingNameReads_.store(static_cast<Common::Win32Long>(tentativeSubnames_.size()));
+            pendingNameReads_.store(static_cast<std::int32_t>(tentativeSubnames_.size()));
             
             for (auto iter = tentativeSubnames_.begin(); iter != tentativeSubnames_.end(); ++iter)
             {

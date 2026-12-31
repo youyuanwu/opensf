@@ -105,7 +105,7 @@ namespace Reliability
             static Common::ErrorCode GetEndpointResourceFromManifest(
                 /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
                 /* [in] */ std::wstring & endpointName,
-                /* [out] */ Common::Win32ULong & port,
+                /* [out] */ std::uint32_t & port,
                 /* [out] */ std::wstring & certificateName);
 
             static Common::ErrorCode ReadFromConfigurationPackage(

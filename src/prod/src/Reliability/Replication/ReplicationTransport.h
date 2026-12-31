@@ -239,7 +239,7 @@ namespace Reliability
 
             static Transport::MessageUPtr CreateMessageFromCopyOperation(
                 ComOperationCPtr const & operation,
-                std::vector<Common::Win32ULong> & segmentSizes);
+                std::vector<std::uint32_t> & segmentSizes);
 
             Transport::IDatagramTransportSPtr unicastTransport_;
             std::wstring endpoint_;

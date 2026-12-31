@@ -183,7 +183,7 @@ void PointToPointManager::CancelPToPRequest(Transport::MessageId const & message
 }
 
 // Will send a request message again without updating the context table.  RetryHeader will be added.
-void PointToPointManager::RetryPToPSendRequest(MessageUPtr && request, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor, Common::Win32Long retryNumber)
+void PointToPointManager::RetryPToPSendRequest(MessageUPtr && request, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor, std::int32_t retryNumber)
 {
     // TODO: we could check to make sure the request is still in the context table before sending
     // TODO: all routing headers should already be added but we could do checks

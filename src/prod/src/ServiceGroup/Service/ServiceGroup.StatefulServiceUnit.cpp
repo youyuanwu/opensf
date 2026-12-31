@@ -1392,7 +1392,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(/* [out] */ IFabricOperationStr
         return Common::ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    BOOLEAN startCopyStream = false;
+    bool startCopyStream = false;
     {
         Common::AcquireWriteLock lockReplicator(lock_);
 
@@ -1487,7 +1487,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(/* [out] */ IFabricOpera
         return Common::ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    BOOLEAN startReplicationStream = false;
+    bool startReplicationStream = false;
     {
         Common::AcquireWriteLock lockReplicator(lock_);
 
@@ -3068,8 +3068,8 @@ void CStatefulServiceUnit::InternalTerminateOperationStreams(/* [in] */ BOOLEAN 
             //
             // On fault don't wait for null dispatch.
             //
-            BOOLEAN waitForNullDispatchOnReplicationStream = false;
-            BOOLEAN waitForNullDispatchOnCopyStream = false;
+            bool waitForNullDispatchOnReplicationStream = false;
+            bool waitForNullDispatchOnCopyStream = false;
             if (!isReportFault)
             {
                 //

@@ -146,7 +146,7 @@ namespace Common
 
     // returns the number of processors
     // for both Windows and Linux
-    Win32ULong Environment::GetNumberOfProcessors()
+    std::uint32_t Environment::GetNumberOfProcessors()
     {
         return opensf::os::processor_count();
     }

@@ -1391,7 +1391,7 @@ Return Value:
     LONG RequestLeaseSuspendDuration;
     LONG RequestArbitrationDuration;
 
-    BOOLEAN OldDurationUpdateState = false;
+    bool OldDurationUpdateState = false;
 
     NTSTATUS status;
 
@@ -3400,7 +3400,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN Deleted = false;
+    bool Deleted = false;
 
     //
     // Iterate over the lease relationships and deallocate them.
@@ -4019,7 +4019,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN SetTimer = false;
+    bool SetTimer = false;
     LARGE_INTEGER Now;
     LARGE_INTEGER TTL;
     //
@@ -4221,7 +4221,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN SetTimerRet = false;
+    bool SetTimerRet = false;
     LARGE_INTEGER TimerTTL;
 
     if (opensf::lease::MaxLong == TTLInMilliseconds || TTLInMilliseconds <= 0)
@@ -4317,7 +4317,7 @@ Routine Description:
     Enqueues a timer for lease failure and sending failed termination to neighbors.
 --*/
 {
-    BOOLEAN SetTimerRet = false;
+    bool SetTimerRet = false;
     LARGE_INTEGER TimerTTL;
     if (opensf::lease::MaxLong == TTLInMilliseconds || TTLInMilliseconds <= 0)
         TimerTTL.QuadPart = 0;
@@ -4364,7 +4364,7 @@ Routine Description:
 Dequeues delay lease failure timer.
 --*/
 {
-    BOOLEAN CancelTimer = false;
+    bool CancelTimer = false;
     //
     // dequeue the timer.
     //
@@ -5370,7 +5370,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN LastRequest = false;
+    bool LastRequest = false;
     LARGE_INTEGER Expiration;
     PVOID LeaseMessage = NULL;
     ULONG LeaseMessageSize = 0;
@@ -5712,18 +5712,18 @@ Return Value:
 
 {
     NTSTATUS Status = STATUS_SUCCESS;
-    BOOLEAN Restart = true;
+    bool Restart = true;
 
     //
     // If the SubjectHashTable is empty, we don't need to send out a request message
     // Only monitor hash table and monitor failed pending list would be updated in this case
     // 
-    BOOLEAN SendMsg = false;
+    bool SendMsg = false;
     //
     // If both subject and monitor hash table is emtpy, the two way leases are terminated at once
     // Monitor timer will be updated beforehand since the remote side will update the subject timer once recived the request
     //
-    BOOLEAN IsTwoWayTermination = false;
+    bool IsTwoWayTermination = false;
 
     //
     // If Remote lease agent is in ping process, stop the ping process and ping retry timer will also stop.     
@@ -6093,7 +6093,7 @@ Description:
 {
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_AGENT_CONTEXT LeaseAgentContext = RemoteLeaseAgentContextDirect->LeaseAgentContext;
-    BOOLEAN IsTermination = RemoteLeaseAgentContextDirect->SubjectHashTable.empty();
+    bool IsTermination = RemoteLeaseAgentContextDirect->SubjectHashTable.empty();
     PVOID LeaseMessage = NULL;
     ULONG LeaseMessageSize = 0;
 

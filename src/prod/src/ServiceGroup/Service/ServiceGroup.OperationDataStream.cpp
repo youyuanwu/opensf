@@ -557,7 +557,7 @@ void COperationDataStream::CompleteWaiterOnThreadPool(
     /* [in] */ CGetOperationDataAsyncOperationContext* contextCompleted,
     /* [in] */ IFabricOperationData* operationCompleted)
 {
-    BOOL threadPoolPostSuccess = true;
+    bool threadPoolPostSuccess = true;
     try
     {
         Common::Threadpool::Post

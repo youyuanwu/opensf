@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class EntreeService::StartNodeAsyncOperation : public EntreeService::RequestAsyncOperationBase
@@ -24,14 +26,14 @@ namespace Naming
 
         Common::ErrorCode InitializeClient(
             std::wstring const &ipAddressOrFQDN, 
-            Common::Win32ULong port);
+            std::uint32_t port);
         
         void ForwardToNode(Common::AsyncOperationSPtr const& thisSPtr);
 
         void MakeRequest(
             Common::AsyncOperationSPtr const& thisSPtr,
             std::wstring const &ipAddressOrFQDN,
-            Common::Win32ULong port);
+            std::uint32_t port);
 
         void OnRequestCompleted(
              Common::AsyncOperationSPtr const & asyncOperation,

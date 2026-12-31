@@ -8,7 +8,6 @@
 #include "Common/ConfigStore.h"
 import opensf.common.com.config;
 import opensf.fabriccommon.internal;
-import opensf.win32.scalars;
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -26,19 +25,19 @@ using namespace Common;
 
 StringLiteral TraceType_ProcessUtility = "ProcessUtility";
 
-static constexpr DWORD CreateNewConsole = 0x00000010;
-static constexpr DWORD CreateSuspended = 0x00000004;
-static constexpr DWORD CreateNewProcessGroup = 0x00000200;
-static constexpr DWORD CreateBreakawayFromJob = 0x01000000;
+static constexpr std::uint32_t CreateNewConsole = 0x00000010;
+static constexpr std::uint32_t CreateSuspended = 0x00000004;
+static constexpr std::uint32_t CreateNewProcessGroup = 0x00000200;
+static constexpr std::uint32_t CreateBreakawayFromJob = 0x01000000;
 
-DWORD ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakaway =
+std::uint32_t ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakaway =
     CreateNewConsole |
     CreateUnicodeEnvironment |
     CreateNewProcessGroup |
     CreateSuspended |
     CreateBreakawayFromJob;
 
-DWORD ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakawayNoWindow =
+std::uint32_t ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakawayNoWindow =
     CreateNoWindow |
     CreateUnicodeEnvironment |
     CreateNewProcessGroup |
@@ -46,12 +45,12 @@ DWORD ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakawayNoWindow =
     CreateBreakawayFromJob;
 
 ErrorCode ProcessUtility::OpenProcess(
-    DWORD dwDesiredAccess,
-    BOOL bInheritHandle,
-    DWORD dwProcessId,
+    Win32ULong dwDesiredAccess,
+    int bInheritHandle,
+    std::uint32_t dwProcessId,
     /* [out] */ HandleUPtr & processHandle)
 {
-    DWORD osErrorCode = 0;
+    Win32ULong osErrorCode = 0;
     return OpenProcess(
         dwDesiredAccess,
         bInheritHandle,
@@ -65,7 +64,7 @@ pid_t ProcessUtility::GetProcessId()
     return static_cast<pid_t>(ProcessInfo::CurrentProcessId());
 }
 
-DWORD ProcessUtility::GetThreadId()
+std::uint32_t ProcessUtility::GetThreadId()
 {
     return ProcessInfo::CurrentThreadId();
 }
@@ -74,7 +73,7 @@ ErrorCode ProcessUtility::CreateProcessW(
     wstring const & commandLine,
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
-    DWORD dwCreationFlags,
+    std::uint32_t dwCreationFlags,
     /* [out] */ HandleUPtr & processHandle,
     /* [out] */ HandleUPtr & threadHandle)
 {
@@ -97,7 +96,7 @@ void ProcessUtility::TerminateProcess(HandleUPtr const & processHandle)
     }
 }
 
-void ProcessUtility::TerminateProcess(HANDLE processHandle)
+void ProcessUtility::TerminateProcess(NativeHandle processHandle)
 {
     auto error = TryTerminateProcess(processHandle, ErrorCodeValue::ProcessDeactivated & 0xffff);
     if (!error.IsSuccess())

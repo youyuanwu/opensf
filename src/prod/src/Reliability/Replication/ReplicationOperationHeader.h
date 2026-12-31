@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -25,11 +27,11 @@ namespace Reliability
                 FABRIC_OPERATION_METADATA operationMetadata,
                 FABRIC_EPOCH const & primaryEpoch,
                 FABRIC_EPOCH const & operationEpoch,
-                std::vector<Common::Win32ULong> && segmentSizes,
+                std::vector<std::uint32_t> && segmentSizes,
                 FABRIC_SEQUENCE_NUMBER firstSequenceNumber,
                 FABRIC_SEQUENCE_NUMBER lastSequenceNumber,
                 FABRIC_SEQUENCE_NUMBER lastSequenceNumberInBatch,
-                std::vector<Common::Win32ULong> && bufferCounts,
+                std::vector<std::uint32_t> && bufferCounts,
                 FABRIC_SEQUENCE_NUMBER completedSequenceNumber)
                 : operationMetadata_(operationMetadata)
                 , primaryEpoch_(primaryEpoch)
@@ -52,11 +54,11 @@ namespace Reliability
             __declspec(property(get=get_OperationEpoch)) FABRIC_EPOCH const & OperationEpoch;
             FABRIC_EPOCH const & get_OperationEpoch() const { return operationEpoch_; }
 
-            __declspec(property(get=get_SegmentSizes)) std::vector<Common::Win32ULong> const & SegmentSizes;
-            std::vector<Common::Win32ULong> const & get_SegmentSizes() const { return segmentSizes_; }
+            __declspec(property(get=get_SegmentSizes)) std::vector<std::uint32_t> const & SegmentSizes;
+            std::vector<std::uint32_t> const & get_SegmentSizes() const { return segmentSizes_; }
 
-            __declspec(property(get=get_BufferCounts)) std::vector<Common::Win32ULong> const & BufferCounts;
-            std::vector<Common::Win32ULong> const & get_BufferCounts() const { return bufferCounts_; }
+            __declspec(property(get=get_BufferCounts)) std::vector<std::uint32_t> const & BufferCounts;
+            std::vector<std::uint32_t> const & get_BufferCounts() const { return bufferCounts_; }
 
             __declspec(property(get=get_FirstSequenceNumber)) FABRIC_SEQUENCE_NUMBER FirstSequenceNumber;
             FABRIC_SEQUENCE_NUMBER get_FirstSequenceNumber() const { return firstSequenceNumber_; }
@@ -74,14 +76,14 @@ namespace Reliability
             {
                 w.Write("{0} (PrimaryEpoch = {1}, OperationEpoch = {2}, Sizes:", operationMetadata_, primaryEpoch_, operationEpoch_);
 
-                for (Common::Win32ULong size : segmentSizes_)
+                for (std::uint32_t size : segmentSizes_)
                 {
                     w.Write(" {0}", size);
                 }
 
                 w.Write(") firstSequenceNumber = {0}, lastSequenceNumber = {1}, lastSequenceNumberInBatch = {2}, BufferCounts: ", firstSequenceNumber_, lastSequenceNumber_, lastSequenceNumberInBatch_);
 
-                for (Common::Win32ULong count : bufferCounts_)
+                for (std::uint32_t count : bufferCounts_)
                 {
                     w.Write(" {0}", count);
                 }
@@ -102,11 +104,11 @@ namespace Reliability
             FABRIC_OPERATION_METADATA operationMetadata_;
             FABRIC_EPOCH primaryEpoch_;
             FABRIC_EPOCH operationEpoch_;
-            std::vector<Common::Win32ULong> segmentSizes_;
+            std::vector<std::uint32_t> segmentSizes_;
             FABRIC_SEQUENCE_NUMBER firstSequenceNumber_;
             FABRIC_SEQUENCE_NUMBER lastSequenceNumber_;
             FABRIC_SEQUENCE_NUMBER lastSequenceNumberInBatch_;
-            std::vector<Common::Win32ULong> bufferCounts_;
+            std::vector<std::uint32_t> bufferCounts_;
             FABRIC_SEQUENCE_NUMBER completedSequenceNumber_;
         };
     }

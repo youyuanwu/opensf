@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Win32Types.h"
 
 namespace KtlLogger
@@ -31,8 +32,8 @@ namespace KtlLogger
         __declspec(property(get = get_KtlSystem)) KtlSystem & KtlSystemObject;
         KtlSystem & get_KtlSystem() const;
 
-        void WriteTraceInfo(Common::Win32ULong A, Common::Win32ULong B, Common::Win32ULong C);
-        void WriteTraceError(Common::Win32ULong A, Common::Win32ULong B, Common::SfStatus Status);
+        void WriteTraceInfo(std::uint32_t A, std::uint32_t B, std::uint32_t C);
+        void WriteTraceError(std::uint32_t A, std::uint32_t B, Common::SfStatus Status);
 
         
     protected:

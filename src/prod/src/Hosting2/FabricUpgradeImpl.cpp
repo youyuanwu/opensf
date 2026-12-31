@@ -434,7 +434,7 @@ protected:
 #if defined(PLATFORM_UNIX)
 			downloadedFabricPackage = move(installerFilePath);
 #else
-            DWORD useFabricInstallerSvc;
+            std::uint32_t useFabricInstallerSvc;
             RegistryKey regKey(FabricConstants::FabricRegistryKeyPath, true, true);
             if (regKey.IsValid 
                 && regKey.GetValue(FabricConstants::UseFabricInstallerSvcKeyName, useFabricInstallerSvc)

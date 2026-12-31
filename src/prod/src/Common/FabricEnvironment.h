@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #if !defined(PLATFORM_UNIX)
 #include <windows.h>
@@ -12,7 +13,6 @@
 #include "Common/ConfigStoreType.h"
 #include "Common/GlobalFwd.h"
 #include "Common/LinuxPackageManagerType.h"
-#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -188,37 +188,37 @@ namespace Common
             const std::wstring &, const std::wstring &, ErrorCode, wchar_t const *, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetRegistryKeyHelper(
-            const std::wstring &, const std::wstring &, ErrorCode, wchar_t const *, /* [out] */ Win32ULong &);
+            const std::wstring &, const std::wstring &, ErrorCode, wchar_t const *, /* [out] */ std::uint32_t &);
 
         static Common::ErrorCode GetRegistryKeyHelper(
             RegistryKey &, const std::wstring &, ErrorCode, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetRegistryKeyHelper(
-            RegistryKey &, const std::wstring &, ErrorCode, /* [out] */ Win32ULong &);
+            RegistryKey &, const std::wstring &, ErrorCode, /* [out] */ std::uint32_t &);
 
         static Common::ErrorCode SetRegistryKeyHelper(
             const std::wstring &, const std::wstring &, wchar_t const *);
 
         static Common::ErrorCode SetRegistryKeyHelper(
-            const std::wstring &, Win32ULong, wchar_t const *);
+            const std::wstring &, std::uint32_t, wchar_t const *);
 
         static Common::ErrorCode SetRegistryKeyHelper(
             RegistryKey &, const std::wstring &, const std::wstring &);
 
         static Common::ErrorCode SetRegistryKeyHelper(
-            RegistryKey &, const std::wstring &, Win32ULong);
+            RegistryKey &, const std::wstring &, std::uint32_t);
 
         static Common::ErrorCode GetEtcConfigValue(
             const std::wstring &, ErrorCode, /* [out] */ std::wstring &);
 
         static Common::ErrorCode GetEtcConfigValue(
-            const std::wstring &, ErrorCode, /* [out] */ Win32ULong &);
+            const std::wstring &, ErrorCode, /* [out] */ std::uint32_t &);
 
         static Common::ErrorCode SetEtcConfigValue(
             const std::wstring &, const std::wstring &);
 
         static Common::ErrorCode SetEtcConfigValue(
-            const std::wstring &, Win32ULong);
+            const std::wstring &, std::uint32_t);
 
     private:
 #if defined(PLATFORM_UNIX)

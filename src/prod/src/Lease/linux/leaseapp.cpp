@@ -593,7 +593,7 @@ Return Value:
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBuffer = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBufferExistent = NULL;
-    BOOLEAN Inserted = false;
+    bool Inserted = false;
 
     //
     // Create event in the leasing application.
@@ -729,8 +729,8 @@ Return Value:
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
     PVOID IterLeaseEventBuffer = NULL;
-    BOOLEAN Deleted = false;
-    BOOLEAN HighPriority = false;
+    bool Deleted = false;
+    bool HighPriority = false;
 
     //
     // This routine is called only when we know we have a delayed request available.
@@ -843,7 +843,7 @@ Return Value:
 
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
-    BOOLEAN Deleted = false;
+    bool Deleted = false;
 
     //
     // Retrieve the first unused buffer.
@@ -919,7 +919,7 @@ EnqueueLeasingApplicationAllLeaseEvents(
     )
 {
     ULONG index = 0;
-    BOOLEAN enqueued = false;
+    bool enqueued = false;
 
     for (;index < EVENT_COUNT; index++)
     {
@@ -997,7 +997,7 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PREQUEST_CONTEXT ReqContext = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER RegisterLeasingApplicationOutputBuffer = NULL;
-    BOOLEAN CompleteRequest = false;
+    bool CompleteRequest = false;
     KIRQL OldIrql;
     size_t Length = 0;
         

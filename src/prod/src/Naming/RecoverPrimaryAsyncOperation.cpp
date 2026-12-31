@@ -73,7 +73,7 @@ namespace Naming
             L"" /*operationMetadata*/,
             NamingConfig::GetConfig().NamingServiceProcessOperationHealthDuration);
                 
-        Common::Win32Long pendingRequestCount = replica_.PendingRequestCount;
+        std::int32_t pendingRequestCount = replica_.PendingRequestCount;
         if (pendingRequestCount > 0)
         {
             WriteInfo(
@@ -412,7 +412,7 @@ namespace Naming
 
     void RecoverPrimaryAsyncOperation::StartRecoveryOperations(AsyncOperationSPtr const & thisSPtr)
     {
-        pendingRecoveryOperationCount_ += static_cast<Common::Win32Long>(pendingRecoveryRequests_.size());
+        pendingRecoveryOperationCount_ += static_cast<std::int32_t>(pendingRecoveryRequests_.size());
 
         WriteInfo(
             TraceComponent,

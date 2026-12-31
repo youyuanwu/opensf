@@ -77,7 +77,7 @@ namespace Federation
         }
 
         TimeSpan timeout;
-        Common::Win32Long retryCount;
+        std::int32_t retryCount;
         MessageUPtr request;
         {
             AcquireExclusiveLock lock(this->lock_);

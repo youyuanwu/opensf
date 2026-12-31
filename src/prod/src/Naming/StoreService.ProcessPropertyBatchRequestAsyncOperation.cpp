@@ -441,7 +441,7 @@ namespace Naming
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         NamePropertyMetadata metadata(
-            propertyName, propertyTypeId, static_cast<Common::Win32ULong>(valueSize), operation.CustomTypeId);
+            propertyName, propertyTypeId, static_cast<std::uint32_t>(valueSize), operation.CustomTypeId);
         NamePropertyStoreData property(std::move(metadata), std::move(propertyValue));
 
         std::int64_t sequenceNumber = Store::ILocalStore::OperationNumberUnspecified;

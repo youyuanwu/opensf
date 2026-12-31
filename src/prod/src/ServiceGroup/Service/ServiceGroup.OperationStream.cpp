@@ -639,7 +639,7 @@ HRESULT COperationStream::ForceDrain(/* [in] */ HRESULT errorCode, /* [in] */ BO
 
 HRESULT COperationStream::Drain(void)
 {
-    BOOLEAN lastOperationDispatched = false;
+    bool lastOperationDispatched = false;
     size_t count = 0;
     {
         Common::AcquireExclusiveLock lockOperationQueue(operationLock_);

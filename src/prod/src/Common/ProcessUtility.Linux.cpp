@@ -29,7 +29,7 @@ using namespace Common;
 ErrorCode ProcessUtility::OpenProcess(
     Win32ULong dwDesiredAccess,
     int bInheritHandle,
-    Win32ULong dwProcessId,
+    std::uint32_t dwProcessId,
     /* [out] */ Common::HandleUPtr & processHandle,
     /* [out] */ Win32ULong & osErrorCode)
 {
@@ -47,7 +47,7 @@ ErrorCode ProcessUtility::CreateProcessW(
     wstring const & commandLine,
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
-    Win32ULong dwCreationFlags,
+    std::uint32_t dwCreationFlags,
     /* [out] */ HandleUPtr & processHandle,
     /* [out] */ HandleUPtr & threadHandle,
     pid_t & processId)

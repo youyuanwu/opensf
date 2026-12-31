@@ -294,7 +294,7 @@ unsigned char const * Thumbprint::Hash() const
     return value_.pbData;
 }
 
-Win32ULong Thumbprint::HashSizeInBytes() const
+std::uint32_t Thumbprint::HashSizeInBytes() const
 {
     return value_.cbData;
 }

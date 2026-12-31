@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Common { struct const_buffer; }
 
 namespace Reliability
@@ -61,14 +63,14 @@ namespace Reliability
         private:
             ComFromBytesOperation(
                 std::vector<Common::const_buffer> const & buffers,
-                std::vector<ULONG> const & segmentSizes,
+                std::vector<std::uint32_t> const & segmentSizes,
                 FABRIC_OPERATION_METADATA const & metadata,
                 OperationAckCallback const & ackCallback,
                 FABRIC_SEQUENCE_NUMBER lastOperationInBatch);
 
             ComFromBytesOperation(
                 std::vector<Common::const_buffer> const & buffers,
-                std::vector<ULONG> const & segmentSizes,
+                std::vector<std::uint32_t> const & segmentSizes,
                 FABRIC_OPERATION_METADATA const & metadata,
                 FABRIC_EPOCH const & epoch,
                 OperationAckCallback const & ackCallback,
@@ -76,7 +78,7 @@ namespace Reliability
 
             ComFromBytesOperation(
                 std::vector<BYTE> && data,
-                std::vector<ULONG> const & segmentSizes,
+                std::vector<std::uint32_t> const & segmentSizes,
                 FABRIC_OPERATION_METADATA const & metadata,
                 FABRIC_EPOCH const & epoch,
                 OperationAckCallback const & ackCallback,
@@ -121,7 +123,7 @@ namespace Reliability
             friend Common::ComPointer<ComInterface> Common::make_com(T0 && a0, T1 && a1, T2 && a2, T3 && a3, T4 && a4, T5 && a5, T6 && a6);
 
             std::vector<BYTE> data_;
-            std::vector<ULONG> segmentSizes_;
+            std::vector<std::uint32_t> segmentSizes_;
             std::vector<FABRIC_OPERATION_DATA_BUFFER> segments_;
 
             // The callback should be called as long as the replicator 

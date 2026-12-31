@@ -921,7 +921,7 @@ ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 {
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
 
-    Common::Win32ULong port = 0;
+    std::uint32_t port = 0;
 
     ErrorCode error = GetEndpointResourceFromManifest(codePackageActivationContextCPtr, endpointName, port, certificateName);
     if (!error.IsSuccess()) { return error; }
@@ -937,7 +937,7 @@ ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
     /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
     /* [in] */ std::wstring & endpointName,
-    /* [out] */ Common::Win32ULong & port,
+    /* [out] */ std::uint32_t & port,
     /* [out] */ std::wstring & certificateName)
 {
     ASSERT_IF(nullptr == codePackageActivationContextCPtr.GetRawPointer(), "activationContext is null");

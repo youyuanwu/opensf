@@ -336,7 +336,7 @@ namespace Common
         ASSERT_IF(((count > 0) && (items == NULL)), "The items must not be null.");
 
         std::vector<std::wstring> temp;
-        for (Win32ULong i = 0; i < count; ++i)
+        for (std::uint32_t i = 0; i < count; ++i)
         {
             wstring result;
             auto error = StringUtility::LpcwstrToWstring2(items[i], true /*acceptNull*/, 0 /*minStringSize*/, ParameterValidator::MaxStringSize, result);

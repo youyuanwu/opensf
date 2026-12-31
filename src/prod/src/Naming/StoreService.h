@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class StoreService;
@@ -40,12 +42,12 @@ namespace Naming
         __declspec(property(get=get_Id)) Federation::NodeId Id;
         __declspec(property(get=get_NodeInstance)) Federation::NodeInstance Instance;
         __declspec(property(get=get_NamingServiceCuids)) std::vector<Reliability::ConsistencyUnitId> const & NamingServiceCuids;
-        __declspec(property(get=get_PendingRequestCount)) Common::Win32Long PendingRequestCount;
+        __declspec(property(get=get_PendingRequestCount)) std::int32_t PendingRequestCount;
         
         Federation::NodeId get_Id() const { return propertiesUPtr_->Instance.Id; }
         Federation::NodeInstance get_NodeInstance() const { return propertiesUPtr_->Instance; }
         std::vector<Reliability::ConsistencyUnitId> const & get_NamingServiceCuids() const { return propertiesUPtr_->NamingCuidCollection.NamingServiceCuids; }
-        Common::Win32Long get_PendingRequestCount() const { return pendingRequestCount_.load(); }
+        std::int32_t get_PendingRequestCount() const { return pendingRequestCount_.load(); }
         
         OpenReplicaCallback OnOpenReplicaCallback;
         ChangeRoleCallback OnChangeRoleCallback;

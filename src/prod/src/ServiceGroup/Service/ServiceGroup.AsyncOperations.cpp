@@ -2231,7 +2231,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
     HRESULT hr = S_OK;
     if (0 == --count_)
     {
-        BOOLEAN fDone = false;
+        bool fDone = false;
         while (!fDone)
         {
             if (CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Open == phase_)
@@ -2541,7 +2541,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
     HRESULT hr = S_OK;
     if (0 == --count_)
     {
-        BOOLEAN fDone = false;
+        bool fDone = false;
         while (!fDone)
         {
             if (CStatefulCompositeOnDataLossUndoAsyncOperationAsync::DataLoss == phase_)
@@ -2943,7 +2943,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::End(voi
 STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsCompleted(void)
 {
     HRESULT hr = S_OK;
-    BOOLEAN fDone = false;
+    bool fDone = false;
 
     if (0 == --count_)
     {
@@ -3152,7 +3152,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::End(void)
 STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(void)
 {
     HRESULT hr = S_OK;
-    BOOLEAN fDone = false;
+    bool fDone = false;
     while (!fDone)
     {
         if (CStatelessCompositeOpenCloseAsyncOperationAsync::Open == phase_)

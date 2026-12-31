@@ -562,7 +562,7 @@ ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
 Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	/* [in] */ IFabricConfigurationPackage * configPackage,
 	/* [in] */ std::wstring const & name,
-	/* [out] */ DWORD & value,
+	/* [out] */ std::uint32_t & value,
 	/* [out] */ bool & hasValue)
 {
 	wstring configValue;
@@ -585,7 +585,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 		return ErrorCode(ErrorCodeValue::InvalidConfiguration);
 	}
 
-	if (rawValue < 0 || rawValue > 0xFFFFFFFF)
+	if (!std::in_range<std::uint32_t>(rawValue))
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_3_StatefulServiceGroupPackage(
 			reinterpret_cast<std::uintptr_t>(this),
@@ -596,7 +596,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 		return ErrorCode(ErrorCodeValue::InvalidConfiguration);
 	}
 
-	value = static_cast<DWORD>(rawValue);
+	value = static_cast<std::uint32_t>(rawValue);
 	hasValue = true;
 
 	return ErrorCode::Success();
@@ -651,7 +651,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 {
 	ASSERT_IF(activationContext == NULL, "activationContext is null");
 
-	USHORT port = 0;
+	std::uint16_t port = 0;
 
 	ErrorCode error = GetEndpointResourceFromManifest(activationContext, endpointName, port, certificateName);
 	if (!error.IsSuccess()) { return error; }
@@ -694,7 +694,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 	/* [in] */ IFabricCodePackageActivationContext * activationContext,
 	/* [in] */ std::wstring & endpointName,
-	/* [out] */ USHORT & port,
+	/* [out] */ std::uint16_t & port,
 	/* [out] */ std::wstring & certificateName)
 {
 	ASSERT_IF(NULL == activationContext, "activationContext is null");
@@ -714,7 +714,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 	}
 
 	// find endpoint by name
-	for (ULONG i = 0; i < endpoints->Count; ++i)
+	for (std::uint32_t i = 0; i < endpoints->Count; ++i)
 	{
 		const auto & endpoint = endpoints->Items[i];
 
@@ -750,7 +750,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 
             // todo, this range checking should be moved to activationContext->get_ServiceEndpointResources or
             // somewhere closer to public API, which takes port number as uint, incorrect type that cannot be fixed.
-            if (endpoint.Port > std::numeric_limits<USHORT>::max())
+            if (!std::in_range<std::uint16_t>(endpoint.Port))
             {
                 WriteError(
                     TraceSubComponentStatefulServiceGroupPackage,
@@ -761,7 +761,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
                 return ErrorCode(ErrorCodeValue::InvalidConfiguration);
             }
 
-			port = (USHORT)endpoint.Port;
+			port = static_cast<std::uint16_t>(endpoint.Port);
 
 			if (endpoint.CertificateName != NULL)
 			{

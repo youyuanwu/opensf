@@ -270,7 +270,7 @@ BOOLEAN IsBlockTransport(/*from*/PTRANSPORT_LISTEN_ENDPOINT targetEndpoint, /*to
     PTRANSPORT_BLOCKING_TEST_DESCRIPTOR descriptor = NULL;
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
 
-    BOOLEAN toBlock = false;
+    bool toBlock = false;
 
     KeAcquireSpinLockAtDpcLevel(&DriverContext->TransportBehaviorTableAccessSpinLock);
 
@@ -278,15 +278,15 @@ BOOLEAN IsBlockTransport(/*from*/PTRANSPORT_LISTEN_ENDPOINT targetEndpoint, /*to
     {
         descriptor = *iter;
         
-        BOOLEAN fromAddressMatch = descriptor->FromAny ||
+        bool fromAddressMatch = descriptor->FromAny ||
             (std::wstring(descriptor->LocalSocketAddress.Address) == std::wstring(targetEndpoint->Address) && descriptor->LocalSocketAddress.Port == targetEndpoint->Port);
 
-        BOOLEAN toAddressMatch = descriptor->ToAny ||
+        bool toAddressMatch = descriptor->ToAny ||
             (std::wstring(descriptor->RemoteSocketAddress.Address) == listenerHostname && descriptor->RemoteSocketAddress.Port == listenerPort);
         
-        BOOLEAN addressMatch = fromAddressMatch && toAddressMatch;
+        bool addressMatch = fromAddressMatch && toAddressMatch;
 
-        BOOLEAN messageTypeMatch = descriptor->BlockingType == LEASE_BLOCKING_ALL || descriptor->BlockingType == blockingType;
+        bool messageTypeMatch = descriptor->BlockingType == LEASE_BLOCKING_ALL || descriptor->BlockingType == blockingType;
 
         if (messageTypeMatch && addressMatch)
         {
@@ -940,8 +940,8 @@ Return Value:
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierMonitor = NULL;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
-    BOOLEAN Inserted = true;
-    BOOLEAN Deleted = false;
+    bool Inserted = true;
+    bool Deleted = false;
 
     //
     // Iterate over subject failed pending list.
@@ -1097,7 +1097,7 @@ Return Value:
 
 {
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierPending = NULL;
-    BOOLEAN Deleted = false;
+    bool Deleted = false;
     LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable = IsSubjectFailedList ?
         RemoteLeaseAgentContext->SubjectFailedPendingHashTable :
         RemoteLeaseAgentContext->SubjectTerminatePendingHashTable;
@@ -1209,8 +1209,8 @@ Return Value:
 {
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierMonitor = NULL;
-    BOOLEAN Inserted = true;
-    BOOLEAN Deleted = false;
+    bool Inserted = true;
+    bool Deleted = false;
 
     //
     // Iterate over the subject pending list.
@@ -1400,8 +1400,8 @@ Return Value:
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierExistent = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubject = NULL;
-    BOOLEAN Inserted = true;
-    BOOLEAN Deleted = false;
+    bool Inserted = true;
+    bool Deleted = false;
 
     //
     // Iterate over the monitor failed list.
@@ -1558,7 +1558,7 @@ Return Value:
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubject = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubjectPending = NULL;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
-    BOOLEAN Deleted = false;
+    bool Deleted = false;
 
     //
     // Iterate over the subject pending accepted list.
@@ -2324,7 +2324,7 @@ Return Value:
     LARGE_INTEGER TerminateExpiration;
     LARGE_INTEGER OutgoingMsgId;
     LARGE_INTEGER PreArbitrationMonitorTime;
-    BOOLEAN IsRenewRequest = false;
+    bool IsRenewRequest = false;
 
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierReverse = NULL;
 
@@ -3416,9 +3416,9 @@ Return Value:
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContextIter = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContextExistent = NULL;
-    BOOLEAN Inserted = false;
-    BOOLEAN Found = false;
-    BOOLEAN IsStaleMessage = false;
+    bool Inserted = false;
+    bool Found = false;
+    bool IsStaleMessage = false;
 
     //
     // Check the lease agent state.
@@ -4748,7 +4748,7 @@ Routine Description:
 
     ULONG MsgSourceSocketAddressSize = LeaseMessageHeader->MessageListenEndPointDescriptor.Size;
     ULONG LeaseSocketAddressSize = LeaseMessageHeader->LeaseListenEndPointDescriptor.Size;
-    BOOLEAN IsRequest = (FORWARD_REQUEST == LeaseMessageHeader->MessageType) ;
+    bool IsRequest = (FORWARD_REQUEST == LeaseMessageHeader->MessageType) ;
 
     LAssert(FORWARD_REQUEST == LeaseMessageHeader->MessageType || FORWARD_RESPONSE == LeaseMessageHeader->MessageType);
 

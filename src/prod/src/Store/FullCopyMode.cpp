@@ -73,7 +73,7 @@ namespace Store
             case Physical: w << "Physical"; return;
             case Logical: w << "Logical"; return;
             case Rebuild: w << "Rebuild"; return;
-            default: w << "FullCopyMode(" << static_cast<Common::Win32ULong>(e) << ')'; return;
+            default: w << "FullCopyMode(" << static_cast<std::uint32_t>(e) << ')'; return;
             }
         }
 

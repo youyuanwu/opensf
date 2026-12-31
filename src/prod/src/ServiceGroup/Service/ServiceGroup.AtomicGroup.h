@@ -168,7 +168,7 @@ namespace ServiceGroup
         FABRIC_OPERATION_METADATA operationMetadata_;
         std::atomic<LONG> count_;
         FABRIC_OPERATION_DATA_BUFFER dataBuffer_;
-        BOOLEAN isCommit_;
+        bool isCommit_;
     };
 
     class CUpdateEpochOperation : 

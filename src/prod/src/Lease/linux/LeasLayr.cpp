@@ -82,7 +82,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN CompleteRequest = false;
+    bool CompleteRequest = false;
     KIRQL OldIrql;
 
     //
@@ -157,7 +157,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN RestartRemoteLeaseAgent = true;
+    bool RestartRemoteLeaseAgent = true;
     //
     // Iterate over remote lease agents.
     //
@@ -298,7 +298,7 @@ DestructArbitrationNeutralRemoteLeaseAgents(/* [in] */ PLEASE_AGENT_CONTEXT Leas
                 );
 
             PREMOTE_LEASE_AGENT_CONTEXT OpenRemoteLeaseAgentContext = NULL;
-            BOOLEAN FoundOpenRemoteLeaseAgent = false;
+            bool FoundOpenRemoteLeaseAgent = false;
 
             for (auto IterOpenRemoteLeaseAgent = LeaseAgentContext->RemoteLeaseAgentContextHashTable.begin();
                 IterOpenRemoteLeaseAgent != LeaseAgentContext->RemoteLeaseAgentContextHashTable.end();
@@ -524,9 +524,9 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     ULONG BytesTransferred = 0;
     size_t Length = 0;
-    BOOLEAN Inserted = false;
-    BOOLEAN Found = false;
-    BOOLEAN SecuritySettingMatch = true;
+    bool Inserted = false;
+    bool Found = false;
+    bool SecuritySettingMatch = true;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContext = NULL;
@@ -1128,7 +1128,7 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
+    bool Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
     
@@ -1332,7 +1332,7 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
+    bool Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
     
@@ -1560,7 +1560,7 @@ Routine Description:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
+    bool Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
 
@@ -1658,11 +1658,11 @@ Routine Description:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
+    bool Found = false;
     size_t Length = 0;
     KIRQL OldIrql;
-    BOOLEAN IsDurationChanged = false;
-    BOOLEAN IsDurationAcrossFDChanged = false;
+    bool IsDurationChanged = false;
+    bool IsDurationAcrossFDChanged = false;
 
     PUPDATE_LEASE_DURATION_INPUT_BUFFER UpdateLeaseDurationBuffer = NULL;
 
@@ -1798,7 +1798,7 @@ Routine Description:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
-    BOOLEAN Found = false;
+    bool Found = false;
     size_t Length = 0;
     ULONG BytesTransferred = 0;
     KIRQL OldIrql;
@@ -2005,8 +2005,8 @@ GetRemoteLeaseExpirationTime(
     PVOID IterLeasingApplication = NULL;
     PVOID IterRemoteLeaseAgent = NULL;
     PVOID IterRemoteLeaseIdentifier = NULL;
-    BOOLEAN FoundLeasingApplication = false;
-    BOOLEAN FoundRemoteLeasingApplicationIdentifier = false;
+    bool FoundLeasingApplication = false;
+    bool FoundRemoteLeasingApplicationIdentifier = false;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContext = NULL;
@@ -2338,8 +2338,8 @@ removeLeaseBehavior(
     // Retrieve driver context area.
     //
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
-    BOOLEAN ClearAll = false;
-    BOOLEAN Deleted = false;
+    bool ClearAll = false;
+    bool Deleted = false;
     //
     // Check request output size.
     //
@@ -2570,10 +2570,10 @@ Return Value:
     PVOID OutputBuffer = NULL;
     ULONG BytesTransferred = 0;
     size_t Length = 0;
-    BOOLEAN Inserted = false;
-    BOOLEAN Deleted = false;
+    bool Inserted = false;
+    bool Deleted = false;
     KIRQL OldIrql;
-    BOOLEAN Found = false;
+    bool Found = false;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PCREATE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL CreateLeasingApplicationInputBuffer = NULL;
     PLEASING_APPLICATION_BUFFER_DEVICE_IOCTL LeasingApplicationOutputBuffer = NULL;
@@ -2888,8 +2888,8 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     LEASING_APPLICATION_CONTEXT_SET::iterator IterLeasingApplication;
     size_t Length = 0;
-    BOOLEAN Found = false;
-    BOOLEAN Delayed = false;
+    bool Found = false;
+    bool Delayed = false;
     KIRQL OldIrql;
     
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -3315,7 +3315,7 @@ Return Value:
 
 {
     NTSTATUS Status = STATUS_INVALID_PARAMETER;
-    BOOLEAN Compare = false;
+    bool Compare = false;
 
     LONG LeasingApplicationTTL;
     
@@ -3433,7 +3433,7 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     size_t Length = 0;
-    BOOLEAN Found = false;
+    bool Found = false;
     KIRQL OldIrql;
 
     PUNREGISTER_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL LeasingApplicationInputBuffer = NULL;
@@ -3635,10 +3635,10 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     ULONG BytesTransferred = 0;
     size_t Length = 0;
-    BOOLEAN InsertedRemoteLeaseAgent = false;
-    BOOLEAN InsertedLeaseRelationship = false;
-    BOOLEAN Deleted = false;
-    BOOLEAN Found = false;
+    bool InsertedRemoteLeaseAgent = false;
+    bool InsertedLeaseRelationship = false;
+    bool Deleted = false;
+    bool Found = false;
     NTSTATUS ConnectionStatus = STATUS_SUCCESS;
     KIRQL OldIrql;
     
@@ -3879,7 +3879,7 @@ Return Value:
 
                 RemoteLeaseAgentContext->LeaseRelationshipContext->EstablishDurationType = EstablishLeaseInputBuffer->LeaseDurationType;
 
-                BOOLEAN RemoteLeaseAgentFound = false;
+                bool RemoteLeaseAgentFound = false;
                 //
                 // Check to see if this lease agent contains already the remote lease agent.
                 // If a remote lease agent of the same remote address exists and is still  
@@ -4472,7 +4472,7 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     size_t Length = 0;
-    BOOLEAN FoundLeaseRelationshipIdentifier = false;
+    bool FoundLeaseRelationshipIdentifier = false;
     KIRQL OldIrql;
     
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier = NULL;
@@ -4728,7 +4728,7 @@ Return Value:
     ULONG BytesTransferred = 0;
     size_t Length = 0;
     LARGE_INTEGER Now;
-    BOOLEAN Found = false;
+    bool Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -4965,7 +4965,7 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
     size_t Length = 0;
-    BOOLEAN Found = false;
+    bool Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -5147,7 +5147,7 @@ Return Value:
     PVOID IterRemoteLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
     size_t Length = 0;
-    BOOLEAN Found = false;
+    bool Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -5509,7 +5509,7 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
     size_t Length = 0;
-    BOOLEAN Found = false;
+    bool Found = false;
     KIRQL OldIrql;
     ULONG certStoreNameLength = 0;
 
@@ -6157,8 +6157,8 @@ DoMaintenance(
     /* [in] */ PDRIVER_CONTEXT DriverContext
     )
 {
-    BOOLEAN Deleted = false;
-    BOOLEAN RestartLeaseAgent = true;
+    bool Deleted = false;
+    bool RestartLeaseAgent = true;
     KIRQL OldIrql;
 
     LARGE_INTEGER Now;

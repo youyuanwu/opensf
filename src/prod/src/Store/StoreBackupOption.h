@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Store
 {
@@ -14,7 +14,7 @@ namespace Store
         /// <summary>
         /// Backup options for the store.
         /// </summary>		
-        enum Enum : Common::Win32ULong
+        enum Enum : std::uint32_t
         {
             Full = 1,
             Incremental = 2,

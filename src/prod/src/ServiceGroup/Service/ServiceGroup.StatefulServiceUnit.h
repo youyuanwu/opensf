@@ -294,7 +294,7 @@ namespace ServiceGroup
         //
         // Signals when the outer object have been destructed.
         //
-        BOOLEAN outerStateReplicatorDestructed_;
+        bool outerStateReplicatorDestructed_;
         //
         // Outer stateful service partition. System provided.
         //
@@ -343,15 +343,15 @@ namespace ServiceGroup
         // Copy operation stream.
         //
         COperationStream* copyOperationStream_;
-        BOOLEAN copyStreamDrainingStarted_;
+        bool copyStreamDrainingStarted_;
         //
         // Replication operation stream.
         //
         COperationStream* replicationOperationStream_;
-        BOOLEAN replicationStreamDrainingStarted_;
+        bool replicationStreamDrainingStarted_;
         //
         // Signals that this replica is closing.
         //
-        BOOLEAN isClosing_;
+        bool isClosing_;
     };
 }

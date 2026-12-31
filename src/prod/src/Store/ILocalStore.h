@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "IStoreBase.h"
 #include "StoreBackupOption.h"
 
@@ -172,7 +173,7 @@ namespace Store
         // to avoid extra copying) and return merged directory. Each local store have its own implementation
         // specific backup directory structure for backup and should override this function.
         virtual Common::ErrorCode MergeBackupChain(
-            std::map<Common::Win32ULong, std::wstring> const & backupChainOrderedDirList,
+            std::map<std::uint32_t, std::wstring> const & backupChainOrderedDirList,
             /* [out] */ std::wstring & mergedBackupDir)
         {
             (void)backupChainOrderedDirList;

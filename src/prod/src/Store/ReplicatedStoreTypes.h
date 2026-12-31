@@ -1,9 +1,9 @@
 #pragma once
 
+#include <cstdint>
 #include <unordered_set>
 #include "StoreInterfaceTypes.h"
 #include "Common/SystemHealthReportCode.h"
-#include "Common/Win32Types.h"
 
 import opensf.store.runtime;
 
@@ -22,7 +22,7 @@ namespace Store
     using IRepairPolicySPtr = std::shared_ptr<IRepairPolicy>;
     class ReplicatedStorePerformanceCounters;
     using ReplicatedStorePerformanceCountersSPtr = std::shared_ptr<ReplicatedStorePerformanceCounters>;
-    namespace StoreBackupType { enum Enum : Common::Win32ULong; }
+    namespace StoreBackupType { enum Enum : std::uint32_t; }
     class TombstoneLowWatermarkData;
 }
 

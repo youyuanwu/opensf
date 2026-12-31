@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -20,7 +22,7 @@ namespace Reliability
                 FABRIC_REPLICA_ID replicaId,
                 FABRIC_EPOCH const & primaryEpoch,
                 FABRIC_OPERATION_METADATA operationMetadata,
-                std::vector<Common::Win32ULong> && segmentSizes,
+                std::vector<std::uint32_t> && segmentSizes,
                 bool isLast) 
                 :   replicaId_(replicaId),
                     primaryEpoch_(primaryEpoch),
@@ -39,8 +41,8 @@ namespace Reliability
             __declspec(property(get=get_PrimaryEpoch)) FABRIC_EPOCH const & PrimaryEpoch;
             FABRIC_EPOCH const & get_PrimaryEpoch() const { return primaryEpoch_; }
 
-            __declspec(property(get=get_SegmentSizes)) std::vector<Common::Win32ULong> const & SegmentSizes;
-            std::vector<Common::Win32ULong> const & get_SegmentSizes() const { return segmentSizes_; }
+            __declspec(property(get=get_SegmentSizes)) std::vector<std::uint32_t> const & SegmentSizes;
+            std::vector<std::uint32_t> const & get_SegmentSizes() const { return segmentSizes_; }
                         
             __declspec(property(get=get_IsLast)) bool IsLast;
             bool get_IsLast() const { return isLast_; }
@@ -54,7 +56,7 @@ namespace Reliability
                     operationMetadata_, 
                     isLast_ ? L" (last)" : L"");
 
-                for (Common::Win32ULong size : segmentSizes_)
+                for (std::uint32_t size : segmentSizes_)
                 {
                     w.Write(" {0}", size);
                 }
@@ -68,7 +70,7 @@ namespace Reliability
             FABRIC_REPLICA_ID replicaId_;
             FABRIC_EPOCH primaryEpoch_;
             FABRIC_OPERATION_METADATA operationMetadata_;
-            std::vector<Common::Win32ULong> segmentSizes_;
+            std::vector<std::uint32_t> segmentSizes_;
             bool isLast_;
         };
     }

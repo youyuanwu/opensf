@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class Common::ExclusiveFile;
@@ -165,7 +167,7 @@ namespace Store
             std::wstring const & instanceName);
 
         Common::ErrorCode MergeBackupChain(
-            std::map<ULONG, std::wstring> const & backupChainOrderedDirList,
+            std::map<std::uint32_t, std::wstring> const & backupChainOrderedDirList,
             __out std::wstring & mergedBackupDir) override;
 
         bool IsLogTruncationRequired() override;

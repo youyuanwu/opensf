@@ -5,13 +5,13 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Store
 {
     namespace StoreBackupType
     {
-        enum Enum : Common::Win32ULong
+        enum Enum : std::uint32_t
         {
             None = 0,
             Full = 1,
@@ -42,7 +42,7 @@ namespace Store
             ::FABRIC_REPLICA_ID replicaId,
             StoreBackupType::Enum backupType,
             Common::Guid backupChainGuid,
-            Common::Win32ULong backupIndex,
+            std::uint32_t backupIndex,
 			std::unordered_set<std::wstring> && backupFiles)
             : partitionInfo_(partitionInfo)
             , backupType_(backupType)
@@ -60,8 +60,8 @@ namespace Store
         __declspec(property(get = get_BackupType)) StoreBackupType::Enum const & BackupType;
         StoreBackupType::Enum const & get_BackupType() const { return backupType_; }
 
-        __declspec(property(get = get_BackupIndex)) Common::Win32ULong const & BackupIndex;
-        Common::Win32ULong const & get_BackupIndex() const { return backupIndex_; }
+        __declspec(property(get = get_BackupIndex)) std::uint32_t const & BackupIndex;
+        std::uint32_t const & get_BackupIndex() const { return backupIndex_; }
 
         __declspec(property(get = get_BackupChainGuid)) Common::Guid const & BackupChainGuid;
         Common::Guid const & get_BackupChainGuid() const { return backupChainGuid_; }
@@ -83,7 +83,7 @@ namespace Store
         ServiceModel::ServicePartitionInformation partitionInfo_;
         StoreBackupType::Enum backupType_;
         Common::Guid backupChainGuid_;
-        Common::Win32ULong backupIndex_;
+        std::uint32_t backupIndex_;
 		std::unordered_set<std::wstring> backupFiles_;
 
         // For debugging purposes

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Environment.h"
+#include <cstdint>
 #include <stddef.h>
 #include "Common/DateTime.h"
 #include "Common/File.h"
@@ -212,8 +213,10 @@ namespace Common
 
             RegistryKey key(folder, false);
             expect(key.SetValue(L"Count", 12345u)) << fatal;
-            Win32ULong count = 0;
+            std::uint32_t count = 0;
             expect(key.GetValue(L"Count", count) && count == 12345u);
+            expect(key.SetValue(L"Count", UINT32_MAX)) << fatal;
+            expect(key.GetValue(L"Count", count) && count == UINT32_MAX);
 
             expect(key.SetValue(*FabricConstants::EnableCircularTraceSessionRegKeyName, wstring(L"0x10\n"))) << fatal;
             bool enabled = false;

@@ -23,7 +23,7 @@ namespace Store
             case StoreBackupType::None: w << "None"; return;
             case StoreBackupType::Full: w << "Full"; return;
             case StoreBackupType::Incremental: w << "Incremental"; return;
-            default: w << "StoreBackupType(" << static_cast<Common::Win32ULong>(e) << ')'; return;
+            default: w << "StoreBackupType(" << static_cast<std::uint32_t>(e) << ')'; return;
             }
         }
     }

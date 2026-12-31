@@ -13,7 +13,6 @@
 #include "Common/GlobalFwd.h"
 #include "Common/SecureString.h"
 #include "Common/Thumbprint.h"
-#include "Common/Win32Types.h"
 #include "Common/X509StoreLocation.h"
 
 namespace Common
@@ -35,7 +34,7 @@ namespace Common
         static bool GroupAllowsMemberAddition(std::wstring const & groupName);
 
         // If canSkipAddCounter is true, the counter is not added if the name size is 20 characters.
-        static std::wstring GetAccountName(std::wstring const & name, Win32ULong applicationPackageCounter, bool canSkipAddCounter = false);
+        static std::wstring GetAccountName(std::wstring const & name, std::uint32_t applicationPackageCounter, bool canSkipAddCounter = false);
 
         static ErrorCode GetAccountNamesWithCertificateCommonName(
             std::wstring const& commonName,
@@ -72,7 +71,7 @@ namespace Common
 
     private:
         static Common::GlobalWString PasswordPrefix;
-        static Win32ULong const RandomDigitsInPassword;
+        static std::uint32_t const RandomDigitsInPassword;
         static size_t const MaxCharactersInAccountUsername;
         static std::int64_t const ExpiryBaselineTicks;
 

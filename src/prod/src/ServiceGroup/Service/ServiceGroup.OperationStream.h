@@ -75,11 +75,11 @@ namespace ServiceGroup
             //
             // The last operation has been seen.
             //
-            BOOLEAN lastOperationSeen_;
+            bool lastOperationSeen_;
             //
             // The last operation has been dispatched.
             //
-            BOOLEAN lastOperationDispatched_;
+            bool lastOperationDispatched_;
             //
             // Event set when the last operation is dispatched.
             //
@@ -95,7 +95,7 @@ namespace ServiceGroup
             //
             // Specifies if this operation stream is copy or replication.
             //
-            BOOLEAN isCopyStream_;
+            bool isCopyStream_;
     };
 }
 

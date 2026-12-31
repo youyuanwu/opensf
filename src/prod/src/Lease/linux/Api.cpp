@@ -415,7 +415,7 @@ Return Value:
 
 {
     LEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount{};
-    BOOL HashTableRegistrationSuccess = false;
+    bool HashTableRegistrationSuccess = false;
 
     //
     // Check arguments.
@@ -553,8 +553,8 @@ Return Value:
 --*/
 
 {
-    BOOL IsZeroRefCount = false;
-    BOOL RetVal = false;
+    bool IsZeroRefCount = false;
+    bool RetVal = false;
     shared_ptr<ManualResetEvent> CloseRefCountEvent;
 
     //
@@ -637,7 +637,7 @@ Return Value:
 --*/
 
 {
-    BOOL RefCountIncreased = true;
+    bool RefCountIncreased = true;
 
     //
     // Check arguments.
@@ -1131,7 +1131,7 @@ Return Value:
 --*/
 
 {
-    BOOL RefCountRegistered = false;
+    bool RefCountRegistered = false;
     DWORD BytesReturned = 0;
     HANDLE LeaseAgent = NULL;
 
@@ -2159,7 +2159,7 @@ Return Value:
 --*/
 
 {
-    BOOL ret = false;
+    bool ret = false;
     if (!IsLeaseLayerInitialized())
     {
         return ret;

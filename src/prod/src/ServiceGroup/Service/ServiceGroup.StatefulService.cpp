@@ -386,7 +386,7 @@ STDMETHODIMP CStatefulServiceGroup::FinalConstruct(
             break;
         }
 
-        try { innerStatefulServiceUnitsCopyCompletion_.insert(PartitionId_CopyCompletion_Pair(partitionId, (BOOLEAN)false)); }
+        try { innerStatefulServiceUnitsCopyCompletion_.insert(PartitionId_CopyCompletion_Pair(partitionId, false)); }
         catch (std::bad_alloc const &) { hr = E_OUTOFMEMORY; }
         catch (...) { hr = E_FAIL; }
         if (FAILED(hr))
@@ -1368,7 +1368,7 @@ HRESULT CStatefulServiceGroup::DoChangeRole(
     //
     // On change role from primary or active secondary, rollback atomic groups
     //
-    BOOLEAN mustRollback = false;
+    bool mustRollback = false;
 
     //
     // Create change role operation
@@ -1981,7 +1981,7 @@ HRESULT CStatefulServiceGroup::DoOnDataLoss(/* [in] */ IFabricAsyncOperationCall
 HRESULT CStatefulServiceGroup::GetCopyContextEnumerators(/* [out] */ std::map<Common::Guid, IFabricOperationDataStream*>& copyContextEnumerators)
 {
     HRESULT hr = S_OK;
-    BOOLEAN allEmpty = true;
+    bool allEmpty = true;
 
     //
     // Retrieves all the copy contexts enumerators from the service group members. Called for persisted services on secondary
@@ -2163,7 +2163,7 @@ HRESULT CStatefulServiceGroup::GetCopyStateEnumerators(
     )
 {
     HRESULT hr = S_OK;
-    BOOLEAN hasSequenceNumberChanged = false;
+    bool hasSequenceNumberChanged = false;
 
     Common::Guid empty = Common::Guid::Empty();
     CAtomicGroupStateOperationDataAsyncEnumerator* atomicGroupStateEnumerator = new (std::nothrow) CAtomicGroupStateOperationDataAsyncEnumerator();
@@ -3269,7 +3269,7 @@ STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(/* [out] */ IFabricOper
                 // Check whether the replica has been faulted, if so there is no need to start draining.
                 // This is an optimization, the pump will stop if there is a fault after an operation has been retrieved.
                 //
-                BOOLEAN drain = true;
+                bool drain = true;
                 {
                     Common::AcquireReadLock lock(this->lockFaultReplica_);
                     drain = !this->isReplicaFaulted_;
@@ -3311,7 +3311,7 @@ HRESULT CStatefulServiceGroup::DrainOperationStream(/* [in] */ BOOLEAN isCopy)
 {
     HRESULT hr = S_OK;
     IFabricAsyncOperationContext* context = NULL;
-    BOOLEAN completedSynchronously = true;
+    bool completedSynchronously = true;
     //
     // Loop until operations stop completing synchronously or last operation is retrieved.
     //
@@ -3783,7 +3783,7 @@ HRESULT CStatefulServiceGroup::CompleteCopyOperation(
                     copyCompletionIterator_->first
                     );
 
-                innerStatefulServiceUnitsCopyCompletion_[copyCompletionIterator_->first] = (BOOLEAN)true;
+                innerStatefulServiceUnitsCopyCompletion_[copyCompletionIterator_->first] = true;
                 copyCompletionIterator_++;
             }
             else
@@ -6014,7 +6014,7 @@ HRESULT CStatefulServiceGroup::CreateRollbackAtomicGroupsOperation(
 
     Common::AcquireReadLock lockAtomicGroups(lockAtomicGroups_);
 
-    BOOLEAN hasChildren = false;
+    bool hasChildren = false;
 
     for (AtomicGroup_AtomicState_Iterator it = begin(atomicGroups_); it != end(atomicGroups_); ++it)
     {
@@ -6459,7 +6459,7 @@ void CStatefulServiceGroup::InternalAbort(/* [in] */ FABRIC_PARTITION_ID partiti
     // innerStatefulServiceUnits_ needs to be accessed under lock_ but InternalAbort must not be called under this lock.
     //
     Common::Guid serviceMemberId = Common::Guid::Empty();
-    BOOLEAN done = false;
+    bool done = false;
     while (!done)
     {
         CStatefulServiceUnit* serviceMember = NULL;
@@ -6504,7 +6504,7 @@ void CStatefulServiceGroup::InternalAbort(/* [in] */ FABRIC_PARTITION_ID partiti
             // Call InternalTerminateOperationStreams outside the lock to prevent lock inversion.
             //
 
-            BOOLEAN forceDrainStreams = false;
+            bool forceDrainStreams = false;
             if (isReportFault)
             {
                 //
@@ -6775,7 +6775,7 @@ CCopyContextStreamDispatcher::~CCopyContextStreamDispatcher()
 HRESULT CCopyContextStreamDispatcher::Dispatch()
 {
     HRESULT hr = S_OK;
-    BOOLEAN completedSynchronously = false;
+    bool completedSynchronously = false;
     IFabricAsyncOperationContext* context = NULL;
     BOOLEAN isLast = false;
 
@@ -6996,9 +6996,9 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(/* [in] */ UpdateOperation
     
     HRESULT hr = S_OK;
     HRESULT hrUpdateOperationStreams = S_OK;
-    BOOLEAN isClosing = (CLOSE == reason) || (ABORT == reason);
-    BOOLEAN doNotFail = (isClosing || (FABRIC_REPLICA_ROLE_NONE == newReplicaRole));
-    BOOLEAN oom = false;
+    bool isClosing = (CLOSE == reason) || (ABORT == reason);
+    bool doNotFail = (isClosing || (FABRIC_REPLICA_ROLE_NONE == newReplicaRole));
+    bool oom = false;
     //
     // Request that each service member update its operation streams.
     //
@@ -7053,8 +7053,8 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(/* [in] */ UpdateOperation
             replicaId_
             );
 
-        BOOL copyStreamDrainingStarted = false;
-        BOOL replicationStreamDrainingStarted = false;
+        bool copyStreamDrainingStarted = false;
+        bool replicationStreamDrainingStarted = false;
         {
             Common::AcquireWriteLock lockReplicator(lock_);
             

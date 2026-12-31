@@ -1231,7 +1231,7 @@ void SiteNode::Arbitrate(
     std::uint16_t remoteVersion,
     std::int64_t monitorLeaseInstance,
     std::int64_t subjectLeaseInstance,
-    Common::Win32Long remoteArbitrationDurationUpperBound)
+    std::int32_t remoteArbitrationDurationUpperBound)
 {
     static_cast<void>(localTTL);
 
