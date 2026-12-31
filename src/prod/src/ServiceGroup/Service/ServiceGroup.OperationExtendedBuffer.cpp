@@ -177,7 +177,7 @@ HRESULT COutgoingOperationDataExtendedBuffer::SerializeExtendedOperationDataBuff
         {
             return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
         }
-        replicaBuffers_[0].Buffer = extendedOperationDataBuffer_.data();
+        replicaBuffers_[0].Buffer = reinterpret_cast<BYTE *>(extendedOperationDataBuffer_.data());
         replicaBuffers_[0].BufferSize = static_cast<ULONG>(extendedOperationDataBuffer_.size());
     }
     catch (std::bad_alloc const &)

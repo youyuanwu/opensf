@@ -48,12 +48,12 @@ namespace Reliability
         ComManagedOperationData(std::span<ULONG const> segmentSizes, std::uint32_t size)
             : bytes_(size)
         {
-            BYTE * dataPtr = bytes_.data();
+            auto dataPtr = bytes_.data();
             replicaBuffers_.reserve(segmentSizes.size());
             for (auto segmentSize : segmentSizes)
             {
                 FABRIC_OPERATION_DATA_BUFFER buffer;
-                buffer.Buffer = dataPtr;
+                buffer.Buffer = reinterpret_cast<BYTE *>(dataPtr);
                 buffer.BufferSize = segmentSize;
 
                 dataPtr += buffer.BufferSize;
@@ -66,12 +66,12 @@ namespace Reliability
         ComManagedOperationData(std::span<FABRIC_OPERATION_DATA_BUFFER_EX1 const> buffers, std::uint32_t size)
             : bytes_(size)
         {
-            BYTE * dataPtr = bytes_.data();
+            auto dataPtr = bytes_.data();
             replicaBuffers_.reserve(buffers.size());
             for (auto const & source : buffers)
             {
                 FABRIC_OPERATION_DATA_BUFFER storeBuffer;
-                storeBuffer.Buffer = dataPtr;
+                storeBuffer.Buffer = reinterpret_cast<BYTE *>(dataPtr);
                 storeBuffer.BufferSize = source.Count;
 
                 std::memcpy(dataPtr, source.Buffer + source.Offset, storeBuffer.BufferSize);
@@ -105,7 +105,7 @@ namespace Reliability
         }
 
     private:
-        std::vector<BYTE> bytes_;
+        std::vector<std::byte> bytes_;
 
         // This list has pointers and sizes into the above bytes_ buffer
         std::vector<FABRIC_OPERATION_DATA_BUFFER> replicaBuffers_;

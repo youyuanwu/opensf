@@ -130,7 +130,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(std::wstring const & input, NodeId
         std::uint64_t high;
         if (StringUtility::AreEqualCaseInsensitive(nodeIdGeneratorVersion, L"V3") || (useV2NodeIdGenerator && !useV1NodeIdGenerator))
         {
-            std::uint8_t prefixHash[16];
+            std::byte prefixHash[16];
             errorCode = GenerateHash(input.substr(0, index), prefixHash, sizeof(prefixHash), nodeIdGeneratorVersion);
             if (!errorCode.IsSuccess())
             {
@@ -141,7 +141,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(std::wstring const & input, NodeId
             std::uint64_t empty32bitMask = std::numeric_limits<std::uint64_t>::max() >> 16;
             std::uint64_t mask = static_cast<std::uint64_t>(mask8Bit);
             mask = mask << 48;
-            std::uint64_t maskPrefix = static_cast<std::uint64_t>(prefixHash[0]);
+            std::uint64_t maskPrefix = std::to_integer<std::uint64_t>(prefixHash[0]);
             maskPrefix = maskPrefix << 56;
 
             // Regenerate high component.
@@ -183,7 +183,7 @@ bool NodeIdGenerator::UseV1NodeIdGenerator(std::wstring const & roleName, std::w
     return false;
 }
 
-ErrorCode NodeIdGenerator::GenerateHash(std::wstring const & input, std::uint8_t * hash, std::uint32_t dwHashLen, std::wstring const & nodeIdGeneratorVersion)
+ErrorCode NodeIdGenerator::GenerateHash(std::wstring const & input, std::byte * hash, std::uint32_t dwHashLen, std::wstring const & nodeIdGeneratorVersion)
 {
     if (nodeIdGeneratorVersion.empty())
     {
@@ -199,7 +199,7 @@ ErrorCode NodeIdGenerator::GenerateHash(std::wstring const & input, std::uint8_t
 
 // TODO: Another hash generator has been added based on Pearson algorithm; this one, at some point,
 // needs to be deprecated; because, it uses MD5
-ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::uint8_t * hash, Common::Win32ULong dwHashLen)
+ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::byte * hash, Common::Win32ULong dwHashLen)
 {
 #if !defined(PLATFORM_UNIX)
     HCRYPTPROV hCryptProv = NULL;
@@ -219,7 +219,7 @@ ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::uint
 
     if (result)
     {
-        result = CryptGetHashParam(hHash, HP_HASHVAL, hash, &dwHashLen, 0);
+        result = CryptGetHashParam(hHash, HP_HASHVAL, reinterpret_cast<BYTE *>(hash), &dwHashLen, 0);
     }
 
     ErrorCode error = result ? ErrorCodeValue::Success : ErrorCode::FromWin32Error(::GetLastError());
@@ -244,7 +244,7 @@ ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::uint
 #endif 
 }
 
-ErrorCode NodeIdGenerator::GeneratePearsonHash(std::wstring const & input, std::uint8_t * hash, std::uint32_t dWHashLen)
+ErrorCode NodeIdGenerator::GeneratePearsonHash(std::wstring const & input, std::byte * hash, std::uint32_t dWHashLen)
 {
     // Currently only 128-bit hash is supported
     if (dWHashLen != 16)
@@ -254,24 +254,20 @@ ErrorCode NodeIdGenerator::GeneratePearsonHash(std::wstring const & input, std::
 
     const std::wstring paddedInput = *PrefixPearson + input + *SuffixPearson;
     const std::size_t nBytes = paddedInput.size() * sizeof(wchar_t);
-    const auto HEAD = reinterpret_cast<std::uint8_t const *>(paddedInput.c_str());
+    auto bytes = std::as_bytes(std::span(paddedInput));
 
     int i, j;
-    std::uint8_t hashedBytes[16];
 
     for (j = 0; j < 16; ++j)
     {
-        auto b = HEAD;
-        std::uint8_t h = T[(*b + j) & 0xFF];
+        std::uint8_t h = T[(std::to_integer<int>(bytes[0]) + j) & 0xFF];
         for (i = 1; i < nBytes; ++i)
         {
-            h = T[h ^ *++b];
+            h = T[h ^ std::to_integer<std::uint8_t>(bytes[i])];
         }
 
-        hashedBytes[j] = h;
+        hash[j] = std::byte{h};
     }
-
-    memcpy(hash, hashedBytes, 16);
 
     return ErrorCodeValue::Success;
 }
@@ -293,7 +289,7 @@ ErrorCode NodeIdGenerator::GenerateV4NodeId(std::wstring const & input, NodeId &
     }
 
     NodeId roleNameHash;
-    errorCode = GeneratePearsonHash(roleName, reinterpret_cast<std::uint8_t *>(&roleNameHash), sizeof(NodeId));
+    errorCode = GeneratePearsonHash(roleName, reinterpret_cast<std::byte *>(&roleNameHash), sizeof(NodeId));
     std::uint64_t lo = roleNameHash.IdValue.Low;
     std::uint64_t mask = ~(~static_cast<std::uint64_t>(0) << 24);
     std::uint64_t offset = lo & mask;
@@ -307,5 +303,5 @@ ErrorCode NodeIdGenerator::GenerateV4NodeId(std::wstring const & input, NodeId &
 
 ErrorCode NodeIdGenerator::GenerateHashedNodeId(std::wstring const & input, NodeId & nodeId, std::wstring const & nodeIdGeneratorVersion)
 {
-    return GenerateHash(input, reinterpret_cast<std::uint8_t *>(&nodeId), sizeof(NodeId), nodeIdGeneratorVersion);
+    return GenerateHash(input, reinterpret_cast<std::byte *>(&nodeId), sizeof(NodeId), nodeIdGeneratorVersion);
 }

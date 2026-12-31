@@ -228,7 +228,7 @@ void KAWIpcPipe::AsyncSendData::Execute(
 		fdCount = _Data->QuerySize() / sizeof(int);
 		
 		int cmsgBufLen = CMSG_SPACE(fdCount * sizeof(int));		
-		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) std::uint8_t[cmsgBufLen];
+		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) std::byte[cmsgBufLen];
 		if (cmsgBuf == nullptr)
 		{
 			status = ktl::status::insufficient_resources;
@@ -476,7 +476,7 @@ void KAWIpcPipe::AsyncReceiveData::Execute(
 		fdCount = _Data->QuerySize() / sizeof(int);
 		
 		cmsgBufLen = CMSG_SPACE(fdCount * sizeof(int));		
-		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) std::uint8_t[cmsgBufLen];
+		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) std::byte[cmsgBufLen];
 		if (cmsgBuf == nullptr)
 		{
 			status = ktl::status::insufficient_resources;

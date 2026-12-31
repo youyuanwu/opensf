@@ -359,7 +359,7 @@ class KNodeTable {
             /* [in] */ const T& Record
             )
         {
-            return (KTableEntry*) (((std::uint8_t*) &Record) + _KeyOffset + _LinksOffset);
+            return (KTableEntry*) (((std::byte*) &Record) + _KeyOffset + _LinksOffset);
         }
 
         T*
@@ -370,7 +370,7 @@ class KNodeTable {
             if (!TableEntry) {
                 return NULL;
             }
-            return (T*) ((std::uint8_t*) TableEntry - _LinksOffset - _KeyOffset);
+            return (T*) ((std::byte*) TableEntry - _LinksOffset - _KeyOffset);
         }
 
         std::uint32_t _KeyOffset;

@@ -441,7 +441,7 @@ ErrorCode KeyValueStoreReplica::InitializeForSystemServices(
     EseLocalStoreSettings const & eseSettings,
     IClientFactoryPtr const & clientFactory,
     NamingUri const & serviceName,
-    std::vector<::byte> const & initData,
+    std::vector<std::byte> const & initData,
     bool allowRepairUpToQuorum)
 {
     if (sharedLogGuid == Guid::Empty())
@@ -614,7 +614,7 @@ ErrorCode KeyValueStoreReplica::InitializeForTestServices(
         eseSettings,
         clientFactory,
         serviceName,
-        std::vector<::byte>(), // initialization data
+        std::vector<std::byte>(), // initialization data
         allowRepairUpToQuorum);
 }
 
@@ -824,7 +824,7 @@ void KeyValueStoreReplica::Abort()
     this->OnAbort();
 }
 
-ErrorCode KeyValueStoreReplica::UpdateInitializationData(std::vector<::byte> && initData)
+ErrorCode KeyValueStoreReplica::UpdateInitializationData(std::vector<std::byte> && initData)
 {
     auto migrationData = this->TryDeserializeMigrationInitData(initData);
     
@@ -986,7 +986,7 @@ void KeyValueStoreReplica::OnMigrationComplete(AsyncOperationSPtr const & operat
     }
 }
 
-std::unique_ptr<MigrationInitData> KeyValueStoreReplica::TryDeserializeMigrationInitData(std::vector<::byte> const & initData)
+std::unique_ptr<MigrationInitData> KeyValueStoreReplica::TryDeserializeMigrationInitData(std::vector<std::byte> const & initData)
 {
     std::unique_ptr<MigrationInitData> migrationData;
 
@@ -1099,7 +1099,7 @@ ErrorCode KeyValueStoreReplica::Add(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
     LONG valueSizeInBytes,
-    const BYTE * value)
+    const std::byte * value)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
 
@@ -1129,7 +1129,7 @@ ErrorCode KeyValueStoreReplica::Update(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
     LONG valueSizeInBytes,
-    const BYTE * value,
+    const std::byte * value,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
@@ -1163,7 +1163,7 @@ ErrorCode KeyValueStoreReplica::TryAdd(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
     LONG valueSizeInBytes,
-    const BYTE * value,
+    const std::byte * value,
     /* [out] */ bool & added)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
@@ -1221,7 +1221,7 @@ ErrorCode KeyValueStoreReplica::TryUpdate(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
     LONG valueSizeInBytes,
-    const BYTE * value,
+    const std::byte * value,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
     /* [out] */ bool & exists)
 {

@@ -4160,15 +4160,15 @@ ErrorCode ImageBuilderProxy::ReadFromFile(
 {
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
-    std::vector<::byte> buffer(fileSize);
+    std::vector<std::byte> buffer(fileSize);
 
     if ((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
     {
         // ensure null termination
-        buffer.push_back(0);
+        buffer.push_back(std::byte{});
 
         // wide null for unicode
-        buffer.push_back(0);
+        buffer.push_back(std::byte{});
         
         // if the caller indicated that BOM is present, skip byte-order mark
         result = std::wstring(reinterpret_cast<wchar_t *>(&buffer[isBOMPresent ? 2 : 0]));
@@ -4763,7 +4763,7 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
             0, // scaleout count
             loadMetrics,
             defaultMoveCost, // default move cost
-            std::vector<::byte>(), // initialization data,
+            std::vector<std::byte>(), // initialization data,
             appName.ToString(),
             placementPolicies,
             ServicePackageActivationMode::SharedProcess,
@@ -4882,7 +4882,7 @@ ErrorCode ImageBuilderProxy::ParseServiceGroupTemplate(
         }
     }
 
-    std::vector<::byte> serializedInitializationData;
+    std::vector<std::byte> serializedInitializationData;
     ErrorCode errorCode = Common::FabricSerializer::Serialize(&cServiceGroupDescription, serializedInitializationData);
     if (!errorCode.IsSuccess())
     {
@@ -4982,7 +4982,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
             correlations.push_back(Reliability::ServiceCorrelationDescription(iterCorr->ServiceName, ServiceCorrelationScheme::ToPublicApi(iterCorr->Scheme)));
         }
 
-        std::vector<::byte> initializationData;
+        std::vector<std::byte> initializationData;
 
         std::vector<ServiceLoadMetricDescription> memberLoadMetrics;
         
@@ -5125,7 +5125,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
     /* [in] */ ServiceModel::ApplicationServiceDescription const & serviceDescription,
     /* [in] */ Common::NamingUri const & serviceName,
     /* [out] */ std::vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
-    /* [out] */ std::vector<::byte> & initData)
+    /* [out] */ std::vector<std::byte> & initData)
 {
     CServiceGroupDescription serviceGroupDescription;
     serviceGroupDescription.HasPersistedState = typeDescription.HasPersistedState;

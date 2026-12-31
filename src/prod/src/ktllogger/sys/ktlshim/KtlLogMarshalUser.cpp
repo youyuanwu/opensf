@@ -97,7 +97,7 @@ RequestMarshallerUser::InitializeRequest(
     ktl::StatusCode status;
 
     _KBuffer = _InKBuffer;
-    _Buffer = static_cast<std::uint8_t*>(_InKBuffer->GetBuffer());
+    _Buffer = static_cast<std::byte*>(_InKBuffer->GetBuffer());
     _WriteIndex = 0;
     _ReadIndex = 0;
     _MaxIndex = _InKBuffer->QuerySize();
@@ -148,7 +148,7 @@ RequestMarshallerUser::InitializeForCreateObject(
     objectTypeAndId.ObjectType = ObjectType;
     objectTypeAndId.ObjectId = OBJECTID_NULL;
     
-    status = WriteBytes((std::uint8_t*)(&objectTypeAndId),
+    status = WriteBytes((std::byte*)(&objectTypeAndId),
                         sizeof(objectTypeAndId),
                         sizeof(std::int64_t));
     if (! ktl::status::succeeded(status))
@@ -190,7 +190,7 @@ RequestMarshallerUser::InitializeForObjectMethod(
         return(status);
     }
 
-    status = WriteBytes((std::uint8_t*)(&ObjectMethod),
+    status = WriteBytes((std::byte*)(&ObjectMethod),
                         sizeof(ObjectMethod),
                         sizeof(OBJECT_METHOD));
     if (! ktl::status::succeeded(status))
@@ -248,7 +248,7 @@ RequestMarshallerUser::InitializeForResponse(
     // Update buffer pointer as it could have changed as a result of a
     // call to kernel
     //
-    _Buffer = (std::uint8_t*)(_OutKBuffer->GetBuffer());
+    _Buffer = (std::byte*)(_OutKBuffer->GetBuffer());
     
     request = (RequestMarshaller::REQUEST_BUFFER*)(_Buffer);
     if ((! IsValidRequestType(request->RequestType)) ||

@@ -135,7 +135,7 @@ ChaosEventBaseSPtr ChaosEventBase::CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind)
 Common::SfStatus ChaosEventBase::GetTypeInformation(
     /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::byte const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return FabricSerializationStatus::Success;
 }

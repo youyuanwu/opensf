@@ -636,14 +636,14 @@ RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
         if (itemsToCopy > 0)
         {
             RvdLogLsnEntryBlock*    currentBlkPtr;
-            std::uint8_t*                  currentBlkBytePtr;
+            std::byte*                  currentBlkBytePtr;
             std::uint32_t                   currentBlkLength;
             KIoBufferStream         ioBufferStream(IoBuffer, startingOffset);
             std::uint32_t                   remainingSegmentSpace = spaceNeededIn1stSegment;
 
             // Intital conditions
             currentBlkPtr = _Blocks.PeekHead();
-            currentBlkBytePtr = (std::uint8_t*)&currentBlkPtr->_Entries[_HeadBlockFirstEntryIx];
+            currentBlkBytePtr = (std::byte*)&currentBlkPtr->_Entries[_HeadBlockFirstEntryIx];
             currentBlkLength = __min(
                 (itemsToCopy *  sizeof(RvdLogLsnEntry)), 
                 ((RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock - _HeadBlockFirstEntryIx) * sizeof(RvdLogLsnEntry)));
@@ -693,7 +693,7 @@ RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
                         currentBlkPtr = _Blocks.Successor(currentBlkPtr);
                         KAssert(currentBlkPtr != nullptr);
 
-                        currentBlkBytePtr = (std::uint8_t*)(&currentBlkPtr->_Entries[0]);
+                        currentBlkBytePtr = (std::byte*)(&currentBlkPtr->_Entries[0]);
                         currentBlkLength = __min(
                             (itemsToCopy *  sizeof(RvdLogLsnEntry)), 
                             (sizeof(RvdLogLsnEntry) * RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock));
@@ -2087,10 +2087,10 @@ LogState::~LogState()
 
 // Common global utilities
 void
-RvdLogUtility::GuidToAcsii(/* [in] */ const opensf::guid& Guid, /* [out][byte_count(38)] */ std::uint8_t* ResultArray)
+RvdLogUtility::GuidToAcsii(/* [in] */ const opensf::guid& Guid, /* [out][byte_count(38)] */ char* ResultArray)
 {
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(Guid);
-    std::span<std::uint8_t, AsciiGuidLength> output(ResultArray, AsciiGuidLength);
+    std::span<char, AsciiGuidLength> output(ResultArray, AsciiGuidLength);
     std::ranges::transform(text, output.begin(), [](char c) { return c >= 'a' && c <= 'f' ? c - 32 : c; });
 }
 
@@ -2108,7 +2108,7 @@ RvdLogUtility::AsciiGuid::AsciiGuid(/* [in] */ const opensf::guid& Guid)
 const char*
 RvdLogUtility::AsciiGuid::Get()
 {
-    return (const char*)&_Value[0];
+    return _Value;
 }
 
 void
@@ -2138,7 +2138,7 @@ RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid(/* [in] */ const opensf::guid& Guid0
 const char*
 RvdLogUtility::AsciiTwinGuid::Get()
 {
-    return (const char*)&_Value[0];
+    return _Value;
 }
 
 void

@@ -69,6 +69,8 @@
 --*/
 
 #pragma once
+
+#include <cstddef>
 #include <mutex>
 
 #include <thread>
@@ -320,9 +322,9 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
             /* [in] */ std::uint32_t Offset
         )
         {
-            std::uint8_t* p;
+            std::byte* p;
 
-            p = (std::uint8_t*)_BaseAddress + (Offset - _ClientBaseOffset);
+            p = (std::byte*)_BaseAddress + (Offset - _ClientBaseOffset);
 
             return((void*)p);
         }
@@ -1478,7 +1480,7 @@ struct KAWIpcMessage
     std::uint32_t Blink;
     std::int32_t OwnerId;
     std::uint32_t SizeIncludingHeader;
-    std::uint8_t Data[1];
+    std::byte Data[1];
 };
 
 //

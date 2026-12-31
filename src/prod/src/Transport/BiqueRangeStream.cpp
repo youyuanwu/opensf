@@ -54,7 +54,7 @@ namespace Transport
     {
         if (!this->IsValid) return;
 
-        const byte * beg = static_cast<const byte*>(buf);
+        const std::byte * beg = static_cast<const std::byte*>(buf);
 
         ASSERT_IF((iter_ >= end_) || (static_cast<size_t>(end_ - iter_) < count), "Write can only happen at existing locations, no appendding is allowed.");
 
@@ -87,7 +87,7 @@ namespace Transport
             return;
         }
 
-        byte * beg = static_cast<byte*>(buf);
+        std::byte * beg = static_cast<std::byte*>(buf);
         while (count > 0)
         {
             // Read from the current bique fragment

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 namespace Serialization
@@ -67,9 +68,9 @@ namespace Serialization
 
         virtual ktl::StatusCode ReadUChar(/* [out] */ std::uint8_t & field);
 
-        virtual ktl::StatusCode WriteUCharArray(/* [in][size_is(count)] */ std::uint8_t * field, /* [in] */ std::uint32_t count);
+        virtual ktl::StatusCode WriteUCharArray(/* [in][size_is(count)] */ std::byte * field, /* [in] */ std::uint32_t count);
 
-        virtual ktl::StatusCode ReadUCharArray(/* [out][optional][size_is(count)] */ std::uint8_t * field, /* [in][out] */ std::uint32_t & count);
+        virtual ktl::StatusCode ReadUCharArray(/* [out][optional][size_is(count)] */ std::byte * field, /* [in][out] */ std::uint32_t & count);
 
         virtual ktl::StatusCode WriteShort(/* [in] */ std::int16_t field);
 

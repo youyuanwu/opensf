@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <vector>
 
@@ -45,7 +46,7 @@ namespace Serialization
 
     private:
 
-        using Scopes = std::vector<std::vector<std::uint8_t>>;
+        using Scopes = std::vector<std::vector<std::byte>>;
         std::unique_ptr<Scopes> unknownScopeData_;
     };
 }

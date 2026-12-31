@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Naming
@@ -22,13 +23,13 @@ namespace Naming
             NamePropertyOperationType::Enum operationType,
             std::wstring const & propertyName,
             ::FABRIC_PROPERTY_TYPE_ID propertyTypeId,
-            std::vector<byte> && value);
+            std::vector<std::byte> && value);
 
         NamePropertyOperation(
             NamePropertyOperationType::Enum operationType,
             std::wstring const & propertyName,
             ::FABRIC_PROPERTY_TYPE_ID propertyTypeId,
-            std::vector<byte> && value,
+            std::vector<std::byte> && value,
             std::wstring && customTypeId);
 
         __declspec(property(get=get_OperationType)) NamePropertyOperationType::Enum OperationType;
@@ -68,11 +69,11 @@ namespace Naming
         std::int64_t get_Int64Param() const { return int64Param_; }
         void set_Int64Param(std::int64_t value) { int64Param_ = value; }
 
-        __declspec(property(get=get_BytesParam)) std::vector<byte> const & BytesParam;
-        std::vector<byte> const & get_BytesParam() const { return bytesParam_; }
+        __declspec(property(get=get_BytesParam)) std::vector<std::byte> const & BytesParam;
+        std::vector<std::byte> const & get_BytesParam() const { return bytesParam_; }
         
         std::wstring && TakePropertyName() { return std::move(propertyName_); }
-        std::vector<byte> && TakeBytesParam() { return std::move(bytesParam_); }
+        std::vector<std::byte> && TakeBytesParam() { return std::move(bytesParam_); }
 
         bool IsValid() const;
         bool ValidatePropertyName() const;
@@ -91,7 +92,7 @@ namespace Naming
         std::int64_t int64Param_;
 
         // C2621
-        std::vector<byte> bytesParam_;
+        std::vector<std::byte> bytesParam_;
         std::wstring customTypeId_;
     };
 }

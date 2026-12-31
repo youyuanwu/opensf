@@ -3,6 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstddef>
+#include <vector>
+
 namespace Naming
 { 
     class ServiceGroupServiceDescription
@@ -31,7 +34,7 @@ namespace Naming
         Common::NamingUri nameServiceGroupUri_;
 
         
-        std::vector<byte> serializedServiceGroupDescription_;
+        std::vector<std::byte> serializedServiceGroupDescription_;
         
         Common::ReferencePointer<FABRIC_SERVICE_DESCRIPTION> serviceDescription_;
         ServiceModel::CServiceGroupDescription serviceGroupDescription_;

@@ -113,7 +113,7 @@ ktl::Task StoreConditionalGetAsyncInternal(
     if (result)
     {
         size_t objHandle = 0;
-        byte* buffer = (byte*)kvpair.get_Value()->GetBuffer();
+        std::byte* buffer = (std::byte*)kvpair.get_Value()->GetBuffer();
         ULONG bufferLength = kvpair.get_Value()->QuerySize();
 #ifdef FEATURE_CACHE_OBJHANDLE
         objHandle = *(size_t*)buffer;
@@ -164,7 +164,7 @@ ktl::Task StoreAddAsyncInternal(
     auto buffer = bufferSptr->GetBuffer();
 #ifdef FEATURE_CACHE_OBJHANDLE
     *(size_t*)buffer = objectHandle;
-    buffer = (byte*)buffer + sizeof(size_t);
+    buffer = (std::byte*)buffer + sizeof(size_t);
 #endif
     memcpy(buffer, bytes, bytesLength);
 
@@ -238,7 +238,7 @@ ktl::Task StoreConditionalUpdateAsyncInternal(
     auto buffer = bufferSptr->GetBuffer();
 #ifdef FEATURE_CACHE_OBJHANDLE
     *(size_t*)buffer = objectHandle;
-    buffer = (byte*)buffer + sizeof(size_t);
+    buffer = (std::byte*)buffer + sizeof(size_t);
 #endif
     memcpy(buffer, bytes, bytesLength);
 

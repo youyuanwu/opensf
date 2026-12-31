@@ -30,6 +30,8 @@ Abstract:
 #include <ktlevents.um.h>
 #endif
 
+import std;
+
 NTSTATUS
 SlowCrc32(
     /* [in][byte_count(Size)] */ VOID* Buffer,
@@ -43,7 +45,7 @@ SlowCrc32(
     ULONG i;
     ULONG crc;
     ULONG j;
-    UCHAR* p;
+    std::byte* p;
 
     crcTable = _newArray<ULONG>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), 256);
     if (!crcTable) {
@@ -66,9 +68,9 @@ SlowCrc32(
     }
 
     crc = 0xFFFFFFFF;
-    p = (UCHAR*) Buffer;
+    p = (std::byte*) Buffer;
     for (i = 0; i < Size; i++) {
-        crc = crcTable[(crc^(*p++))&0xff]^(crc>>8);
+        crc = crcTable[(crc ^ std::to_integer<unsigned int>(*p++))&0xff]^(crc>>8);
     }
     crc = (crc^0xFFFFFFFF);
 
@@ -94,7 +96,7 @@ SlowCrc64(
     ULONG i;
     ULONGLONG crc;
     ULONG j;
-    UCHAR* p;
+    std::byte* p;
 
     crcTable = _newArray<ULONGLONG>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), 256);
     if (!crcTable) {
@@ -117,9 +119,9 @@ SlowCrc64(
     }
 
     crc = 0xFFFFFFFFFFFFFFFF;
-    p = (UCHAR*) Buffer;
+    p = (std::byte*) Buffer;
     for (i = 0; i < Size; i++) {
-        crc = crcTable[(crc^(*p++))&0xff]^(crc>>8);
+        crc = crcTable[(crc ^ std::to_integer<unsigned int>(*p++))&0xff]^(crc>>8);
     }
     crc = (crc^0xFFFFFFFFFFFFFFFF);
 
@@ -143,7 +145,7 @@ KChecksumTestX(
     const ULONG TestSize = 0x1000;
     NTSTATUS status = STATUS_SUCCESS;
     KBuffer::SPtr buffer;
-    UCHAR* buf;
+    std::byte* buf;
     ULONG i;
     ULONG splitPoint;
     ULONG crc32first;
@@ -166,14 +168,14 @@ KChecksumTestX(
         goto Finish;
     }
 
-    buf = (UCHAR*) buffer->GetBuffer();
+    buf = (std::byte*) buffer->GetBuffer();
 
     //
     // Set the buffer to a known pattern.
     //
 
     for (i = 0; i < TestSize; i++) {
-        buf[i] = (UCHAR) (i + 9);
+        buf[i] = static_cast<std::byte>(i + 9);
     }
 
     //

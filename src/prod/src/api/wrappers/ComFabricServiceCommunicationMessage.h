@@ -37,9 +37,9 @@ namespace Api
     private:
         Common::ReferencePointer<FABRIC_MESSAGE_BUFFER> body_;
         Common::ReferencePointer<FABRIC_MESSAGE_BUFFER>  headers_;
-        std::vector<::byte> bodyBytes_;
+        std::vector<std::byte> bodyBytes_;
         Common::ScopedHeap heap_;
         void SetBodyBuffer(std::vector<Common::const_buffer> const & body, std::size_t size);
-        void SetHeaderBuffer(/* [in] */ std::vector<::byte> const & vector);
+        void SetHeaderBuffer(/* [in] */ std::vector<std::byte> const & vector);
     };
 }

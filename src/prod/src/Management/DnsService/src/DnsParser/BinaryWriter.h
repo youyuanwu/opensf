@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace DNS
@@ -37,9 +38,9 @@ namespace DNS
         template<class T>
         bool Write(/* [in] */ T value);
 
-        char* GetBuffer() { return static_cast<char*>(_buffer.GetBuffer()); }
+        std::byte* GetBuffer() { return static_cast<std::byte*>(_buffer.GetBuffer()); }
 
-        char* GetWriteBuffer() { return static_cast<char*>(GetBuffer() + _writePosition); }
+        std::byte* GetWriteBuffer() { return GetBuffer() + _writePosition; }
 
         std::uint32_t Size() const { return _buffer.QuerySize(); }
 

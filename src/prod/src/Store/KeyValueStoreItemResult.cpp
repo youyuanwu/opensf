@@ -42,7 +42,7 @@ KeyValueStoreItemResult::KeyValueStoreItemResult(
     // initialize item
     item_.Reserved = NULL;
     item_.Metadata = &itemMetadata_;
-    item_.Value = value_.data();
+    item_.Value = reinterpret_cast<decltype(item_.Value)>(value_.data());
 }
 
 KeyValueStoreItemResult::~KeyValueStoreItemResult()

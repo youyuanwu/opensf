@@ -158,10 +158,10 @@ namespace TStoreTests
             //store the int data in the beginning of the buffer.
             buffer[0] = valueToStoreInTheBuffer;
 
-            auto byteBuffer = static_cast<std::uint8_t *>(bufferSptr->GetBuffer());
+            auto byteBuffer = static_cast<std::byte *>(bufferSptr->GetBuffer());
             for (int i = sizeof(int); i < sizeOfBuffer; i++)
             {
-                byteBuffer[i] = 0;
+                byteBuffer[i] = std::byte{};
             }
 
             return bufferSptr;
@@ -569,10 +569,10 @@ namespace TStoreTests
             /* [in] */ std::uint32_t valueSize)   // The stated serialized size
          {
             KBuffer::SPtr valueBufferSPtr = MakeCustomSizeBufferWithIntVal(bufferSize, 1);
-            std::uint8_t* valueArray = static_cast<std::uint8_t*>(valueBufferSPtr->GetBuffer());
+            std::byte* valueArray = static_cast<std::byte*>(valueBufferSPtr->GetBuffer());
             for (std::uint32_t i = 0; i < bufferSize; i++)
             {
-                valueArray[i] = 1;
+                valueArray[i] = std::byte{1};
             }
 
             KSharedPtr<InsertedVersionedItem<KBuffer::SPtr>> valueSPtr = nullptr;
@@ -617,11 +617,11 @@ namespace TStoreTests
 
             KBuffer::SPtr resultBufferSPtr = co_await fileSPtr->ReadValueAsync<KSharedPtr<KBuffer>>(*itemSPtr, *stateSerializer);
 
-            std::uint8_t* result = static_cast<std::uint8_t*>(resultBufferSPtr->GetBuffer());
+            std::byte* result = static_cast<std::byte*>(resultBufferSPtr->GetBuffer());
             CODING_ERROR_ASSERT(resultBufferSPtr->QuerySize() == bufferSize);
             for (std::uint32_t i = 0; i < bufferSize; i++)
             {
-                CODING_ERROR_ASSERT(result[i] == 1);
+                CODING_ERROR_ASSERT(result[i] == std::byte{1});
             }
             
             co_await fileSPtr->StreamPoolSPtr->ReleaseStreamAsync(*streamSPtr);
@@ -647,10 +647,10 @@ namespace TStoreTests
                 ktl::StatusCode status = KBuffer::Create(bufferSize, valueBufferSPtr, GetAllocator());
                 CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-                std::uint8_t* valueArray = static_cast<std::uint8_t*>(valueBufferSPtr->GetBuffer());
+                std::byte* valueArray = static_cast<std::byte*>(valueBufferSPtr->GetBuffer());
                 for (std::uint32_t j = 0; j < bufferSize; j++)
                 {
-                    valueArray[j] = 1;
+                    valueArray[j] = std::byte{1};
                 }
 
                 KSharedPtr<InsertedVersionedItem<KBuffer::SPtr>> valueSPtr = nullptr;
@@ -703,11 +703,11 @@ namespace TStoreTests
                 VersionedItem<KBuffer::SPtr>::SPtr itemSPtr((*itemsArray)[i].RawPtr());
                 KBuffer::SPtr resultBufferSPtr = co_await fileSPtr->ReadValueAsync<KSharedPtr<KBuffer>>(*itemSPtr, *stateSerializer);
 
-                std::uint8_t* result = static_cast<std::uint8_t*>(resultBufferSPtr->GetBuffer());
+                std::byte* result = static_cast<std::byte*>(resultBufferSPtr->GetBuffer());
                 CODING_ERROR_ASSERT(resultBufferSPtr->QuerySize() == eachItemBufferSize);
                 for (std::uint32_t j = 0; j < eachItemBufferSize; j++)
                 {
-                    CODING_ERROR_ASSERT(result[j] == 1);
+                    CODING_ERROR_ASSERT(result[j] == std::byte{1});
                 }
             }
             

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Transport
 {
     class SecurityHeader : public MessageHeader<MessageHeaderId::MessageSecurity>, public Serialization::FabricSerializable
@@ -51,19 +52,19 @@ namespace Transport
 
         __declspec(property(get=getHeaderSecurity)) ProtectionLevel::Enum MessageHeaderProtectionLevel;
         __declspec(property(get=getBodySecurity)) ProtectionLevel::Enum MessageBodyProtectionLevel;
-        __declspec(property(get=getHeaderToken)) std::vector<byte> & HeaderToken;
-        __declspec(property(get=getHeaderData)) std::vector<byte> & HeaderData;
-        __declspec(property(get=getHeaderPadding)) std::vector<byte> & HeaderPadding;
-        __declspec(property(get=getBodyToken)) std::vector<byte> & BodyToken;
-        __declspec(property(get=getBodyPadding)) std::vector<byte> & BodyPadding;
+        __declspec(property(get=getHeaderToken)) std::vector<std::byte> & HeaderToken;
+        __declspec(property(get=getHeaderData)) std::vector<std::byte> & HeaderData;
+        __declspec(property(get=getHeaderPadding)) std::vector<std::byte> & HeaderPadding;
+        __declspec(property(get=getBodyToken)) std::vector<std::byte> & BodyToken;
+        __declspec(property(get=getBodyPadding)) std::vector<std::byte> & BodyPadding;
 
         ProtectionLevel::Enum getHeaderSecurity() const { return headerSecurity_; }
         ProtectionLevel::Enum getBodySecurity() const { return bodySecurity_; }
-        std::vector<byte> & getHeaderToken() { return headerToken_; }
-        std::vector<byte> & getHeaderData() { return headerData_; }
-        std::vector<byte> & getHeaderPadding() { return headerPadding_; }
-        std::vector<byte> & getBodyToken() { return bodyToken_; }
-        std::vector<byte> & getBodyPadding() { return bodyPadding_; }
+        std::vector<std::byte> & getHeaderToken() { return headerToken_; }
+        std::vector<std::byte> & getHeaderData() { return headerData_; }
+        std::vector<std::byte> & getHeaderPadding() { return headerPadding_; }
+        std::vector<std::byte> & getBodyToken() { return bodyToken_; }
+        std::vector<std::byte> & getBodyPadding() { return bodyPadding_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
         {
@@ -88,11 +89,11 @@ namespace Transport
     private:
         ProtectionLevel::Enum headerSecurity_;
         ProtectionLevel::Enum bodySecurity_;
-        std::vector<byte> headerToken_;
-        std::vector<byte> headerData_;
-        std::vector<byte> headerPadding_;
-        std::vector<byte> bodyToken_;
-        std::vector<byte> bodyPadding_;
+        std::vector<std::byte> headerToken_;
+        std::vector<std::byte> headerData_;
+        std::vector<std::byte> headerPadding_;
+        std::vector<std::byte> bodyToken_;
+        std::vector<std::byte> bodyPadding_;
 
     };
 }

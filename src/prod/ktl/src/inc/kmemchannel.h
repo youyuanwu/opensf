@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <span>
 #include <vector>
@@ -38,14 +39,14 @@ public:
     std::uint32_t GetBlockCount() const { return static_cast<std::uint32_t>(_blocks.size()); }
     ktl::StatusCode GetBlock(/* [in] */ std::uint32_t index, /* [out] */ KMemRef& block) const;
     // Append a filled segment without copying. Its owner must keep it alive until reset.
-    ktl::StatusCode CaptureBorrowed(std::span<std::uint8_t> bytes);
+    ktl::StatusCode CaptureBorrowed(std::span<std::byte> bytes);
     ktl::StatusCode TakeBlocks(KMemChannel& source);
 
 private:
     struct Block
     {
-        std::unique_ptr<std::uint8_t[]> owner;
-        std::span<std::uint8_t> bytes;
+        std::unique_ptr<std::byte[]> owner;
+        std::span<std::byte> bytes;
         std::uint32_t offset;
     };
 

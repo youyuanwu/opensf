@@ -513,7 +513,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & key,
-    /* [out] */ std::vector<::byte> & value,
+    /* [out] */ std::vector<std::byte> & value,
     /* [out] */ std::int64_t & operationLsn)
 {
     FILETIME unusedLastModified;
@@ -524,7 +524,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & key,
-    /* [out] */ std::vector<::byte> & value,
+    /* [out] */ std::vector<std::byte> & value,
     /* [out] */ std::int64_t & operationLsn,
     /* [out] */ FILETIME & lastModified)
 {

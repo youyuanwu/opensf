@@ -79,7 +79,7 @@ namespace Common
         StringWriter w(str);
         for (auto b : buf)
         {
-            w.WriteNumber(b, hexByteFormat, false);
+            w.WriteNumber(std::to_integer<unsigned int>(b), hexByteFormat, false);
         }
 
         return str;
@@ -109,7 +109,7 @@ namespace Common
         w.Write(", bytes=");
         for (auto ptr = data_; ptr < end(); ++ptr)
         {
-            w.WriteNumber(*ptr, hexByteFormat, false);
+            w.WriteNumber(std::to_integer<unsigned int>(*ptr), hexByteFormat, false);
         }
     }
 
@@ -122,7 +122,7 @@ namespace Common
         w.Write(", bytes=");
         for (auto ptr = cbegin(); ptr != cend(); ++ptr)
         {
-            w.WriteNumber(*ptr, hexByteFormat, false);
+            w.WriteNumber(std::to_integer<unsigned int>(*ptr), hexByteFormat, false);
         }
     }
 
@@ -159,7 +159,7 @@ namespace Common
         return bio; 
     }
 
-    BioUPtr CreateBioMemFromBufferAndSize(unsigned char const* buffer, std::size_t size)
+    BioUPtr CreateBioMemFromBufferAndSize(std::byte const* buffer, std::size_t size)
     {
         BioUPtr bio(BIO_new(BIO_s_mem()));
         if (!bio)

@@ -801,7 +801,7 @@ namespace Store
         /* [in] */ TransactionSPtr const & tx,
         /* [in] */ std::wstring const & type,
         /* [in] */ std::wstring const & key,
-        /* [out] */ std::vector<byte> & value,
+        /* [out] */ std::vector<std::byte> & value,
         /* [out] */ std::int64_t & operationLsn)
     {
         EnumerationSPtr enumSPtr;
@@ -910,7 +910,7 @@ namespace Store
                 ReplicationOperationType::Insert,
                 type, 
                 key, 
-                reinterpret_cast<byte const *>(value), 
+                reinterpret_cast<std::byte const *>(value),
                 valueSizeInBytes,
                 currStoreFiletime));
         }
@@ -982,7 +982,7 @@ namespace Store
                 key, 
                 checkSequenceNumber, 
                 newKey, 
-                reinterpret_cast<byte const *>(newValue), 
+                reinterpret_cast<std::byte const *>(newValue),
                 valueSizeInBytes,
                 ILocalStore::OperationNumberUnspecified,
                 &currStoreFiletime);
@@ -995,7 +995,7 @@ namespace Store
                 type, 
                 key, 
                 newKey,
-                reinterpret_cast<byte const *>(newValue),
+                reinterpret_cast<std::byte const *>(newValue),
                 valueSizeInBytes,
                 currStoreFiletime));
         }
@@ -2340,7 +2340,7 @@ namespace Store
 
             if (useVersion1Format && !parsedVersion1)
             {
-                std::vector<byte> currentData;
+                std::vector<std::byte> currentData;
                 error = enumSPtr->CurrentValue(currentData);
                 if (!error.IsSuccess()) { return error; }
 
@@ -2847,7 +2847,7 @@ namespace Store
         {
             std::wstring type;
             std::wstring key;
-            std::vector<byte> data;
+            std::vector<std::byte> data;
             FABRIC_SEQUENCE_NUMBER lsn;
             FILETIME lastModifiedOnPrimary;
 
@@ -4542,8 +4542,8 @@ namespace Store
             // for the value or empty byte arrays, 
             // so insert a single '0' byte for NULL
             //
-            std::vector<byte> bytes;
-            bytes.push_back(0);
+            std::vector<std::byte> bytes;
+            bytes.push_back(std::byte{});
             error = this->LocalStore->Insert(
                 txSPtr,
                 Constants::TombstoneDataType,
@@ -4604,7 +4604,7 @@ namespace Store
 
         tombstoneKey = tombstone->Key;
 
-        std::vector<byte> buffer;
+        std::vector<std::byte> buffer;
         auto error = FabricSerializer::Serialize(tombstone.get(), buffer);
         if (!error.IsSuccess()) { return error; }
 
@@ -4659,7 +4659,7 @@ namespace Store
             // Validate the existing tombstone and overwrite if we ever find one that
             // already exists.
             //
-            std::vector<byte> existingBuffer;
+            std::vector<std::byte> existingBuffer;
             error = enumSPtr->CurrentValue(existingBuffer);
             if (!error.IsSuccess()) { return error; }
 
@@ -6540,7 +6540,7 @@ namespace Store
         }
 
         int fileSize = static_cast<int>(file.size());
-        std::vector<byte> buffer(fileSize);
+        std::vector<std::byte> buffer(fileSize);
 
         int bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize);
         if (bytesRead <= 0)

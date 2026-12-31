@@ -204,7 +204,7 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateSPtr(FABRIC_HEALTH_RE
 Common::SfStatus EntityHealthInformation::GetTypeInformation(
     /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<Serialization::UChar const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::byte const *>(&kind_);
     typeInformation.length = sizeof(kind_);   
     return FabricSerializationStatus::Success;
 }

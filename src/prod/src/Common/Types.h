@@ -32,8 +32,6 @@ typedef CERT_CHAIN_CONTEXT const * PCCERT_CHAIN_CONTEXT;
 
 #endif
 
-typedef std::vector<char> cbuffer;
-
 namespace Common
 {
 #ifdef PLATFORM_UNIX

@@ -21,7 +21,6 @@ using boost::ut::fatal;
 
 namespace Naming
 {
-    using ::byte;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -117,7 +116,7 @@ namespace Naming
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<byte>());
+                std::vector<std::byte>());
 
             NodeInstance nodeInstance(nodeConfig.Id, SequenceNumber::GetNext());
             result->nodeConfig_ = std::make_shared<FabricNodeConfig>();
@@ -408,7 +407,7 @@ namespace Naming
             EnumerateSubNamesToken const & token,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
-        static std::vector<byte> GetBytes(std::wstring const & content);
+        static std::vector<std::byte> GetBytes(std::wstring const & content);
 
         FauxStore store_;
         RootSPtr root_;
@@ -593,7 +592,7 @@ namespace Naming
         // Unsuccessful batch: check operation fails, no put operation should be executed
         {
             Trace.WriteInfo("ClientAndEntreeCommunicationTestSource", "****Submit batch1");
-            std::vector<byte> data;
+            std::vector<std::byte> data;
             NamePropertyOperationBatch batch(nameToTest);
             batch.AddPutPropertyOperation(property1, std::move(data), ::FABRIC_PROPERTY_TYPE_BINARY);
             batch.AddCheckExistenceOperation(property1, true);
@@ -739,19 +738,19 @@ namespace Naming
             psd).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd;
         expect(PartitionedServiceDescriptor::Create(
-            ServiceDescription(L"InvalidName", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<byte>()),
+            ServiceDescription(L"InvalidName", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<std::byte>()),
             0,
             100,
             invalidPsd).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd2;
         expect(PartitionedServiceDescriptor::Create(
-            ServiceDescription(L"fabric:/Crocodile/Belltown/", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<byte>()),
+            ServiceDescription(L"fabric:/Crocodile/Belltown/", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<std::byte>()),
             0,
             100,
             invalidPsd2).IsSuccess()) << fatal;
         PartitionedServiceDescriptor invalidPsd3;
         expect(PartitionedServiceDescriptor::Create(
-            ServiceDescription(L"fabric:\bMoore", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<byte>()),
+            ServiceDescription(L"fabric:\bMoore", 0, 0, 5, 5, 5, false, false, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"Test"), std::vector<Reliability::ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<Reliability::ServiceLoadMetricDescription>(), 0, std::vector<std::byte>()),
             0,
             100,
             invalidPsd3).IsSuccess()) << fatal;
@@ -1068,7 +1067,7 @@ namespace Naming
             0, 
             std::vector<Reliability::ServiceLoadMetricDescription>(),
             0,
-            std::vector<byte>());
+            std::vector<std::byte>());
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousCreateName(
@@ -1364,14 +1363,9 @@ namespace Naming
         expect(store_.NameExists(nameToTest)) << fatal;
     }
 
-    std::vector<byte> ClientAndEntreeCommunicationTest::GetBytes(std::wstring const & content)
+    std::vector<std::byte> ClientAndEntreeCommunicationTest::GetBytes(std::wstring const & content)
     {
-        std::vector<byte> data;
-        data.insert(
-            data.end(),
-            reinterpret_cast<BYTE const *>(content.c_str()),
-            reinterpret_cast<BYTE const *>(content.c_str() + content.size() + 1));
-
-        return std::move(data);
+        auto bytes = std::as_bytes(std::span(content.c_str(), content.size() + 1));
+        return {bytes.begin(), bytes.end()};
     }
 }

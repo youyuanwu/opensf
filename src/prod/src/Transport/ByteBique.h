@@ -5,12 +5,13 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Transport
 {
-    typedef Common::bique<byte> ByteBique;
-    typedef Common::bique<byte>::iterator ByteBiqueIterator;
-    typedef Common::bique<byte>::const_iterator ByteBiqueConstIterator;
-    typedef Common::BiqueRange<byte> ByteBiqueRange;
+    typedef Common::bique<std::byte> ByteBique;
+    typedef Common::bique<std::byte>::iterator ByteBiqueIterator;
+    typedef Common::bique<std::byte>::const_iterator ByteBiqueConstIterator;
+    typedef Common::BiqueRange<std::byte> ByteBiqueRange;
 
     extern ByteBique EmptyByteBique;
     extern const ByteBiqueRange EmptyByteBiqueRange;

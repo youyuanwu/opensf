@@ -50,7 +50,6 @@ using namespace ResourceMonitor;
 
 namespace Management
 {
-    using ::byte;
 
     static StringLiteral const TraceManagementSubsystem("ManagementSubsystem");
 
@@ -1877,7 +1876,7 @@ namespace Management
             0, // scaleout count
             std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>());
+            std::vector<std::byte>());
     }
 
     //
@@ -1934,7 +1933,7 @@ namespace Management
             0, // scaleout count
             std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>(),
+            std::vector<std::byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2001,7 +2000,7 @@ namespace Management
             0, // scaleout count
             std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>(),
+            std::vector<std::byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2138,8 +2137,8 @@ namespace Management
 
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
-        const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceConfig.SectionName.c_str());
-        std::vector<byte> configSectionNameSerialized(
+        const std::byte *configSectionNameBuffer = reinterpret_cast<const std::byte *>(serviceConfig.SectionName.c_str());
+        std::vector<std::byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceConfig.SectionName.size() * sizeof(wchar_t));
 
@@ -2187,8 +2186,8 @@ namespace Management
 
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
-        const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        std::vector<byte> configSectionNameSerialized(
+        const std::byte *configSectionNameBuffer = reinterpret_cast<const std::byte *>(serviceName.c_str());
+        std::vector<std::byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2234,8 +2233,8 @@ namespace Management
 
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
-        const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        std::vector<byte> configSectionNameSerialized(
+        const std::byte *configSectionNameBuffer = reinterpret_cast<const std::byte *>(serviceName.c_str());
+        std::vector<std::byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2281,8 +2280,8 @@ namespace Management
 
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
-        const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        std::vector<byte> configSectionNameSerialized(
+        const std::byte *configSectionNameBuffer = reinterpret_cast<const std::byte *>(serviceName.c_str());
+        std::vector<std::byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2323,8 +2322,8 @@ namespace Management
 
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
-        const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        std::vector<byte> configSectionNameSerialized(
+        const std::byte *configSectionNameBuffer = reinterpret_cast<const std::byte *>(serviceName.c_str());
+        std::vector<std::byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2384,8 +2383,8 @@ namespace Management
 
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
-        const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        std::vector<byte> configSectionNameSerialized(
+        const std::byte *configSectionNameBuffer = reinterpret_cast<const std::byte *>(serviceName.c_str());
+        std::vector<std::byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2419,8 +2418,8 @@ namespace Management
     {
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
-        const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        std::vector<byte> configSectionNameSerialized(
+        const std::byte *configSectionNameBuffer = reinterpret_cast<const std::byte *>(serviceName.c_str());
+        std::vector<std::byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2472,7 +2471,7 @@ namespace Management
             0, // scaleout count
             std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>(),
+            std::vector<std::byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2542,7 +2541,7 @@ namespace Management
             0, // scaleout count
             std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>(),
+            std::vector<std::byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2596,7 +2595,7 @@ namespace Management
             0, // scaleout count
             std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>(),
+            std::vector<std::byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2650,7 +2649,7 @@ namespace Management
             0, // scaleout count
             std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>(),
+            std::vector<std::byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2704,7 +2703,7 @@ namespace Management
             0, // scaleout count
             std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
-            std::vector<byte>(),
+            std::vector<std::byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 

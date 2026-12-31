@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -89,7 +90,7 @@ namespace Common
         }
 
         template<>
-        static SfResult Set<byte>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<std::uint8_t>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
             SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
@@ -98,8 +99,8 @@ namespace Common
             if (dblValue < 0) { return HResultValues::OperationFailed; }
             if (dblValue > UCHAR_MAX) { return HResultValues::OperationFailed; }
 
-            byte* pnData = (byte*)pData;
-            *pnData = (byte)dblValue;
+            std::uint8_t* pnData = (std::uint8_t*)pData;
+            *pnData = (std::uint8_t)dblValue;
             return hr;
         }
                 
@@ -757,7 +758,7 @@ namespace Common
         // array deserialization for it.
         //
         template<>
-        static SfResult SetArray<unsigned char>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetArray<std::byte>(JsonReaderVisitor *pVisitor, void *pData)
         {
             JsonTokenType tokenType;
 
@@ -769,7 +770,7 @@ namespace Common
 
             if(tokenType != JsonTokenType_BeginArray) { return HResultValues::OperationFailed; }
 
-            std::vector<unsigned char> *objectArray = static_cast<std::vector<unsigned char> *>(pData);
+            std::vector<std::byte> *objectArray = static_cast<std::vector<std::byte> *>(pData);
 
             pVisitor->m_pReader->Read();
             hr = pVisitor->m_pReader->GetTokenType(&tokenType);
@@ -782,7 +783,7 @@ namespace Common
                 hr = Set<Win32Long>(pVisitor, (void*)&value);
                 if (hr < 0) { return hr; }
 
-                objectArray->push_back(static_cast<unsigned char>(value));
+                objectArray->push_back(static_cast<std::byte>(value));
                 pVisitor->m_pReader->Read();
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
                 if (hr < 0) { return hr; }

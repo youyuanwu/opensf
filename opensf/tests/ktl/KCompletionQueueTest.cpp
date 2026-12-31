@@ -58,7 +58,7 @@ extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t
         return page + 1;
     case 3:
         KInvariant(offset == start + page + 1 && count == 1);
-        KInvariant(buffers[0].iov_len == page - 1 && *static_cast<char*>(buffers[0].iov_base) == 'B');
+        KInvariant(buffers[0].iov_len == page - 1 && *static_cast<std::byte*>(buffers[0].iov_base) == std::byte{'B'});
         return page - 1;
     default:
         errno = ENOSPC;
@@ -207,8 +207,8 @@ static void CheckUserTransfers()
     KInvariant(opensf::os::last_error() == opensf::win32::AlreadyAssigned);
 
     const auto page = getpagesize();
-    std::vector<char> data(2 * page);
-    data[page + 1] = 'B';
+    std::vector<std::byte> data(2 * page);
+    data[page + 1] = std::byte{'B'};
     KXMFileOffset fragments[] = {{reinterpret_cast<std::uintptr_t>(data.data()), 0, 1},
                                  {reinterpret_cast<std::uintptr_t>(data.data() + page), 0, 1}};
     OVERLAPPED request{};

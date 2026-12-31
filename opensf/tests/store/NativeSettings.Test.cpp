@@ -18,7 +18,7 @@ namespace
             std::uint32_t size = 0;
             expect(Store::CollectOperationBuffers(segments, 3, buffers, size).IsSuccess()) << fatal;
             expect(size == UINT32_MAX && buffers.size() == 3) << fatal;
-            expect(buffers[0].buffer == &byte && buffers[1].length == 0 && buffers[2].length == 1);
+            expect(buffers[0].buffer == reinterpret_cast<std::byte *>(&byte) && buffers[1].length == 0 && buffers[2].length == 1);
 
             segments[2].BufferSize = 2;
             auto error = Store::CollectOperationBuffers(segments, 3, buffers, size);

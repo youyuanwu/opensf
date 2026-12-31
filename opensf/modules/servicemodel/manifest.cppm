@@ -120,7 +120,6 @@ export namespace ServiceModel::ContainerIsolationMode
 
 export namespace ServiceModel
 {
-    using ::byte;
     using ::ServiceModel::StringList;
     using ::ServiceModel::ApplicationTypeQueryContinuationToken;
     using ::ServiceModel::ApplicationDefaultServiceDescription;

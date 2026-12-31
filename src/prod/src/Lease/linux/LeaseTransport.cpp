@@ -89,7 +89,7 @@ NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, /* [in] */ TRANSPOR
             totalBytes += buffer.size();
         }
 
-        auto bufUPtr = std::make_unique<BYTE[]>(totalBytes);
+        auto bufUPtr = std::make_unique<std::byte[]>(totalBytes);
         auto buf = bufUPtr.get(); 
 
         auto ptr = buf;

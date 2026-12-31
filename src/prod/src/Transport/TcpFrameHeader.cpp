@@ -23,7 +23,7 @@ namespace Transport
             "unepxected TcpFrameHeader size");
     }
 
-    TcpFrameHeader::TcpFrameHeader(MessageUPtr const & message, byte securityProviderMask)
+    TcpFrameHeader::TcpFrameHeader(MessageUPtr const & message, std::uint8_t securityProviderMask)
         : securityProviderMask_(securityProviderMask)
         , headerLength_((std::uint16_t)message->SerializedHeaderSize())
     {
@@ -45,12 +45,12 @@ namespace Transport
         return headerLength_;
     }
 
-    byte TcpFrameHeader::SecurityProviderMask() const
+    std::uint8_t TcpFrameHeader::SecurityProviderMask() const
     {
         return securityProviderMask_;
     }
 
-    byte TcpFrameHeader::SetFrameHeaderCRC()
+    std::uint8_t TcpFrameHeader::SetFrameHeaderCRC()
     {
         auto copy = *this;
         copy.frameHeaderCRC_ = 0;
@@ -61,7 +61,7 @@ namespace Transport
         return frameHeaderCRC_;
     }
 
-    bool TcpFrameHeader::Validate(bool firstFrame, byte expectedSecurityProviderMask, std::wstring const & traceId) const
+    bool TcpFrameHeader::Validate(bool firstFrame, std::uint8_t expectedSecurityProviderMask, std::wstring const & traceId) const
     {
         if (FrameHeaderCRC())
         {
@@ -129,8 +129,8 @@ namespace Transport
     std::string TcpFrameHeader::AddField(Common::TraceEvent & traceEvent, std::string const & name)
     {
         traceEvent.AddField<std::uint32_t>(name + ".len");
-        traceEvent.AddField<byte>(name + ".sp");
-        traceEvent.AddField<byte>(name + ".fhCRC");
+        traceEvent.AddField<std::uint8_t>(name + ".sp");
+        traceEvent.AddField<std::uint8_t>(name + ".fhCRC");
         traceEvent.AddField<std::uint16_t>(name + ".msLen");
         traceEvent.AddField<std::uint32_t>(name + ".fbCRC");
 
@@ -140,8 +140,8 @@ namespace Transport
     void TcpFrameHeader::FillEventData(Common::TraceEventContext & context) const
     {
         context.Write<std::uint32_t>(frameLength_);
-        context.Write<byte>(securityProviderMask_);
-        context.Write<byte>(frameHeaderCRC_);
+        context.Write<std::uint8_t>(securityProviderMask_);
+        context.Write<std::uint8_t>(frameHeaderCRC_);
         context.Write<std::uint16_t>(headerLength_);
         context.Write<std::uint32_t>(frameBodyCRC_);
     }

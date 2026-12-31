@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include "Common/Guid.h"
 
 namespace ServiceModel
@@ -75,7 +76,7 @@ namespace ServiceModel
         FABRIC_SERVICE_DESCRIPTION_KIND ServiceDescriptionType;
         std::wstring ServiceType; 
         std::wstring ServiceName; 
-        std::vector<byte> ServiceGroupMemberInitializationData;
+        std::vector<std::byte> ServiceGroupMemberInitializationData;
         std::vector<CServiceGroupMemberLoadMetricDescription> Metrics;
         unsigned int DefaultMoveCost;
     
@@ -173,7 +174,7 @@ namespace ServiceModel
     {
     public:
         unsigned char HasPersistedState;
-        std::vector<byte> ServiceGroupInitializationData;
+        std::vector<std::byte> ServiceGroupInitializationData;
         std::vector<CServiceGroupMemberDescription> ServiceGroupMemberData;
     
         FABRIC_FIELDS_03(
@@ -238,13 +239,13 @@ namespace ServiceModel
             return Common::ErrorCode::Success();
         }
 
-        static Common::ErrorCode Equals(std::vector<byte> const & first, std::vector<byte> const & second, bool ignoreMemberIdentifier)
+        static Common::ErrorCode Equals(std::vector<std::byte> const & first, std::vector<std::byte> const & second, bool ignoreMemberIdentifier)
         {
             CServiceGroupDescription deserializedFirst;
             CServiceGroupDescription deserializedSecond;
 
-            std::vector<byte> copyFirst(first);
-            std::vector<byte> copySecond(second);
+            std::vector<std::byte> copyFirst(first);
+            std::vector<std::byte> copySecond(second);
 
             Common::ErrorCode error = Common::FabricSerializer::Deserialize(deserializedFirst, copyFirst);
             ASSERT_IFNOT(error.IsSuccess(), "Could not deserialize first due to {0}.", error);

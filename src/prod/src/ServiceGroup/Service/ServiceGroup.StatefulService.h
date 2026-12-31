@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "ServiceGroup.AsyncOperations.h"
 #include "ServiceGroup.PerformanceCounters.h"
@@ -801,7 +802,7 @@ namespace ServiceGroup
         STDMETHOD(FinalConstruct)(/* [in] */ const AtomicGroupCopyState& atomicGroupCopyState);
         
     protected:
-        std::vector<byte> buffer_;
+        std::vector<std::byte> buffer_;
         FABRIC_OPERATION_DATA_BUFFER replicaBuffer_;
     };
 

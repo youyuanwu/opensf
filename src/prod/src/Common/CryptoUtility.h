@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <map>
 #include <memory>
@@ -257,7 +258,7 @@ namespace Common
             /* [out] */ SecureString & decryptedText);
 
         static Common::ErrorCode SignMessage(
-            unsigned char const* inputBuffer,
+            std::byte const* inputBuffer,
             size_t inputSize,
             char const* algOID,
             CertContextUPtr const & certContext,
@@ -275,7 +276,7 @@ namespace Common
         static Common::ErrorCode CreateAndACLPasswordFile(std::wstring const & passwordFilePath, SecureString & password, std::vector<std::wstring> const & machineAccountNamesForACL);
         static Common::ErrorCode GenerateRandomString(/* [out] */ SecureString & password);
         static void Base64StringToBytes(std::wstring const & encryptedValue, ByteBuffer & buffer);
-        static std::wstring BytesToBase64String(unsigned char const* bytesToEncode, unsigned int length);
+        static std::wstring BytesToBase64String(std::byte const* bytesToEncode, unsigned int length);
         static std::wstring CertToBase64String(CertContextUPtr const & cert);
 
     private:

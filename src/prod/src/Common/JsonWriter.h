@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <cstddef>
 #include "Common/ComBaseImports.h"
 import opensf.win32.scalars;
 import opensf.common.json.interfaces;
+#include <span>
 #include <string>
 #include <vector>
 #include <stddef.h>
@@ -156,11 +158,11 @@ namespace Common
 
     public:
 
-        HRESULT GetBytes(std::vector<BYTE> &bytes)
+        HRESULT GetBytes(std::vector<std::byte> &bytes)
         {
             if(IsComplete())
             {
-                bytes.assign(m_strBuffer.begin(), m_strBuffer.end());
+                bytes.assign_range(std::as_bytes(std::span(m_strBuffer)));
                 return S_OK;
             }
             else

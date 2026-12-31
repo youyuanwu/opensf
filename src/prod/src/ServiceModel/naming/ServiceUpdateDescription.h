@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "Common/ByteBufferTypes.h"
 
@@ -121,9 +122,9 @@ namespace Naming
         std::vector<Reliability::ServiceScalingPolicyDescription> const & get_ScalingPolicyWrapper() const { return scalingPolicies_; }
         void put_ScalingPolicyWrapper(std::vector<Reliability::ServiceScalingPolicyDescription> const & value) { scalingPolicies_ = value; }
 
-        __declspec(property(get=get_InitializationData, put=put_InitializationData)) std::shared_ptr<std::vector<byte>> const & InitializationData;
-        std::shared_ptr<std::vector<byte>> const & get_InitializationData() const { return initializationData_; }
-        void put_InitializationData(std::shared_ptr<std::vector<byte>> && value) { initializationData_ = std::move(value); }
+        __declspec(property(get=get_InitializationData, put=put_InitializationData)) std::shared_ptr<std::vector<std::byte>> const & InitializationData;
+        std::shared_ptr<std::vector<std::byte>> const & get_InitializationData() const { return initializationData_; }
+        void put_InitializationData(std::shared_ptr<std::vector<std::byte>> && value) { initializationData_ = std::move(value); }
 
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPTION const & updateDescription);
         Common::ErrorCode FromRepartitionDescription(FABRIC_SERVICE_PARTITION_KIND const publicKind, void * publicDescription);
@@ -241,6 +242,6 @@ namespace Naming
 
         std::shared_ptr<RepartitionDescription> repartitionDescription_;
         std::vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies_;
-        std::shared_ptr<std::vector<byte>> initializationData_;
+        std::shared_ptr<std::vector<std::byte>> initializationData_;
     };
 }

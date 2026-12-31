@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Management
 {
     namespace ClusterManager
@@ -34,7 +35,7 @@ namespace Management
 				std::wstring const & serviceDnsName,
                 std::wstring const & serviceType,
                 ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
-                std::vector<byte> const & initializationData)
+                std::vector<std::byte> const & initializationData)
                 : applicationName_(applicationName),
                 serviceName_(serviceName),
 				serviceDnsName_(serviceDnsName),
@@ -56,8 +57,8 @@ namespace Management
             std::wstring const & get_ServiceDnsName() const { return serviceDnsName_; }
             __declspec(property(get=get_ServiceDnsName)) std::wstring const & ServiceDnsName;
 
-            std::vector<byte> const & get_InitializationData() const { return initializationData_; }
-            __declspec(property(get=get_InitializationData)) std::vector<byte> const & InitializationData;
+            std::vector<std::byte> const & get_InitializationData() const { return initializationData_; }
+            __declspec(property(get=get_InitializationData)) std::vector<std::byte> const & InitializationData;
 
             __declspec (property(get = get_PackageActivationMode)) ServiceModel::ServicePackageActivationMode::Enum PackageActivationMode;
             ServiceModel::ServicePackageActivationMode::Enum get_PackageActivationMode() const { return servicePackageActivationMode_; }
@@ -69,7 +70,7 @@ namespace Management
             Common::NamingUri serviceName_;
 			std::wstring serviceDnsName_;
             std::wstring serviceType_;
-            std::vector<byte> initializationData_;
+            std::vector<std::byte> initializationData_;
             ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode_;
         };
     }

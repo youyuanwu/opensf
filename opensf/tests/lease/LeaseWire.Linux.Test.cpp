@@ -78,7 +78,7 @@ namespace
             endpoint.Port = 20018;
             constexpr std::uint8_t expected[]{'a', 0, 0, 0, 2, 0, 0x32, 0x4e};
             constexpr std::uint32_t size = sizeof(expected);
-            std::uint8_t storage[size + 1]{};
+            std::byte storage[size + 1]{};
             auto bytes = storage + 1;
             expect(ktl::status::succeeded(SerializeMessageListenEndPoint(&endpoint, bytes, size))) << fatal;
             expect(std::memcmp(bytes, expected, size) == 0);
@@ -105,7 +105,7 @@ namespace
                 4, 0, 0, 0, 'a', 0, 0, 0,
                 6, 0, 0, 0, 'b', 0, 'b', 0, 0, 0};
             constexpr std::uint32_t size = sizeof(expected);
-            std::uint8_t storage[size + 1]{};
+            std::byte storage[size + 1]{};
             auto bytes = storage + 1;
             expect(!ktl::status::succeeded(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size - 1)));
             expect(ktl::status::succeeded(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size))) << fatal;

@@ -71,7 +71,7 @@ ErrorCode CryptoBitBlob::Initialize(std::wstring const & hexString)
     while(!stringStream.eof())
     {
         unsigned int byteValue;
-        if((stringStream >> std::hex >> byteValue).fail() || (byteValue > std::numeric_limits<byte>().max()))
+        if((stringStream >> std::hex >> byteValue).fail() || (byteValue > std::numeric_limits<std::uint8_t>().max()))
         {
             TraceError(
                 TraceTaskCodes::Common,
@@ -82,7 +82,7 @@ ErrorCode CryptoBitBlob::Initialize(std::wstring const & hexString)
             return ErrorCodeValue::InvalidArgument;
         }
 
-        data_.push_back(static_cast<byte>(byteValue));
+        data_.push_back(static_cast<std::byte>(byteValue));
     }
 
     return ErrorCodeValue::Success;
@@ -94,7 +94,7 @@ void CryptoBitBlob::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     for (auto b : data_)
     {
-        std::uint64_t byteToWrite = b;
+        auto byteToWrite = std::to_integer<std::uint64_t>(b);
         w.WriteNumber(byteToWrite, hexByteFormat, false);
     }
 }
@@ -105,7 +105,7 @@ void CryptoBitBlob::WriteTo(TextWriter & w, FormatOptions const &) const
 
 ErrorCode CryptoBitBlob::InitializeAsSignatureHash(PCCertContext certContext)
 {
-    data_.resize(64/*512bit*/, 0);
+    data_.resize(64/*512bit*/);
 
     auto pbData = data_.data();
     auto cbData = (DWORD)data_.size();

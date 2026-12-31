@@ -136,7 +136,7 @@ class TSChangeHandler::StoreItem
 private:
     StoreItem(
         IStoreItemMetadataPtr const & metadata,
-        std::vector<::byte> && value,
+        std::vector<std::byte> && value,
         bool isDelete)
         : metadata_(metadata)
         , value_(std::move(value))
@@ -150,7 +150,7 @@ public:
 
     static IStoreItemPtr Create(
         IStoreItemMetadataPtr const & metadata,
-        std::vector<::byte> && value,
+        std::vector<std::byte> && value,
         bool isDelete)
     {
         auto item = std::shared_ptr<StoreItem>(new StoreItem(
@@ -183,8 +183,8 @@ public:
     // IStoreItem
     //
 
-    virtual std::vector<::byte> const & GetValue() const override { return value_; }
-    virtual std::vector<::byte> TakeValue() override { return std::move(value_); }
+    virtual std::vector<std::byte> const & GetValue() const override { return value_; }
+    virtual std::vector<std::byte> TakeValue() override { return std::move(value_); }
     virtual bool IsDelete() const override { return isDelete_; }
     virtual Api::IKeyValueStoreItemResultPtr ToKeyValueItem()
     {
@@ -199,7 +199,7 @@ public:
 
 private:
     IStoreItemMetadataPtr metadata_;
-    std::vector<::byte> value_;
+    std::vector<std::byte> value_;
     bool isDelete_;
 };
 
@@ -612,7 +612,7 @@ public:
 
         return StoreItem::Create(
             this->GetCurrentItemMetadata(),
-            item->IsDelete ? std::vector<::byte>() : this->ToByteVector(item->Value),
+            item->IsDelete ? std::vector<std::byte>() : this->ToByteVector(item->Value),
             item->IsDelete);
     }
 

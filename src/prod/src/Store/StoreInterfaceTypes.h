@@ -30,7 +30,6 @@ namespace Reliability::ReplicationComponent
 }
 namespace Store
 {
-    using ::byte;
     class MigrationQueryResult;
     using MigrationQueryResultSPtr = std::shared_ptr<MigrationQueryResult>;
 }

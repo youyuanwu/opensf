@@ -911,7 +911,7 @@ Return Value:
 --*/
 
 {
-    return _Compare(SearchRecord, (void*) ((std::uint8_t*) TableEntry - _LinksOffset));
+    return _Compare(SearchRecord, (void*) ((std::byte*) TableEntry - _LinksOffset));
 }
 
 std::int32_t
@@ -941,7 +941,7 @@ Return Value:
 --*/
 
 {
-    return _Compare((void*) ((std::uint8_t*) First - _LinksOffset), (void*) ((std::uint8_t*) Second - _LinksOffset));
+    return _Compare((void*) ((std::byte*) First - _LinksOffset), (void*) ((std::byte*) Second - _LinksOffset));
 }
 
 void

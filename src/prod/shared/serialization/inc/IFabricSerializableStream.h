@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include "ikbase.h"
 
 namespace Serialization
@@ -53,9 +54,9 @@ namespace Serialization
 
         virtual ktl::StatusCode ReadUChar(/* [out] */ std::uint8_t & field) = 0;
 
-        virtual ktl::StatusCode WriteUCharArray(/* [in] */ std::uint8_t * field, /* [in] */ std::uint32_t count) = 0;
+        virtual ktl::StatusCode WriteUCharArray(/* [in] */ std::byte * field, /* [in] */ std::uint32_t count) = 0;
 
-        virtual ktl::StatusCode ReadUCharArray(/* [out] */ std::uint8_t * field, /* [in][out] */ std::uint32_t & count) = 0;
+        virtual ktl::StatusCode ReadUCharArray(/* [out] */ std::byte * field, /* [in][out] */ std::uint32_t & count) = 0;
 
         virtual ktl::StatusCode WriteShort(/* [in] */ std::int16_t field) = 0;
 

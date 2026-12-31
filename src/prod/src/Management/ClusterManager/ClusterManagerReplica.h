@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 
@@ -218,7 +219,7 @@ namespace Management
                 std::wstring const & serviceDnsName,
                 ServiceModelTypeName const &,
                 ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
-                std::vector<byte> &&,
+                std::vector<std::byte> &&,
                 ClientRequestSPtr &&,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -733,7 +734,7 @@ namespace Management
             Common::ErrorCode ProcessServiceGroupFromTemplate(
                 Management::ClusterManager::StoreDataServiceTemplate &,
                 Common::NamingUri const &,
-                std::vector<byte> const & initializationData);
+                std::vector<std::byte> const & initializationData);
 
             Common::ErrorCode CheckCompletedApplicationContext(ApplicationContext const &) const;
             Common::ErrorCode CheckDeletableApplicationContext(ApplicationContext const &) const;

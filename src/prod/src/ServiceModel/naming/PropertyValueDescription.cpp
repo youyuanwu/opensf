@@ -49,28 +49,28 @@ namespace Naming
 
     ErrorCode Int64PropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
-        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
+        std::byte const * ptr = reinterpret_cast<std::byte const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(std::int64_t));
         return ErrorCode::Success();
     }
 
     ErrorCode DoublePropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
-        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
+        std::byte const * ptr = reinterpret_cast<std::byte const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(double));
         return ErrorCode::Success();
     }
 
     ErrorCode StringPropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
-        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(value_.data());
+        std::byte const * ptr = reinterpret_cast<std::byte const *>(value_.data());
         buffer = ByteBuffer(ptr, ptr + StringUtility::GetDataLength(value_.data()));
         return ErrorCode::Success();
     }
 
     ErrorCode GuidPropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
-        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
+        std::byte const * ptr = reinterpret_cast<std::byte const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(Guid));
         return ErrorCode::Success();
     }

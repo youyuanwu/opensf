@@ -13,7 +13,7 @@ namespace ServiceModelTests
         auto error = opensf::deserialize_json(endpoint, json);
         if (!error.IsSuccess()) { return error; }
 
-        std::vector<unsigned char> buffer;
+        std::vector<std::byte> buffer;
         error = Common::FabricSerializer::Serialize(&endpoint, buffer);
         if (!error.IsSuccess()) { return error; }
 

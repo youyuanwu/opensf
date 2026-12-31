@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Store
 {
     class MigrationInitData : public Serialization::FabricSerializable
@@ -11,8 +12,8 @@ namespace Store
     public:
         MigrationInitData();
 
-        Common::ErrorCode FromBytes(std::vector<byte> const &);
-        Common::ErrorCode ToBytes(/* [out] */ std::vector<byte> &);
+        Common::ErrorCode FromBytes(std::vector<std::byte> const &);
+        Common::ErrorCode ToBytes(/* [out] */ std::vector<std::byte> &);
         
         __declspec (property(get=get_TargetReplicaSetSize)) int TargetReplicaSetSize;
         int get_TargetReplicaSetSize() const { return targetReplicaSetSize_; }

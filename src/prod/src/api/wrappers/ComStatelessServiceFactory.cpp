@@ -52,13 +52,10 @@ HRESULT ComStatelessServiceFactory::CreateInstance(
     hr = NamingUri::TryParse(serviceName, "serviceName", parsedServiceName).ToHResult();
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    std::vector<::byte> initializationDataBytes;
+    std::vector<std::byte> initializationDataBytes;
     if (initializationDataLength > 0)
     {
-        initializationDataBytes.insert(
-            initializationDataBytes.end(), 
-            initializationData,
-            initializationData + initializationDataLength);
+        initializationDataBytes.assign_range(std::as_bytes(std::span(initializationData, initializationDataLength)));
     }
 
     IStatelessServiceInstancePtr serviceInstanceImpl;

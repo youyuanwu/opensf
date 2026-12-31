@@ -507,7 +507,7 @@ ErrorCode FabricClientProxy::EndGetServiceDescription(
 AsyncOperationSPtr FabricClientProxy::BeginPutProperty(
     NamingUri const & name,
     std::wstring const & propertyName,
-    std::vector<::byte> const & data,
+    std::vector<std::byte> const & data,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -518,7 +518,7 @@ AsyncOperationSPtr FabricClientProxy::BeginPutProperty(
         name.ToString(),
         propertyName);
 
-    std::vector<::byte> temp = data;
+    std::vector<std::byte> temp = data;
     return propertyMgmtClient_->BeginPutProperty(
         name,
         propertyName,

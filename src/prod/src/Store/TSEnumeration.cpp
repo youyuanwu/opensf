@@ -128,7 +128,7 @@ ErrorCode TSEnumeration::CurrentKey(/* [in][out] */ std::wstring & key)
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentValue(/* [in][out] */ std::vector<::byte> & value)
+ErrorCode TSEnumeration::CurrentValue(/* [in][out] */ std::vector<std::byte> & value)
 {
     value.clear();
 

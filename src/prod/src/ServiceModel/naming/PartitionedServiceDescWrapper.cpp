@@ -166,7 +166,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         initializationData_.clear();
         if (stateful->InitializationDataSize > 0)
         {
-            initializationData_.assign(stateful->InitializationData, stateful->InitializationData + stateful->InitializationDataSize);
+            initializationData_.assign_range(std::as_bytes(std::span(stateful->InitializationData, stateful->InitializationDataSize)));
         }
         targetReplicaSetSize_ = stateful->TargetReplicaSetSize;
         minReplicaSetSize_ = stateful->MinReplicaSetSize;
@@ -358,7 +358,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         initializationData_.clear();
         if (stateless->InitializationDataSize > 0)
         {
-            initializationData_.assign(stateless->InitializationData, stateless->InitializationData + stateless->InitializationDataSize);
+            initializationData_.assign_range(std::as_bytes(std::span(stateless->InitializationData, stateless->InitializationDataSize)));
         }
         instanceCount_ = stateless->InstanceCount;
 
@@ -544,7 +544,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
 
     for (std::size_t i = 0; i < initDataSize; i++)
     {
-        initData[i] = initializationData_[i];
+        initData[i] = std::to_integer<std::uint8_t>(initializationData_[i]);
     }
 
     if (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)

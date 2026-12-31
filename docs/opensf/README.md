@@ -100,7 +100,12 @@ For a nonstandard LLVM layout, pass
 Use `std::make_unique` for ordinary ownership. Where a reader must preserve
 the old `new T` default-initialization semantics, use
 `std::make_unique_for_overwrite<T>()` rather than value-initializing `T`.
-The byte readers borrow their input: use `std::span<byte const>` for
+Use `std::byte` for native binary buffers, including `Common::ByteBuffer`,
+and `std::as_bytes` or `std::as_writable_bytes` for views of existing storage.
+Keep `BYTE` and `::byte` at COM boundaries. Preserve the exact types required
+by external APIs, and use `std::uint8_t` for numeric fields such as wire tags.
+Serialize byte vectors as SF `UChar` arrays, not as sequences of enums.
+The byte readers borrow their input: use `std::span<std::byte const>` for
 contiguous bytes and `BiqueRangeReadStream::range` (a `std::ranges::subrange`)
 for fragmented buffers. Keep the backing storage alive through the last read.
 

@@ -941,7 +941,7 @@ void Cases::GuestServicesOutliveFactories()
         expect(stateless.CreateInstance(
             L"Guest", L"fabric:/app/guest", {}, partition, 1, instance).IsSuccess()) << fatal;
         expect(stateful.CreateReplica(
-            L"Guest", L"fabric:/app/guest", {0x80, 0xff}, partition, 2, replica).IsSuccess()) << fatal;
+            L"Guest", L"fabric:/app/guest", {std::byte{0x80}, std::byte{0xff}}, partition, 2, replica).IsSuccess()) << fatal;
     }
 
     auto close = [](auto const & service)

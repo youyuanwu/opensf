@@ -53,8 +53,8 @@ int KBufferComparer::CompareBuffers(/* [in] */ const KBuffer::SPtr& x, /* [in] *
         return -1;
     }
 
-    auto xBuffer = static_cast<unsigned char *>(x->GetBuffer());
-    auto yBuffer = static_cast<unsigned char *>(y->GetBuffer());
+    auto xBuffer = static_cast<std::byte *>(x->GetBuffer());
+    auto yBuffer = static_cast<std::byte *>(y->GetBuffer());
 
     std::uint32_t xSize = x->QuerySize();
     std::uint32_t ySize = y->QuerySize();

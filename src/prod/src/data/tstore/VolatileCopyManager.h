@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+
 #define VOLATILE_COPY_MANAGER_TAG 'gmCV'
 
 namespace Data
@@ -109,7 +111,7 @@ namespace Data
         private:
             VolatileStoreCopyOperation::Enum GetOperationType(KBuffer const & buffer)
             {
-                const unsigned char* bufferBytes = static_cast<const unsigned char *>(buffer.GetBuffer());
+                const std::byte* bufferBytes = static_cast<const std::byte *>(buffer.GetBuffer());
 
                 // Last byte of buffer has the operation type
                 VolatileStoreCopyOperation::Enum operation = static_cast<VolatileStoreCopyOperation::Enum>(bufferBytes[buffer.QuerySize() - 1]);

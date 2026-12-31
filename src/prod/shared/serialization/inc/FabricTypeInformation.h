@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Serialization
 {
     struct FabricTypeInformation
     {
-        std::uint8_t const * buffer;
+        std::byte const * buffer;
         std::uint32_t length;
         static std::uint32_t const LengthMax = 100 * 1024 * 1024; // 100 MB
 

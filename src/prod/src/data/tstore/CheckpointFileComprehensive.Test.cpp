@@ -97,8 +97,8 @@ namespace TStoreTests
                 return one == two;
             }
 
-            auto oneBytes = static_cast<std::uint8_t *>(one->GetBuffer());
-            auto twoBytes = static_cast<std::uint8_t *>(two->GetBuffer());
+            auto oneBytes = static_cast<std::byte *>(one->GetBuffer());
+            auto twoBytes = static_cast<std::byte *>(two->GetBuffer());
 
             for (std::uint32_t i = 0; i < size; i++)
             {
@@ -114,10 +114,10 @@ namespace TStoreTests
         {
             KBuffer::SPtr bufferSPtr = nullptr;
             KBuffer::Create(size, bufferSPtr, GetAllocator());
-            char* buffer = static_cast<char*>(bufferSPtr->GetBuffer());
+            auto buffer = static_cast<std::byte*>(bufferSPtr->GetBuffer());
             for (std::uint32_t i = 0; i < size; i++)
             {
-                buffer[i] = storeValue;
+                buffer[i] = std::byte{storeValue};
             }
             return bufferSPtr;
         }
@@ -126,10 +126,10 @@ namespace TStoreTests
         {
             KBuffer::SPtr bufferSPtr = nullptr;
             KBuffer::Create(size, bufferSPtr, GetAllocator());
-            std::uint8_t* buffer = static_cast<std::uint8_t*>(bufferSPtr->GetBuffer());
+            std::byte* buffer = static_cast<std::byte*>(bufferSPtr->GetBuffer());
             for (std::uint32_t i = 0; i < size; i++)
             {
-                buffer[i] = static_cast<std::uint8_t>(random.Next(UCHAR_MAX));
+                buffer[i] = static_cast<std::byte>(random.Next(UCHAR_MAX));
             }
             return bufferSPtr;
         }

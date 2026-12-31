@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -141,7 +142,7 @@ namespace Reliability
                 virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(/* [in][out] */ FILETIME & fileTime);
                 virtual Common::ErrorCode CurrentType(/* [in][out] */ std::wstring & buffer);
                 virtual Common::ErrorCode CurrentKey(/* [in][out] */ std::wstring & buffer);
-                virtual Common::ErrorCode CurrentValue(/* [in][out] */ std::vector<byte> & buffer);
+                virtual Common::ErrorCode CurrentValue(/* [in][out] */ std::vector<std::byte> & buffer);
                 virtual Common::ErrorCode CurrentValueSize(/* [in][out] */ size_t & size);
             };
         };

@@ -41,9 +41,10 @@ namespace
 
         "FormattingTypes/ByteVectorUsesRawPayloadSize"_test = []
         {
-            std::vector<unsigned char> bytes{0, 0x80, 0xff};
+            std::vector<std::byte> bytes{std::byte{0}, std::byte{0x80}, std::byte{0xff}};
             expect(SizeEstimatorHelper::EvaluateDynamicSize(bytes) == bytes.size());
-            expect(SizeEstimatorHelper::EvaluateDynamicSize(std::vector<unsigned char>{}) == 0u);
+            expect(wformatString("{0} {1:x}", bytes[1], bytes[2]) == L"128 ff");
+            expect(SizeEstimatorHelper::EvaluateDynamicSize(std::vector<std::byte>{}) == 0u);
         };
 
         "FormattingTypes/FileTimeRetainsSubMillisecondTicks"_test = []
@@ -82,7 +83,7 @@ namespace
             FABRIC_NAMED_PARTITION_INFORMATION named{id, L"partition", nullptr};
             FABRIC_SERVICE_PARTITION_INFORMATION partition{FABRIC_SERVICE_PARTITION_KIND_NAMED, &named};
             Guid guid(ServiceInfoUtility::GetPartitionId(&partition));
-            std::vector<unsigned char> bytes;
+            std::vector<std::byte> bytes;
             guid.ToBytes(bytes);
             expect(Guid(bytes) == guid);
             expect(wformatString("{0}", guid) == L"abcdef01-1234-5678-90ab-cdef01020304");

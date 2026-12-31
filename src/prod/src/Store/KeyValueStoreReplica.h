@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Store
 {
     class KeyValueStoreTransaction;
@@ -94,7 +95,7 @@ namespace Store
             EseLocalStoreSettings const & eseSettings,
             Api::IClientFactoryPtr const & clientFactory,
             Common::NamingUri const & serviceName,
-            std::vector<byte> const & initData,
+            std::vector<std::byte> const & initData,
             bool allowRepairUpToQuorum = false);
 
         Common::ErrorCode InitializeForTestServices(
@@ -191,7 +192,7 @@ namespace Store
 
         void Abort();
 
-        Common::ErrorCode UpdateInitializationData(std::vector<byte> &&) override;
+        Common::ErrorCode UpdateInitializationData(std::vector<std::byte> &&) override;
         
     public:
 
@@ -217,7 +218,7 @@ namespace Store
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value);
+            const std::byte * value);
 
         Common::ErrorCode Remove(
             Api::ITransactionBasePtr const & transaction,
@@ -228,7 +229,7 @@ namespace Store
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value,
+            const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber);
 
         Common::ErrorCode Get(
@@ -240,7 +241,7 @@ namespace Store
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value,
+            const std::byte * value,
             /* [out] */ bool & added);
 
         Common::ErrorCode TryRemove(
@@ -253,7 +254,7 @@ namespace Store
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
             Common::Win32Long valueSizeInBytes,
-            const unsigned char * value,
+            const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
             /* [out] */ bool & exists);
 
@@ -347,7 +348,7 @@ namespace Store
         void TryStartMigration_Unlocked(KeyValueStoreMigratorSPtr const &);
         void TryCancelMigration();
         void OnMigrationComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
-        std::unique_ptr<MigrationInitData> TryDeserializeMigrationInitData(std::vector<byte> const & initData);
+        std::unique_ptr<MigrationInitData> TryDeserializeMigrationInitData(std::vector<std::byte> const & initData);
         Common::ErrorCode TryInitializeMigrator(std::unique_ptr<MigrationInitData> && migrationData);
         Common::ErrorCode TryInitializeMigrator_Unlocked(std::unique_ptr<MigrationInitData> && migrationData);
 

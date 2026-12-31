@@ -125,11 +125,11 @@ ErrorCode ComProxyStatefulService::GetQueryResult(/* [out] */ ReplicaStatusQuery
     return ErrorCode::FromHResult(hr);
 }
 
-void ComProxyStatefulService::UpdateInitializationData(std::vector<::byte> const & initData)
+void ComProxyStatefulService::UpdateInitializationData(std::vector<std::byte> const & initData)
 {
     if (internalService_.GetRawPointer() != NULL)
     {
-        auto hr = internalService_->UpdateInitializationData(static_cast<ULONG>(initData.size()), initData.data());
+        auto hr = internalService_->UpdateInitializationData(static_cast<ULONG>(initData.size()), reinterpret_cast<BYTE const *>(initData.data()));
 
         if (FAILED(hr))
         {

@@ -155,11 +155,11 @@ std::wstring TSComponent::ToWString(KUri const & kUri)
     return std::wstring(static_cast<wchar_t *>(kUri.Get(KUri::UriFieldType::eRaw)));
 }
 
-std::vector<::byte> TSComponent::ToByteVector(KBuffer::SPtr const & kBuffer)
+std::vector<std::byte> TSComponent::ToByteVector(KBuffer::SPtr const & kBuffer)
 {
-    auto data = static_cast<::byte *>(kBuffer->GetBuffer());
+    auto data = static_cast<std::byte *>(kBuffer->GetBuffer());
 
-    std::vector<::byte> result;
+    std::vector<std::byte> result;
     result.assign(data, data + kBuffer->QuerySize());
 
     return std::move(result);

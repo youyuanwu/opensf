@@ -2165,7 +2165,7 @@ namespace ServiceModelTests
         std::vector<NodeHealthStateChunk> nodes;
         nodes.emplace_back(L"node-1", FABRIC_HEALTH_STATE_WARNING);
         NodeHealthStateChunkList input(3, std::move(nodes));
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         NodeHealthStateChunkList restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2220,7 +2220,7 @@ namespace ServiceModelTests
         using Management::HealthManager::SequenceStreamInformation;
         constexpr FABRIC_INSTANCE_ID instance = 0x100000001LL;
         SequenceStreamInformation update(FABRIC_HEALTH_REPORT_KIND_NODE, L"source", instance);
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&update, buffer).IsSuccess()) << fatal;
         SequenceStreamInformation restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2245,7 +2245,7 @@ namespace ServiceModelTests
         input.LastSequenceNumber = 0x100000004LL;
         ReplicatorQueueStatus queue;
         expect(queue.FromPublicApi(input).IsSuccess()) << fatal;
-        std::vector<::byte> bytes;
+        std::vector<std::byte> bytes;
         expect(FabricSerializer::Serialize(&queue, bytes).IsSuccess()) << fatal;
         ReplicatorQueueStatus restored;
         expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
@@ -2264,7 +2264,7 @@ namespace ServiceModelTests
     {
         HealthEvaluation input(std::make_shared<NodeHealthEvaluation>(
             L"node-1", FABRIC_HEALTH_STATE_ERROR, HealthEvaluationList{}));
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         HealthEvaluation restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2309,7 +2309,7 @@ namespace ServiceModelTests
 
         InvokeDataLossDescription description;
         expect(description.FromPublicApi(input).IsSuccess()) << fatal;
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&description, buffer).IsSuccess()) << fatal;
         InvokeDataLossDescription restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2401,7 +2401,7 @@ namespace ServiceModelTests
         using namespace Management::ResourceMonitor;
         auto now = DateTime::Now();
         ResourceMeasurementResponse input({{L"host", ResourceMeasurement(4096, 12345, now)}});
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&input, buffer).IsSuccess()) << fatal;
         ResourceMeasurementResponse restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2421,7 +2421,7 @@ namespace ServiceModelTests
         input.IsHealthy = true;
         Hosting2::ContainerEventDescription event;
         expect(event.FromPublicApi(input).IsSuccess()) << fatal;
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&event, buffer).IsSuccess()) << fatal;
         Hosting2::ContainerEventDescription restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
@@ -2440,7 +2440,7 @@ namespace ServiceModelTests
         ChaosEvent event;
         expect(event.FromPublicApi(input).IsSuccess()) << fatal;
 
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
         expect(FabricSerializer::Serialize(&event, buffer).IsSuccess()) << fatal;
         ChaosEvent restored;
         expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;

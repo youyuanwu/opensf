@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Reliability
@@ -364,7 +365,7 @@ namespace Store
             /* [in] */ TransactionSPtr const & tx,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & key,
-            /* [out] */ std::vector<byte> & value,
+            /* [out] */ std::vector<std::byte> & value,
             /* [out] */ std::int64_t & operationLsn);
 
         virtual Common::ErrorCode GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & epoch) const override;

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Hosting2
 {
     class ContainerApiExecutionResponse : public Serialization::FabricSerializable
@@ -16,7 +17,7 @@ namespace Hosting2
             unsigned short statusCode,
             std::wstring const & contentType,
             std::wstring const & contentEncoding,
-            std::vector<unsigned char> && responseBody);
+            std::vector<std::byte> && responseBody);
 
         ContainerApiExecutionResponse(ContainerApiExecutionResponse const & other) = default;
         ContainerApiExecutionResponse(ContainerApiExecutionResponse && other) = default;
@@ -34,6 +35,6 @@ namespace Hosting2
         unsigned short StatusCode;
         std::wstring ContentType;
         std::wstring ContentEncoding;
-        std::vector<unsigned char> ResponseBody;
+        std::vector<std::byte> ResponseBody;
     };
 }

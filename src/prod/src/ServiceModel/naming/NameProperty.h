@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Naming
 {
     template <class TMetadata>
@@ -61,7 +62,7 @@ namespace Naming
 
         NameProperty(
             TMetadata && metadata,
-            std::vector<byte> && bytes)
+            std::vector<std::byte> && bytes)
             : metadata_(std::move(metadata))
             , bytes_(std::move(bytes))
         {
@@ -70,11 +71,11 @@ namespace Naming
         __declspec(property(get=get_Metadata)) TMetadata const & Metadata;
         inline TMetadata const & get_Metadata() const { return metadata_; }
 
-        __declspec(property(get=get_Bytes)) std::vector<byte> const & Bytes;
-        inline std::vector<byte> const & get_Bytes() const { return bytes_; }
+        __declspec(property(get=get_Bytes)) std::vector<std::byte> const & Bytes;
+        inline std::vector<std::byte> const & get_Bytes() const { return bytes_; }
 
         TMetadata && TakeMetadata() { return std::move(metadata_); }
-        std::vector<byte> && TakeBytes() { return std::move(bytes_); }
+        std::vector<std::byte> && TakeBytes() { return std::move(bytes_); }
 
         void ClearBytes() { bytes_.clear(); }
 
@@ -89,7 +90,7 @@ namespace Naming
 
     private:
         TMetadata metadata_;
-        std::vector<byte> bytes_;
+        std::vector<std::byte> bytes_;
     };
 
     typedef NameProperty<NamePropertyMetadata> NamePropertyStoreData;

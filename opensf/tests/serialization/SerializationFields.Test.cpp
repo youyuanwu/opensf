@@ -19,9 +19,9 @@ import boost.ut;
 
 DEFINE_USER_MAP_UTILITY(std::uint64_t, std::wstring)
 
-std::vector<byte> RoundTripHeaderWords(std::vector<byte> & bytes);
-std::vector<byte> RoundTripHeaderMap(std::vector<byte> & bytes);
-std::vector<byte> RoundTripHeaderIdMap(std::vector<byte> & bytes);
+std::vector<std::byte> RoundTripHeaderWords(std::vector<std::byte> & bytes);
+std::vector<std::byte> RoundTripHeaderMap(std::vector<std::byte> & bytes);
+std::vector<std::byte> RoundTripHeaderIdMap(std::vector<std::byte> & bytes);
 
 namespace
 {
@@ -47,6 +47,12 @@ namespace
         FABRIC_FIELDS_01(high);
     };
 
+    struct ByteRecord : Serialization::FabricSerializable
+    {
+        Common::ByteBuffer payload;
+        FABRIC_FIELDS_01(payload);
+    };
+
     struct StringMapRecord : Serialization::FabricSerializable
     {
         std::map<std::wstring, std::wstring> entries;
@@ -59,9 +65,9 @@ namespace
         FABRIC_FIELDS_01(entries);
     };
 
-    std::vector<byte> Serialize(Serialization::FabricSerializable const & value)
+    std::vector<std::byte> Serialize(Serialization::FabricSerializable const & value)
     {
-        std::vector<byte> bytes;
+        std::vector<std::byte> bytes;
         expect(Common::FabricSerializer::Serialize(&value, bytes).IsSuccess()) << fatal;
         return bytes;
     }
@@ -80,12 +86,26 @@ int main()
 {
     using namespace boost::ut;
 
+    "ByteBufferPreservesUCharArrayEncoding"_test = []
+    {
+        ByteRecord record;
+        // Scope begin, empty UChar array, scope end, object end.
+        constexpr std::uint8_t empty[]{0x1f, 0xc4, 0x2f, 0x3f};
+        expect(std::ranges::ends_with(Serialize(record), std::as_bytes(std::span(empty))));
+        expect(RoundTrip(record).payload.empty());
+
+        record.payload = {std::byte{}, std::byte{0x80}, std::byte{0xff}};
+        constexpr std::uint8_t populated[]{0x1f, 0x84, 3, 0, 0x80, 0xff, 0x2f, 0x3f};
+        expect(std::ranges::ends_with(Serialize(record), std::as_bytes(std::span(populated))));
+        expect(std::ranges::equal(RoundTrip(record).payload, record.payload));
+    };
+
     "ImportedStringMapPreservesHeaderEncoding"_test = []
     {
         StringMapRecord record;
         record.entries = {{L"network", L"\u03a9"}, {L"package", L""}};
         auto bytes = Serialize(record);
-        expect(RoundTripHeaderMap(bytes) == bytes);
+        expect(std::ranges::equal(RoundTripHeaderMap(bytes), bytes));
     };
 
     "ImportedUserMapPreservesHeaderEncoding"_test = []
@@ -93,7 +113,7 @@ int main()
         IdMapRecord record;
         record.entries = {{0, L""}, {0x100000001ULL, L"replica"}};
         auto bytes = Serialize(record);
-        expect(RoundTripHeaderIdMap(bytes) == bytes);
+        expect(std::ranges::equal(RoundTripHeaderIdMap(bytes), bytes));
     };
 
     "MissingTrailingFieldPreservesDefault"_test = []
@@ -104,7 +124,7 @@ int main()
         IntegerWords expected;
         expected.high = original.high;
         expected.low = 123;
-        expect(RoundTripHeaderWords(bytes) == Serialize(expected));
+        expect(std::ranges::equal(RoundTripHeaderWords(bytes), Serialize(expected)));
     };
 
     "LargeIntegerPreservesHighThenLowEncoding"_test = []
@@ -113,12 +133,12 @@ int main()
         words.high = 0x1122334455667788ULL;
         words.low = 0x8877665544332211ULL;
         auto bytes = Serialize(words);
-        expect(RoundTripHeaderWords(bytes) == bytes);
+        expect(std::ranges::equal(RoundTripHeaderWords(bytes), bytes));
 
         IntegerRecord record;
         expect(Common::FabricSerializer::Deserialize(record, bytes).IsSuccess()) << fatal;
         expect(record.value == Common::LargeInteger(words.high, words.low));
-        expect(Serialize(record) == bytes);
+        expect(std::ranges::equal(Serialize(record), bytes));
         expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(record.value), 2 * sizeof(std::uint64_t)));
         expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(Common::LargeInteger(0, 1)), sizeof(std::uint64_t)));
     };

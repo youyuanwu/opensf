@@ -357,7 +357,7 @@ public:
     //                                        this returned status.
     //
 typedef KDelegate<ktl::StatusCode(
-    /* [in] */ std::uint8_t const *const MetaDataBuffer,
+    /* [in] */ std::byte const *const MetaDataBuffer,
     /* [in] */ std::uint32_t MetaDataBufferSize,
     /* [in] */ const KIoBuffer::SPtr& IoBuffer
 )> VerificationCallback;

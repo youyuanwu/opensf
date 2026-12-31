@@ -30,6 +30,8 @@ Abstract:
 #include <ktlevents.um.h>
 #endif
 
+import std;
+
 NTSTATUS
 KBufferTestX(
     int argc, WCHAR* args[]
@@ -42,16 +44,16 @@ KBufferTestX(
     NTSTATUS status = STATUS_SUCCESS;
     KBuffer::SPtr buffer1;
     KBuffer::SPtr buffer2;
-    UCHAR* buf1;
-    UCHAR* buf2;
+    std::byte* buf1;
+    std::byte* buf2;
     ULONG i;
 
     KTestPrintf("Starting KBufferTest test");
 
     // Prove Creation and dtor from a KUniquePtr works
     LONGLONG                allocsBeforeBuffer = KAllocatorSupport::gs_AllocsRemaining;
-    UCHAR*                  rawBlockPtr = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) UCHAR[151];
-    KUniquePtr<UCHAR>       rawBlock(rawBlockPtr);
+    std::byte*                  rawBlockPtr = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) std::byte[151];
+    KUniquePtr<std::byte>       rawBlock(rawBlockPtr);
     KFatal(rawBlock);
     KFatal(KAllocatorSupport::gs_AllocsRemaining == (allocsBeforeBuffer + 1));
 
@@ -78,7 +80,7 @@ KBufferTestX(
         goto Finish;
     }
 
-    buf1 = (UCHAR*) buffer1->GetBuffer();
+    buf1 = (std::byte*) buffer1->GetBuffer();
 
     if (!buf1) {
         KTestPrintf("buffer1 has no valid buffer pointer\n");
@@ -93,7 +95,7 @@ KBufferTestX(
         goto Finish;
     }
 
-    buf2 = (UCHAR*) buffer2->GetBuffer();
+    buf2 = (std::byte*) buffer2->GetBuffer();
 
     if (!buf2) {
         KTestPrintf("buffer2 has no valid buffer pointer\n");
@@ -124,7 +126,7 @@ KBufferTestX(
     //
 
     for (i = 0; i < testSize; i++) {
-        buf1[i] = 0xFF;
+        buf1[i] = std::byte{0xFF};
     }
 
     //
@@ -134,7 +136,7 @@ KBufferTestX(
     buffer1->Zero();
 
     for (i = 0; i < testSize; i++) {
-        if (buf1[i]) {
+        if (buf1[i] != std::byte{}) {
             KTestPrintf("offset %d of buf1 is not zero\n", i);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -146,7 +148,7 @@ KBufferTestX(
     //
 
     for (i = 0; i < testSize; i++) {
-        buf1[i] = 0xFF;
+        buf1[i] = std::byte{0xFF};
     }
 
     //
@@ -160,7 +162,7 @@ KBufferTestX(
     //
 
     for (i = 0; i < testSize - 1; i++) {
-        if (buf1[i] != 0xFF) {
+        if (buf1[i] != std::byte{0xFF}) {
             KTestPrintf("offset %d of buf1 is not FF\n", i);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -171,7 +173,7 @@ KBufferTestX(
     // Check that the last byte is 0.
     //
 
-    if (buf1[testSize - 1]) {
+    if (buf1[testSize - 1] != std::byte{}) {
         KTestPrintf("last byte is not zero\n");
         status = STATUS_INVALID_PARAMETER;
         goto Finish;
@@ -188,7 +190,7 @@ KBufferTestX(
     //
 
     for (i = 0; i < testSize; i++) {
-        buf1[i] = 0xFF;
+        buf1[i] = std::byte{0xFF};
     }
 
     //
@@ -202,7 +204,7 @@ KBufferTestX(
     //
 
     for (i = 0; i < 5; i++) {
-        if (buf1[i] != 0xFF) {
+        if (buf1[i] != std::byte{0xFF}) {
             KTestPrintf("offset %d of buf1 is not FF\n", i);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -210,7 +212,7 @@ KBufferTestX(
     }
 
     for (; i < 10; i++) {
-        if (buf1[i]) {
+        if (buf1[i] != std::byte{}) {
             KTestPrintf("offset %d of buf1 is not 0\n", i);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -218,7 +220,7 @@ KBufferTestX(
     }
 
     for (; i < testSize; i++) {
-        if (buf1[i] != 0xFF) {
+        if (buf1[i] != std::byte{0xFF}) {
             KTestPrintf("offset %d of buf1 is not FF\n", i);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -232,7 +234,7 @@ KBufferTestX(
     buffer1->Move(0, 5, 5);
 
     for (i = 0; i < 10; i++) {
-        if (buf1[i]) {
+        if (buf1[i] != std::byte{}) {
             KTestPrintf("offset %d of buf1 is not 0\n", i);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -240,7 +242,7 @@ KBufferTestX(
     }
 
     for (; i < testSize; i++) {
-        if (buf1[i] != 0xFF) {
+        if (buf1[i] != std::byte{0xFF}) {
             KTestPrintf("offset %d of buf1 is not FF\n", i);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;

@@ -410,7 +410,7 @@ void Cases::ProcessActivationMessagesRoundTrip()
         L"/app/bin", L"--arg", L"/app", EnvironmentMap(), L"log", L"work", L"temp", L"data",
         false, false, false, false);
     ActivateProcessRequest start(processId, L"node", L"app", L"service", process, L"user", timeout, L"/fabric");
-    std::vector<::byte> bytes;
+    std::vector<std::byte> bytes;
     expect(FabricSerializer::Serialize(&start, bytes).IsSuccess()) << fatal;
     ActivateProcessRequest request;
     expect(FabricSerializer::Deserialize(request, bytes).IsSuccess()) << fatal;

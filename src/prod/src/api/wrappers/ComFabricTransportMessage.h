@@ -44,7 +44,7 @@ namespace Api
         Common::ReferenceArray<FABRIC_TRANSPORT_MESSAGE_BUFFER> bodybuffer_;
         Common::ReferencePointer<FABRIC_TRANSPORT_MESSAGE_BUFFER>  header_;
         Common::ScopedHeap heap_;
-        std::vector<::byte> headerBytes_;
+        std::vector<std::byte> headerBytes_;
         Transport::MessageUPtr transportMessage_;
         void SetBuffers(std::vector<Common::const_buffer> const & body, std::uint32_t headerSize);
     };

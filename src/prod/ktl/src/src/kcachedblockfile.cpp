@@ -1866,7 +1866,7 @@ Return Value:
                         KMemCpySafe(
                             (void*)_IoBufferElement->GetBuffer(),
                             _IoBufferElement->QuerySize(), 
-                            (std::uint8_t*)ioBufferElement->GetBuffer() + delta,
+                            (std::byte*)ioBufferElement->GetBuffer() + delta,
                             _Length);
                     }
                 }

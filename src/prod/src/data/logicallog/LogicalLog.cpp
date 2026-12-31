@@ -1140,7 +1140,7 @@ Awaitable<ktl::StatusCode> LogicalLog::InternalReadAsync(
         std::uint32_t done;
         KInvariant(todo >= 0 && todo <= UINT32_MAX);
         status = results.Context.ReadBuffer->Get(
-            static_cast<std::uint8_t*>(buffer.GetBuffer()),
+            static_cast<std::byte*>(buffer.GetBuffer()),
             done,
             offset,
             static_cast<std::uint32_t>(todo));
@@ -1519,7 +1519,7 @@ LogicalLog::AppendAsync(
     while (count > 0)
     {
         std::uint32_t bytesWritten;
-        status = writeBuffer_->Put(bytesWritten, static_cast<std::uint8_t const *>(buffer.GetBuffer()), offset, count);
+        status = writeBuffer_->Put(bytesWritten, static_cast<std::byte const *>(buffer.GetBuffer()), offset, count);
         if (!ktl::status::succeeded(status))
         {
             WriteError(

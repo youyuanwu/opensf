@@ -1105,14 +1105,14 @@ namespace TransactionalReplicatorTests
                 // Create a byte array needs the const array size
                 // Set the size to 1024 because the largest buffer we created for test is 512.
                 CODING_ERROR_ASSERT(bufferSize < 1024);
-                byte temp[1024] = {};
+                std::byte temp[1024] = {};
 
                 for (ULONG32 j = 0; j < bufferSize; j++)
                 {
-                    temp[j] = static_cast<byte>(i);
+                    temp[j] = static_cast<std::byte>(i);
                 }
 
-                byte * point = static_cast<byte*>(expectedBuffer->GetBuffer());
+                std::byte * point = static_cast<std::byte*>(expectedBuffer->GetBuffer());
                 KMemCpySafe(point, bufferSize, temp, bufferSize);
 
                 // If append failed, it will throw status, thus we failed the CreateInitParameters
@@ -1143,11 +1143,11 @@ namespace TransactionalReplicatorTests
 
                 CODING_ERROR_ASSERT(buffer->QuerySize() == bufferSize);
 
-                byte * point = static_cast<byte*>(buffer->GetBuffer());
+                std::byte * point = static_cast<std::byte*>(buffer->GetBuffer());
 
                 for (ULONG32 j = 0; j < bufferSize; j++)
                 {
-                    CODING_ERROR_ASSERT(point[j] == static_cast<byte>(i));
+                    CODING_ERROR_ASSERT(point[j] == static_cast<std::byte>(i));
                 }
             }
         }

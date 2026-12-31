@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace DNS
@@ -38,7 +39,7 @@ namespace DNS
 
         std::uint32_t Size() const { return _size; }
         KBuffer& GetBuffer() { return _buffer; }
-        const char* GetReadBuffer() const { return static_cast<char*>(_buffer.GetBuffer()) + _readPosition; }
+        std::byte const* GetReadBuffer() const { return static_cast<std::byte const*>(_buffer.GetBuffer()) + _readPosition; }
 
     private:
         bool CanRead(std::uint32_t length) const;

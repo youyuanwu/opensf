@@ -3695,7 +3695,7 @@ namespace PlacementAndLoadBalancingUnitTest
         spRGMockup.MemoryInMB = 1024;
         spRGMockup.IsGoverned = true;
 
-        std::vector<::byte> buffer;
+        std::vector<std::byte> buffer;
 
         // First serialize the old version to buffer.
         expect(FabricSerializer::Serialize(&spRGMockup, buffer).IsSuccess()) << fatal;

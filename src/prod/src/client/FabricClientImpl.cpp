@@ -11005,7 +11005,7 @@ namespace Client
             parent);
     }
 
-    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, /* [out] */ std::vector<::byte> & result)
+    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, /* [out] */ std::vector<std::byte> & result)
     {
         (void)result;
         if (operation->FailedSynchronously)

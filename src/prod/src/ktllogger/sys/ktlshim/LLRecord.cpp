@@ -62,7 +62,7 @@ ktl::StatusCode LLRecordObject::Initialize(
     /* [in][optional] */ KIoBuffer* IoBuffer
     )
 {
-    _MetadataBuffer = (std::uint8_t*)MetadataBuffer;
+    _MetadataBuffer = (std::byte*)MetadataBuffer;
     _MetadataBufferSize = MetadataBufferSize;
     _IoBuffer = IoBuffer;
     _CoreLoggerOverhead = CoreLoggerOverhead;
@@ -78,7 +78,7 @@ ktl::StatusCode LLRecordObject::Initialize(
     /* [in][optional] */ KIoBuffer* IoBuffer
     )
 {
-    return(Initialize(HeaderSkipOffset, CoreLoggerOverhead, (std::uint8_t*)MetadataBuffer.GetBuffer(), MetadataBuffer.QuerySize(), IoBuffer));
+    return(Initialize(HeaderSkipOffset, CoreLoggerOverhead, (std::byte*)MetadataBuffer.GetBuffer(), MetadataBuffer.QuerySize(), IoBuffer));
 }
 
 ktl::StatusCode LLRecordObject::Initialize(
@@ -382,7 +382,7 @@ bool LLRecordObject::CopyFrom(
     // Copy data from the source into this buffer
     //
     std::uint32_t bytesToCopy;
-    std::uint8_t* recordDataPtr;
+    std::byte* recordDataPtr;
     
     if (_MetadataBufferSizeLeft > 0)
     {
@@ -395,7 +395,7 @@ bool LLRecordObject::CopyFrom(
             bytesToCopy = Source._DataSizeInRecordMetadata;
         }
 
-        recordDataPtr = (std::uint8_t*)(Source._MetadataBuffer) + Source._DataOffsetInRecordMetadata;
+        recordDataPtr = (std::byte*)(Source._MetadataBuffer) + Source._DataOffsetInRecordMetadata;
         KMemCpySafe(_MetadataBufferPtr, _MetadataBufferSizeLeft, recordDataPtr, bytesToCopy);
 
         _DataSize += bytesToCopy;
@@ -445,7 +445,7 @@ bool LLRecordObject::CopyFrom(
         {
             std::uint32_t zero = 0;
             std::uint32_t bytesToCopyCopy = bytesToCopy;
-            recordDataPtr = (std::uint8_t*)(Source._MetadataBuffer) + (Source._DataOffsetInRecordMetadata);
+            recordDataPtr = (std::byte*)(Source._MetadataBuffer) + (Source._DataOffsetInRecordMetadata);
             CopyFrom(recordDataPtr, zero, bytesToCopyCopy);
 
             // _IoBuffer* updated in CopyFrom
@@ -483,7 +483,7 @@ bool LLRecordObject::CopyFrom(
 
 
 bool LLRecordObject::CopyFrom(
-    /* [in] */ std::uint8_t*& Source,
+    /* [in] */ std::byte*& Source,
     /* [in] */ std::uint32_t& SourceOffset,
     /* [in] */ std::uint32_t& NumberOfBytes
     )
@@ -492,7 +492,7 @@ bool LLRecordObject::CopyFrom(
     // Copy data from the source into this buffer
     //
     std::uint32_t bytesToCopy;
-    std::uint8_t* recordDataPtr;
+    std::byte* recordDataPtr;
 
     Source = Source + SourceOffset;
 
@@ -567,9 +567,9 @@ bool LLRecordObject::CopyFrom(
         {
             std::uint32_t elementLength = elementsOffsetHigh - elementsOffsetLow;
             std::uint32_t bytesToCopy, bytesCopied;
-            std::uint8_t* p;
+            std::byte* p;
 
-            p = (std::uint8_t*)(element->GetBuffer()) + (SourceOffset - elementsOffsetLow);
+            p = (std::byte*)(element->GetBuffer()) + (SourceOffset - elementsOffsetLow);
             bytesToCopy = NumberOfBytes;
             if (bytesToCopy > elementLength)
             {
@@ -668,7 +668,7 @@ KtlLogVerify::ComputeRecordVerification(
 
 ktl::StatusCode
 KtlLogVerify::VerifyRecordCallback(
-    /* [in][byte_count(MetaDataBufferSize)] */ std::uint8_t const *const MetaDataBuffer,
+    /* [in][byte_count(MetaDataBufferSize)] */ std::byte const *const MetaDataBuffer,
     /* [in] */ std::uint32_t MetaDataBufferSize,
     /* [in] */ const KIoBuffer::SPtr& IoBuffer
 )

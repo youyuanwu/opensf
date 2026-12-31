@@ -30,7 +30,7 @@ namespace Naming
     ErrorCode ServiceGroupDescriptor::Create(/* [in] */ PartitionedServiceDescriptor const & serviceDescription, /* [out] */ ServiceGroupDescriptor & result)
     {
         // unpack the CServiceGroupDescription store in the intialization data of the serviceDescription
-        std::vector<byte> initData(serviceDescription.Service.InitializationData);
+        std::vector<std::byte> initData(serviceDescription.Service.InitializationData);
         ErrorCode error = FabricSerializer::Deserialize(result.serviceGroupDescription_, initData);
 
         if (error.IsSuccess())
@@ -66,14 +66,10 @@ namespace Naming
             members[i].InitializationDataSize = ServiceModel::CheckedPublicApiCount(data.size());
             if (!data.empty())
             {
-                auto initData = heap.AddArray<byte>(members[i].InitializationDataSize).GetRawArray();
+                auto initData = heap.AddArray<unsigned char>(members[i].InitializationDataSize).GetRawArray();
                 members[i].InitializationData = initData;
 
-                copy_n_checked(
-                    begin(data),
-                    members[i].InitializationDataSize,
-                    initData,
-                    members[i].InitializationDataSize);
+                std::memcpy(initData, data.data(), data.size());
             }
             else
             {
@@ -132,7 +128,7 @@ namespace Naming
                 }
 
                 std::wstring serviceName = it->ServiceName;
-                std::vector<byte> initData = it->ServiceGroupMemberInitializationData;
+                std::vector<std::byte> initData = it->ServiceGroupMemberInitializationData;
 
                 std::vector<Reliability::ServiceLoadMetricDescription> loadMetrics;
 

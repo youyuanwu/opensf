@@ -131,7 +131,7 @@ ktl::StatusCode FabricStream::WriteBytes(/* [in] */ std::uint32_t size, /* [in] 
 
 ktl::StatusCode FabricStream::WriteBytesNoCopy(/* [in] */ std::uint32_t size, /* [in] */ void const * source)
 {
-    try { extensionBuffers_.emplace_back(static_cast<std::uint8_t*>(const_cast<void*>(source)), size); }
+    try { extensionBuffers_.emplace_back(static_cast<std::byte*>(const_cast<void*>(source)), size); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     return STATUS_SUCCESS;
 }
@@ -180,7 +180,7 @@ ktl::StatusCode FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t&
         ktl::StatusCode status = byteStream_->GetBlock(i, memRef);
         if (!ktl::status::succeeded(status)) return status;
 
-        bufferArray[outputIdx].buffer = (std::uint8_t*)(memRef._Address);
+        bufferArray[outputIdx].buffer = (std::byte*)(memRef._Address);
         bufferArray[outputIdx].length = memRef._Param;
         ++outputIdx;
     }
@@ -210,7 +210,7 @@ ktl::StatusCode FabricStream::GetNextBuffer(/* [out] */ FabricIOBuffer & buffer,
 
             if (ktl::status::succeeded(status))
             {
-                buffer.buffer = static_cast<std::uint8_t*>(memoryReference._Address);
+                buffer.buffer = static_cast<std::byte*>(memoryReference._Address);
                 buffer.length = memoryReference._Param;
 
                 isExtensionData = false;

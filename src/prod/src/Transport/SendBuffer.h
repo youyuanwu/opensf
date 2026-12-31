@@ -75,7 +75,7 @@ namespace Transport
         unsigned int firstBufferToSend_ = 0; // index of first buffer to send
 #endif
         std::uint64_t limitInBytes_ = 0;
-        byte securityProviderMask_ = SecurityProvider::None;
+        std::uint8_t securityProviderMask_ = SecurityProvider::None;
         bool shouldAddSecNegoHeader_ = false;
         // security headers need to be added again for verification after session is secured, as they are unprotected during negotiation
         bool shouldAddVerificationHeaders_ = true;

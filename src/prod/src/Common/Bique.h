@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <algorithm>
 #include <atomic>
@@ -102,7 +103,7 @@ namespace Common
                     throw std::bad_alloc();
 
                 void* mem = ::operator new(offset + num_elements * sizeof(T), allocationAlignment);
-                T * data = reinterpret_cast<T*>(( byte* )mem + offset );
+                T * data = reinterpret_cast<T*>(( std::byte* )mem + offset );
 
                 return new( mem ) this_type( start, num_elements, data );
             }
@@ -934,18 +935,18 @@ namespace Common
 {
     struct BiqueStream : public ByteStream<BiqueStream>
     {
-        BiqueStream( Common::bique<byte> & b ) : q_( b ) {}
+        BiqueStream( Common::bique<std::byte> & b ) : q_( b ) {}
 
         void WriteBytes( void const * buf, size_t size ) 
         {
             //Log.WriteLine("writing {0} bytes", size); 
-            byte const * begin = reinterpret_cast<byte const*>( buf );
+            std::byte const * begin = reinterpret_cast<std::byte const*>( buf );
             q_.insert( q_.end(), begin, begin + size );
         }
         void ReadBytes( void * buf, size_t size ) 
         {
             //Log.WriteLine("reading {0} bytes", size); 
-            byte * begin = reinterpret_cast<byte*>( buf );
+            std::byte * begin = reinterpret_cast<std::byte*>( buf );
 
             q_.pop_front_n( size, begin );
         }
@@ -953,12 +954,12 @@ namespace Common
     private:
         DENY_COPY_ASSIGNMENT( BiqueStream );
 
-        Common::bique<byte> & q_;
+        Common::bique<std::byte> & q_;
     };
 
     struct BiqueRangeReadStream : public ByteStream<BiqueRangeReadStream>
     {
-        typedef bique<byte> container;
+        typedef bique<std::byte> container;
         using range = std::ranges::subrange<container::const_iterator>;
 
         BiqueRangeReadStream(container const & b) : range_(b.cbegin(), b.cend()) {}
@@ -966,7 +967,7 @@ namespace Common
 
         void ReadBytes( void * buf, size_t count ) 
         {
-            byte * beg = static_cast<byte*>( buf );
+            std::byte * beg = static_cast<std::byte*>( buf );
 
             count = std::min(count, range_.size());
             auto current = range_.begin();

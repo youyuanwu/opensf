@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Api
 {
     class ComProxyStatelessServiceFactory :
@@ -20,7 +21,7 @@ namespace Api
         Common::ErrorCode CreateInstance(
             std::wstring const & serviceType, 
             std::wstring const & serviceName, 
-            std::vector<byte> const & initializationData, 
+            std::vector<std::byte> const & initializationData,
             Common::Guid const & partitionId,
             FABRIC_INSTANCE_ID instanceId, 
             /* [out] */ IStatelessServiceInstancePtr & serviceInstance);

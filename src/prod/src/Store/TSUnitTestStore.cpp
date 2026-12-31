@@ -153,7 +153,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & keyStart,
-    /* [out] */ std::vector<::byte> & value,
+    /* [out] */ std::vector<std::byte> & value,
     /* [out] */ std::int64_t & operationLsn)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
@@ -168,7 +168,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & keyStart,
-    /* [out] */ std::vector<::byte> & value,
+    /* [out] */ std::vector<std::byte> & value,
     /* [out] */ std::int64_t & operationLsn,
     /* [out] */ FILETIME & lastModified)
 {

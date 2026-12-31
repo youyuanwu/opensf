@@ -42,7 +42,7 @@ namespace Common
 
         X509FindType::Enum Type() const override;
         void const * Value() const override; // returns address of CRYPT_HASH_BLOB
-        unsigned char const * Hash() const;
+        std::byte const * Hash() const;
         std::uint32_t HashSizeInBytes() const;
 
         bool CertChainShouldBeVerified() const;
@@ -67,7 +67,7 @@ namespace Common
         void OnWriteTo(Common::TextWriter & w, Common::FormatOptions const &) const override;
         bool EqualsTo(X509FindValue const & other) const override; // override X509FindValue
 
-        std::vector<unsigned char> buffer_;
+        std::vector<std::byte> buffer_;
 #if defined(PLATFORM_UNIX)
         opensf_crypto_blob value_;
 #else

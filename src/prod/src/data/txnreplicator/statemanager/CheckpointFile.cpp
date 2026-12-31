@@ -351,10 +351,10 @@ KSharedPtr<SerializableMetadataEnumerator> CheckpointFile::ReadCopyData(
         traceId.TraceId,
         length);
 
-    std::uint8_t const * point = static_cast<std::uint8_t const *>(itemData->GetBuffer());
+    auto point = static_cast<std::byte const *>(itemData->GetBuffer());
 
     // Read the last byte of the buffer, which is the operationType
-    std::uint8_t operationType = point[length - 1];
+    auto operationType = std::to_integer<std::uint8_t>(point[length - 1]);
 
     if (operationType == StateManagerCopyOperation::Version)
     {

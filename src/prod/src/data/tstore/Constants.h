@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Data
@@ -25,7 +26,7 @@ namespace Data
             //
             // Constant bytes used for padding.
             // 
-            static const unsigned char BadFood[];
+            static const std::byte BadFood[];
 
             //
             // Bad food Length.

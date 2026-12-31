@@ -105,7 +105,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalConstruct(
         serviceActivationInfo->ServiceType.c_str(),
         serviceActivationInfo->ServiceName.c_str(),
         static_cast<ULONG>(initializationData.size()),
-        initializationData.data(),
+        reinterpret_cast<unsigned char const *>(initializationData.data()),
         partitionId_.AsGUID(),
         replicaId_,
         &innerStatefulServiceReplica_

@@ -4279,7 +4279,7 @@ VerifyRecord:
             //
             // Validate data read
             //
-            Status = KtlLogVerify::VerifyRecordCallback((std::uint8_t const * const)(*_MetaDataBuffer)->GetBuffer(),
+            Status = KtlLogVerify::VerifyRecordCallback((std::byte const * const)(*_MetaDataBuffer)->GetBuffer(),
                                                             (*_MetaDataBuffer)->QuerySize(),
                                                             *_IoBuffer);
 
@@ -4386,7 +4386,7 @@ InitialCoalesce:
             // Validate data read. Since this came from the coalesce
             // buffers there is no need to check for tail truncation.
             //
-            Status = KtlLogVerify::VerifyRecordCallback((std::uint8_t const * const)(*_MetaDataBuffer)->GetBuffer(),
+            Status = KtlLogVerify::VerifyRecordCallback((std::byte const * const)(*_MetaDataBuffer)->GetBuffer(),
                                                             (*_MetaDataBuffer)->QuerySize(),
                                                             *_IoBuffer);
 
@@ -4430,7 +4430,7 @@ InitialCoalesce:
             //
             // Validate data read
             //
-            Status = KtlLogVerify::VerifyRecordCallback((std::uint8_t const * const)(*_MetaDataBuffer)->GetBuffer(),
+            Status = KtlLogVerify::VerifyRecordCallback((std::byte const * const)(*_MetaDataBuffer)->GetBuffer(),
                                                             (*_MetaDataBuffer)->QuerySize(),
                                                             *_IoBuffer);
 
@@ -4906,8 +4906,8 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
                 // We were able to read enough data from the log and
                 // there is enough space to return it.
                 //
-                std::uint8_t* recordMetadataPtr = (std::uint8_t*)_RecordMetadataBuffer->GetBuffer();
-                std::uint8_t* metadataBufferPtr = (std::uint8_t*)_MetadataBuffer->First()->GetBuffer() + _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
+                std::byte* recordMetadataPtr = (std::byte*)_RecordMetadataBuffer->GetBuffer();
+                std::byte* metadataBufferPtr = (std::byte*)_MetadataBuffer->First()->GetBuffer() + _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
                 std::uint32_t metadataBufferSize = _MetadataBuffer->First()->QuerySize() - _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
                 KMemCpySafe(metadataBufferPtr, metadataBufferSize,
                             recordMetadataPtr, _RecordMetadataBuffer->QuerySize());
@@ -4917,7 +4917,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
                 if (_RecordIoBuffer->QuerySize() > 0)
                 {
                     bool b;
-                    std::uint8_t* ioBufferPtr = (std::uint8_t*)_IoBuffer->First()->GetBuffer();
+                    std::byte* ioBufferPtr = (std::byte*)_IoBuffer->First()->GetBuffer();
 
                     b = KIoBufferStream::CopyFrom(*_RecordIoBuffer, 0, _RecordIoBuffer->QuerySize(), ioBufferPtr);
                     KInvariant(b);
@@ -4935,18 +4935,18 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
             //
             // Prepare to write into output buffers
             //
-            std::uint8_t* p;
+            std::byte* p;
             std::uint32_t metadataBufferOffset = sizeof(KtlLogVerify::KtlMetadataHeader) + _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
             _MetadataBufferSizeLeft = KLogicalLogInformation::FixedMetadataSize - (metadataBufferOffset + sizeof(KLogicalLogInformation::MetadataBlockHeader) + 
                                                                                                           sizeof(KLogicalLogInformation::StreamBlockHeader));
-            p = (std::uint8_t*)_MetadataBuffer->First()->GetBuffer();
+            p = (std::byte*)_MetadataBuffer->First()->GetBuffer();
             _MetadataBufferPtr = p + metadataBufferOffset + sizeof(KLogicalLogInformation::MetadataBlockHeader) +
                                                             sizeof(KLogicalLogInformation::StreamBlockHeader);
 
             _IoBufferSizeLeft = _IoBuffer->QuerySize();
             if (_IoBufferSizeLeft != 0)
             {
-                _IoBufferPtr = (std::uint8_t*)_IoBuffer->First()->GetBuffer();
+                _IoBufferPtr = (std::byte*)_IoBuffer->First()->GetBuffer();
             }
 
             _TotalSize = 0;
@@ -4986,7 +4986,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
                 std::uint32_t dataOffsetInRecordMetadata = 0;
                 std::uint32_t dataOffsetInRecordIoBuffer = 0;
                 std::uint32_t bytesToCopy = 0;
-                std::uint8_t* recordDataPtr = NULL;
+                std::byte* recordDataPtr = NULL;
 
                 Status = VerifyRecordAndGatherStreamBlock(*_RecordIoBuffer,
                                                           *_RecordMetadataBuffer,
@@ -5077,7 +5077,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
                             bytesToCopy = dataSizeInRecordMetadata;
                         }
 
-                        recordDataPtr = (std::uint8_t*)(_RecordMetadataBuffer->GetBuffer()) + dataOffsetInRecordMetadata;
+                        recordDataPtr = (std::byte*)(_RecordMetadataBuffer->GetBuffer()) + dataOffsetInRecordMetadata;
                         KMemCpySafe(_MetadataBufferPtr, _MetadataBufferSizeLeft, recordDataPtr, bytesToCopy);
 
                         _TotalSize += bytesToCopy;
@@ -5127,7 +5127,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
 
                         if (bytesToCopy > 0)
                         {
-                            recordDataPtr = (std::uint8_t*)(_RecordMetadataBuffer->GetBuffer()) + dataOffsetInRecordMetadata;
+                            recordDataPtr = (std::byte*)(_RecordMetadataBuffer->GetBuffer()) + dataOffsetInRecordMetadata;
                             KMemCpySafe(_IoBufferPtr, _IoBufferSizeLeft, recordDataPtr, bytesToCopy);
 
                             _TotalSize += bytesToCopy;

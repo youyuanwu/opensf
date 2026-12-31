@@ -1298,9 +1298,9 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
                     return;                 
                 }               
 
-                std::uint8_t* p;
+                std::byte* p;
                 std::uint32_t sizeNeeded = streamCount * sizeof(RvdLogStreamId);
-                p = _new(GetThisAllocationTag(), GetThisAllocator()) std::uint8_t[sizeNeeded];
+                p = _new(GetThisAllocationTag(), GetThisAllocator()) std::byte[sizeNeeded];
                 streamIds = (RvdLogStreamId*)p;
                 if (streamIds == NULL)
                 {

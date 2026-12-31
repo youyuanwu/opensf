@@ -133,7 +133,7 @@ ErrorCode FileStoreServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceParti
     // A copy of this data is used to regiter the service location
     // to naming whenever this replica ChangeRoles to primary
     FileStorePartitionInfo info(serviceLocation_.Location);
-    std::vector<unsigned char> serializedData;
+    std::vector<std::byte> serializedData;
     error = FabricSerializer::Serialize(&info, serializedData);
     if(!error.IsSuccess())
     {
@@ -589,7 +589,7 @@ ErrorCode FileStoreServiceReplica::RegisterServiceLocation(std::int64_t const se
     ManualResetEvent operationDone;
     
     // make a copy of the serialized data
-    std::vector<unsigned char> serializedData = serializedInfo_;
+    std::vector<std::byte> serializedData = serializedInfo_;
 
     NamingUri serviceName(this->serviceName_);
     NamePropertyOperationBatch propertyOperationBatch(serviceName);

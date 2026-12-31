@@ -170,7 +170,7 @@ public:
         }
         else
         {
-            auto pByte = const_cast<BYTE*>(buffer.data());
+            auto pByte = const_cast<std::byte*>(buffer.data());
             PTOKEN_DEFAULT_DACL defaultTokenDacl = reinterpret_cast<PTOKEN_DEFAULT_DACL>(pByte);
             return defaultTokenDacl->DefaultDacl;
         }
@@ -467,7 +467,7 @@ ErrorCode AccessToken::CreateUserTokenWithSid(
             error);
         return error;
     }
-    buffer.resize(sizeof(TOKEN_GROUPS) + 2 * sizeof(SID_AND_ATTRIBUTES), 0);
+    buffer.resize(sizeof(TOKEN_GROUPS) + 2 * sizeof(SID_AND_ATTRIBUTES));
     tokenGroups = reinterpret_cast<PTOKEN_GROUPS>(buffer.data());
     tokenGroups->GroupCount = 2;
     // Add the local SID and the logon SID - same as what LogonUser does
@@ -848,7 +848,7 @@ ErrorCode AccessToken::GetSid(TOKEN_INFORMATION_CLASS const tokenClass, __out Si
     }
 
     ByteBuffer buffer;
-    buffer.resize(length, 0);
+    buffer.resize(length);
     if (!::GetTokenInformation(TokenHandle->Value, tokenClass, buffer.data(), length, &length))
     {
         return ErrorCode::TraceReturn(
@@ -893,7 +893,7 @@ ErrorCode AccessToken::GetLogonSid(__out SidSPtr & sid)
     }
 
     ByteBuffer buffer;
-    buffer.resize(length, 0);
+    buffer.resize(length);
     TOKEN_GROUPS *pGroups = reinterpret_cast<TOKEN_GROUPS*>(buffer.data());
     if (::GetTokenInformation(TokenHandle->Value, ::TokenGroups, pGroups, length, &length))
     {
@@ -934,7 +934,7 @@ ErrorCode AccessToken::GetRestrictedGroups(__out ByteBufferUPtr & tokenGroupsBuf
 
     ByteBufferUPtr buffer = std::make_unique<ByteBuffer>();
     buffer->resize(length);
-    PBYTE tokenInformationBuffer = (*buffer).data();
+    auto tokenInformationBuffer = buffer->data();
     if (!::GetTokenInformation(TokenHandle->Value, ::TokenGroups, tokenInformationBuffer, length, &length))
     {
         return ErrorCode::TraceReturn(
@@ -1038,7 +1038,7 @@ ErrorCode AccessToken::GetDefaultDacl(__out DaclSPtr & defaultDacl)
     }
 
     ByteBuffer buffer;
-    buffer.resize(length, 0);
+    buffer.resize(length);
     if (!::GetTokenInformation(TokenHandle->Value, ::TokenDefaultDacl, buffer.data(), length, &length))
     {
         return ErrorCode::TraceReturn(
@@ -1153,12 +1153,12 @@ ErrorCode AccessToken::UpdateCachedCredentials(std::wstring const & username, st
         usernameBufSize);
 
     memcpy_s(
-        (PBYTE)(pLogonInfo + 1) + usernameBufSize,
+        reinterpret_cast<std::byte *>(pLogonInfo + 1) + usernameBufSize,
         cbLogonInfo - (1 + usernameBufSize),
         domain.c_str(),
         domainBufSize);
 
-    memcpy_s((PBYTE)(pLogonInfo + 1) + usernameBufSize + domainBufSize,
+    memcpy_s(reinterpret_cast<std::byte *>(pLogonInfo + 1) + usernameBufSize + domainBufSize,
         cbLogonInfo - (1 + usernameBufSize + domainBufSize),
         password.c_str(),
         passwordBufSize);
@@ -1171,11 +1171,11 @@ ErrorCode AccessToken::UpdateCachedCredentials(std::wstring const & username, st
 
     pLogonInfo->DomainName.Length = (USHORT)domainLen * sizeof(WCHAR);
     pLogonInfo->DomainName.MaximumLength = (USHORT)domainLen * sizeof(WCHAR);
-    pLogonInfo->DomainName.Buffer = (WCHAR*)((PBYTE)(pLogonInfo + 1) + usernameBufSize);
+    pLogonInfo->DomainName.Buffer = (WCHAR*)(reinterpret_cast<std::byte *>(pLogonInfo + 1) + usernameBufSize);
 
     pLogonInfo->NewPassword.Length = (USHORT)passwordLen * sizeof(WCHAR);
     pLogonInfo->NewPassword.MaximumLength = (USHORT)passwordLen * sizeof(WCHAR);
-    pLogonInfo->NewPassword.Buffer = (WCHAR*)((PBYTE)(pLogonInfo + 1) + usernameBufSize + domainBufSize);
+    pLogonInfo->NewPassword.Buffer = (WCHAR*)(reinterpret_cast<std::byte *>(pLogonInfo + 1) + usernameBufSize + domainBufSize);
 
     pLogonInfo->OldPassword.Length = 0;
     pLogonInfo->OldPassword.MaximumLength = 0;

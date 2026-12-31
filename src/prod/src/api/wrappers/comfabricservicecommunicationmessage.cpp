@@ -96,17 +96,17 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
         state);
 
     if (headers != nullptr &&  headers->BufferSize > 0){
-        TcpServiceMessageHeader serviceHeader{ headers->Buffer, headers->BufferSize };
+        TcpServiceMessageHeader serviceHeader{ reinterpret_cast<std::byte const *>(headers->Buffer), headers->BufferSize };
         message->Headers.Add(serviceHeader);
     }
     return S_OK;
 }
 
-void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ std::vector<::byte> const & vector)
+void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ std::vector<std::byte> const & vector)
 {
     headers_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
     auto initData = heap_.AddArray<std::uint8_t>(vector.size());
-    std::copy(vector.begin(), vector.end(), initData.GetRawArray());
+    if (!vector.empty()) std::memcpy(initData.GetRawArray(), vector.data(), vector.size());
     headers_->Buffer = initData.GetRawArray();
     headers_->BufferSize = static_cast<ULONG>(vector.size());
 }
@@ -124,7 +124,7 @@ void ComFabricServiceCommunicationMessage::SetBodyBuffer(std::vector<Common::con
 
     body_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
 
-    body_->Buffer = bodyBytes_.data();
+    body_->Buffer = reinterpret_cast<unsigned char *>(bodyBytes_.data());
     body_->BufferSize = static_cast<ULONG>(size);
 }
 

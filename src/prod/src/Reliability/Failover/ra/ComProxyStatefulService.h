@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -39,7 +40,7 @@ namespace Reliability
             void Abort();
 
             Common::ErrorCode GetQueryResult(/* [out] */ ServiceModel::ReplicaStatusQueryResultSPtr & result);
-            void UpdateInitializationData(std::vector<byte> const &);
+            void UpdateInitializationData(std::vector<std::byte> const &);
 
         private:
             Common::ComPointer<::IFabricStatefulServiceReplica> service_;

@@ -829,7 +829,7 @@ namespace Common
     {
     public:
         ObjectWithNums() {}
-        ObjectWithNums(byte i, int j, unsigned int k, LONG l, ULONG m, std::int64_t n, std::uint64_t o)
+        ObjectWithNums(std::uint8_t i, int j, unsigned int k, LONG l, ULONG m, std::int64_t n, std::uint64_t o)
         {
             byte_ = i;
             int_ = j;
@@ -861,7 +861,7 @@ namespace Common
                 uint64_ == other.uint64_;
         }
 
-        byte byte_;
+        std::uint8_t byte_;
         int int_;
         unsigned int uint_;
         LONG long_;
@@ -982,8 +982,8 @@ namespace Common
         partitionNames.push_back(L"four");
         partitionNames.push_back(L"five");
         ByteBuffer data;
-        data.push_back(0x10);
-        data.push_back(0xff);
+        data.push_back(std::byte{0x10});
+        data.push_back(std::byte{0xff});
 
         auto averageLoadPolicy = std::make_shared<Reliability::AveragePartitionLoadScalingTrigger>(L"servicefabric:/_MemoryInMB", 0.5, 1.2, 50);
         auto instanceMechanism = std::make_shared<Reliability::InstanceCountScalingMechanism>(2, 5, 1);
@@ -1138,8 +1138,8 @@ namespace Common
         //
         // Trash the array and object end.
         //
-        bufferSPtr->data()[bufferSPtr->size() - 1] = (BYTE) 0;
-        bufferSPtr->data()[bufferSPtr->size() - 2] = (BYTE) 0;
+        bufferSPtr->data()[bufferSPtr->size() - 1] = std::byte{};
+        bufferSPtr->data()[bufferSPtr->size() - 2] = std::byte{};
 
         JsonReader::InitParams initParams((char*)(bufferSPtr->data()), (ULONG)bufferSPtr->size());
         ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
@@ -2360,9 +2360,9 @@ namespace Common
             {
                 HRESULT ToJson(JsonWriterVisitor & writer) { return writer.StartObject(nullptr); }
             } object;
-            auto bytes = std::make_unique<ByteBuffer>(1, 0x42);
+            auto bytes = std::make_unique<ByteBuffer>(1, std::byte{0x42});
             expect(JsonHelper::Serialize(object, bytes).IsError(ErrorCodeValue::SerializationError));
-            expect(bytes && *bytes == ByteBuffer{0x42});
+            expect(bytes && bytes->size() == 1 && bytes->front() == std::byte{0x42});
         };
         "JSonSerializationTestSuite/StringTerminatorOverflow"_test = []
         {

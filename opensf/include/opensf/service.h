@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 #include <exec/static_thread_pool.hpp>
@@ -17,7 +19,7 @@ namespace opensf
         FABRIC_PARTITION_ID partition_id;
         std::int64_t id;
         std::string service_name;
-        std::vector<::byte> initialization_data;
+        std::vector<std::byte> initialization_data;
     };
 
     inline auto service_scheduler()
@@ -142,7 +144,7 @@ namespace opensf
                 {
                     if (to_utf8(type) != type_) { return Common::HResultValues::InvalidArgument; }
                     service_context info{partition, id, to_utf8(name), {}};
-                    if (size) { info.initialization_data.assign(data, data + size); }
+                    if (size) { info.initialization_data.assign_range(std::as_bytes(std::span(data, size))); }
                     *result = make<Adapter>(scheduler_, create_, std::move(info)).detach();
                     return Common::HResultValues::Success;
                 }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Serialization
 {
     struct FabricIOBuffer
@@ -15,14 +16,14 @@ namespace Serialization
         {
         }
 
-        FabricIOBuffer(std::uint8_t * Buffer, std::uint32_t Length)
+        FabricIOBuffer(std::byte * Buffer, std::uint32_t Length)
             : buffer(Buffer)
             , length(Length)
         {
         }
 
 
-        std::uint8_t * buffer;
+        std::byte * buffer;
         std::uint32_t length;
 
         void Clear()

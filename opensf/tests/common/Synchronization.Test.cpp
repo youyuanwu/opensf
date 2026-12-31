@@ -58,7 +58,7 @@ int main()
         expect(items.fetch_sub(1) == &values[2]);
         expect(items.load() == &values[1]);
 
-        unsigned char bytes[3]{};
+        std::byte bytes[3]{};
         Common::atomic_address address(bytes);
         expect(address.fetch_add(2) == bytes);
         expect(address.fetch_sub(1) == &bytes[2]);

@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstddef>
 #include <ktl.h>
 #include "Common/ByteBufferTypes.h"
 #include "Common/DateTimeInterop.h"
@@ -61,7 +63,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            /* [in] */ byte const * value,
+            /* [in] */ std::byte const * value,
             size_t valueSizeInBytes,
             FILETIME const & lastModifiedOnPrimaryUtc)
             : operation_(operation)
@@ -81,7 +83,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            /* [in] */ byte const * value,
+            /* [in] */ std::byte const * value,
             size_t valueSizeInBytes,
             ::FABRIC_SEQUENCE_NUMBER operationLSN,
             FILETIME const & lastModifiedOnPrimaryUtc)
@@ -112,7 +114,7 @@ namespace Store
             , lastModifiedOnPrimaryUtc_(Common::DateTime::Zero)
         {
             ASSERT_IFNOT(operation_ == ReplicationOperationType::Copy, "Invalid ctor used: operation = {0}", operation);
-            byte * srcPtr = reinterpret_cast<byte*>(buffer.GetBuffer());
+            std::byte * srcPtr = reinterpret_cast<std::byte*>(buffer.GetBuffer());
             bytes_.insert(bytes_.end(), srcPtr, srcPtr + buffer.QuerySize());
         }
 
@@ -121,7 +123,7 @@ namespace Store
             std::wstring const & type,
             std::wstring const & key,
             std::wstring newKey,
-            /* [in] */ byte const * value,
+            /* [in] */ std::byte const * value,
             size_t valueSizeInBytes,
             FILETIME const & lastModifiedOnPrimaryUtc)
             : operation_(operation)
@@ -142,7 +144,7 @@ namespace Store
         __declspec(property(get=get_Key)) std::wstring const & Key;
         __declspec(property(get=get_OperationLSN)) ::FABRIC_SEQUENCE_NUMBER OperationLSN;
         __declspec(property(get=get_NewKey)) std::wstring const & NewKey;
-        __declspec(property(get=get_Bytes)) std::vector<byte> const & Bytes;
+        __declspec(property(get=get_Bytes)) std::vector<std::byte> const & Bytes;
         __declspec(property(get=get_Size)) size_t Size;
         __declspec(property(get = get_LastModifiedOnPrimaryUtc)) FILETIME LastModifiedOnPrimaryUtc;
 
@@ -151,7 +153,7 @@ namespace Store
         std::wstring const & get_Key() const { return key_; }
         ::FABRIC_SEQUENCE_NUMBER get_OperationLSN() const { return operationLSN_; }
         std::wstring const & get_NewKey() const { return newKey_; }
-        std::vector<byte> const & get_Bytes() const { return bytes_; }
+        std::vector<std::byte> const & get_Bytes() const { return bytes_; }
         FILETIME get_LastModifiedOnPrimaryUtc() const { return Common::DateTimeInterop::ToFileTime(lastModifiedOnPrimaryUtc_); }
         size_t get_Size() const
         {
@@ -206,7 +208,7 @@ namespace Store
         ::FABRIC_SEQUENCE_NUMBER sequenceNumber_; // only here for back-compat with V1
         ::FABRIC_SEQUENCE_NUMBER operationLSN_;
         std::wstring newKey_;
-        std::vector<byte> bytes_;
+        std::vector<std::byte> bytes_;
         Common::DateTime lastModifiedOnPrimaryUtc_;
     };
 }

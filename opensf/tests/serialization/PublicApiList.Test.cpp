@@ -60,7 +60,7 @@ namespace
             for (auto kind : {FABRIC_SERVICE_KIND_STATEFUL, FABRIC_SERVICE_KIND_STATELESS})
             {
                 PartitionedServiceDescWrapper wrapper(kind, L"fabric:/app", L"fabric:/app/service", L"TestType",
-                    {0, 0xff}, PartitionSchemeDescription::Named, 1, 0, 0, {L"one", L"two"},
+                    {std::byte{}, std::byte{0xff}}, PartitionSchemeDescription::Named, 1, 0, 0, {L"one", L"two"},
                     1, 1, 1, false, L"", {}, {}, {}, FABRIC_STATEFUL_SERVICE_SETTINGS_NONE, 0, 0, 0,
                     FABRIC_MOVE_COST_LOW, ServicePackageActivationMode::SharedProcess, L"", {});
                 Common::ScopedHeap heap;

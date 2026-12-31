@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Hosting2
 {
     class ComProxyStatelessServiceFactory
@@ -20,7 +21,7 @@ namespace Hosting2
         Common::ErrorCode CreateInstance(
             std::wstring const & serviceType, 
             std::wstring const & serviceName, 
-            std::vector<byte> const & initializationData, 
+            std::vector<std::byte> const & initializationData,
             Common::Guid const & partitionId,
             FABRIC_INSTANCE_ID instanceId, 
             /* [out] */ Common::ComPointer<::IFabricStatelessServiceInstance> & service);

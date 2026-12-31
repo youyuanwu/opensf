@@ -117,7 +117,6 @@ export using ::WinLocalSid;
 export using ::WinLocalSystemSid;
 export using ::WinNetworkServiceSid;
 export using ::WinWorldSid;
-export using ::byte;
 export using ::operator!=;
 export using ::operator==;
 
@@ -367,7 +366,6 @@ export namespace Common
     using ::Common::atomic_long;
     using ::Common::atomic_uint64;
     using ::Common::bique;
-    using ::Common::byte;
     using ::Common::const_buffer;
     using ::Common::formatString;
     using ::Common::is_blittable;

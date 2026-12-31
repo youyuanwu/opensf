@@ -303,9 +303,10 @@ int main()
     {
         Random replay(42);
         expect(replay.NextByte() == 171);
-        std::vector<unsigned char> bytes(8);
+        std::vector<std::byte> bytes(8);
         replay.NextBytes(bytes);
-        expect(bytes == std::vector<unsigned char>{35, 32, 133, 42, 66, 184, 130, 44});
+        constexpr std::uint8_t expected[]{35, 32, 133, 42, 66, 184, 130, 44};
+        expect(std::ranges::equal(bytes, std::as_bytes(std::span(expected))));
     };
 
     "ClockConversionsPreserveFileTimeAndRawLeaseTicks"_test = []

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "IStoreBase.h"
 
@@ -29,7 +30,7 @@ namespace Store
             return Common::ErrorCodeValue::NotImplemented;
         }
 
-        Common::ErrorCode UpdateInitializationData(std::vector<byte> &&)
+        Common::ErrorCode UpdateInitializationData(std::vector<std::byte> &&)
         {
             Common::Assert::TestAssert("UpdateInitializationData not implemented");
             return Common::ErrorCodeValue::NotImplemented;

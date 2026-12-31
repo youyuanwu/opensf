@@ -156,7 +156,7 @@ using std::map;
 using std::u16string;
 using std::vector;
 
-map<u16string, vector<char>> g_dict;
+map<u16string, vector<std::byte>> g_dict;
 
 HRESULT MOCK_Store_GetCount(
     /* [in] */ StateProviderHandle stateProvider,
@@ -180,11 +180,8 @@ HRESULT MOCK_Store_AddAsync(
     /* [out] */ BOOL* synchronousComplete)
 {
     *synchronousComplete = false;
-    char* pchBytes = reinterpret_cast<char *>(bytes);
-    g_dict.insert(
-        std::pair<u16string, vector<char>>(
-            (char16_t*)key, 
-            vector<char>(pchBytes, pchBytes + bytesLength)));
+    auto data = std::span(static_cast<std::byte const *>(bytes), bytesLength);
+    g_dict.try_emplace((char16_t*)key, std::from_range, data);
 
     callback(ctx, S_OK);
     return S_OK;
@@ -210,8 +207,7 @@ HRESULT MOCK_Store_ConditionalUpdateAsync(
     if (g_dict.find(u16key) != g_dict.end())
     {
         *updated = true;
-        char *pchBytes = reinterpret_cast<char *>(bytes);
-        g_dict[u16key].assign(pchBytes, pchBytes + bytesLength);
+        g_dict[u16key].assign_range(std::span(static_cast<std::byte const *>(bytes), bytesLength));
     }
     else
     {
@@ -273,10 +269,10 @@ HRESULT MOCK_Store_ConditionalGetAsync(
 
     if (g_dict.find(u16key) != g_dict.end())
     {
-        vector<char> &allBytes = g_dict[u16key];
+        auto &allBytes = g_dict[u16key];
         
         *found = true;
-        value->Bytes = allBytes.data();
+        value->Bytes = reinterpret_cast<char *>(allBytes.data());
         value->Length = (std::uint32_t)allBytes.size();
     }
     else
@@ -378,8 +374,8 @@ public :
     }
 
 private :
-    map<u16string, vector<char>>::iterator _it;
-    map<u16string, vector<char>>::iterator _end;
+    decltype(g_dict)::iterator _it;
+    decltype(g_dict)::iterator _end;
     bool _first;
 };
 
@@ -477,9 +473,9 @@ HRESULT MOCK_StoreKeyValueEnumerator_MoveNextAsync(
     if (*advanced)
     {
         *key = (LPCWSTR)pEnumerator->Current().c_str();
-        vector<char> &allBytes = g_dict[pEnumerator->Current()];
+        auto &allBytes = g_dict[pEnumerator->Current()];
 
-        value->Bytes = allBytes.data();
+        value->Bytes = reinterpret_cast<char *>(allBytes.data());
         value->Length = (std::uint32_t)allBytes.size();
         *versionSequenceNumber = 1;
         *objectHandle = 0;

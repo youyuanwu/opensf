@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <cstddef>
 // IPC free lists also link raw storage between object lifetimes.
 struct KListLink
 {
@@ -98,13 +99,13 @@ protected:
 private:
     KListLink* Link(T* object) const
     {
-        return reinterpret_cast<KListLink*>(reinterpret_cast<unsigned char*>(object) + _LinkOffset);
+        return reinterpret_cast<KListLink*>(reinterpret_cast<std::byte*>(object) + _LinkOffset);
     }
 
     T* Object(KListLink* link) const
     {
         if (link == &_Head || !link) return nullptr;
-        return reinterpret_cast<T*>(reinterpret_cast<unsigned char*>(link) - _LinkOffset);
+        return reinterpret_cast<T*>(reinterpret_cast<std::byte*>(link) - _LinkOffset);
     }
 
     void Insert(T* object, KListLink* before)

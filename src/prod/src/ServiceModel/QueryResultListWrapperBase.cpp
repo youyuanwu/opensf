@@ -32,7 +32,7 @@ Serialization::IFabricSerializable * QueryResultListWrapperBase::FabricSerialize
 
 Common::SfStatus QueryResultListWrapperBase::GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&resultKind_);
+    typeInformation.buffer = reinterpret_cast<std::byte const *>(&resultKind_);
     typeInformation.length = sizeof(resultKind_);   
     return FabricSerializationStatus::Success;
 }

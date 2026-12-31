@@ -32,7 +32,6 @@ namespace ServiceGroupTests
     using namespace Common;
     using namespace ServiceGroup;
     using namespace ServiceModel;
-    using ::byte;
 
     class DummyStatefulService : public IFabricStatefulServiceReplica,
                                  private ComUnknownBase
@@ -708,14 +707,14 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        std::vector<byte> initData;
+        std::vector<std::byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
             L"GroupType",
             L"fabric:/app/group",
             (ULONG)initData.size(),
-            initData.data(),
+            reinterpret_cast<unsigned char const *>(initData.data()),
             partitionId.AsGUID(),
             0,
             instance.InitializationAddress());
@@ -771,14 +770,14 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        std::vector<byte> initData;
+        std::vector<std::byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
             L"GroupType",
             L"fabric:/app/group",
             (ULONG)initData.size(),
-            initData.data(),
+            reinterpret_cast<unsigned char const *>(initData.data()),
             partitionId.AsGUID(),
             0,
             replica.InitializationAddress());
@@ -834,14 +833,14 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        std::vector<byte> initData;
+        std::vector<std::byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
             L"GroupType",
             L"fabric:/app/group",
             (ULONG)initData.size(),
-            initData.data(),
+            reinterpret_cast<unsigned char const *>(initData.data()),
             partitionId.AsGUID(),
             0,
             instance.InitializationAddress());
@@ -897,14 +896,14 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        std::vector<byte> initData;
+        std::vector<std::byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
             L"GroupType",
             L"fabric:/app/group",
             (ULONG)initData.size(),
-            initData.data(),
+            reinterpret_cast<unsigned char const *>(initData.data()),
             partitionId.AsGUID(),
             0,
             replica.InitializationAddress());
@@ -960,14 +959,14 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        std::vector<byte> initData;
+        std::vector<std::byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatelessFactory->CreateInstance(
             L"GroupType",
             L"fabric:/app/group",
             (ULONG)initData.size(),
-            initData.data(),
+            reinterpret_cast<unsigned char const *>(initData.data()),
             partitionId.AsGUID(),
             0,
             instance.InitializationAddress());
@@ -1023,14 +1022,14 @@ namespace ServiceGroupTests
         description.ServiceGroupMemberData.push_back(member1);
         description.ServiceGroupMemberData.push_back(member2);
 
-        std::vector<byte> initData;
+        std::vector<std::byte> initData;
         expect(FabricSerializer::Serialize(&description, initData).IsSuccess()) << fatal;
 
         hr = outerStatefulFactory->CreateReplica(
             L"GroupType",
             L"fabric:/app/group",
             (ULONG)initData.size(),
-            initData.data(),
+            reinterpret_cast<unsigned char const *>(initData.data()),
             partitionId.AsGUID(),
             0,
             replica.InitializationAddress());

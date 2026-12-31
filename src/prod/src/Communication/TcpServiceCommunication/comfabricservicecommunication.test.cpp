@@ -33,7 +33,6 @@ namespace Communication
         using namespace Common;
         using namespace Transport;
         using namespace Api;
-        using ::byte;
         const StringLiteral ComTestSource("ComFabricServiceCommunicationTest.Test");
 
         class ComCallbackWaiter :
@@ -680,8 +679,8 @@ namespace Communication
             ComPointer<IFabricServiceCommunicationMessage> ComFabricServiceCommunicationTest::CreateSendMessage(int bodySize)
         {
             void * state = nullptr;
-            byte * bodyByteBlock = new byte[bodySize];
-            byte * headerByteBlock = new byte[10];
+            std::byte * bodyByteBlock = new std::byte[bodySize];
+            std::byte * headerByteBlock = new std::byte[10];
             const_buffer bodyBuffer(bodyByteBlock, bodySize);
             TcpServiceMessageHeader headers{ headerByteBlock, 10 };
             std::vector<Common::const_buffer> buffers;
@@ -696,8 +695,8 @@ namespace Communication
 
         ComPointer<IFabricServiceCommunicationMessage> ComFabricServiceCommunicationTest::CreateReplyMessage(std::size_t & replyMsgSize)
         {
-            byte * replybodyByteBlock1 = new byte[11];
-            byte * replyheaderByteBlock = new byte[5];
+            std::byte * replybodyByteBlock1 = new std::byte[11];
+            std::byte * replyheaderByteBlock = new std::byte[5];
             TcpServiceMessageHeader replyheaders{ replyheaderByteBlock, 5 };
             const_buffer bodyBuffer1(replybodyByteBlock1, 11);
             replyMsgSize = bodyBuffer1.size();

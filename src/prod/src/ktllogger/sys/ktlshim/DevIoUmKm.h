@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 class FileObjectTable;
 
 class OpenCloseDriver : public KAsyncContextBase
@@ -86,10 +87,10 @@ class DevIoControlKernel abstract : public KObject<DevIoControlKernel>, public K
     public:
         virtual std::uint32_t GetInBufferSize() = 0;
         virtual std::uint32_t GetOutBufferSize() = 0;
-        virtual std::uint8_t* GetBuffer() = 0;
+        virtual std::byte* GetBuffer() = 0;
 
         virtual void Initialize(
-            /* [in] */ std::uint8_t* Buffer,
+            /* [in] */ std::byte* Buffer,
             /* [in] */ std::uint32_t InBufferSize,
             /* [in] */ std::uint32_t OutBufferSize
         ) = 0;

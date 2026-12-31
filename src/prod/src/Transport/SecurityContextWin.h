@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+
 namespace Transport
 {
     // For Kerberos and Negotiate
@@ -28,7 +30,7 @@ namespace Transport
             Common::ByteBuffer2 & encrypted) override;
 
         SecurityStatus DecodeMessage(_Inout_ MessageUPtr & message) override;
-        SecurityStatus DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override;
+        SecurityStatus DecodeMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & decrypted) override;
 
         SecurityStatus ProcessClaimsMessage(MessageUPtr & message) override;
 
@@ -55,34 +57,34 @@ namespace Transport
             _In_ PGENERIC_MAPPING genericMapping) const;
 
         SecurityStatus EncryptMessagePart(
-            _Inout_ std::vector<byte> & token,
-            _Inout_ std::vector<byte> & data,
-            _Inout_ std::vector<byte> & padding);
+            _Inout_ std::vector<std::byte> & token,
+            _Inout_ std::vector<std::byte> & data,
+            _Inout_ std::vector<std::byte> & padding);
 
         SecurityStatus DecryptMessageHeaders(
-            _Inout_ std::vector<byte> & token,
-            _Inout_ std::vector<byte> & data,
-            _Inout_ std::vector<byte> & padding);
+            _Inout_ std::vector<std::byte> & token,
+            _Inout_ std::vector<std::byte> & data,
+            _Inout_ std::vector<std::byte> & padding);
 
         SecurityStatus DecryptMessageBody(
             _Inout_ MessageUPtr & message,
-            _Inout_ std::vector<byte> & token,
-            _Inout_ std::vector<byte> & padding);
+            _Inout_ std::vector<std::byte> & token,
+            _Inout_ std::vector<std::byte> & padding);
 
-        SecurityStatus CalculateSignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature);
-        SecurityStatus VerifySignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature);
+        SecurityStatus CalculateSignature(MessageUPtr const & message, bool headers, std::vector<std::byte> & signature);
+        SecurityStatus VerifySignature(MessageUPtr const & message, bool headers, std::vector<std::byte> & signature);
 
         SecurityStatus EncryptMessage(TcpFrameHeader const & frameHeader, Message & message, Common::ByteBuffer2 & encrypted);
-        SecurityStatus DecryptMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted);
+        SecurityStatus DecryptMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & decrypted);
 
         SecurityStatus SignMessage(TcpFrameHeader const & frameHeader, Message & message, Common::ByteBuffer2 & signedMessage);
-        SecurityStatus VerifySignedMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output);
+        SecurityStatus VerifySignedMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & output);
 
         void SignatureBuffers(
             SecurityBuffers & buffers,
             MessageUPtr const & message,
             bool headers,
-            std::vector<byte> & signature);
+            std::vector<std::byte> & signature);
 
         SecurityStatus AuthorizeWindowsClient();
 

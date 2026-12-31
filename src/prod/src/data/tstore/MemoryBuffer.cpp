@@ -137,8 +137,8 @@ ktl::Awaitable<ktl::StatusCode> MemoryBuffer::ReadAsync(
 
     bytesRead = count < bytesAbleToRead ? count : bytesAbleToRead;
 
-    unsigned char* dstBuffer = (unsigned char *)targetBufferSPtr->GetBuffer();
-    unsigned char* srcBuffer = (unsigned char *)sourceBufferSPtr->GetBuffer();
+    std::byte* dstBuffer = (std::byte *)targetBufferSPtr->GetBuffer();
+    std::byte* srcBuffer = (std::byte *)sourceBufferSPtr->GetBuffer();
     KMemCpySafe(&dstBuffer[offsetIntoBuffer], bytesRead, &srcBuffer[position_], bytesRead);
 
     position_ += bytesRead;
@@ -183,8 +183,8 @@ ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(
         }
 
         // Copy from buffer[offset:offset+count] to buffer_[position_:position_+count]
-        unsigned char* dstBuffer = (unsigned char *)bufferSPtr_->GetBuffer();
-        unsigned char* srcBuffer = (unsigned char *)sourceBufferCSPtr->GetBuffer();
+        std::byte* dstBuffer = (std::byte *)bufferSPtr_->GetBuffer();
+        std::byte* srcBuffer = (std::byte *)sourceBufferCSPtr->GetBuffer();
         KMemCpySafe(&dstBuffer[position_], count, &srcBuffer[offsetIntoBuffer], count);
 
         position_ += count;
@@ -202,8 +202,8 @@ ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(/* [in] */ unsigned cha
         co_return status;
     }
 
-    unsigned char* buffer = static_cast<unsigned char *>(sourceBufferSPtr->GetBuffer());
-    *buffer = value;
+    std::byte* buffer = static_cast<std::byte *>(sourceBufferSPtr->GetBuffer());
+    *buffer = std::byte{value};
     status = co_await WriteAsync(*sourceBufferSPtr, 0, sizeof(unsigned char));
     co_return status;
 }

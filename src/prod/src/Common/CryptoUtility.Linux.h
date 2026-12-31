@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <algorithm>
 #include <map>
@@ -104,7 +105,7 @@ namespace Common
         // PKCS7 
         ErrorCode Pkcs7Encrypt(std::vector<PCCertContext> const& recipientCertificates, ByteBuffer const& plainTextBuffer, std::wstring & cipherTextBase64) const;
         ErrorCode Pkcs7Decrypt(std::wstring const & cipherTextBase64, std::wstring const & certPath, ByteBuffer& decryptedTextBuffer) const;
-        ErrorCode Pkcs7Sign(X509Context const & cert, unsigned char const* input, size_t inputLen, ByteBuffer & output) const;
+        ErrorCode Pkcs7Sign(X509Context const & cert, std::byte const* input, size_t inputLen, ByteBuffer & output) const;
 
         // Hashing
         // LINUXTODO support hash algorithm parameter

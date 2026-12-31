@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include "RuntimeTypes.h"
 #include "Common/TextTraceComponent.h"
 
@@ -37,7 +38,7 @@ namespace ReplicationUnitTest
               data_()
         {
             data_.resize(dataSize);
-            replicaBuffer_[0].Buffer = data_.data();
+            replicaBuffer_[0].Buffer = reinterpret_cast<BYTE *>(data_.data());
             replicaBuffer_[0].BufferSize = static_cast<ULONG>(data_.size());
         }
 
@@ -59,9 +60,9 @@ namespace ReplicationUnitTest
         {
             data_.insert(
                 data_.end(),
-                reinterpret_cast<BYTE const *>(description.c_str()),
-                reinterpret_cast<BYTE const *>(description.c_str() + description.size() + 1));
-            replicaBuffer_[0].Buffer = data_.data();
+                reinterpret_cast<std::byte const *>(description.c_str()),
+                reinterpret_cast<std::byte const *>(description.c_str() + description.size() + 1));
+            replicaBuffer_[0].Buffer = reinterpret_cast<BYTE *>(data_.data());
             replicaBuffer_[0].BufferSize = static_cast<ULONG>(description.size() * sizeof(wchar_t));
         }
 
@@ -74,15 +75,15 @@ namespace ReplicationUnitTest
         {
             data_.insert(
                 data_.end(),
-                reinterpret_cast<BYTE const *>(description1.c_str()),
-                reinterpret_cast<BYTE const *>(description1.c_str() + description1.size()));
+                reinterpret_cast<std::byte const *>(description1.c_str()),
+                reinterpret_cast<std::byte const *>(description1.c_str() + description1.size()));
             data_.insert(
                 data_.end(),
-                reinterpret_cast<BYTE const *>(description2.c_str()),
-                reinterpret_cast<BYTE const *>(description2.c_str() + description2.size() + 1));
-            replicaBuffer_[0].Buffer = data_.data();
+                reinterpret_cast<std::byte const *>(description2.c_str()),
+                reinterpret_cast<std::byte const *>(description2.c_str() + description2.size() + 1));
+            replicaBuffer_[0].Buffer = reinterpret_cast<BYTE *>(data_.data());
             replicaBuffer_[0].BufferSize = static_cast<ULONG>(description1.size() * sizeof(wchar_t));
-            replicaBuffer_[1].Buffer = data_.data() + replicaBuffer_[0].BufferSize;
+            replicaBuffer_[1].Buffer = reinterpret_cast<BYTE *>(data_.data()) + replicaBuffer_[0].BufferSize;
             replicaBuffer_[1].BufferSize = static_cast<ULONG>(description2.size() * sizeof(wchar_t));
         }
 
@@ -98,7 +99,7 @@ namespace ReplicationUnitTest
             {
             case 1: // zero buffer count with non-NULL buffers
                 *count = 0;
-                replicaBuffer_[0].Buffer = data_.data();
+                replicaBuffer_[0].Buffer = reinterpret_cast<BYTE *>(data_.data());
                 replicaBuffer_[0].BufferSize = static_cast<ULONG>(data_.size());
                 *buffers = &replicaBuffer_[0];
                 break;
@@ -110,7 +111,7 @@ namespace ReplicationUnitTest
             
             case 3: // 2 buffer count with 1 NULL buffer
                 *count = 2;
-                replicaBuffer_[0].Buffer = data_.data();
+                replicaBuffer_[0].Buffer = reinterpret_cast<BYTE *>(data_.data());
                 replicaBuffer_[0].BufferSize = static_cast<ULONG>(data_.size());
                 replicaBuffer_[1].Buffer = NULL;
                 replicaBuffer_[1].BufferSize = 0;
@@ -132,7 +133,7 @@ namespace ReplicationUnitTest
         }
 
     private:
-        std::vector<BYTE> data_;
+        std::vector<std::byte> data_;
         ULONG count_;
         int invalidType_;
         FABRIC_OPERATION_DATA_BUFFER replicaBuffer_[2];

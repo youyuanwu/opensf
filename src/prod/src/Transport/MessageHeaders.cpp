@@ -239,7 +239,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         this->bufferStream_->GetCurrentSegment(buffer);
 
         auto const count = std::min<std::size_t>(buffer.size(), bytesLeft);
-        status = memoryStream->CaptureBorrowed({const_cast<unsigned char*>(buffer.data()), count});
+        status = memoryStream->CaptureBorrowed({const_cast<std::byte*>(buffer.data()), count});
 
         if (FabricSerializationStatus::IsError(status))
         {
@@ -544,7 +544,7 @@ void MessageHeaders::HeaderReference::WriteTo(Common::TextWriter & w, Common::Fo
     ByteBiqueIterator iter = start_;
     for (std::uint32_t i = 0; i < byteTotalInStream_; ++ i, ++ iter)
     {
-        ::byte byteValue = *iter;
+        std::byte byteValue = *iter;
         w.Write(" {0:x}", byteValue);
     }
     w.WriteLine();

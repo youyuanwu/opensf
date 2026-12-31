@@ -149,7 +149,7 @@ ErrorCode Thumbprint::Initialize(PCCertContext certContext)
         return ErrorCodeValue::ArgumentNull;
     }
 
-    buffer_.resize(DefaultHashSize, 0);
+    buffer_.resize(DefaultHashSize);
     SetBlobValue();
 
     // Load/calculate hash from certificate context
@@ -166,7 +166,7 @@ ErrorCode Thumbprint::Initialize(PCCertContext certContext)
 #else
 ErrorCode Thumbprint::Initialize(PCCertContext certContext)
 {
-    buffer_.resize(DefaultHashSize, 0);
+    buffer_.resize(DefaultHashSize);
     SetBlobValue();
 
     // Load/calculate hash from certificate context
@@ -188,7 +188,7 @@ ErrorCode Thumbprint::Initialize(PCCertContext certContext)
     }
 
     buffer_.resize(value_.cbData);
-    value_.pbData = buffer_.data();
+    value_.pbData = reinterpret_cast<decltype(value_.pbData)>(buffer_.data());
 
     if (CertGetCertificateContextProperty(certContext, propId, value_.pbData, &(value_.cbData)) == FALSE)
     {
@@ -237,7 +237,7 @@ ErrorCode Thumbprint::Initialize(std::wstring const & inputHashString)
     while(!stringStream.eof())
     {
         unsigned int hashByte;
-        if((stringStream >> std::hex >> hashByte).fail() || (hashByte > std::numeric_limits<byte>().max()))
+        if((stringStream >> std::hex >> hashByte).fail() || (hashByte > std::numeric_limits<std::uint8_t>().max()))
         {
             TraceError(
                 TraceTaskCodes::Common,
@@ -248,7 +248,7 @@ ErrorCode Thumbprint::Initialize(std::wstring const & inputHashString)
             return ErrorCodeValue::InvalidX509Thumbprint;
         }
 
-        buffer_.push_back(static_cast<byte>(hashByte));
+        buffer_.push_back(static_cast<std::byte>(hashByte));
     }
 
     SetBlobValue();
@@ -258,7 +258,7 @@ ErrorCode Thumbprint::Initialize(std::wstring const & inputHashString)
 void Thumbprint::SetBlobValue()
 {
     value_.cbData = static_cast<Win32ULong>(buffer_.size());
-    value_.pbData = buffer_.data();
+    value_.pbData = reinterpret_cast<decltype(value_.pbData)>(buffer_.data());
 }
 
 static const FormatOptions hexByteFormat(2, true, "x");
@@ -287,9 +287,9 @@ void const * Thumbprint::Value() const
     return &value_;
 }
 
-unsigned char const * Thumbprint::Hash() const
+std::byte const * Thumbprint::Hash() const
 {
-    return value_.pbData;
+    return buffer_.data();
 }
 
 std::uint32_t Thumbprint::HashSizeInBytes() const

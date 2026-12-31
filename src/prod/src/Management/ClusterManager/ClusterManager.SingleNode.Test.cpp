@@ -273,7 +273,7 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
     }
     // Serialize ServiceModelServiceName, deserialize ServiceModelServiceNameEx
     {
-        std::vector<::byte> serializedName;
+        std::vector<std::byte> serializedName;
         ServiceModelServiceName name(L"fabric:/myservice");
 
         ErrorCode error = Common::FabricSerializer::Serialize(&name, serializedName);
@@ -294,7 +294,7 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
 
         ServiceModelServiceNameEx nameEx(namingUri, L"my.dns.name");
 
-        std::vector<::byte> serializedNameEx;
+        std::vector<std::byte> serializedNameEx;
         ErrorCode error = Common::FabricSerializer::Serialize(&nameEx, serializedNameEx);
         VERIFY(error.IsSuccess(), "Serialization of ServiceModelServiceNameEx failed with {0}", error);
 
@@ -358,7 +358,7 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
     // Serialize vector ServiceModelServiceName, deserialize vector ServiceModelServiceNameEx
     {
         TestServiceModelServiceNames names;
-        std::vector<::byte> serializedName;
+        std::vector<std::byte> serializedName;
         {
             ServiceModelServiceName name1(L"fabric:/myservice1");
             ServiceModelServiceName name2(L"fabric:/myservice2");
@@ -385,7 +385,7 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
     // Serialize vector ServiceModelServiceNameEx, deserialize vector ServiceModelServiceName
     {
         TestServiceModelServiceNamesEx namesEx;
-        std::vector<::byte> serializedNameEx;
+        std::vector<std::byte> serializedNameEx;
         {
             Common::NamingUri namingUri1;
             {
@@ -963,7 +963,7 @@ void Cases::ImageBuilderProxy4()
         0,
         std::vector<Reliability::ServiceLoadMetricDescription>(),
         0,
-        std::vector<::byte>(),
+        std::vector<std::byte>(),
         appName.ToString());
     serviceDescription.IsServiceGroup = true;
     CServiceGroupDescription cServiceGroupDescription;
@@ -973,7 +973,7 @@ void Cases::ImageBuilderProxy4()
     cServiceGroupDescription.ServiceGroupMemberData[0].ServiceType = L"MemberType1";
     cServiceGroupDescription.ServiceGroupMemberData[1].ServiceName = L"";
     cServiceGroupDescription.ServiceGroupMemberData[1].ServiceName = L"MemberType2";
-    std::vector<::byte> serializedInitializationData;
+    std::vector<std::byte> serializedInitializationData;
     Common::FabricSerializer::Serialize(&cServiceGroupDescription, serializedInitializationData);
     serviceDescription.put_InitializationData(std::move(serializedInitializationData));
     {
@@ -1025,7 +1025,7 @@ void Cases::ImageBuilderProxy4()
         0, // scaleout count
         metrics1,
         400 + 2, // default move cost (sum of member move cost)
-        std::vector<::byte>(),
+        std::vector<std::byte>(),
         appName.ToString()),
         defaultServiceGroup1).IsSuccess()) << fatal;
     defaultServiceGroup1.IsServiceGroup = true;
@@ -1060,7 +1060,7 @@ void Cases::ImageBuilderProxy4()
         0, // scale out count
         metrics2,
         11, // default move cost (specified on service)
-        std::vector<::byte>(),
+        std::vector<std::byte>(),
         appName.ToString()),
         defaultServiceGroup2).IsSuccess()) << fatal;
     defaultServiceGroup2.IsServiceGroup = true;
@@ -1142,7 +1142,7 @@ void Cases::ImageBuilderProxy5()
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1177,7 +1177,7 @@ void Cases::ImageBuilderProxy5()
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             13,
             20,
@@ -1215,7 +1215,7 @@ void Cases::ImageBuilderProxy5()
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             partitionNames,
             psd).IsSuccess()) << fatal;
@@ -1249,7 +1249,7 @@ void Cases::ImageBuilderProxy5()
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1279,7 +1279,7 @@ void Cases::ImageBuilderProxy5()
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             17,
             30,
@@ -1313,7 +1313,7 @@ void Cases::ImageBuilderProxy5()
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
             psd).IsSuccess()) << fatal;
@@ -1806,7 +1806,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1841,7 +1841,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             13,
             20,
@@ -1879,7 +1879,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             partitionNames,
             psd).IsSuccess()) << fatal;
@@ -1913,7 +1913,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1944,7 +1944,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             17,
             30,
@@ -1979,7 +1979,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 0,
                 std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                std::vector<::byte>(),
+                std::vector<std::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
             psd).IsSuccess()) << fatal;

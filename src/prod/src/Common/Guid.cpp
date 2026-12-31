@@ -51,13 +51,13 @@ namespace Common
         coding_error_assert(TryParse(value, *this));
     }
 
-    Guid::Guid(std::vector<unsigned char> const & bytes)
+    Guid::Guid(std::vector<std::byte> const & bytes)
     {
         ASSERT_IF(bytes.size() != sizeof(guid), "Guid size needs to be 16 bytes");
         KMemCpySafe(&guid, sizeof(guid), bytes.data(), sizeof(guid));
     }
 
-    void Guid::ToBytes(std::vector<unsigned char> & bytes) const
+    void Guid::ToBytes(std::vector<std::byte> & bytes) const
     {
         bytes.resize(sizeof(guid));
         KMemCpySafe(bytes.data(), bytes.size(), &guid, sizeof(guid));

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <vector>
@@ -33,7 +34,7 @@ namespace Store
 
         buffers.reserve(count);
         for (auto const & segment : segments)
-            buffers.emplace_back(segment.Buffer, segment.BufferSize);
+            buffers.emplace_back(reinterpret_cast<std::byte *>(segment.Buffer), segment.BufferSize);
         totalSize = size;
         return Common::ErrorCodeValue::Success;
     }

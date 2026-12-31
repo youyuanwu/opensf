@@ -31,11 +31,11 @@ Message::Message(Message const & other)
 {
     this->Headers.CopyFrom(((Message&)other).Headers);
 
-    auto bufferRoot = std::make_shared<std::vector<std::unique_ptr<::byte[]>>>();
+    auto bufferRoot = std::make_shared<std::vector<std::unique_ptr<std::byte[]>>>();
     auto bufferList = other.bodyBuffers_->GetBuffers();
     for (auto & buffer : bufferList)
     {
-        auto bytes = std::make_unique_for_overwrite<::byte[]>(buffer.size());
+        auto bytes = std::make_unique_for_overwrite<std::byte[]>(buffer.size());
         Common::CopyBuffer(bytes.get(), buffer.size(), buffer.data(), buffer.size());
         buffer = Common::const_buffer(bytes.get(), buffer.size());
         bufferRoot->push_back(std::move(bytes));
@@ -327,7 +327,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
 
     for (auto const& buffer : buffers)
     {
-        status = memoryStream->CaptureBorrowed({const_cast<unsigned char*>(buffer.data()), buffer.size()});
+        status = memoryStream->CaptureBorrowed({const_cast<std::byte*>(buffer.data()), buffer.size()});
 
         if (FabricSerializationStatus::IsError(status))
         {

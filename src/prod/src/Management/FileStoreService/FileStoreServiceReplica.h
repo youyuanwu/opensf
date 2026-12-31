@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Management
@@ -155,7 +156,7 @@ namespace Management
             RequestManagerSPtr requestManager_;
             ReplicationManagerSPtr replicationManager_;            
 
-            std::vector<unsigned char> serializedInfo_;
+            std::vector<std::byte> serializedInfo_;
             SystemServices::SystemServiceLocation serviceLocation_;
             Api::IInternalFileStoreServiceClientPtr fileStoreClient_;
             Api::IPropertyManagementClientPtr propertyManagmentClient_;

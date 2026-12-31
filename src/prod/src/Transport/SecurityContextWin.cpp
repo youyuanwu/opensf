@@ -47,7 +47,7 @@ SecurityStatus SecurityContextWin::OnNegotiateSecurityContext(
     PSecBufferDesc pOutput,
     MessageUPtr & outputMessage)
 {
-    vector<byte> input = GetMergedMessageBody(inputMessage);
+    vector<std::byte> input = GetMergedMessageBody(inputMessage);
 
     SecBufferDesc inputBufferDesc;
     SecBuffer inputBuffers[1];
@@ -144,7 +144,7 @@ SecurityStatus SecurityContextWin::EncodeMessage(TcpFrameHeader const & frameHea
     return SignMessage(frameHeader, message, encrypted);
 }
 
-SecurityStatus SecurityContextWin::DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output)
+SecurityStatus SecurityContextWin::DecodeMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & output)
 {
     if (transportSecurity_->MessageHeaderProtectionLevel == ProtectionLevel::EncryptAndSign)
     {
@@ -278,7 +278,7 @@ SecurityStatus SecurityContextWin::EncryptMessage(TcpFrameHeader const & frameHe
     return SEC_E_OK;
 }
 
-SecurityStatus SecurityContextWin::DecryptMessage(bique<byte> & receiveQueue, bique<byte> & decrypted)
+SecurityStatus SecurityContextWin::DecryptMessage(bique<std::byte> & receiveQueue, bique<std::byte> & decrypted)
 {
     auto inputIter = receiveQueue.begin();
     auto const inputEnd = receiveQueue.end();
@@ -490,7 +490,7 @@ SecurityStatus SecurityContextWin::SignMessage(TcpFrameHeader const & frameHeade
     return SEC_E_OK;
 }
 
-SecurityStatus SecurityContextWin::VerifySignedMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output)
+SecurityStatus SecurityContextWin::VerifySignedMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & output)
 {
     auto inputIter = receiveQueue.begin();
     auto const inputEnd = receiveQueue.end();
@@ -630,7 +630,7 @@ SecurityStatus SecurityContextWin::EncodeMessage(MessageUPtr & message)
         }
 
         header.HeaderData.resize(total);
-        byte * pb = header.HeaderData.data();
+        std::byte * pb = header.HeaderData.data();
 
         for (auto iter = message->BeginHeaderChunks(); iter != message->EndHeaderChunks(); ++iter)
         {
@@ -663,9 +663,9 @@ SecurityStatus SecurityContextWin::EncodeMessage(MessageUPtr & message)
     }
     else if (transportSecurity_->MessageBodyProtectionLevel == ProtectionLevel::EncryptAndSign)
     {
-        std::unique_ptr<std::vector<byte>> bodyData(new std::vector<byte>);
+        std::unique_ptr<std::vector<std::byte>> bodyData(new std::vector<std::byte>);
         bodyData->resize(message->SerializedBodySize());
-        byte * pb = bodyData->data();
+        std::byte * pb = bodyData->data();
 
         for (auto chunk = message->BeginBodyChunks(); chunk != message->EndBodyChunks(); ++chunk)
         {
@@ -831,7 +831,7 @@ SecurityStatus SecurityContextWin::DecodeMessage(MessageUPtr & message)
 }
 
 _Use_decl_annotations_
-SecurityStatus SecurityContextWin::EncryptMessagePart(vector<byte> & token, vector<byte> & data, vector<byte> & padding)
+SecurityStatus SecurityContextWin::EncryptMessagePart(vector<std::byte> & token, vector<std::byte> & data, vector<std::byte> & padding)
 {
     token.resize(sizes_.cbSecurityTrailer);
     padding.resize(sizes_.cbBlockSize);
@@ -857,7 +857,7 @@ SecurityStatus SecurityContextWin::EncryptMessagePart(vector<byte> & token, vect
 }
 
 _Use_decl_annotations_
-SecurityStatus SecurityContextWin::DecryptMessageHeaders(vector<byte> & token, vector<byte> & data, vector<byte> & padding)
+SecurityStatus SecurityContextWin::DecryptMessageHeaders(vector<std::byte> & token, vector<std::byte> & data, vector<std::byte> & padding)
 {
     SecurityBuffers buffers;
     ULONG fQOP = 0;
@@ -876,7 +876,7 @@ SecurityStatus SecurityContextWin::DecryptMessageHeaders(vector<byte> & token, v
 }
 
 _Use_decl_annotations_
-SecurityStatus SecurityContextWin::DecryptMessageBody(MessageUPtr & message, vector<byte> & token, vector<byte> & padding)
+SecurityStatus SecurityContextWin::DecryptMessageBody(MessageUPtr & message, vector<std::byte> & token, vector<std::byte> & padding)
 {
     SecurityBuffers buffers;
     ULONG fQOP = 0;
@@ -914,7 +914,7 @@ SecurityStatus SecurityContextWin::DecryptMessageBody(MessageUPtr & message, vec
         {
             if (buffersDesc->pBuffers[i].BufferType == SECBUFFER_DATA)
             {
-                newBody.append(reinterpret_cast<byte*>(buffersDesc->pBuffers[i].pvBuffer), buffersDesc->pBuffers[i].cbBuffer);
+                newBody.append(reinterpret_cast<std::byte*>(buffersDesc->pBuffers[i].pvBuffer), buffersDesc->pBuffers[i].cbBuffer);
             }
         }
 
@@ -953,7 +953,7 @@ void SecurityContextWin::TryTraceRemoteGroupSidAndLocalSecuritySettings() const
 
     DWORD length = 0;
     GetTokenInformation(remoteToken_, TokenGroups, nullptr, 0, &length);
-    vector<byte> buffer(length);
+    vector<std::byte> buffer(length);
     if (!GetTokenInformation(remoteToken_, TokenGroups, &buffer.front(), length, &length))
     {
         WriteWarning(TraceType, id_, "GetTokenInformation(TokenGroups) failed on remote token: {0}", ::GetLastError());
@@ -987,7 +987,7 @@ void SecurityContextWin::TraceRemoteSid() const
 {
     DWORD length = 0;
     GetTokenInformation(remoteToken_, TokenUser, nullptr, 0, &length);
-    vector<byte> buffer(length);
+    vector<std::byte> buffer(length);
     if (!GetTokenInformation(remoteToken_, TokenUser, &buffer.front(), length, &length))
     {
         WriteWarning(TraceType, id_, "GetTokenInformation(TokenUser) failed on remote token: {0}", ::GetLastError());
@@ -1091,7 +1091,7 @@ void SecurityContextWin::SignatureBuffers(
     SecurityBuffers & buffers,
     MessageUPtr const & message,
     bool headers,
-    std::vector<byte> & signature)
+    std::vector<std::byte> & signature)
 {
     buffers.AddTokenBuffer(signature);
     if (!headers)
@@ -1189,7 +1189,7 @@ void SecurityContextWin::SignatureBuffers(
     }
 }
 
-SecurityStatus SecurityContextWin::CalculateSignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature)
+SecurityStatus SecurityContextWin::CalculateSignature(MessageUPtr const & message, bool headers, std::vector<std::byte> & signature)
 {
     SecurityBuffers buffers;
 
@@ -1207,7 +1207,7 @@ SecurityStatus SecurityContextWin::CalculateSignature(MessageUPtr const & messag
     return status;
 }
 
-SecurityStatus SecurityContextWin::VerifySignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature)
+SecurityStatus SecurityContextWin::VerifySignature(MessageUPtr const & message, bool headers, std::vector<std::byte> & signature)
 {
     SecurityBuffers buffers;
     SignatureBuffers(buffers, message, headers, signature);

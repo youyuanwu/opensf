@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Management
 {
     namespace RepairManager
@@ -40,7 +41,7 @@ namespace Management
             virtual Common::ErrorCode CreateReplica(
                 std::wstring const & serviceType,
                 Common::NamingUri const & serviceName,
-                std::vector<byte> const & initializationData, 
+                std::vector<std::byte> const & initializationData,
                 Common::Guid const & partitionId,
                 FABRIC_REPLICA_ID replicaId,
                 /* [out] */ Api::IStatefulServiceReplicaPtr & serviceReplica) override;

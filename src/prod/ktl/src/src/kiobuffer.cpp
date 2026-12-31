@@ -420,7 +420,7 @@ KIoBufferElement::KIoBufferElement(
     /* [in] */ std::uint32_t Size
     )
 {
-    _Buffer = (std::uint8_t*) Src;
+    _Buffer = (std::byte*) Src;
     _Size = Size;
     _FreeBuffer = false;
     _InIoBuffer = false;
@@ -570,7 +570,7 @@ Return Value:
 
     _SourceIoBufferElement = &SourceIoBufferElement;
 
-    _Buffer = (std::uint8_t*) SourceIoBufferElement.GetBuffer() + Offset;
+    _Buffer = (std::byte*) SourceIoBufferElement.GetBuffer() + Offset;
     _Size = Size;
     _FreeBuffer = false;
     _IsReference = true;
@@ -993,7 +993,7 @@ Return Value:
             //
             ElementHint = ioBufferElement;
             PositionHint = position;
-            return(((std::uint8_t*)ioBufferElement->GetBuffer()) + (Offset - position));
+            return(((std::byte*)ioBufferElement->GetBuffer()) + (Offset - position));
         }
 
         position = nextPosition;
@@ -1460,7 +1460,7 @@ KIoBufferStream::PositionTo(std::uint32_t Offset)
         _CurrentElementOffset = 0;
         _Position = 0;
         _CurrentElementSize = __min(_CurrentElement->QuerySize(), (_MaxPosition + 1));
-        _CurrentElementBufferBase = (std::uint8_t*)_CurrentElement->GetBuffer();
+        _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
         return Skip(Offset);
     }
 
@@ -1509,7 +1509,7 @@ KIoBufferStream::Iterate(InterationCallback Callback, std::uint32_t InterationSi
                 }
 
                 _CurrentElementSize = __min(_CurrentElement->QuerySize(), ((_MaxPosition + 1) - _Position));
-                _CurrentElementBufferBase = (std::uint8_t*)_CurrentElement->GetBuffer();
+                _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
             }
             else break;
         }
@@ -1540,7 +1540,7 @@ KIoBufferStream::Skip(std::uint32_t LengthToSkip)
 bool
 KIoBufferStream::Pull(/* [out] */ void *const ResultPtr, /* [in] */ std::uint32_t ResultSize)
 {
-    _MoveInteratorState = (std::uint8_t*)ResultPtr;
+    _MoveInteratorState = (std::byte*)ResultPtr;
     return Iterate(InterationCallback(this, &KIoBufferStream::MoveFromBufferIterator), ResultSize) == ktl::status::success;
 }
 
@@ -1569,7 +1569,7 @@ KIoBufferStream::CopyFrom(/* [in] */ KIoBuffer const & IoBuffer, /* [in] */ std:
 bool
 KIoBufferStream::Put(/* [in] */ void const *const SrcPtr, /* [in] */ std::uint32_t Size)
 {
-    _MoveInteratorState = (std::uint8_t*)SrcPtr;
+    _MoveInteratorState = (std::byte*)SrcPtr;
     return Iterate(InterationCallback(this, &KIoBufferStream::MoveToBufferIterator), Size) == ktl::status::success;
 }
 

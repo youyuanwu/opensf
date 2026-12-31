@@ -409,7 +409,7 @@ FailoverUnitUPtr TestHelper::FailoverUnitFromString(std::wstring const& failover
         ServiceDescription(serviceName, 0, 0, 1, targetReplicaSetSize, minReplicaSetSize, flags.IsStateful(), 
             flags.HasPersistedState(), TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId,
             std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(),
-            0, std::vector<::byte>(), L"", std::vector<ServiceModel::ServicePlacementPolicyDescription>(), ServiceModel::ServicePackageActivationMode::SharedProcess,
+            0, std::vector<std::byte>(), L"", std::vector<ServiceModel::ServicePlacementPolicyDescription>(), ServiceModel::ServicePackageActivationMode::SharedProcess,
             L"", std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicies)),
         serviceType,
         FABRIC_INVALID_SEQUENCE_NUMBER,
@@ -619,7 +619,7 @@ NodeInstance TestHelper::FailoverUnitInfoFromString(std::wstring const& report, 
             scaleoutCount,
             std::vector<ServiceLoadMetricDescription>(),
             0,
-            std::vector<::byte>());
+            std::vector<std::byte>());
 
         std::vector<ReplicaInfo> replicas;
         if (tokens.size() > 5)

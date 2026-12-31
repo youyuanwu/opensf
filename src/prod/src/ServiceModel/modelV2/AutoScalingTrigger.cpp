@@ -67,7 +67,7 @@ Serialization::IFabricSerializable * AutoScalingTrigger::FabricSerializerActivat
 Common::SfStatus AutoScalingTrigger::GetTypeInformation(
     /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::byte const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return FabricSerializationStatus::Success;
 }

@@ -10,7 +10,7 @@ export namespace opensf::os
     };
 
     std::expected<user_info, std::error_code> current_user();
-    std::expected<bool, std::error_code> token_membership(void * token, std::span<std::uint8_t const> sid);
+    std::expected<bool, std::error_code> token_membership(void * token, std::span<std::byte const> sid);
 
     // Names are UTF-8. A missing account returns no_such_file_or_directory.
     // Explicit group members need not include users whose primary group this is.

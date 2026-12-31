@@ -32,7 +32,7 @@ namespace
 
 TcpSendBuffer::Frame::Frame(
     MessageUPtr && message,
-    ::byte securityProviderMask,
+    std::uint8_t securityProviderMask,
     TimeSpan expiration,
     bool shouldEncrypt)
 : header_(message, securityProviderMask)

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "Transport/ClaimsHandlers.h"
 #include "Common/NativeHandle.h"
@@ -140,13 +141,13 @@ namespace Transport
         Common::Win32ULong securityRequirements_;
         ProtectionLevel::Enum messageHeaderProtectionLevel_;
         ProtectionLevel::Enum messageBodyProtectionLevel_;
-        std::unique_ptr<std::vector<unsigned char>> authenticationData_;
+        std::unique_ptr<std::vector<std::byte>> authenticationData_;
 
         Common::SecurityDescriptorSPtr adminRoleSecurityDescriptor_; // For assigning admin role to clients
 
         // Windows credential specific settings
         Common::NativeHandle localTokenHandle_;
-        std::vector<unsigned char> localUserToken_;
+        std::vector<std::byte> localUserToken_;
         std::wstring localWindowsIdentity_;
         bool runningAsMachineAccount_;
         Common::SecurityDescriptorSPtr connectionAuthSecurityDescriptor_; // For incoming connection authorization

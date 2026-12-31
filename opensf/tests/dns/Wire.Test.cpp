@@ -24,7 +24,7 @@ int main()
         expect(writer.WriteByte('a'));
         expect(writer.WriteUInt16(0x1234));
         expect(writer.WriteUInt32(0x56789abc));
-        std::uint8_t payload[]{1, 2};
+        std::byte payload[]{std::byte{1}, std::byte{2}};
         expect(!writer.WriteBytes(payload, 1, 2));
         expect(!writer.WriteBytes(nullptr, 2, 2));
         expect(writer.WriteBytes(payload, 2, 2));
@@ -90,7 +90,7 @@ int main()
         buffer->Zero();
         std::uint32_t written = 1;
         expect(!parser->Serialize(*buffer, written, *message, 30));
-        expect(written == 0 && static_cast<std::uint8_t*>(buffer->GetBuffer())[1] == 0);
+        expect(written == 0 && static_cast<std::byte*>(buffer->GetBuffer())[1] == std::byte{});
     };
 
     "DnsWire/ValidationCountsUtf8Bytes"_test = []
@@ -131,7 +131,7 @@ int main()
             expect(parsed->Encoding() == encoding);
             expect(parsed->Name().IsNullTerminated() && parsed->Name().Compare(KStringView(L"b\u00fccher.example")) == 0);
         }
-        std::uint8_t truncated[]{1, 0xc3, 0};
+        std::byte truncated[]{std::byte{1}, std::byte{0xc3}, std::byte{}};
         std::memcpy(buffer->GetBuffer(), truncated, sizeof(truncated));
         BinaryReader reader(*buffer, sizeof(truncated));
         KString::SPtr decoded;
@@ -167,7 +167,7 @@ int main()
                 expect(reader.ReadByte(count)) << fatal;
                 auto bytes = static_cast<unsigned char>(count);
                 expect(bytes > 0 && bytes < size) << fatal;
-                payload.append(reader.GetReadBuffer(), bytes);
+                payload.append(reinterpret_cast<char const *>(reader.GetReadBuffer()), bytes);
                 expect(reader.Skip(bytes)) << fatal;
                 size -= bytes + 1;
             }

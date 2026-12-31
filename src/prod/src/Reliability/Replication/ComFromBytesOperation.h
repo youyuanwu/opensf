@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Common { struct const_buffer; }
@@ -77,7 +78,7 @@ namespace Reliability
                 FABRIC_SEQUENCE_NUMBER lastOperationInBatch);
 
             ComFromBytesOperation(
-                std::vector<BYTE> && data,
+                std::vector<std::byte> && data,
                 std::vector<std::uint32_t> const & segmentSizes,
                 FABRIC_OPERATION_METADATA const & metadata,
                 FABRIC_EPOCH const & epoch,
@@ -122,7 +123,7 @@ namespace Reliability
             template <class TComImplementation, class ComInterface, class T0, class T1, class T2, class T3, class T4, class T5, class T6>
             friend Common::ComPointer<ComInterface> Common::make_com(T0 && a0, T1 && a1, T2 && a2, T3 && a3, T4 && a4, T5 && a5, T6 && a6);
 
-            std::vector<BYTE> data_;
+            std::vector<std::byte> data_;
             std::vector<std::uint32_t> segmentSizes_;
             std::vector<FABRIC_OPERATION_DATA_BUFFER> segments_;
 

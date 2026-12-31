@@ -17,7 +17,7 @@ namespace Transport
 
     void BiqueWriteStream::WriteBytes(const void * buf, size_t count) 
     {
-        const byte * beg = static_cast<const byte*>(buf);
+        const std::byte * beg = static_cast<const std::byte*>(buf);
 
         if (iter_ < q_.end())
         {

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #define NTDEVICE_NAME_STRING      L"\\Device\\KtlLogger"
 #define SYMBOLIC_NAME_STRING     L"\\DosDevices\\KtlLogger"
 #define DEVICEFILE_NAME_STRING     L"\\\\.\\KtlLogger"
@@ -185,7 +186,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         );
 
         ktl::StatusCode WriteBytes(
-            /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+            /* [in][byte_count(ByteCount)] */ std::byte* Bytes,
             /* [in] */ std::uint32_t ByteCount,
             /* [in] */ std::uint32_t Alignment
         );
@@ -196,7 +197,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         ktl::StatusCode
         WriteData(T Data)
         {
-            return(WriteBytes((std::uint8_t*)(&Data),
+            return(WriteBytes((std::byte*)(&Data),
                               sizeof(T),
                               sizeof(T)));           
         }
@@ -207,7 +208,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         {
             std::uint64_t u = (std::uint64_t)Pvoid;
             
-            return(WriteBytes((std::uint8_t*)(&u),
+            return(WriteBytes((std::byte*)(&u),
                               sizeof(std::uint64_t),
                               sizeof(std::uint64_t)));
         }
@@ -220,7 +221,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [in] */ KGuid& Guid
         )
         {
-            return(WriteBytes((std::uint8_t*)(&Guid),
+            return(WriteBytes((std::byte*)(&Guid),
                               sizeof(opensf::guid),
                               sizeof(std::uint32_t)));
         }
@@ -229,7 +230,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [in] */ KtlLogContainerId& Id
         )
         {
-            return(WriteBytes((std::uint8_t*)(&Id),
+            return(WriteBytes((std::byte*)(&Id),
                               sizeof(KtlLogContainerId),
                               sizeof(std::uint32_t)));
         }
@@ -247,7 +248,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [in] */ KtlLogStreamId& Id
         )
         {
-            return(WriteBytes((std::uint8_t*)(&Id),
+            return(WriteBytes((std::byte*)(&Id),
                               sizeof(KtlLogStreamId),
                               sizeof(std::uint32_t)));
         }
@@ -265,7 +266,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [in] */ KtlLogStreamType& Type
         )
         {
-            return(WriteBytes((std::uint8_t*)(&Type),
+            return(WriteBytes((std::byte*)(&Type),
                               sizeof(KtlLogStreamType),
                               sizeof(std::uint32_t)));
         }
@@ -300,7 +301,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         );
 
         ktl::StatusCode ReadBytes(
-            /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+            /* [in][byte_count(ByteCount)] */ std::byte* Bytes,
             /* [in] */ std::uint32_t ByteCount,
             /* [in] */ std::uint32_t Alignment
         );
@@ -310,7 +311,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         ktl::StatusCode
         ReadData(T& Data)
         {
-            return(ReadBytes((std::uint8_t*)(&Data),
+            return(ReadBytes((std::byte*)(&Data),
                               sizeof(T),
                               sizeof(T)));           
         }
@@ -323,7 +324,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [out] */ KtlLogContainerId& Id
         )
         {
-            return(ReadBytes((std::uint8_t*)(&Id),
+            return(ReadBytes((std::byte*)(&Id),
                              sizeof(KtlLogContainerId),
                              sizeof(std::uint32_t)));
         }
@@ -341,7 +342,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [out] */ KtlLogStreamId& Id
         )
         {
-            return(ReadBytes((std::uint8_t*)(&Id),
+            return(ReadBytes((std::byte*)(&Id),
                              sizeof(KtlLogStreamId),
                              sizeof(std::uint32_t)));
         }       
@@ -360,7 +361,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [out] */ KtlLogStreamType& Type
         )
         {
-            return(ReadBytes((std::uint8_t*)(&Type),
+            return(ReadBytes((std::byte*)(&Type),
                              sizeof(KtlLogStreamType),
                              sizeof(std::uint32_t)));
         }       
@@ -371,7 +372,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         )
         {
             ReadType = RvdLogStream::AsyncReadContext::ReadTypeNotSpecified;
-            return(ReadBytes((std::uint8_t*)(&ReadType),
+            return(ReadBytes((std::byte*)(&ReadType),
                               sizeof(RvdLogStream::AsyncReadContext::ReadType),
                               sizeof(RvdLogStream::AsyncReadContext::ReadType)));
         }
@@ -388,7 +389,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 #endif
         )
         {
-            return(ReadBytes((std::uint8_t*)(&Disposition),
+            return(ReadBytes((std::byte*)(&Disposition),
 #ifdef USE_RVDLOGGER_OBJECTS
                              sizeof(RvdLogStream::RecordDisposition),
                              sizeof(RvdLogStream::RecordDisposition)));
@@ -418,7 +419,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             /* [out] */ KGuid& Guid
         )
         {
-            return(ReadBytes((std::uint8_t*)(&Guid),
+            return(ReadBytes((std::byte*)(&Guid),
                              sizeof(opensf::guid),
                              sizeof(std::uint32_t)));
         }
@@ -438,7 +439,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             ktl::StatusCode status;
             
             std::uint64_t u = 0;
-            status = ReadBytes((std::uint8_t*)(&u),
+            status = ReadBytes((std::byte*)(&u),
                              sizeof(std::uint64_t),
                              sizeof(std::uint64_t));
             if (ktl::status::succeeded(status))
@@ -450,7 +451,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
 
     protected:
-        std::uint8_t* _Buffer;
+        std::byte* _Buffer;
         std::uint32_t _MaxIndex;
         std::uint32_t _WriteIndex;
         std::uint32_t _ReadIndex;

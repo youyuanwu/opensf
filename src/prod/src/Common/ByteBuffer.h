@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <cassert>
 #include <memory>
@@ -33,7 +34,7 @@ namespace Common
         }
 
         ByteBuffer2(size_t size)
-            : data_(size? new unsigned char[size] : nullptr)
+            : data_(size? new std::byte[size] : nullptr)
             , capacity_(size)
             , size_(size)
             , appendCursor_(data_)
@@ -64,8 +65,8 @@ namespace Common
         size_t size() const noexcept { return size_; }
         bool empty() const noexcept { return size_ == 0; }
 
-        unsigned char* data() const noexcept { return data_; }
-        unsigned char* end() const noexcept { return data_ + size_; }
+        std::byte* data() const noexcept { return data_; }
+        std::byte* end() const noexcept { return data_ + size_; }
 
         void resize(size_t newSize)
         {
@@ -75,10 +76,10 @@ namespace Common
                 return;
             }
 
-            auto newData = new unsigned char[newSize];
+            auto newData = new std::byte[newSize];
             memcpy(newData, data_, size_);
             std::swap(data_, newData);
-            delete newData;
+            delete[] newData;
 
             capacity_ = newSize;
             size_ = newSize;
@@ -89,8 +90,9 @@ namespace Common
         {
             if (!data_) return;
 
-            delete data_;
+            delete[] data_;
             data_ = nullptr;
+            appendCursor_ = nullptr;
             capacity_ = 0;
             size_ = 0;
         }
@@ -110,9 +112,9 @@ namespace Common
             appendCursor_ += size;
         }
 
-        unsigned char* AppendCursor() const noexcept { return appendCursor_; }
+        std::byte* AppendCursor() const noexcept { return appendCursor_; }
 
-        unsigned char* AdvanceAppendCursor(unsigned int offset) noexcept
+        std::byte* AdvanceAppendCursor(unsigned int offset) noexcept
         {
             Invariant((appendCursor_ + offset) <= (data_ + size_));
             appendCursor_ += offset;
@@ -134,10 +136,10 @@ namespace Common
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const & option) const;
 
     private:
-        unsigned char* data_ = nullptr;
+        std::byte* data_ = nullptr;
         size_t capacity_ = 0;
         size_t size_ = 0;
-        unsigned char* appendCursor_ = nullptr;
+        std::byte* appendCursor_ = nullptr;
     };
 
     bool operator == (ByteBuffer2 const & b1, ByteBuffer2 const & b2);
@@ -160,7 +162,7 @@ namespace Common
 
     typedef std::unique_ptr<BIO, BioDeleter> BioUPtr;
 
-    BioUPtr CreateBioMemFromBufferAndSize(unsigned char const* buffer, size_t size);
+    BioUPtr CreateBioMemFromBufferAndSize(std::byte const* buffer, size_t size);
 
     ByteBuffer BioMemToByteBuffer(BIO* bio);
     BioUPtr ByteBufferToBioMem(ByteBuffer const & buffer);

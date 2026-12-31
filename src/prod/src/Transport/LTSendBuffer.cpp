@@ -33,7 +33,7 @@ namespace
 
 LTSendBuffer::Frame::Frame(
     MessageUPtr && message,
-    ::byte,
+    std::uint8_t,
     TimeSpan expiration,
     bool shouldEncrypt)
 : message_(std::move(message))

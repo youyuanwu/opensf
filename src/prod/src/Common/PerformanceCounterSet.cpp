@@ -67,7 +67,7 @@ SfResult PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
 
         if (!isInitialized_)
         {
-            std::vector<BYTE> counterSetTemplate;
+            std::vector<std::byte> counterSetTemplate;
 
             counterSetTemplate.insert(
                 std::begin(counterSetTemplate),

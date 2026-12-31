@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include "Transport/SecurityStatus.h"
 
 namespace Common { class ByteBuffer2; }
@@ -54,7 +55,7 @@ namespace Transport
             Common::ByteBuffer2 & encrypted) = 0;
 
         virtual SecurityStatus DecodeMessage(/* [in][out] */ MessageUPtr & message) = 0;
-        virtual SecurityStatus DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) = 0;
+        virtual SecurityStatus DecodeMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & decrypted) = 0;
         virtual SecurityStatus ProcessClaimsMessage(MessageUPtr & message) = 0;
 
         virtual SecurityStatus AuthorizeRemoteEnd() = 0;
@@ -91,7 +92,7 @@ namespace Transport
         static void FreeSecurityBuffers(std::vector<Common::const_buffer> const & buffers, void *);
         static void FreeEncryptedBuffer(std::vector<Common::const_buffer> const &, void * state);
         static void FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state);
-        static std::vector<byte> GetMergedMessageBody(MessageUPtr const & inputMessage);
+        static std::vector<std::byte> GetMergedMessageBody(MessageUPtr const & inputMessage);
 
         PCtxtHandle IscInputContext();
         PCtxtHandle AscInputContext();

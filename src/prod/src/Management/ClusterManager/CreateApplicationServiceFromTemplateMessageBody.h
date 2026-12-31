@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 namespace Management
 {
     namespace ClusterManager
@@ -20,7 +21,7 @@ namespace Management
                 Common::NamingUri const & applicationName,
                 Common::NamingUri const & serviceName,
                 std::wstring const & serviceType,
-                std::vector<byte> const & initializationData)
+                std::vector<std::byte> const & initializationData)
                 : applicationName_(applicationName),
                 serviceName_(serviceName),
                 serviceType_(serviceType),
@@ -37,8 +38,8 @@ namespace Management
             std::wstring const & get_ServiceType() const { return serviceType_; }
             __declspec(property(get=get_ServiceType)) std::wstring const & ServiceType;
 
-            std::vector<byte> const & get_InitializationData() const { return initializationData_; }
-            __declspec(property(get=get_InitializationData)) std::vector<byte> const & InitializationData;
+            std::vector<std::byte> const & get_InitializationData() const { return initializationData_; }
+            __declspec(property(get=get_InitializationData)) std::vector<std::byte> const & InitializationData;
 
             FABRIC_FIELDS_04(applicationName_, serviceName_, serviceType_, initializationData_);
 
@@ -46,7 +47,7 @@ namespace Management
             Common::NamingUri applicationName_;
             Common::NamingUri serviceName_;
             std::wstring serviceType_;
-            std::vector<byte> initializationData_;
+            std::vector<std::byte> initializationData_;
         };
     }
 }

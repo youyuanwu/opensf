@@ -554,11 +554,11 @@ private:
     KIoBufferElement::SPtr  _CurrentElement;
     std::uint32_t                   _CurrentElementOffset;
     std::uint32_t                   _CurrentElementSize;
-    std::uint8_t*                  _CurrentElementBufferBase;
+    std::byte*                  _CurrentElementBufferBase;
     std::uint32_t                   _Position;
     std::uint32_t                   _MaxPosition;
 
-    std::uint8_t*                  _MoveInteratorState;
+    std::byte*                  _MoveInteratorState;
 };
 
 void __inline
@@ -587,7 +587,7 @@ KIoBufferStream::Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::ui
         _CurrentElementOffset = InitialOffset;
         _CurrentElementSize = __min(_CurrentElement->QuerySize(), ((IoBufferLimit == UINT32_MAX) ? UINT32_MAX : IoBufferLimit + 1));
         _MaxPosition = _CurrentElementSize - 1;
-        _CurrentElementBufferBase = (std::uint8_t*)_CurrentElement->GetBuffer();
+        _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
         _Position = InitialOffset;
         return (InitialOffset < _CurrentElementSize);
     }

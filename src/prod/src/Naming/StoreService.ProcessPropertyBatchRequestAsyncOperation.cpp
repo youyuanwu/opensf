@@ -405,7 +405,7 @@ namespace Naming
     {
         auto propertyTypeId = operation.PropertyTypeId;
         std::wstring const & propertyName = operation.PropertyName;
-        std::vector<byte> propertyValue(operation.TakeBytesParam());
+        std::vector<std::byte> propertyValue(operation.TakeBytesParam());
         auto valueSize = propertyValue.size();
         
         if (valueSize > ServiceModel::Constants::NamedPropertyMaxValueSize)
@@ -708,7 +708,7 @@ namespace Naming
             return;
         }
 
-        std::vector<byte> propertyValue(operation.TakeBytesParam());
+        std::vector<std::byte> propertyValue(operation.TakeBytesParam());
         if (propertyResult.Bytes.size() != propertyValue.size())
         {
             WriteInfo(

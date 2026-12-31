@@ -96,7 +96,7 @@ void ByteAlignedReaderWriterHelper::WriteBadFood(/* [in] */ BinaryWriter& writer
    KInvariant(size <= Constants::BadFoodLength);
    for (std::uint32_t i = 0; i < size; i++)
    {
-      writer.Write(Constants::BadFood[i]);
+      writer.Write(std::to_integer<unsigned char>(Constants::BadFood[i]));
    }
 }
 
@@ -107,7 +107,7 @@ void ByteAlignedReaderWriterHelper::ReadBadFood(/* [in] */ BinaryReader& reader,
    {
       unsigned char padding;
       reader.Read(padding);
-      KInvariant(padding == Constants::BadFood[i]);
+      KInvariant(std::byte{padding} == Constants::BadFood[i]);
    }
 }
 

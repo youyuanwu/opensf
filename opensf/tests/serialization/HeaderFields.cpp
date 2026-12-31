@@ -30,26 +30,26 @@ namespace
 }
 
 template <class Record>
-static std::vector<unsigned char> RoundTripHeader(std::vector<unsigned char> & bytes)
+static std::vector<std::byte> RoundTripHeader(std::vector<std::byte> & bytes)
 {
     Record record;
-    std::vector<unsigned char> result;
+    std::vector<std::byte> result;
     if (!Common::FabricSerializer::Deserialize(record, bytes).IsSuccess()) return {};
     if (!Common::FabricSerializer::Serialize(&record, result).IsSuccess()) return {};
     return result;
 }
 
-std::vector<unsigned char> RoundTripHeaderWords(std::vector<unsigned char> & bytes)
+std::vector<std::byte> RoundTripHeaderWords(std::vector<std::byte> & bytes)
 {
     return RoundTripHeader<HeaderWords>(bytes);
 }
 
-std::vector<unsigned char> RoundTripHeaderMap(std::vector<unsigned char> & bytes)
+std::vector<std::byte> RoundTripHeaderMap(std::vector<std::byte> & bytes)
 {
     return RoundTripHeader<HeaderMap>(bytes);
 }
 
-std::vector<unsigned char> RoundTripHeaderIdMap(std::vector<unsigned char> & bytes)
+std::vector<std::byte> RoundTripHeaderIdMap(std::vector<std::byte> & bytes)
 {
     return RoundTripHeader<HeaderIdMap>(bytes);
 }

@@ -411,11 +411,10 @@ HRESULT ComStatefulServiceReplica::UpdateInitializationData(
     /* [in] */ ULONG bufferSize,
     /* [in] */ const BYTE * buffer)
 {
-    std::vector<::byte> bytes;
+    std::vector<std::byte> bytes;
     if (buffer != nullptr && bufferSize > 0)
     {
-        bytes.reserve(bufferSize);
-        bytes.insert(bytes.begin(), buffer, buffer + bufferSize);
+        bytes.assign_range(std::as_bytes(std::span(buffer, bufferSize)));
     }
 
     return impl_->UpdateInitializationData(std::move(bytes)).ToHResult();

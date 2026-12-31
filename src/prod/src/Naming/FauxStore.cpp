@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using ::byte;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -152,7 +151,7 @@ namespace Naming
                                 if (body.Operations[i].BoolParam)
                                 {
                                     // IncludeValues
-                                    std::vector<byte> valueCopy = data.PropertyValue;
+                                    std::vector<std::byte> valueCopy = data.PropertyValue;
                                     result.AddProperty(NamePropertyResult(
                                         NamePropertyMetadataResult(name, std::move(metadata), DateTime::Now(), data.SequenceNumber, i),
                                         std::move(valueCopy)));
@@ -338,7 +337,7 @@ namespace Naming
         return stuff_.find(name) != stuff_.end();
     }
 
-    bool FauxStore::AddProperty(NamingUri const & name, std::wstring const & prop, ::FABRIC_PROPERTY_TYPE_ID typeId, std::vector<byte> && value, std::wstring const & customTypeId)
+    bool FauxStore::AddProperty(NamingUri const & name, std::wstring const & prop, ::FABRIC_PROPERTY_TYPE_ID typeId, std::vector<std::byte> && value, std::wstring const & customTypeId)
     {
         AcquireWriteLock lock(lock_);
         if (PropertyExistsCallerHoldsLock(name, prop))

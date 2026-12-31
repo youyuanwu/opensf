@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "Common/StringUtility.h"
 
@@ -116,7 +117,7 @@ namespace Store
         Common::ErrorCode OnReadExact(
             std::wstring const & type,
             std::wstring const & key,
-            /* [out] */ std::vector<byte> &,
+            /* [out] */ std::vector<std::byte> &,
             /* [out] */ std::int64_t &) const;
 
     private:
@@ -176,7 +177,7 @@ namespace Store
                 {
                     if (type == existingType && Common::StringUtility::StartsWith(existingKey, keyPrefix))
                     {
-                        std::vector<byte> data;
+                        std::vector<std::byte> data;
                         error = enumSPtr->CurrentValue(data);
 
                         if (!error.IsSuccess())

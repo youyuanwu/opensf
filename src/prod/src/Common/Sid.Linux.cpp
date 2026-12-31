@@ -156,7 +156,7 @@ ErrorCode BufferedSid::CreateSPtr(/* [in] */ PSID pSid, /* [out] */ SidSPtr & si
 ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer sidbuf;
-    sidbuf.resize(opensf::win32::MaxSidSize, 0);
+    sidbuf.resize(opensf::win32::MaxSidSize);
     PLSID plSid = (PLSID)GetPSID(sidbuf);
 
     std::string accountNameA;
@@ -316,7 +316,7 @@ ErrorCode BufferedSid::Create(/* [in] */ PSID pSid, /* [in][out] */ ByteBuffer &
 
     PLSID lpSid = (PLSID)pSid;
     UINT sidLength = sizeof(LSID);
-    buffer.resize(sidLength, 0);
+    buffer.resize(sidLength);
     PSID pNewSid = GetPSID(buffer);
 
     memcpy(pNewSid, pSid, sidLength);
@@ -329,7 +329,7 @@ ErrorCode BufferedSid::Create(std::wstring const & accountName,  /* [in][out] */
 
     SID_NAME_USE accountType;
     DWORD sidLength = opensf::win32::MaxSidSize;
-    buffer.resize(sidLength, 0);
+    buffer.resize(sidLength);
     PLSID plSid = (PLSID)GetPSID(buffer);
 
     std::string accountNameA;
@@ -413,7 +413,7 @@ ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthori
 {
     ASSERT_IF(subAuthority.empty(), "SubAuthorities cannot be empty");
 
-    buffer.resize(opensf::win32::MaxSidSize, 0);
+    buffer.resize(opensf::win32::MaxSidSize);
     PSID pSid = GetPSID(buffer);
 
     PLSID plSid = (PLSID)pSid;
@@ -441,7 +441,7 @@ PSID BufferedSid::GetPSID(ByteBuffer const & buffer)
     }
     else
     {
-        auto pByte = const_cast<BYTE*>(buffer.data());
+        auto pByte = const_cast<std::byte*>(buffer.data());
         return reinterpret_cast<PSID>(pByte);
     }
 }

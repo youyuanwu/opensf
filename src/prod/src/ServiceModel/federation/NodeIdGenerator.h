@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include "Common/Win32Types.h"
 
@@ -25,9 +26,9 @@ namespace Federation
     private:
         static Common::ErrorCode GenerateHashedNodeId(std::wstring const & string, NodeId & nodeId, std::wstring const & nodeIdGeneratorVersion);
 
-        static Common::ErrorCode GenerateHash(std::wstring const & string, std::uint8_t * hash, std::uint32_t dWHashLen, std::wstring const & nodeIdGeneratorVersion);
-        static Common::ErrorCode GenerateMD5Hash(std::wstring const & string, std::uint8_t * hash, Common::Win32ULong dWHashLen);
-        static Common::ErrorCode GeneratePearsonHash(std::wstring const & string, std::uint8_t * hash, std::uint32_t dWHashLen);
+        static Common::ErrorCode GenerateHash(std::wstring const & string, std::byte * hash, std::uint32_t dWHashLen, std::wstring const & nodeIdGeneratorVersion);
+        static Common::ErrorCode GenerateMD5Hash(std::wstring const & string, std::byte * hash, Common::Win32ULong dWHashLen);
+        static Common::ErrorCode GeneratePearsonHash(std::wstring const & string, std::byte * hash, std::uint32_t dWHashLen);
         static bool UseV1NodeIdGenerator(std::wstring const & roleName, std::wstring const & rolesForWhichToUseV1generator);
 
         static Common::ErrorCode GenerateV4NodeId(std::wstring const & string, NodeId & nodeId, size_t index);

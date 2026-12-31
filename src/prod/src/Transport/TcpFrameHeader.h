@@ -13,16 +13,16 @@ namespace Transport
     {
     public:
         TcpFrameHeader();
-        TcpFrameHeader(MessageUPtr const & message, byte securityProviderMask);
+        TcpFrameHeader(MessageUPtr const & message, std::uint8_t securityProviderMask);
 
-        bool Validate(bool firstFrame, byte expectedSecurityProviderMask, std::wstring const & traceId) const;
+        bool Validate(bool firstFrame, std::uint8_t expectedSecurityProviderMask, std::wstring const & traceId) const;
 
         std::uint32_t FrameLength() const;
         std::uint16_t HeaderLength() const;
-        byte SecurityProviderMask() const;
+        std::uint8_t SecurityProviderMask() const;
 
-        byte FrameHeaderCRC() const { return frameHeaderCRC_; }
-        byte SetFrameHeaderCRC();
+        std::uint8_t FrameHeaderCRC() const { return frameHeaderCRC_; }
+        std::uint8_t SetFrameHeaderCRC();
 
         std::uint32_t FrameBodyCRC() const { return frameBodyCRC_; }
         void SetFrameBodyCRC(std::uint32_t crc) { frameBodyCRC_ = crc; }
@@ -35,8 +35,8 @@ namespace Transport
 
     private:
         std::uint32_t frameLength_;
-        byte securityProviderMask_;
-        byte frameHeaderCRC_= 0;
+        std::uint8_t securityProviderMask_;
+        std::uint8_t frameHeaderCRC_= 0;
         std::uint16_t headerLength_;
         std::uint32_t frameBodyCRC_ = 0;
     };

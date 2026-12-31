@@ -139,7 +139,7 @@ bool X509FindSubjectAltName::PrimaryValueEqualsTo(X509FindSubjectAltName const &
 
 void* X509FindSubjectAltName::PrimaryValueToPublicPtr(Common::ScopedHeap & heap) const
 {
-    ReferenceArray<::byte> bufferRPtr = heap.AddArray<::byte>(nameBuffer_.size());
+    auto bufferRPtr = heap.AddArray<std::byte>(nameBuffer_.size());
     std::copy(nameBuffer_.begin(), nameBuffer_.end(), bufferRPtr.GetRawArray());
 
     ReferencePointer<CERT_ALT_NAME_ENTRY> certAltNameRPtr = heap.AddItem<CERT_ALT_NAME_ENTRY>();

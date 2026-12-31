@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -67,7 +68,7 @@ namespace Common
 
         Guid(std::wstring const & value);
 
-        explicit Guid(std::vector<unsigned char> const & value);
+        explicit Guid(std::vector<std::byte> const & value);
 
         static Guid& FromKGuid(KGuid& from) {
             return *((Guid*)&from);
@@ -127,7 +128,7 @@ namespace Common
 
         std::string ToStringA() const;
 
-        void ToBytes(std::vector<unsigned char> & bytes) const;
+        void ToBytes(std::vector<std::byte> & bytes) const;
 
         ::GUID const & AsGUID() const
         {   
@@ -169,15 +170,15 @@ namespace Common
     {
         static void ReadFields(Guid& val, Stream& r) 
         {
-            std::vector<byte> bytes;
-            FieldEnumTrait<std::vector<byte>>::ReadFields(bytes, r);
+            std::vector<std::byte> bytes;
+            FieldEnumTrait<std::vector<std::byte>>::ReadFields(bytes, r);
             val.assign(Guid(bytes));
         }
         static void WriteFields(Guid& val, Stream& w)
         {
-            std::vector<byte> bytes;
+            std::vector<std::byte> bytes;
             val.ToBytes(bytes);
-            FieldEnumTrait<std::vector<byte>>::WriteFields(bytes, w);
+            FieldEnumTrait<std::vector<std::byte>>::WriteFields(bytes, w);
         }
         static void WriteXmlTo(const Guid& val, TextWriter& w)
         {

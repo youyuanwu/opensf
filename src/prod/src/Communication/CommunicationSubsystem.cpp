@@ -313,7 +313,7 @@ AsyncOperationSPtr CommunicationSubsystem::Impl::BeginCreateNamingService(TimeSp
         Naming::Constants::ScaleoutCount,
         std::move(serviceMetricDescriptions),
         Naming::Constants::DefaultMoveCost,
-        std::vector<::byte>());
+        std::vector<std::byte>());
 
     std::vector<ConsistencyUnitDescription> namingCUDescriptions(config.PartitionCount);
     for (int i = 0; i < config.PartitionCount; ++i)

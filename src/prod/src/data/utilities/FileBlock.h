@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstring>
 
 namespace Data
@@ -62,7 +63,7 @@ namespace Data
                     bytesRead, bytesToRead);
 
                 auto blockChecksum = CRC64::ToCRC64(*buffer, 0, static_cast<std::uint32_t>(blockSize));
-                auto checksum = ToUInt64(static_cast<std::uint8_t const*>(buffer->GetBuffer()), static_cast<std::uint32_t>(blockSize));
+                auto checksum = ToUInt64(static_cast<std::byte const*>(buffer->GetBuffer()), static_cast<std::uint32_t>(blockSize));
                 if(blockChecksum != checksum)
                 {
                     throw ktl::Exception(STATUS_INTERNAL_DB_CORRUPTION);
@@ -110,7 +111,7 @@ namespace Data
                 co_return status;
             }
 
-            static std::uint64_t ToUInt64(/* [in] */ std::uint8_t const value[], /* [in] */ std::uint32_t startIndex)
+            static std::uint64_t ToUInt64(/* [in] */ std::byte const value[], /* [in] */ std::uint32_t startIndex)
             {
                 std::uint64_t result;
                 std::memcpy(&result, value + startIndex, sizeof(result));

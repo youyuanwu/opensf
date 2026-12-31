@@ -17,7 +17,6 @@ using boost::ut::fatal;
 
 namespace Naming
 {
-    using ::byte;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -141,15 +140,15 @@ namespace Naming
         groupServiceDescriptionStateful.ServiceTypeName = L"SGType";
         groupServiceDescriptionStateful.ServiceName = L"fabric:/application/servicegroup";
 
-        std::vector<byte> serviceInitData;
+        std::vector<std::byte> serviceInitData;
         serviceInitData.resize(47);
         for (std::size_t i = 0; i < serviceInitData.size(); ++i)
         {
-            serviceInitData[i] = (byte)i;
+            serviceInitData[i] = (std::byte)i;
         }
 
         groupServiceDescriptionStateful.InitializationDataSize = static_cast<Common::Win32ULong>(serviceInitData.size());
-        groupServiceDescriptionStateful.InitializationData = serviceInitData.data();
+        groupServiceDescriptionStateful.InitializationData = reinterpret_cast<unsigned char *>(serviceInitData.data());
 
         members[0].ServiceName = L"fabric:/application/servicegroup#a";
         members[0].ServiceType = L"AType";
@@ -159,16 +158,16 @@ namespace Naming
         members[0].MetricCount = 0;
         members[0].Reserved = 0;
 
-        std::vector<byte> memberInitData;
+        std::vector<std::byte> memberInitData;
         memberInitData.resize(10);
         for (std::size_t i = 0; i < memberInitData.size(); ++i)
         {
-            memberInitData[i] = (byte)i;
+            memberInitData[i] = (std::byte)i;
         }
 
         members[1].ServiceName = L"fabric:/application/servicegroup#b";
         members[1].ServiceType = L"BType";
-        members[1].InitializationData = memberInitData.data();
+        members[1].InitializationData = reinterpret_cast<unsigned char *>(memberInitData.data());
         members[1].InitializationDataSize = static_cast<Common::Win32ULong>(memberInitData.size());
         members[1].Metrics = NULL;
         members[1].MetricCount = 0;
@@ -202,7 +201,7 @@ namespace Naming
         expect(serviceInitData.size() == serviceGroupDescription.ServiceGroupInitializationData.size()) << fatal;
         for (std::size_t i = 0; i < serviceGroupDescription.ServiceGroupInitializationData.size(); ++i)
         {
-            expect((byte)i == serviceGroupDescription.ServiceGroupInitializationData[i]) << fatal;
+            expect((std::byte)i == serviceGroupDescription.ServiceGroupInitializationData[i]) << fatal;
         }
 
         expect(static_cast<std::size_t>(2) == serviceGroupDescription.ServiceGroupMemberData.size()) << fatal;
@@ -213,7 +212,7 @@ namespace Naming
         expect(memberInitData.size() == memberDescriptions[1].ServiceGroupMemberInitializationData.size()) << fatal;
         for (std::size_t i = 0; i < memberDescriptions[1].ServiceGroupMemberInitializationData.size(); ++i)
         {
-            expect((byte)i == memberDescriptions[1].ServiceGroupMemberInitializationData[i]) << fatal;
+            expect((std::byte)i == memberDescriptions[1].ServiceGroupMemberInitializationData[i]) << fatal;
         }
     }
 

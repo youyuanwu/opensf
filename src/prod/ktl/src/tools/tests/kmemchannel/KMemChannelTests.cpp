@@ -220,7 +220,7 @@ NTSTATUS Test3_b(
     std::uint32_t TotalRead = 0;
     while (1)
     {
-        std::uint8_t Buffer[55];
+        std::byte Buffer[55];
         std::uint32_t Total = 0;
         Ch1.Read(55, Buffer, &Total);
         if (Total == 0)
@@ -669,7 +669,7 @@ NTSTATUS Test8()
     // Validate FullRead required behavior
     {
         KMemChannel     ch(KtlSystem::GlobalNonPagedAllocator(), 100, 0, 0);
-        char            data[100];
+        std::byte       data[100]{};
 
         NTSTATUS    status = ch.Write(sizeof(data), &data[0]);
         KInvariant(ktl::status::succeeded(status));

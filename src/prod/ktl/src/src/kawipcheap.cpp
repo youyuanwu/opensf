@@ -150,7 +150,7 @@ ktl::StatusCode KAWIpcKIoBufferElement::Create(
         return(status);
     }
 
-    context = new((std::uint8_t*)(context)) KAWIpcKIoBufferElement(Heap, Buffer, Size);
+    context = new((std::byte*)(context)) KAWIpcKIoBufferElement(Heap, Buffer, Size);
     status = context->Status();
 
     if (! ktl::status::succeeded(status))
@@ -240,7 +240,7 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
     KAWIpcKIoBufferElement* element;
     for (std::uint32_t i = 0; i < number4KBlocks; i++)
     {
-        ptr = (void*)_newArray<std::uint8_t>(GetThisAllocationTag(), GetThisAllocator(), sizeof(KAWIpcKIoBufferElement));
+        ptr = (void*)_newArray<std::byte>(GetThisAllocationTag(), GetThisAllocator(), sizeof(KAWIpcKIoBufferElement));
         if (ptr == nullptr)
         {
             SetConstructorStatus(ktl::status::insufficient_resources);
@@ -512,7 +512,7 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
             break;
         }
 
-        startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+        startAddress = (std::byte*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
         status = KAWIpcKIoBufferElement::Create(*this,
                                                 startAddress,
                                                 KAWIpcPageAlignedHeap::SixtyFourKB,
@@ -564,7 +564,7 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
             return(status);
         }
 
-        startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+        startAddress = (std::byte*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
         status = KAWIpcKIoBufferElement::Create(*this,
                                                 startAddress,
                                                 KAWIpcPageAlignedHeap::FourKB,
@@ -687,7 +687,7 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
         return(status);
     }
 
-    startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+    startAddress = (std::byte*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
     status = KAWIpcKIoBufferElement::Create(*this,
                                             startAddress,
                                             Size,

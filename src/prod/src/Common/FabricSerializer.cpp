@@ -134,7 +134,7 @@ namespace Common
 
             if (buffer.length > UINT32_MAX - totalSize) return ktl::status::integer_overflow;
             FABRIC_OPERATION_DATA_BUFFER operationBuffer;
-            operationBuffer.Buffer = static_cast<byte*>(buffer.buffer);
+            operationBuffer.Buffer = reinterpret_cast<decltype(operationBuffer.Buffer)>(buffer.buffer);
             operationBuffer.BufferSize = buffer.length;
 
             buffers.push_back(operationBuffer);
@@ -245,7 +245,7 @@ namespace Common
         status = KBuffer::Create(stream.Size(), buffer, Serialization::FabricSerializationCommon::GetPagedKtlAllocator());
         if (!ktl::status::succeeded(status)) return status;
 
-        auto pointer = static_cast<byte*>(buffer->GetBuffer());
+        auto pointer = static_cast<std::byte*>(buffer->GetBuffer());
         std::size_t offset = 0;
         for (auto const & segment : std::span(bufferList, count))
         {
@@ -272,7 +272,7 @@ namespace Common
             return status;
         }
 
-        byte* pointer = (byte*)bytes.GetBuffer();
+        std::byte* pointer = (std::byte*)bytes.GetBuffer();
         std::size_t size = 0;
 
         Serialization::FabricIOBuffer buffer;
@@ -295,8 +295,8 @@ namespace Common
             return status;
         }
 
-        byte* bytePtr = (byte*)bytes.GetBuffer();
-        if(bytePtr[0] != Serialization::FabricSerializationTypes::Object)
+        std::byte* bytePtr = (std::byte*)bytes.GetBuffer();
+        if(bytePtr[0] != static_cast<std::byte>(Serialization::FabricSerializationTypes::Object))
         {
             Common::Assert::TestAssert("Extension buffers not supported yet in fabric user mode");
             return K_STATUS_OTHER_SERIALIZATION_ERRORS;
@@ -315,7 +315,7 @@ namespace Common
         }
 
         bytes.resize(streamUPtr->Size());
-        byte * pointer = bytes.data();
+        std::byte * pointer = bytes.data();
         std::size_t size = 0;
 
         Serialization::FabricIOBuffer buffer;
@@ -338,7 +338,7 @@ namespace Common
             return status;                
         }
 
-        if(bytes[0] != Serialization::FabricSerializationTypes::Object)
+        if(bytes[0] != static_cast<std::byte>(Serialization::FabricSerializationTypes::Object))
         {
             Common::Assert::TestAssert("Extension buffers not supported yet in fabric user mode");
             return K_STATUS_OTHER_SERIALIZATION_ERRORS;
@@ -350,7 +350,7 @@ namespace Common
     SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, void * buffer)
     {
         Serialization::FabricIOBuffer ioBuffer;
-        ioBuffer.buffer = static_cast<byte*>(buffer);
+        ioBuffer.buffer = static_cast<std::byte*>(buffer);
         ioBuffer.length = size;
             
         std::vector<Serialization::FabricIOBuffer> ioBuffers;

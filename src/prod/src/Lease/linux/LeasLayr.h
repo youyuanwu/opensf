@@ -148,7 +148,7 @@ Common::TimerQueue & GetLeaseTimerQueue();
     timer = GetLeaseTimerQueue().CreateTimer(COMMON_STRINGIFY(timer), [=] { callback(0, context, nullptr, nullptr); })
 #define KeQuerySystemTime(a) QueryPerformanceCounter(a)
 
-#define ExAllocatePoolWithTag(a,b,c) new BYTE[b]
+#define ExAllocatePoolWithTag(a,b,c) new std::byte[b]
 #define ExFreePool(a) delete a
 #define PDRIVER_OBJECT INT
 #define PDRIVER_TRANSPORT INT
@@ -2199,7 +2199,7 @@ SendPingResponseMessage(
 NTSTATUS
 SerializeLeaseRelationshipIdentifierList(
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
-    /* [in][byte_count(BufferSize)] */ PBYTE Buffer,
+    /* [in][byte_count(BufferSize)] */ std::byte * Buffer,
     /* [in] */ std::uint32_t ElementCount,
     /* [in] */ std::uint32_t BufferSize
     );
@@ -2233,7 +2233,7 @@ GetCurrentActiveRemoteLeaseAgent(
 NTSTATUS
 SerializeMessageListenEndPoint(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    PBYTE StartBuffer,
+    std::byte * StartBuffer,
     /* [in] */ std::uint32_t BufferSize
     );
 
