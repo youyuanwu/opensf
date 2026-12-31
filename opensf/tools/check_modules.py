@@ -723,9 +723,7 @@ def main():
                 "ReliableCollectionRuntimeImpl.cpp", "ReliableCollectionRuntimeMock.cpp"):
             forbidden += ("/ktl.h", "/ReliableCollectionRuntimeImpl/RuntimeTypes.h")
         if "/kxm/user/" not in source.as_posix() and target != "KCompletionQueueTest":
-            forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
-            if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):
-                forbidden += ("/kxm/common/KxmRequest.h",)
+            forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h", "/kxm/common/KxmRequest.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
         if target in LOGGING_CORE_TARGETS:

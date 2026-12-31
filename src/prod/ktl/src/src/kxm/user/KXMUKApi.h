@@ -13,7 +13,8 @@ Abstract:
 --*/
 
 #include "KXMKApi.h"
-#include "KxmIo.h"
+#include "KxmDevice.h"
+#include "../../KtlAsyncFile.h"
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -31,6 +32,7 @@ public:
     static KXMFileHandle::SPtr Create();
 
     bool Close();
+    bool CreateCompletionPort(std::uint32_t workers);
 
     inline void SetOpen()
     {
@@ -52,14 +54,17 @@ public:
         return(_KxmHandle);
     }
 
-    inline void SetUseFileSystemOnly()
+    void SetFile(ktl::AsyncFileBinding const& binding)
     {
-        _UseFileSystemOnly = true;
+        _File = binding.file;
+        _KxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(binding.descriptor));
     }
+
+    opensf::os::async_file& GetFile() { return *_File; }
     
     inline bool UseFileSystemOnly() const
     {
-        return _UseFileSystemOnly;
+        return _File.has_value();
     }
 
     inline bool SetCompletionPort(KXMHandle CompletionPortHandle)
@@ -100,13 +105,21 @@ public:
     
 private:
     std::atomic<bool> _IsOpen{false};
-    bool _UseFileSystemOnly = false;
+    std::optional<opensf::os::async_file> _File;
+    std::optional<ktl::KxmDevice> _OwnedPortDevice;
     KXMHandle _KxmHandle;
     KXMHandle _CompletionPort;
     std::uintptr_t _CompletionKey;
     std::uint32_t _MaxConcurrentThreads;
 };
 
+
+inline KXMFileHandle::SPtr ResolveFile(KXMHandle file)
+{
+    auto handle = static_cast<KXMFileHandle*>(file);
+    KInvariant(is_type<KXMFileHandle>(handle));
+    return handle;
+}
 
 // User
 ktl::StatusCode KXMReadFileAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle, void *UserAddress,
@@ -122,8 +135,6 @@ ktl::StatusCode KXMReadFileScatterAsyncU(KXMHandle DevFD, KXMFileHandle& FileHan
 ktl::StatusCode KXMWriteFileGatherAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
-
-ktl::StatusCode KXMCloseFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 
 ktl::StatusCode KXMFlushBuffersFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 

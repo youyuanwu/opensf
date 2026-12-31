@@ -54,7 +54,18 @@ else()
     message(FATAL_ERROR "No opensf.os backend for ${CMAKE_SYSTEM_NAME}")
 endif()
 set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
+if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES "${modules}/os/async_file.cppm"
+        PRIVATE AsyncFile.cpp)
+    set_source_files_properties("${modules}/os.cppm" PROPERTIES COMPILE_DEFINITIONS OPENSF_HAS_ASYNC_FILE)
+endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_path(URING_INCLUDE_DIR liburing.h REQUIRED)
+    find_library(URING_LIBRARY uring REQUIRED)
+    # Isolate the Asio file service configuration from the socket and timer modules.
+    set_source_files_properties(AsyncFile.cpp PROPERTIES INCLUDE_DIRECTORIES "${URING_INCLUDE_DIR}"
+        COMPILE_DEFINITIONS "ASIO_ENABLE_VERSION_NAMESPACE;ASIO_HAS_IO_URING")
+    target_link_libraries(opensf_os_module PRIVATE "${URING_LIBRARY}")
     target_sources(opensf_os_module PRIVATE posix/BlockFile.cpp)
     # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal
     # guard would require static TLS space for the entire shared library.

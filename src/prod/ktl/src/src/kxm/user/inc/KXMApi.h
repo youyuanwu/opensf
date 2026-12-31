@@ -122,59 +122,10 @@ int KXMUnregisterCompletionThread(KXMHandle DevFD, KXMHandle CompHandle);
 /////////////////////////////////////
 
 
-//Blocking call to Open BlockFile. 
-//Parameters:
-//  DevFD:              Device File descriptor returned in KXMOpenDev()
-//  FileFD:             File descriptor for the file as opened via the file system
-//  FileName:           Path of a file to open.  
-//  NumCacheEntreis:    Contains the array of integeres representing number of
-//                      preallocated BIOs for specified block size. If 
-//                      NumCacheEntries is set to NULL preallocation is
-//                      disabled.
-//
-//                      Entry     BlockSize       DefaultEntries      Memory Reserved To Store Pages
-//                      0         4K              1024                1024*(8Bytes per Page) = 8K
-//                      1         8K              1024                1024*(8Bytes per Page) = 16K
-//                      2         16K             512                 512*32  = 16K
-//                      3         32K             512                 512*64  = 32K
-//                      4         64K             128                 128*128 = 16K
-//                      5         128K            128                 128*256 = 32K
-//                      6         256K            64                  64*512  = 32K
-//                      7         512K            64                  64*1024 = 64K
-//                      8         1024K           64                  64*2048 = 128K
-//
-//                      Fill up the array with all zeros to use the above
-//                      default values. 
-//
-//  IsEventFile         If TRUE then file is opened as an EventFile, if
-//                      FALSE then as a block file
-//  FileMode:           For block file, possible values are 
-//                        BLOCK_FLUSH - Use FUA/Writethrough
-//                        BLOCK_NOFLUSH - No FUA or Writethrough
-//
-//                      For event file, possible values are
-//                      "EVENT_PRODUCER/EVENT_CONSUMER".
-//
-//                      See KUShared.h for description of each of this mode.
-//  RemotePID:          PID of the remote process allowed to open event file.
-//                      This parameter is valid only for EventFile when file 
-//                      is opened in PRODUCER  mode. Setting thsi value to -1
-//                      ignores the PID comparison.
-//
-// Flags:               See KXMFLAG_ below
-//Return:
-// On Success, returns the Handle representing File.
-// On Failure, returns KXM_INVALID_HANDLE_VALUE.
-
-
-//
-// KXMFLAG_USE_FILESYSTEM_ONLY is TRUE to indicate that all IO go via the file
-// system. Note that this can be set on return in the case that KXM
-// needs to fallback to file system only
-//
-// KXMFLAG_AVOID_FILESYSTEM is TRUE to indicate that all IO go through
-// KXM
-//
+// Block files duplicate FileFD and report KXMFLAG_USE_FILESYSTEM_ONLY on success.
+// Direct I/O and write-through are properties of FileFD. NumCacheEntries is unused.
+// USE_FILESYSTEM_ONLY takes precedence. Raw-device-only requests are unsupported.
+// Event files use the driver, FileName, EVENT_PRODUCER/EVENT_CONSUMER and RemotePID.
 #define KXMFLAG_USE_FILESYSTEM_ONLY           0x00000001
 #define KXMFLAG_AVOID_FILESYSTEM              0x00000002
 

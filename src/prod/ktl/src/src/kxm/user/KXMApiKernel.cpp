@@ -134,13 +134,11 @@ std::error_code CloseIoCompletionPortK(KXMHandle device, KXMHandle port)
     return Check(device, KXM_CLOSE_DESCRIPTOR, cmd);
 }
 
-std::expected<KXMHandle, std::error_code> KXMCreateFileK(
-    KXMHandle device, const char* name, unsigned long* cacheEntries, bool eventFile,
-    FileMode mode, pid_t remotePid, std::uint32_t)
+std::expected<KXMHandle, std::error_code> KXMCreateEventFileK(
+    KXMHandle device, const char* name, FileMode mode, pid_t remotePid)
 {
     if (!name || strnlen(name, MAX_FILE_NAME_LEN) >= MAX_FILE_NAME_LEN ||
-        (eventFile ? mode != EVENT_PRODUCER && mode != EVENT_CONSUMER
-                   : mode != BLOCK_FLUSH && mode != BLOCK_NOFLUSH))
+        (mode != EVENT_PRODUCER && mode != EVENT_CONSUMER))
     {
         return std::unexpected(opensf::os::windows_error_code(WinError::invalid_parameter));
     }
@@ -148,9 +146,8 @@ std::expected<KXMHandle, std::error_code> KXMCreateFileK(
     KXMFileOpen args{};
     args.Mode = mode;
     std::memcpy(args.FileName, name, std::strlen(name) + 1);
-    if (eventFile) { args.RemotePID = remotePid; }
-    else if (cacheEntries) { std::copy_n(cacheEntries, NUM_CACHE_LIST_BUCKETS, args.NumCacheEntries); }
-    KXMOpenCommand cmd{eventFile ? EventFile : BlockFile, -1, 0, &args};
+    args.RemotePID = remotePid;
+    KXMOpenCommand cmd{EventFile, -1, 0, &args};
     if (auto error = Check(device, KXM_CREATE_DESCRIPTOR, cmd)) { return std::unexpected(error); }
     return reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(cmd.Handle));
 }
@@ -198,12 +195,6 @@ ktl::StatusCode KXMWriteFileGatherAsyncK(KXMHandle device, KXMHandle file, KXMFi
 {
     auto status = Transfer(device, file, WriteKXMFile, fragments, count, request);
     return status == ktl::status::success ? ktl::status::pending : status;
-}
-
-ktl::StatusCode KXMFlushBuffersFileK(KXMHandle, KXMHandle)
-{
-    // The driver bypasses the filesystem cache and uses FUA for BLOCK_FLUSH.
-    return ktl::status::success;
 }
 
 ktl::StatusCode KXMCloseFileK(KXMHandle device, KXMHandle file)

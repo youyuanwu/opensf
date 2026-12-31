@@ -95,6 +95,7 @@ namespace opensf::os
         std::expected<void, std::error_code> try_lock(file_lock);
         std::expected<std::size_t, std::error_code> read(std::span<std::byte>);
         std::expected<std::size_t, std::error_code> write(std::span<std::byte const>);
+        std::expected<std::size_t, std::error_code> read_at(std::uint64_t offset, std::span<std::byte>);
         std::expected<std::size_t, std::error_code> write_at(std::uint64_t offset, std::span<std::byte const>);
         std::expected<void, std::error_code> read_exact(std::span<std::byte>);
         std::expected<void, std::error_code> write_all(std::span<std::byte const>);

@@ -107,6 +107,7 @@ namespace Common
         static std::error_code TryGetExitCode(pid_t pid, int & status);
         static void AddWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
         static void RemoveWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
+        static std::size_t CompleteRegisteredWaiters(pid_t pid, int status);
         static std::size_t TryCompleteWaiters();
         static Global<std::map<pid_t, std::set<AsyncOperationSPtr>>> waiters_;
         static Global<ProcessExitCache> processExitCache_;
@@ -373,28 +374,32 @@ void ProcessWaitImpl::RemoveWaiter(pid_t pid, AsyncOperationSPtr const & thisSPt
     }
 }
 
+std::size_t ProcessWaitImpl::CompleteRegisteredWaiters(pid_t pid, int status)
+{
+    // Both reaping paths hold Lock. Only the first waitpid can collect the exit status.
+    auto pending = waiters_->extract(pid);
+    if (pending.empty()) return 0;
+
+    for (auto const & waiter : pending.mapped())
+    {
+        AsyncOperation::Get<ProcessWaitImpl>(waiter)->TryCompleteAsync(waiter, status);
+    }
+    return pending.mapped().size();
+}
+
 std::size_t ProcessWaitImpl::TryCompleteWaiters()
 {
     // Need to go through all entries as there may be SIGCHLD loss
     std::size_t completed = 0;
     for(auto iter = waiters_->cbegin(); iter != waiters_->cend(); )
     {
+        auto pid = iter->first;
+        ++iter; // Completing the waiters removes this PID from the map.
         int status = 0;
-        auto err = TryGetExitCode(iter->first, status);
-        if (!err)
+        if (!TryGetExitCode(pid, status))
         {
-            for(auto & op : iter->second)
-            {
-                auto waiter = std::move(op);
-                AsyncOperation::Get<ProcessWaitImpl>(waiter)->TryCompleteAsync(waiter, status);
-                ++completed;
-            }
-
-            iter = waiters_->erase(iter);
-            continue;
+            completed += CompleteRegisteredWaiters(pid, status);
         }
-
-        ++iter;
     }
 
     return completed;
@@ -476,8 +481,8 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
         auto err = TryGetExitCode(pid_, status);
         if (!err)
         {
-            WriteNoise(TraceType, "{0}: complete synchronously for process {1}", TextTracePtr(thisSPtr.get()), pid_);
-            // Must complete async while holding *Lock, which is acquired in OnCompleted
+            WriteNoise(TraceType, "{0}: reaped process {1} during registration", TextTracePtr(thisSPtr.get()), pid_);
+            CompleteRegisteredWaiters(pid_, status);
             TryCompleteAsync(thisSPtr, status);
             return;
         }

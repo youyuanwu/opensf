@@ -48,9 +48,8 @@ std::error_code CloseIoCompletionPortK(KXMHandle DevFD, KXMHandle CompHandle);
 
 
 // Kernel
-std::expected<KXMHandle, std::error_code> KXMCreateFileK(KXMHandle DevFD, const char *FileName,
-                            unsigned long *NumCacheEntries, bool IsEventFile, FileMode Mode,
-                            pid_t RemotePID, std::uint32_t Flags);
+std::expected<KXMHandle, std::error_code> KXMCreateEventFileK(KXMHandle device, const char* name,
+                                                            FileMode mode, pid_t remotePid);
 
 ktl::StatusCode KXMReadFileAsyncK(KXMHandle DevFD, KXMHandle FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
@@ -67,5 +66,3 @@ ktl::StatusCode KXMWriteFileGatherAsyncK(KXMHandle DevFD, KXMHandle FileHandle,
                         OVERLAPPED* Overlapped);
 
 ktl::StatusCode KXMCloseFileK(KXMHandle DevFD, KXMHandle FileHandle);
-
-ktl::StatusCode KXMFlushBuffersFileK(KXMHandle DevFD, KXMHandle FileHandle);

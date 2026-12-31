@@ -316,6 +316,14 @@ namespace opensf::os
         return state_->transfer(buffer);
     }
 
+    result<std::size_t> file::read_at(std::uint64_t offset, std::span<std::byte> buffer)
+    {
+        if (buffer.empty()) { return 0; }
+        if (!state_) { return failure(std::errc::bad_file_descriptor); }
+        if (offset > std::numeric_limits<std::int64_t>::max()) { return failure(std::errc::invalid_argument); }
+        return state_->transfer_at(offset, buffer);
+    }
+
     result<std::size_t> file::write_at(std::uint64_t offset, std::span<std::byte const> buffer)
     {
         if (buffer.empty()) { return 0; }

@@ -82,14 +82,17 @@ set( FULL_SOURCES
 
     ../knetworkendpoint.cpp
     ../palerr.cpp
+    ../KtlAsyncFile.cpp
     ../LinuxBlockFile.cpp
 )
 
 if(NOT BUILD_SF_NATIVE)
     message(FATAL_ERROR "KTL requires the OpenSF worker pool. Configure from the repository root with cmake --preset linux-dev or linux-release.")
 endif()
-set_source_files_properties(../kthreadpool.cpp ../kxm/user/KXMApiUser.cpp PROPERTIES
+set_source_files_properties(../kthreadpool.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool;${CMAKE_SOURCE_DIR}/src/prod/src")
+set_source_files_properties(../KtlAsyncFile.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
 
 include_directories("../../inc")
 include_directories("../kxm/common/")
@@ -116,7 +119,7 @@ set_target_properties(${lib_ktlcore} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
 ################################### KTL FULL ##################################
-add_library(objects_ktlfile OBJECT ../KtlNativeFile.cpp ../kxm/user/KxmIo.cpp)
+add_library(objects_ktlfile OBJECT ../KtlNativeFile.cpp)
 target_link_libraries(objects_ktlfile PRIVATE opensf::utf16 opensf::os_module)
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
 target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)

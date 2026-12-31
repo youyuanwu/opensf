@@ -35,6 +35,35 @@ using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("ProcessWaitTest");
 
+namespace
+{
+    struct ChildExitGate
+    {
+        pid_t pid;
+        int release;
+        bool exited = false;
+    };
+    thread_local ChildExitGate* gateOnWait = nullptr;
+}
+
+extern "C" pid_t __real_waitpid(pid_t pid, int* status, int options);
+extern "C" pid_t __wrap_waitpid(pid_t pid, int* status, int options)
+{
+    if (gateOnWait && gateOnWait->pid == pid && options == WNOHANG)
+    {
+        // OnStart holds the waiter lock. Let the child exit before this waitpid
+        // runs, without letting the SIGCHLD loop reap it first.
+        auto gate = std::exchange(gateOnWait, nullptr);
+        close(std::exchange(gate->release, -1));
+        siginfo_t info{};
+        int result;
+        do { result = waitid(P_PID, pid, &info, WEXITED | WNOWAIT); }
+        while (result < 0 && opensf::os::errno_is(std::errc::interrupted));
+        gate->exited = result == 0 && info.si_pid == pid;
+    }
+    return __real_waitpid(pid, status, options);
+}
+
 namespace Common
 {
     //
@@ -542,6 +571,50 @@ namespace Common
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
+    static void RegistrationReapsChild()
+    {
+        ProcessWait::Setup();
+        int release[2];
+        expect(pipe(release) == 0) << fatal;
+        auto child = fork();
+        if (child == 0)
+        {
+            close(release[1]);
+            char byte;
+            while (read(release[0], &byte, 1) < 0 && opensf::os::errno_is(std::errc::interrupted)) {}
+            _exit(42);
+        }
+        close(release[0]);
+        ChildExitGate gate{child, release[1]};
+        KFinally([&] {
+            gateOnWait = nullptr;
+            if (gate.release >= 0) { close(gate.release); }
+        });
+        expect(child > 0) << fatal;
+
+        std::vector<ProcessWaitSPtr> waits;
+        std::vector<std::future<bool>> results;
+        auto start = [&] {
+            auto done = std::make_shared<std::promise<bool>>();
+            results.push_back(done->get_future());
+            waits.push_back(ProcessWait::CreateAndStart(child, [child, done](pid_t pid, ErrorCode const& error, DWORD status) {
+                done->set_value(pid == child && error.IsSuccess() && WIFEXITED(status) && WEXITSTATUS(status) == 42);
+            }));
+        };
+        start();
+        start();
+        gateOnWait = &gate;
+        start();
+        expect(gate.exited) << fatal;
+        start(); // A subsequent waiter must still see the cached exit.
+
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        for (auto& result : results)
+        {
+            expect(result.wait_until(deadline) == std::future_status::ready && result.get());
+        }
+    }
+
     static void DuplicateWait()
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
@@ -767,6 +840,7 @@ namespace Common
         "ProcessWaitTest/Repeat"_test = Repeat;
         "ProcessWaitTest/Concurrent"_test = Concurrent;
         "ProcessWaitTest/LateWait"_test = LateWait;
+        "ProcessWaitTest/RegistrationReapsChild"_test = RegistrationReapsChild;
         "ProcessWaitTest/DuplicateWait"_test = DuplicateWait;
         "ProcessWaitTest/SizeLimit"_test = SizeLimit;
         "ProcessWaitTest/AgeLimit"_test = AgeLimit;
