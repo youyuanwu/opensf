@@ -1,0 +1,85 @@
+#include <cstdlib>
+#include "Common/Directory.h"
+#include "Common/File.h"
+
+import std;
+import boost.ut;
+import opensf.common.error;
+import opensf.common.strings;
+import opensf.win32.errors;
+
+extern template class boost::ut::reporter_junit<boost::ut::printer>;
+
+namespace
+{
+    using boost::ut::expect;
+    using boost::ut::fatal;
+    using boost::ut::operator""_test;
+    using Common::Directory;
+    using Common::StringUtility;
+    namespace fs = std::filesystem;
+
+    struct TestDirectory
+    {
+        fs::path original = fs::current_path();
+        fs::path root;
+
+        TestDirectory()
+        {
+            char directory[] = "directory-XXXXXX";
+            expect(::mkdtemp(directory) != nullptr) << fatal;
+            root = original / directory;
+        }
+
+        ~TestDirectory()
+        {
+            std::error_code error;
+            fs::current_path(original, error);
+            expect(!error);
+            fs::remove_all(root, error);
+            expect(!error);
+        }
+    };
+
+    const boost::ut::suite<"NativeDirectory"> tests = []
+    {
+        "NativeDirectory/UnicodeCurrentPath"_test = []
+        {
+            TestDirectory test;
+            auto nested = StringUtility::Utf8ToUtf16(test.root.filename().native()) + L"\\\u4e2d\\\U0001f30d\\";
+            Directory::Create(nested);
+            expect(Directory::Create2(nested).IsSuccess()) << fatal;
+            Directory::SetCurrentDirectory(nested);
+            expect(Directory::GetCurrentDirectory() == StringUtility::Utf8ToUtf16(fs::current_path().native()));
+            expect(Directory::Exists(L"/"));
+            expect(!Directory::Exists(L""));
+            expect(Directory::Create2(L"").IsError(Common::ErrorCodeValue::InvalidDirectory));
+        };
+
+        "NativeDirectory/SearchAndLinks"_test = []
+        {
+            TestDirectory test;
+            auto const & root = test.root;
+            fs::create_directory(root / "sub");
+            std::ofstream(root / "sub" / "a.txt") << "data";
+            fs::create_directory_symlink("sub", root / "link");
+            fs::create_symlink("sub/a.txt", root / "b.txt");
+            auto path = StringUtility::Utf8ToUtf16(root.native());
+            expect(!Directory::IsSymbolicLink(path + L"/sub"));
+            expect(Directory::IsSymbolicLink(path + L"/link/"));
+            expect(Directory::Exists(path + L"/link"));
+            expect(!Directory::Exists(path + L"/b.txt"));
+            expect(Directory::Create2(path + L"/sub/a.txt").IsWin32Error(opensf::win32::AlreadyExists));
+            bool exists = true;
+            expect(Directory::Exists(path + L"/missing", exists).IsWin32Error(opensf::win32::PathNotFound));
+            expect(!exists);
+            auto files = Directory::Find(path, L"?.txt", 0, true);
+            expect(files.size() == 1u && files.front() == path + L"/sub/a.txt");
+            auto search = Common::File::Search(path + L"\\*.txt");
+            expect(search->MoveNext().IsSuccess()) << fatal;
+            expect(search->GetCurrentPath() == L"b.txt");
+            expect(search->MoveNext().IsWin32Error(opensf::win32::NoMoreFiles));
+            expect(Common::File::Search(path + L"/*.bin")->MoveNext().IsWin32Error(opensf::win32::FileNotFound));
+        };
+    };
+}

@@ -1,7 +1,7 @@
 #pragma once
 
 #if defined(PLATFORM_UNIX)
-#include <string>
+import std;
 import opensf.win32.scalars;
 import opensf.win32.records;
 
@@ -15,7 +15,8 @@ extern "C" DWORD GetFileAttributesW(LPCWSTR);
 extern "C" BOOL GetFileAttributesExW(LPCWSTR, GET_FILEEX_INFO_LEVELS, LPVOID);
 extern "C" BOOL SetFileAttributesW(LPCWSTR, DWORD);
 extern DWORD FileGetLastErrorFromErrno(void);
-extern DWORD DirGetLastErrorFromErrno();
+extern DWORD FileErrorFromErrno(int error);
 extern std::string FileNormalizePath(LPCWSTR pathW);
 extern bool GlobMatch(const char *str, const char *pat);
+extern bool ReadFileFindData(std::filesystem::path const & path, WIN32_FIND_DATA & data);
 #endif

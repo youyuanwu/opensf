@@ -116,19 +116,18 @@ bool GlobMatch(const char *str, const char *pat)
     return false;
 }
 
-DWORD FileGetLastErrorFromErrno(void)
+DWORD FileErrorFromErrno(int error)
 {
-    auto error = opensf::os::errno_code().value();
     auto it = ErrnoToWindowsError->find(error);
     return it == ErrnoToWindowsError->end() ? opensf::win32::GenFailure : it->second;
 }
 
-DWORD DirGetLastErrorFromErrno()
+DWORD FileGetLastErrorFromErrno()
 {
-    return FileGetLastErrorFromErrno();
+    return FileErrorFromErrno(opensf::os::errno_code().value());
 }
 
-static std::string FileNormalizePath(LPCWSTR pathW)
+std::string FileNormalizePath(LPCWSTR pathW)
 {
     std::string pathA;
     if (!pathW)
@@ -139,11 +138,29 @@ static std::string FileNormalizePath(LPCWSTR pathW)
 
     pathA = Common::StringUtility::Utf16ToUtf8(pathW);
     std::replace(pathA.begin(), pathA.end(), '\\', '/');
-    while (pathA.back() == '/')
+    while (pathA.size() > 1 && pathA.back() == '/')
     {
         pathA.pop_back();
     }
     return pathA;
+}
+
+bool ReadFileFindData(std::filesystem::path const & path, WIN32_FIND_DATA & data)
+{
+    struct stat info;
+    if (stat(path.c_str(), &info) != 0) { return false; }
+
+    auto name = Common::StringUtility::Utf8ToUtf16(path.filename().native());
+    if (name.size() >= std::size(data.cFileName)) { return false; }
+    data = {};
+    std::ranges::copy(name, data.cFileName);
+    data.dwFileAttributes = S_ISDIR(info.st_mode) ? Common::FileAttributes::Directory : Common::FileAttributes::Normal;
+    data.ftCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(info.st_ctime, info.st_ctim.tv_nsec));
+    data.ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(info.st_atime, info.st_atim.tv_nsec));
+    data.ftLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(info.st_mtime, info.st_mtim.tv_nsec));
+    data.nFileSizeLow = static_cast<DWORD>(info.st_size);
+    data.nFileSizeHigh = static_cast<DWORD>(info.st_size >> 32);
+    return true;
 }
 
 static int mkdir_r(std::string const & path)
@@ -791,99 +808,50 @@ namespace Common
 
     public:
 
-        FileFind(std::wstring const & pattern)
-                : pattern_(pattern), inited_(false), index_(0)
+        explicit FileFind(std::wstring && pattern)
+            : pattern_(std::move(pattern))
         { }
-
-        FileFind(std::wstring && pattern)
-                : pattern_(pattern), inited_(false), index_(0)
-        { }
-
-        ~FileFind()
-        {
-        }
 
     public: // IFileEnumerator
 
         ErrorCode MoveNext() override
         {
-            if (!inited_)
+            if (!initialized_)
             {
-                inited_ = true;
-                std::string pathA = FileNormalizePath(pattern_.c_str());
-                char dirA[opensf::win32::MaxPath], patA[opensf::win32::MaxPath];
-                memcpy(dirA, pathA.c_str(), pathA.length() + 1);
-                memcpy(patA, pathA.c_str(), pathA.length() + 1);
-                char *dir = dirname(dirA);
-                char *pat = basename(patA);
-
-                DIR *dp;
-                if (0 ==(dp = opendir(dir))) {
-                    return ErrorCode::FromWin32Error(opensf::win32::FileNotFound);
+                initialized_ = true;
+                namespace fs = std::filesystem;
+                fs::path search(FileNormalizePath(pattern_.c_str()));
+                auto pattern = search.filename();
+                auto directory = search.has_parent_path() ? search.parent_path() : fs::path(".");
+                std::error_code error;
+                // Snapshot the results before callers start moving or deleting entries.
+                for (fs::directory_iterator it(directory, error); !error && it != fs::directory_iterator{}; it.increment(error))
+                {
+                    auto const & path = it->path();
+                    if (!GlobMatch(path.filename().c_str(), pattern.c_str())) { continue; }
+                    WIN32_FIND_DATA data;
+                    if (ReadFileFindData(path, data)) { fileList_.push_back(data); }
                 }
-
-                struct dirent entry;
-                struct dirent *dptr = NULL;
-                while (true) {
-                    if (readdir_r(dp, &entry, &dptr) || !dptr) break;
-
-                    std::string currentName(dptr->d_name);
-                    std::string currentPath = std::string(dir) + "/" + currentName;
-                    if (GlobMatch(currentName.c_str(), pat))
-                    {
-                        std::wstring currentNameW;
-                        StringUtility::Utf8ToUtf16(currentName, currentNameW);
-
-                        WIN32_FIND_DATA findData;
-                        memset(&findData, 0, sizeof(findData));
-                        memcpy(findData.cFileName, currentNameW.c_str(), (currentNameW.length() + 1) * sizeof(wchar_t));
-                        struct stat stat_data;
-                        if (stat(currentPath.c_str(), &stat_data) == 0) {
-                            findData.dwFileAttributes = S_ISDIR(stat_data.st_mode) ? Common::FileAttributes::Directory : Common::FileAttributes::Normal;
-                            findData.ftCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
-                            findData.ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
-                            findData.ftLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
-                            findData.nFileSizeLow = (DWORD) stat_data.st_size;
-                            findData.nFileSizeHigh = (DWORD) (stat_data.st_size >> 32);
-                            fileList_.push_back(findData);
-                        }
-                    }
-                }
-                closedir(dp);
-                if (fileList_.size() > 0) {
-                    memcpy(&data_, fileList_.data(), sizeof(data_));
-                    return ErrorCodeValue::Success;
-                }
-                else
+                if (fileList_.empty())
                 {
                     return ErrorCode::FromWin32Error(opensf::win32::FileNotFound);
                 }
             }
-            else
+            else if (++index_ >= fileList_.size())
             {
-                index_++;
-                if (index_ < fileList_.size())
-                {
-                    memcpy(&data_, &(fileList_[index_]), sizeof(data_));
-                    return ErrorCodeValue::Success;
-                }
-                else
-                {
-                    return ErrorCode::FromWin32Error(opensf::win32::NoMoreFiles);
-                }
+                return ErrorCode::FromWin32Error(opensf::win32::NoMoreFiles);
             }
+            return ErrorCodeValue::Success;
         }
 
-        WIN32_FIND_DATA const & GetCurrent() override { return data_; }
-        DWORD GetCurrentAttributes() override { return data_.dwFileAttributes; }
-        std::wstring GetCurrentPath() override { return std::wstring(data_.cFileName); }
+        WIN32_FIND_DATA const & GetCurrent() override { return fileList_[index_]; }
+        DWORD GetCurrentAttributes() override { return GetCurrent().dwFileAttributes; }
+        std::wstring GetCurrentPath() override { return GetCurrent().cFileName; }
 
     private:
         std::wstring pattern_;
-        WIN32_FIND_DATA data_;
-
-        bool inited_;
-        int index_;
+        bool initialized_ = false;
+        std::size_t index_ = 0;
         std::vector<WIN32_FIND_DATA> fileList_;
     };
 
