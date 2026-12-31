@@ -116,7 +116,7 @@ int main()
         expect(!file->is_open() && file->close().has_value());
     };
 
-    "BlockAllocationPreservesLogicalSize"_test = []
+    "WriteThroughFilesUseSyncAndCloseOnExec"_test = []
     {
         file_fixture test;
         auto file = os::file::open(test.path, {.access = os::file_access::read_write,
@@ -125,21 +125,6 @@ int main()
         auto fd = static_cast<int>(file->native_handle());
         expect((::fcntl(fd, F_GETFL) & O_SYNC) == O_SYNC);
         expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
-        auto invalid = os::query_extents(*file, std::numeric_limits<std::int64_t>::max(), 1);
-        expect(!invalid && invalid.error() == std::errc::invalid_argument);
-        expect(os::punch_hole(*file, 0, 0) == std::errc::invalid_argument);
-
-        auto page = os::page_size();
-        auto error = os::preallocate(*file, 2 * page);
-        if (error == std::errc::operation_not_supported) { return; }
-        expect(!error && file->size() == 0u) << fatal;
-        std::vector<std::byte> data(2 * page, std::byte{42});
-        expect(file->write_all(data).has_value()) << fatal;
-        error = os::punch_hole(*file, 0, page);
-        if (error == std::errc::operation_not_supported) { return; }
-        expect(!error && file->size() == data.size()) << fatal;
-        expect(file->seek(0, std::ios::beg) == 0u && file->read_exact(data).has_value()) << fatal;
-        expect(data.front() == std::byte{} && data[page - 1] == std::byte{} && data[page] == std::byte{42});
     };
 
     "DirectFileTransfers"_test = []

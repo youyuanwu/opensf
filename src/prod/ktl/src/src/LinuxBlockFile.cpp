@@ -31,7 +31,8 @@ namespace ktl
             .access = readOnly ? os::file_access::read : os::file_access::read_write,
             .direct_io = true,
             .permissions = std::filesystem::perms::owner_all,
-            .write_through = writeThrough};
+            .write_through = writeThrough,
+            .allow_sparse_creation = false};
         switch (disposition)
         {
         case KBlockFile::eCreateNew: native.creation = os::file_creation::create_new; break;
@@ -54,6 +55,10 @@ namespace ktl
         }
         auto eof = opened->size();
         if (!eof) { return LinuxError::LinuxErrorToNTStatus(eof.error().value()); }
+        if (sparse && !readOnly)
+        {
+            if (auto error = os::enable_sparse(*opened)) { return ToStatus(error); }
+        }
         // Truncate the bound inode, never a path that might have been replaced.
         if (truncate)
         {
@@ -76,10 +81,11 @@ namespace ktl
         file_.close();
     }
 
-    bool LinuxBlockFile::IsOpen()
+    ktl::StatusCode LinuxBlockFile::EnableSparse()
     {
         std::lock_guard guard(lock_);
-        return async_.has_value();
+        if (!async_) { return status::invalid_handle; }
+        return ToStatus(os::enable_sparse(file_));
     }
 
     std::optional<os::async_file> LinuxBlockFile::Binding()

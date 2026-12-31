@@ -80,6 +80,7 @@ namespace opensf::os
         std::filesystem::perms permissions = std::filesystem::perms::unknown;
         std::uint32_t extra_attributes = 0;
         bool write_through = false;
+        bool allow_sparse_creation = true;
     };
 
     class file

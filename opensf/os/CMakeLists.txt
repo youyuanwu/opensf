@@ -70,6 +70,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal
     # guard would require static TLS space for the entire shared library.
     set_property(SOURCE File.cpp APPEND PROPERTY COMPILE_DEFINITIONS WG14_SIGNALS_HAVE_ASYNC_SAFE_THREAD_LOCAL=0)
+elseif(WIN32)
+    target_sources(opensf_os_module PRIVATE windows/BlockFile.cpp)
 else()
     target_sources(opensf_os_module PRIVATE UnsupportedBlockFile.cpp)
 endif()

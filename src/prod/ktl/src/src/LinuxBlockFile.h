@@ -20,7 +20,7 @@ namespace ktl
         ktl::StatusCode Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
                       KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size);
         void Close();
-        bool IsOpen();
+        ktl::StatusCode EnableSparse();
         static constexpr std::uint32_t MaxIoSize = 1024 * 1024;
         static constexpr auto MaxBuffers = MaxIoSize / KBlockFile::BlockSize;
 

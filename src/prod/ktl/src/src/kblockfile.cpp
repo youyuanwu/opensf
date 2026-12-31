@@ -899,7 +899,9 @@ Return Value:
         return(ktl::status::invalid_parameter);
     }
     
-    if (!_IsSparseFile && !_Backend.IsOpen()) { return ktl::status::invalid_handle; }
+    if (_IsSparseFile) { return ktl::status::success; }
+    auto status = _Backend.EnableSparse();
+    if (!ktl::status::succeeded(status)) { return status; }
     _IsSparseFile = true;
     return ktl::status::success;
 }

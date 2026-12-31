@@ -175,7 +175,8 @@ namespace opensf::os
             }
             auto caching = options.direct_io ? handle::caching::only_metadata : handle::caching::all;
             if (options.write_through) { caching = options.direct_io ? handle::caching::none : handle::caching::reads; }
-            auto opened = retry([&] { return handle::file({}, path, mode, create, caching); });
+            auto flags = options.allow_sparse_creation ? handle::flag::none : handle::flag::win_disable_sparse_file_creation;
+            auto opened = retry([&] { return handle::file({}, path, mode, create, caching, flags); });
             if (!opened) { return std::unexpected(native_file::translate(make_error_code(opened.error()))); }
             out.state_ = std::make_unique<state>(std::move(opened).value());
         }

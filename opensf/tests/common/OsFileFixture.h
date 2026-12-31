@@ -8,11 +8,14 @@ namespace opensf::tests
 {
     struct file_fixture
     {
-        std::filesystem::path directory = std::filesystem::temp_directory_path() /
-            std::format("opensf-os-{}-{}", os::process_id(), os::timestamp());
+        std::filesystem::path directory;
         std::filesystem::path path = directory / "data";
 
-        file_fixture() { boost::ut::expect(std::filesystem::create_directory(directory)) << boost::ut::fatal; }
+        explicit file_fixture(std::filesystem::path const & root = std::filesystem::temp_directory_path())
+            : directory(root / std::format("opensf-os-{}-{}", os::process_id(), os::timestamp()))
+        {
+            boost::ut::expect(std::filesystem::create_directory(directory)) << boost::ut::fatal;
+        }
         ~file_fixture()
         {
             std::error_code ignored;

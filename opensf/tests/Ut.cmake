@@ -3,7 +3,7 @@ find_package(ut 2.3.1 CONFIG REQUIRED)
 # The standalone OS build and the SF test package run the same contracts.
 set(OPENSF_OS_TESTS Os)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR WIN32)
-    list(APPEND OPENSF_OS_TESTS Os.AsyncFile "Os.${CMAKE_SYSTEM_NAME}")
+    list(APPEND OPENSF_OS_TESTS Os.AsyncFile Os.BlockFile "Os.${CMAKE_SYSTEM_NAME}")
 endif()
 
 # vcpkg installs the module source but exports only a header target.

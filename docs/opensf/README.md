@@ -1242,7 +1242,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
 | `opensf.os.file` | Move-only files, byte-span transfers, positional reads and writes, direct and write-through I/O, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
 | `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
-| `opensf.os.block_file` | Preallocation without changing EOF, hole punching and batched extent queries on Linux. Other backends return `std::errc::operation_not_supported` |
+| `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
@@ -1361,7 +1361,9 @@ not in portable process code. The native SF graph itself still targets Linux.
 Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
 `Path.Test.cpp` without platform conditionals. Linux-specific SF checks
 such as the directory creation mask belong in `Directory.Linux.Test.cpp`.
-The shared `OpenSF.Os.Test` and `OpenSF.Os.AsyncFile.Test` exercise the OS contracts. CMake adds
+The shared `OpenSF.Os.Test`, `OpenSF.Os.AsyncFile.Test` and `OpenSF.Os.BlockFile.Test`
+exercise the OS contracts. Run the block-file tests on a filesystem that supports
+sparse files and allocation queries, not tmpfs. CMake adds
 `OpenSF.Os.Linux.Test` for descriptor flags, permissions, direct I/O and
 access diagnostics, or `OpenSF.Os.Windows.Test` for extended paths, native
 handle duplication, sharing and volume flushing.
@@ -1951,8 +1953,12 @@ and mode `0700` before umask. The backend passes the open file to
 `async_file_service::bind` without opening a KXM device or token.
 Accepted operations retain this binding even if the original file closes.
 The [block-file module](../../opensf/modules/os/block_file.cppm)
-keeps `fallocate` and FIEMAP out of KTL. FIEMAP is used only for allocation
-queries, which combine adjacent logical ranges. Non-sparse growth reserves
+uses `fallocate` and FIEMAP on Linux. Windows uses `FileAllocationInfo`,
+`FSCTL_SET_SPARSE`, `FSCTL_SET_ZERO_DATA` and `FSCTL_QUERY_ALLOCATED_RANGES`.
+Windows reports logical ranges only, with `mapped` false. KTL disables
+LLFIO's automatic sparse creation and explicitly enables sparse storage on
+writable sparse files before growth. Allocation queries combine adjacent
+logical ranges. Non-sparse growth reserves
 space, writes zeroes from the previous rounded block-file size, flushes,
 then sets EOF. Explicit writes also initialize extents for older direct-device
 readers. Sparse growth only sets EOF.
