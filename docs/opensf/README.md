@@ -1388,6 +1388,14 @@ carry `ReparsePoint`. Convert `file_clock` timestamps through `to_sys` before
 creating an SF `DateTime`. Keep handle-based queries on the open descriptor:
 the pathname may have been replaced since the file was opened.
 
+Directory copies skip SF lock files. File copies lock the destination before
+truncating it and apply permissions before `IN_CLOSE_WRITE`, which
+`std::filesystem::copy_file` cannot guarantee. Use `std::filesystem::rename`
+for ordinary replacement and Linux `renameat2` for atomic no-overwrite moves
+or exchanging nonempty directory trees. Directory deletion honors `recursive`
+and does not follow symlinks. File deletion uses `unlink` so it cannot remove
+an empty directory.
+
 Use `Common::FileMode`,
 `FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
 for file operations. File access, sharing and attribute flags use the

@@ -122,7 +122,7 @@ DWORD FileErrorFromErrno(int error)
     return it == ErrnoToWindowsError->end() ? opensf::win32::GenFailure : it->second;
 }
 
-DWORD FileGetLastErrorFromErrno()
+static DWORD FileGetLastErrorFromErrno()
 {
     return FileErrorFromErrno(opensf::os::errno_code().value());
 }
@@ -241,134 +241,35 @@ static int mkdir_r(std::string const & path)
     return 0;
 }
 
-BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfExists)
+std::error_code RenamePath(fs::path const & source, fs::path const & destination, bool overwrite, fs::file_type type)
 {
-    std::string srcA = FileNormalizePath(lpExistingFileName);
-    std::string destA = FileNormalizePath(lpNewFileName);
-
-    int oflags = O_CREAT | O_WRONLY | O_TRUNC | O_CLOEXEC;
-    int srcfd = open(srcA.c_str(), O_RDONLY | O_CLOEXEC);
-    if (srcfd == -1)
+    std::error_code error;
+    auto status = fs::symlink_status(source, error);
+    if (error) { return error; }
+    if (status.type() != type) { return std::make_error_code(std::errc::no_such_file_or_directory); }
+    if (source == destination) { return {}; }
+    if (!overwrite)
     {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-    struct stat src_stat;
-    if (fstat(srcfd, &src_stat) == -1)
-    {
-        DWORD error = FileGetLastErrorFromErrno();
-        close(srcfd);
-        opensf::os::set_last_error(error);
-        return false;
-    }
-
-    int destfd = open(destA.c_str(), oflags, 0);
-    if (destfd == -1)
-    {
-        DWORD error = FileGetLastErrorFromErrno();
-        close(srcfd);
-        opensf::os::set_last_error(error);
-        return false;
-    }
-
-    if (flock(destfd, LOCK_EX | LOCK_NB) != 0 || fcntl(destfd, F_SETFD, 1) != 0)
-    {
-        DWORD error = FileGetLastErrorFromErrno();
-        close(srcfd);
-        close(destfd);
-        opensf::os::set_last_error(error);
-        return false;
-    }
-
-    // read and write
-    char sbuf[4096], dbuf[4096];
-    int bytesRead;
-    while((bytesRead = read(srcfd, sbuf, sizeof(sbuf))) > 0) {
-        int offset = 0, left = bytesRead;
-        do
+        // An existence check followed by rename would race with another publisher.
+        if (renameat2(AT_FDCWD, source.c_str(), AT_FDCWD, destination.c_str(), RENAME_NOREPLACE) != 0)
         {
-            int written = write(destfd, sbuf + offset, left);
-            if (written == -1) {
-                DWORD error = FileGetLastErrorFromErrno();
-                close(srcfd);
-                close(destfd);
-                opensf::os::set_last_error(error);
-                return false;
-            }
-            else
-            {
-                left -= written;
-                offset += written;
-            }
-        } while(left != 0);
-    }
-    close(srcfd);
-
-    // IN_CLOSE_WRITE consumers must see the final permissions when they open the copy.
-    int permissions = (S_IRWXU | S_IRWXG | S_IRWXO);
-    if ((src_stat.st_mode & S_IRUSR) && !(src_stat.st_mode & S_IWUSR))
-    {
-        permissions &= ~(S_IWUSR | S_IWGRP | S_IWOTH);
-    }
-    if (fchmod(destfd, src_stat.st_mode & permissions) != 0)
-    {
-        DWORD error = FileGetLastErrorFromErrno();
-        close(destfd);
-        opensf::os::set_last_error(error);
-        return false;
-    }
-    close(destfd);
-
-    return true;
-}
-
-BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlags)
-{
-    std::string srcA = FileNormalizePath(lpExistingFileName);
-    std::string destA = FileNormalizePath(lpNewFileName);
-
-    struct stat lstat_data;
-    if (lstat(srcA.c_str(), &lstat_data) == 0 && S_ISLNK(lstat_data.st_mode))
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return false;
-    }
-
-    if (!(dwFlags & Common::MoveFileMode::ReplaceExisting))
-    {
-        if (srcA.compare(destA) != 0 && access(destA.c_str(), F_OK) == 0)
-        {
-            opensf::os::set_last_error(opensf::win32::AlreadyExists);
-            return false;
+            return opensf::os::errno_code();
         }
+        return {};
     }
-    int result = rename(srcA.c_str(), destA.c_str());
-    if ((result != 0) && (dwFlags & Common::MoveFileMode::ReplaceExisting))
+
+    fs::rename(source, destination, error);
+    if (type == fs::file_type::directory &&
+        (error == std::errc::directory_not_empty || error == std::errc::file_exists))
     {
-        auto error = opensf::os::errno_code();
-        if ((error == std::errc::not_a_directory || error == std::errc::file_exists) && unlink(destA.c_str()) == 0)
+        // Publish the new tree before removing the old one, even for nonempty destinations.
+        if (renameat2(AT_FDCWD, source.c_str(), AT_FDCWD, destination.c_str(), RENAME_EXCHANGE) != 0)
         {
-            result = rename(srcA.c_str(), destA.c_str());
+            return opensf::os::errno_code();
         }
+        fs::remove_all(source, error);
     }
-
-    if (result != 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-    return true;
-}
-
-BOOL DeleteFileW(LPCWSTR lpFileName)
-{
-    std::string fileA = FileNormalizePath(lpFileName);
-    int result = unlink(fileA.c_str());
-    if (result != 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-    }
-    return (result == 0);
+    return error;
 }
 
 HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
@@ -985,7 +886,25 @@ namespace Common
         fs::permissions(FileNormalizePath(path.c_str()), fs::perms::all, error);
         return FromFileError(error);
     }
+
+    bool File::CreateHardLink(std::wstring const & fileName, std::wstring const & existingFileName)
+    {
+        std::error_code error;
+        fs::create_hard_link(StringUtility::Utf16ToUtf8(existingFileName), StringUtility::Utf16ToUtf8(fileName), error);
+        if (error)
+        {
+            Trace.WriteWarning(TraceSource, "{0}: link({1}, {2}) failed: {3}", __func__, existingFileName, fileName, error.value());
+        }
+        return !error;
+    }
 #else
+    bool File::CreateHardLink(std::wstring const & fileName, std::wstring const & existingFileName)
+    {
+        auto ntPathFileName = Path::ConvertToNtPath(fileName);
+        auto ntPathExistingFileName = Path::ConvertToNtPath(existingFileName);
+        return ::CreateHardLinkW(ntPathFileName.c_str(), ntPathExistingFileName.c_str(), 0) != 0;
+    }
+
     bool File::Exists(std::wstring const & path)
     {
         auto result = ::GetFileAttributesW(Path::ConvertToNtPath(path).c_str());
@@ -1134,6 +1053,12 @@ namespace Common
 
     bool File::Delete(std::wstring const & path, NOTHROW, bool const deleteReadonly)
     {
+#if defined(PLATFORM_UNIX)
+        // Unlike filesystem::remove, unlink cannot delete an empty directory.
+        if (unlink(FileNormalizePath(path.c_str()).c_str()) == 0) { return true; }
+        opensf::os::set_last_error(FileGetLastErrorFromErrno());
+        return false;
+#else
         if (deleteReadonly)
         {
             FileAttributes::Enum attributes;
@@ -1155,6 +1080,7 @@ namespace Common
         }
         auto ntPath = Path::ConvertToNtPath(path);
         return (::DeleteFileW(ntPath.c_str()) != 0);
+#endif
     }
 
     ErrorCode File::Delete2( std::wstring const & path, bool const deleteReadonly)
@@ -1239,28 +1165,6 @@ namespace Common
 #endif
 
         return ErrorCode::Success();
-    }
-
-    bool File::CreateHardLink(std::wstring const & fileName, std::wstring const & existingFileName)
-    {
-#ifdef PLATFORM_UNIX
-        std::error_code error;
-        fs::create_hard_link(StringUtility::Utf16ToUtf8(existingFileName), StringUtility::Utf16ToUtf8(fileName), error);
-        if (error)
-        {
-            Trace.WriteWarning(TraceSource, "{0}: link({1}, {2}) failed: {3}", __func__, existingFileName, fileName, error.value());
-        }
-        return !error;
-#else
-        auto ntPathFileName = Path::ConvertToNtPath(fileName);
-        auto ntPathExistingFileName = Path::ConvertToNtPath(existingFileName);
-        BOOL result = ::CreateHardLinkW(
-            ntPathFileName.c_str(),
-            ntPathExistingFileName.c_str(),
-            0);
-
-        return (result != 0);
-#endif
     }
 
     std::shared_ptr<File::IFileEnumerator> File::Search(std::wstring && pattern)
@@ -1479,12 +1383,17 @@ namespace Common
 
     ErrorCode File::Move( const std::wstring& SourceFile, const std::wstring& DestFile, bool throwIfFail)
     {
-        //Log.Info.WriteLine("[FILE] Moving from <{0}> to <{1}>", SourceFile, DestFile);
 #if defined(PLATFORM_UNIX)
-        auto flag = 0;
+        auto error = RenamePath(FileNormalizePath(SourceFile.c_str()), FileNormalizePath(DestFile.c_str()),
+            true, fs::file_type::regular);
+        if (throwIfFail && error)
+        {
+            THROW_FMT(opensf::os::windows_error_code(FileErrorFromErrno(error.value())),
+                "Move failed from '{0}' to '{1}'", SourceFile, DestFile);
+        }
+        return FromFileError(error);
 #else
         auto flag = Common::MoveFileMode::WriteThrough;
-#endif
         auto ntPathSourceFile = Path::ConvertToNtPath(SourceFile);
         auto ntPathDestFile = Path::ConvertToNtPath(DestFile);
         auto retval =  ::MoveFileExW(
@@ -1501,6 +1410,7 @@ namespace Common
         }
 
         return err;
+#endif
     }
 
     temporary_file::temporary_file(std::wstring const & fileName)
@@ -2012,8 +1922,60 @@ namespace Common
             return ErrorCodeValue::OperationFailed;
         }
     }
-#endif
 
+    ErrorCode File::Copy(std::wstring const & src, std::wstring const & dest, bool overwrite)
+    {
+        using Stream = std::unique_ptr<std::FILE, decltype(&std::fclose)>;
+        Stream input(std::fopen(FileNormalizePath(src.c_str()).c_str(), "rbe"), &std::fclose);
+        if (!input) { return FromFileError(opensf::os::errno_code()); }
+        struct stat source;
+        if (fstat(fileno(input.get()), &source) != 0) { return FromFileError(opensf::os::errno_code()); }
+        if (!S_ISREG(source.st_mode)) { return ErrorCodeValue::AccessDenied; }
+
+        // copy_file cannot lock the destination before truncation or set its mode before IN_CLOSE_WRITE.
+        int flags = O_WRONLY | O_CREAT | O_CLOEXEC | (overwrite ? 0 : O_EXCL);
+        int fd = open(FileNormalizePath(dest.c_str()).c_str(), flags, 0);
+        if (fd < 0) { return FromFileError(opensf::os::errno_code()); }
+        Stream output(fdopen(fd, "wb"), &std::fclose);
+        if (!output)
+        {
+            auto error = opensf::os::errno_code();
+            close(fd);
+            return FromFileError(error);
+        }
+        if (flock(fd, LOCK_EX | LOCK_NB) != 0)
+        {
+            auto error = opensf::os::errno_code();
+            if (error == std::errc::operation_would_block) { return ErrorCode::FromWin32Error(opensf::win32::SharingViolation); }
+            return FromFileError(error);
+        }
+        struct stat target;
+        if (fstat(fd, &target) != 0) { return FromFileError(opensf::os::errno_code()); }
+        if (source.st_dev == target.st_dev && source.st_ino == target.st_ino)
+        {
+            return ErrorCode::FromWin32Error(opensf::win32::AlreadyExists);
+        }
+        if (ftruncate(fd, 0) != 0) { return FromFileError(opensf::os::errno_code()); }
+
+        std::array<std::byte, 16 * 1024> buffer;
+        for (;;)
+        {
+            auto count = std::fread(buffer.data(), 1, buffer.size(), input.get());
+            if (std::ferror(input.get())) { return FromFileError(opensf::os::errno_code()); }
+            if (!count) { break; }
+            if (std::fwrite(buffer.data(), 1, count, output.get()) != count)
+            {
+                return FromFileError(opensf::os::errno_code());
+            }
+        }
+        if (std::fflush(output.get()) != 0) { return FromFileError(opensf::os::errno_code()); }
+        auto mode = source.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO);
+        if ((mode & S_IRUSR) && !(mode & S_IWUSR)) { mode &= ~(S_IWGRP | S_IWOTH); }
+        if (fchmod(fd, mode) != 0) { return FromFileError(opensf::os::errno_code()); }
+        if (std::fclose(output.release()) != 0) { return FromFileError(opensf::os::errno_code()); }
+        return ErrorCodeValue::Success;
+    }
+#else
     ErrorCode File::Copy(const std::wstring & src, const std::wstring & dest, bool overwrite)
     {
         BOOL result = ::CopyFileW(Path::ConvertToNtPath(src).c_str(), Path::ConvertToNtPath(dest).c_str(), !overwrite);
@@ -2027,18 +1989,32 @@ namespace Common
         }
     }
 
-    ErrorCode File::MoveTransacted(const std::wstring& source, const std::wstring& destination, bool owerwrite)
-    {
-        bool isReadOnly = false;
-#if defined(PLATFORM_UNIX)
-        DWORD flag = 0;
-#else
-        DWORD flag = Common::MoveFileMode::WriteThrough;
 #endif
+
+    ErrorCode File::MoveTransacted(const std::wstring& source, const std::wstring& destination, bool overwrite)
+    {
+#if defined(PLATFORM_UNIX)
+        fs::path target(FileNormalizePath(destination.c_str()));
+        bool readOnly = false;
+        if (overwrite)
+        {
+            std::error_code error;
+            auto status = fs::symlink_status(target, error);
+            if (error && error != std::errc::no_such_file_or_directory) { return FromFileError(error); }
+            readOnly = fs::is_regular_file(status) && (ToFileAttributes(false, false, status.permissions()) & FileAttributes::ReadOnly);
+        }
+
+        auto error = RenamePath(FileNormalizePath(source.c_str()), target, overwrite, fs::file_type::regular);
+        if (error) { return FromFileError(error); }
+        if (readOnly) { return File::SetAttributes(destination, FileAttributes::ReadOnly); }
+        return ErrorCodeValue::Success;
+#else
+        bool isReadOnly = false;
+        DWORD flag = Common::MoveFileMode::WriteThrough;
         FileAttributes::Enum fileAttributes = FileAttributes::None;
         std::wstring srcUncPath = Path::ConvertToNtPath(source);
         std::wstring destUncPath = Path::ConvertToNtPath(destination);
-        if (owerwrite)
+        if (overwrite)
         {
             if (File::Exists(destination))
             {
@@ -2069,6 +2045,7 @@ namespace Common
             return File::SetAttributes(destination, fileAttributes);
         }
         return ErrorCodeValue::Success;
+#endif
     }
 
 
@@ -2145,9 +2122,10 @@ namespace Common
             }
         }
 
-        ErrorCode error = File::Copy(src, tempFilePath, overwrite);
+        ErrorCode error = File::Copy(src, tempFilePath, false);
         if (!error.IsSuccess())
         {
+            if (error.IsWin32Error(opensf::win32::AlreadyExists)) { return error; }
             auto err = File::Delete2(tempFilePath);
             if (!err.IsSuccess())
             {

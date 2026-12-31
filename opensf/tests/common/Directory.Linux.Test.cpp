@@ -46,6 +46,93 @@ namespace
 
     const boost::ut::suite<"NativeDirectory"> tests = []
     {
+        "NativeDirectory/CopyProtectsExistingFiles"_test = []
+        {
+            TestDirectory test;
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            auto source = root + L"/source";
+            auto target = root + L"/target";
+            std::ofstream(test.root / "source") << std::string(40000, 'x');
+            std::ofstream(test.root / "target") << "old";
+            fs::create_hard_link(test.root / "source", test.root / "alias");
+
+            expect(File::Copy(source, target).IsWin32Error(opensf::win32::AlreadyExists));
+            expect(File::Copy(source, root + L"/alias", true).IsWin32Error(opensf::win32::AlreadyExists));
+            expect(fs::file_size(test.root / "source") == 40000u);
+            File locked;
+            expect(locked.TryOpen(target).IsSuccess()) << fatal;
+            expect(File::Copy(source, target, true).IsWin32Error(opensf::win32::SharingViolation));
+            locked.Close();
+            std::string contents;
+            std::ifstream(test.root / "target") >> contents;
+            expect(contents == "old");
+
+            fs::permissions(test.root / "source", fs::perms::owner_read | fs::perms::owner_exec);
+            expect(File::Copy(source, target, true).IsSuccess()) << fatal;
+            std::ifstream(test.root / "target") >> contents;
+            expect(contents == std::string(40000, 'x'));
+            expect(fs::status(test.root / "target").permissions() == (fs::perms::owner_read | fs::perms::owner_exec));
+        };
+
+        "NativeDirectory/MoveFailurePreservesTarget"_test = []
+        {
+            TestDirectory test;
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            auto source = root + L"/source";
+            auto target = root + L"/target";
+            std::ofstream(test.root / "source") << "new";
+            std::ofstream(test.root / "target") << "old";
+            expect(File::MoveTransacted(root + L"/missing", target, true).IsWin32Error(opensf::win32::PathNotFound));
+            expect(File::MoveTransacted(source, target, false).IsWin32Error(opensf::win32::AlreadyExists));
+            std::string contents;
+            std::ifstream(test.root / "target") >> contents;
+            expect(contents == "old");
+            fs::create_symlink("missing", test.root / "link");
+            expect(File::MoveTransacted(source, root + L"/link", false).IsWin32Error(opensf::win32::AlreadyExists));
+            expect(fs::is_symlink(test.root / "link") && File::Exists(source));
+        };
+
+        "NativeDirectory/CopyAndRenameTree"_test = []
+        {
+            TestDirectory test;
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            auto source = root + L"/source";
+            auto target = root + L"/target";
+            fs::create_directories(test.root / "source/sub");
+            fs::create_directory(test.root / "target");
+            std::ofstream(test.root / "source/sub/item") << "new";
+            std::ofstream(test.root / "source/item.ReaderLock") << "lock";
+            std::ofstream(test.root / "target/old") << "old";
+            expect(Directory::Copy(source, source + L"/sub/nested", true).IsError(Common::ErrorCodeValue::InvalidDirectory));
+            expect(!Directory::Exists(source + L"/sub/nested"));
+            expect(Directory::Copy(source, target, false).IsSuccess()) << fatal;
+            expect(File::Exists(target + L"/sub/item") && !File::Exists(target + L"/item.ReaderLock"));
+            expect(Directory::Rename(source, target, false).IsWin32Error(opensf::win32::AlreadyExists));
+            expect(!Directory::Rename(root + L"/missing", target, true).IsSuccess());
+            expect(File::Exists(target + L"/old"));
+            expect(Directory::Rename(source, target, true).IsSuccess()) << fatal;
+            expect(!Directory::Exists(source) && !File::Exists(target + L"/old"));
+            expect(File::Exists(target + L"/sub/item"));
+        };
+
+        "NativeDirectory/RemoveOnlyRequestedEntries"_test = []
+        {
+            TestDirectory test;
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            fs::create_directory(test.root / "tree");
+            fs::create_directory(test.root / "outside");
+            std::ofstream(test.root / "outside/item") << "keep";
+            fs::create_directory_symlink("../outside", test.root / "tree/link");
+            expect(Directory::Delete(root + L"/tree", false).IsWin32Error(opensf::win32::DirNotEmpty));
+            expect(fs::is_symlink(test.root / "tree/link"));
+            expect(Directory::Delete(root + L"/tree", true).IsSuccess());
+            expect(!Directory::Delete(root + L"/outside/item", true).IsSuccess());
+            expect(File::Exists(root + L"/outside/item"));
+            expect(File::Delete2(root + L"/outside/item").IsSuccess());
+            expect(!File::Delete2(root + L"/outside").IsSuccess());
+            expect(Directory::Delete(root + L"/outside", false).IsSuccess());
+        };
+
         "NativeDirectory/UnicodeCurrentPath"_test = []
         {
             TestDirectory test;

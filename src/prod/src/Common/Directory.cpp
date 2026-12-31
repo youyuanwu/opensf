@@ -6,10 +6,7 @@
 import opensf.win32.scalars;
 import opensf.win32.errors;
 #include "Common/Directory.h"
-#include <cstdio>
-#include <cstring>
 #include <stddef.h>
-#include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
@@ -30,78 +27,7 @@ import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-#if defined(PLATFORM_UNIX)
 #include "Common/File.Linux.h"
-#include <dirent.h>
-#include <sys/stat.h>
-
-int rmdir_p(const char* dirname)
-{
-    DIR* dp;
-    struct dirent *ep;
-    char pbuf[opensf::win32::MaxPath] = {0};
-    int result = -1;
-
-    // in case symlink
-    struct stat lstat_data;
-    if (lstat(dirname, &lstat_data) == 0 && S_ISLNK(lstat_data.st_mode))
-    {
-        return unlink(dirname);
-    }
-
-    dp = opendir(dirname);
-    result = (dp != NULL ? 0 : -1);
-
-    if (dp)
-    {
-        while ((ep = readdir(dp)) != NULL)
-        {
-            struct stat stat_data;
-            if(strcmp(ep->d_name, ".") == 0 || strcmp(ep->d_name, "..") == 0)
-            {
-                continue;
-            }
-            sprintf(pbuf, "%s/%s", dirname, ep->d_name);
-            if(stat(pbuf, &stat_data) == 0 && S_ISDIR(stat_data.st_mode))
-            {
-                result = rmdir_p(pbuf);
-            }
-            else
-            {
-                result = unlink(pbuf);
-            }
-            if (result != 0)
-            {
-                closedir(dp);
-                return result;
-            }
-        }
-
-        closedir(dp);
-        result = rmdir(dirname);
-    }
-    return result;
-}
-
-BOOL RemoveDirectoryW(LPCWSTR lpPathName)
-{
-    std::string pathA = FileNormalizePath(lpPathName);
-    if (pathA.empty() || pathA == "/")
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return false;
-    }
-
-    if (rmdir_p(pathA.c_str()) != 0)
-    {
-        opensf::os::set_last_error(opensf::os::errno_code() == std::errc::no_such_file_or_directory
-            ? opensf::win32::FileNotFound : FileGetLastErrorFromErrno());
-        return false;
-    }
-    return true;
-}
-
-#endif
 
 namespace Common
 {
@@ -220,6 +146,24 @@ namespace Common
 
     ErrorCode Directory::DeleteInternal(std::wstring const & path, bool recursive, bool deleteReadOnlyFiles)
     {
+#if defined(PLATFORM_UNIX)
+        auto native = NativePath(path);
+        if (native.empty() || native == native.root_path() || native.filename() == "." || native.filename() == "..")
+        {
+            return ErrorCodeValue::InvalidDirectory;
+        }
+
+        std::error_code error;
+        auto status = fs::symlink_status(native, error);
+        if (error == std::errc::no_such_file_or_directory) { return ErrorCodeValue::DirectoryNotFound; }
+        if (error) { return ErrorCode::FromWin32Error(DirectoryError(error)); }
+        if (!fs::is_directory(status) && !fs::is_symlink(status)) { return ErrorCodeValue::InvalidDirectory; }
+
+        // POSIX removal depends on the parent directory, not the file's read-only bit.
+        auto removed = recursive ? fs::remove_all(native, error) : fs::remove(native, error);
+        if (error) { return ErrorCode::FromWin32Error(DirectoryError(error)); }
+        return removed ? ErrorCodeValue::Success : ErrorCodeValue::DirectoryNotFound;
+#else
         auto ntPath = Path::ConvertToNtPath(path);
         while (!::RemoveDirectoryW(ntPath.c_str()))
         {
@@ -302,6 +246,7 @@ namespace Common
             }
         }
         return ErrorCodeValue::Success;
+#endif
     }
 
     bool Directory::Exists(std::string const & path)
@@ -363,90 +308,60 @@ namespace Common
 
     ErrorCode Directory::Copy(std::wstring const & src, std::wstring const & dest, bool overwrite)
     {
-        ErrorCode err = ErrorCodeValue::Success;
-        if (!Directory::Exists(dest))
+        std::error_code error;
+        auto source = fs::canonical(NativePath(src), error);
+        if (error) { return ErrorCode::FromWin32Error(DirectoryError(error)); }
+        auto destination = fs::absolute(NativePath(dest), error);
+        if (error) { return ErrorCode::FromWin32Error(DirectoryError(error)); }
+        destination = fs::weakly_canonical(destination, error);
+        if (error) { return ErrorCode::FromWin32Error(DirectoryError(error)); }
+        if (std::ranges::starts_with(destination, source)) { return ErrorCodeValue::InvalidDirectory; }
+
+        fs::directory_iterator entry(source, error);
+        if (error) { return ErrorCode::FromWin32Error(DirectoryError(error)); }
+        auto result = Directory::Create2(dest);
+        if (!result.IsSuccess()) { return result; }
+
+        for (; !error && entry != fs::directory_iterator{}; entry.increment(error))
         {
-            err = Directory::Create2(dest);
-            if (!err.IsSuccess())
+            auto name = SfPath(entry->path().filename());
+            if (HasFileLockExtension(name)) { continue; }
+            auto sourcePath = Path::Combine(src, name);
+            auto destinationPath = Path::Combine(dest, name);
+            auto status = entry->status(error);
+            if (error) { break; }
+            if (fs::is_directory(status))
             {
-                return err;
-            }
-        }
-
-        std::wstring pattern(src);
-        pattern.append(Path::GetPathSeparatorWstr() + L"*");
-        auto find = File::Search(std::move(pattern));
-        while ((err = find->MoveNext()).IsSuccess())
-        {
-            auto currentName = &(find->GetCurrent().cFileName[0]);
-            if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)) ||
-                HasFileLockExtension(currentName))
-            {
-                // Skip . and ..
-                continue;
-            }
-
-            std::wstring sourcePath = src;
-            sourcePath.append(Path::GetPathSeparatorWstr());
-            sourcePath.append(currentName);
-
-            std::wstring destinationPath = dest;
-            destinationPath.append(Path::GetPathSeparatorWstr());
-            destinationPath.append(currentName);
-
-            if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
-            {
-                err = Directory::Copy(sourcePath, destinationPath, overwrite);
-                if (!err.IsSuccess())
+                if (entry->is_symlink(error))
                 {
-                    return err;
+                    auto target = fs::canonical(entry->path(), error);
+                    if (error) { break; }
+                    if (std::ranges::starts_with(source, target)) { return ErrorCodeValue::InvalidDirectory; }
                 }
+                if (error) { break; }
+                result = Directory::Copy(sourcePath, destinationPath, overwrite);
             }
-            else
+            else if (fs::is_regular_file(status))
             {
-                if (File::Exists(destinationPath))
-                {
-                    if (overwrite)
-                    {
-                        err = File::Copy(sourcePath, destinationPath, true);
-                        if (!err.IsSuccess())
-                        {
-                            return err;
-                        }
-                    }
-                }
-                else
-                {
-                    err = File::Copy(sourcePath, destinationPath, true);
-                    if (!err.IsSuccess())
-                    {
-                        return err;
-                    }
-                }
+                if (!overwrite && File::Exists(destinationPath)) { continue; }
+                result = File::Copy(sourcePath, destinationPath, overwrite);
             }
+            else { return ErrorCodeValue::AccessDenied; }
+            if (!result.IsSuccess()) { return result; }
         }
-
-        if (err.ToHResult() == opensf::win32::FromWin32(opensf::win32::FileNotFound) || err.ToHResult() == opensf::win32::FromWin32(opensf::win32::NoMoreFiles))
-        {
-            return ErrorCodeValue::Success;
-        }
-        else
-        {
-            return err;
-        }
+        return ErrorCode::FromWin32Error(DirectoryError(error));
     }
 
     ErrorCode Directory::MoveFile(const std::wstring& source, const std::wstring& destination, bool overwrite)
     {
+#if defined(PLATFORM_UNIX)
+        auto error = RenamePath(NativePath(source), NativePath(destination), overwrite, fs::file_type::directory);
+        return ErrorCode::FromWin32Error(DirectoryError(error));
+#else
         auto uncSrc = Path::ConvertToNtPath(source);
         auto uncDest = Path::ConvertToNtPath(destination);
 
-#if defined(PLATFORM_UNIX)
-        DWORD flag = Common::MoveFileMode::CopyAllowed;
-#else
         DWORD flag = Common::MoveFileMode::WriteThrough;
-#endif
         if (overwrite)
         {
             bool exists;
@@ -494,6 +409,7 @@ namespace Common
         }
 
         return ErrorCodeValue::Success;
+#endif
     }
 
     ErrorCode Directory::SafeCopy(
