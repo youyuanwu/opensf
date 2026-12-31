@@ -49,7 +49,7 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_statemanager_native", "objects_LoggingReplicatorNative",
-                    "objects_ktlfile", "objects_ktltrace", "KxmUser", "SfWideString",
+                    "objects_ktlfile", "objects_ktltrace", "KxmUser", "KtlIpc", "KtlIpcTest", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}
@@ -725,6 +725,8 @@ def main():
         if target not in ("KxmUser", "KCompletionQueueTest"):
             forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/user/inc/KxmDevice.h", "/kxm/user/inc/KxmCompletionQueue.h",
                           "/kxm/common/KUShared.h", "/kxm/common/KxmRequest.h")
+        if target not in ("KtlIpc", "KtlIpcTest"):
+            forbidden += ("/kawipc.h", "/KtlIpcSocket.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
         if target in LOGGING_CORE_TARGETS:

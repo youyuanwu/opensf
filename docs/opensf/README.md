@@ -1784,6 +1784,10 @@ handle and user emulation tokens remain `-1` and `-2`, respectively.
 unregistration is a no-op. `KBlockFile` packets contain neither driver
 requests nor KTL work items.
 
+Linux callers of [KAWIpc](../../src/prod/ktl/src/inc/kawipc.h) link the
+optional `KtlIpc` target, which pulls in `ktlfull`. Building `ktlfull` or
+`KtlLoggerUser` alone does not build KAWIpc.
+
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
 weaker ordering has been justified for the whole protocol. Log ASN and LSN
@@ -1811,7 +1815,7 @@ insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
 `check_modules.py` rejects SDK include paths, headers and module mappings
-in `ktlcore`, `ktlfull`, `KxmUser`, `KtlLoggerUser`, both SF logger
+in `ktlcore`, `ktlfull`, `KxmUser`, `KtlIpc`, `KtlLoggerUser`, both SF logger
 shims and their tests, `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
@@ -2166,11 +2170,12 @@ Use `std::mutex` or `std::shared_mutex` with scoped guards. Only code that
 asserts ownership needs the SDK-free [TrackedMutex](../../src/prod/ktl/src/inc/KtlTrackedMutex.h).
 Existing `K_LOCK_BLOCK` scopes use `std::unique_lock` and retain their
 single-iteration semantics for `break` and `continue`. `KThreadingTest`
-exercises ownership, queue draining, IPC shutdown and coroutine handoff.
+exercises ownership, queue draining and coroutine handoff. `KtlIpcTest`
+exercises cross-process events, descriptor passing, accept retries and IPC shutdown.
 
 ```sh
-cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest KCompletionQueueTest
-ctest --preset linux-dev -R '^(KThreadPool|KThreading|KCompletionQueue)$'
+cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest KCompletionQueueTest KtlIpcTest
+ctest --preset linux-dev -R '^(KThreadPool|KThreading|KCompletionQueue|KtlIpc)$'
 ```
 
 Delayed posts use a one-shot SF timer. Only nonpositive delays can run inline

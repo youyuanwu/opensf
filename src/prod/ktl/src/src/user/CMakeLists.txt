@@ -21,21 +21,6 @@ set( FULL_SOURCES
     ../kwstring.cpp
     ../kchecksum.cpp
     ../kvariant.cpp
-    ../kawipcclient.cpp
-    ../kawipcclientpipe.cpp
-    ../kawipcclientserverconnection.cpp
-    ../kawipceventwaiter.cpp
-    ../kawipcheap.cpp
-    ../kawipclifolist.cpp
-    ../kawipcpipe.cpp
-    ../kawipcringconsumer.cpp
-    ../kawipcringproducer.cpp
-    ../kawipcring.cpp
-    ../kawipcserver.cpp
-    ../kawipcserverclientconnection.cpp
-    ../kawipcserverpipe.cpp
-    ../kawipcserverpipeendpoint.cpp
-    ../kawipcsharedmemory.cpp
 
     ../ksynchronizer.cpp
     ../kstringview.cpp
@@ -84,8 +69,7 @@ if(NOT BUILD_SF_NATIVE)
 endif()
 set_source_files_properties(../kthreadpool.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool;${CMAKE_SOURCE_DIR}/src/prod/src")
-set_source_files_properties(../KtlAsyncFile.cpp ../kawipceventwaiter.cpp ../kawipcclientpipe.cpp
-    ../kawipcpipe.cpp ../kawipcserverpipeendpoint.cpp PROPERTIES
+set_source_files_properties(../KtlAsyncFile.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
 
 include_directories("../../inc")
@@ -143,3 +127,28 @@ target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool 
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_library(KtlIpc STATIC EXCLUDE_FROM_ALL
+        ../kawipcclient.cpp
+        ../kawipcclientpipe.cpp
+        ../kawipcclientserverconnection.cpp
+        ../kawipceventwaiter.cpp
+        ../kawipcheap.cpp
+        ../kawipclifolist.cpp
+        ../kawipcpipe.cpp
+        ../kawipcringconsumer.cpp
+        ../kawipcringproducer.cpp
+        ../kawipcring.cpp
+        ../kawipcserver.cpp
+        ../kawipcserverclientconnection.cpp
+        ../kawipcserverpipe.cpp
+        ../kawipcserverpipeendpoint.cpp
+        ../kawipcsharedmemory.cpp
+    )
+    target_compile_definitions(KtlIpc PRIVATE KTL_FULL_LIB)
+    target_include_directories(KtlIpc PRIVATE "${CMAKE_SOURCE_DIR}/src/prod/src")
+    target_link_libraries(KtlIpc PUBLIC ${lib_ktlfull} PRIVATE opensf::os_module Threads::Threads)
+    set_target_properties(KtlIpc PROPERTIES
+        CXX_SCAN_FOR_MODULES ON
+        ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
+endif()

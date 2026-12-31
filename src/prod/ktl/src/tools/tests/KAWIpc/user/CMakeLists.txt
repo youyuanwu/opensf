@@ -23,7 +23,7 @@ set_target_properties(${exe_KAWIpcUserTests} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${TEST_OUTPUT_DIR})
 
 target_link_libraries(${exe_KAWIpcUserTests}
-  ${lib_ktlfull}
+  KtlIpc
   ${lib_KtlLttng}
   ${lib_KmUnitUser}
   ${Cxx}
