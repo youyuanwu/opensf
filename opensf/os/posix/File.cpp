@@ -12,6 +12,8 @@ namespace opensf::os
 {
     namespace fs = std::filesystem;
 
+    bool supports_delete_sharing() noexcept { return false; }
+
     fs::path native_path(fs::path path)
     {
         if (path.native().find('\\') == std::string::npos) { return path; }

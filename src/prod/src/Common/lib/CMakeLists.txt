@@ -87,8 +87,7 @@ set( LINUX_SOURCES
   ../File.cpp
   ../FileChangeMonitor.Linux.cpp
   ../FileConfigStore.cpp
-  ../FileLock.Linux.cpp
-  ../FileReaderWriterLock.Linux.cpp
+  ../FileLock.cpp
   ../FileWriter.cpp
   ../Formatter.cpp
   ../Guid.cpp
@@ -366,8 +365,7 @@ if(BUILD_SF_NATIVE)
         ../File.cpp
         ../FileChangeMonitor.Linux.cpp
         ../FileConfigStore.cpp
-        ../FileLock.Linux.cpp
-        ../FileReaderWriterLock.Linux.cpp
+        ../FileLock.cpp
         ../FileWriter.cpp
         ../Guid.cpp
         ../IpAddressPrefix.cpp

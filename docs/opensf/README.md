@@ -1456,6 +1456,20 @@ Constructing a `File` from it borrows rather than adopts it.
 (close-on-exec on Linux). XML streams own a `File` and translate counts,
 seek offsets and errors at the COM boundary.
 
+`FileReaderLock`, `FileWriterLock` and `ExclusiveFile` share the
+[file lock implementation](../../src/prod/src/Common/FileLock.cpp).
+`opensf::os::file::open` applies the requested shared or exclusive lock
+before returning the handle. A zero timeout makes one attempt. `ExclusiveFile`
+locks the supplied file directly, without creating a writer marker.
+
+Reader and writer locks coordinate through a separate file so the protected
+object can be replaced. Windows uses `.ReaderLock` and `.WriterLock` beside
+the object for compatibility with managed ImageStore. POSIX keeps `.RWLock`
+files under `<ObjectFolder>/file.lock` so waiters never lock different inodes
+after an unlink. Writers remove their `.WriteInProgress` (Windows: `.WriterLock`)
+marker before releasing the lock. If a writer exits without doing so, readers
+return `CorruptedImageStoreObjectFound` until a writer completes recovery.
+
 Common passes UTF-16 code units to `std::filesystem` via `std::u16string`,
 not Linux wide-character APIs. `File::Search`
 and `Directory::FindWithFileProperties` return `Common::FileProperties`

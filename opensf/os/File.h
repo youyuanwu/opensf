@@ -28,6 +28,9 @@ namespace opensf::os
     enum class file_lock { none, shared, exclusive };
     enum class file_share : unsigned { none = 0, read = 1, write = 2, remove = 4, all = 7, unspecified = 8 };
 
+    // Whether withholding file_share::remove prevents unlinking an open file.
+    bool supports_delete_sharing() noexcept;
+
     struct file_metadata
     {
         std::filesystem::file_type type;

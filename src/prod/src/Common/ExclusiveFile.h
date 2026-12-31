@@ -5,34 +5,13 @@
 
 #pragma once
 
-#include <memory>
-#include <string>
 #include "Common/FileLock.h"
 
 namespace Common
 {
-#ifdef PLATFORM_UNIX
-
-    using ExclusiveFile = FileLock<false>;
-
-#else
-
-    class ExclusiveFile : TextTraceComponent<TraceTaskCodes::Common>
+    class ExclusiveFile final : public FileLock<false>
     {
-        DENY_COPY(ExclusiveFile);
-
     public:
-        ExclusiveFile(std::wstring const & path);
-        ~ExclusiveFile();
-
-        ErrorCode Acquire(TimeSpan timeout);
-        bool Release();
-
-    private:
-        std::wstring const id_;
-        std::wstring path_;
-        std::unique_ptr<File> file_;
+        explicit ExclusiveFile(std::wstring const & path) : FileLock(path, DirectLock{}) {}
     };
-
-#endif
 }

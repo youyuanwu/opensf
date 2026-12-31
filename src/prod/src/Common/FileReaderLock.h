@@ -5,26 +5,9 @@
 
 #pragma once
 
-#include <string>
-#include "Common/ErrorCode.h"
 #include "Common/FileLock.h"
-#include "Common/TimeSpan.h"
 
 namespace Common
 {
-#ifdef PLATFORM_UNIX
-
-    class FileReaderLock : public FileLock<true>
-    {
-    public:
-        FileReaderLock(std::wstring const & path);
-
-        ErrorCode Acquire(TimeSpan timeout = TimeSpan::Zero) override;
-    };
-
-#else
-
-    using FileReaderLock =  FileLock<true>;
-
-#endif
+    using FileReaderLock = FileLock<true>;
 }

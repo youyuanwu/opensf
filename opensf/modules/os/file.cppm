@@ -11,6 +11,7 @@ export namespace opensf::os
     using ::opensf::os::file_creation;
     using ::opensf::os::file_lock;
     using ::opensf::os::file_share;
+    using ::opensf::os::supports_delete_sharing;
     using ::opensf::os::file_metadata;
     using ::opensf::os::flush_volume;
     using ::opensf::os::metadata;

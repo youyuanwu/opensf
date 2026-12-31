@@ -9,6 +9,8 @@ namespace opensf::os
 {
     namespace fs = std::filesystem;
 
+    bool supports_delete_sharing() noexcept { return true; }
+
     file_timestamp to_system_time(fs::file_time_type time)
     {
         return std::chrono::clock_cast<std::chrono::system_clock>(time);
