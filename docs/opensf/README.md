@@ -1285,6 +1285,9 @@ and resolve them in `StackTrace.Linux.cpp`, not in callers.
 After a failed SF file or Lease call, use `opensf::os::last_error()` for
 the 32-bit value or `last_error_code()` for a `std::error_code` in SF's
 `windows_error` category. `windows_error_code(value)` wraps a saved value.
+`native_error_code(value)` tags an OS number as generic errno on POSIX or
+`windows_error` on Windows without changing the number. The async file
+service uses it for Asio's separate `asio.system` category.
 Capture the error before logging or cleanup. `set_last_error(value)` writes
 the same thread-local slot: `SetLastError` on Windows, `errno` on POSIX.
 For a failed C runtime call use `errno_code()` instead: it captures `errno`
@@ -1917,8 +1920,11 @@ retain their throwing string conversions.
 
 [Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
 `std::error_code` for filesystem failures and `std::expected` for fallible
-values. Translate to `ktl::StatusCode` at the KTL interface, not in the native
-helpers. Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
+values. At the KTL boundary, pass the entire error code to `ktl::file::to_status`.
+The category distinguishes Windows errors from errno values with the same
+number. Preserve the original errno for quota errors; `normalize_system_error`
+folds `EDQUOT` into `ENOSPC` for callers that want disk-full semantics.
+Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
 failures. `KTextFile` opens and sizes the file through `opensf::os::file`,
 decodes UTF-8 once or reads BOM-tagged
 UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
@@ -1947,7 +1953,7 @@ so the no-overwrite decision remains atomic.
 The logger keeps the existing UTF-16 master-block fields, including the
 15-character log type plus terminator. Allocation ranges and stream metadata
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
-`KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
+`KBlockFile` owns a [platform-neutral block-file backend](../../src/prod/ktl/src/src/BlockFileBackend.cpp).
 `opensf::os::file` opens the file with direct I/O, optional write-through
 and mode `0700` before umask. The backend passes the open file to
 `async_file_service::bind` without opening a KXM device or token.

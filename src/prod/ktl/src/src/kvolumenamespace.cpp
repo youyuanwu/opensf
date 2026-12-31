@@ -94,7 +94,7 @@ namespace
             {
                 auto error = run();
                 if (error == std::errc::illegal_byte_sequence) { status = ktl::status::object_name_invalid; }
-                else if (error) { status = LinuxError::LinuxErrorToNTStatus(error.value()); }
+                else { status = ktl::file::to_status(error); }
             }
             catch (const std::bad_alloc&) { status = ktl::status::insufficient_resources; }
             Complete(status);

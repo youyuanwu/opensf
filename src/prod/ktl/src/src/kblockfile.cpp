@@ -25,7 +25,7 @@ Revision History:
 #include <cstdint>
 #include <ktl.h>
 
-#include "LinuxBlockFile.h"
+#include "BlockFileBackend.h"
 
 #include <ktrace.h>
 #include <kinstrumentop.h>
@@ -510,8 +510,8 @@ class KBlockFileStandard final : public KBlockFile {
 
         // A packet can batch adjacent transfers, and a transfer can span packets.
         // Each packet holds one reference per transfer, not one per buffer.
-        static constexpr auto MaxIoSize = ktl::LinuxBlockFile::MaxIoSize;
-        static constexpr auto MaxBlocksPerIo = ktl::LinuxBlockFile::MaxBuffers;
+        static constexpr auto MaxIoSize = ktl::BlockFileBackend::MaxIoSize;
+        static constexpr auto MaxBlocksPerIo = ktl::BlockFileBackend::MaxBuffers;
 
         struct IoPacket {
             IoPacket* Next;
@@ -554,7 +554,7 @@ class KBlockFileStandard final : public KBlockFile {
         void CompleteIoPacket(IoPacket* packet, ktl::StatusCode status);
 
         std::mutex _QueueLock;
-        ktl::LinuxBlockFile _Backend;
+        ktl::BlockFileBackend _Backend;
         std::wstring _FileName;
         bool _IsWriteThrough = false;
         bool _IsSparseFile = false;

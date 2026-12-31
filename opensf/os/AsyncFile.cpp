@@ -11,6 +11,13 @@ import opensf.os.error;
 
 namespace opensf::os
 {
+    static std::error_code file_error(std::error_code error) noexcept
+    {
+        // Standalone Asio uses its own category for native OS error numbers.
+        if (error.category() == asio::system_category()) { return native_error_code(error.value()); }
+        return normalize_system_error(error);
+    }
+
     struct async_file_service::impl
     {
         explicit impl(unsigned threads) : pool(std::max(threads, 1u))
@@ -91,10 +98,12 @@ namespace opensf::os
 
             static void start(std::shared_ptr<state> const & owner, std::uint64_t offset, auto buffers,
                 completion done, std::stop_token stop)
+            try
             {
                 auto op = std::make_shared<transfer>(owner, offset, buffers, std::move(done), stop);
                 asio::post(owner->pool, [op = std::move(op)] { run(op); });
             }
+            catch (std::system_error const & error) { throw std::system_error(file_error(error.code())); }
 
             void advance(std::size_t bytes)
             {
@@ -141,12 +150,15 @@ namespace opensf::os
                     }
                 }
                 if (reading && error == asio::error::eof) { error.clear(); }
-                op->done(error ? normalize_system_error(error) : error, op->total);
+                op->done(error ? file_error(error) : error, op->total);
             }
         };
     };
 
-    async_file_service::async_file_service(unsigned threads) : impl_(std::make_unique<impl>(threads)) {}
+    async_file_service::async_file_service(unsigned threads)
+    try : impl_(std::make_unique<impl>(threads)) {}
+    catch (std::system_error const & error) { throw std::system_error(file_error(error.code())); }
+
     async_file_service::~async_file_service() = default;
 
     std::expected<async_file, std::error_code> async_file_service::open(
@@ -166,7 +178,7 @@ namespace opensf::os
         state->file.open(reinterpret_cast<char const *>(name.c_str()), flags);
         return async_file(std::move(state));
     }
-    catch (std::system_error const & error) { return std::unexpected(normalize_system_error(error.code())); }
+    catch (std::system_error const & error) { return std::unexpected(file_error(error.code())); }
 
     std::expected<async_file, std::error_code> async_file_service::adopt(std::intptr_t handle)
     try
@@ -181,7 +193,7 @@ namespace opensf::os
         return async_file(std::move(state));
     }
     catch (std::bad_alloc const &) { return std::unexpected(std::make_error_code(std::errc::not_enough_memory)); }
-    catch (std::system_error const & error) { return std::unexpected(normalize_system_error(error.code())); }
+    catch (std::system_error const & error) { return std::unexpected(file_error(error.code())); }
 
     void async_file::async_read_at(std::uint64_t offset, mutable_buffers buffers,
         completion done, std::stop_token stop)
@@ -207,6 +219,7 @@ namespace opensf::os
     }
 
     void async_file::async_flush(completion done, std::stop_token stop)
+    try
     {
         // A full barrier is blocking. Retain the file but never hold its submission
         // lock across the barrier, or a slow flush can stall the I/O executor.
@@ -219,7 +232,8 @@ namespace opensf::os
                 auto result = target.flush();
                 if (!result) { error = result.error(); }
             }
-            done(error ? normalize_system_error(error) : error, 0);
+            done(error ? file_error(error) : error, 0);
         });
     }
+    catch (std::system_error const & error) { throw std::system_error(file_error(error.code())); }
 }

@@ -15,6 +15,7 @@ Abstract:
 #include <cstdint>
 #include <cstring>
 #include <ktl.h>
+#include <KtlFileStatus.h>
 #include <palerr.h>
 #include <ktrace.h>
 #include "KXMKApi.h"
@@ -36,7 +37,7 @@ namespace
         if (::ioctl(Descriptor(device), request, &cmd) < 0)
         {
             auto error = opensf::os::errno_code();
-            KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(error.value()), nullptr,
+            KTraceFailedAsyncRequest(ktl::file::to_status(error), nullptr,
                                      error.value(), cmd.Handle);
             return std::unexpected(error);
         }
@@ -59,7 +60,7 @@ namespace
     ktl::StatusCode FileCommand(KXMHandle device, unsigned long request, auto& cmd)
     {
         auto status = Invoke(device, request, cmd);
-        return status ? *status : LinuxError::LinuxErrorToNTStatus(status.error().value());
+        return status ? *status : ktl::file::to_status(status.error());
     }
 
     std::error_code ExecutePort(KXMHandle device, KXMHandle port, KXMCompletionPortExecute& args)

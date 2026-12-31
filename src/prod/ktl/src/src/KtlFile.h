@@ -2,7 +2,7 @@
 
 #include "KtlNativeFile.h"
 #include <ktl.h>
-#include <palerr.h>
+#include <KtlFileStatus.h>
 
 namespace ktl::file
 {

@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 
 #include <ktl.h>
-#include <palerr.h>
+#include <KtlFileStatus.h>
 #include <ktrace.h>
 #include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
@@ -36,9 +36,7 @@ namespace
             total += length;
         }
         auto done = [device, owner = KXMFileHandle::SPtr(&file), request](std::error_code error, std::size_t bytes) {
-            // KXM reports EOF before any data as failure, and no partial count on error.
-            auto status = error ? LinuxError::LinuxErrorToNTStatus(error.value())
-                                : bytes ? ktl::status::success : ktl::status::internal_error;
+            auto status = ktl::file::transfer_status(error, bytes);
             if (!ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, nullptr, std::is_const_v<Byte>,
@@ -61,7 +59,7 @@ namespace
         return ktl::status::pending;
     }
     catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
-    catch (std::system_error const& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
+    catch (std::system_error const& error) { return ktl::file::to_status(error.code()); }
 
     template<class Byte>
     ktl::StatusCode SubmitBuffer(KXMHandle device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
@@ -99,6 +97,6 @@ try
 {
     if (!file.IsOpen()) { return ktl::status::invalid_handle; }
     auto result = file.GetFile().flush();
-    return result ? ktl::status::success : LinuxError::LinuxErrorToNTStatus(result.error().value());
+    return result ? ktl::status::success : ktl::file::to_status(result.error());
 }
 catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }

@@ -75,6 +75,12 @@ namespace
 int main()
 {
     "NativeFileTransfers"_test = [] { check_transfers(); };
+    "MissingFileUsesNativeErrorCategory"_test = [] {
+        file_fixture test;
+        os::async_file_service service;
+        auto missing = service.open(test.path, os::file_access::read);
+        expect(!missing && missing.error() == os::native_error_code(missing.error().value()));
+    };
     "BindingRetainsTheOpenFileAfterSourceClose"_test = [] {
         file_fixture test;
         os::async_file_service service;

@@ -1,17 +1,39 @@
+#include <cerrno>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <unistd.h>
 #include <ktl.h>
+#include <KtlFileStatus.h>
 #include <ktrace.h>
 #include <CommandLineParser.h>
 
 import std;
 import opensf.win32.errors;
 import opensf.os.environment;
+import opensf.os.error;
 import opensf.os.system;
 
 using namespace std::literals;
+
+static void CheckFileErrors()
+{
+    namespace win = opensf::win32;
+    using ktl::file::to_status;
+    using opensf::os::windows_error_code;
+
+    // Win32 access denied and Linux EIO both have value 5.
+    KInvariant(to_status(windows_error_code(win::AccessDenied)) == STATUS_ACCESS_DENIED);
+    KInvariant(to_status(std::make_error_code(std::errc::io_error)) == STATUS_UNEXPECTED_IO_ERROR);
+    KInvariant(to_status({EDQUOT, std::system_category()}) == STATUS_QUOTA_EXCEEDED);
+    KInvariant(to_status({ENOSPC, std::generic_category()}) == STATUS_DISK_FULL);
+    KInvariant(to_status(windows_error_code(win::DiskFull)) == STATUS_DISK_FULL);
+    KInvariant(to_status(windows_error_code(win::SharingViolation)) == STATUS_SHARING_VIOLATION);
+    KInvariant(to_status(windows_error_code(win::PathNotFound)) == STATUS_OBJECT_PATH_NOT_FOUND);
+    KInvariant(to_status(windows_error_code(win::FileNotFound)) == STATUS_OBJECT_NAME_NOT_FOUND);
+    KInvariant(to_status(windows_error_code(win::OperationAborted)) == STATUS_CANCELLED);
+    KInvariant(to_status(std::make_error_code(std::io_errc::stream)) == STATUS_INTERNAL_ERROR);
+}
 
 static void CheckUnicode()
 {
@@ -148,6 +170,7 @@ int main()
 {
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckUnicode();
+    CheckFileErrors();
     CheckEnvironment();
     CheckBoundedText();
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();

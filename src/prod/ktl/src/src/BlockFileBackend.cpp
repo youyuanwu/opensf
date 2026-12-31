@@ -1,6 +1,6 @@
 #include "KtlFile.h"
 #include "KtlAsyncFile.h"
-#include "LinuxBlockFile.h"
+#include "BlockFileBackend.h"
 
 import std;
 import opensf.os.system;
@@ -13,8 +13,8 @@ namespace
 
 namespace ktl
 {
-    ktl::StatusCode LinuxBlockFile::Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
-                                  KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size)
+    ktl::StatusCode BlockFileBackend::Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
+                                          KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size)
     try
     {
         if (!sparse && !(options & KBlockFile::eAlwaysUseFileSystem) && (options & KBlockFile::eAvoidUseFileSystem))
@@ -42,28 +42,28 @@ namespace ktl
         case KBlockFile::eOpenExisting: native.creation = os::file_creation::open_existing; break;
         default: return ktl::status::invalid_parameter;
         }
-        // A missing io_uring backend must not leave an empty file behind.
+        // A failed Asio setup must not leave an empty file behind.
         if (native.creation != os::file_creation::open_existing) { GetAsyncFileService(); }
         auto opened = os::file::open(path, native);
-        if (!opened) { return LinuxError::LinuxErrorToNTStatus(opened.error().value()); }
+        if (!opened) { return file::to_status(opened.error()); }
 
         auto bound = GetAsyncFileService().bind(*opened);
         if (!bound)
         {
             if (bound.error() == std::errc::not_supported) { return ktl::status::not_supported; }
-            return LinuxError::LinuxErrorToNTStatus(bound.error().value());
+            return file::to_status(bound.error());
         }
         auto eof = opened->size();
-        if (!eof) { return LinuxError::LinuxErrorToNTStatus(eof.error().value()); }
+        if (!eof) { return file::to_status(eof.error()); }
         if (sparse && !readOnly)
         {
-            if (auto error = os::enable_sparse(*opened)) { return ToStatus(error); }
+            if (auto error = os::enable_sparse(*opened)) { return file::to_status(error); }
         }
-        // Truncate the bound inode, never a path that might have been replaced.
+        // Truncate the bound file, never a path that might have been replaced.
         if (truncate)
         {
             auto resized = opened->resize(0);
-            if (!resized) { return LinuxError::LinuxErrorToNTStatus(resized.error().value()); }
+            if (!resized) { return file::to_status(resized.error()); }
         }
         const auto page = os::page_size();
         size = truncate ? 0 : (*eof + page - 1) & ~(page - 1);
@@ -72,50 +72,50 @@ namespace ktl
         return ktl::status::success;
     }
     catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
-    catch (const std::system_error& error) { return ToStatus(error.code()); }
+    catch (const std::system_error& error) { return file::to_status(error.code()); }
 
-    void LinuxBlockFile::Close()
+    void BlockFileBackend::Close()
     {
         std::lock_guard guard(lock_);
         async_.reset();
         file_.close();
     }
 
-    ktl::StatusCode LinuxBlockFile::EnableSparse()
+    ktl::StatusCode BlockFileBackend::EnableSparse()
     {
         std::lock_guard guard(lock_);
         if (!async_) { return status::invalid_handle; }
-        return ToStatus(os::enable_sparse(file_));
+        return file::to_status(os::enable_sparse(file_));
     }
 
-    std::optional<os::async_file> LinuxBlockFile::Binding()
+    std::optional<os::async_file> BlockFileBackend::Binding()
     {
         std::lock_guard guard(lock_);
         return async_;
     }
 
-    ktl::StatusCode LinuxBlockFile::GetEndOfFile(std::int64_t& size)
+    ktl::StatusCode BlockFileBackend::GetEndOfFile(std::int64_t& size)
     {
         auto length = file_.size();
-        if (!length) { return LinuxError::LinuxErrorToNTStatus(length.error().value()); }
+        if (!length) { return file::to_status(length.error()); }
         size = static_cast<std::int64_t>(*length);
         return ktl::status::success;
     }
 
-    ktl::StatusCode LinuxBlockFile::SetEndOfFile(std::int64_t size)
+    ktl::StatusCode BlockFileBackend::SetEndOfFile(std::int64_t size)
     {
         auto resized = file_.resize(size);
-        return resized ? ktl::status::success : LinuxError::LinuxErrorToNTStatus(resized.error().value());
+        return resized ? ktl::status::success : file::to_status(resized.error());
     }
 
-    ktl::StatusCode LinuxBlockFile::Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator)
+    ktl::StatusCode BlockFileBackend::Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator)
     {
         constexpr std::uint64_t block = KBlockFile::BlockSize;
         if (newSize > maxOffset - (block - 1)) { return ktl::status::file_too_large; }
         const auto end = (newSize + block - 1) & ~(block - 1);
         if (!sparse && newSize > oldSize)
         {
-            if (auto error = os::preallocate(file_, end)) { return LinuxError::LinuxErrorToNTStatus(error.value()); }
+            if (auto error = os::preallocate(file_, end)) { return file::to_status(error); }
             // Older direct-device readers cannot rely on filesystem zeroes for unwritten extents.
             auto offset = (oldSize + block - 1) & ~(block - 1);
             if (offset < end)
@@ -130,33 +130,32 @@ namespace ktl
                 {
                     auto count = std::min<std::uint64_t>(chunk, end - offset);
                     auto written = file_.write_at(offset, {static_cast<const std::byte*>(data), count});
-                    if (!written) { return LinuxError::LinuxErrorToNTStatus(written.error().value()); }
+                    if (!written) { return file::to_status(written.error()); }
                     if (!*written || *written % block) { return ktl::status::unexpected_io_error; }
                     offset += *written;
                 }
             }
             auto flushed = file_.flush();
-            if (!flushed) { return LinuxError::LinuxErrorToNTStatus(flushed.error().value()); }
+            if (!flushed) { return file::to_status(flushed.error()); }
         }
         return SetEndOfFile(end);
     }
 
-    ktl::StatusCode LinuxBlockFile::Trim(std::uint64_t start, std::uint64_t end)
+    ktl::StatusCode BlockFileBackend::Trim(std::uint64_t start, std::uint64_t end)
     {
         if (start >= end) { return ktl::status::invalid_parameter; }
-        auto error = os::punch_hole(file_, start, end - start);
-        return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : ktl::status::success;
+        return file::to_status(os::punch_hole(file_, start, end - start));
     }
 
-    ktl::StatusCode LinuxBlockFile::QueryAllocations(std::uint64_t start, std::uint64_t length,
-                                              std::vector<KBlockFile::AllocatedRange>& results)
+    ktl::StatusCode BlockFileBackend::QueryAllocations(std::uint64_t start, std::uint64_t length,
+                                                       std::vector<KBlockFile::AllocatedRange>& results)
     try
     {
         const auto initial = results.size();
         for (;;)
         {
             auto batch = os::query_extents(file_, start, length);
-            if (!batch) { return LinuxError::LinuxErrorToNTStatus(batch.error().value()); }
+            if (!batch) { return file::to_status(batch.error()); }
             for (auto const& extent : std::span(batch->entries).first(batch->count))
             {
                 if (results.size() > initial && results.back().Offset + results.back().Length == extent.logical)
@@ -171,9 +170,4 @@ namespace ktl
         }
     }
     catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
-
-    ktl::StatusCode LinuxBlockFile::ToStatus(std::error_code error)
-    {
-        return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : status::success;
-    }
 }

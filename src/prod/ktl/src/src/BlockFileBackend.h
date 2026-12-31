@@ -4,21 +4,22 @@
 #include <optional>
 #include <vector>
 #include <ktl.h>
+#include <KtlFileStatus.h>
 
 import opensf.os.async_file;
 import opensf.os.block_file;
 
 namespace ktl
 {
-    class LinuxBlockFile final
+    class BlockFileBackend final
     {
     public:
-        LinuxBlockFile() = default;
-        LinuxBlockFile(const LinuxBlockFile&) = delete;
-        LinuxBlockFile& operator=(const LinuxBlockFile&) = delete;
+        BlockFileBackend() = default;
+        BlockFileBackend(const BlockFileBackend&) = delete;
+        BlockFileBackend& operator=(const BlockFileBackend&) = delete;
 
         ktl::StatusCode Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
-                      KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size);
+                             KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size);
         void Close();
         ktl::StatusCode EnableSparse();
         static constexpr std::uint32_t MaxIoSize = 1024 * 1024;
@@ -30,8 +31,7 @@ namespace ktl
             return WithFile([&](opensf::os::async_file& file) {
                 if (buffers.empty() || buffers.size() > MaxBuffers) { return status::invalid_parameter; }
                 auto complete = [done](std::error_code error, std::size_t bytes) {
-                    // KTL treats EOF before any data as a failed transfer.
-                    done(!error && !bytes ? status::internal_error : ToStatus(error));
+                    done(ktl::file::transfer_status(error, bytes));
                 };
                 if (type == KBlockFile::eWrite) { file.async_write_at(offset, buffers, complete); }
                 else { file.async_read_at(offset, buffers, complete); }
@@ -42,7 +42,7 @@ namespace ktl
         ktl::StatusCode SubmitFlush(std::invocable<ktl::StatusCode> auto done)
         {
             return WithFile([&](opensf::os::async_file& file) {
-                file.async_flush([done](std::error_code error, std::size_t) { done(ToStatus(error)); });
+                file.async_flush([done](std::error_code error, std::size_t) { done(ktl::file::to_status(error)); });
                 return status::pending;
             });
         }
@@ -62,9 +62,8 @@ namespace ktl
             return submit(*file);
         }
         catch (const std::bad_alloc&) { return status::insufficient_resources; }
-        catch (const std::system_error& error) { return ToStatus(error.code()); }
+        catch (const std::system_error& error) { return ktl::file::to_status(error.code()); }
 
-        static ktl::StatusCode ToStatus(std::error_code error);
         std::optional<opensf::os::async_file> Binding();
         std::mutex lock_;
         opensf::os::file file_;

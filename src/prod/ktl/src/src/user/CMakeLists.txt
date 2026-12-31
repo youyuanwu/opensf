@@ -82,7 +82,7 @@ set( FULL_SOURCES
     ../knetworkendpoint.cpp
     ../palerr.cpp
     ../KtlAsyncFile.cpp
-    ../LinuxBlockFile.cpp
+    ../BlockFileBackend.cpp
 )
 
 if(NOT BUILD_SF_NATIVE)
