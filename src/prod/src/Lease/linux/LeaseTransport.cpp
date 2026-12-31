@@ -84,7 +84,7 @@ NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, /* [in] */ TRANSPOR
             return;
         }
 
-        size_t totalBytes = 0;
+        std::size_t totalBytes = 0;
         for(auto const & buffer : buffers)
         {
             totalBytes += buffer.size();
@@ -201,7 +201,7 @@ PWCHAR TransportTargetIdentifier(/* [in] */ PTRANSPORT_SENDTARGET const & Target
 NTSTATUS ListenEndpointToWString(
     TRANSPORT_LISTEN_ENDPOINT const * endpoint,
     /* [out][byte_count(sizeInBytes)] */ PWCHAR string,
-    USHORT sizeInBytes)
+    std::uint16_t sizeInBytes)
 {
     auto listenAddress = TcpTransportUtility::ConstructAddressString(endpoint->Address, endpoint->Port);
     auto toCopy = (listenAddress.size() + 1) * sizeof(WCHAR);
@@ -211,12 +211,12 @@ NTSTATUS ListenEndpointToWString(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransportSendBuffer(/* [in] */ PTRANSPORT_SENDTARGET const & pTarget, /* [in] */ PVOID Buffer, ULONG Size)
+NTSTATUS TransportSendBuffer(/* [in] */ PTRANSPORT_SENDTARGET const & pTarget, /* [in] */ PVOID Buffer, std::uint32_t Size)
 {
     return TransportSendBufferNotification(pTarget, Buffer, Size, NULL, NULL);
 }
 
-NTSTATUS TransportSendBufferNotification(/* [in] */ PTRANSPORT_SENDTARGET const & Target, /* [in] */ PVOID Buffer, ULONG Size, /* [in][optional] */ TRANSPORT_MESSAGE_SENDING_CALLBACK messageSendingCallback, /* [in][optional] */ PVOID sendingCallbackState)
+NTSTATUS TransportSendBufferNotification(/* [in] */ PTRANSPORT_SENDTARGET const & Target, /* [in] */ PVOID Buffer, std::uint32_t Size, /* [in][optional] */ TRANSPORT_MESSAGE_SENDING_CALLBACK messageSendingCallback, /* [in][optional] */ PVOID sendingCallbackState)
 {
     if (Target == nullptr)
     {

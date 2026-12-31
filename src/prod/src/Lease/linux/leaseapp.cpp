@@ -189,9 +189,9 @@ Return Value:
 
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
-    size_t WcharLength = 0;
-    size_t AppIdLength = 0;
-    size_t AppIdSize = 0;
+    std::size_t WcharLength = 0;
+    std::size_t AppIdLength = 0;
+    std::size_t AppIdSize = 0;
     LARGE_INTEGER NewAppInstance; 
     auto LeasingApplicationContext = new LEASING_APPLICATION_CONTEXT();
     if (NULL == LeasingApplicationContext) {
@@ -279,8 +279,8 @@ Return Value:
     //
     // Used during serialization.
     //
-    LeasingApplicationContext->LeasingApplicationIdentifierByteCount = 
-        (ULONG)(WcharLength + 1) * sizeof(WCHAR);
+    LeasingApplicationContext->LeasingApplicationIdentifierByteCount =
+        static_cast<std::uint32_t>(AppIdSize);
 
     //
     // Set process handle.
@@ -330,7 +330,7 @@ Error:
 
 PLEASE_REMOTE_CERTIFICATE 
 LeaseRemoteCertificateConstructor(
-    /* [in] */ ULONG cbCert,
+    /* [in] */ std::uint32_t cbCert,
     /* [in] */ PBYTE pbCert,
     /* [in] */ PVOID verifyOp,
     /* [in] */ PLEASING_APPLICATION_CONTEXT leasingAppHandle
@@ -918,7 +918,7 @@ EnqueueLeasingApplicationAllLeaseEvents(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 {
-    ULONG index = 0;
+    std::uint32_t index = 0;
     bool enqueued = false;
 
     for (;index < EVENT_COUNT; index++)
@@ -941,20 +941,20 @@ DelayedRequestCompletion(
     /* [in][optional] */ HANDLE LeaseHandle,
     /* [in] */ HANDLE LeasingApplicationHandle,
     /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
-    /* [in] */ LONG RemoteTTL,
-    /* [in] */ LONG LocalTTL,
+    /* [in] */ std::int32_t RemoteTTL,
+    /* [in] */ std::int32_t LocalTTL,
     /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    /* [in] */ LONGLONG LeaseAgentInstance,
-    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ std::int64_t LeaseAgentInstance,
+    /* [in] */ std::int64_t RemoteLeaseAgentInstance,
     /* [in] */ NTSTATUS CompletionStatus,
     /* [in] */ BOOLEAN IsHighPriority,
-    /* [in] */ LONG cbCertificate,
+    /* [in] */ std::int32_t cbCertificate,
     /* [in][byte_count(cbCertificate)] */ PBYTE pbCertificate,
     /* [in] */ PVOID remoteCertVerifyCompleteOp,
-    /* [in] */ USHORT remoteVersion,
-    /* [in] */ LONGLONG monitorLeaseInstance,
-    /* [in] */ LONGLONG subjectLeaseInstance,
-    /* [in] */ LONG remoteArbitrationDurationUpperBound
+    /* [in] */ std::uint16_t remoteVersion,
+    /* [in] */ std::int64_t monitorLeaseInstance,
+    /* [in] */ std::int64_t subjectLeaseInstance,
+    /* [in] */ std::int32_t remoteArbitrationDurationUpperBound
     )
 
 /*++
@@ -999,7 +999,7 @@ Return Value:
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER RegisterLeasingApplicationOutputBuffer = NULL;
     bool CompleteRequest = false;
     KIRQL OldIrql;
-    size_t Length = 0;
+    std::size_t Length = 0;
         
     //
     // Get the request's context area.
@@ -1106,20 +1106,20 @@ TryDelayedRequestCompletion(
     /* [in][optional] */ HANDLE LeaseHandle,
     /* [in] */ HANDLE LeasingApplicationHandle,
     /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
-    /* [in] */ LONG RemoteTTL,
-    /* [in] */ LONG LocalTTL,
+    /* [in] */ std::int32_t RemoteTTL,
+    /* [in] */ std::int32_t LocalTTL,
     /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    /* [in] */ LONGLONG LeaseAgentInstance,
-    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ std::int64_t LeaseAgentInstance,
+    /* [in] */ std::int64_t RemoteLeaseAgentInstance,
     /* [in] */ NTSTATUS CompletionStatus,
     /* [in] */ BOOLEAN IsHighPriority,
-    /* [in] */ LONG cbCertificate,
+    /* [in] */ std::int32_t cbCertificate,
     /* [in][byte_count(cbCertificate)] */ PBYTE pbCertificate,
     /* [in] */ PVOID remoteCertVerifyCompleteOp,
-    /* [in] */ USHORT remoteVersion,
-    /* [in] */ LONGLONG monitorLeaseInstance,
-    /* [in] */ LONGLONG subjectLeaseInstance,
-    /* [in] */ LONG remoteArbitrationDurationUpperBound
+    /* [in] */ std::uint16_t remoteVersion,
+    /* [in] */ std::int64_t monitorLeaseInstance,
+    /* [in] */ std::int64_t subjectLeaseInstance,
+    /* [in] */ std::int32_t remoteArbitrationDurationUpperBound
     )
 
 /*++

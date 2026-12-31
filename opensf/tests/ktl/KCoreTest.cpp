@@ -16,6 +16,7 @@ static_assert(std::is_same_v<decltype(GUID{} == GUID{}), int>);
 extern "C" const IID IID_IUnknown;
 
 // Native KTL headers must not depend on SDK aliases.
+#pragma GCC poison BOOL BOOLEAN BYTE UCHAR SHORT USHORT LONG ULONG DWORD LONGLONG ULONGLONG
 #pragma GCC poison PVOID PUCHAR PULONG PCHAR PSTR LPCSTR PWSTR PWCHAR LPCWSTR PCWSTR LPWSTR
 #pragma GCC poison ULONG_PTR PULONG_PTR INT_PTR LPDWORD LPOVERLAPPED
 #pragma GCC poison HANDLE OVERLAPPED PBOOLEAN GUID IID REFGUID IsEqualGUID
@@ -52,7 +53,7 @@ static void CheckClocks()
     auto tomorrow = KDateTime(unixEpoch + 1234) + interval;
     tomorrow.NormalizeToMilliseconds();
     KInvariant((tomorrow - KDateTime(unixEpoch)).Milliseconds() == 86'400'000);
-    KInvariant(static_cast<LONGLONG>(tomorrow) == unixEpoch + 864'000'000'000LL);
+    KInvariant(static_cast<std::int64_t>(tomorrow) == unixEpoch + 864'000'000'000LL);
 }
 
 static void CheckVariantStorage(KAllocator& allocator)
@@ -86,7 +87,7 @@ static void CheckVariantStorage(KAllocator& allocator)
     KInvariant(KVariant::Create(KStringView(L"2"), KVariant::Type_BOOLEAN, allocator).Status() == STATUS_INVALID_PARAMETER);
 
     auto number = KVariant::Create(KStringView(L"18446744073709551615"), KVariant::Type_ULONGLONG, allocator);
-    KInvariant(number.Type() == KVariant::Type_ULONGLONG && static_cast<ULONGLONG>(number) == UINT64_MAX);
+    KInvariant(number.Type() == KVariant::Type_ULONGLONG && static_cast<std::uint64_t>(number) == UINT64_MAX);
     auto invalid = KVariant::Create(KStringView(L"18446744073709551616"), KVariant::Type_ULONGLONG, allocator);
     KInvariant(!invalid && invalid.Status() == STATUS_OBJECT_TYPE_MISMATCH);
 
@@ -117,17 +118,17 @@ static void CheckBitmapRuns()
 
 static void CheckHashTable(KAllocator& allocator)
 {
-    auto hash = +[](ULONG const&) -> ULONG { return 1; };
-    auto equal = +[](ULONG const& a, ULONG const& b) -> BOOLEAN { return a % 100 == b % 100; };
-    KHashTable<ULONG, ULONG> table(1, hash, equal, allocator);
-    for (ULONG key = 0; key < 40; ++key) { KInvariant(table.Put(key, key, false) == STATUS_SUCCESS); }
-    ULONG previous = 0;
+    auto hash = +[](std::uint32_t const&) -> std::uint32_t { return 1; };
+    auto equal = +[](std::uint32_t const& a, std::uint32_t const& b) -> std::uint8_t { return a % 100 == b % 100; };
+    KHashTable<std::uint32_t, std::uint32_t> table(1, hash, equal, allocator);
+    for (std::uint32_t key = 0; key < 40; ++key) { KInvariant(table.Put(key, key, false) == STATUS_SUCCESS); }
+    std::uint32_t previous = 0;
     KInvariant(table.Put(103, 99, false, &previous) == STATUS_OBJECT_NAME_COLLISION && previous == 3);
     KInvariant(table.Put(103, 99, true, &previous) == STATUS_OBJECT_NAME_EXISTS && previous == 3);
-    ULONG* stored = nullptr;
+    std::uint32_t* stored = nullptr;
     KInvariant(table.GetPtr(3, stored) == STATUS_SUCCESS && *stored == 99);
     KInvariant(ktl::status::succeeded(table.Resize(200)) && *stored == 99);
-    ULONG key, value;
+    std::uint32_t key, value;
     while (table.Next(key, value) == STATUS_SUCCESS)
     {
         KInvariant(table.Remove(key, &previous) == STATUS_SUCCESS && previous == value);
@@ -225,7 +226,7 @@ static void CheckStringsAndNumbers(KAllocator& allocator)
     KInvariant(!excessCapacity.IsUNICODE_STRINGCompatible() && !excessCapacity.ToUNICODE_STRING().Buffer);
     KStringView excessLength(large.data(), maxUnits + 1, maxUnits + 1);
     KInvariant(!excessLength.IsUNICODE_STRINGCompatible() && !excessLength.ToUNICODE_STRING().Buffer);
-    ULONG pos = 7;
+    std::uint32_t pos = 7;
     KInvariant(view.Find(0, pos) && pos == 1);
     KInvariant(view.RFind(L'y', pos) && pos == 2);
     KInvariant(view.Search(KStringView(L"y"), pos, 1) && pos == 2);
@@ -244,12 +245,12 @@ static void CheckStringsAndNumbers(KAllocator& allocator)
     KInvariant(KWString(allocator, 42, 3).Status() == STATUS_INVALID_PARAMETER);
 
     KLocalString<20> number;
-    LONGLONG signedValue;
+    std::int64_t signedValue;
     KInvariant(number.FromLONGLONG(INT64_MIN) && number.Compare(KStringView(L"-9223372036854775808")) == 0);
     KInvariant(number.ToLONGLONG(signedValue) && signedValue == INT64_MIN);
     KInvariant(!KStringView(L"9223372036854775808").ToLONGLONG(signedValue) && signedValue == 0);
     KInvariant(!KStringView(L"-9223372036854775809").ToLONGLONG(signedValue) && signedValue == 0);
-    ULONGLONG unsignedValue;
+    std::uint64_t unsignedValue;
     KInvariant(KStringViewA("  0X0000ff  ").ToULONGLONG(unsignedValue) && unsignedValue == 255);
     KInvariant(!KStringViewA("28446744073709551616").ToULONGLONG(unsignedValue) && unsignedValue == 0);
     KInvariant(!KStringView(L"1\u0131").ToULONGLONG(unsignedValue) && unsignedValue == 0);
@@ -275,7 +276,7 @@ static void CheckOwnedText(KAllocator& allocator)
     KInvariant(narrow->Concat(*narrow) && narrow->Length() == 6 && clone->Length() == 3);
 
     KLocalString<64> duration;
-    LONGLONG ticks;
+    std::int64_t ticks;
     KInvariant(duration.ToDurationFromTime(37'230'000'001LL) && duration.AsView() == L"PT1H2M3.0000001S");
     KInvariant(duration.ToTimeFromDuration(ticks) && ticks == 37'230'000'001LL);
     KLocalStringA<64> maximum;
@@ -370,11 +371,11 @@ static void CheckArrayStorage(KAllocator& allocator)
 
 static void CheckChannelBlocks(KAllocator& allocator)
 {
-    UCHAR borrowed[] = {1, 2, 3};
+    std::uint8_t borrowed[] = {1, 2, 3};
     KMemChannel source(allocator, 4, 4, 4), target(allocator);
     KInvariant(ktl::status::succeeded(source.CaptureBorrowed(borrowed)));
     KInvariant(ktl::status::succeeded(source.SetCursor(0, KMemChannel::eBeforeEnd)));
-    UCHAR tail[] = {4, 5, 6, 7, 8};
+    std::uint8_t tail[] = {4, 5, 6, 7, 8};
     KInvariant(ktl::status::succeeded(source.Write(sizeof(tail), tail)));
     KMemRef before, after;
     KInvariant(ktl::status::succeeded(source.GetBlock(1, before)));
@@ -383,8 +384,8 @@ static void CheckChannelBlocks(KAllocator& allocator)
     KInvariant(ktl::status::succeeded(target.GetBlock(1, after)) && before._Address == after._Address);
     KInvariant(ktl::status::succeeded(target.GetBlock(2, after)) && after._Param == 1 && after._Size == 4);
     borrowed[1] = 9;
-    UCHAR result[10]{};
-    ULONG read = 0;
+    std::uint8_t result[10]{};
+    std::uint32_t read = 0;
     KInvariant(ktl::status::succeeded(target.Read(sizeof(result), result, &read)) && read == 8);
     KInvariant(result[1] == 9 && std::memcmp(result + 3, tail, sizeof(tail)) == 0);
     KInvariant(ktl::status::succeeded(target.SetCursor(1, KMemChannel::eBeforeEnd)));
@@ -409,13 +410,13 @@ static void CheckMetadata(KAllocator& allocator)
 {
     KDatagramMetadata::SPtr metadata;
     KInvariant(ktl::status::succeeded(KDatagramMetadata::Create(allocator, metadata)));
-    for (ULONG i = 0; i < 32; ++i) { KInvariant(ktl::status::succeeded(metadata->Set(i, KVariant(i)))); }
-    KInvariant(ktl::status::succeeded(metadata->Set(3, KVariant(ULONG{42}))));
+    for (std::uint32_t i = 0; i < 32; ++i) { KInvariant(ktl::status::succeeded(metadata->Set(i, KVariant(i)))); }
+    KInvariant(ktl::status::succeeded(metadata->Set(3, KVariant(std::uint32_t{42}))));
     KInvariant(metadata->RemoveById(2) && !metadata->RemoveById(2));
-    ULONG id = 0;
+    std::uint32_t id = 0;
     KVariant value;
     KInvariant(metadata->Count() == 31 && metadata->GetAt(2, id, value));
-    KInvariant(id == 3 && static_cast<ULONG>(value) == 42);
+    KInvariant(id == 3 && static_cast<std::uint32_t>(value) == 42);
 
     KIMutableDomNode::SPtr root, first, second;
     KInvariant(ktl::status::succeeded(KDom::CreateEmpty(root, allocator, KTL_TAG_TEST)));
@@ -512,11 +513,11 @@ static void CheckArrayAndStringSizes(KAllocator& allocator)
     channel >> &decoded;
     KInvariant(decoded.Length == source.Length && decoded.MaximumLength == sizeof(text));
     KInvariant(decoded.Buffer && std::memcmp(decoded.Buffer, text, sizeof(text)) == 0);
-    _deleteArray(reinterpret_cast<UCHAR*>(decoded.Buffer));
+    _deleteArray(reinterpret_cast<std::uint8_t*>(decoded.Buffer));
 
     // An invariant hook can decline to trap. Do not allocate a wrapped size in that case.
     channel.Reset();
-    USHORT length = UINT16_MAX - 1;
+    std::uint16_t length = UINT16_MAX - 1;
     KInvariant(ktl::status::succeeded(channel.Write(sizeof(length), &length)));
     KInvariant(ktl::status::succeeded(channel.ResetCursor()));
     static std::atomic<unsigned> failures{0};

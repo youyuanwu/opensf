@@ -11,33 +11,33 @@ class LeaseLayerEventSource
 {
 public:
 
-    Common::TraceEventWriter<LONGLONG> RegisterForRefCount;
-    Common::TraceEventWriter<LONGLONG> UnregisterFromRefCount;
-    Common::TraceEventWriter<LONGLONG> UnregisterWaitForZeroRefCount;
-    Common::TraceEventWriter<LONGLONG, int, int> LeasingApplicationChangeRef;
-    Common::TraceEventWriter<LONGLONG, std::uint32_t> CompletionCallbackIOError;
-    Common::TraceEventWriter<LONGLONG> EventPumpIOError;
-    Common::TraceEventWriter<LONGLONG, int> LeasingApplicationClosed;
-    Common::TraceEventWriter<LONGLONG> FailedToRegisterRefCount;
-    Common::TraceEventWriter<LONGLONG, int> ChangeRefCountNullOverlapped;
-    Common::TraceEventWriter<LONGLONG, int> ChangeRefCountInvalidHandle;
-    Common::TraceEventWriter<LONGLONG, int> ChangeRefCountNotFound;
-    Common::TraceEventWriter<LONGLONG, int> ChangeRefCountOverlappedMismatch;
+    Common::TraceEventWriter<std::int64_t> RegisterForRefCount;
+    Common::TraceEventWriter<std::int64_t> UnregisterFromRefCount;
+    Common::TraceEventWriter<std::int64_t> UnregisterWaitForZeroRefCount;
+    Common::TraceEventWriter<std::int64_t, int, int> LeasingApplicationChangeRef;
+    Common::TraceEventWriter<std::int64_t, std::uint32_t> CompletionCallbackIOError;
+    Common::TraceEventWriter<std::int64_t> EventPumpIOError;
+    Common::TraceEventWriter<std::int64_t, int> LeasingApplicationClosed;
+    Common::TraceEventWriter<std::int64_t> FailedToRegisterRefCount;
+    Common::TraceEventWriter<std::int64_t, int> ChangeRefCountNullOverlapped;
+    Common::TraceEventWriter<std::int64_t, int> ChangeRefCountInvalidHandle;
+    Common::TraceEventWriter<std::int64_t, int> ChangeRefCountNotFound;
+    Common::TraceEventWriter<std::int64_t, int> ChangeRefCountOverlappedMismatch;
     //Security traces
     Common::TraceEventWriter<std::wstring, BOOLEAN, std::wstring> RegisterLeasingApplicationInvalidPara;
     Common::TraceEventWriter<std::wstring, BOOLEAN, std::wstring> CreateLeaseAgentForSecurity;
-    Common::TraceEventWriter<LONGLONG, int> SendCertVerifyResultToKernel;
-    Common::TraceEventWriter<LONGLONG> RemoteCertEventFromKernel;
-    Common::TraceEventWriter<LONGLONG, int> LeasingApplicationChangeRefEventType;
+    Common::TraceEventWriter<std::int64_t, int> SendCertVerifyResultToKernel;
+    Common::TraceEventWriter<std::int64_t> RemoteCertEventFromKernel;
+    Common::TraceEventWriter<std::int64_t, int> LeasingApplicationChangeRefEventType;
     Common::TraceEventWriter<int, int> UserKernelVersionMismatch;
     //V2
     Common::TraceEventWriter<std::wstring, std::uint32_t, std::wstring, std::uint32_t, BOOLEAN> BlockLeaseConnection;
     Common::TraceEventWriter<int> InvalidSID;
     Common::TraceEventWriter<int, int> CopySidFaild;
-    Common::TraceEventWriter<LONGLONG, int, int> UpdateLeaseDuration;
+    Common::TraceEventWriter<std::int64_t, int, int> UpdateLeaseDuration;
     Common::TraceEventWriter<std::wstring, std::uint32_t, std::wstring, std::uint32_t, int> QueryLeaseDuration;
 
-    Common::TraceEventWriter<LONGLONG, int> GetContainerLeasingTTL;
+    Common::TraceEventWriter<std::int64_t, int> GetContainerLeasingTTL;
 
     LeaseLayerEventSource() :
 

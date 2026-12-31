@@ -495,8 +495,8 @@ Return Value:
 {
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PVOID IterLeasingApplication = NULL;
-    LONG LeasingApplicationTTL = 0;
-    LONG MaxTTL = 0;
+    std::int32_t LeasingApplicationTTL = 0;
+    std::int32_t MaxTTL = 0;
 
     //
     // If the lease agent is already failed then do nothing.
@@ -790,10 +790,10 @@ Return Value:
 {
     LARGE_INTEGER ArbitrationTimeout;
     LARGE_INTEGER SuspendTimeout;
-    LONG RemainingMonTTLMilliseconds = 0;
-    LONG RemainingSubTTLMilliseconds = 0;
+    std::int32_t RemainingMonTTLMilliseconds = 0;
+    std::int32_t RemainingSubTTLMilliseconds = 0;
     LARGE_INTEGER Now;
-    LONG remoteArbitrationDurationUpperBound = 0;
+    std::int32_t remoteArbitrationDurationUpperBound = 0;
 
     PVOID IterLeasingApplication = NULL;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -834,7 +834,7 @@ Return Value:
         );
 
     SuspendTimeout.QuadPart =
-        ((LONGLONG)RemoteLeaseAgentContext->LeaseRelationshipContext->LeaseSuspendDuration * MILLISECOND_TO_NANOSECOND_FACTOR);
+        (RemoteLeaseAgentContext->LeaseRelationshipContext->LeaseSuspendDuration * Common::TimeSpan::TicksPerMillisecond);
 
     EventWriteLeaseRelationInState3(
         NULL,
@@ -890,11 +890,11 @@ Return Value:
     //
     // Set remaining TTL in milliseconds.
     //
-    RemainingMonTTLMilliseconds = (LONG)((RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorExpireTime.QuadPart
-        - Now.QuadPart + SuspendTimeout.QuadPart) / MILLISECOND_TO_NANOSECOND_FACTOR);
+    RemainingMonTTLMilliseconds = static_cast<std::int32_t>((RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorExpireTime.QuadPart
+        - Now.QuadPart + SuspendTimeout.QuadPart) / Common::TimeSpan::TicksPerMillisecond);
 
-    RemainingSubTTLMilliseconds = (LONG)((RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime.QuadPart
-        - Now.QuadPart + SuspendTimeout.QuadPart) / MILLISECOND_TO_NANOSECOND_FACTOR);
+    RemainingSubTTLMilliseconds = static_cast<std::int32_t>((RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime.QuadPart
+        - Now.QuadPart + SuspendTimeout.QuadPart) / Common::TimeSpan::TicksPerMillisecond);
 
     EventWriteLeaseAppChosenLeaseRelationInState(
         NULL,
@@ -938,11 +938,15 @@ Return Value:
 
     if (RemoteLeaseAgentContext->RenewedBefore)
     {
-        remoteArbitrationDurationUpperBound = (LONG) ((Now.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR) - (RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR - GetConfigLeaseDuration(RemoteLeaseAgentContext)));
+        auto const expiration = RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime.QuadPart;
+        remoteArbitrationDurationUpperBound = static_cast<std::int32_t>(
+            Now.QuadPart / Common::TimeSpan::TicksPerMillisecond -
+            (expiration / Common::TimeSpan::TicksPerMillisecond - GetConfigLeaseDuration(RemoteLeaseAgentContext)));
     }
     else
     {
-        remoteArbitrationDurationUpperBound = (LONG) ((Now.QuadPart - RemoteLeaseAgentContext->PingSendTime.QuadPart) / MILLISECOND_TO_NANOSECOND_FACTOR);
+        remoteArbitrationDurationUpperBound = static_cast<std::int32_t>(
+            (Now.QuadPart - RemoteLeaseAgentContext->PingSendTime.QuadPart) / Common::TimeSpan::TicksPerMillisecond);
     }
 
     EventWriteCreateRemoteLeaseAgentArbitration(
@@ -1145,7 +1149,7 @@ Return Value:
     }
     else
     {
-        USHORT localLeaseAgentVersion = GetLeaseAgentVersion(LEASE_PROTOCOL_MAJOR_VERSION, LEASE_PROTOCOL_MINOR_VERSION);
+        std::uint16_t localLeaseAgentVersion = GetLeaseAgentVersion(LEASE_PROTOCOL_MAJOR_VERSION, LEASE_PROTOCOL_MINOR_VERSION);
         
         EventWriteRemoteLeaseAgentVersion(
             NULL,
@@ -1288,8 +1292,8 @@ Return Value:
         RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorIdentifier.QuadPart,
         GetLeaseState(RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectState),
         GetLeaseState(RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorState),
-        (LONGLONG)0, 
-        (LONGLONG)0 // TODO seperate template for this trace
+        std::int64_t{0},
+        std::int64_t{0} // TODO seperate template for this trace
         );
 
     //
@@ -1379,7 +1383,7 @@ Return Value:
     ONE_WAY_LEASE_STATE OldMonitorState = LEASE_STATE_INACTIVE;
     LARGE_INTEGER Now;
     PVOID LeaseMessage = NULL;
-    ULONG LeaseMessageSize = 0;
+    std::uint32_t LeaseMessageSize = 0;
 
     LARGE_INTEGER NewExpiration;
     LARGE_INTEGER TerminateExpiration;
@@ -1387,9 +1391,9 @@ Return Value:
     LARGE_INTEGER OutgoingMsgId;
     LARGE_INTEGER PreArbitrationSubjectTime;
 
-    LONG RequestLeaseDuration;
-    LONG RequestLeaseSuspendDuration;
-    LONG RequestArbitrationDuration;
+    std::int32_t RequestLeaseDuration;
+    std::int32_t RequestLeaseSuspendDuration;
+    std::int32_t RequestArbitrationDuration;
 
     bool OldDurationUpdateState = false;
 
@@ -1543,7 +1547,7 @@ Return Value:
             //
             // Enqueue the prearbitration subject timer.
             //
-            LARGE_INTEGER_SUBTRACT_INTEGER_AND_ASSIGN(PreArbitrationSubjectTime, RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime, PRE_ARBITRATION_TIME);
+            LARGE_INTEGER_SUBTRACT_INTEGER_AND_ASSIGN(PreArbitrationSubjectTime, RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime, PreArbitrationTicks);
             ArmTimer(
                 RemoteLeaseAgentContext,
                 &RemoteLeaseAgentContext->LeaseRelationshipContext->PreArbitrationSubjectTimer,
@@ -1588,7 +1592,7 @@ Return Value:
             &RequestArbitrationDuration,
             false);
 
-        NewExpiration.QuadPart = Now.QuadPart + (LONGLONG)RequestLeaseDuration * MILLISECOND_TO_NANOSECOND_FACTOR;
+        NewExpiration.QuadPart = Now.QuadPart + RequestLeaseDuration * Common::TimeSpan::TicksPerMillisecond;
         if (IS_LARGE_INTEGER_GREATER_THAN_LARGE_INTEGER(RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime, NewExpiration))
         {
             // Duration may be dynamically changed
@@ -1986,7 +1990,7 @@ PingRetryTimer(
         SendPingRequestMessage(RemoteLeaseAgentContext);
 
         GetCurrentTime(&Now);
-        LARGE_INTEGER_ADD_INTEGER_AND_ASSIGN(NextPingRetryTime, Now, PING_RETRY_INTERVAL);
+        LARGE_INTEGER_ADD_INTEGER_AND_ASSIGN(NextPingRetryTime, Now, PingRetryTicks);
 
         ArmTimer(
             RemoteLeaseAgentContext,
@@ -2178,9 +2182,9 @@ Return Value:
 
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
-    size_t WcharLength = 0;
-    size_t AppIdLength = 0;
-    size_t AppIdSize = 0;
+    std::size_t WcharLength = 0;
+    std::size_t AppIdLength = 0;
+    std::size_t AppIdSize = 0;
     auto LeaseRelationshipIdentifier = new LEASE_RELATIONSHIP_IDENTIFIER();
 
     if (NULL == LeaseRelationshipIdentifier) {
@@ -2265,8 +2269,8 @@ Return Value:
     //
     // Used for serialization.
     //
-    LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifierByteCount = 
-        (ULONG)(WcharLength + 1) * sizeof(WCHAR);
+    LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifierByteCount =
+        static_cast<std::uint32_t>(AppIdSize);
 
     //
     // Populate lease relationship leasing application.
@@ -2285,7 +2289,7 @@ Return Value:
         NULL,
         LeaseRelationshipIdentifier->LeasingApplicationContext->LeasingApplicationIdentifier,
         LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifier,
-        (LONGLONG)LeaseRelationshipIdentifier
+        reinterpret_cast<std::intptr_t>(LeaseRelationshipIdentifier)
         );
 
     return LeaseRelationshipIdentifier;
@@ -2339,7 +2343,7 @@ Return Value:
         NULL,
         LeaseRelationshipIdentifier->LeasingApplicationContext->LeasingApplicationIdentifier,
         LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifier,
-        (LONGLONG)LeaseRelationshipIdentifier
+        reinterpret_cast<std::intptr_t>(LeaseRelationshipIdentifier)
         );
     
     LeasingApplicationDestructor(LeaseRelationshipIdentifier->LeasingApplicationContext);
@@ -2468,7 +2472,7 @@ Error:
     return NULL;
 }
 
-ULONG
+std::uint32_t
 GetLeaseRelationshipIdentifierListSize(
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable
     )
@@ -2490,17 +2494,17 @@ Return Value:
 --*/
 
 {
-    ULONG Size = 0;
+    std::uint32_t Size = 0;
 
-    Size += sizeof(ULONG); /* size required for the size of the list */
-    Size += sizeof(ULONG); /* size required for the count of elements */
+    Size += sizeof(std::uint32_t); /* size required for the size of the list */
+    Size += sizeof(std::uint32_t); /* size required for the count of elements */
 
     for (PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier: HashTable) {
 
         //
         // Byte count of the identifier.
         //
-        Size += sizeof(ULONG);
+        Size += sizeof(std::uint32_t);
         //
         // Size of the identifier.
         //
@@ -2509,7 +2513,7 @@ Return Value:
         //
         // Byte count of the identifier.
         //
-        Size += sizeof(ULONG);
+        Size += sizeof(std::uint32_t);
         //
         // Size of the identifier.
         //
@@ -2523,8 +2527,8 @@ NTSTATUS
 SerializeLeaseRelationshipIdentifierList(
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
     /* [in][byte_count(BufferSize)] */ PBYTE Buffer,
-    /* [in] */ ULONG ElementCount,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t ElementCount,
+    /* [in] */ std::uint32_t BufferSize
     )
 
 /*++
@@ -2551,16 +2555,16 @@ Return Value:
 
 {
     if (!Buffer) return STATUS_INVALID_PARAMETER;
-    if (BufferSize < 2 * sizeof(ULONG)) return STATUS_INSUFFICIENT_RESOURCES;
+    if (BufferSize < 2 * sizeof(std::uint32_t)) return STATUS_INSUFFICIENT_RESOURCES;
 
     // An explicit zero count omits this list even when the table is populated.
-    if (ElementCount != 0) ElementCount = static_cast<ULONG>(HashTable.size());
+    if (ElementCount != 0) ElementCount = static_cast<std::uint32_t>(HashTable.size());
     std::span remaining(Buffer, BufferSize);
-    std::memcpy(remaining.data(), &BufferSize, sizeof(ULONG));
-    std::memcpy(remaining.data() + sizeof(ULONG), &ElementCount, sizeof(ULONG));
-    remaining = remaining.subspan(2 * sizeof(ULONG));
+    std::memcpy(remaining.data(), &BufferSize, sizeof(std::uint32_t));
+    std::memcpy(remaining.data() + sizeof(std::uint32_t), &ElementCount, sizeof(std::uint32_t));
+    remaining = remaining.subspan(2 * sizeof(std::uint32_t));
 
-    auto writeIdentifier = [&](LPCWSTR identifier, ULONG bytes) -> NTSTATUS
+    auto writeIdentifier = [&](LPCWSTR identifier, std::uint32_t bytes) -> NTSTATUS
     {
         if (!identifier) return LeaseDataError;
         if (remaining.size() < sizeof(bytes) || bytes > remaining.size() - sizeof(bytes))
@@ -2600,7 +2604,7 @@ NTSTATUS
 SerializeMessageListenEndPoint(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
     /* [in][byte_count(BufferSize)] */ PBYTE StartBuffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     )
 
 /*++
@@ -2625,15 +2629,15 @@ NTSTATUS
 SerializeMessageExtension(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
     /* [in][byte_count(BufferSize)] */ PBYTE StartBuffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     )
 /*++
     - Serialize the message extension
 --*/
 {
 
-    ULONG MsgExtSize = sizeof(LEASE_MESSAGE_EXT);
-    ULONG InstanceSize = sizeof(LARGE_INTEGER);
+    std::uint32_t MsgExtSize = sizeof(LEASE_MESSAGE_EXT);
+    std::uint32_t InstanceSize = sizeof(LARGE_INTEGER);
 
     if (NULL == StartBuffer)
     {
@@ -2665,13 +2669,13 @@ SerializeLeaseMessage(
     /* [in][optional] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & MonitorFailedAcceptedList,
     /* [in][optional] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & SubjectTerminatePendingList,
     /* [in][optional] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & SubjectTerminateAcceptedList,
-    /* [in] */ LONG Duration,
+    /* [in] */ std::int32_t Duration,
     /* [in] */ LARGE_INTEGER Expiration,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration,
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration,
     /* [in] */ BOOLEAN IsTwoWayTermination,
     /* [in] */ PVOID* Buffer,
-    /* [in] */ PULONG BufferSize
+    /* [in] */ std::uint32_t* BufferSize
     )
 
 /*++
@@ -2721,37 +2725,37 @@ Return Value:
     PLEASE_MESSAGE_HEADER LeaseMessageHeader = NULL;
     PVOID LeaseMessage = NULL;
     PBYTE StartBuffer = NULL;
-    ULONG LeaseMessageSize = 0;
-    ULONG LeaseMessageSubjectPendingListSize = 0;
-    ULONG LeaseMessageSubjectPendingListCount = 0;
-    ULONG LeaseMessageSubjectFailedPendingListSize = 0;
-    ULONG LeaseMessageSubjectFailedPendingListCount = 0;
-    ULONG LeaseMessageMonitorFailedPendingListSize = 0;
-    ULONG LeaseMessageMonitorFailedPendingListCount = 0;
-    ULONG LeaseMessageSubjectPendingAcceptedListSize = 0;
-    ULONG LeaseMessageSubjectPendingAcceptedListCount = 0;
-    ULONG LeaseMessageSubjectFailedAcceptedListSize = 0;
-    ULONG LeaseMessageSubjectFailedAcceptedListCount = 0;
-    ULONG LeaseMessageMonitorFailedAcceptedListSize = 0;
-    ULONG LeaseMessageMonitorFailedAcceptedListCount = 0;
-    ULONG LeaseMessageSubjectPendingRejectedListSize = 0;
-    ULONG LeaseMessageSubjectPendingRejectedListCount = 0;
-    ULONG LeaseMessageSubjectTerminatePendingListSize = 0;
-    ULONG LeaseMessageSubjectTerminatePendingListCount = 0;
-    ULONG LeaseMessageSubjectTerminateAcceptedListSize = 0;
-    ULONG LeaseMessageSubjectTerminateAcceptedListCount = 0;
+    std::uint32_t LeaseMessageSize = 0;
+    std::uint32_t LeaseMessageSubjectPendingListSize = 0;
+    std::uint32_t LeaseMessageSubjectPendingListCount = 0;
+    std::uint32_t LeaseMessageSubjectFailedPendingListSize = 0;
+    std::uint32_t LeaseMessageSubjectFailedPendingListCount = 0;
+    std::uint32_t LeaseMessageMonitorFailedPendingListSize = 0;
+    std::uint32_t LeaseMessageMonitorFailedPendingListCount = 0;
+    std::uint32_t LeaseMessageSubjectPendingAcceptedListSize = 0;
+    std::uint32_t LeaseMessageSubjectPendingAcceptedListCount = 0;
+    std::uint32_t LeaseMessageSubjectFailedAcceptedListSize = 0;
+    std::uint32_t LeaseMessageSubjectFailedAcceptedListCount = 0;
+    std::uint32_t LeaseMessageMonitorFailedAcceptedListSize = 0;
+    std::uint32_t LeaseMessageMonitorFailedAcceptedListCount = 0;
+    std::uint32_t LeaseMessageSubjectPendingRejectedListSize = 0;
+    std::uint32_t LeaseMessageSubjectPendingRejectedListCount = 0;
+    std::uint32_t LeaseMessageSubjectTerminatePendingListSize = 0;
+    std::uint32_t LeaseMessageSubjectTerminatePendingListCount = 0;
+    std::uint32_t LeaseMessageSubjectTerminateAcceptedListSize = 0;
+    std::uint32_t LeaseMessageSubjectTerminateAcceptedListCount = 0;
 
     // Listen end point size in message body
-    ULONGLONG LeaseMessageListenEndpointAddressSize = 0;
-    ULONG LeaseMessageListenEndpointSize = 0;
+    std::size_t LeaseMessageListenEndpointAddressSize = 0;
+    std::uint32_t LeaseMessageListenEndpointSize = 0;
 
     // Remote Listen end point size in message body
     // This is for FORWARD_REQUEST/RESPONSE
-    ULONGLONG RemoteListenEndpointAddressSize = 0;
-    ULONG RemoteListenEndpointSize = 0;
+    std::size_t RemoteListenEndpointAddressSize = 0;
+    std::uint32_t RemoteListenEndpointSize = 0;
 
-    ULONG MsgHeaderSize = 0;
-    ULONG MsgExtSize = 0;
+    std::uint32_t MsgHeaderSize = 0;
+    std::uint32_t MsgExtSize = 0;
 
     // Relay messages use a different serialization function
     LAssert(LeaseMessageType != RELAY_REQUEST && LeaseMessageType != RELAY_RESPONSE);
@@ -3189,7 +3193,7 @@ NTSTATUS IsValidBodyDescriptor(
 NTSTATUS
 IsValidMessageHeader(
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     )
 
 /*
@@ -3452,7 +3456,7 @@ NTSTATUS
 DeserializeLeaseRelationshipIdentifierList(
 /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
 /* [in] */ PVOID Buffer,
-/* [in] */ ULONG Size
+/* [in] */ std::uint32_t Size
 )
 
 /*++
@@ -3474,20 +3478,20 @@ n/a
 --*/
 
 {
-    constexpr auto headerSize = 2 * sizeof(ULONG);
+    constexpr auto headerSize = 2 * sizeof(std::uint32_t);
     if (!Buffer || Size < headerSize) return STATUS_INVALID_PARAMETER;
     std::span remaining(static_cast<BYTE const *>(Buffer), Size);
-    ULONG bufferSize, elementCount;
-    std::memcpy(&bufferSize, remaining.data(), sizeof(ULONG));
+    std::uint32_t bufferSize, elementCount;
+    std::memcpy(&bufferSize, remaining.data(), sizeof(std::uint32_t));
     if (bufferSize < headerSize || bufferSize > Size) return STATUS_INVALID_PARAMETER;
-    std::memcpy(&elementCount, remaining.data() + sizeof(ULONG), sizeof(ULONG));
+    std::memcpy(&elementCount, remaining.data() + sizeof(std::uint32_t), sizeof(std::uint32_t));
     remaining = remaining.first(bufferSize).subspan(headerSize);
     if (elementCount == 0) return STATUS_SUCCESS;
 
-    // The identifier records may not be aligned for either ULONG or WCHAR.
+    // The identifier records may not be aligned for either the length or the UTF-16 text.
     auto readIdentifier = [&](WCHAR (&identifier)[opensf::win32::MaxPath + 1])
     {
-        ULONG bytes;
+        std::uint32_t bytes;
         if (remaining.size() < sizeof(bytes)) return false;
         std::memcpy(&bytes, remaining.data(), sizeof(bytes));
         remaining = remaining.subspan(sizeof(bytes));
@@ -3498,7 +3502,7 @@ n/a
         return IsValidString(identifier, bytes / sizeof(WCHAR)) != false;
     };
 
-    for (ULONG i = 0; i < elementCount; ++i)
+    for (std::uint32_t i = 0; i < elementCount; ++i)
     {
         WCHAR local[opensf::win32::MaxPath + 1], remote[opensf::win32::MaxPath + 1];
         if (!readIdentifier(local) || !readIdentifier(remote)) return STATUS_INVALID_PARAMETER;
@@ -3517,11 +3521,11 @@ NTSTATUS
 DeserializeMessageListenEndPoint(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG Size
+    /* [in] */ std::uint32_t Size
     )
 {
     PBYTE Source = NULL;
-    ULONG ListenEndPointAddressSize = 0;
+    std::uint32_t ListenEndPointAddressSize = 0;
     NTSTATUS Status = STATUS_SUCCESS;
 
     Source = (PBYTE)Buffer;
@@ -3567,10 +3571,10 @@ NTSTATUS
 DeserializeMessageExtension(
     /* [in] */ PLEASE_MESSAGE_EXT MessageExtension,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG Size
+    /* [in] */ std::uint32_t Size
     )
 {
-    ULONG MsgExtInstanceSize = sizeof(LARGE_INTEGER);
+    std::uint32_t MsgExtInstanceSize = sizeof(LARGE_INTEGER);
     if (Size < MsgExtInstanceSize)
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Deserialize message extension failed with invalid buffer size ", Size);
@@ -3664,8 +3668,8 @@ Return Value:
     PVOID LeaseListenEndPointStartBuffer = NULL;
 
     PVOID MessageExtensionStartBuffer = NULL;
-    ULONG MessageBodySize = 0;
-    ULONG IncomingMessageExtensionSize = 0;
+    std::uint32_t MessageBodySize = 0;
+    std::uint32_t IncomingMessageExtensionSize = 0;
 
     //
     // Start deserialization.
@@ -4140,7 +4144,7 @@ Return Value:
 
 VOID StartUnregisterApplication(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
 )
 /*++
 
@@ -4199,7 +4203,7 @@ Return Value:
 
 VOID EnqueueUnregisterTimer(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     )
     
 /*++
@@ -4227,7 +4231,7 @@ Return Value:
     if (opensf::lease::MaxLong == TTLInMilliseconds || TTLInMilliseconds <= 0)
         TimerTTL.QuadPart = 0;
     else
-        TimerTTL.QuadPart =  -((LONGLONG)TTLInMilliseconds) * MILLISECOND_TO_NANOSECOND_FACTOR;
+        TimerTTL.QuadPart = -(TTLInMilliseconds * Common::TimeSpan::TicksPerMillisecond);
 
     EventWriteUnregisterTimerEnqueue(
         NULL,
@@ -4273,7 +4277,7 @@ Return Value:
 
 VOID ArmUnregisterTimer(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     )
     
 /*++
@@ -4310,7 +4314,7 @@ Return Value:
 VOID
 EnqueueDelayedLeaseFailureTimer(
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     )
 /*++
 Routine Description:
@@ -4322,7 +4326,7 @@ Routine Description:
     if (opensf::lease::MaxLong == TTLInMilliseconds || TTLInMilliseconds <= 0)
         TimerTTL.QuadPart = 0;
     else
-        TimerTTL.QuadPart =  -((LONGLONG)TTLInMilliseconds) * MILLISECOND_TO_NANOSECOND_FACTOR;
+        TimerTTL.QuadPart = -(TTLInMilliseconds * Common::TimeSpan::TicksPerMillisecond);
 
     GetLeaseTimerQueue().Enqueue(LeaseAgentContext->DelayedLeaseFailureTimer, TimeSpan::FromTicks(-TimerTTL.QuadPart));
 
@@ -4341,7 +4345,7 @@ Routine Description:
 VOID
 ArmDelayedLeaseFailureTimer(
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     )
 {
     // Lease agent delay timer should only enqueue once .
@@ -4383,8 +4387,8 @@ VOID
 SetSubjectExpireTime(
     /* [in] */ PLEASE_RELATIONSHIP_CONTEXT LeaseRelationshipContext,
     /* [in] */ LARGE_INTEGER Expiration,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration
    )
     
 /*++
@@ -4428,7 +4432,8 @@ Return Value:
             NULL, 
             LeaseRelationshipContext->SubjectIdentifier.QuadPart,
             GetLeaseState(LeaseRelationshipContext->SubjectState),
-            (int)((LeaseRelationshipContext->SubjectExpireTime.QuadPart - Now.QuadPart)/(LONGLONG)MILLISECOND_TO_NANOSECOND_FACTOR),
+            static_cast<std::int32_t>((LeaseRelationshipContext->SubjectExpireTime.QuadPart - Now.QuadPart) /
+                Common::TimeSpan::TicksPerMillisecond),
             LeaseRelationshipContext->SubjectFailTime.QuadPart);
 
         //
@@ -4436,11 +4441,11 @@ Return Value:
         //
         LARGE_INTEGER_ADD_INTEGER(
             LeaseRelationshipContext->SubjectFailTime,
-            ((LONGLONG)ArbitrationDuration * MILLISECOND_TO_NANOSECOND_FACTOR)
+            (ArbitrationDuration * Common::TimeSpan::TicksPerMillisecond)
             );
         LARGE_INTEGER_ADD_INTEGER(
             LeaseRelationshipContext->SubjectSuspendTime,
-                ((LONGLONG)LeaseSuspendDuration * MILLISECOND_TO_NANOSECOND_FACTOR)
+                (LeaseSuspendDuration * Common::TimeSpan::TicksPerMillisecond)
             );
     } else {
 
@@ -4459,7 +4464,7 @@ VOID
 SetRenewTimer(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
     /* [in] */ BOOLEAN ByRenewTimerDPC,
-    /* [in] */ LONG RenewDuration
+    /* [in] */ std::int32_t RenewDuration
     )
     
 /*++
@@ -4487,10 +4492,10 @@ Return Value:
     LARGE_INTEGER RenewTimeTemp;
     LARGE_INTEGER RenewRetryTotal;
 
-    LONG RetryCount;
-    LONG RetryBegin;
-    LONG Duration;
-    LONG RemainDuration;
+    std::int32_t RetryCount;
+    std::int32_t RetryBegin;
+    std::int32_t Duration;
+    std::int32_t RemainDuration;
 
     LAssert(
         LEASE_STATE_ACTIVE == RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectState &&
@@ -4519,7 +4524,7 @@ Return Value:
 
     Duration = (RenewDuration != 0) ? RenewDuration : RemoteLeaseAgentContext->LeaseRelationshipContext->Duration;
     RemainDuration = Duration - Duration / RetryBegin;
-    RenewRetryInterval.QuadPart = (LONGLONG)(RemainDuration) * MILLISECOND_TO_NANOSECOND_FACTOR / RetryCount;
+    RenewRetryInterval.QuadPart = RemainDuration * Common::TimeSpan::TicksPerMillisecond / RetryCount;
 
     // if it is renew retry, the RenewTimer DPC would start the indirect lease process
     RemoteLeaseAgentContext->LeaseRelationshipContext->IsRenewRetry = ByRenewTimerDPC;
@@ -4537,7 +4542,7 @@ Return Value:
     {
         RenewTimeTemp.QuadPart = 
             RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectExpireTime.QuadPart -
-            (LONGLONG)(RemainDuration) * MILLISECOND_TO_NANOSECOND_FACTOR;
+            RemainDuration * Common::TimeSpan::TicksPerMillisecond;
 
         if (RemoteLeaseAgentContext->LeaseRelationshipContext->IsRenewRetry == true)
         {
@@ -4588,11 +4593,11 @@ EstablishLease(
 --*/
 {
     PVOID LeaseMessage = NULL;
-    ULONG LeaseMessageSize = 0;
+    std::uint32_t LeaseMessageSize = 0;
     LARGE_INTEGER Expiration;
-    LONG Duration;
-    LONG LeaseSuspendDuration;
-    LONG ArbitrationDuration;
+    std::int32_t Duration;
+    std::int32_t LeaseSuspendDuration;
+    std::int32_t ArbitrationDuration;
 
     NTSTATUS status;
 
@@ -4613,7 +4618,7 @@ EstablishLease(
     LAssert(Duration > 0 && Duration != DURATION_MAX_VALUE);
 
     GetCurrentTime(&Expiration);
-    Expiration.QuadPart += (LONGLONG)Duration * MILLISECOND_TO_NANOSECOND_FACTOR;
+    Expiration.QuadPart += Duration * Common::TimeSpan::TicksPerMillisecond;
     //
     // Check if this is the first lease relationship. If not, just send the lease request message.
     //
@@ -4819,7 +4824,7 @@ Return Value:
 
 {
     PVOID PingMessage = NULL;
-    ULONG PingMessageSize = 0;
+    std::uint32_t PingMessageSize = 0;
 
     LARGE_INTEGER OutgoingMsgId;
     OutgoingMsgId.QuadPart = 0;
@@ -4915,7 +4920,7 @@ Routine Description:
 {
 
     PVOID PingResponse = NULL;
-    ULONG PingResponseSize = 0;
+    std::uint32_t PingResponseSize = 0;
 
     LARGE_INTEGER Expiration;
     LARGE_INTEGER OutgoingMsgId;
@@ -5373,7 +5378,7 @@ Return Value:
     bool LastRequest = false;
     LARGE_INTEGER Expiration;
     PVOID LeaseMessage = NULL;
-    ULONG LeaseMessageSize = 0;
+    std::uint32_t LeaseMessageSize = 0;
 
     NTSTATUS status;
 
@@ -5450,7 +5455,7 @@ Return Value:
     else
     {
         GetCurrentTime(&Expiration);
-        Expiration.QuadPart += (LONGLONG)RemoteLeaseAgentContext->LeaseRelationshipContext->Duration * MILLISECOND_TO_NANOSECOND_FACTOR;
+        Expiration.QuadPart += RemoteLeaseAgentContext->LeaseRelationshipContext->Duration * Common::TimeSpan::TicksPerMillisecond;
     }
     LEASE_RELATIONSHIP_IDENTIFIER_SET emptySet;
     //
@@ -5904,8 +5909,8 @@ VOID
 ArbitrateLease(
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in] */ LONG LocalTimeToLive,
-    /* [in] */ LONG RemoteTimeToLive,
+    /* [in] */ std::int32_t LocalTimeToLive,
+    /* [in] */ std::int32_t RemoteTimeToLive,
     /* [in] */ BOOLEAN IsDelayed
     )
 
@@ -6015,7 +6020,7 @@ Return Value:
             GetCurrentTime(&ExpireTime);
             LARGE_INTEGER_ADD_INTEGER(
                 ExpireTime,
-                RemoteTimeToLive * MILLISECOND_TO_NANOSECOND_FACTOR
+                RemoteTimeToLive * Common::TimeSpan::TicksPerMillisecond
                 );
             //
             // Set the node to shutdown when its remaining life time is expired.
@@ -6095,7 +6100,7 @@ Description:
     PLEASE_AGENT_CONTEXT LeaseAgentContext = RemoteLeaseAgentContextDirect->LeaseAgentContext;
     bool IsTermination = RemoteLeaseAgentContextDirect->SubjectHashTable.empty();
     PVOID LeaseMessage = NULL;
-    ULONG LeaseMessageSize = 0;
+    std::uint32_t LeaseMessageSize = 0;
 
     LARGE_INTEGER Now;
     LARGE_INTEGER NewExpiration;
@@ -6155,7 +6160,7 @@ Description:
             //
             GetCurrentTime(&Now);
 
-            NewExpiration.QuadPart = Now.QuadPart + (LONGLONG)RemoteLeaseAgentContextDirect->LeaseRelationshipContext->Duration * MILLISECOND_TO_NANOSECOND_FACTOR;
+            NewExpiration.QuadPart = Now.QuadPart + RemoteLeaseAgentContextDirect->LeaseRelationshipContext->Duration * Common::TimeSpan::TicksPerMillisecond;
             LEASE_RELATIONSHIP_IDENTIFIER_SET emptySet;
             SerializeLeaseMessage(
                 RemoteLeaseAgentContextDirect,
@@ -6270,8 +6275,8 @@ emptySet,
 NTSTATUS
 GetListenEndPointSize(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT ListenEndPoint,
-    /* [in] */ PULONGLONG ListenEndpointAddressSize,
-    /* [in] */ PULONG ListenEndpointSize)
+    /* [out] */ std::size_t* ListenEndpointAddressSize,
+    /* [out] */ std::uint32_t* ListenEndpointSize)
 {
     NTSTATUS Status = STATUS_SUCCESS;
 
@@ -6288,7 +6293,7 @@ GetListenEndPointSize(
     Status = RtlStringCchLengthW(
         ListenEndPoint->Address,
         opensf::lease::MaxAddressLength,
-        (size_t *)ListenEndpointAddressSize
+        ListenEndpointAddressSize
         );
 
     if (!ktl::status::succeeded(Status))
@@ -6301,7 +6306,7 @@ GetListenEndPointSize(
     *ListenEndpointAddressSize += 1;
     *ListenEndpointAddressSize *= sizeof(WCHAR);
 
-    *ListenEndpointSize = static_cast<ULONG>(*ListenEndpointAddressSize + sizeof(ListenEndpointSuffix));
+    *ListenEndpointSize = static_cast<std::uint32_t>(*ListenEndpointAddressSize + sizeof(ListenEndpointSuffix));
 
     return Status;
 }

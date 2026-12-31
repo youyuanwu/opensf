@@ -673,6 +673,11 @@ code. Internal registration uses `ktl::status::succeeded` so pending counts
 as success. A remote agent's `Common::ManualResetEvent` stays signaled after
 its last reference is released. Cleanup either polls it or waits for it.
 
+Lease durations are signed 32-bit milliseconds. Multiply by
+`Common::TimeSpan::TicksPerMillisecond` to compute 100 ns ticks in 64 bits.
+Widening after multiplication overflows for grants longer than 214,748 ms.
+Lease list counts and byte lengths stay unsigned 32-bit values on the wire.
+
 Native `Federation`, `SfFederationRanges`, `Federation.Test` and
 `FederationLoopback.Test` have zero PAL-header limits. Both test targets
 scan `SiteNodeHelper.cpp`. Only `IMessageFilter.cpp` skips module scanning
@@ -1571,6 +1576,8 @@ guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
 as needed, without adding the SDK include directory.
+`KCoreTest` checks GUID compatibility before poisoning SDK integer and pointer
+aliases, so the native KTL headers must compile without those names.
 
 The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
 and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)

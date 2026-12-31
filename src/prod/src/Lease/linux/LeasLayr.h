@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstddef>
+#include <cstdint>
 #include <deque>
 #include <KtlStatus.h>
 #include <sys/socket.h>
@@ -25,6 +27,7 @@
 #include "leaselayerio.h"
 //#include "leaselayertrace.h"
 
+#include "Common/TimeSpan.h"
 #include "Transport/DatagramTypes.h"
 
 //
@@ -87,21 +90,21 @@ extern "C" const GUID LEASELAYER_WMI_NOTIFICATION_EVENT;
 // Common LARGE_INTEGER operations.
 //
 #define LARGE_INTEGER_ADD_LARGE_INTEGER_AND_ASSIGN(a,b,c) (a.QuadPart = b.QuadPart + c.QuadPart)
-#define LARGE_INTEGER_ADD_INTEGER_AND_ASSIGN(a,b,c) (a.QuadPart = b.QuadPart + (LONGLONG)c)
-#define LARGE_INTEGER_SUBTRACT_INTEGER_AND_ASSIGN(a,b,c) (a.QuadPart = b.QuadPart - (LONGLONG)c)
+#define LARGE_INTEGER_ADD_INTEGER_AND_ASSIGN(a,b,c) (a.QuadPart = b.QuadPart + static_cast<std::int64_t>(c))
+#define LARGE_INTEGER_SUBTRACT_INTEGER_AND_ASSIGN(a,b,c) (a.QuadPart = b.QuadPart - static_cast<std::int64_t>(c))
 #define LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(a,b,c) (a.QuadPart = b.QuadPart - c.QuadPart)
-#define LARGE_INTEGER_ADD_INTEGER(a,b) (a.QuadPart = a.QuadPart + (LONGLONG)b)
-#define LARGE_INTEGER_SUBTRACT_INTEGER(a,b) (a.QuadPart = a.QuadPart - (LONGLONG)b)
-#define LARGE_INTEGER_ASSIGN_INTEGER(a,b) (a.QuadPart = (LONGLONG)b)
-#define IS_LARGE_INTEGER_GREATER_THAN_OR_EQUAL_INTEGER(a,b) (a.QuadPart >= (LONGLONG)b)
-#define IS_LARGE_INTEGER_GREATER_THAN_INTEGER(a,b) (a.QuadPart > (LONGLONG)b)
+#define LARGE_INTEGER_ADD_INTEGER(a,b) (a.QuadPart = a.QuadPart + static_cast<std::int64_t>(b))
+#define LARGE_INTEGER_SUBTRACT_INTEGER(a,b) (a.QuadPart = a.QuadPart - static_cast<std::int64_t>(b))
+#define LARGE_INTEGER_ASSIGN_INTEGER(a,b) (a.QuadPart = static_cast<std::int64_t>(b))
+#define IS_LARGE_INTEGER_GREATER_THAN_OR_EQUAL_INTEGER(a,b) (a.QuadPart >= static_cast<std::int64_t>(b))
+#define IS_LARGE_INTEGER_GREATER_THAN_INTEGER(a,b) (a.QuadPart > static_cast<std::int64_t>(b))
 #define IS_LARGE_INTEGER_GREATER_THAN_OR_EQUAL_LARGE_INTEGER(a,b) (a.QuadPart >= b.QuadPart)
 #define IS_LARGE_INTEGER_GREATER_THAN_LARGE_INTEGER(a,b) (a.QuadPart > b.QuadPart)
 #define IS_LARGE_INTEGER_LESS_THAN_LARGE_INTEGER(a,b) (a.QuadPart < b.QuadPart)
-#define IS_LARGE_INTEGER_LESS_THAN_OR_EQUAL_INTEGER(a,b) (a.QuadPart <= (LONGLONG)b)
-#define IS_LARGE_INTEGER_LESS_THAN_INTEGER(a,b) (a.QuadPart < (LONGLONG)b)
+#define IS_LARGE_INTEGER_LESS_THAN_OR_EQUAL_INTEGER(a,b) (a.QuadPart <= static_cast<std::int64_t>(b))
+#define IS_LARGE_INTEGER_LESS_THAN_INTEGER(a,b) (a.QuadPart < static_cast<std::int64_t>(b))
 #define IS_LARGE_INTEGER_EQUAL_TO_LARGE_INTEGER(a,b) (a.QuadPart == b.QuadPart)
-#define IS_LARGE_INTEGER_EQUAL_TO_INTEGER(a,b) (a.QuadPart == (LONGLONG)b)
+#define IS_LARGE_INTEGER_EQUAL_TO_INTEGER(a,b) (a.QuadPart == static_cast<std::int64_t>(b))
 
 //
 // All default time constants are in milliseconds.
@@ -109,16 +112,14 @@ extern "C" const GUID LEASELAYER_WMI_NOTIFICATION_EVENT;
 #define LEASE_PROTOCOL_MAJOR_VERSION 2
 #define LEASE_PROTOCOL_MINOR_VERSION_V1 0
 #define LEASE_PROTOCOL_MINOR_VERSION 1
-#define MILLISECOND_TO_NANOSECOND_FACTOR 10000 //This is wrong, should be named as something like "TickPerMillisecond", LINUXTODO, replace all of them with TICK_PER_MILLISECOND
-#define TICK_PER_MILLISECOND 10000
 #define DURATION_MAX_VALUE (opensf::lease::MaxLong - 1)
 #define ARBITRATION_TIMEOUT_PERCENTAGE 1
 #define RENEW_RETRY_INTERVAL_PERCENTAGE 5
 #define RENEW_RETRY_INTERVAL_PERCENTAGE_LOW 3
 #define RENEW_RETRY_INTERVAL_PERCENTAGE_HIGH 2
 #define MAINTENANCE_INTERVAL 15
-#define PRE_ARBITRATION_TIME 2000 * MILLISECOND_TO_NANOSECOND_FACTOR //2 seconds before arbitration
-#define PING_RETRY_INTERVAL 10000 * MILLISECOND_TO_NANOSECOND_FACTOR //10 seconds
+inline constexpr auto PreArbitrationTicks = 2 * Common::TimeSpan::TicksPerSecond;
+inline constexpr auto PingRetryTicks = 10 * Common::TimeSpan::TicksPerSecond;
 
 //
 // Cleanup thread (garbage collector).
@@ -1165,14 +1166,14 @@ typedef struct _LEASE_AGENT_CONTEXT {
     //
     LEASE_CONFIG_DURATIONS LeaseConfigDurations;
     //
-    LONG LeaseSuspendDuration;
-    LONG ArbitrationDuration;
-    LONG SessionExpirationTimeout;
+    std::int32_t LeaseSuspendDuration;
+    std::int32_t ArbitrationDuration;
+    std::int32_t SessionExpirationTimeout;
     //
     // Number of renew retries
     //
-    LONG LeaseRetryCount;
-    LONG LeaseRenewBeginRatio;
+    std::int32_t LeaseRetryCount;
+    std::int32_t LeaseRenewBeginRatio;
     //
     // Delayed termination timer routine
     // For lease failure, before sending out terminate all lease message
@@ -1188,7 +1189,7 @@ typedef struct _LEASE_AGENT_CONTEXT {
     BOOLEAN IsInDelayTimer;
 
     // leases renewed indirectly
-    LONG ConsecutiveIndirectLeaseLimit;
+    std::int32_t ConsecutiveIndirectLeaseLimit;
 
 } LEASE_AGENT_CONTEXT, * PLEASE_AGENT_CONTEXT;
 
@@ -1244,10 +1245,10 @@ typedef struct _DRIVER_CONTEXT {
 NTSTATUS LeaseAgentConstructor(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
     /* [in] */ PLEASE_CONFIG_DURATIONS LeaseDurations,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration,
-    /* [in] */ LONG NumOfRetry,
-    /* [in] */ LONG StartOfRetry,
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration,
+    /* [in] */ std::int32_t NumOfRetry,
+    /* [in] */ std::int32_t StartOfRetry,
     Transport::SecuritySettings const* securitySettings, 
     /* [out] */ PLEASE_AGENT_CONTEXT * result
      );
@@ -1306,24 +1307,24 @@ typedef struct _LEASE_RELATIONSHIP_CONTEXT {
     //
     KTIMER RenewOrArbitrateTimer;
     KDPC RenewOrArbitrateTimerDpc;
-    LONG Duration;
+    std::int32_t Duration;
     LEASE_DURATION_TYPE EstablishDurationType;
     //
     // Set to true by UpdateDuration IOCTL call
     // Would be reset to false with a new renew request sent out
     //
     BOOLEAN IsDurationUpdated;
-    LONG LeaseSuspendDuration;
-    LONG ArbitrationDuration;
+    std::int32_t LeaseSuspendDuration;
+    std::int32_t ArbitrationDuration;
 
     // Durations requested by the lease partner; initialized to MAX
-    LONG RemoteLeaseDuration;
-    LONG RemoteSuspendDuration;
-    LONG RemoteArbitrationDuration;
+    std::int32_t RemoteLeaseDuration;
+    std::int32_t RemoteSuspendDuration;
+    std::int32_t RemoteArbitrationDuration;
 
     BOOLEAN IsRenewRetry;
-    LONG RenewRetryCount;
-    LONG IndirectLeaseCount;
+    std::int32_t RenewRetryCount;
+    std::int32_t IndirectLeaseCount;
 
     //
     // Timer for ping retry.
@@ -1361,7 +1362,7 @@ typedef struct _LEASING_APPLICATION_CONTEXT {
     // Count in bytes of the leasing application identifier.
     // Used in message serialization.
     //
-    ULONG LeasingApplicationIdentifierByteCount;
+    std::uint32_t LeasingApplicationIdentifierByteCount;
     //
     // The process handle registering this application.
     // Used to detect application failure.
@@ -1396,7 +1397,7 @@ typedef struct _LEASING_APPLICATION_CONTEXT {
     //
     // leasing application expiry timeout defined in fed config
     //
-    LONG LeasingApplicationExpiryTimeout;
+    std::int32_t LeasingApplicationExpiryTimeout;
 
     OVERLAPPED_LEASE_LAYER_EXTENSION Callbacks;
     //
@@ -1423,7 +1424,7 @@ typedef struct _LEASE_RELATIONSHIP_IDENTIFIER {
     //
     // Count in bytes of the remote leasing application identifier.
     //
-    ULONG RemoteLeasingApplicationIdentifierByteCount;
+    std::uint32_t RemoteLeasingApplicationIdentifierByteCount;
 
 } LEASE_RELATIONSHIP_IDENTIFIER, *PLEASE_RELATIONSHIP_IDENTIFIER;
 //
@@ -1492,7 +1493,7 @@ typedef struct _REMOTE_LEASE_AGENT_CONTEXT {
     //
     // Reference count used to safely deallocate this struct.
     //
-    LONG RefCount;
+    std::int32_t RefCount;
     //
     // Event used for waiting for zero reference count.
     //
@@ -1533,7 +1534,7 @@ typedef struct _REMOTE_LEASE_AGENT_CONTEXT {
     //
     // Lease protocol version of the remote side
     //
-    USHORT RemoteVersion;
+    std::uint16_t RemoteVersion;
 
 } REMOTE_LEASE_AGENT_CONTEXT, *PREMOTE_LEASE_AGENT_CONTEXT;
 
@@ -1608,12 +1609,12 @@ IsLeaseAgentReadyForDeallocation(
 //
 // Remote lease agent ref couting routines.
 //
-LONG 
+std::int32_t
 AddRef(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext
     );
 
-LONG
+std::int32_t
 Release(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext
     );
@@ -1641,7 +1642,7 @@ ProcessLeaseMessageBuffer(
     /* [in] */ PTRANSPORT_SENDTARGET Target,
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     );
 
 //
@@ -1682,7 +1683,7 @@ SwitchLeaseRelationshipLeasingApplicationIdentifiers(
 BOOLEAN
 IsValidString(
     PWCHAR String,
-    /* [in] */ ULONG StringWcharLengthIncludingNullTerminator
+    /* [in] */ std::uint32_t StringWcharLengthIncludingNullTerminator
     );
 
 BOOLEAN
@@ -1693,7 +1694,7 @@ IsValidListenEndpoint(
 NTSTATUS
 IsValidMessageHeader(
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     );
 
 BOOLEAN
@@ -1703,7 +1704,7 @@ IsValidProcessHandle(
 
 BOOLEAN
 IsValidDuration(
-    /* [in] */ LONG Duration
+    /* [in] */ std::int32_t Duration
     );
 
 //
@@ -1781,13 +1782,13 @@ SerializeLeaseMessage(
     /* [in][optional] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & MonitorFailedAcceptedList,
     /* [in][optional] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & SubjectTerminatePendingList,
     /* [in][optional] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & SubjectTerminateAcceptedList,
-    /* [in] */ LONG Duration,
+    /* [in] */ std::int32_t Duration,
     /* [in] */ LARGE_INTEGER Expiration,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration,
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration,
     /* [in] */ BOOLEAN IsTwoWayTermination,
     /* [in] */ PVOID* Buffer,
-    /* [in] */ PULONG BufferSize
+    /* [in] */ std::uint32_t* BufferSize
     );
 
 NTSTATUS
@@ -1844,8 +1845,8 @@ VOID
 ArbitrateLease(
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in] */ LONG LocalTimeToLive,
-    /* [in] */ LONG RemoteTimeToLive,
+    /* [in] */ std::int32_t LocalTimeToLive,
+    /* [in] */ std::int32_t RemoteTimeToLive,
     /* [in] */ BOOLEAN IsFinal
     );
 
@@ -1878,15 +1879,15 @@ VOID
 SetSubjectExpireTime(
     /* [in] */ PLEASE_RELATIONSHIP_CONTEXT LeaseRelationshipContext,
     /* [in] */ LARGE_INTEGER Expiration,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration
     );
 
 VOID
 SetRenewTimer(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
     /* [in] */ BOOLEAN ByRenewTimerDPC,
-    /* [in] */ LONG RenewDuration
+    /* [in] */ std::int32_t RenewDuration
     );
 
 //
@@ -1899,20 +1900,20 @@ DelayedRequestCompletion(
     /* [in][optional] */ HANDLE LeaseHandle,
     /* [in] */ HANDLE LeasingApplicationHandle,
     /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
-    /* [in] */ LONG MonitorTTL,
-    /* [in] */ LONG SubjectTTL,
+    /* [in] */ std::int32_t MonitorTTL,
+    /* [in] */ std::int32_t SubjectTTL,
     /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    /* [in] */ LONGLONG LeaseAgentInstance,
-    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ std::int64_t LeaseAgentInstance,
+    /* [in] */ std::int64_t RemoteLeaseAgentInstance,
     /* [in] */ NTSTATUS CompletionStatus,
     /* [in] */ BOOLEAN IsHighPriority,
-    /* [in] */ LONG cbCertificate,
+    /* [in] */ std::int32_t cbCertificate,
     PBYTE pbCertificate,
     /* [in] */ PVOID remoteCertVerifyCompleteOp,
-    /* [in] */ USHORT remoteVersion,
-    /* [in] */ LONGLONG monitorLeaseInstance,
-    /* [in] */ LONGLONG subjectLeaseInstance,
-    /* [in] */ LONG remoteArbitrationDurationUpperBound
+    /* [in] */ std::uint16_t remoteVersion,
+    /* [in] */ std::int64_t monitorLeaseInstance,
+    /* [in] */ std::int64_t subjectLeaseInstance,
+    /* [in] */ std::int32_t remoteArbitrationDurationUpperBound
     );
 
 VOID
@@ -1922,20 +1923,20 @@ TryDelayedRequestCompletion(
     /* [in][optional] */ HANDLE LeaseHandle,
     /* [in] */ HANDLE LeasingApplicationHandle,
     /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
-    /* [in] */ LONG MonitorTTL,
-    /* [in] */ LONG SubjectTTL,
+    /* [in] */ std::int32_t MonitorTTL,
+    /* [in] */ std::int32_t SubjectTTL,
     /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    /* [in] */ LONGLONG LeaseAgentInstance,
-    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ std::int64_t LeaseAgentInstance,
+    /* [in] */ std::int64_t RemoteLeaseAgentInstance,
     /* [in] */ NTSTATUS CompletionStatus,
     /* [in] */ BOOLEAN IsHighPriority,
-    /* [in] */ LONG cbCertificate,
+    /* [in] */ std::int32_t cbCertificate,
     PBYTE pbCertificate,
     /* [in] */ PVOID remoteCertVerifyCompleteOp,
-    /* [in] */ USHORT remoteVersion,
-    /* [in] */ LONGLONG monitorLeaseInstance,
-    /* [in] */ LONGLONG subjectLeaseInstance,
-    /* [in] */ LONG remoteArbitrationDurationUpperBound
+    /* [in] */ std::uint16_t remoteVersion,
+    /* [in] */ std::int64_t monitorLeaseInstance,
+    /* [in] */ std::int64_t subjectLeaseInstance,
+    /* [in] */ std::int32_t remoteArbitrationDurationUpperBound
     );
 
 PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER
@@ -2020,7 +2021,7 @@ MoveToUnregisterList(
 VOID
 StartUnregisterApplication(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     );
 
 //
@@ -2029,7 +2030,7 @@ StartUnregisterApplication(
 VOID
 EnqueueUnregisterTimer(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     );
 
 VOID
@@ -2040,7 +2041,7 @@ DequeueUnregisterTimer(
 VOID
 ArmUnregisterTimer(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     );
 
 //
@@ -2049,13 +2050,13 @@ ArmUnregisterTimer(
 VOID
 EnqueueDelayedLeaseFailureTimer(
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
-    /* [in] */ LONG TTLInMilliseconds
+    /* [in] */ std::int32_t TTLInMilliseconds
     );
 
 VOID
 ArmDelayedLeaseFailureTimer(
 /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
-/* [in] */ LONG TTLInMilliseconds
+/* [in] */ std::int32_t TTLInMilliseconds
 );
 
 VOID
@@ -2066,9 +2067,9 @@ DequeueDelayedLeaseFailureTimer(
 VOID
 SetLeaseRelationshipDuration(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in] */ LONG Duration,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration
+    /* [in] */ std::int32_t Duration,
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration
     );
 
 //
@@ -2108,7 +2109,7 @@ typedef struct _LEASE_REMOTE_CERTIFICATE
     //
     // The whole size in bytes.
     //
-    ULONG cbCertificate;
+    std::uint32_t cbCertificate;
     //
     // The whole size in bytes.
     //
@@ -2129,7 +2130,7 @@ typedef struct _LEASE_REMOTE_CERTIFICATE
 //
 PLEASE_REMOTE_CERTIFICATE 
 LeaseRemoteCertificateConstructor(
-    /* [in] */ ULONG cbCert,
+    /* [in] */ std::uint32_t cbCert,
     /* [in] */ PBYTE pbCert,
     /* [in] */ PVOID verifyOp,
     /* [in] */ PLEASING_APPLICATION_CONTEXT leasingAppHandle
@@ -2199,22 +2200,22 @@ NTSTATUS
 SerializeLeaseRelationshipIdentifierList(
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
     /* [in][byte_count(BufferSize)] */ PBYTE Buffer,
-    /* [in] */ ULONG ElementCount,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t ElementCount,
+    /* [in] */ std::uint32_t BufferSize
     );
 
 NTSTATUS
 DeserializeLeaseRelationshipIdentifierList(
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG Size
+    /* [in] */ std::uint32_t Size
     );
 
 NTSTATUS
 DeserializeMessageListenEndPoint(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG Size
+    /* [in] */ std::uint32_t Size
     );
 
 
@@ -2233,21 +2234,21 @@ NTSTATUS
 SerializeMessageListenEndPoint(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
     PBYTE StartBuffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     );
 
 NTSTATUS
 ProcessForwardMessage(
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     );
 
 NTSTATUS
 GetListenEndPointSize(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT ListenEndPoint,
-    /* [in] */ PULONGLONG ListenEndpointAddressSize,
-    /* [in] */ PULONG ListenEndpointSize
+    /* [out] */ std::size_t* ListenEndpointAddressSize,
+    /* [out] */ std::uint32_t* ListenEndpointSize
     );
 
 NTSTATUS
@@ -2264,7 +2265,7 @@ SerializeAndSendRelayMessages(
     /* [in] */ PLEASE_MESSAGE_HEADER LeaseMessageHeader,
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT MsgSourceSocketAddress,
     /* [in] */ PVOID ForwardMsgBuf,
-    /* [in] */ ULONG ForwardMsgSize
+    /* [in] */ std::uint32_t ForwardMsgSize
     );
 
 BOOLEAN
@@ -2282,7 +2283,7 @@ IsSendingRequest(/* [in] */ LEASE_MESSAGE_TYPE LeaseMessageType);
 BOOLEAN
 IsIndirectLeaseMsg(/* [in] */ LEASE_MESSAGE_TYPE LeaseMessageType);
 
-LONG
+std::int32_t
 GetConfigLeaseDuration(/* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext);
 
 VOID
@@ -2291,19 +2292,19 @@ UpdateIndirectLeaseLimit(/* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext);
 VOID
 GetDurationsForRequest(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in][out] */ PLONG PRequestLeaseDuration,
-    /* [in][out] */ PLONG PRequestLeaseSuspendDuration,
-    /* [in][out] */ PLONG PRequestArbitrationDuration,
+    /* [in][out] */ std::int32_t* PRequestLeaseDuration,
+    /* [in][out] */ std::int32_t* PRequestLeaseSuspendDuration,
+    /* [in][out] */ std::int32_t* PRequestArbitrationDuration,
     /* [in] */ BOOLEAN UpdateLeaseRelationship
     );
 
 BOOLEAN IsBlockTransport(
     PTRANSPORT_LISTEN_ENDPOINT from,
-    USHORT senderListenPort,
+    std::uint16_t senderListenPort,
     PTRANSPORT_LISTEN_ENDPOINT to, 
     LEASE_BLOCKING_ACTION_TYPE blockingType);
 
-USHORT GetLeaseAgentVersion(USHORT majorVersion, USHORT minorVersion);
+std::uint16_t GetLeaseAgentVersion(std::uint16_t majorVersion, std::uint16_t minorVersion);
 
 //
 // Transportation blocking descriptions (test used only)
@@ -2321,15 +2322,15 @@ typedef struct _TRANSPORT_BLOCKING_TEST_DESCRIPTOR {
 VOID
 GetLeasingApplicationTTL(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG RequestTTL,
-    /* [out] */ PLONG TimeToLive
+    /* [in] */ std::int32_t RequestTTL,
+    /* [out] */ std::int32_t* TimeToLive
     );
 
 NTSTATUS
 LeaseLayerEvtIoDeviceControl (
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength,
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength,
     /* [in] */ ULONG IoControlCode
     );
 
@@ -2346,8 +2347,8 @@ void RemoveAllLeasingApplication();
 NTSTATUS
 CrashLeasingApplication(
     /* [in] */ WDFREQUEST Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     );
 
 const LPWSTR GetLeaseIoCode(

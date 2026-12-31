@@ -1,6 +1,7 @@
 #include <condition_variable>
 #include <cstdarg>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <deque>
 #include <fcntl.h>
@@ -188,8 +189,8 @@ static void CheckStandaloneQueue()
     OVERLAPPED request{};
     KInvariant(KXMPostQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, 13, 0, nullptr));
     KInvariant(KXMPostQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, 42, UINTPTR_MAX, &request));
-    DWORD bytes;
-    ULONG_PTR key;
+    std::uint32_t bytes;
+    std::uintptr_t key;
     OVERLAPPED* received;
     KInvariant(KXMGetQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, &bytes, &key, &received, opensf::win32::Infinite));
     KInvariant(bytes == 13 && key == 0 && !received);
@@ -227,13 +228,13 @@ static void CheckUserTransfers()
     KInvariant(KXMWriteFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
     result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Bytes == 0);
-    KInvariant(static_cast<NTSTATUS>(request.Internal) == STATUS_DISK_FULL && request.InternalHigh == 0);
+    KInvariant(static_cast<ktl::StatusCode>(request.Internal) == STATUS_DISK_FULL && request.InternalHigh == 0);
 
     // The mock device is /dev/null: EOF must not inherit the last write's ENOSPC.
     KInvariant(KXMReadFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
     result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Bytes == 0);
-    KInvariant(static_cast<NTSTATUS>(request.Internal) == STATUS_INTERNAL_ERROR);
+    KInvariant(static_cast<ktl::StatusCode>(request.Internal) == STATUS_INTERNAL_ERROR);
     KInvariant(KXMCloseFile(emulated, file) == STATUS_SUCCESS);
     KInvariant(KXMCloseIoCompletionPort(emulated, port));
 }
@@ -251,8 +252,8 @@ static void CheckCompletionErrors()
 
     OVERLAPPED request{};
     OVERLAPPED* received = &request;
-    DWORD bytes = 0;
-    ULONG_PTR key = 0;
+    std::uint32_t bytes = 0;
+    std::uintptr_t key = 0;
     KInvariant(!KXMGetQueuedCompletionStatus(shared.Get(), port, &bytes, &key, &received, 0));
     KInvariant(!received && opensf::os::last_error() == opensf::win32::Timeout);
     KInvariant(!KXMPostQueuedCompletionStatus(opensf::win32::InvalidHandleValue, port, 0, 0, nullptr));
@@ -269,7 +270,7 @@ static void CheckCompletionErrors()
 static void CheckFileStatus()
 {
     ktl::KxmDevice shared;
-    ULONG flags = 0;
+    std::uint32_t flags = 0;
     auto file = KXMCreateFile(shared.Get(), -1, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != opensf::win32::InvalidHandleValue);
     OVERLAPPED request{};
@@ -325,20 +326,20 @@ static void CheckDriverQueue(KtlSystem& system)
     KInvariant(done.WaitUntilSet(5000));
 
     ktl::KxmDevice shared;
-    ULONG flags = KXMFLAG_USE_FILESYSTEM_ONLY;
+    std::uint32_t flags = KXMFLAG_USE_FILESYSTEM_ONLY;
     auto file = KXMCreateFile(shared.Get(), device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != opensf::win32::InvalidHandleValue);
     void* registration = nullptr;
-    auto callback = [](void* context, OVERLAPPED* request, DWORD error, ULONG bytes)
+    auto callback = [](void* context, OVERLAPPED* request, std::uint32_t error, std::uint32_t bytes)
     {
         KInvariant(error == opensf::win32::IoDevice && bytes == 0);
-        KInvariant(static_cast<NTSTATUS>(request->Internal) == STATUS_UNEXPECTED_IO_ERROR);
+        KInvariant(static_cast<ktl::StatusCode>(request->Internal) == STATUS_UNEXPECTED_IO_ERROR);
         static_cast<KAutoResetEvent*>(context)->SetEvent();
     };
     KInvariant(ktl::status::succeeded(pool.RegisterIoCompletionCallback(file, callback, &done, &registration)));
-    HANDLE port;
-    ULONG_PTR key;
-    ULONG workers;
+    KXMHandle port;
+    std::uintptr_t key;
+    std::uint32_t workers;
     KXMGetCompletionPortInfo(file, port, key, workers);
     KInvariant(workers == pool.GetThreadCount());
     OVERLAPPED request{};

@@ -1,4 +1,5 @@
 #include "Lease/linux/LeaseTypes.h"
+#include "Common/TimeSpan.h"
 #include <cerrno>
 #include <kfinally.h>
 
@@ -12,6 +13,35 @@ namespace
 
     const suite<"LeaseWire"> tests = []
     {
+        "LeaseWire/LongGrantPreservesExpirationTicks"_test = []
+        {
+            LEASE_AGENT_CONTEXT agent{};
+            agent.IsInDelayTimer = false;
+            LEASE_RELATIONSHIP_CONTEXT relationship{};
+            REMOTE_LEASE_AGENT_CONTEXT remote{};
+            remote.State = OPEN;
+            remote.LeaseRelationshipContext = &relationship;
+            agent.RemoteLeaseAgentContextHashTable.insert(&remote);
+            LEASING_APPLICATION_CONTEXT app{};
+            wchar_t name[] = L"long-grant";
+            app.LeasingApplicationIdentifier = name;
+            app.LeaseAgentContext = &agent;
+            app.GlobalLeaseExpireTime.QuadPart = INT64_MAX;
+            app.LastGrantExpireTime.QuadPart = INT64_MAX;
+
+            LARGE_INTEGER before, after;
+            GetCurrentTime(&before);
+            relationship.SubjectSuspendTime.QuadPart = before.QuadPart + Common::TimeSpan::TicksPerHour;
+            constexpr std::int32_t request = 300'000;
+            constexpr auto ticks = request * Common::TimeSpan::TicksPerMillisecond;
+            std::int32_t granted = 0;
+            GetLeasingApplicationTTL(&app, request, &granted);
+            GetCurrentTime(&after);
+            expect(granted == request);
+            expect(app.LastGrantExpireTime.QuadPart >= before.QuadPart + ticks);
+            expect(app.LastGrantExpireTime.QuadPart <= after.QuadPart + ticks);
+        };
+
         "LeaseWire/RemoteAgentStaysReadyAfterLastRelease"_test = []
         {
             REMOTE_LEASE_AGENT_CONTEXT agent{};
@@ -46,9 +76,9 @@ namespace
             endpoint.Address[0] = L'a';
             endpoint.ResolveType = AF_INET;
             endpoint.Port = 20018;
-            constexpr BYTE expected[]{'a', 0, 0, 0, 2, 0, 0x32, 0x4e};
-            constexpr ULONG size = sizeof(expected);
-            BYTE storage[size + 1]{};
+            constexpr std::uint8_t expected[]{'a', 0, 0, 0, 2, 0, 0x32, 0x4e};
+            constexpr std::uint32_t size = sizeof(expected);
+            std::uint8_t storage[size + 1]{};
             auto bytes = storage + 1;
             expect(ktl::status::succeeded(SerializeMessageListenEndPoint(&endpoint, bytes, size))) << fatal;
             expect(std::memcmp(bytes, expected, size) == 0);
@@ -70,17 +100,22 @@ namespace
                 for (auto id : output) LeaseRelationshipIdentifierDestructor(id);
             });
             input.insert(item);
-            constexpr ULONG size = 4 * sizeof(ULONG) + sizeof(L"a") + sizeof(L"bb");
-            BYTE storage[size + 1]{};
+            constexpr std::uint8_t expected[]{
+                26, 0, 0, 0, 1, 0, 0, 0,
+                4, 0, 0, 0, 'a', 0, 0, 0,
+                6, 0, 0, 0, 'b', 0, 'b', 0, 0, 0};
+            constexpr std::uint32_t size = sizeof(expected);
+            std::uint8_t storage[size + 1]{};
             auto bytes = storage + 1;
             expect(!ktl::status::succeeded(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size - 1)));
             expect(ktl::status::succeeded(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size))) << fatal;
-            for (ULONG length = 0; length < size; ++length)
+            expect(std::memcmp(bytes, expected, size) == 0);
+            for (std::uint32_t length = 0; length < size; ++length)
                 expect(!ktl::status::succeeded(DeserializeLeaseRelationshipIdentifierList(output, bytes, length)));
             expect(output.empty());
             expect(ktl::status::succeeded(DeserializeLeaseRelationshipIdentifierList(output, bytes, size))) << fatal;
             expect(output.size() == 1 && output.find(item) != output.end());
-            ULONG truncated = size - 1;
+            std::uint32_t truncated = size - 1;
             std::memcpy(bytes, &truncated, sizeof(truncated));
             expect(!ktl::status::succeeded(DeserializeLeaseRelationshipIdentifierList(output, bytes, size)));
         };
