@@ -16,6 +16,11 @@ namespace opensf::os
         return std::chrono::clock_cast<std::chrono::system_clock>(time);
     }
 
+    fs::file_time_type to_file_time(file_timestamp time)
+    {
+        return std::chrono::clock_cast<std::chrono::file_clock>(time);
+    }
+
     bool file_name_matches(fs::path const & name, fs::path const & pattern)
     {
         return ::PathMatchSpecW(name.c_str(), pattern.c_str()) != FALSE;

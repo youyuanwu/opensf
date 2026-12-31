@@ -59,6 +59,7 @@ set( LINUX_SOURCES
   ../CryptoUtility.cpp
   ../DateTime.cpp
   ../DbgHelper.cpp
+  ../Directory.Archive.cpp
   ../Directory.cpp
   ../DllConfig.cpp
   ../Endpoint.cpp
@@ -200,7 +201,6 @@ set( LINUX_SOURCES
   ../XmlLiteWriter.Linux.cpp
   ../XmlReader.cpp
   ../XmlWriter.cpp
-  ../Zip/Zip_Linux.cpp
   
 #Not Migrated
  ../AccessToken.cpp
@@ -243,6 +243,8 @@ add_library(objects_Common_Threadpool OBJECT
 include_directories("..")
 
 add_library(objects_Common OBJECT ${LINUX_SOURCES})
+find_package(libzip CONFIG REQUIRED)
+target_link_libraries(objects_Common PRIVATE libzip::zip)
 
 if(NOT BUILD_SF_NATIVE)
     add_precompiled_header(objects_Common ../stdafx.h)
@@ -347,6 +349,7 @@ if(BUILD_SF_NATIVE)
         ../CryptoUtility.cpp
         ../DateTime.cpp
         ../DbgHelper.cpp
+        ../Directory.Archive.cpp
         ../Directory.cpp
         ../Endpoint.cpp
         ../Environment.cpp
@@ -431,21 +434,19 @@ if(BUILD_SF_NATIVE)
         ../X509Identity.cpp
         ../X509PubKey.cpp
         ../X509StoreLocation.cpp
-        ../Zip/Zip_Linux.cpp
         ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
     target_link_libraries(objects_Common PRIVATE PkgConfig::ICU_UC ${UUID_LIBRARY} ${common_os_libraries})
     foreach(target objects_Common objects_Common_Threadpool)
-        target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL
-            LibXml2::LibXml2)
+        target_link_libraries(${target} PRIVATE OpenSSL::SSL LibXml2::LibXml2)
     endforeach()
     target_link_libraries(${lib_Common}
-        PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE OpenSFWorkerPool OpenSFTimerService ZLIB::ZLIB ${common_os_libraries} PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
+        PUBLIC OpenSSL::SSL LibXml2::LibXml2
+        PRIVATE OpenSFWorkerPool OpenSFTimerService libzip::zip ${common_os_libraries} PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
-    target_link_libraries(${lib_Common} ${Ktlfull} minizip z)
+    target_link_libraries(${lib_Common} ${Ktlfull} libzip::zip)
 endif()
 
 set_target_properties(${lib_Common} PROPERTIES

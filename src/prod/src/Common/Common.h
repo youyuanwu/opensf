@@ -28,9 +28,6 @@
 
 #ifdef PLATFORM_UNIX
 #include "ProcessInfo.h"
-#include "minizip/zip.h"
-#include "minizip/unzip.h"
-#include "Common/Zip/Zip_Linux.h"
 #else
 #include "Common/CertificateManager.h"
 #include "Common/CertStore.h"

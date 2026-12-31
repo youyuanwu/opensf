@@ -117,7 +117,6 @@ target_link_libraries(${exe_CommonTest}
   ssh2
   ssl
   crypto
-  minizip
   z
   m
   rt

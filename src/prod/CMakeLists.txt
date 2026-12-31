@@ -158,8 +158,6 @@ add_definitions(-DLINUX_DISABLE)
 add_definitions(-DWINFAB_REVIEW_PORTING_CHANGE=)
 
 if(BUILD_SF_NATIVE)
-    find_package(ZLIB REQUIRED)
-    pkg_check_modules(MINIZIP REQUIRED IMPORTED_TARGET minizip)
     find_package(OpenSSL MODULE REQUIRED)
     foreach(component IN ITEMS OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY OPENSSL_CRYPTO_LIBRARY)
         file(REAL_PATH "${${component}}" resolved)
@@ -716,9 +714,6 @@ include_directories("./ktl/src/inc")
 include_directories("./ktl/src/logger/inc")
 include_directories("./ktl/src/linuxinc")
 include_directories("./ktl/src/inc/linux-coroutine")
-
-# for zip/unzip
-include_directories("${THIRD_PARTY_LIB_DIR}/minizip")
 
 # casablanca include directories
 set(Casablanca_INCLUDE_DIR "${THIRD_PARTY_LIB_DIR}/casablanca_v_2/include")

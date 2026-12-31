@@ -12,11 +12,8 @@
 #include "Common/macro.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
-#include "Common/Zip/Zip.h"
-#include "resources/Resources.h"
 
 import std;
 import opensf.os.error;
@@ -662,69 +659,5 @@ namespace Common
         }
 
         return accumulator;
-    }
-
-    ErrorCode Directory::CreateArchive(
-        std::wstring const & src,
-        std::wstring const & dest)
-    {
-        wchar_t errMessageBuffer[2048]{};
-
-        auto err = TryZipDirectory(
-            src.c_str(),
-            dest.c_str(),
-            &errMessageBuffer[0], 
-            std::size(errMessageBuffer));
-
-        bool success = (err == 0);
-
-        if (!success)
-        {
-            auto msg = wformatString(GET_COMMON_RC( Zip_Failed ), src, dest);
-            msg.append(L"\n");
-            msg.append(GET_COMMON_RC( Win_Long_Paths ));
-            msg.append(L"\n");
-            msg.append(std::wstring(std::move(&errMessageBuffer[0])));
-
-            Trace.WriteWarning(TraceSource, "{0}", msg);
-
-            return ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
-        }
-        else
-        {
-            return ErrorCodeValue::Success;
-        }
-    }
-
-    ErrorCode Directory::ExtractArchive(
-        std::wstring const & src,
-        std::wstring const & dest)
-    {
-        wchar_t errMessageBuffer[2048]{};
-
-        auto err = TryUnzipDirectory(
-            src.c_str(),
-            dest.c_str(),
-            &errMessageBuffer[0], 
-            std::size(errMessageBuffer));
-
-        bool success = (err == 0);
-
-        if (!success)
-        {
-            auto msg = wformatString(GET_COMMON_RC( Unzip_Failed ), src, dest);
-            msg.append(L"\n");
-            msg.append(GET_COMMON_RC( Win_Long_Paths ));
-            msg.append(L"\n");
-            msg.append(std::wstring(std::move(&errMessageBuffer[0])));
-
-            Trace.WriteWarning(TraceSource, "{0}", msg);
-
-            return ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
-        }
-        else
-        {
-            return ErrorCodeValue::Success;
-        }
     }
 }

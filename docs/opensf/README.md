@@ -26,7 +26,7 @@ prerequisites and run from the repository root:
 
 ```sh
 sudo apt install git curl zip unzip tar build-essential pkg-config ninja-build clang lld libc++-dev libc++abi-dev \
-    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
+    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libssh2-1-dev libxml2-dev \
     libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
@@ -1492,6 +1492,13 @@ from a non-directory, and `Directory::Exists` for a simple Boolean check.
 return `Common::Result<T>`. The temporary path includes a trailing separator;
 on POSIX, `TMPDIR` need not exist yet.
 
+`Directory::CreateArchive` and `Directory::ExtractArchive` use libzip for
+ZIP and `.sfpkg` files. Creation walks the supplied root without changing
+the process working directory. Entries use UTF-8 names relative to that
+root, including empty directories. Extraction accepts both path separators,
+rejects rooted paths and parent traversal, and replaces files only after
+reading each entry successfully. ZIP timestamps have two-second resolution.
+
 Directory copies skip SF lock files. File copies lock the destination before
 truncating it and apply permissions before `IN_CLOSE_WRITE`, which
 `std::filesystem::copy_file` cannot guarantee. `opensf::os::rename_no_replace`
@@ -2904,9 +2911,12 @@ package and backports the [standalone error-code fix](https://github.com/NVIDIA/
 The `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-UUID, OpenSSL, zlib, minizip, libssh2, libxml2, ICU and LTTng come from the
-system packages listed above. An [empty OpenSSL overlay](../../opensf/vcpkg/ports/openssl)
-prevents transitive vcpkg dependencies from building another copy. CMake checks
+UUID, OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
+system packages listed above. The manifest builds libzip without its optional
+compression and encryption backends. Empty overlays for
+[OpenSSL](../../opensf/vcpkg/ports/openssl) and [zlib](../../opensf/vcpkg/linux-ports/zlib)
+prevent transitive vcpkg dependencies from building another copy. The native
+CMake build selects the zlib overlay only for `x64-linux-opensf`. CMake checks
 that the resolved OpenSSL headers and libraries come from the system include
 and library directories under `/usr`.
 

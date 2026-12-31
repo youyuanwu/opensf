@@ -25,6 +25,7 @@ export namespace opensf::os
     using ::opensf::os::replace_file;
     using ::opensf::os::rename_replace;
     using ::opensf::os::to_system_time;
+    using ::opensf::os::to_file_time;
     using ::opensf::os::file_name_matches;
     using ::opensf::os::file_options;
     using ::opensf::os::file_timestamp;

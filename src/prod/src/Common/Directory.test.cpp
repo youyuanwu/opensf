@@ -7,12 +7,14 @@
 #include "Common/Config.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
+#include "Common/FileAdapters.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
 
 import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.file;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -70,6 +72,8 @@ namespace Common
     struct Cases : DirectoryTest
     {
         void ArchiveTest();
+        void ArchivePathsTest();
+        void ArchiveFailureTest();
         void DeleteTest();
         void GetSubDirectoriesTest();
         void GetFilesInDirectoriesTest();
@@ -154,6 +158,80 @@ namespace Common
             fileCount,
             subDirCount,
             subDirDepth);
+    }
+
+    void Cases::ArchivePathsTest()
+    {
+        auto root = Path::GetFullPath(GetTestRootDir());
+        auto source = Path::Combine(root, L"\u4e2d");
+        auto archive = Path::Combine(root, L"\U0001f30d.sfpkg");
+        auto target = Path::Combine(root, L"expanded");
+        Directory::Create(source);
+        expect(Directory::CreateArchive(source, archive).IsSuccess()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsSuccess()) << fatal;
+        expect(std::filesystem::is_empty(FileAdapters::NativePath(target)));
+
+        auto nested = Path::Combine(std::wstring(130, L'a'), std::wstring(130, L'b'));
+        auto relative = Path::Combine(nested, L"\u4e2d\U0001f30d.bin");
+        auto file = Path::Combine(source, relative);
+        auto result = Path::Combine(target, relative);
+        Directory::Create(Path::Combine(source, nested));
+        Directory::Create(Path::Combine(target, nested));
+        std::vector<std::byte> payload(128 * 1024 + 1, std::byte{0xab});
+        payload.back() = std::byte{0};
+        expect(File::write_file(file, payload).has_value()) << fatal;
+        expect(File::Touch(result).IsSuccess()) << fatal;
+        auto time = opensf::os::to_file_time(std::chrono::sys_days(std::chrono::year(2021)/1/1));
+        std::filesystem::last_write_time(FileAdapters::NativePath(file), time);
+        std::filesystem::last_write_time(FileAdapters::NativePath(Path::Combine(source, nested)), time);
+
+        expect(Directory::CreateArchive(source, archive).IsSuccess()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsSuccess()) << fatal;
+        expect(File::read_file(result) == payload);
+        expect(std::filesystem::last_write_time(FileAdapters::NativePath(result)) == time);
+        expect(std::filesystem::last_write_time(FileAdapters::NativePath(Path::Combine(target, nested))) == time);
+    }
+
+    void Cases::ArchiveFailureTest()
+    {
+        auto source = Path::Combine(GetTestRootDir(), L"source");
+        auto archive = Path::Combine(GetTestRootDir(), L"broken.zip");
+        auto target = Path::Combine(GetTestRootDir(), L"target");
+        auto original = Directory::GetCurrentDirectory();
+        auto error = Directory::CreateArchive(source, archive);
+        expect(error.IsError(ErrorCodeValue::OperationFailed) && !error.Message.empty());
+        expect(Directory::GetCurrentDirectory() == original);
+        VerifyFileNotExists(archive);
+
+        Directory::Create(source);
+        std::string_view content = "archived contents";
+        expect(File::write_file(Path::Combine(source, L"entry"), std::as_bytes(std::span(content))).has_value()) << fatal;
+        expect(Directory::CreateArchive(source, archive).IsSuccess()) << fatal;
+        auto bytes = File::read_text(archive);
+        expect(bytes.has_value()) << fatal;
+
+        // A checksum failure must not replace an existing file with partial output.
+        auto corrupt = *bytes;
+        auto central = corrupt.find("PK\001\002");
+        expect(central != std::string::npos && central + 16 < corrupt.size()) << fatal;
+        corrupt[14] ^= 1;
+        corrupt[central + 16] ^= 1;
+        Directory::Create(target);
+        auto existing = Path::Combine(target, L"entry");
+        expect(File::Touch(existing).IsSuccess()) << fatal;
+        expect(File::write_file(archive, std::as_bytes(std::span(corrupt))).has_value()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsError(ErrorCodeValue::OperationFailed));
+        expect(File::size(existing) == 0);
+        expect(Directory::GetFiles(target).size() == 1);
+
+        // Change the same-length name in both the local header and the central directory.
+        for (auto pos = bytes->find("entry"); pos != std::string::npos; pos = bytes->find("entry", pos + 5))
+        {
+            bytes->replace(pos, 5, "..\\up");
+        }
+        expect(File::write_file(archive, std::as_bytes(std::span(*bytes))).has_value()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsError(ErrorCodeValue::OperationFailed));
+        VerifyFileNotExists(Path::Combine(GetTestRootDir(), L"up"));
     }
 
     void Cases::DeleteTest()
@@ -323,6 +401,8 @@ namespace Common
     {
         using boost::ut::operator""_test;
         "DirectoryTestSuite/ArchiveTest"_test = [] { Cases().ArchiveTest(); };
+        "DirectoryTestSuite/ArchivePathsTest"_test = [] { Cases().ArchivePathsTest(); };
+        "DirectoryTestSuite/ArchiveFailureTest"_test = [] { Cases().ArchiveFailureTest(); };
         "DirectoryTestSuite/DeleteTest"_test = [] { Cases().DeleteTest(); };
         "DirectoryTestSuite/GetSubDirectoriesTest"_test = [] { Cases().GetSubDirectoriesTest(); };
         "DirectoryTestSuite/GetFilesInDirectoriesTest"_test = [] { Cases().GetFilesInDirectoriesTest(); };

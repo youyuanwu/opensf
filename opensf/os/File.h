@@ -50,6 +50,7 @@ namespace opensf::os
         std::filesystem::path const & backup, bool ignore_metadata_errors);
     std::error_code rename_replace(std::filesystem::path const & source, std::filesystem::path const & destination);
     file_timestamp to_system_time(std::filesystem::file_time_type time);
+    std::filesystem::file_time_type to_file_time(file_timestamp time);
     bool file_name_matches(std::filesystem::path const & name, std::filesystem::path const & pattern);
 
     struct file_options

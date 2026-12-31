@@ -71,6 +71,11 @@ namespace opensf::os
         return std::chrono::file_clock::to_sys(time);
     }
 
+    fs::file_time_type to_file_time(file_timestamp time)
+    {
+        return std::chrono::file_clock::from_sys(time);
+    }
+
     bool file_name_matches(fs::path const & name, fs::path const & pattern)
     {
         std::string_view text = name.native(), glob = pattern.native();

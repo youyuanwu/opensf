@@ -61,7 +61,6 @@ src/prod/src/Common/X509PubKey.cpp 1
 src/prod/src/Common/X509StoreLocation.cpp 1
 src/prod/src/Common/XmlReader.cpp 1
 src/prod/src/Common/XmlWriter.cpp 1
-src/prod/src/Common/Zip/Zip_Linux.cpp 1
 src/prod/src/Common/processterminationservice.cpp 1
 src/prod/src/Communication/TcpServiceCommunication/comfabricservicecommunication.test.cpp 7
 src/prod/src/Communication/TcpServiceCommunication/comfabrictransport.test.cpp 9
