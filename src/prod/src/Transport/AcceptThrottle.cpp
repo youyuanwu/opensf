@@ -51,7 +51,7 @@ bool AcceptThrottle::OnConnectionAccepted(
     IListenSocket & listenSocket,
     Common::Socket & socket,
     Common::Endpoint const & remoteEndpoint,
-    u_short localListenPort)
+    std::uint16_t localListenPort)
 {
     Endpoint connectionGroupId = remoteEndpoint;
     connectionGroupId.Port = localListenPort; // remote port is an ephemeral port,

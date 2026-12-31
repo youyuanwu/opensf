@@ -18,6 +18,7 @@ Abstract:
 
 --*/
 
+#include <cinttypes>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,7 +29,7 @@ Abstract:
 KAllocator* gp_Allocator = 0;
 
 
-ULONG MyHashFunction(const ULONG& Val)
+std::uint32_t MyHashFunction(const std::uint32_t& Val)
 {
     return ~Val;
 }
@@ -36,24 +37,24 @@ ULONG MyHashFunction(const ULONG& Val)
 NTSTATUS
 Test1()
 {
-    KHashTable<ULONG, KWString> Tbl(121, MyHashFunction, *gp_Allocator);
+    KHashTable<std::uint32_t, KWString> Tbl(121, MyHashFunction, *gp_Allocator);
 
     NTSTATUS Result;
 
-    ULONG Key = 32;
+    std::uint32_t Key = 32;
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(), L"ABC"));
 
     Key = 55;
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(),L"DEF"));
 
-    ULONG Count = Tbl.Count();
+    std::uint32_t Count = Tbl.Count();
 
     if (Count != 2)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    ULONG Saturation = Tbl.Saturation();
+    std::uint32_t Saturation = Tbl.Saturation();
     Saturation;
 
     KWString Str(KtlSystem::GlobalNonPagedAllocator());
@@ -80,7 +81,7 @@ Test1()
     #pragma warning(disable:4127)   // C4127: conditional expression is constant
     while (1)
     {
-        ULONG K;
+        std::uint32_t K;
         KWString D(KtlSystem::GlobalNonPagedAllocator());
 
         Result = Tbl.Next(K, D);
@@ -121,12 +122,12 @@ Test1()
 NTSTATUS
 Test2()
 {
-    const ULONG TEST_LIMIT = 5077;
+    const std::uint32_t TEST_LIMIT = 5077;
 
     KHashTable<GUID, KWString> Table(TEST_LIMIT, K_DefaultHashFunction, *gp_Allocator);
     KArray<GUID> List(*gp_Allocator);
 
-    for (ULONG i = 0; i < TEST_LIMIT; i++)
+    for (std::uint32_t i = 0; i < TEST_LIMIT; i++)
     {
         KGuid g;
         g.CreateNew();
@@ -134,8 +135,8 @@ Test2()
         KWString GuidStr(*gp_Allocator, g);
         Table.Put(g, GuidStr);
 
-        ULONG Count = Table.Count();
-        ULONG Saturation = Table.Saturation();
+        std::uint32_t Count = Table.Count();
+        std::uint32_t Saturation = Table.Saturation();
         Count;
         Saturation;
 
@@ -143,7 +144,7 @@ Test2()
         List.Append(g);
     }
 
-    for (ULONG i = 0; i < TEST_LIMIT; i++)
+    for (std::uint32_t i = 0; i < TEST_LIMIT; i++)
     {
         GUID g = List[i];
 
@@ -160,7 +161,7 @@ Test2()
     return STATUS_SUCCESS;
 }
 
-inline ULONG SpecialHash(const KWString& Src)
+inline std::uint32_t SpecialHash(const KWString& Src)
 {
     return KChecksum::Crc32(PWSTR(Src), Src.Length()/4, 0);
 }
@@ -169,12 +170,12 @@ inline ULONG SpecialHash(const KWString& Src)
 NTSTATUS
 Test3()
 {
-    const ULONG TEST_LIMIT = 32767;
+    const std::uint32_t TEST_LIMIT = 32767;
 
     KHashTable<KWString, GUID> Table(TEST_LIMIT, SpecialHash, *gp_Allocator);
     KArray<GUID> List(*gp_Allocator);
 
-    for (ULONG i = 0; i < TEST_LIMIT; i++)
+    for (std::uint32_t i = 0; i < TEST_LIMIT; i++)
     {
         KGuid g;
         g.CreateNew();
@@ -182,8 +183,8 @@ Test3()
         KWString GuidStr(*gp_Allocator, g);
         Table.Put(GuidStr, g);
 
-        ULONG Count = Table.Count();
-        ULONG Saturation = Table.Saturation();
+        std::uint32_t Count = Table.Count();
+        std::uint32_t Saturation = Table.Saturation();
         Count;
         Saturation;
 
@@ -193,7 +194,7 @@ Test3()
 
     KInvariant(Table.Count() == TEST_LIMIT);
 
-    for (ULONG i = 0; i < TEST_LIMIT; i++)
+    for (std::uint32_t i = 0; i < TEST_LIMIT; i++)
     {
         GUID g = List[i];
 
@@ -208,7 +209,7 @@ Test3()
         }
     }
 
-    for (ULONG i = 0; i < TEST_LIMIT; i++)
+    for (std::uint32_t i = 0; i < TEST_LIMIT; i++)
     {
         GUID g = List[i];
 
@@ -222,7 +223,7 @@ Test3()
         }
     }
 
-    ULONG Count = Table.Count();
+    std::uint32_t Count = Table.Count();
     KTestPrintf("Final count = %u\n", Count);
 
     if (Count)
@@ -237,28 +238,27 @@ Test3()
 NTSTATUS
 Test4()
 {
-    KHashTable<ULONG, ULONG>* p = _new(KTL_TAG_TEST, *gp_Allocator) KHashTable<ULONG, ULONG>(121, K_DefaultHashFunction, *gp_Allocator);
+    auto p = _new(KTL_TAG_TEST, *gp_Allocator) KHashTable<std::uint32_t, std::uint32_t>(121, K_DefaultHashFunction, *gp_Allocator);
     KFinally([&](){ _delete(p); });
 
-    KHashTable<ULONG, ULONG*> Test2(121, K_DefaultHashFunction, *gp_Allocator);
+    KHashTable<std::uint32_t, std::uint32_t*> Test2(121, K_DefaultHashFunction, *gp_Allocator);
 
-    ULONG k = 2, v = 33;
+    std::uint32_t k = 2, v = 33;
     p->Put(k, v);
 
-    PULONG Pu = &v;
-    Test2.Put(k, Pu);
+    Test2.Put(k, &v);
 
     return STATUS_SUCCESS;
 }
 
 struct MyStruct
 {
-    ULONG Garbage;
-    ULONG Key;
-    ULONG Value;
+    std::uint32_t Garbage;
+    std::uint32_t Key;
+    std::uint32_t Value;
     KListEntry Link;
 
-    MyStruct(ULONG k, ULONG v)
+    MyStruct(std::uint32_t k, std::uint32_t v)
     {
         Garbage = 7;
         Key = k;
@@ -271,7 +271,7 @@ Test10()
 {
     NTSTATUS Result;
 
-    KNodeHashTable<ULONG, MyStruct> Tbl(
+    KNodeHashTable<std::uint32_t, MyStruct> Tbl(
         121,
         K_DefaultHashFunction,
         FIELD_OFFSET(MyStruct, Key),
@@ -288,7 +288,7 @@ Test10()
 
     MyStruct* Target = nullptr;
 
-    ULONG Key = 101;
+    std::uint32_t Key = 101;
     Tbl.Get(Key , Target);
 
     if (Target->Key != Key || Target->Value != 201)
@@ -346,24 +346,24 @@ Test10()
 template<class Key>
 void ResizeTest(auto makeKey)
 {
-    KHashTable<Key, ULONG> table(1, K_DefaultHashFunction, *gp_Allocator);
+    KHashTable<Key, std::uint32_t> table(1, K_DefaultHashFunction, *gp_Allocator);
     KInvariant(ktl::status::succeeded(table.Status()));
     KArray<Key> keys(*gp_Allocator);
-    for (ULONG i = 0; i < 10000; ++i)
+    for (std::uint32_t i = 0; i < 10000; ++i)
     {
         KInvariant(ktl::status::succeeded(keys.Append(makeKey(i))));
         KInvariant(table.Put(keys[i], i, false) == STATUS_SUCCESS);
     }
-    ULONG* first = nullptr;
+    std::uint32_t* first = nullptr;
     KInvariant(table.GetPtr(keys[0], first) == STATUS_SUCCESS);
-    for (ULONG buckets : {20000u, 50000u, 1u})
+    for (std::uint32_t buckets : {20000u, 50000u, 1u})
     {
         KInvariant(ktl::status::succeeded(table.Resize(buckets)));
         KInvariant(table.Count() == keys.Count() && table.Size() >= buckets);
-        ULONG* after = nullptr;
+        std::uint32_t* after = nullptr;
         KInvariant(table.GetPtr(keys[0], after) == STATUS_SUCCESS && after == first);
         Key key;
-        ULONG index, seen = 0;
+        std::uint32_t index, seen = 0;
         while (table.Next(key, index) == STATUS_SUCCESS)
         {
             KInvariant(index < keys.Count() && keys[index] == key);
@@ -380,7 +380,7 @@ NodeResizeTest()
 
     struct TestStruct
     {
-        ULONG           ItemNumber;
+        std::uint32_t ItemNumber;
         GUID            Key;
         KListEntry      HTList;
     };
@@ -411,9 +411,9 @@ NodeResizeTest()
 
     KInvariant(ht1.Saturation() == 0);
 
-    ULONG       targetSize = 1024;
+    std::uint32_t targetSize = 1024;
     {
-        for (ULONG ix = 0; ix < targetSize; ix++)
+        for (std::uint32_t ix = 0; ix < targetSize; ix++)
         {
             KGuid           key;
             TestStruct*     prevValue = nullptr;
@@ -450,10 +450,10 @@ NodeResizeTest()
 
     KInvariant(ht1.Size() == 1);
     KInvariant(ht1.Count() == targetSize);
-    ULONG   saturation = ht1.Saturation();
+    std::uint32_t saturation = ht1.Saturation();
     KInvariant(saturation == (targetSize * 100));
 
-    for (ULONG newSize = ht1.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
+    for (std::uint32_t newSize = ht1.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
     {
         status = ht1.Resize(newSize);
         KInvariant(ktl::status::succeeded(status));
@@ -480,7 +480,7 @@ NodeResizeTest()
         allocator);
 
     {
-        for (ULONG ix = 0; ix < targetSize; ix++)
+        for (std::uint32_t ix = 0; ix < targetSize; ix++)
         {
             KGuid           key;
             TestStruct*     prevValue = nullptr;
@@ -520,7 +520,7 @@ NodeResizeTest()
         }
     );
 
-    for (ULONG newSize = ht2.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
+    for (std::uint32_t newSize = ht2.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
     {
         status = ht2.Resize(newSize);
         KInvariant(ktl::status::succeeded(status));
@@ -556,7 +556,7 @@ Scenario_KUriView_Test()
     Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(ktl::status::succeeded(Result));
 
-    BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
+    bool isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
@@ -571,12 +571,12 @@ Scenario_KUriView_Test()
     KInvariant(uriB == uriResult);
 }
 
-BOOLEAN EqualityComparer(KUri::SPtr const & itemOne, KUri::SPtr const & itemTwo)
+std::uint8_t EqualityComparer(KUri::SPtr const & itemOne, KUri::SPtr const & itemTwo)
 {
     return *itemOne == *itemTwo;
 }
 
-BOOLEAN EqualityComparer(KUri::CSPtr const & itemOne, KUri::CSPtr const & itemTwo)
+std::uint8_t EqualityComparer(KUri::CSPtr const & itemOne, KUri::CSPtr const & itemTwo)
 {
     return *itemOne == *itemTwo;
 }
@@ -612,7 +612,7 @@ Scenario_KUriSPtr_Test()
     Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(ktl::status::succeeded(Result));
 
-    BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
+    bool isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
@@ -658,7 +658,7 @@ Scenario_KUriCSPtr_Test()
     Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(ktl::status::succeeded(Result));
 
-    BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
+    bool isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
@@ -706,7 +706,7 @@ Scenario_KUriCSPtr_MovedHashTable_Test()
     Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(ktl::status::succeeded(Result));
 
-    BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
+    bool isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
@@ -725,11 +725,11 @@ Scenario_KUriCSPtr_MovedHashTable_Test()
 void
 MoveTest()
 {
-    KHashTable<ULONG, KWString> Tbl(5, MyHashFunction, *gp_Allocator);
+    KHashTable<std::uint32_t, KWString> Tbl(5, MyHashFunction, *gp_Allocator);
 
     NTSTATUS Result;
 
-    ULONG Key = 32;
+    std::uint32_t Key = 32;
 
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(), L"ABC"));
     KInvariant(Result == ktl::status::success);
@@ -742,7 +742,7 @@ MoveTest()
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(),L"GH"));
     KInvariant(Result == ktl::status::success);
 
-    ULONG getKey;
+    std::uint32_t getKey;
     KWString getValue(KtlSystem::GlobalNonPagedAllocator(), L"temp");
     Tbl.Reset();
 
@@ -750,7 +750,7 @@ MoveTest()
     KInvariant(Result == ktl::status::success);
 
     // Part 1 : Move constructor test
-    KHashTable<ULONG, KWString> MovedTbl(std::move(Tbl));
+    KHashTable<std::uint32_t, KWString> MovedTbl(std::move(Tbl));
 
     // Verify old table content
     // Old table must be empty
@@ -767,7 +767,7 @@ MoveTest()
 
     // Part 2 : Move assignment operator test
     Key = 999;
-    KHashTable<ULONG, KWString> Tbl2(7, MyHashFunction, *gp_Allocator);
+    KHashTable<std::uint32_t, KWString> Tbl2(7, MyHashFunction, *gp_Allocator);
     Result =  Tbl2.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(), L"XYZ"));
 
     MovedTbl = std::move(Tbl2);
@@ -784,24 +784,24 @@ MoveTest()
 void
 Hash_LongLong_Zero()
 {
-    ULONGLONG inputULongLong = 0;
-    LONGLONG inputLongLong = 0;
+    std::uint64_t inputULongLong = 0;
+    std::int64_t inputLongLong = 0;
     KInvariant(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong));
 }
 
 void
 Hash_LongLong_Positive()
 {
-    ULONGLONG inputULongLong = 1024;
-    LONGLONG inputLongLong = 1024;
+    std::uint64_t inputULongLong = 1024;
+    std::int64_t inputLongLong = 1024;
     KInvariant(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong));
 }
 
 void
 Hash_LongLong_Negative()
 {
-    LONGLONG inputLongLong = -1024;
-    ULONGLONG inputULongLong = ~inputLongLong;
+    std::int64_t inputLongLong = -1024;
+    std::uint64_t inputULongLong = ~inputLongLong;
 
     KInvariant(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong));
 }
@@ -814,8 +814,8 @@ Hash_KStringView_Deterministic()
     KStringView stringView1(stateProviderName);
     KStringView stringView2(stateProviderName);
 
-    ULONG hashOne = K_DefaultHashFunction(stringView1);
-    ULONG hashTwo = K_DefaultHashFunction(stringView2);
+    std::uint32_t hashOne = K_DefaultHashFunction(stringView1);
+    std::uint32_t hashTwo = K_DefaultHashFunction(stringView2);
 
     KInvariant(hashOne == hashTwo);
 }
@@ -837,9 +837,9 @@ Hash_KStringSmartPointer_Deterministic()
 
     KString::CSPtr stringCSPtr = (KString::CSPtr&)stringSPtrTmp;
 
-    ULONG hashOne = K_DefaultHashFunction(stringView);
-    ULONG hashTwo = K_DefaultHashFunction(stringSPtr);
-    ULONG hashThree = K_DefaultHashFunction(stringCSPtr);
+    std::uint32_t hashOne = K_DefaultHashFunction(stringView);
+    std::uint32_t hashTwo = K_DefaultHashFunction(stringSPtr);
+    std::uint32_t hashThree = K_DefaultHashFunction(stringCSPtr);
 
     KInvariant(hashOne == hashTwo);
     KInvariant(hashOne == hashThree);
@@ -853,8 +853,8 @@ Hash_KUriView_Deterministic()
     KUriView uriView1(stateProviderName);
     KUriView uriView2(stateProviderName);
 
-    ULONG hashOne = K_DefaultHashFunction(uriView1);
-    ULONG hashTwo = K_DefaultHashFunction(uriView2);
+    std::uint32_t hashOne = K_DefaultHashFunction(uriView1);
+    std::uint32_t hashTwo = K_DefaultHashFunction(uriView2);
 
     KInvariant(hashOne == hashTwo);
 }
@@ -877,9 +877,9 @@ Hash_KUriSmartPointer_Deterministic()
 
     KUri::CSPtr uriCSPtr = (KUri::CSPtr&)uriSPtrTmp;
 
-    ULONG hashOne = K_DefaultHashFunction(constUriView);
-    ULONG hashTwo = K_DefaultHashFunction(uriSPtr);
-    ULONG hashThree = K_DefaultHashFunction(uriCSPtr);
+    std::uint32_t hashOne = K_DefaultHashFunction(constUriView);
+    std::uint32_t hashTwo = K_DefaultHashFunction(uriSPtr);
+    std::uint32_t hashThree = K_DefaultHashFunction(uriCSPtr);
 
     KInvariant(hashOne == hashTwo);
     KInvariant(hashOne == hashThree);
@@ -889,9 +889,9 @@ NTSTATUS
 TestSequence()
 {
     NTSTATUS Result = STATUS_SUCCESS;
-    unsigned Iterations = 1;
+    std::uint32_t Iterations = 1;
 
-    for (ULONG i = 0; i < Iterations; i++)
+    for (std::uint32_t i = 0; i < Iterations; i++)
     {
         Result = Test1();
 
@@ -918,8 +918,8 @@ TestSequence()
             return Result;
         }
 
-        ResizeTest<GUID>([](ULONG) { KGuid id; id.CreateNew(); return id; });
-        ResizeTest<ULONGLONG>([](ULONG i) { return ULONGLONG(i); });
+        ResizeTest<GUID>([](std::uint32_t) { KGuid id; id.CreateNew(); return id; });
+        ResizeTest<std::uint64_t>([](std::uint32_t i) { return static_cast<std::uint64_t>(i); });
         NodeResizeTest();
         MoveTest();
 
@@ -947,8 +947,8 @@ TestSequence()
 NTSTATUS
 TestBody()
 {
-    LONGLONG InitialAllocations;
-    LONGLONG AllocationDifference;
+    std::int64_t InitialAllocations;
+    std::int64_t AllocationDifference;
     NTSTATUS Result = KtlSystem::Initialize();
 
     InitialAllocations  = KAllocatorSupport::gs_AllocsRemaining;
@@ -967,7 +967,7 @@ TestBody()
 
     if (AllocationDifference != 0)
     {
-        KTestPrintf("%lld Outstanding allocations\n", AllocationDifference);
+        KTestPrintf("%" PRId64 " Outstanding allocations\n", AllocationDifference);
         Result = STATUS_UNSUCCESSFUL;
     }
     else

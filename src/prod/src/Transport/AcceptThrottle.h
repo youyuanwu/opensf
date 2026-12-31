@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace Transport
 {
@@ -26,7 +27,7 @@ namespace Transport
             IListenSocket & listenSocket,
             Common::Socket & socket,
             Common::Endpoint const & remoteEndpoint,
-            u_short localListenPort);
+            std::uint16_t localListenPort);
 
         size_t OnConnectionDestructed(
             TcpConnection const * connection,

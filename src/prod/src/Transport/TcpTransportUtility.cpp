@@ -196,7 +196,7 @@ ErrorCode TcpTransportUtility::TryResolveHostNameAddress(
 
     for (auto iter = endpoints.begin(); iter != endpoints.end(); ++ iter)
     {
-        iter->put_Port(static_cast<unsigned short>(portValue));
+        iter->put_Port(portValue);
     }
 
     return ErrorCode();
@@ -451,8 +451,8 @@ ErrorCode TcpTransportUtility::TryParseEndpointString(std::wstring const & addre
         return error;
     }
 
-    std::uint16_t portLong;
-    if (!TryParsePortString(port, portLong))
+    std::uint16_t portValue;
+    if (!TryParsePortString(port, portValue))
     {
         WriteError(
             Constants::TcpTrace, "TryParseEndpointString: cannot convert '{0}' in address '{1}' to tcp port",
@@ -467,7 +467,7 @@ ErrorCode TcpTransportUtility::TryParseEndpointString(std::wstring const & addre
         return error;
     }
 
-    endpoint.put_Port(static_cast<std::uint16_t>(portLong));
+    endpoint.put_Port(portValue);
     return ErrorCodeValue::Success;;
 }
 
@@ -541,6 +541,6 @@ wstring TcpTransportUtility::ConstructAddressString(
         return result;
     }
 
-    endpoint.put_Port(static_cast<unsigned short>(port));
+    endpoint.put_Port(static_cast<std::uint16_t>(port));
     return endpoint.ToString();
 }

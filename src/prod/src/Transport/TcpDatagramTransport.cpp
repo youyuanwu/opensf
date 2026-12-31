@@ -718,7 +718,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 return error;
             }
 
-            unsigned short chosenPort = listenSockets[0]->ListenEndpoint().Port;
+            std::uint16_t const chosenPort = listenSockets[0]->ListenEndpoint().Port;
             WriteInfo(
                 Constants::TcpTrace, traceId_,
                 "dynmic endpoint {0} bound to {1}",
