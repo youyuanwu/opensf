@@ -220,6 +220,38 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(flushed.WaitForCompletion(5000) == STATUS_SUCCESS);
 }
 
+static void CheckCreateAndPriorityHints(KAllocator& allocator, const fs::path& directory)
+{
+    auto path = directory / "create";
+    auto name = Utf8To16(path.native());
+    File::SPtr file;
+    KSynchronizer done;
+    KInvariant(File::CreateSparseFile(name, true, File::eCreateNew, File::eAlwaysUseFileSystem,
+        1, file, done, nullptr, allocator, KTL_TAG_TEST) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+    KInvariant(file->IsSparseFile() && file->IsWriteThrough() && file->GetThisAllocationTag() == KTL_TAG_TEST);
+    KInvariant(SyncAwait(file->SetFileSizeAsync(block)) == STATUS_SUCCESS);
+
+    // A rejected open must not truncate the path or replace a live output handle.
+    auto original = file.RawPtr();
+    KInvariant(File::Create(name, false, File::eTruncateExisting, File::eAlwaysUseFileSystem,
+        0, file, done, nullptr, allocator) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_INVALID_PARAMETER);
+    KInvariant(file.RawPtr() == original && fs::file_size(path) == block);
+    KInvariant(SyncAwait(File::CreateSparseFileAsync(name, false, File::eTruncateExisting,
+        File::eAlwaysUseFileSystem, File::DefaultQueueDepth + 1, file, nullptr, allocator)) == STATUS_INVALID_PARAMETER);
+    KInvariant(file.RawPtr() == original && fs::file_size(path) == block);
+
+    File::SetSystemIoPriorityHintContext::SPtr hint;
+    KInvariant(file->AllocateSetSystemIoPriorityHint(hint) == STATUS_SUCCESS);
+    for (auto priority : {File::eLow, File::eHigh})
+    {
+        KInvariant(file->SetSystemIoPriorityHint(priority, done, nullptr, hint.RawPtr()) == STATUS_PENDING);
+        KInvariant(done.WaitForCompletion(5000) == STATUS_NOT_SUPPORTED);
+        KInvariant(file->GetSystemIoPriorityHint() == File::eNotDefined);
+    }
+}
+
 static void CheckEndOfFileReuse(KAllocator& allocator, const fs::path& directory)
 {
     File::SPtr first, second;
@@ -378,6 +410,7 @@ int main()
     CheckConcurrentFileTransfers(allocator, directory);
     CheckSplitTransfer(allocator, directory);
     CheckOpenAndResize(allocator, directory);
+    CheckCreateAndPriorityHints(allocator, directory);
     CheckEndOfFileReuse(allocator, directory);
     CheckFragmentedFile(allocator, directory);
     CheckSparseTransfers(allocator, directory);

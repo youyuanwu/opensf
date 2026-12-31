@@ -42,79 +42,19 @@ std::int64_t g_BlockFileNumBytesSent = 0;
 bool KBlockFile::NoScatterGather = false;
 std::int32_t KBlockFile::DisableDiskIo = false;
 
-class KBlockFileStandard : public KBlockFile {
+class KBlockFileStandard final : public KBlockFile {
 
     K_FORCE_SHARED(KBlockFileStandard);
-    
-    FAILABLE
-    KBlockFileStandard(
-        /* [in] */ std::wstring&& FileName,
-        /* [in] */ CreateDisposition Disposition,
-        /* [in] */ CreateOptions Options,
-        /* [in] */ bool IsWriteThrough,
-        /* [in] */ bool CreateSparseFile,
-        /* [in] */ std::uint32_t QueueDepth,
-        /* [in] */ std::uint32_t AllocationTag
-        );
 
     public:
 
-        class CreateContext : public KAsyncContextBase, public KThreadPool::WorkItem {
-
-            K_FORCE_SHARED(CreateContext);
-
-            CreateContext(
-                /* [in] */ std::wstring_view FileName,
-                /* [in] */ bool IsWriteThrough,
-                /* [in] */ bool CreateSparseFile,
-                /* [in] */ CreateDisposition Disposition,
-                /* [in] */ CreateOptions Options,
-                /* [in] */ std::uint32_t QueueDepth,
-                /* [out] */ KBlockFile::SPtr& File,
-                /* [in] */ std::uint32_t AllocationTag
-                );
-
-            private:
-
-                void
-                Zero(
-                    );
-
-                void
-                Cleanup(
-                    );
-
-                ktl::StatusCode
-                Initialize(
-                    /* [in] */ std::wstring_view FileName,
-                    /* [in] */ bool IsWriteThrough,
-                    /* [in] */ bool CreateSparseFile,
-                    /* [in] */ CreateDisposition Disposition,
-                    /* [in] */ CreateOptions Options,
-                    /* [in] */ std::uint32_t QueueDepth,
-                    /* [out] */ KBlockFile::SPtr& File,
-                    /* [in] */ std::uint32_t AllocationTag
-                    );
-
-                void
-                OnStart(
-                    );
-
-                void
-                Execute(
-                    );
-
-                friend KBlockFile;
-                friend KBlockFileStandard;
-
-                std::wstring _FileName;
-                bool _IsWriteThrough;
-                bool _CreateSparseFile;
-                CreateDisposition _Disposition;
-                CreateOptions _Options;
-                std::uint32_t _QueueDepth;
-                std::uint32_t _AllocationTag;
-                KBlockFile::SPtr* _File;
+        struct OpenParameters {
+            CreateDisposition Disposition;
+            CreateOptions Options;
+            std::uint32_t QueueDepth;
+            std::uint32_t AllocationTag;
+            bool WriteThrough;
+            bool Sparse;
         };
 
         // Metadata calls can block. Keep them off the Asio and dedicated KTL workers.
@@ -132,6 +72,19 @@ class KBlockFileStandard : public KBlockFile {
             KBlockFileStandard::SPtr _File;
         };
 
+        class CreateContext final : public MetadataContext<KAsyncContextBase> {
+            K_FORCE_SHARED(CreateContext);
+            friend class KBlockFileStandard;
+
+            CreateContext(std::wstring&& name, OpenParameters parameters, KBlockFile::SPtr& result)
+                : _Name(std::move(name)), _Parameters(parameters), _Result(result) {}
+            void Execute() override;
+
+            std::wstring _Name;
+            OpenParameters _Parameters;
+            KBlockFile::SPtr& _Result;
+        };
+
         class SetFileSizeContext final : public MetadataContext<KAsyncContextBase> {
             K_FORCE_SHARED(SetFileSizeContext);
             friend class KBlockFileStandard;
@@ -139,41 +92,12 @@ class KBlockFileStandard : public KBlockFile {
             std::uint64_t _FileSize = 0;
         };
 
-        class SetSystemIoPriorityHintStandard : public SetSystemIoPriorityHintContext, public KThreadPool::WorkItem {
-
+        class SetSystemIoPriorityHintStandard final : public SetSystemIoPriorityHintContext {
             K_FORCE_SHARED(SetSystemIoPriorityHintStandard);
-
-            SetSystemIoPriorityHintStandard(
-                /* [in][out] */ KBlockFileStandard& File
-                );
-
-        private:
-
-            void
-                Zero(
-                );
-
-            void
-                Cleanup(
-                );
-
-            ktl::StatusCode
-                Initialize(
-                /* [in][out] */ KBlockFileStandard& File
-                );
-
-            void
-                OnStart(
-                );
-
-            void
-                Execute(
-                );
-
-            friend KBlockFileStandard;
-
+            friend class KBlockFileStandard;
+            void OnStart() override { Complete(ktl::status::not_supported); }
+            void OnReuse() override { _File.Reset(); }
             KBlockFileStandard::SPtr _File;
-            SystemIoPriorityHint _IoPriorityHint;
         };
         
         class EndOfFileStandard final : public MetadataContext<EndOfFileContext> {
@@ -267,22 +191,13 @@ class KBlockFileStandard : public KBlockFile {
             /* [in] */ bool IsSparseFile
             ) override;
         
-        static ktl::StatusCode AllocateCreateContext(
-            /* [out] */ CreateContext*& createContext,
-            /* [in] */ std::wstring_view FileName,
-            /* [in] */ bool IsWriteThrough,
-            /* [in] */ bool IsSparseFile,
-            /* [in] */ KBlockFile::CreateDisposition Disposition,
-            /* [in] */ CreateOptions Options,
-            /* [in] */ std::uint32_t QueueDepth,
-            /* [out] */ KBlockFile::SPtr& File,
-            /* [in] */ KAllocator& Allocator,
-            /* [in] */ std::uint32_t AllocationTag
-            );
+        static ktl::StatusCode StartCreate(std::wstring_view name, OpenParameters parameters,
+            KBlockFile::SPtr& result, KAsyncContextBase::CompletionCallback completion,
+            KAsyncContextBase* parent, KAllocator& allocator);
+        static ktl::Awaitable<ktl::StatusCode> StartCreateAsync(std::wstring_view name, OpenParameters parameters,
+            KBlockFile::SPtr& result, KAsyncContextBase* parent, KAllocator& allocator);
 
-        KBlockFile::SystemIoPriorityHint
-        GetSystemIoPriorityHint(
-            ) override;
+        SystemIoPriorityHint GetSystemIoPriorityHint() override { return eNotDefined; }
         
         ktl::StatusCode
         AllocateSetSystemIoPriorityHint(
@@ -634,22 +549,9 @@ class KBlockFileStandard : public KBlockFile {
             std::span<std::byte> TakeBuffer(std::uint32_t limit);
         };
 
-        void
-        Zero(
-            );
-
-        void
-        Cleanup(
-            );
-
-        ktl::StatusCode
-        Initialize(
-            /* [in] */ CreateDisposition Disposition,
-            /* [in] */ CreateOptions Options,
-            /* [in] */ bool IsWriteThrough,
-            /* [in] */ bool CreateSparseFile,
-            /* [in] */ std::uint32_t AllocationTag
-            );
+        static CreateContext::SPtr AllocateCreateContext(std::wstring_view name, OpenParameters parameters,
+            KBlockFile::SPtr& result, KAllocator& allocator);
+        ktl::StatusCode Open(std::wstring&& name, const OpenParameters& parameters);
 
         void DispatchIoPackets(std::unique_lock<std::mutex> lock, IoPacket* completed = nullptr,
                                ktl::StatusCode status = ktl::status::success);
@@ -661,20 +563,18 @@ class KBlockFileStandard : public KBlockFile {
 
         std::mutex _QueueLock;
         ktl::LinuxBlockFile _Backend;
-        std::uint32_t _QueueDepth;
         std::wstring _FileName;
-        bool _IsWriteThrough;
-        bool _IsSparseFile;
-        bool _IsReadOnlyFile;
-        std::uint64_t _FileSize;
-        std::uint32_t _PageSize;
+        bool _IsWriteThrough = false;
+        bool _IsSparseFile = false;
+        bool _IsReadOnlyFile = false;
+        std::uint64_t _FileSize = 0;
+        std::uint32_t _PageSize = opensf::os::page_size();
         RequestQueue _Foreground;
         RequestQueue _Background;
         IoPacket* _FreePackets = nullptr;
-        std::uint32_t _NumForegroundIoPacketsOutstanding;
-        std::uint32_t _NumBackgroundIoPacketsOutstanding;
-        std::uint32_t _MaxBackground;
-        SystemIoPriorityHint _IoPriorityHint;
+        std::uint32_t _NumForegroundIoPacketsOutstanding = 0;
+        std::uint32_t _NumBackgroundIoPacketsOutstanding = 0;
+        std::uint32_t _MaxBackground = 2;
 
         KInstrumentedComponent::SPtr _InstrumentedComponent;
 
@@ -691,47 +591,33 @@ KBlockFile::KBlockFile(
 {
 }
 
-ktl::StatusCode KBlockFileStandard::AllocateCreateContext(
-    /* [out] */ KBlockFileStandard::CreateContext*& createContext,
-    /* [in] */ std::wstring_view FileName,
-    /* [in] */ bool IsWriteThrough,
-    /* [in] */ bool IsSparseFile,
-    /* [in] */ KBlockFile::CreateDisposition Disposition,
-    /* [in] */ CreateOptions Options,
-    /* [in] */ std::uint32_t QueueDepth,
-    /* [out] */ KBlockFile::SPtr& File,
-    /* [in] */ KAllocator& Allocator,
-    /* [in] */ std::uint32_t AllocationTag
-    )
+KBlockFileStandard::CreateContext::SPtr KBlockFileStandard::AllocateCreateContext(
+    std::wstring_view name, OpenParameters parameters, KBlockFile::SPtr& result, KAllocator& allocator)
+try
 {
-    KBlockFileStandard::CreateContext* context;
-    ktl::StatusCode status;
+    // The caller's view may expire as soon as the operation is submitted.
+    std::wstring ownedName(name);
+    return _new(KTL_TAG_FILE, allocator) CreateContext(std::move(ownedName), parameters, result);
+}
+catch (const std::bad_alloc&) { return nullptr; }
 
-    context = _new(KTL_TAG_FILE, Allocator) CreateContext(
-        FileName,
-        IsWriteThrough,
-        IsSparseFile,
-        Disposition,
-        Options,
-        QueueDepth,
-        File,
-        AllocationTag);
+ktl::StatusCode KBlockFileStandard::StartCreate(std::wstring_view name, OpenParameters parameters,
+    KBlockFile::SPtr& result, KAsyncContextBase::CompletionCallback completion,
+    KAsyncContextBase* parent, KAllocator& allocator)
+{
+    auto context = AllocateCreateContext(name, parameters, result, allocator);
+    if (!context) { return ktl::status::insufficient_resources; }
+    context->Start(parent, completion);
+    return ktl::status::pending;
+}
 
-    if (!context)
-    {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status))
-    {
-        _delete(context);
-        return status;
-    }
-
-    createContext = context;
-    return ktl::status::success;
+ktl::Awaitable<ktl::StatusCode> KBlockFileStandard::StartCreateAsync(std::wstring_view name,
+    OpenParameters parameters, KBlockFile::SPtr& result, KAsyncContextBase* parent, KAllocator& allocator)
+{
+    auto context = AllocateCreateContext(name, parameters, result, allocator);
+    if (!context) { co_return ktl::status::insufficient_resources; }
+    ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
+    co_return co_await awaiter;
 }
 
 ktl::StatusCode KBlockFile::Create(
@@ -778,12 +664,9 @@ ktl::StatusCode KBlockFile::Create(
     /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
     /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {
-    KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, false,
-        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!ktl::status::succeeded(status)) { return status; }
-    context->Start(ParentAsync, Completion);
-    return ktl::status::pending;
+    return KBlockFileStandard::StartCreate(FileName,
+        {Disposition, Options, QueueDepth, AllocationTag, IsWriteThrough, false},
+        File, Completion, ParentAsync, Allocator);
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
@@ -792,13 +675,9 @@ ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
     /* [out] */ KBlockFile::SPtr& File,
     /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {
-    KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, false,
-        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!ktl::status::succeeded(status)) { co_return status; }
-    KBlockFileStandard::CreateContext::SPtr owner = context;
-    ktl::kasync::InplaceStartAwaiter awaiter(*owner, ParentAsync, nullptr);
-    co_return co_await awaiter;
+    return KBlockFileStandard::StartCreateAsync(FileName,
+        {Disposition, Options, QueueDepth, AllocationTag, IsWriteThrough, false},
+        File, ParentAsync, Allocator);
 }
 
 ktl::StatusCode KBlockFile::CreateSparseFile(
@@ -845,12 +724,9 @@ ktl::StatusCode KBlockFile::CreateSparseFile(
     /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
     /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {
-    KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, true,
-        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!ktl::status::succeeded(status)) { return status; }
-    context->Start(ParentAsync, Completion);
-    return ktl::status::pending;
+    return KBlockFileStandard::StartCreate(FileName,
+        {Disposition, Options, QueueDepth, AllocationTag, IsWriteThrough, true},
+        File, Completion, ParentAsync, Allocator);
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
@@ -859,13 +735,9 @@ ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
     /* [out] */ KBlockFile::SPtr& File,
     /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {
-    KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, true,
-        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!ktl::status::succeeded(status)) { co_return status; }
-    KBlockFileStandard::CreateContext::SPtr owner = context;
-    ktl::kasync::InplaceStartAwaiter awaiter(*owner, ParentAsync, nullptr);
-    co_return co_await awaiter;
+    return KBlockFileStandard::StartCreateAsync(FileName,
+        {Disposition, Options, QueueDepth, AllocationTag, IsWriteThrough, true},
+        File, ParentAsync, Allocator);
 }
 
 void
@@ -935,26 +807,7 @@ KBlockFile::FlushContext::FlushContext(
 {
 }
 
-KBlockFileStandard::~KBlockFileStandard(
-    )
-{
-    Cleanup();
-}
-
-KBlockFileStandard::KBlockFileStandard(
-    /* [in] */ std::wstring&& FileName,
-    /* [in] */ CreateDisposition Disposition,
-    /* [in] */ CreateOptions Options,
-    /* [in] */ bool IsWriteThrough,
-    /* [in] */ bool CreateSparseFile,
-    /* [in] */ std::uint32_t QueueDepth,
-    /* [in] */ std::uint32_t AllocationTag
-    ) : _QueueDepth(QueueDepth),
-        _FileName(std::move(FileName))
-{
-    Zero();
-    SetConstructorStatus(Initialize(Disposition, Options, IsWriteThrough, CreateSparseFile, AllocationTag));
-}
+KBlockFileStandard::KBlockFileStandard() = default;
 
 const wchar_t*
 KBlockFileStandard::GetFileName(
@@ -1067,32 +920,6 @@ Return Value:
     return ktl::status::success;
 }
 
-KBlockFile::SystemIoPriorityHint
-KBlockFileStandard::GetSystemIoPriorityHint(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine returns the system io priority hint being set
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    System IO priority hint
-
---*/
-
-{
-    return _IoPriorityHint;
-}
-
-
-
 template<class Context, class Base>
 ktl::StatusCode KBlockFileStandard::AllocateContext(KSharedPtr<Base>& result, std::uint32_t tag)
 {
@@ -1143,107 +970,19 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::SetFileSizeAsync(std::uint64_t si
 }
 #endif
 
-ktl::StatusCode
-KBlockFileStandard::AllocateSetSystemIoPriorityHint(
-    /* [out] */ SetSystemIoPriorityHintContext::SPtr& Async,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine allocates a new QueryAllocations context.
-
-Arguments:
-
-    Async           - Returns the newly allocated SetSystemIoPriorityHint context.
-
-    AllocationTag   - Supplies the allocation tag.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::AllocateSetSystemIoPriorityHint(
+    SetSystemIoPriorityHintContext::SPtr& async, std::uint32_t tag)
 {
-    SetSystemIoPriorityHintStandard* setSystemIoPriorityHint;
-    ktl::StatusCode status;
-
-    setSystemIoPriorityHint = _new(AllocationTag, GetThisAllocator()) SetSystemIoPriorityHintStandard(*this);
-
-    if (! setSystemIoPriorityHint) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = setSystemIoPriorityHint->Status();
-
-    if (! ktl::status::succeeded(status)) {
-        _delete(setSystemIoPriorityHint);
-        return status;
-    }
-
-    Async = setSystemIoPriorityHint;
-
-    return ktl::status::success;
+    return AllocateContext<SetSystemIoPriorityHintStandard>(async, tag);
 }
 
-ktl::StatusCode
-KBlockFileStandard::SetSystemIoPriorityHint(
-    /* [in] */ SystemIoPriorityHint IoPriorityHint,
-    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-    /* [in][optional] */ SetSystemIoPriorityHintContext* Async
-)
-
-/*++
-
-Routine Description:
-
-This routine will trigger an asynchronous set file size action on the file.
-
-Arguments:
-
-    IoPriorityHint    - Supplies the priority hint for IO associated with the KBlockFile
-
-    Completion  - Supplies the completion.
-
-    ParentAsync - Supplies the parent async.
-
-Return Value:
-
-NTSTATUS
-
---*/
-
+ktl::StatusCode KBlockFileStandard::SetSystemIoPriorityHint(SystemIoPriorityHint,
+    KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent, SetSystemIoPriorityHintContext* reuse)
 {
-    KBlockFileStandard::SetSystemIoPriorityHintStandard* context;
-    ktl::StatusCode status;
-
-    if (Async) {
-        context = (SetSystemIoPriorityHintStandard*) Async;
-        if (context->Status() != K_STATUS_NOT_STARTED) {
-            context->Reuse();
-        }
-    } else {
-        context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::SetSystemIoPriorityHintStandard(*this);
-    }
-
-    if (!context) {
-        return ktl::status::insufficient_resources;
-    }
-
-    status = context->Status();
-
-    if (!ktl::status::succeeded(status)) {
-        _delete(context);
-        return status;
-    }
-
-    context->_IoPriorityHint = IoPriorityHint;
-    context->Start(ParentAsync, Completion);
-
+    SetSystemIoPriorityHintStandard::SPtr context;
+    auto status = PrepareContext(context, false, reuse);
+    if (!ktl::status::succeeded(status)) { return status; }
+    context->Start(parent, completion);
     return ktl::status::pending;
 }
 
@@ -1589,20 +1328,7 @@ KBlockFileStandard::SetBackgroundQueueLength(
     _MaxBackground = BackgroundQueueLength;
 }
 
-void
-KBlockFileStandard::Zero(
-    )
-{
-    _IsWriteThrough = false;
-    _FileSize = 0;
-    _PageSize = 0;
-    _NumForegroundIoPacketsOutstanding = 0;
-    _NumBackgroundIoPacketsOutstanding = 0;
-    _MaxBackground = 2;
-}
-
-void
-KBlockFileStandard::Cleanup()
+KBlockFileStandard::~KBlockFileStandard()
 {
     Close();
     while (auto packet = _FreePackets)
@@ -1612,62 +1338,29 @@ KBlockFileStandard::Cleanup()
     }
 }
 
-ktl::StatusCode
-KBlockFileStandard::Initialize(
-    /* [in] */ CreateDisposition Disposition,
-    /* [in] */ CreateOptions Options,
-    /* [in] */ bool IsWriteThrough,
-    /* [in] */ bool CreateSparseFile,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine initializes a KBlockFile object.
-
-Arguments:
-
-    IsWriteThrough  - Supplies whether or not the file is to be opened as write through.
-
-Return Value:
-
-    None.
-
---*/
-
+ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParameters& parameters)
 {
-    ktl::StatusCode status;
-
-    if ((_QueueDepth == 0) || (_QueueDepth > KBlockFile::DefaultQueueDepth))
+    if (!parameters.QueueDepth || parameters.QueueDepth > DefaultQueueDepth)
     {
-        status = ktl::status::invalid_parameter;
-        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
-        return status;
+        return ktl::status::invalid_parameter;
     }
 
-    status = KInstrumentedComponent::Create(_InstrumentedComponent, GetThisAllocator(), GetThisAllocationTag());
+    auto status = KInstrumentedComponent::Create(_InstrumentedComponent, GetThisAllocator(), GetThisAllocationTag());
     if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
         return status;
     }
         
-    //
-    // IoPriorityHint defaults to not defined
-    //
-    _IoPriorityHint = eNotDefined;
-
-    _IsWriteThrough = IsWriteThrough;
-    _IsSparseFile = CreateSparseFile;
-    _IsReadOnlyFile = (Options & eReadOnly) != 0;
-    _PageSize = opensf::os::page_size();
-    status = _Backend.Open(_FileName, Disposition, Options, IsWriteThrough, _FileSize);
+    _FileName = std::move(name);
+    _IsWriteThrough = parameters.WriteThrough;
+    _IsSparseFile = parameters.Sparse;
+    _IsReadOnlyFile = (parameters.Options & eReadOnly) != 0;
+    status = _Backend.Open(_FileName, parameters.Disposition, parameters.Options, _IsWriteThrough, _FileSize);
     if (!ktl::status::succeeded(status)) { return status; }
 
-    for (std::uint32_t i = 0; i < _QueueDepth; ++i)
+    for (std::uint32_t i = 0; i < parameters.QueueDepth; ++i)
     {
-        auto packet = _new(AllocationTag, GetThisAllocator()) IoPacket{};
+        auto packet = _new(parameters.AllocationTag, GetThisAllocator()) IoPacket{};
         if (!packet) { return ktl::status::insufficient_resources; }
         packet->File = this;
         packet->Next = _FreePackets;
@@ -1863,102 +1556,14 @@ KBlockFileStandard::RetireIoPacket(IoPacket* packet, ktl::StatusCode status, KNo
     _FreePackets = packet;
 }
 
-
+KBlockFileStandard::CreateContext::~CreateContext() = default;
 
-
-
-
-
-
-
-
-
-
-KBlockFileStandard::CreateContext::~CreateContext(
-    )
+void KBlockFileStandard::CreateContext::Execute()
 {
-    Cleanup();
-}
-
-KBlockFileStandard::CreateContext::CreateContext(
-    /* [in] */ std::wstring_view FileName,
-    /* [in] */ bool IsWriteThrough,
-    /* [in] */ bool CreateSparseFile,
-    /* [in] */ CreateDisposition Disposition,
-    /* [in] */ CreateOptions Options,
-    /* [in] */ std::uint32_t QueueDepth,
-    /* [out] */ KBlockFile::SPtr& File,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-{
-    Zero();
-    SetConstructorStatus(Initialize(FileName, IsWriteThrough, CreateSparseFile, Disposition, Options, QueueDepth, File, AllocationTag));
-}
-
-void
-KBlockFileStandard::CreateContext::Zero(
-    )
-{
-    _IsWriteThrough = false;
-    _CreateSparseFile = false;
-    _Disposition = eCreateNew;
-    _Options = static_cast<CreateOptions>(0);
-    _AllocationTag = 0;
-    _QueueDepth = KBlockFile::DefaultQueueDepth;
-    _File = NULL;
-}
-
-void
-KBlockFileStandard::CreateContext::Cleanup(
-    )
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::CreateContext::Initialize(
-    /* [in] */ std::wstring_view FileName,
-    /* [in] */ bool IsWriteThrough,
-    /* [in] */ bool CreateSparseFile,
-    /* [in] */ CreateDisposition Disposition,
-    /* [in] */ CreateOptions Options,
-    /* [in] */ std::uint32_t QueueDepth,
-    /* [out] */ KBlockFile::SPtr& File,
-    /* [in] */ std::uint32_t AllocationTag
-    )
-{
-    try { _FileName.assign(FileName); }
-    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
-    _IsWriteThrough = IsWriteThrough;
-    _CreateSparseFile = CreateSparseFile;
-    _Disposition = Disposition;
-    _Options = Options;
-    _AllocationTag = AllocationTag;
-    _QueueDepth = QueueDepth;
-    _File = &File;
-
-    return ktl::status::success;
-}
-
-void
-KBlockFileStandard::CreateContext::OnStart(
-    )
-{
-    //
-    // Get off of the no-block worker thread pool.
-    //
-
-    GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
-}
-
-void
-KBlockFileStandard::CreateContext::Execute(
-    )
-{
-    auto file = _new(_AllocationTag, GetThisAllocator()) KBlockFileStandard(
-        std::move(_FileName), _Disposition, _Options, _IsWriteThrough, _CreateSparseFile, _QueueDepth, _AllocationTag);
-    auto const status = file ? file->Status() : ktl::status::insufficient_resources;
-    if (ktl::status::succeeded(status)) { *_File = file; }
-    else if (file) { _delete(file); }
+    _File = _new(_Parameters.AllocationTag, GetThisAllocator()) KBlockFileStandard;
+    auto status = _File ? _File->Open(std::move(_Name), _Parameters) : ktl::status::insufficient_resources;
+    if (ktl::status::succeeded(status)) { _Result.Attach(_File.Detach()); }
+    else { _File.Reset(); }
     Complete(status);
 }
 
@@ -1974,57 +1579,8 @@ KBlockFileStandard::SetFileSizeContext::Execute()
 }
 
 
-KBlockFileStandard::SetSystemIoPriorityHintStandard::~SetSystemIoPriorityHintStandard(
-    )
-{
-    Cleanup();
-}
-
-KBlockFileStandard::SetSystemIoPriorityHintStandard::SetSystemIoPriorityHintStandard(
-    /* [in][out] */ KBlockFileStandard& File
-    )
-{
-    Zero();
-    SetConstructorStatus(Initialize(File));
-}
-
-void
-KBlockFileStandard::SetSystemIoPriorityHintStandard::Zero(
-)
-{
-    _IoPriorityHint = eNotDefined;
-}
-
-void
-KBlockFileStandard::SetSystemIoPriorityHintStandard::Cleanup(
-)
-{
-}
-
-ktl::StatusCode
-KBlockFileStandard::SetSystemIoPriorityHintStandard::Initialize(
-    /* [in][out] */ KBlockFileStandard& File
-)
-{
-    _File = &File;
-    return ktl::status::success;
-}
-
-void
-KBlockFileStandard::SetSystemIoPriorityHintStandard::OnStart(
-)
-{
-    //
-    // For user mode always get off of the no-block worker thread pool.
-    //
-    GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
-}
-
-void
-KBlockFileStandard::SetSystemIoPriorityHintStandard::Execute()
-{
-    Complete(ktl::status::not_supported);
-}
+KBlockFileStandard::SetSystemIoPriorityHintStandard::SetSystemIoPriorityHintStandard() = default;
+KBlockFileStandard::SetSystemIoPriorityHintStandard::~SetSystemIoPriorityHintStandard() = default;
 
 
 KBlockFileStandard::EndOfFileStandard::EndOfFileStandard() = default;

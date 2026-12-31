@@ -1950,8 +1950,13 @@ transfers complete with `STATUS_INVALID_PARAMETER` before queueing.
 Callback and coroutine operations bind reusable contexts to the file at
 submission, not at allocation. Read-only files reject writes, copies,
 flushes and metadata changes before reusing a caller's context. Coroutines
-keep the KTL start awaiter in their frame. Resize, EOF, trim and allocation
-queries run on KTL's system pool because these filesystem calls can block.
+keep the KTL start awaiter in their frame. Creation, resize, EOF, trim and
+allocation queries run on KTL's system pool because these calls can block.
+Regular and sparse creation validate queue depth before opening the path
+and publish the file only on success. KTL still schedules foreground and
+background requests separately. OS priority hints are unsupported:
+`SetSystemIoPriorityHint` completes asynchronously with `STATUS_NOT_SUPPORTED`
+and `GetSystemIoPriorityHint` returns `eNotDefined`.
 
 The process-lifetime `async_file_service`
 uses a separate Asio file object per transfer so same-direction requests
