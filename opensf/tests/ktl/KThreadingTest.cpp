@@ -182,6 +182,10 @@ static void CheckQueueDrain()
 {
     KThreadPool::SPtr pool;
     KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
+    void* registration = nullptr;
+    auto callback = [](void*, ktl::IoRequest*, std::uint32_t, std::uint32_t) { KInvariant(false); };
+    KInvariant(pool->RegisterIoCompletionCallback(nullptr, callback, nullptr, &registration) == ktl::status::not_supported);
+    KInvariant(!registration);
 
     struct Batch : KThreadPool::WorkItem
     {

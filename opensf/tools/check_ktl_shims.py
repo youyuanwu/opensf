@@ -9,6 +9,11 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
+KTL_SRC = ROOT / "src/prod/ktl/src/src"
+RETIRED_SOURCES = {
+    "ktlpal.cpp", "KtlEnvironment.cpp", "knt.cpp", "ksemaphore.cpp", "kthread.cpp", "kspinlock.cpp",
+    "KDomPipe.cpp", "kresourcelock.cpp", "ktask.cpp", "knetworkendpoint.cpp",
+}
 RETIRED = Path(__file__).with_name("ktl_shims.txt").read_text().split()
 # Match C names and Itanium global functions without demangling unrelated templates.
 MANGLED = [f"_Z{len(name)}{name}" for name in RETIRED]
@@ -29,11 +34,12 @@ def inventory(build):
         obj = directory / entry["output"]
         if obj.suffix == ".bmi":
             continue
-        if source.name in ("ktlpal.cpp", "KtlEnvironment.cpp", "knt.cpp", "ksemaphore.cpp", "kthread.cpp", "kspinlock.cpp"):
+        if (source.name in RETIRED_SOURCES or source.is_relative_to(KTL_SRC / "kxm")
+                or (source.parent == KTL_SRC and source.name.startswith("kawipc"))):
             raise ValueError(f"retired KTL backend in build: {source}")
         objects[str(obj)] = source.relative_to(ROOT).as_posix()
-    if "src/prod/ktl/src/src/kxm/user/KXMApi.cpp" not in objects.values():
-        raise ValueError("expected a full native build including KXM")
+    if "src/prod/ktl/src/src/kblockfile.cpp" not in objects.values():
+        raise ValueError("expected a full native build including KBlockFile")
 
     references = set()
     paths = list(objects)

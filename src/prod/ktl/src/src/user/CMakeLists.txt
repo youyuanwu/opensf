@@ -48,17 +48,12 @@ set( FULL_SOURCES
     ../KXmlParser.cpp
     ../KDom.cpp
     ../kdompath.cpp
-    ../KDomPipe.cpp
-
-    ../kresourcelock.cpp
-    ../ktask.cpp
 
     ../KTpl.cpp
     ../kfilestream.cpp
 
     ../kthreadpool.cpp
 
-    ../knetworkendpoint.cpp
     ../palerr.cpp
     ../KtlAsyncFile.cpp
     ../BlockFileBackend.cpp
@@ -126,29 +121,3 @@ target_link_libraries(${lib_ktlfull} PRIVATE opensf::utf16)
 target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService rt ktltrace)
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
-
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    add_library(KtlIpc STATIC EXCLUDE_FROM_ALL
-        ../kawipcclient.cpp
-        ../kawipcclientpipe.cpp
-        ../kawipcclientserverconnection.cpp
-        ../kawipceventwaiter.cpp
-        ../kawipcheap.cpp
-        ../kawipclifolist.cpp
-        ../kawipcpipe.cpp
-        ../kawipcringconsumer.cpp
-        ../kawipcringproducer.cpp
-        ../kawipcring.cpp
-        ../kawipcserver.cpp
-        ../kawipcserverclientconnection.cpp
-        ../kawipcserverpipe.cpp
-        ../kawipcserverpipeendpoint.cpp
-        ../kawipcsharedmemory.cpp
-    )
-    target_compile_definitions(KtlIpc PRIVATE KTL_FULL_LIB)
-    target_include_directories(KtlIpc PRIVATE "${CMAKE_SOURCE_DIR}/src/prod/src")
-    target_link_libraries(KtlIpc PUBLIC ${lib_ktlfull} PRIVATE opensf::os_module Threads::Threads)
-    set_target_properties(KtlIpc PROPERTIES
-        CXX_SCAN_FOR_MODULES ON
-        ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
-endif()

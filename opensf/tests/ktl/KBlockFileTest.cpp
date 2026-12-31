@@ -129,6 +129,46 @@ static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& 
     }
 }
 
+static void CheckPacketReuse(KAllocator& allocator, const fs::path& directory)
+{
+    // One packet must be recycled to finish a transfer larger than 1 MiB.
+    auto name = Utf8To16((directory / "reuse").native());
+    File::SPtr file;
+    KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
+        1, file, nullptr, allocator)) == STATUS_SUCCESS);
+    constexpr std::uint32_t size = 1024 * 1024 + block;
+    KInvariant(SyncAwait(file->SetFileSizeAsync(2 * size)) == STATUS_SUCCESS);
+    KIoBuffer::SPtr storage;
+    void* data;
+    KInvariant(KIoBuffer::CreateSimple(size, storage, data, allocator) == STATUS_SUCCESS);
+    std::memset(data, 0x3a, size);
+    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eWrite,
+        0, data, size)) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
+
+    struct CopyCompletion : KSynchronizer
+    {
+        void OnCompletion(KAsyncContextBase*, KAsyncContextBase&) override
+        {
+            KInvariant(KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool().IsCurrentThreadOwned());
+        }
+    } copied;
+    std::memset(data, 0, size);
+    KInvariant(file->Copy(File::eForeground, 0, size, data, size, copied) == STATUS_PENDING);
+    KInvariant(copied.WaitForCompletion(5000) == STATUS_SUCCESS);
+    std::memset(data, 0, size);
+    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
+        size, data, size)) == STATUS_SUCCESS);
+    auto bytes = static_cast<std::byte*>(data);
+    KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == std::byte{0x3a}; }));
+    KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);
+    std::memset(data, 0, block);
+    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
+        0, data, block)) == STATUS_SUCCESS);
+    KInvariant(std::all_of(bytes, bytes + block, [](auto byte) { return byte == std::byte{0x3a}; }));
+    file->Close();
+}
+
 static void CheckSplitTransfer(KAllocator& allocator, const fs::path& directory)
 {
     auto name = Utf8To16((directory / "split").native());
@@ -486,6 +526,7 @@ int main()
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     CheckFailedOpen(allocator, directory);
     CheckConcurrentFileTransfers(allocator, directory);
+    CheckPacketReuse(allocator, directory);
     CheckSplitTransfer(allocator, directory);
     CheckOpenAndResize(allocator, directory);
     CheckCreateAndPriorityHints(allocator, directory);

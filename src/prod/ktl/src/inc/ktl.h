@@ -499,7 +499,6 @@ struct KMemRef : public _KMemRef
 #include <kthreadpool.h>
 #include <KAsyncContext.h>
 #include <kdeferredcall.h>
-#include <kresourcelock.h>
 #include <KAsyncLock.h>
 #include <KAsyncEvent.h>
 
@@ -530,8 +529,6 @@ struct KMemRef : public _KMemRef
 
 #include <itransport.h>
 
-#include <knetworkendpoint.h>
-
 #ifndef OPENSF_KTL_NO_LEGACY_NETWORK
 #include <kserial.h>
 #endif
@@ -549,8 +546,6 @@ struct KMemRef : public _KMemRef
 #include <kdompath.h>
 #include <KDom.h>
 
-
-#include <ktask.h>
 #include <KAsyncService.h>
 
 #include <kstream.h>
