@@ -31,7 +31,8 @@ namespace opensf::os::native_file
     }
 
     // An empty file asks the shared implementation to use LLFIO's normal open.
-    inline std::expected<file, std::error_code> open_special(std::filesystem::path const & path, file_options & options)
+    inline std::expected<file, std::error_code> open_special(
+        std::filesystem::path const & path, file_options & options, bool & truncate)
     {
         if (options.share != file_share::unspecified && options.lock == file_lock::none)
         {
@@ -40,7 +41,8 @@ namespace opensf::os::native_file
         bool create = options.creation == file_creation::create_new ||
                       options.creation == file_creation::create_always ||
                       options.creation == file_creation::open_or_create;
-        if (options.access != file_access::write && (!create || options.permissions == std::filesystem::perms::unknown))
+        bool atomic_truncate = truncate && options.direct_io && options.lock == file_lock::none;
+        if (!atomic_truncate && options.access != file_access::write && (!create || options.permissions == std::filesystem::perms::unknown))
         {
             return file{};
         }
@@ -56,6 +58,8 @@ namespace opensf::os::native_file
         }
         if (create) { flags |= O_CREAT; }
         if (options.creation == file_creation::create_new) { flags |= O_EXCL; }
+        if (atomic_truncate) { flags |= O_TRUNC; truncate = false; }
+        if (options.write_through) { flags |= O_SYNC; }
 #ifdef O_DIRECT
         if (options.direct_io) { flags |= O_DIRECT; }
 #else

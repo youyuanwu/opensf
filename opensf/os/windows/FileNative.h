@@ -37,7 +37,8 @@ namespace opensf::os::native_file
         return reinterpret_cast<std::intptr_t>(copy);
     }
 
-    inline std::expected<file, std::error_code> open_special(std::filesystem::path const & path, file_options & options)
+    inline std::expected<file, std::error_code> open_special(
+        std::filesystem::path const & path, file_options & options, bool & truncate)
     {
         if (options.share == file_share::unspecified && !options.extra_attributes &&
             (options.access == file_access::read || options.access == file_access::read_write)) { return file{}; }
@@ -64,6 +65,8 @@ namespace opensf::os::native_file
         }
         auto share = options.share == file_share::unspecified ? file_share::all : options.share;
         auto flags = options.extra_attributes | (options.direct_io ? FILE_FLAG_NO_BUFFERING : 0);
+        if (options.write_through) { flags |= FILE_FLAG_WRITE_THROUGH; }
+        if (creation == CREATE_ALWAYS || creation == TRUNCATE_EXISTING) { truncate = false; }
         auto h = ::CreateFileW(path.c_str(), access, static_cast<DWORD>(share), nullptr, creation, flags, nullptr);
         if (h == INVALID_HANDLE_VALUE) { return std::unexpected(std::error_code(::GetLastError(), std::system_category())); }
         return file::adopt(reinterpret_cast<std::intptr_t>(h), options.direct_io);

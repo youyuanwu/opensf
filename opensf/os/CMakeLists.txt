@@ -33,6 +33,7 @@ set(modules "${CMAKE_CURRENT_SOURCE_DIR}/../modules")
 target_sources(opensf_os_module
     PUBLIC FILE_SET CXX_MODULES BASE_DIRS "${modules}" FILES
         "${modules}/os.cppm"
+        "${modules}/os/block_file.cppm"
         "${modules}/os/diagnostics.cppm"
         "${modules}/os/environment.cppm"
         "${modules}/os/error.cppm"
@@ -54,9 +55,12 @@ else()
 endif()
 set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(opensf_os_module PRIVATE posix/BlockFile.cpp)
     # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal
     # guard would require static TLS space for the entire shared library.
     set_property(SOURCE File.cpp APPEND PROPERTY COMPILE_DEFINITIONS WG14_SIGNALS_HAVE_ASYNC_SAFE_THREAD_LOCAL=0)
+else()
+    target_sources(opensf_os_module PRIVATE UnsupportedBlockFile.cpp)
 endif()
 target_sources(opensf_os_module PRIVATE
     ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/Error.cpp ${backend}/File.cpp ${backend}/Identity.cpp

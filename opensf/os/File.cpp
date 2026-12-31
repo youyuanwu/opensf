@@ -97,21 +97,19 @@ namespace opensf::os
         }
 
         template<class Byte>
-        result<std::size_t> transfer(std::span<Byte> buffer)
+        result<std::size_t> transfer_at(std::uint64_t offset, std::span<Byte> buffer)
         {
-            std::lock_guard guard(mutex);
-            if (auto error = sync(false)) { return std::unexpected(error); }
             // LLFIO's Windows requests use 32-bit lengths. Keep the chunk aligned for direct I/O.
             constexpr std::size_t max_transfer = std::numeric_limits<std::uint32_t>::max() & ~4095u;
             auto length = std::min(buffer.size(), max_transfer);
             if (stream.requires_aligned_io() &&
-                ((cursor | reinterpret_cast<std::uintptr_t>(buffer.data()) | length) & 511u))
+                ((offset | reinterpret_cast<std::uintptr_t>(buffer.data()) | length) & 511u))
             {
                 return failure(std::errc::invalid_argument);
             }
             auto count = retry([&] {
-                if constexpr (std::is_const_v<Byte>) { return stream.write(cursor, {{buffer.data(), length}}); }
-                else { return stream.read(cursor, {{buffer.data(), length}}); }
+                if constexpr (std::is_const_v<Byte>) { return stream.write(offset, {{buffer.data(), length}}); }
+                else { return stream.read(offset, {{buffer.data(), length}}); }
             });
             if (!count)
             {
@@ -119,9 +117,19 @@ namespace opensf::os
                 if (!std::is_const_v<Byte> && native_file::is_eof(error)) { return 0; }
                 return std::unexpected(error);
             }
-            cursor += count.value();
-            if (auto error = sync(true)) { return std::unexpected(error); }
             return count.value();
+        }
+
+        template<class Byte>
+        result<std::size_t> transfer(std::span<Byte> buffer)
+        {
+            std::lock_guard guard(mutex);
+            if (auto error = sync(false)) { return std::unexpected(error); }
+            auto count = transfer_at(cursor, buffer);
+            if (!count) { return count; }
+            cursor += *count;
+            if (auto error = sync(true)) { return std::unexpected(error); }
+            return count;
         }
     };
 
@@ -148,7 +156,7 @@ namespace opensf::os
         {
             return failure(std::errc::invalid_argument);
         }
-        auto special = native_file::open_special(path, options);
+        auto special = native_file::open_special(path, options, truncate);
         if (!special) { return std::unexpected(special.error()); }
         file out = std::move(*special);
         if (!out.is_open())
@@ -161,6 +169,7 @@ namespace opensf::os
             default: return failure(std::errc::invalid_argument);
             }
             auto caching = options.direct_io ? handle::caching::only_metadata : handle::caching::all;
+            if (options.write_through) { caching = options.direct_io ? handle::caching::none : handle::caching::reads; }
             auto opened = retry([&] { return handle::file({}, path, mode, create, caching); });
             if (!opened) { return std::unexpected(native_file::translate(make_error_code(opened.error()))); }
             out.state_ = std::make_unique<state>(std::move(opened).value());
@@ -305,6 +314,14 @@ namespace opensf::os
         if (buffer.empty()) { return 0; }
         if (!state_) { return failure(std::errc::bad_file_descriptor); }
         return state_->transfer(buffer);
+    }
+
+    result<std::size_t> file::write_at(std::uint64_t offset, std::span<std::byte const> buffer)
+    {
+        if (buffer.empty()) { return 0; }
+        if (!state_) { return failure(std::errc::bad_file_descriptor); }
+        if (offset > std::numeric_limits<std::int64_t>::max()) { return failure(std::errc::invalid_argument); }
+        return state_->transfer_at(offset, buffer);
     }
 
     result<void> file::read_exact(std::span<std::byte> buffer)

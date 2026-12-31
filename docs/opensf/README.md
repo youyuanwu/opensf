@@ -1235,10 +1235,11 @@ and SF's UTF-16 strings at the Common boundary.
 
 | Module | Operations |
 | --- | --- |
-| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime, processor count and secure buffer erasure |
+| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory and page size in bytes, uptime, processor count and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
 | `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
-| `opensf.os.file` | Move-only files, byte-span transfers, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
+| `opensf.os.file` | Move-only files, byte-span transfers, positional writes, direct and write-through I/O, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
+| `opensf.os.block_file` | Preallocation without changing EOF, hole punching and batched extent queries on Linux. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
@@ -1905,11 +1906,14 @@ The logger keeps the existing UTF-16 master-block fields, including the
 15-character log type plus terminator. Allocation ranges and stream metadata
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
-`opensf::os::file` adopts the `O_DIRECT` descriptor and handles size queries
-and truncation across renames. KXM borrows the descriptor and releases its
-token before the file closes. Sizing, preallocation,
-hole punching and batched FIEMAP queries run on KTL workers, without NT
-events. KXM handles asynchronous vectored transfers and flushes, using
+`opensf::os::file` opens the file with direct I/O, optional write-through
+and mode `0700` before umask. KXM borrows the descriptor and releases its
+token before the file closes. The [block-file module](../../opensf/modules/os/block_file.cppm)
+keeps `fallocate` and FIEMAP out of KTL. KTL combines adjacent logical
+extents for allocation queries. Direct KXM mappings also require physical
+contiguity. When growing a non-sparse file, KTL explicitly writes and
+flushes aligned zeroes because direct reads bypass filesystem zero filling.
+KXM handles asynchronous vectored transfers and flushes, using
 filesystem offsets or mapped physical extents. The thread pool binds each
 KXM file to its completion queue. User-space reads and writes,
 including scatter/gather, share a separate process-lifetime `opensf::worker_pool`.

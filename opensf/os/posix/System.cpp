@@ -54,6 +54,8 @@ namespace opensf::os
         return host;
     }
 
+    std::size_t page_size() noexcept { return ::getpagesize(); }
+
     std::expected<std::uint64_t, std::error_code> physical_memory()
     {
         auto pages = ::sysconf(_SC_PHYS_PAGES);

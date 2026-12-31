@@ -1,13 +1,12 @@
 #pragma once
 
-#include <linux/fiemap.h>
 #include <shared_mutex>
 #include <span>
 #include <vector>
 #include <ktl.h>
 #include <KxmFile.h>
 
-import opensf.os.file;
+import opensf.os.block_file;
 
 namespace ktl
 {
@@ -42,6 +41,6 @@ namespace ktl
         opensf::os::file file_;
         KxmFile kxm_;
         std::shared_mutex mappingLock_;
-        std::vector<fiemap_extent> mapping_;
+        std::vector<opensf::os::file_extent> mapping_;
     };
 }

@@ -109,20 +109,50 @@ int main()
         expect(!file->is_open() && file->close().has_value());
     };
 
+    "BlockAllocationPreservesLogicalSize"_test = []
+    {
+        file_fixture test;
+        auto file = os::file::open(test.path, {.access = os::file_access::read_write,
+            .creation = os::file_creation::create_new, .permissions = fs::perms::owner_all, .write_through = true});
+        expect(file.has_value()) << fatal;
+        auto fd = static_cast<int>(file->native_handle());
+        expect((::fcntl(fd, F_GETFL) & O_SYNC) == O_SYNC);
+        expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
+        auto invalid = os::query_extents(*file, std::numeric_limits<std::int64_t>::max(), 1);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
+        expect(os::punch_hole(*file, 0, 0) == std::errc::invalid_argument);
+
+        auto page = os::page_size();
+        auto error = os::preallocate(*file, 2 * page);
+        if (error == std::errc::operation_not_supported) { return; }
+        expect(!error && file->size() == 0u) << fatal;
+        std::vector<std::byte> data(2 * page, std::byte{42});
+        expect(file->write_all(data).has_value()) << fatal;
+        error = os::punch_hole(*file, 0, page);
+        if (error == std::errc::operation_not_supported) { return; }
+        expect(!error && file->size() == data.size()) << fatal;
+        expect(file->seek(0, std::ios::beg) == 0u && file->read_exact(data).has_value()) << fatal;
+        expect(data.front() == std::byte{} && data[page - 1] == std::byte{} && data[page] == std::byte{42});
+    };
+
     "DirectFileTransfers"_test = []
     {
         file_fixture test;
         std::ofstream(test.path) << "data";
-        auto file = os::file::open(test.path, {.access = os::file_access::read_write, .direct_io = true});
+        auto file = os::file::open(test.path, {.access = os::file_access::read_write, .direct_io = true,
+            .write_through = true});
         if (!file && (file.error() == std::errc::invalid_argument || file.error() == std::errc::operation_not_supported))
         {
             return; // Some filesystems do not support O_DIRECT.
         }
         expect(file.has_value()) << fatal;
-        expect((::fcntl(static_cast<int>(file->native_handle()), F_GETFL) & O_DIRECT) != 0);
+        auto flags = ::fcntl(static_cast<int>(file->native_handle()), F_GETFL);
+        expect((flags & (O_DIRECT | O_SYNC)) == (O_DIRECT | O_SYNC));
         alignas(4096) std::array<std::byte, 4096> data{};
         auto invalid = file->read(std::span(data).subspan(1));
         expect(!invalid && invalid.error() == std::errc::invalid_argument);
+        auto unaligned = file->write_at(1, data);
+        expect(!unaligned && unaligned.error() == std::errc::invalid_argument);
         data.back() = std::byte{42};
         expect(file->write_all(data).has_value()) << fatal;
         expect(file->seek(0, std::ios::beg) == 0u) << fatal;

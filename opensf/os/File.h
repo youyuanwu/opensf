@@ -76,6 +76,7 @@ namespace opensf::os
         file_share share = file_share::unspecified;
         std::filesystem::perms permissions = std::filesystem::perms::unknown;
         std::uint32_t extra_attributes = 0;
+        bool write_through = false;
     };
 
     class file
@@ -94,6 +95,7 @@ namespace opensf::os
         std::expected<void, std::error_code> try_lock(file_lock);
         std::expected<std::size_t, std::error_code> read(std::span<std::byte>);
         std::expected<std::size_t, std::error_code> write(std::span<std::byte const>);
+        std::expected<std::size_t, std::error_code> write_at(std::uint64_t offset, std::span<std::byte const>);
         std::expected<void, std::error_code> read_exact(std::span<std::byte>);
         std::expected<void, std::error_code> write_all(std::span<std::byte const>);
         std::expected<std::uint64_t, std::error_code> seek(std::int64_t, std::ios_base::seekdir);

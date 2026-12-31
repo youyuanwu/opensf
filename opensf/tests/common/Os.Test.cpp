@@ -54,6 +54,19 @@ int main(int argc, char ** argv)
         expect(!os::file::open(test.directory));
     };
 
+    "PositionalWritePreservesSequentialPosition"_test = []
+    {
+        file_fixture test;
+        auto file = os::file::open(test.path, {os::file_access::read_write, os::file_creation::create_new});
+        expect(file.has_value()) << fatal;
+        expect(file->write_all(std::as_bytes(std::span("abcd", 4))).has_value()) << fatal;
+        expect(file->seek(1, std::ios::beg) == 1u) << fatal;
+        expect(file->write_at(2, std::as_bytes(std::span("XY", 2))) == 2u) << fatal;
+        std::array<char, 3> data{};
+        expect(file->read_exact(std::as_writable_bytes(std::span(data))).has_value()) << fatal;
+        expect(std::string_view(data.data(), data.size()) == "bXY");
+    };
+
     "FileLockPrecedesTruncation"_test = []
     {
         file_fixture test;
