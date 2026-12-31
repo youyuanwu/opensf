@@ -341,14 +341,10 @@ Task KFileStream::OpenTask()
 {
     ktl::StatusCode status;
 
-    void* fileHandle;
-    _File->QueryFileHandle(fileHandle);
-
     KDbgPrintfInformational(
-        "Opening KFileStream. Stream ptr: %llx File ptr: %llx File handle: %llx Filename: %s",
+        "Opening KFileStream. Stream ptr: %llx File ptr: %llx Filename: %s",
         PtrToActivityId(this),
         PtrToActivityId(_File.RawPtr()),
-        PtrToActivityId(fileHandle),
         Utf16To8(_File->GetFileName()).c_str());
 
     std::int64_t eof;

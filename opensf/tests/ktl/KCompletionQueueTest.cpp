@@ -343,13 +343,19 @@ static void CheckDirectBlockTransfers()
     KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == std::byte{0x3a}; }));
     KInvariant(ioPosts == before);
 
-    // The borrowed compatibility token remains usable but has no packet registration.
+    // Only an explicit query allocates the legacy handle, even after sparse conversion.
+    KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);
     ktl::KxmDevice shared;
+    auto& paged = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator();
+    auto allocations = paged.GetAllocsRemaining();
     void* token;
     file->QueryFileHandle(token);
+    KInvariant(paged.GetAllocsRemaining() == allocations + 1);
     KInvariant(token && KXMFlushBuffersFile(shared.Get(), token) == STATUS_SUCCESS);
     OVERLAPPED request{};
     KInvariant(KXMReadFileAsync(shared.Get(), token, data, 1, &request) == ktl::status::invalid_device_request);
+    file->Close();
+    KInvariant(paged.GetAllocsRemaining() == allocations);
 }
 
 static void CheckDriverQueue(KtlSystem& system)
@@ -395,11 +401,11 @@ int main()
 {
     KInvariant(ktl::status::succeeded(KtlSystem::Initialize()));
     CheckStandaloneQueue();
+    CheckDirectBlockTransfers();
     CheckUserTransfers();
     CheckCompletionErrors();
     CheckEventFileStatus();
     CheckFilesystemWithDriver();
-    CheckDirectBlockTransfers();
     CheckDriverQueue(KtlSystem::GetDefaultKtlSystem());
     KtlSystem::Shutdown();
     KInvariant(ports.empty() && fcntl(device, F_GETFD) == -1 && errno == EBADF);

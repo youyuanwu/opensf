@@ -1,7 +1,5 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 
-#include "Common/Global.h"
-#include <unistd.h>
 #include <ktl.h>
 #include <palerr.h>
 #include <ktrace.h>
@@ -10,22 +8,6 @@
 
 import std;
 import opensf.os.system;
-
-std::expected<int, std::error_code> KXMFileHandle::BindFile(int fd)
-try
-{
-    static auto service = Common::make_global<opensf::os::async_file_service>();
-    // Queued operations must survive reuse of LinuxBlockFile's descriptor.
-    auto copy = opensf::os::file::borrow(fd).duplicate_handle();
-    if (!copy) { return std::unexpected(copy.error()); }
-    KFinally([&] { if (!_File) { close(static_cast<int>(*copy)); } });
-    auto bound = service->adopt(*copy);
-    if (!bound) { return std::unexpected(bound.error()); }
-    _File = std::move(*bound);
-    return static_cast<int>(*copy);
-}
-catch (std::bad_alloc const&) { return std::unexpected(std::make_error_code(std::errc::not_enough_memory)); }
-catch (std::system_error const& error) { return std::unexpected(error.code()); }
 
 namespace
 {

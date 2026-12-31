@@ -42,8 +42,13 @@ namespace ktl
         auto opened = os::file::open(path, native);
         if (!opened) { return LinuxError::LinuxErrorToNTStatus(opened.error().value()); }
 
-        async_ = kxm_.Open(static_cast<int>(opened->native_handle()), writeThrough);
-        if (!async_) { return ktl::status::unsuccessful; }
+        auto bound = AsyncFileBinding::Bind(static_cast<int>(opened->native_handle()));
+        if (!bound)
+        {
+            if (bound.error() == std::errc::not_supported) { return ktl::status::not_supported; }
+            return LinuxError::LinuxErrorToNTStatus(bound.error().value());
+        }
+        async_ = std::move(*bound);
         file_ = std::move(*opened);
         std::int64_t eof;
         status = GetEndOfFile(eof);
@@ -57,14 +62,28 @@ namespace ktl
     void LinuxBlockFile::Close()
     {
         std::lock_guard guard(lock_);
+        kxm_.Close();
         async_.reset();
-        if (kxm_.Close()) { file_.close(); }
+        file_.close();
+    }
+
+    bool LinuxBlockFile::IsOpen()
+    {
+        std::lock_guard guard(lock_);
+        return async_.has_value();
+    }
+
+    void* LinuxBlockFile::QueryFileHandle()
+    {
+        std::lock_guard guard(lock_);
+        return async_ ? kxm_.Token(*async_) : nullptr;
     }
 
     std::optional<os::async_file> LinuxBlockFile::Binding()
     {
         std::lock_guard guard(lock_);
-        return async_;
+        if (!async_) { return std::nullopt; }
+        return async_->file;
     }
 
     ktl::StatusCode LinuxBlockFile::GetEndOfFile(std::int64_t& size)

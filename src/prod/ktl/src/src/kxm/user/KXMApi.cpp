@@ -16,7 +16,6 @@ Abstract:
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
-#include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
@@ -310,7 +309,6 @@ KXMHandle KXMCreateFile(
         return(KXM_INVALID_HANDLE_VALUE);
     }
     
-    KXMHandle kxmHandle = KXM_INVALID_HANDLE_VALUE;
     if (IsEventFile)
     {
         if (DevFD == KXM_USER_EMULATION_FD || (Flags & KXMFLAG_USE_FILESYSTEM_ONLY))
@@ -324,7 +322,12 @@ KXMHandle KXMCreateFile(
             Report(file.error());
             return KXM_INVALID_HANDLE_VALUE;
         }
-        kxmHandle = *file;
+        if (*file == KXM_INVALID_HANDLE_VALUE)
+        {
+            opensf::os::set_last_error(WinError::invalid_handle);
+            return KXM_INVALID_HANDLE_VALUE;
+        }
+        handle->SetKxmHandle(*file);
     }
     else
     {
@@ -333,32 +336,16 @@ KXMHandle KXMCreateFile(
             opensf::os::set_last_error(WinError::invalid_parameter);
             return KXM_INVALID_HANDLE_VALUE;
         }
-        struct stat info;
-        if (FileFD < 0 || fstat(FileFD, &info) != 0)
-        {
-            opensf::os::set_last_error(WinError::invalid_handle);
-            return KXM_INVALID_HANDLE_VALUE;
-        }
-        if (S_ISBLK(info.st_mode))
-        {
-            opensf::os::set_last_error(WinError::not_supported);
-            return KXM_INVALID_HANDLE_VALUE;
-        }
-        auto bound = handle->BindFile(FileFD);
+        auto bound = ktl::AsyncFileBinding::Bind(FileFD);
         if (!bound)
         {
-            Report(bound.error());
+            if (bound.error() == std::errc::not_supported) { opensf::os::set_last_error(WinError::not_supported); }
+            else { Report(bound.error()); }
             return KXM_INVALID_HANDLE_VALUE;
         }
-        kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(*bound));
+        handle->SetFile(*bound);
         Flags |= KXMFLAG_USE_FILESYSTEM_ONLY;
     }
-    if (kxmHandle == KXM_INVALID_HANDLE_VALUE)
-    {
-        opensf::os::set_last_error(WinError::invalid_handle);
-        return KXM_INVALID_HANDLE_VALUE;
-    }
-    handle->SetKxmHandle(kxmHandle);
     handle->SetOpen();
     return handle.Detach();
 }

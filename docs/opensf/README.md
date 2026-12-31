@@ -1926,8 +1926,8 @@ The logger keeps the existing UTF-16 master-block fields, including the
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
 `opensf::os::file` opens the file with direct I/O, optional write-through
-and mode `0700` before umask. At open, the backend and its compatibility
-token share one `opensf::os::async_file` bound to a duplicate descriptor.
+and mode `0700` before umask. The backend binds a duplicate descriptor to
+`opensf::os::async_file` directly, without opening a KXM device or token.
 Accepted operations retain this binding even if the original file closes.
 The [block-file module](../../opensf/modules/os/block_file.cppm)
 keeps `fallocate` and FIEMAP out of KTL. FIEMAP is used only for allocation
@@ -1948,9 +1948,10 @@ can overlap on io_uring. It retries interruptions and advances partial
 transfers by bytes. The backend maps errors to `ktl::StatusCode` and treats
 EOF before any data as `STATUS_INTERNAL_ERROR`. Asio queues the original
 packet on KTL's dedicated pool for copy sequencing, packet reuse and
-transfer completion. `QueryFileHandle` still returns a borrowed
+transfer completion. Only an explicit `QueryFileHandle` creates a borrowed
 [KXM token](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp), not a POSIX
-descriptor. Legacy asynchronous KXM callers must bind a completion port
+descriptor. It shares the existing Asio binding and remains stable until
+close. Legacy asynchronous KXM callers must bind a completion port
 before submitting I/O. Use a filesystem supporting direct I/O, sparse files
 and FIEMAP for the block-file tests.
 

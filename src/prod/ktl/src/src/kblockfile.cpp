@@ -1246,7 +1246,7 @@ KBlockFileStandard::QueryFileHandle(
     /* [out] */ void*& Handle
     )
 {
-    Handle = _Backend.CompletionHandle();
+    Handle = _Backend.QueryFileHandle();
 }
 
 
@@ -1333,7 +1333,7 @@ Return Value:
         return(ktl::status::invalid_parameter);
     }
     
-    if (!_IsSparseFile && !_Backend.CompletionHandle()) { return ktl::status::invalid_handle; }
+    if (!_IsSparseFile && !_Backend.IsOpen()) { return ktl::status::invalid_handle; }
     _IsSparseFile = true;
     return ktl::status::success;
 }
