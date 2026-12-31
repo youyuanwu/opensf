@@ -1326,8 +1326,9 @@ user and cgroup setup keep their own process lifecycle.
 `random_access_file`. Linux uses io_uring and Windows uses overlapped
 I/O with IOCP. `adopt` takes ownership of an existing handle on success;
 on Windows it must be an overlapped handle not yet associated with a
-completion port. Native setup failures propagate to the caller. Only
-flushes use a synchronous file operation posted to the Asio executor.
+completion port. Native setup failures propagate to the caller. A dedicated
+Asio pool runs blocking `file::flush` calls without holding the file's
+submission lock, so even same-file transfers can still make progress.
 
 `async_read_at` and `async_write_at` copy the span descriptors, not the data.
 Each operation retains its file. Keep the payload alive until the callback
@@ -1336,7 +1337,8 @@ via `std::stop_token` is checked before each transfer, not during a system
 call; a canceled operation may have transferred data. Operations are
 independent: submit `async_flush` after the writes it must cover complete.
 Callbacks run on service threads and must not throw. Release the files
-before destroying the service outside its threads to drain outstanding operations.
+before destroying the service outside its threads. Shutdown drains both
+pools, including transfers started by a flush callback.
 
 ### Selecting and testing platform backends
 
@@ -1933,14 +1935,16 @@ keeps `fallocate` and FIEMAP out of KTL. KTL combines adjacent logical
 extents for allocation queries. Direct KXM mappings also require physical
 contiguity. When growing a non-sparse file, KTL explicitly writes and
 flushes aligned zeroes because direct reads bypass filesystem zero filling.
-KXM handles asynchronous vectored transfers and flushes, using
-filesystem offsets or mapped physical extents. The thread pool binds each
+KXM handles asynchronous vectored transfers using filesystem offsets
+or mapped physical extents. The thread pool binds each
 KXM file to its completion queue. Filesystem reads and writes share a
 process-lifetime `async_file_service`. Each outstanding transfer borrows
 the token's descriptor in a separate Asio file object so same-direction
-requests can run concurrently on io_uring. Physical-device transfers
-still use the [KXM transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp)
-on `opensf::worker_pool`; driver I/O and synchronous KXM flushes are unchanged.
+requests can run concurrently on io_uring. `KBlockFile` submits filesystem
+flushes directly to `async_file::async_flush` without queuing a KTL work
+item. Raw-device flushes share the `opensf::worker_pool` used by the
+[KXM transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp).
+The driver still uses force-unit-access writes and completes flushes immediately.
 Both user paths retry interruptions at the same offset and advance partial
 transfers by bytes. The KXM adapter maps errors to `ktl::StatusCode` and
 posts the result to the original completion port. Completions still

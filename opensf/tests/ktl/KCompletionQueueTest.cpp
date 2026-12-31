@@ -288,6 +288,8 @@ static void CheckFileRebind()
     ktl::KxmFile file;
     KInvariant(queue.Open(1) && queue.RegisterWorker());
     KInvariant(file.Open(device, "test", ktl::KxmFile::Access::Direct, false));
+    auto unexpected = [](void*, ktl::StatusCode) { KInvariant(false); };
+    KInvariant(file.SubmitFlush(nullptr, unexpected) == STATUS_SUCCESS);
     auto original = file.Token();
     int registration = 0;
     KInvariant(queue.Bind(original, &registration));
@@ -306,6 +308,7 @@ static void CheckFileRebind()
     KInvariant(completion.Key == reinterpret_cast<std::uintptr_t>(&registration));
     KInvariant(completion.Request == &request && request.Status() == STATUS_INTERNAL_ERROR);
     KInvariant(file.Close() && !file.Close() && file.Flush() == STATUS_INVALID_HANDLE);
+    KInvariant(file.SubmitFlush(nullptr, unexpected) == STATUS_INVALID_HANDLE);
     queue.UnregisterWorker();
 }
 

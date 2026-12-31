@@ -7,6 +7,7 @@
 #include <palerr.h>
 #include <ktrace.h>
 #include "KxmCompletionQueue.h"
+#include "KxmFile.h"
 #include "KXMUKApi.h"
 
 import std;
@@ -33,6 +34,14 @@ catch (std::system_error const& error) { return std::unexpected(error.code()); }
 namespace
 {
     const auto pageSize = static_cast<std::uint32_t>(getpagesize());
+
+    opensf::worker_pool& DevicePool()
+    {
+        constexpr unsigned maxWorkers = 16;
+        constexpr unsigned initialWorkers = 4;
+        static auto pool = Common::make_global<opensf::worker_pool>(maxWorkers, initialWorkers);
+        return *pool;
+    }
 
     int Descriptor(KXMFileHandle& file)
     {
@@ -154,10 +163,7 @@ ktl::StatusCode KXMFileOperation::Submit(KXMHandle device, KXMFileHandle& file, 
             operation->buffers_[i] = {reinterpret_cast<void*>(fragment.UserAddress), fragment.NumPages * pageSize};
             operation->offsets_[i] = fragment.PhysicalAddress;
         }
-        constexpr unsigned maxWorkers = 16;
-        constexpr unsigned initialWorkers = 4;
-        static auto pool = Common::make_global<opensf::worker_pool>(maxWorkers, initialWorkers);
-        pool->post([operation = std::move(operation)] { operation->Execute(); });
+        DevicePool().post([operation = std::move(operation)] { operation->Execute(); });
         return ktl::status::pending;
     }
     catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
@@ -228,6 +234,34 @@ ktl::StatusCode KXMWriteFileGatherAsyncU(KXMHandle device, KXMFileHandle& file, 
 {
     return KXMFileOperation::Submit(device, file, Direction::Write, fragments, count, request);
 }
+
+ktl::StatusCode ktl::KxmFile::SubmitFlush(void* context, FlushCompletion done)
+try
+{
+    if (!done) { return status::invalid_parameter; }
+    auto token = Token();
+    if (!token) { return status::invalid_handle; }
+    auto file = ResolveFile(token);
+    if (file->UseFileSystemOnly())
+    {
+        file->GetFile().async_flush([context, done](std::error_code error, std::size_t) {
+            done(context, error ? LinuxError::LinuxErrorToNTStatus(error.value()) : status::success);
+        });
+    }
+    else if (device_.Get() == KXM_USER_EMULATION_FD)
+    {
+        DevicePool().post([file = std::move(file), context, done] {
+            done(context, KXMFlushBuffersFileU(KXM_USER_EMULATION_FD, *file));
+        });
+    }
+    else
+    {
+        return KXMFlushBuffersFileK(device_.Get(), file->GetKxmHandle());
+    }
+    return status::pending;
+}
+catch (std::bad_alloc const&) { return status::insufficient_resources; }
+catch (std::system_error const& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
 
 ktl::StatusCode KXMFlushBuffersFileU(KXMHandle, KXMFileHandle& file)
 {

@@ -334,7 +334,7 @@ class KBlockFileStandard : public KBlockFile {
                 KInstrumentedOperation _InstrumentedOperation;
         };
 
-        class FlushStandard : public FlushContext, public KThreadPool::WorkItem {
+        class FlushStandard : public FlushContext {
 
             K_FORCE_SHARED(FlushStandard);
 
@@ -372,9 +372,7 @@ class KBlockFileStandard : public KBlockFile {
                 OnReuse(
                     );
 
-                void
-                Execute(
-                    );
+                static void OnFlushComplete(void* context, ktl::StatusCode status);
 
                 friend class KBlockFileStandard;
 
@@ -4784,33 +4782,10 @@ KBlockFileStandard::FlushStandard::Initialize(
 }
 
 void
-KBlockFileStandard::FlushStandard::OnStart(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine starts off a flush.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::FlushStandard::OnStart()
 {
-
-    //
-    // The flush is officially started.  Since this is a blocking operation, we need to queue this to a system worker thread.
-    //
-
-    GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
-
+    auto status = _File->_Backend.SubmitFlush(this, OnFlushComplete);
+    if (status != ktl::status::pending) { Complete(status); }
 }
 
 void
@@ -4821,9 +4796,9 @@ KBlockFileStandard::FlushStandard::OnReuse(
 }
 
 void
-KBlockFileStandard::FlushStandard::Execute()
+KBlockFileStandard::FlushStandard::OnFlushComplete(void* context, ktl::StatusCode status)
 {
-    Complete(_File->_Backend.Flush());
+    static_cast<FlushStandard*>(context)->Complete(status);
 }
 
 

@@ -61,6 +61,8 @@ namespace
         stop.request_stop();
         auto canceled = wait([&](auto done) { file->async_write_at(512, writes, done, stop.get_token()); });
         expect(canceled.error == std::errc::operation_canceled && canceled.bytes == 0u);
+        auto skipped = wait([&](auto done) { file->async_flush(done, stop.get_token()); });
+        expect(skipped.error == std::errc::operation_canceled && skipped.bytes == 0u);
         expect(std::filesystem::file_size(test.path) == 31 + source.size());
 
         auto reader = service.open(test.path, os::file_access::read);
@@ -73,6 +75,25 @@ namespace
 int main()
 {
     "NativeFileTransfers"_test = [] { check_transfers(); };
+    "ShutdownDrainsTransfersStartedByFlushCompletion"_test = [] {
+        file_fixture test;
+        std::ofstream(test.path) << "x";
+        std::byte byte{};
+        bool completed = false;
+        {
+            os::async_file_service service(1);
+            auto file = service.open(test.path, os::file_access::read_write);
+            expect(file.has_value()) << fatal;
+            file->async_flush([owner = *file, &byte, &completed](auto error, auto) mutable {
+                if (error) { return; }
+                std::span<std::byte> reads[] = {{&byte, 1}};
+                owner.async_read_at(0, reads, [&completed](auto ec, auto bytes) {
+                    completed = !ec && bytes == 1;
+                });
+            });
+        }
+        expect(completed && byte == std::byte{'x'});
+    };
     "ServiceDrainsAcceptedTransfersAndCopiesDescriptors"_test = [] {
         file_fixture test;
         std::ofstream(test.path).close();
@@ -82,7 +103,7 @@ int main()
             os::async_file_service service(1);
             auto file = service.open(test.path, os::file_access::read_write);
             expect(file.has_value()) << fatal;
-            file->async_flush([&](auto, auto) { release.wait(); });
+            file->async_read_at(0, {}, [&](auto, auto) { release.wait(); });
             for (unsigned i = 0; i < 32; ++i)
             {
                 std::span<std::byte const> data[] = {std::as_bytes(std::span("ok", 2))};

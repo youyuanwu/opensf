@@ -24,7 +24,10 @@ namespace ktl
         ktl::StatusCode UseFileSystem() { return kxm_.UseFileSystem(Descriptor()); }
         ktl::StatusCode Submit(KBlockFile::TransferType type, std::uint64_t offset, std::span<KxmFile::Fragment> buffers,
                         IoRequest& completion);
-        ktl::StatusCode Flush() { return kxm_.Flush(); }
+        ktl::StatusCode SubmitFlush(void* context, KxmFile::FlushCompletion done)
+        {
+            return kxm_.SubmitFlush(context, done);
+        }
         ktl::StatusCode Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator);
         ktl::StatusCode GetEndOfFile(std::int64_t& size);
         ktl::StatusCode SetEndOfFile(std::int64_t size);

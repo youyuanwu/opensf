@@ -70,13 +70,6 @@ namespace
     KXMHandle sharedDevice = KXM_INVALID_HANDLE_VALUE;
     size_t deviceUsers = 0;
 
-    KXMFileHandle::SPtr ResolveFile(KXMHandle file)
-    {
-        auto handle = static_cast<KXMFileHandle*>(file);
-        KInvariant(is_type<KXMFileHandle>(handle));
-        return handle;
-    }
-
     // Only the legacy BOOL/HANDLE APIs publish an SF error for the caller.
     bool Report(std::error_code error)
     {

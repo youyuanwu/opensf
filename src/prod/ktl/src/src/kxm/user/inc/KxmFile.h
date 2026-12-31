@@ -23,6 +23,9 @@ namespace ktl
         bool UsesFileSystem() const { return filesystem_; }
         std::int32_t UseFileSystem(int fd);
         std::int32_t Flush();
+        using FlushCompletion = void (*)(void*, std::int32_t);
+        // Only a pending submission invokes the callback.
+        std::int32_t SubmitFlush(void* context, FlushCompletion done);
         std::int32_t Submit(bool write, std::uint64_t offset, std::span<Fragment> fragments, _OVERLAPPED& request);
 
     private:

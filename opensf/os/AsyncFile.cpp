@@ -1,5 +1,6 @@
 module;
 
+#include <asio/executor_work_guard.hpp>
 #include <asio/post.hpp>
 #include <asio/random_access_file.hpp>
 #include <asio/thread_pool.hpp>
@@ -13,16 +14,23 @@ namespace opensf::os
     struct async_file_service::impl
     {
         explicit impl(unsigned threads) : pool(std::max(threads, 1u)) {}
-        ~impl() { pool.join(); }
+        ~impl()
+        {
+            // Flush callbacks hold I/O work guards and may submit follow-up transfers.
+            pool.join();
+            flushes.join();
+        }
 
         asio::thread_pool pool;
+        asio::thread_pool flushes{2};
     };
 
     struct async_file::state
     {
-        explicit state(asio::thread_pool & pool) : pool(pool), file(pool) {}
+        state(asio::thread_pool & pool, asio::thread_pool & flushes) : pool(pool), flushes(flushes), file(pool) {}
 
         asio::thread_pool & pool;
+        asio::thread_pool & flushes;
         asio::random_access_file file;
         std::mutex mutex;
 
@@ -126,7 +134,7 @@ namespace opensf::os
         case file_access::read_write: flags = asio::file_base::read_write; break;
         default: return std::unexpected(std::make_error_code(std::errc::invalid_argument));
         }
-        auto state = std::make_shared<async_file::state>(impl_->pool);
+        auto state = std::make_shared<async_file::state>(impl_->pool, impl_->flushes);
         auto name = native_path(path).u8string();
         state->file.open(reinterpret_cast<char const *>(name.c_str()), flags);
         return async_file(std::move(state));
@@ -136,7 +144,7 @@ namespace opensf::os
     std::expected<async_file, std::error_code> async_file_service::adopt(std::intptr_t handle)
     try
     {
-        auto state = std::make_shared<async_file::state>(impl_->pool);
+        auto state = std::make_shared<async_file::state>(impl_->pool, impl_->flushes);
 #if defined(ASIO_HAS_IO_URING)
         if (handle < 0 || !std::in_range<int>(handle)) { return std::unexpected(std::make_error_code(std::errc::bad_file_descriptor)); }
         state->file.assign(static_cast<int>(handle));
@@ -163,13 +171,25 @@ namespace opensf::os
 
     void async_file::async_flush(completion done, std::stop_token stop)
     {
-        asio::post(state_->pool, [owner = state_, done = std::move(done), stop] {
+        // A full barrier is blocking. Retain the file but never hold its submission
+        // lock across the barrier, or a slow flush can stall the I/O executor.
+        std::intptr_t handle;
+        {
+            std::lock_guard lock(state_->mutex);
+#if defined(ASIO_HAS_IO_URING)
+            handle = state_->file.native_handle();
+#else
+            handle = reinterpret_cast<std::intptr_t>(state_->file.native_handle());
+#endif
+        }
+        asio::post(state_->flushes, [owner = state_, work = asio::make_work_guard(state_->pool),
+                                    target = file::borrow(handle), done = std::move(done), stop]() mutable {
             std::error_code error;
             if (stop.stop_requested()) { error = std::make_error_code(std::errc::operation_canceled); }
             else
             {
-                std::lock_guard lock(owner->mutex);
-                do { owner->file.sync_all(error); } while (error == std::errc::interrupted);
+                auto result = target.flush();
+                if (!result) { error = result.error(); }
             }
             done(error ? normalize_system_error(error) : error, 0);
         });

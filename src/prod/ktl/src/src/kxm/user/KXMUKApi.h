@@ -109,6 +109,13 @@ private:
 };
 
 
+inline KXMFileHandle::SPtr ResolveFile(KXMHandle file)
+{
+    auto handle = static_cast<KXMFileHandle*>(file);
+    KInvariant(is_type<KXMFileHandle>(handle));
+    return handle;
+}
+
 // User
 ktl::StatusCode KXMReadFileAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);

@@ -1,3 +1,4 @@
+#include <cerrno>
 #include <cstring>
 #include <sys/uio.h>
 #include <unistd.h>
@@ -11,6 +12,20 @@ using ktl::SyncAwait;
 constexpr std::uint32_t block = File::BlockSize;
 
 static std::atomic<unsigned> blockingWrites;
+static std::atomic<bool> delayFlush;
+static std::latch flushStarted(1);
+static std::latch releaseFlush(1);
+
+extern "C" int __real_fsync(int);
+extern "C" int __wrap_fsync(int fd)
+{
+    if (!delayFlush.exchange(false)) { return __real_fsync(fd); }
+    KInvariant(!KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool().IsCurrentThreadOwned());
+    flushStarted.count_down();
+    releaseFlush.wait();
+    errno = ENOSPC;
+    return -1;
+}
 
 extern "C" ssize_t __real_pwritev(int, const iovec*, int, off_t);
 extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t offset)
@@ -105,6 +120,7 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
         == STATUS_SUCCESS);
     KInvariant(file->QueryFileSize() == 2 * block);
     KInvariant(SyncAwait(file->SetFileSizeAsync(block)) == STATUS_ACCESS_DENIED);
+    KInvariant(SyncAwait(file->FlushAsync()) == STATUS_ACCESS_DENIED);
     file.Reset();
     KInvariant(open(File::eTruncateExisting) == STATUS_SUCCESS && fs::file_size(path) == 0);
 }
@@ -153,7 +169,19 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
         return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type, 0, *buffers));
     };
     KInvariant(transfer(File::eWrite) == STATUS_SUCCESS);
-    KInvariant(SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
+    File::FlushContext::SPtr flush;
+    KInvariant(file->AllocateFlush(flush) == STATUS_SUCCESS);
+    KSynchronizer flushed;
+    delayFlush = true;
+    KInvariant(file->Flush(flushed, nullptr, flush.RawPtr()) == STATUS_PENDING);
+    flushStarted.wait();
+    // A blocked durability barrier must not prevent same-file I/O from completing.
+    KSynchronizer read;
+    KInvariant(file->Transfer(File::eForeground, File::eRead, 0, first, block, read) == STATUS_PENDING);
+    KInvariant(read.WaitForCompletion(5000) == STATUS_SUCCESS);
+    releaseFlush.count_down();
+    KInvariant(flushed.WaitForCompletion(5000) == STATUS_DISK_FULL);
+    KInvariant(SyncAwait(file->FlushAsync(nullptr, flush.RawPtr())) == STATUS_SUCCESS);
     std::memset(first, 0, block);
     std::memset(second, 0, block);
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS);
