@@ -154,9 +154,9 @@ ErrorCode CertDirMonitor::StartWatch(const std::string &srcPath, const std::stri
     for (int i = 0; i < CertDirMonitor::NrCertFileExts; i++)
     {
         auto search = File::Search(srcPath_ + L"/*." + CertFileExtsW[i]);
-        while ((search->MoveNext()).IsSuccess())
+        while ((search.MoveNext()).IsSuccess())
         {
-            auto const filename = search->GetCurrentPath();
+            auto const filename = search.GetCurrentPath();
 
             //skip copying when dest file exists with same content
             std::string srcFilePath = StringUtility::Utf16ToUtf8(Path::Combine(srcPath_, filename));

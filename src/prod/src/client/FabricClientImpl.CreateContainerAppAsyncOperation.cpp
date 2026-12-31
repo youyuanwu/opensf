@@ -50,52 +50,40 @@ FabricClientImpl::CreateContainerAppAsyncOperation::CreateContainerAppAsyncOpera
 
 void FabricClientImpl::CreateContainerAppAsyncOperation::OnStartOperation(AsyncOperationSPtr const &thisSPtr)
 {
-    File composeFile;
-    auto error = composeFile.TryOpen(
-        composeFilePath_,
-        FileMode::Open,
-        FileAccess::Read,
-        FileShare::Read,
-        FileAttributes::SequentialScan);
-
-    if (!error.IsSuccess())
+    auto composeFile = File::open(composeFilePath_, {FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::SequentialScan});
+    if (!composeFile)
     {
         WriteInfo(
             TraceComponent, 
             "{0}: Failed to open ComposeFile '{1}', Error: {2}", 
             this->ActivityId,
             composeFilePath_,
-            error);
+            composeFile.error());
 
-        TryComplete(thisSPtr, error);
+        TryComplete(thisSPtr, composeFile.error());
         return;
     }
 
     File overridesFile;
     if (!overridesFilePath_.empty())
     {
-        error = overridesFile.TryOpen(
-            overridesFilePath_,
-            FileMode::Open,
-            FileAccess::Read,
-            FileShare::Read,
-            FileAttributes::SequentialScan);
-
-        if (!error.IsSuccess())
+        auto opened = File::open(overridesFilePath_, {.share = FileShare::Read, .attributes = FileAttributes::SequentialScan});
+        if (!opened)
         {
             WriteInfo(
                 TraceComponent, 
                 "{0}: Failed to open Overrides file - filename : '{1}', error : {2}", 
                 this->ActivityId,
                 composeFilePath_,
-                error);
+                opened.error());
 
-            TryComplete(thisSPtr, error);
+            TryComplete(thisSPtr, opened.error());
             return;
         }
+        overridesFile = std::move(*opened);
     }
 
-    error = ReadFileContents(composeFile, overridesFile);
+    auto error = ReadFileContents(*composeFile, overridesFile);
     if (!error.IsSuccess())
     {
         TryComplete(thisSPtr, error);
@@ -133,11 +121,15 @@ void FabricClientImpl::CreateContainerAppAsyncOperation::OnCreateContainerAppCom
 
 ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(File &composeFile, File &overridesFile)
 {
-    std::size_t composeFileSize = composeFile.size();
-    std::size_t overridesFileSize = 0;
+    auto length = composeFile.size();
+    if (!length) { return length.error(); }
+    auto composeFileSize = *length;
+    std::uint64_t overridesFileSize = 0;
     if (overridesFile.IsValid())
     {
-        overridesFileSize = overridesFile.size();
+        auto overridesLength = overridesFile.size();
+        if (!overridesLength) { return overridesLength.error(); }
+        overridesFileSize = *overridesLength;
     }
 
     std::size_t totalSize = 0;
@@ -156,40 +148,14 @@ ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(F
         return ErrorCodeValue::MessageTooLarge;
     }
 
-    Win32ULong bytesRead;
-    int size = static_cast<int>(composeFileSize);
-    composeFileContents_ = ByteBuffer(size);
-    auto error = composeFile.TryRead2(composeFileContents_.data(), size, bytesRead);
-    if (!error.IsSuccess())
-    {
-        WriteInfo(
-            TraceComponent, 
-            "{0}: ReadFile failed - filename : '{1},' error : {2}",
-            this->ActivityId,
-            composeFilePath_,
-            error);
-
-        return error;
-    }
-
+    composeFileContents_.resize(composeFileSize);
+    auto read = composeFile.read_exact(composeFileContents_);
+    if (!read) { return read.error(); }
     if (overridesFile.IsValid())
     {
-        size = static_cast<int>(overridesFileSize);
-        overridesFileContents_ = ByteBuffer(static_cast<int>(size));
-        error = overridesFile.TryRead2(overridesFileContents_.data(), size, bytesRead);
-        if (!error.IsSuccess())
-        {
-            WriteInfo(
-                TraceComponent, 
-                "{0}: ReadFile failed - filename : '{1},' error : {2}",
-                this->ActivityId,
-                overridesFilePath_,
-                error);
-
-            return error;
-        }
+        overridesFileContents_.resize(overridesFileSize);
+        return overridesFile.read_exact(overridesFileContents_).error_or(ErrorCodeValue::Success);
     }
-
     return ErrorCodeValue::Success;
 }
 

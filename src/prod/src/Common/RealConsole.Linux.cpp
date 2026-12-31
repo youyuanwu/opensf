@@ -5,14 +5,14 @@
 
 #include "Common/RealConsole.Linux.h"
 
-#include <unistd.h>
-#include "Common/File.Linux.h"
+#include <cstdio>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/Throw.h"
 
 import std;
 import opensf.common.strings;
+import opensf.os.error;
 
 using namespace Common;
 
@@ -38,13 +38,6 @@ static ColorMap* CreateColorMap()
 static Global<ColorMap> colorMap(CreateColorMap());
 static const GlobalString escSequence = make_global<std::string>("\033[");
 
-RealConsole::RealConsole() :
-    inHandle_(reinterpret_cast<HANDLE>(STDIN_FILENO)),
-    outHandle_(reinterpret_cast<HANDLE>(STDOUT_FILENO))
-{
-    consoleOutput_ = (0 != ttyname(STDERR_FILENO));
-}
-
 void RealConsole::SetColor(std::uint32_t color)
 {
     currentColor_ = color;
@@ -64,28 +57,22 @@ void RealConsole::SetColor(std::uint32_t color)
 
 int RealConsole::Read() const
 {
-    char ch;
-    DWORD count;
-
-    CHK_WBOOL( ReadFile(inHandle_, &ch, 1, &count, nullptr));
-    return count == 0 ? -1 : ch;
+    for (;;)
+    {
+        int ch = std::getchar();
+        if (ch != EOF || !std::ferror(stdin)) { return ch; }
+        auto error = opensf::os::errno_code();
+        std::clearerr(stdin);
+        if (error != std::errc::interrupted) { THROW_SYSTEM_ERROR(error, "Console read failed"); }
+    }
 }
 
 bool RealConsole::ReadLine(std::wstring& buffer) const
 {
     std::string ansiBuffer;
-    while (true)
+    for (int ch = Read(); ch != EOF && ch != '\n'; ch = Read())
     {
-        char ch;
-        DWORD count;
-
-        CHK_WBOOL(ReadFile(inHandle_, &ch, 1, &count, nullptr));
-        if (count == 0 || ch == '\n')
-        {
-            break;
-        }
-        
-        ansiBuffer += ch;                
+        ansiBuffer += static_cast<char>(ch);
     }
     
     StringUtility::Utf8ToUtf16(ansiBuffer, buffer);
@@ -95,9 +82,8 @@ bool RealConsole::ReadLine(std::wstring& buffer) const
 void RealConsole::WriteAsciiBuffer(/* [in] */ std::span<char const> buffer)
 {
     if (buffer.empty()) return;
-    coding_error_if_not(std::in_range<DWORD>(buffer.size()), "Console write exceeds the byte count limit");
-    DWORD unused = 0;
-    WriteFile(outHandle_, buffer.data(), static_cast<DWORD>(buffer.size()), &unused, nullptr);
+    std::fwrite(buffer.data(), 1, buffer.size(), stdout);
+    std::fflush(stdout);
 }
 
 void RealConsole::WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer)

@@ -139,8 +139,8 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
     auto error = RunStoreExe(commandLine, timeoutHelper.GetRemainingTime());
     if(error.IsSuccess())
     {
-        File outputFile;
-        error = outputFile.TryOpen(tempOutputFileName, FileMode::Open, FileAccess::Read);
+        auto outputFile = File::open(tempOutputFileName, {FileMode::Open, FileAccess::Read});
+        error = outputFile.error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess())
         {
             IImageStore::WriteError(
@@ -151,19 +151,8 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
             return error;
         }
         
-        std::wstring text;
-        int fileSize = static_cast<int>(outputFile.size());
-        std::vector<std::byte> buffer(fileSize);
-
-        if (outputFile.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize) > 0)
-        {
-            // ensure null termination
-            buffer.push_back(std::byte{});
-            buffer.push_back(std::byte{});
-
-            // skip byte-order mark
-            text = std::wstring(reinterpret_cast<wchar_t *>(&buffer[2]));
-        }
+        auto text = outputFile->read_utf16(true);
+        if (!text) { return text.error(); }
 
         if (timeoutHelper.GetRemainingTime() <= Common::TimeSpan::Zero)
         {
@@ -171,7 +160,7 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
         }
 
         std::vector<std::wstring> lines;
-        StringUtility::Split<std::wstring>(text, lines, L"\r\n");
+        StringUtility::Split<std::wstring>(*text, lines, L"\r\n");
         for(auto iter = lines.begin(); iter != lines.end(); ++iter)
         {
             std::vector<std::wstring> keyValue;
@@ -372,17 +361,6 @@ std::wstring AzureImageStore::PrepareCommandLine(
         }
 
     }
-    File tempFile;        
-    auto error = tempFile.TryOpen(inputFile, FileMode::Create, FileAccess::Write);
-    if (!error.IsSuccess())
-    {
-        IImageStore::WriteError(
-            AzureImageStoreLiteral,
-            "Unable to open temporary file to pass the tags values: {0}",
-            error);
-        return L"";
-    }
-
     std::string fileContent = "";
     for (std::size_t i = 0; i < storeTags.size(); i++)
     {
@@ -394,8 +372,12 @@ std::wstring AzureImageStore::PrepareCommandLine(
             cacheTags[i], 
             flags[i] == CopyFlag::Echo ? CopyIfDifferent : AtomicCopy);
     }
-    tempFile.TryWrite(&fileContent[0], (int) fileContent.size());
-    tempFile.Close();
+    auto written = File::write_file(inputFile, std::as_bytes(std::span(fileContent)));
+    if (!written)
+    {
+        IImageStore::WriteError(AzureImageStoreLiteral, "Unable to write file tags: {0}", written.error());
+        return L"";
+    }
 
     IImageStore::WriteInfo(
         AzureImageStoreLiteral,

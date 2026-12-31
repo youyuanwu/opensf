@@ -376,21 +376,7 @@ ErrorCode Utility::WriteValidationFile(wstring const & outFilePath, const vector
     contentSize++;
     *writePtr = '\n'; // EOF marker
 
-    File outFile;
-    auto error = outFile.TryOpen(outFilePath, FileMode::Create, FileAccess::Write, FileShare::None);
-    if (!error.IsSuccess())
-    {
-        WriteError(
-            TraceType,
-            MethodId,
-            "Unable to open output file {0}. Error {1}",
-            outFilePath,
-            error);
-        return error;
-    }
-
-    DWORD bytesWritten;
-    error = outFile.TryWrite2(fileContents.data(), (int)contentSize, bytesWritten);
+    auto error = File::write_file(outFilePath, std::as_bytes(std::span(fileContents).first(contentSize))).error_or(ErrorCodeValue::Success);
     if (!error.IsSuccess())
     {
         WriteError(
@@ -398,7 +384,7 @@ ErrorCode Utility::WriteValidationFile(wstring const & outFilePath, const vector
             MethodId,
             "Unable to write output file {0}. Bytes: {1}. Error {2}",
             outFilePath,
-            bytesWritten,
+            contentSize,
             error);
         return error;
     }
@@ -409,32 +395,9 @@ ErrorCode Utility::WriteValidationFile(wstring const & outFilePath, const vector
 ErrorCode Utility::ReadUpgradeValidationFile(wstring const & readFilePath, vector<FileInfo> & resultFiles)
 {
     const wstring MethodId = L"ReadUpgradeValidationFile";
-    File inFile;
-    auto error = inFile.TryOpen(readFilePath, FileMode::Open, FileAccess::Read);
-    if (!error.IsSuccess())
-    {
-        WriteError(
-            TraceType,
-            L"ReadUpgradeValidationFile",
-            "Unable to open input file {0}. Error {1}",
-            readFilePath,
-            error);
-        return error;
-    }
-
-    int fileSize = static_cast<int>(inFile.size());
-    vector<unsigned char> fileContents(fileSize);
-
-    if (!inFile.TryRead(reinterpret_cast<void*>(fileContents.data()), fileSize))
-    {
-        WriteError(
-            TraceType,
-            MethodId,
-            "Failed to reach from input file {0}.",
-            readFilePath);
-        return ErrorCodeValue::OperationFailed;
-    }
-
+    auto contents = File::read_file(readFilePath, FileShare::None);
+    if (!contents) { return contents.error(); }
+    auto fileSize = contents->size();
     if (fileSize < (sizeof(size_t)+sizeof(unsigned char))) // Num files + EOF
     {
         WriteError(
@@ -450,7 +413,7 @@ ErrorCode Utility::ReadUpgradeValidationFile(wstring const & readFilePath, vecto
     wchar_t* nextPath;
     unsigned __int64 nextVersion;
 
-    unsigned char* readPtr = fileContents.data();
+    auto readPtr = reinterpret_cast<unsigned char *>(contents->data());
     // Extract no. of files
     noFiles = *(size_t*)readPtr; readPtr += sizeof(size_t);
     resultFiles.resize(noFiles);

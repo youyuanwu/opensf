@@ -213,22 +213,14 @@ ErrorCode FabricEnvironment::GetFabricVersion(/* [out] */ std::wstring & fabricV
 {
 #if defined(PLATFORM_UNIX)
     std::wstring versionFile = Path::Combine(Environment::GetExecutablePath(), L"ClusterVersion");
-    File fileReader;
-    auto error = fileReader.TryOpen(versionFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-    if (!error.IsSuccess())
+    auto text = File::read_text(versionFile);
+    if (!text)
     {
+        auto error = text.error();
         return error;
     }
 
-    std::int64_t fileSize = fileReader.size();
-    std::size_t size = static_cast<std::size_t>(fileSize);
-
-    std::string text;
-    text.resize(size);
-    fileReader.Read(&text[0], static_cast<int>(size));
-    fileReader.Close();
-
-    StringWriter(fabricVersion).Write(text);
+    StringWriter(fabricVersion).Write(*text);
 #else
     fabricVersion = FileVersion::GetCurrentExeVersion();
 #endif
@@ -524,22 +516,13 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const std::wstring & name, ErrorC
 
     try
     {
-        File fileReader;
-        auto error = fileReader.TryOpen(pathToConfigSetting, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        if (!error.IsSuccess())
+        auto text = File::read_text(pathToConfigSetting);
+        if (!text)
         {
             return valueNotFound;
         }
 
-        std::int64_t fileSize = fileReader.size();
-        std::size_t size = static_cast<std::size_t>(fileSize);
-
-        std::string text;
-        text.resize(size);
-        fileReader.Read(&text[0], static_cast<int>(size));
-        fileReader.Close();
-
-        StringWriter(value).Write(text);
+        StringWriter(value).Write(*text);
     }
     catch (std::exception const&)
     {

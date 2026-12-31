@@ -8,46 +8,34 @@
 #include <memory>
 #include <string>
 #include "Common/ErrorCode.h"
-#include "Common/TextTraceComponent.h"
 #include "Common/TimeSpan.h"
-#include "Common/TraceTaskCodes.h"
 
 namespace Common
 {
+    struct FileLockState;
+
     template <bool IsReaderLock>
-    class FileLock : public TextTraceComponent<TraceTaskCodes::Common>
+    class FileLock
     {
     public:
-        FileLock(std::wstring const & path);
+        explicit FileLock(std::wstring const & path);
+        FileLock(FileLock const &) = delete;
+        FileLock & operator=(FileLock const &) = delete;
         virtual ~FileLock();
 
-        virtual ErrorCode Acquire(TimeSpan timeout = TimeSpan::Zero);
-        virtual bool Release();
+        ErrorCode Acquire(TimeSpan timeout = TimeSpan::Zero);
+        bool Release();
+
+        static std::wstring Test_GetWriteInProgressMarkerPath(std::wstring const & path);
 
     protected:
+        struct DirectLock {};
+        FileLock(std::wstring const & path, DirectLock);
 
-#ifdef PLATFORM_UNIX
-
-        std::wstring const id_;
-        ErrorCode openStatus_;
-        std::string path_;
-        int file_;
-
-#else
-
-        static std::wstring GetReaderLockPath(std::wstring const & path);
-        static std::wstring GetWriterLockPath(std::wstring const & path);        
-        static const std::wstring ReaderLockExtension;
-        static const std::wstring WriterLockExtension;
-
-        ErrorCode AcquireImpl();
-
-        std::unique_ptr<File> readFile_;
-        std::unique_ptr<File> writeFile_;
-        std::wstring path_;
-        std::wstring operation_;
-
-#endif
+    private:
+        std::wstring const path_;
+        std::wstring const markerPath_;
+        std::unique_ptr<FileLockState> state_;
     };
 
 }

@@ -158,8 +158,6 @@ add_definitions(-DLINUX_DISABLE)
 add_definitions(-DWINFAB_REVIEW_PORTING_CHANGE=)
 
 if(BUILD_SF_NATIVE)
-    find_package(ZLIB REQUIRED)
-    pkg_check_modules(MINIZIP REQUIRED IMPORTED_TARGET minizip)
     find_package(OpenSSL MODULE REQUIRED)
     foreach(component IN ITEMS OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY OPENSSL_CRYPTO_LIBRARY)
         file(REAL_PATH "${${component}}" resolved)
@@ -168,7 +166,9 @@ if(BUILD_SF_NATIVE)
         endif()
     endforeach()
     find_package(LibXml2 REQUIRED)
-    pkg_check_modules(LIBSSH2 REQUIRED IMPORTED_TARGET libssh2)
+    if(NOT WIN32)
+        pkg_check_modules(LIBSSH2 REQUIRED IMPORTED_TARGET libssh2)
+    endif()
 
     set(lib_Serialization Serialization)
     set(lib_Common Common)
@@ -469,14 +469,14 @@ if(BUILD_SF_NATIVE)
     foreach(target IN ITEMS FabricClient objects_DnsService FabricDnsService)
         target_link_libraries(${target} PRIVATE opensf::fabricclient_internal_module)
     endforeach()
-    target_link_libraries(SfComponentModules PRIVATE opensf::fabriccontaineractivatorservice_internal_module
+    target_link_libraries(SfComponentModules PRIVATE opensf::os_module opensf::fabriccontaineractivatorservice_internal_module
         opensf::fabricservicecommunication_internal_module opensf::fabrictransport_internal_module)
     target_link_libraries(FabricImageStore PRIVATE opensf::fabricimagestore_internal_module)
     target_link_libraries(FabricServiceCommunication PRIVATE opensf::fabricservicecommunication_internal_module)
     target_link_libraries(FabricTransport PRIVATE opensf::fabrictransport_internal_module)
     target_link_libraries(objects_ReliableCollectionRuntimeImpl PRIVATE opensf::data_runtime_module)
     target_link_libraries(SfFormatting PRIVATE opensf::common_xml_interfaces_module opensf::common_com_module)
-    target_link_libraries(SfServiceModelModules PRIVATE opensf::win32_security_module
+    target_link_libraries(SfServiceModelModules PRIVATE opensf::os_module opensf::win32_security_module
         opensf::win32_certificates_module opensf::common_com_module)
     target_link_libraries(objects_FileStoreService PRIVATE opensf::win32_security_module)
     target_link_libraries(objects_Common PRIVATE opensf::common_xml_interfaces_module)
@@ -714,9 +714,6 @@ include_directories("./ktl/src/inc")
 include_directories("./ktl/src/logger/inc")
 include_directories("./ktl/src/linuxinc")
 include_directories("./ktl/src/inc/linux-coroutine")
-
-# for zip/unzip
-include_directories("${THIRD_PARTY_LIB_DIR}/minizip")
 
 # casablanca include directories
 set(Casablanca_INCLUDE_DIR "${THIRD_PARTY_LIB_DIR}/casablanca_v_2/include")

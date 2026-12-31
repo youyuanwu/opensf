@@ -1,0 +1,6 @@
+{
+  "name": "zlib",
+  "version-string": "system",
+  "description": "Use the Linux distribution's zlib headers and libraries",
+  "supports": "linux"
+}

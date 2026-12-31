@@ -1,6 +1,11 @@
 {
   "name": "opensf",
   "dependencies": [
+    {
+      "name": "libzip",
+      "default-features": false
+    },
+    "llfio",
     "magic-enum",
     "reproc",
     {

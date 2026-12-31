@@ -53,20 +53,20 @@ ErrorCode SeedNodeProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
 
     std::wstring filePath = Path::Combine(ownerConfig.WorkingDir, VoteId.ToString() + L".tkt");
 
-    auto error = store_.TryOpen(filePath, FileMode::OpenOrCreate, FileAccess::ReadWrite);
-
-    if (!error.IsSuccess())
+    auto file = File::open(filePath, {FileMode::OpenOrCreate, FileAccess::ReadWrite});
+    if (!file)
     {
         WriteError(TraceTicketFile,
             "{0} failed to open file {1}: {2}",
-            VoteId, filePath, error);
+            VoteId, filePath, file.error());
         return ErrorCodeValue::VoteStoreAccessError;
     }
 
-    error = LoadTickets(state);
+    store_ = std::move(*file);
+    auto error = LoadTickets(state);
     if (!error.IsSuccess())
     {
-        store_.Close();
+        store_.close();
     }
 
     return error;
@@ -77,14 +77,15 @@ ErrorCode SeedNodeProxy::LoadTickets(/* [out] */ VoteOwnerState & state)
     FederationConfig & config = FederationConfig::GetConfig();
     DateTime now = DateTime::Now();
 
-    store_.Seek(0, SeekOrigin::Begin);
+    if (!store_.seek(0, SeekOrigin::Begin)) { return ErrorCodeValue::VoteStoreAccessError; }
 
     const int ByteCount = 2 * sizeof(DateTime);
     DateTime dateTimes[2];
 
     // Read in two DateTimes
-    int bytesRead = store_.TryRead(dateTimes, ByteCount);
-    if (bytesRead == ByteCount)
+    auto bytesRead = store_.read(std::as_writable_bytes(std::span(dateTimes)));
+    if (!bytesRead) { return ErrorCodeValue::VoteStoreAccessError; }
+    if (*bytesRead == ByteCount)
     {
         state.setGlobalTicket(dateTimes[0]);
         state.setSuperTicket(dateTimes[1]);
@@ -95,7 +96,7 @@ ErrorCode SeedNodeProxy::LoadTickets(/* [out] */ VoteOwnerState & state)
         return ErrorCodeValue::Success;
     }
 
-    if (bytesRead == 0 && shouldZeroTicketOnAbsentFile_)
+    if (*bytesRead == 0 && shouldZeroTicketOnAbsentFile_)
     {
         state.GlobalTicket = DateTime::Zero;
         state.SuperTicket = DateTime::Zero;
@@ -106,7 +107,7 @@ ErrorCode SeedNodeProxy::LoadTickets(/* [out] */ VoteOwnerState & state)
     }
     else
     {
-        if (bytesRead == 0)
+        if (*bytesRead == 0)
         {
             WriteError(TraceTicketFile,
                 "Ticket file not found for {0}, tickets set to lease interval",
@@ -130,19 +131,19 @@ ErrorCode SeedNodeProxy::LoadTickets(/* [out] */ VoteOwnerState & state)
 
     if (!error.IsSuccess())
     {
-        store_.Close();
+        store_.close();
     }
 
     return error;
 }
 
-Common::ErrorCode SeedNodeProxy::WriteData(int offset, void const* buffer, int size)
+Common::ErrorCode SeedNodeProxy::WriteData(int offset, DateTime ticket)
 {
     try
     {
-        store_.Seek(offset, Common::SeekOrigin::Begin);
-        store_.Write(buffer, size);
-        store_.Flush();
+        File::require(store_.seek(offset, Common::SeekOrigin::Begin));
+        File::require(store_.write_all(std::as_bytes(std::span(&ticket, 1))));
+        File::require(store_.flush());
         return ErrorCodeValue::Success;
     }
     catch(std::system_error const & e)
@@ -158,13 +159,13 @@ Common::ErrorCode SeedNodeProxy::WriteData(int offset, void const* buffer, int s
 ErrorCode SeedNodeProxy::OnSetGlobalTicket(Common::DateTime globalTicket)
 {
     WriteInfo(TraceTicketFile, "{0} Writing GlobalTicket to file: {1}", VoteId, globalTicket);
-    return WriteData(0, &globalTicket, sizeof(DateTime));
+    return WriteData(0, globalTicket);
 }
 
 ErrorCode SeedNodeProxy::OnSetSuperTicket(Common::DateTime superTicket)
 {
     WriteInfo(TraceTicketFile, "{0} Writing SuperTicket to file: {1}", VoteId, superTicket);
-    return WriteData(sizeof(DateTime), &superTicket, sizeof(DateTime));
+    return WriteData(sizeof(DateTime), superTicket);
 }
 
 ErrorCode SeedNodeProxy::OnOpen()
@@ -189,7 +190,7 @@ void SeedNodeProxy::Cleanup()
     {
         try
         {
-            store_.Close();
+            File::require(store_.close());
         }
         catch(std::system_error const & e)
         {

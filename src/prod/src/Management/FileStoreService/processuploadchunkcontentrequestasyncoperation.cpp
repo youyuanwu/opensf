@@ -152,8 +152,8 @@ private:
         // Create chunk file if it doesn't exist already
         if (!File::Exists(stagingFullPath_))
         {
-            auto fileUptr = std::make_unique<File>();
-            error = fileUptr->TryOpen(stagingFullPath_, FileMode::CreateNew, FileAccess::Write, FileShare::Write);
+            auto file = File::open(stagingFullPath_, {FileMode::CreateNew, FileAccess::Write, FileShare::Write});
+            error = file.error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -167,18 +167,20 @@ private:
                 return error;
             }
 
-            Common::Win32ULong bytesWritten;
-            error = fileUptr->TryWrite2(uploadChunkContentRequest_.ChunkContent.data(), static_cast<int>(uploadChunkContentRequest_.ChunkContent.size()), bytesWritten);
+            auto bytesWritten = uploadChunkContentRequest_.ChunkContent.size();
+            error = file->write_all(uploadChunkContentRequest_.ChunkContent).error_or(ErrorCodeValue::Success);
+            if (error.IsSuccess()) { error = file->flush().error_or(ErrorCodeValue::Success); }
+            if (error.IsSuccess()) { error = file->close().error_or(ErrorCodeValue::Success); }
             if (!error.IsSuccess())
             {
                 WriteWarning(
                     TraceComponent,
-                    "{0}: TryWrite2 for file:{1} failed with {2}. ",
+                    "{0}: Write for file:{1} failed with {2}. ",
                     sessionId_,
                     stagingFullPath_,
                     error);
 
-                fileUptr->Close();
+                file->close();
 
                 if (File::Exists(stagingFullPath_))
                 {
@@ -245,9 +247,6 @@ private:
                 // Use retryable error so that file will be sent again
                 return ErrorCode(ErrorCodeValue::OperationCanceled, std::move(msg));
             }
-
-            fileUptr->Flush();
-            fileUptr->Close();
         }
         else
         {

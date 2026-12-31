@@ -186,25 +186,8 @@ ErrorCode ComposeDeploymentUpgradeDescription::Validate()
 
 ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(std::wstring const &filePath, /* [out] */ ByteBuffer &fileContents)
 {
-    File composeFile;
-    auto error = composeFile.TryOpen(
-        filePath,
-        FileMode::Open,
-        FileAccess::Read,
-        FileShare::Read,
-        FileAttributes::SequentialScan);
-
-    if (!error.IsSuccess()) { return error; }
-
-    std::size_t fileSize = composeFile.size();
-
-    Common::Win32ULong bytesRead;
-    int size = static_cast<int>(fileSize);
-    ByteBuffer temp(size);
-    error = composeFile.TryRead2(temp.data(), size, bytesRead);
-
-    if (!error.IsSuccess()) { return error; }
-
-    fileContents = std::move(temp);
-    return error;
+    auto contents = File::read_file(filePath);
+    if (!contents) { return contents.error(); }
+    fileContents = std::move(*contents);
+    return ErrorCodeValue::Success;
 }

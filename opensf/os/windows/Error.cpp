@@ -10,6 +10,11 @@ namespace opensf::os
     std::uint32_t last_error() noexcept { return ::GetLastError(); }
     void set_last_error(std::uint32_t value) noexcept { ::SetLastError(value); }
 
+    std::error_code normalize_system_error(std::error_code error) noexcept
+    {
+        return error.category() == std::system_category() ? windows_error_code(error.value()) : error;
+    }
+
     std::string detail::windows_error_message(int value)
     {
         char buffer[255];

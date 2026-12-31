@@ -156,10 +156,9 @@ namespace Common
 
     bool CertificateManagerTest::VerifyFile(wstring path)
 	{
-		File f;
-		if (f.TryOpen(path).IsSuccess())
+		if (auto f = File::open(path))
 		{
-			f.Close();
+			f->close();
 			File::Delete(path);
 			return true;
 		}

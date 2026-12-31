@@ -86,17 +86,7 @@ void FileImageStoreTests::GenerateFile(std::wstring const & fileName)
         L"GenerateFile",
         "Creating file {0}", 
         fileName);
-    File f;
-    auto error = f.TryOpen(fileName, FileMode::Create, FileAccess::Write, FileShare::None);
-    Trace.WriteInfo(TraceTag,
-        L"GenerateFile",
-        "Opened file {0}:{1}", 
-        fileName,
-        error);
-    expect(error.IsSuccess()) << fatal;
-
-    f.Write(Content->c_str(), (int) Content->size());
-    f.Close();
+    expect(File::write_file(fileName, std::as_bytes(std::span(*Content))).has_value()) << fatal;
 }
 
 void FileImageStoreTests::GenerateLargeFile(std::wstring const & fileName)
@@ -115,8 +105,8 @@ void FileImageStoreTests::GenerateLargeFile(std::wstring const & fileName)
     {
         Array[i] = i;
     }
-    File f;
-    auto error = f.TryOpen(fileName, FileMode::Create, FileAccess::Write, FileShare::None);
+    auto f = File::open(fileName, {FileMode::Create, FileAccess::Write, FileShare::None});
+    auto error = f.error_or(ErrorCodeValue::Success);
     Trace.WriteInfo(TraceTag,
         L"GenerateLargeFile",
         "Opened file {0}:{1}", 
@@ -126,9 +116,9 @@ void FileImageStoreTests::GenerateLargeFile(std::wstring const & fileName)
 
     for (int i = 0; i < 700 * 1024; i++)
     {
-        f.Write(Array, sizeof(int) * 1024);
+        File::require(f->write_all(std::as_bytes(std::span(Array))));
     }
-    f.Close();
+    f->close();
 }
 
 void FileImageStoreTests::DeleteDirectory(std::wstring const & dirName)

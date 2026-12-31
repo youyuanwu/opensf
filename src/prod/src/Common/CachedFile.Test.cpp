@@ -135,29 +135,13 @@ bool CachedFileTest::SetupTestCase()
     error = CachedFile::Create(filePath,
             [] (/* [in] */ std::wstring const & filePath, /* [out] */ std::wstring & content)
         {
-            ErrorCode error(ErrorCodeValue::Success);
-            File file;
-            // Open the file with sharing mode as None so that no one write into it while the read is in progress.
-            error = file.TryOpen(filePath, FileMode::Open, FileAccess::Read, FileShare::None);
-            if(!error.IsSuccess())
-            {
-                return error;
-            }
-    
-            int fileSize = static_cast<int>(file.size());
-            std::vector<wchar_t> buffer(fileSize);
-            Win32ULong bytesRead;
-            error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), fileSize, bytesRead);
-
-            file.Close();
-
-            if (!error.IsSuccess())
-            {
-                return error;
-            }
-
-            content = std::wstring(buffer.data());
-            return error;
+            auto file = File::open(filePath);
+            if (!file) { return file.error(); }
+            auto size = file->size();
+            if (!size) { return size.error(); }
+            if (*size % sizeof(wchar_t)) { return ErrorCode(ErrorCodeValue::InvalidArgument); }
+            content.resize(*size / sizeof(wchar_t));
+            return file->read_exact(std::as_writable_bytes(std::span(content))).error_or(ErrorCodeValue::Success);
         },
         cachedFile_);
 
@@ -191,17 +175,15 @@ ErrorCode CachedFileTest::WriteToFile(std::wstring const & filePath, std::wstrin
             // Sleep for 10 seconds 
             std::this_thread::sleep_for(std::chrono::seconds(10));
         }
-        File file;
-        error = file.TryOpen(tempFilePath, FileMode::Create, FileAccess::Write, FileShare::ReadWrite);
+        auto file = File::open(tempFilePath, {FileMode::Create, FileAccess::Write, FileShare::ReadWrite});
+        error = file.error_or(ErrorCodeValue::Success);
         if (error.IsSuccess())
         {
-            int size = static_cast<int>(fileText.length()) * 2;
-            int written = file.TryWrite((void*)fileText.c_str(), size);
+            error = file->write_all(std::as_bytes(std::span(fileText))).error_or(ErrorCodeValue::Success);
             if (error.IsSuccess())
             {
-                written;
-                file.Flush();
-                file.Close();
+                File::require(file->flush());
+                file->close();
 
                 File::Copy(tempFilePath, filePath, true);
                 File::Delete(tempFilePath, Common::NOTHROW());

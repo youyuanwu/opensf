@@ -665,19 +665,10 @@ void Cases::TestActivationContext()
     std::wstring resultString;
     try
     {
-        File fileReader;
-        auto error = fileReader.TryOpen(resultsFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        expect(error.IsSuccess()) << fatal;
+        auto text = File::read_text(resultsFile);
+        expect(text.has_value()) << fatal;
 
-        std::int64_t fileSize = fileReader.size();
-        std::size_t size = static_cast<std::size_t>(fileSize);
-
-        std::string text;
-        text.resize(size);
-        fileReader.Read(&text[0], static_cast<int>(size));
-        fileReader.Close();
-
-        StringWriter(resultString).Write(text);
+        StringWriter(resultString).Write(*text);
     }
     catch (std::exception const&)
     {

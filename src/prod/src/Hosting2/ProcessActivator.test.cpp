@@ -280,7 +280,7 @@ void ProcessActivatorTest::ProcessRedirectionFileSizeTest(shared_ptr<TestFabricN
 
         // Verify that the file size is within the limit
         // It can be zero if we closed just after creating a new file
-        DWORD size = ::GetFileSize(file.GetHandle(), nullptr);
+        auto size = File::require(file.size());
         VERIFY_IS_TRUE(
             (size < (DWORD)(maxSize * 1024)), 
             wformatString("File size is = {0}", size).c_str());        
@@ -289,7 +289,7 @@ void ProcessActivatorTest::ProcessRedirectionFileSizeTest(shared_ptr<TestFabricN
     {
         VERIFY_IS_TRUE((files.size() == 1), wformatString("Found {0} files", files.size()).c_str());
 
-        DWORD size = 0;
+        std::uint64_t size = 0;
         int retryCount = 0;
         File file;
         OpenFileWithRetry(5, files[0], file);
@@ -297,7 +297,7 @@ void ProcessActivatorTest::ProcessRedirectionFileSizeTest(shared_ptr<TestFabricN
         while (++retryCount < 5)
         {
             // At times the file is not flushed. So the size is 0. Retry in that case.        
-            size = ::GetFileSize(file.GetHandle(), nullptr);
+            size = File::require(file.size());
             if (size > 0) break;
             Sleep(500);
         }
@@ -318,9 +318,11 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     int retryCount = 0;
     while (++retryCount < retryMaxCount)
     {
-        auto error = fileHandle.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read);
+        auto file = File::open(fileName, {.share = FileShare::Read});
+        auto error = file.error_or(ErrorCodeValue::Success);
         if (error.IsSuccess())
         {
+            fileHandle = std::move(*file);
             Trace.WriteInfo(TraceType, "Opened {0}: {1}", fileName, error);
             break;
         }
@@ -331,17 +333,17 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
             continue;
         }
     }
-    VERIFY_IS_TRUE(fileHandle.GetHandle() != INVALID_HANDLE_VALUE);
+    VERIFY_IS_TRUE(fileHandle.IsValid());
 }
 
 bool ProcessActivatorTest::FileStartsWith(File & file, wstring const & searchString)
 {
     char buffer[1000];
-    DWORD bytesRead;
     wchar_t wideBuffer[1000];
-    file.TryRead2(buffer, 1000, bytesRead);
-    ::MultiByteToWideChar(CP_ACP, 0, buffer, bytesRead, wideBuffer, 1000);
-    return StringUtility::Contains<wstring>(wstring(wideBuffer), searchString);
+    auto count = file.read(std::as_writable_bytes(std::span(buffer)));
+    if (!count) { return false; }
+    auto length = ::MultiByteToWideChar(CP_ACP, 0, buffer, static_cast<int>(*count), wideBuffer, 1000);
+    return StringUtility::Contains<wstring>(wstring(wideBuffer, length), searchString);
 }
 
 

@@ -518,28 +518,12 @@ namespace Common
             srcDirectory = Path::Combine(srcDirectory, L"..\\");
         }
 
-        File file;
-        auto error = file.TryOpen(Path::Combine(srcDirectory, filename));
-        expect(error.IsSuccess()) << fatal;
-
-        auto fileSize = file.size();
-
-        std::string buffer(static_cast<std::size_t>(fileSize), '\0');
-
-        Win32ULong bytesRead;
-
-        error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), static_cast<int>(fileSize), bytesRead);
-
-        expect(error.IsSuccess()) << fatal;
-        expect(static_cast<std::int64_t>(bytesRead) == fileSize) << fatal;
-
-        error = file.Close2();
-
-        expect(error.IsSuccess()) << fatal;
+        auto buffer = File::read_text(Path::Combine(srcDirectory, filename));
+        expect(buffer.has_value()) << fatal;
 
         std::vector<std::wstring> namesToParse;
 
-        StringUtility::Split<std::wstring>(StringUtility::Utf8ToUtf16(buffer), namesToParse, L"\n\r");
+        StringUtility::Split<std::wstring>(StringUtility::Utf8ToUtf16(*buffer), namesToParse, L"\n\r");
 
         std::vector<std::wstring> failedNames;
 

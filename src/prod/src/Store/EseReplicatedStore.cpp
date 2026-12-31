@@ -237,34 +237,8 @@ namespace Store
         {
             auto markerFilename = this->GetPartialCopyCompletionMarkerFilename();
 
-            File file;
-            auto error = file.TryOpen(
-                markerFilename,
-                FileMode::OpenOrCreate,
-                FileAccess::Write,
-                FileShare::None,
-                FileAttributes::None);
-
-            if (!error.IsSuccess())
-            {
-                WriteWarning(
-                    TraceComponent, 
-                    "{0} failed open partial copy completion marker file '{1}': error={2}",
-                    this->TraceId,
-                    markerFilename,
-                    error);
-
-                return error;
-            }
-
-            vector<byte> buffer;
-            buffer.push_back(0);
-
-            file.Seek(0, SeekOrigin::Begin);
-            file.Write(buffer.data(), static_cast<int>(buffer.size()));
-
-            error = file.Close2();
-
+            constexpr std::byte marker[]{std::byte{}};
+            auto error = File::write_file(markerFilename, marker).error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(

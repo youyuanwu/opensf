@@ -949,14 +949,14 @@ protected:
             return ErrorCode::FromWin32Error(dwErr);
         }
 
-        std::int64_t size;
-        error = File::GetSize(tmpServicePath, size);
-        if (!error.IsSuccess())
+        auto size = File::size(tmpServicePath);
+        if (!size)
         {
+            error = size.error();
             WriteError(TraceType, owner_.Root.TraceId, "SwapUpdaterService: getting size of tmp service file failed with err {0}", error);
             return error;
         }
-        else if (size == 0)
+        else if (*size == 0)
         {
             WriteError(TraceType, owner_.Root.TraceId, "SwapUpdaterService: tmp service file write failed. File is empty.");
             return ErrorCodeValue::OperationFailed;
@@ -1139,12 +1139,8 @@ ErrorCode FabricUpgradeImpl::EndUpgrade(
 
 ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & filePath, std::wstring & fileContent)
 {
-    File file;
-    auto error = file.TryOpen(
-        filePath,
-        FileMode::Open,
-        FileAccess::Read,
-        FileShare::Read);
+    auto file = File::open(filePath, {FileMode::Open, FileAccess::Read, FileShare::Read});
+    auto error = file.error_or(ErrorCodeValue::Success);
     if (!error.IsSuccess())
     {
         TraceWarning(
@@ -1157,18 +1153,10 @@ ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & fil
         return ErrorCode(error.ReadValue(), StringResource::Get(IDS_HOSTING_FabricDeployed_Output_Read_Failed));
     }
 
-    int bytesRead = 0;
-    int fileSize = static_cast<int>(file.size());
-    std::vector<std::byte> buffer(fileSize);
-
-    if((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
+    auto text = file->read_utf16(true);
+    if (text)
     {
-        buffer.push_back(std::byte{});
-        buffer.push_back(std::byte{});
-
-        // skip byte-order mark
-        fileContent = std::wstring(reinterpret_cast<wchar_t *>(&buffer[2]));
-        error = ErrorCodeValue::Success;
+        fileContent = std::move(*text);
     }
     else
     {
@@ -1181,7 +1169,7 @@ ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & fil
         error = ErrorCode(ErrorCodeValue::OperationFailed, StringResource::Get(IDS_HOSTING_FabricDeployed_Output_Read_Failed));
     }
 
-    file.Close2();
+    file->close();
     File::Delete2(filePath, true /*deleteReadOnlyFiles*/);
 
     return error;

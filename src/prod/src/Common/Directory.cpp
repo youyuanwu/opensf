@@ -3,184 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/DateTimeInterop.h"
-import opensf.win32.scalars;
-import opensf.win32.errors;
 #include "Common/Directory.h"
-#include <cstdio>
-#include <cstring>
-#include <stddef.h>
-#include <unistd.h>
-#include "Common/DateTime.h"
-#include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
+#include "Common/FileAdapters.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
 #include "Common/macro.h"
-#include "Common/OperationFlags.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
-#include "Common/Zip/Zip_Linux.h"
-#include "resources/Resources.h"
 
 import std;
 import opensf.os.error;
+import opensf.os.file;
+import opensf.win32.errors;
+import opensf.win32.records;
 import opensf.common.strings;
 import opensf.common.tracing;
-
-#if defined(PLATFORM_UNIX)
-#include "Common/File.Linux.h"
-#include <dirent.h>
-#include <sys/stat.h>
-
-int rmdir_p(const char* dirname)
-{
-    DIR* dp;
-    struct dirent *ep;
-    char pbuf[opensf::win32::MaxPath] = {0};
-    int result = -1;
-
-    // in case symlink
-    struct stat lstat_data;
-    if (lstat(dirname, &lstat_data) == 0 && S_ISLNK(lstat_data.st_mode))
-    {
-        return unlink(dirname);
-    }
-
-    dp = opendir(dirname);
-    result = (dp != NULL ? 0 : -1);
-
-    if (dp)
-    {
-        while ((ep = readdir(dp)) != NULL)
-        {
-            struct stat stat_data;
-            if(strcmp(ep->d_name, ".") == 0 || strcmp(ep->d_name, "..") == 0)
-            {
-                continue;
-            }
-            sprintf(pbuf, "%s/%s", dirname, ep->d_name);
-            if(stat(pbuf, &stat_data) == 0 && S_ISDIR(stat_data.st_mode))
-            {
-                result = rmdir_p(pbuf);
-            }
-            else
-            {
-                result = unlink(pbuf);
-            }
-            if (result != 0)
-            {
-                closedir(dp);
-                return result;
-            }
-        }
-
-        closedir(dp);
-        result = rmdir(dirname);
-    }
-    return result;
-}
-
-DWORD GetCurrentDirectoryW(DWORD nBufferLength, LPWSTR lpBuffer)
-{
-    char buf[opensf::win32::MaxPath + 1];
-    char* cwd = getcwd(buf, opensf::win32::MaxPath + 1);
-    if (!cwd)
-    {
-        return DirGetLastErrorFromErrno();
-    }
-    std::size_t len = strlen(cwd);
-    if (nBufferLength <= len)
-    {
-        return len + 1;
-    }
-    std::wstring cwdW = Common::StringUtility::Utf8ToUtf16(cwd);
-    memcpy(lpBuffer, cwdW.c_str(), (cwdW.length() + 1) * sizeof(wchar_t));
-    return len;
-}
-
-BOOL SetCurrentDirectoryW(LPCWSTR lpPathName)
-{
-    std::string pathA = FileNormalizePath(lpPathName);
-    if (pathA.empty())
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return false;
-    }
-    if (chdir(pathA.c_str()) != 0)
-    {
-        struct stat stat_data;
-        auto error = opensf::os::errno_code();
-        auto translated = DirGetLastErrorFromErrno();
-        if ((error == std::errc::not_a_directory || error == std::errc::no_such_file_or_directory) &&
-            (stat(pathA.c_str(), &stat_data) == 0 && (stat_data.st_mode & S_IFMT) == S_IFREG))
-        {
-            opensf::os::set_last_error(opensf::win32::Directory);  // Not a directory, it is a file.
-        }
-        else
-        {
-            opensf::os::set_last_error(translated);
-        }
-        return false;
-    }
-    return true;
-}
-
-BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttributes)
-{
-    std::string pathA = FileNormalizePath(lpPathName);
-    if (pathA.empty())
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return false;
-    }
-
-    if (pathA.front() != '/')
-    {
-        char buf[opensf::win32::MaxPath + 1];
-        char* cwd = getcwd(buf, opensf::win32::MaxPath + 1);
-        if (!cwd)
-        {
-            opensf::os::set_last_error(DirGetLastErrorFromErrno());
-            return false;
-        }
-        pathA = std::string(cwd) + "/" + pathA;
-    }
-
-    int mode = S_IRWXU | S_IRWXG | S_IRWXO;
-    if (mkdir(pathA.c_str(), mode) != 0)
-    {
-        opensf::os::set_last_error(DirGetLastErrorFromErrno());
-        return false;
-    }
-    return true;
-}
-
-BOOL RemoveDirectoryW(LPCWSTR lpPathName)
-{
-    std::string pathA = FileNormalizePath(lpPathName);
-    if (pathA.empty())
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return false;
-    }
-
-    if (rmdir_p(pathA.c_str()) != 0)
-    {
-        if (opensf::os::errno_code() != std::errc::no_such_file_or_directory)
-        {
-            opensf::os::set_last_error(DirGetLastErrorFromErrno());
-        }
-        return false;
-    }
-    return true;
-}
-
-#endif
 
 namespace Common
 {
@@ -190,47 +31,29 @@ namespace Common
     const int Directory::DirectoryOperationMaxRetryCount = 50;
     const int Directory::DirectoryOperationRetryIntervalInMillis = 200;
 
-    void Directory::Create(
-        std::wstring const & path)
+    namespace
     {
-        auto ntPath = Path::ConvertToNtPath(path);
-        while (!::CreateDirectoryW(ntPath.c_str(), NULL))
+        namespace fs = std::filesystem;
+
+        using FileAdapters::NativePath;
+        using FileAdapters::SfPath;
+        using FileAdapters::ToWin32Error;
+
+        std::uint32_t CreateDirectories(std::wstring const & path)
         {
-            auto error = opensf::os::last_error_code();
-            switch (error.value())
-            {
-            case opensf::win32::AlreadyExists:
-                if (Directory::Exists(path))
-                {
-                    return;
-                }
-                else
-                {
-                    THROW_FMT(error, "CreateDirectory failed for '{0}'", path);
-                }
+            if (path.empty()) { return opensf::win32::PathNotFound; }
+            std::error_code error;
+            fs::create_directories(NativePath(path), error);
+            return ToWin32Error(error);
+        }
+    }
 
-            case opensf::win32::PathNotFound:
-                {
-                    auto offset = path.find_last_of(Path::GetPathSeparatorChar());
-#if defined(PLATFORM_UNIX)
-                    if (offset == std::wstring::npos)
-                    {
-                        offset = path.find_last_of('\\');
-                    }
-#endif
-                    if (offset == std::wstring::npos)
-                    {
-                        THROW_FMT(error, "CreateDirectory failed for '{0}'", path);
-                    }
-
-                    std::wstring parent = path.substr(0, offset);
-                    Directory::CreateDirectory(parent);
-                    break;
-                }
-
-            default:
-                THROW_FMT(error, "CreateDirectory failed for '{0}'", path);
-            }
+    void Directory::Create(std::wstring const & path)
+    {
+        auto error = CreateDirectories(path);
+        if (error != opensf::win32::Success)
+        {
+            THROW_FMT(opensf::os::windows_error_code(error), "CreateDirectory failed for '{0}'", path);
         }
     }
 
@@ -239,74 +62,19 @@ namespace Common
         return Create2(StringUtility::Utf8ToUtf16(path));
     }
 
-    ErrorCode Directory::Create2(
-        std::wstring const & path)
+    ErrorCode Directory::Create2(std::wstring const & path)
     {
-        bool parentDirectoryCreated = false;
-        auto ntPath = Path::ConvertToNtPath(path);
-        while (!::CreateDirectoryW(ntPath.c_str(), NULL))
+        auto error = CreateDirectories(path);
+        if (error == opensf::win32::PathNotFound || error == opensf::win32::InvalidName)
         {
-            auto error = opensf::os::last_error();
-            switch (error)
-            {
-            case opensf::win32::AlreadyExists:
-                if (Directory::Exists(path))
-                {
-                    return ErrorCodeValue::Success;
-                }
-                else
-                {
-                    return ErrorCode::FromWin32Error(error);
-                }
-
-            case opensf::win32::PathNotFound:
-                {
-                    auto offset = path.find_last_of(Path::GetPathSeparatorChar());
-#if defined(PLATFORM_UNIX)
-                    if (offset == std::wstring::npos)
-                    {
-                        offset = path.find_last_of('\\');
-                    }
-#endif
-                    if (offset == std::wstring::npos || parentDirectoryCreated)
-                    {
-                        return ErrorCodeValue::InvalidDirectory;
-                    }   
-
-                    std::wstring parent = path.substr(0, offset);
-                    ErrorCode err = Directory::Create2(parent);
-                    if (!err.IsSuccess())
-                    {
-                        return err;
-                    }
-                    else
-                    {
-                        parentDirectoryCreated = true;
-                    }
-                    break;
-                }
-
-            case opensf::win32::InvalidName:
-                {
-                    return ErrorCodeValue::InvalidDirectory;
-                }
-
-            default:
-                return ErrorCode::FromWin32Error(error);
-
-            }
+            return ErrorCodeValue::InvalidDirectory;
         }
-        return ErrorCodeValue::Success;
+        return ErrorCode::FromWin32Error(error);
     }
 
     ErrorCode Directory::Delete(std::wstring const & path, bool recursive)
     {
-        return Directory::DeleteInternal(path, recursive, false);
-    }
-
-    ErrorCode Directory::Delete(std::wstring const & path, bool recursive, bool deleteReadOnlyFiles)
-    {
-        return Directory::DeleteInternal(path, recursive, deleteReadOnlyFiles);
+        return Delete(path, recursive, false);
     }
 
     ErrorCode Directory::Delete_WithRetry(std::wstring const & path, bool recursive, bool deleteReadOnlyFiles)
@@ -344,298 +112,117 @@ namespace Common
         return error;
     }
 
-    ErrorCode Directory::DeleteInternal(std::wstring const & path, bool recursive, bool deleteReadOnlyFiles)
+    ErrorCode Directory::Delete(std::wstring const & path, bool recursive, bool deleteReadOnlyFiles)
     {
-        auto ntPath = Path::ConvertToNtPath(path);
-        while (!::RemoveDirectoryW(ntPath.c_str()))
+        auto native = NativePath(path);
+        if (!native.has_filename() || native.filename() == "." || native.filename() == "..")
         {
-            auto winErr = opensf::os::last_error();
-            if (!recursive || winErr != opensf::win32::DirNotEmpty)
-            {
-                if (winErr == opensf::win32::FileNotFound)
-                {
-                    return ErrorCodeValue::DirectoryNotFound;
-                }
-
-                return ErrorCode::FromHResult(opensf::win32::FromWin32(winErr));
-            }
-            else
-            {
-                std::wstring pattern(path);
-                pattern.append(Path::GetPathSeparatorWstr() + L"*");
-                auto find = File::Search(std::move(pattern));
-
-                std::wstring fullPath;
-
-                ErrorCode err;
-                while ((err = find->MoveNext()).IsSuccess())
-                {
-                    auto currentName = &(find->GetCurrent().cFileName[0]);
-                    if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                        ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))
-                    {
-                        // Skip . and ..
-                        continue;
-                    }
-
-                    fullPath = path;
-                    fullPath.append(Path::GetPathSeparatorWstr());
-                    fullPath.append(currentName);
-
-                    if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
-                    {
-                        err = Directory::DeleteInternal(fullPath, recursive, deleteReadOnlyFiles);
-
-                        if (!err.IsSuccess())
-                        {
-                            return err;
-                        }
-                    }
-                    else
-                    {
-                        if (!File::Delete(fullPath, NOTHROW()))
-                        {
-                            bool skipErrorTrace = false;
-                            auto error = opensf::os::last_error();
-                            HRESULT hr = opensf::win32::FromWin32(error);
-                            if(hr == Common::HResultValues::AccessDenied && deleteReadOnlyFiles)
-                            {
-                                FileAttributes::Enum attributes;
-                                ErrorCode attribError = File::GetAttributes(fullPath, attributes);
-                                bool isReadOnlySet = (attributes & FileAttributes::ReadOnly) != 0;
-                                if(attribError.IsSuccess() && isReadOnlySet)
-                                {
-                                    attributes = FileAttributes::Enum(attributes & ~FileAttributes::ReadOnly);
-                                    attribError = File::SetAttributes(fullPath, attributes);
-                                    if (attribError.IsSuccess() && File::Delete(fullPath, NOTHROW()))
-                                    {
-                                        skipErrorTrace = true;
-                                    }
-                                }
-                            }
-
-                            if(!skipErrorTrace)
-                            {
-                                return ErrorCode::FromHResult(hr);
-                            }
-                        }
-                    }
-                }
-                if (err.ToHResult() != opensf::win32::FromWin32(opensf::win32::FileNotFound) && err.ToHResult() != opensf::win32::FromWin32(opensf::win32::NoMoreFiles))
-                {
-                    return err;
-                }
-            }
+            return ErrorCodeValue::InvalidDirectory;
         }
-        return ErrorCodeValue::Success;
+
+        auto error = opensf::os::remove_directory(native, recursive, deleteReadOnlyFiles);
+        if (error == std::errc::no_such_file_or_directory) { return ErrorCodeValue::DirectoryNotFound; }
+        if (error == std::errc::not_a_directory) { return ErrorCodeValue::InvalidDirectory; }
+        return FileAdapters::ToError(error);
     }
 
     bool Directory::Exists(std::string const & path)
     {
-        auto result = ::GetFileAttributesW(Path::ConvertToNtPath(StringUtility::Utf8ToUtf16(path)).c_str());
-        return (result != opensf::win32::InvalidFileAttributes) && ((result & Common::FileAttributes::Directory) != 0);
+        return Exists(StringUtility::Utf8ToUtf16(path));
     }
 
     bool Directory::Exists(std::wstring const & path)
     {
-        auto ntPath = Path::ConvertToNtPath(path);
-        auto result = ::GetFileAttributesW(ntPath.c_str());
-        return (result != opensf::win32::InvalidFileAttributes) && ((result & Common::FileAttributes::Directory) != 0);
+        return try_exists(path).value_or(false);
     }
 
-    ErrorCode Directory::Exists(
-        std::wstring const & path,
-        /* [out] */ bool & exists)
+    Result<bool> Directory::try_exists(std::wstring const & path)
     {
-        auto result = ::GetFileAttributesW(Path::ConvertToNtPath(path).c_str());
-        ErrorCode error(ErrorCodeValue::Success);
-        if (result == opensf::win32::InvalidFileAttributes)
-        {
-            DWORD dwErr = opensf::os::last_error();
-            if (dwErr != opensf::win32::FileNotFound)
-            {
-                error = ErrorCode::FromWin32Error(dwErr);
-
-                Trace.WriteWarning(
-                    TraceSource,
-                    L"Exists",
-                    "Directory Exists error {0}: for {1}.",
-                    error,
-                    path);
-            }
-
-            exists = false;
-        }
-        else
-        {
-            exists = (result & Common::FileAttributes::Directory) != 0;
-        }
-
-        return error;
+        std::error_code error;
+        auto exists = fs::is_directory(NativePath(path), error);
+        if (!error) { return exists; }
+        auto code = ToWin32Error(error);
+        if (code == opensf::win32::FileNotFound) { return false; }
+        return std::unexpected(ErrorCode::FromWin32Error(code));
     }
 
     std::wstring Directory::GetCurrentDirectoryW()
     {
-        std::wstring path;
-        auto winSize = ::GetCurrentDirectoryW(0, NULL);
-        auto stlSize = static_cast<std::size_t>(winSize);
-        path.resize(stlSize);
-
-        if (!::GetCurrentDirectoryW(winSize, const_cast<wchar_t *>(path.data())))
+        std::error_code error;
+        auto path = fs::current_path(error);
+        if (error)
         {
-            auto error = opensf::os::last_error_code();
-            THROW_FMT(error, "GetCurrentDirectory failed for '{0}'", path);
+            THROW_SYSTEM_ERROR(opensf::os::windows_error_code(ToWin32Error(error)), "GetCurrentDirectory failed");
         }
-
-        // Remove the null terminator written by ::GetCurrentDirectory()
-        CODING_ERROR_ASSERT(winSize > 0);
-        path.resize(winSize - 1);
-
-        return path;
+        return SfPath(path);
     }
 
     void Directory::SetCurrentDirectoryW(std::wstring const & path)
     {
-        if (!::SetCurrentDirectoryW(path.c_str()))
+        std::error_code error;
+        auto native = NativePath(path);
+        fs::current_path(native, error);
+        if (error)
         {
-            auto error = opensf::os::last_error_code();
-            THROW_FMT(error, "SetCurrentDirectory failed for '{0}'", path);
+            auto code = ToWin32Error(error);
+            if (error == std::errc::not_a_directory && fs::is_regular_file(native, error))
+            {
+                code = opensf::win32::Directory;
+            }
+            THROW_FMT(opensf::os::windows_error_code(code), "SetCurrentDirectory failed for '{0}'", path);
         }
     }
 
     ErrorCode Directory::Copy(std::wstring const & src, std::wstring const & dest, bool overwrite)
     {
-        ErrorCode err = ErrorCodeValue::Success;
-        if (!Directory::Exists(dest))
+        std::error_code error;
+        auto source = fs::canonical(NativePath(src), error);
+        if (error) { return FileAdapters::ToError(error); }
+        auto destination = fs::absolute(NativePath(dest), error);
+        if (error) { return FileAdapters::ToError(error); }
+        destination = fs::weakly_canonical(destination, error);
+        if (error) { return FileAdapters::ToError(error); }
+        if (std::ranges::starts_with(destination, source)) { return ErrorCodeValue::InvalidDirectory; }
+
+        fs::directory_iterator entry(source, error);
+        if (error) { return FileAdapters::ToError(error); }
+        auto result = Directory::Create2(dest);
+        if (!result.IsSuccess()) { return result; }
+
+        for (; !error && entry != fs::directory_iterator{}; entry.increment(error))
         {
-            err = Directory::Create2(dest);
-            if (!err.IsSuccess())
+            auto name = SfPath(entry->path().filename());
+            if (HasFileLockExtension(name)) { continue; }
+            auto sourcePath = Path::Combine(src, name);
+            auto destinationPath = Path::Combine(dest, name);
+            auto status = entry->status(error);
+            if (error) { break; }
+            if (fs::is_directory(status))
             {
-                return err;
-            }
-        }
-
-        std::wstring pattern(src);
-        pattern.append(Path::GetPathSeparatorWstr() + L"*");
-        auto find = File::Search(std::move(pattern));
-        while ((err = find->MoveNext()).IsSuccess())
-        {
-            auto currentName = &(find->GetCurrent().cFileName[0]);
-            if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)) ||
-                HasFileLockExtension(currentName))
-            {
-                // Skip . and ..
-                continue;
-            }
-
-            std::wstring sourcePath = src;
-            sourcePath.append(Path::GetPathSeparatorWstr());
-            sourcePath.append(currentName);
-
-            std::wstring destinationPath = dest;
-            destinationPath.append(Path::GetPathSeparatorWstr());
-            destinationPath.append(currentName);
-
-            if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
-            {
-                err = Directory::Copy(sourcePath, destinationPath, overwrite);
-                if (!err.IsSuccess())
+                if (entry->is_symlink(error))
                 {
-                    return err;
+                    auto target = fs::canonical(entry->path(), error);
+                    if (error) { break; }
+                    if (std::ranges::starts_with(source, target)) { return ErrorCodeValue::InvalidDirectory; }
                 }
+                if (error) { break; }
+                result = Directory::Copy(sourcePath, destinationPath, overwrite);
             }
-            else
+            else if (fs::is_regular_file(status))
             {
-                if (File::Exists(destinationPath))
-                {
-                    if (overwrite)
-                    {
-                        err = File::Copy(sourcePath, destinationPath, true);
-                        if (!err.IsSuccess())
-                        {
-                            return err;
-                        }
-                    }
-                }
-                else
-                {
-                    err = File::Copy(sourcePath, destinationPath, true);
-                    if (!err.IsSuccess())
-                    {
-                        return err;
-                    }
-                }
+                if (!overwrite && File::Exists(destinationPath)) { continue; }
+                result = File::Copy(sourcePath, destinationPath, overwrite);
             }
+            else { return ErrorCodeValue::AccessDenied; }
+            if (!result.IsSuccess()) { return result; }
         }
-
-        if (err.ToHResult() == opensf::win32::FromWin32(opensf::win32::FileNotFound) || err.ToHResult() == opensf::win32::FromWin32(opensf::win32::NoMoreFiles))
-        {
-            return ErrorCodeValue::Success;
-        }
-        else
-        {
-            return err;
-        }
+        return FileAdapters::ToError(error);
     }
 
-    ErrorCode Directory::MoveFile(const std::wstring& source, const std::wstring& destination, bool overwrite)
+    ErrorCode Directory::Rename(std::wstring const & source, std::wstring const & destination, bool overwrite)
     {
-        auto uncSrc = Path::ConvertToNtPath(source);
-        auto uncDest = Path::ConvertToNtPath(destination);
-
-#if defined(PLATFORM_UNIX)
-        DWORD flag = Common::MoveFileMode::CopyAllowed;
-#else
-        DWORD flag = Common::MoveFileMode::WriteThrough;
-#endif
-        if (overwrite)
-        {
-            bool exists;
-            ErrorCode error = Directory::Exists(uncDest, exists);
-            if (!error.IsSuccess())
-            {
-                Trace.WriteWarning(
-                    TraceSource,
-                    L"MoveFile",
-                    "MoveFile overwrite directory exists failed for {0} to {1}: error={2}",
-                    uncSrc,
-                    uncDest,
-                    error);
-            }
-
-            if (exists)
-            {
-                error = Directory::Delete(uncDest, true);
-                if (!error.IsSuccess())
-                {
-                    Trace.WriteWarning(
-                        TraceSource,
-                        L"MoveFile",
-                        "MoveFile overwrite directory delete failed for {0}: error={1}",
-                        uncDest,
-                        error);
-                    return error;
-                }
-            }
-
-            flag = flag | Common::MoveFileMode::ReplaceExisting;
-        }
-
-        if (!::MoveFileExW(uncSrc.c_str(), uncDest.c_str(), flag))
-        {
-            auto error = opensf::os::last_error();
-            Trace.WriteError(
-                TraceSource,
-                L"MoveFile",
-                "MoveFileEx from {0} to {1} failed: error={2}",
-                uncSrc,
-                uncDest,
-                error);
-            return ErrorCode::FromWin32Error(error);
-        }
-
-        return ErrorCodeValue::Success;
+        auto error = FileAdapters::RenamePath(NativePath(source), NativePath(destination), overwrite, fs::file_type::directory);
+        return FileAdapters::ToError(error);
     }
 
     ErrorCode Directory::SafeCopy(
@@ -658,7 +245,7 @@ namespace Common
             path = L".";
         }
 
-        std::wstring tempFilePath = File::GetTempFileName(path);
+        std::wstring tempFilePath = File::GetTempFileNameW(path);
 
         if(tempFilePath.length() > opensf::win32::MaxPath)
         {
@@ -718,7 +305,7 @@ namespace Common
             return error;
         }
 
-        error = Directory::MoveFile(tempFilePath, dest, overwrite);
+        error = Directory::Rename(tempFilePath, dest, overwrite);
         if (!error.IsSuccess())
         {
             auto err = Directory::Delete(tempFilePath, true);
@@ -735,11 +322,6 @@ namespace Common
         }
 
         return error;
-    }
-
-    ErrorCode Directory::Rename(std::wstring const & src, std::wstring const & dest, bool const overwrite)
-    {
-        return MoveFile(src, dest, overwrite);
     }
 
     ErrorCode Directory::Rename_WithRetry(std::wstring const & src, std::wstring const & dest, bool const overwrite)
@@ -800,12 +382,10 @@ namespace Common
         std::wstring pattern(src);
         pattern.append(Path::GetPathSeparatorWstr() + L"*");
         auto find = File::Search(std::move(pattern));
-        while ((err = find->MoveNext()).IsSuccess())
+        while ((err = find.MoveNext()).IsSuccess())
         {
-            auto currentName = &(find->GetCurrent().cFileName[0]);
-            if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)) ||
-                HasFileLockExtension(currentName))
+            auto const & currentName = find.GetCurrentPath();
+            if (currentName == L"." || currentName == L".." || HasFileLockExtension(currentName))
             {
                 // Skip ., .. and .ReadLock/.WriteLock
                 continue;
@@ -819,7 +399,7 @@ namespace Common
             destinationPath.append(Path::GetPathSeparatorWstr());
             destinationPath.append(currentName);
 
-            if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
+            if ((find.GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
             {
                 err = Directory::Echo(sourcePath, destinationPath, timeout);
                 if (!err.IsSuccess())
@@ -850,143 +430,47 @@ namespace Common
     std::vector<std::wstring> Directory::Find(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
         std::vector<std::wstring> fileList;
-        std::map<std::wstring, WIN32_FIND_DATA> fileListMap = FindWithFileProperties(path, filePattern, expectedFileCount, findRecursively);
-        typedef std::map<std::wstring, WIN32_FIND_DATA>::value_type pair_type;
-
-        std::transform(
-            fileListMap.begin(), 
-            fileListMap.end(), 
-            std::back_inserter(fileList),
-            std::bind (&pair_type::first, std::placeholders::_1));
+        auto entries = FindWithFileProperties(path, filePattern, expectedFileCount, findRecursively);
+        fileList.reserve(entries.size());
+        for (auto const & name : entries | std::views::keys) { fileList.push_back(name); }
 
         return fileList;
     }
 
-    std::map<std::wstring, WIN32_FIND_DATA> Directory::FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
+    std::map<std::wstring, FileProperties> Directory::FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
-        std::map<std::wstring, WIN32_FIND_DATA> fileList;
+        std::map<std::wstring, FileProperties> fileList;
 
-#if defined(PLATFORM_UNIX)
-        std::queue<std::string> directoriesToSearch;
-        std::string pathA, filePatternA;
-        StringUtility::Utf16ToUtf8(path, pathA);
-        StringUtility::Utf16ToUtf8(filePattern, filePatternA);
-
-        // normalize the path
-        std::replace(pathA.begin(), pathA.end(), '\\', '/');
-        if (pathA.back() == '/')
-        {
-            pathA = pathA.substr(0, pathA.length() - 1);
-        }
-
-        directoriesToSearch.push(pathA);
+        std::queue<fs::path> directoriesToSearch;
+        directoriesToSearch.push(NativePath(path));
+        auto pattern = NativePath(filePattern);
 
         while (!directoriesToSearch.empty())
         {
-            std::string currentDirectory = directoriesToSearch.front();
+            auto directory = std::move(directoriesToSearch.front());
             directoriesToSearch.pop();
 
-            DIR *dp = opendir(currentDirectory.c_str());
-            if (!dp) continue;
-            struct dirent entry;
-            struct dirent *dptr = NULL;
-            while (true)
+            std::error_code error;
+            for (fs::directory_iterator it(directory, error); !error && it != fs::directory_iterator{}; it.increment(error))
             {
-                if (readdir_r(dp, &entry, &dptr) || !dptr) break;
-
-                std::string currentName(dptr->d_name);
-                std::string currentPath = currentDirectory + "/" + currentName;
-                std::wstring currentDirectoryW, currentNameW, currentPathW;
-                StringUtility::Utf8ToUtf16(currentDirectory, currentDirectoryW);
-                StringUtility::Utf8ToUtf16(currentName, currentNameW);
-                StringUtility::Utf8ToUtf16(currentPath, currentPathW);
-
-                if (dptr->d_type == DT_REG && GlobMatch(currentName.c_str(), filePatternA.c_str()))
+                // Unlike File::Search, this traversal skips symlinks, including links to directories.
+                std::error_code statusError;
+                auto type = it->symlink_status(statusError).type();
+                if (statusError) { continue; }
+                if (type == fs::file_type::directory && findRecursively)
                 {
-                    WIN32_FIND_DATA findData;
-                    memset(&findData, 0, sizeof(findData));
-                    memcpy(findData.cFileName, currentNameW.c_str(), (currentNameW.length() + 1) * sizeof(wchar_t));
-                    findData.dwFileAttributes = Common::FileAttributes::ReparsePoint;
-                    struct stat stat_data;
-                    if(stat(currentPath.c_str(), &stat_data) == 0)
-                    {
-                        findData.ftCreationTime   = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
-                        findData.ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
-                        findData.ftLastWriteTime  = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
-                        findData.nFileSizeLow     = (DWORD) stat_data.st_size;
-                        findData.nFileSizeHigh    = (DWORD)(stat_data.st_size >> 32);
-
-                        fileList.insert(std::make_pair(currentPathW, findData));
-                    }
-
-                    if(fileList.size() == expectedFileCount)
-                    {
-                        return fileList;
-                    }
+                    directoriesToSearch.push(it->path());
+                    continue;
                 }
-
-                if (dptr->d_type == DT_DIR && findRecursively && strcmp(dptr->d_name, ".") && strcmp(dptr->d_name, ".."))
+                if (type == fs::file_type::regular && opensf::os::file_name_matches(it->path().filename(), pattern))
                 {
-                    directoriesToSearch.push(currentPath);
-                }
-            }
-            closedir(dp);
-        }
-#else
-        std::queue<std::wstring> directoriesToSearch;
-        directoriesToSearch.push(path);
-
-        while(!directoriesToSearch.empty())
-        {
-            std::wstring currentDirectory = directoriesToSearch.front();
-            directoriesToSearch.pop();
-
-            std::wstring fileSearchPattern = Path::Combine(currentDirectory, filePattern);
-            auto findFiles = File::Search(std::move(fileSearchPattern));
-
-            ErrorCode err;
-            while ((err = findFiles->MoveNext()).IsSuccess())
-            {
-                auto fileProperties = findFiles->GetCurrent();
-                auto currentName = &(fileProperties.cFileName[0]);
-
-                if (!(findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory))
-                {
-                    fileList.insert(
-                        std::make_pair(Path::Combine(currentDirectory, currentName), fileProperties));
-
-                    if(fileList.size() == expectedFileCount)
-                    {
-                        return fileList;
-                    }
-                }
-            }
-
-            if(findRecursively)
-            {
-                std::wstring directorySearchPattern = Path::Combine(currentDirectory, L"*");
-                auto findDirectories = File::Search(std::move(directorySearchPattern));
-
-                ErrorCode err2;
-                while ((err2 = findDirectories->MoveNext()).IsSuccess())
-                {
-                    auto currentName = &(findDirectories->GetCurrent().cFileName[0]);
-
-                    if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                        ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))
-                    {
-                        // Skip ., ..
-                        continue;
-                    }
-
-                    if (findDirectories->GetCurrentAttributes() & Common::FileAttributes::Directory)
-                    {
-                        directoriesToSearch.push(Path::Combine(currentDirectory, currentName));
-                    }
+                    FileProperties data;
+                    if (!FileAdapters::ReadProperties(*it, data)) { continue; }
+                    fileList.emplace(SfPath(it->path()), std::move(data));
+                    if (fileList.size() == expectedFileCount) { return fileList; }
                 }
             }
         }
-#endif
 
         return fileList;
     }
@@ -998,26 +482,13 @@ namespace Common
 
     std::vector<std::string> Directory::GetFiles(std::string const & path, std::string const & pattern, bool fullPath, bool topDirectoryOnly)
     {
-        auto pathw = StringUtility::Utf8ToUtf16(path);
-        auto patternw = StringUtility::Utf8ToUtf16(pattern);
-
-        std::vector<std::wstring> resultw;
-        if (topDirectoryOnly)
-        {
-            resultw = GetFilesInternal(pathw, patternw, fullPath);
-        }
-        else
-        {
-            GetFilesHelper(pathw, patternw, fullPath, resultw);
-        }
+        auto resultw = GetFiles(StringUtility::Utf8ToUtf16(path), StringUtility::Utf8ToUtf16(pattern), fullPath, topDirectoryOnly);
 
         std::vector<std::string> result;
         result.reserve(resultw.size());
         for(auto const & ws : resultw)
         {
-            std::string s;
-            StringUtility::Utf16ToUtf8(ws, s);
-            result.emplace_back(std::move(s));
+            result.push_back(StringUtility::Utf16ToUtf8(ws));
         }
 
         return result;
@@ -1055,12 +526,11 @@ namespace Common
         auto findFiles = File::Search(std::move(fileSearchPattern));
 
         ErrorCode err;
-        while ((err = findFiles->MoveNext()).IsSuccess())
+        while ((err = findFiles.MoveNext()).IsSuccess())
         {
-            auto fileProperties = findFiles->GetCurrent();
-            auto currentName = &(fileProperties.cFileName[0]);            
+            auto const & currentName = findFiles.GetCurrentPath();
 
-            if (!(findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory))
+            if (!(findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory))
             {
                 if (fullPath)
                 {
@@ -1118,19 +588,16 @@ namespace Common
         auto findFiles = File::Search(std::move(fileSearchPattern));
 
         ErrorCode err;
-        while ((err = findFiles->MoveNext()).IsSuccess())
+        while ((err = findFiles.MoveNext()).IsSuccess())
         {
-            auto fileProperties = findFiles->GetCurrent();
-            auto currentName = &(fileProperties.cFileName[0]);
-
-            if (((currentName[0] == L'.') && (currentName[1] == 0)) ||
-                ((currentName[0] == L'.') && (currentName[1] == L'.') && (currentName[2] == 0)))                        
+            auto const & currentName = findFiles.GetCurrentPath();
+            if (currentName == L"." || currentName == L"..")
             {
                 // Skip ., ..
                 continue;
             }
 
-            if (findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory)
+            if (findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory)
             {
                 if (fullPath)
                 {
@@ -1152,43 +619,15 @@ namespace Common
         return fileExtension == L".ReaderLock" || fileExtension == L".WriterLock";
     }
 
-    ErrorCode Directory::GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime)
+    Result<DateTime> Directory::last_write_time(std::wstring const & path)
     {
-        WIN32_FILE_ATTRIBUTE_DATA fileAttributes;
-        auto ntPath = Path::ConvertToNtPath(path);
-        if (!::GetFileAttributesExW(ntPath.c_str(), GET_FILEEX_INFO_LEVELS::GetFileExInfoStandard, &fileAttributes))
-        {
-            auto error = opensf::os::last_error();
-            Trace.WriteWarning(
-                TraceSource,
-                L"File.GetLastWriteTime",
-                "GetFileAttributesEx failed with the following error {0}",
-                error);
-            return ErrorCode::FromWin32Error(error);
-        }
-
-        lastWriteTime = Common::DateTimeInterop::FromFileTime(fileAttributes.ftLastWriteTime);
-        Trace.WriteNoise(
-            TraceSource,
-            L"File.GetLastWriteTime",
-            "GetFileAttributesEx got file time {0} and set last writetime to {1}",
-            fileAttributes.ftLastWriteTime.dwLowDateTime,
-            lastWriteTime);
-
-        return ErrorCodeValue::Success;
+        return FileAdapters::LastWriteTime(NativePath(path));
     }
 
     bool Directory::IsSymbolicLink(std::wstring const & path)
     {
-        if(Directory::Exists(path))
-        {
-            DWORD attribs = ::GetFileAttributesW(path.c_str());
-            if(attribs & Common::FileAttributes::ReparsePoint)
-            {
-                return true;
-            }
-        }
-        return false;
+        auto entry = opensf::os::metadata(NativePath(path));
+        return entry && entry->symlink && entry->type == fs::file_type::directory;
     }
 
     std::int64_t Directory::GetSize(std::wstring const & path)
@@ -1200,128 +639,25 @@ namespace Common
 
         std::vector<std::wstring> files = GetFiles(path, L"*", true, false);
 
-        ErrorCode error(ErrorCodeValue::Success);
         std::int64_t accumulator = 0;
-        std::int64_t size = 0;
         for (auto& file : files)
         {
-            error = File::GetSize(file, size);
-            if (!error.IsSuccess())
+            auto size = File::size(file);
+            if (!size)
             {
                 Trace.WriteWarning(
                     TraceSource,
                     L"GetDirectorySize",
                     "GetDirectorySize could not get size of file={0} error={1}. Cumulative size may be inaccurate.",
                     file,
-                    error);
+                    size.error());
 
                 continue;
             }
 
-            accumulator += size;
+            accumulator += *size;
         }
 
         return accumulator;
-    }
-
-#define DllImport __declspec( dllimport )
-#define ERROR_MESSAGE_BUFFER_SIZE 2048
-
-#if defined(PLATFORM_UNIX)
-    int Directory::TryZipDirectory(
-        wchar_t const * srcDirectoryPath,
-        wchar_t const * destZipFileName,
-        wchar_t * errorMessageBuffer,
-        int errorMessageBufferSize)
-    {
-        return Zip::TryZipDirectory(srcDirectoryPath, destZipFileName, errorMessageBuffer, errorMessageBufferSize);
-    }
-#else
-extern "C" DllImport int TryZipDirectory(
-    wchar_t const * srcDirectoryPath, 
-    wchar_t const * destZipFileName, 
-    wchar_t * errorMessageBuffer, 
-    int errorMessageBufferSize);
-#endif
-
-    ErrorCode Directory::CreateArchive(
-        std::wstring const & src,
-        std::wstring const & dest)
-    {
-        wchar_t errMessageBuffer[ERROR_MESSAGE_BUFFER_SIZE];
-
-        auto err = TryZipDirectory(
-            src.c_str(),
-            dest.c_str(),
-            &errMessageBuffer[0], 
-            ERROR_MESSAGE_BUFFER_SIZE);
-
-        bool success = (err == 0);
-
-        if (!success)
-        {
-            auto msg = wformatString(GET_COMMON_RC( Zip_Failed ), src, dest);
-            msg.append(L"\n");
-            msg.append(GET_COMMON_RC( Win_Long_Paths ));
-            msg.append(L"\n");
-            msg.append(std::wstring(std::move(&errMessageBuffer[0])));
-
-            Trace.WriteWarning(TraceSource, "{0}", msg);
-
-            return ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
-        }
-        else
-        {
-            return ErrorCodeValue::Success;
-        }
-    }
-
-#if defined(PLATFORM_UNIX)
-    int Directory::TryUnzipDirectory(
-        wchar_t const * srcFileName,
-        wchar_t const * destDirectoryPath,
-        wchar_t * errorMessageBuffer,
-        int errorMessageBufferSize)
-    {
-        return Zip::TryUnzipDirectory(srcFileName, destDirectoryPath, errorMessageBuffer, errorMessageBufferSize);
-    }
-#else
-extern "C" DllImport int TryUnzipDirectory(
-    wchar_t const * srcFileName,
-    wchar_t const * destDirectoryPath,
-    wchar_t * errorMessageBuffer,
-    int errorMessageBufferSize);
-#endif
-
-    ErrorCode Directory::ExtractArchive(
-        std::wstring const & src,
-        std::wstring const & dest)
-    {
-        wchar_t errMessageBuffer[ERROR_MESSAGE_BUFFER_SIZE];
-
-        auto err = TryUnzipDirectory(
-            src.c_str(),
-            dest.c_str(),
-            &errMessageBuffer[0], 
-            ERROR_MESSAGE_BUFFER_SIZE);
-
-        bool success = (err == 0);
-
-        if (!success)
-        {
-            auto msg = wformatString(GET_COMMON_RC( Unzip_Failed ), src, dest);
-            msg.append(L"\n");
-            msg.append(GET_COMMON_RC( Win_Long_Paths ));
-            msg.append(L"\n");
-            msg.append(std::wstring(std::move(&errMessageBuffer[0])));
-
-            Trace.WriteWarning(TraceSource, "{0}", msg);
-
-            return ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
-        }
-        else
-        {
-            return ErrorCodeValue::Success;
-        }
     }
 }

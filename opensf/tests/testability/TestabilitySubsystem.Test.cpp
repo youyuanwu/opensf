@@ -71,10 +71,8 @@ int main()
 
         // FabricNode normally creates the settings file before opening Testability.
         expect(!open(*subsystem).IsSuccess()) << fatal;
-        File settings;
         auto const path = Path::Combine(workDir, Transport::UnreliableTransportConfig::SettingsFileName);
-        expect(settings.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
-        settings.Close();
+        expect(File::open(path, {FileMode::CreateNew, FileAccess::Write}).has_value()) << fatal;
         subsystem = TestabilitySubsystemFactory(parameters);
         expect(open(*subsystem).IsSuccess()) << fatal;
 

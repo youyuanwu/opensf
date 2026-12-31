@@ -4,23 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/Directory.h"
-#include <stddef.h>
-#include <sys/types.h>
 #include "Common/Config.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
+#include "Common/FileAdapters.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
-
-#if defined(PLATFORM_UNIX)
-#include "Common/File.Linux.h"
-#include <sys/stat.h>
-#endif
 
 import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.file;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -78,10 +72,12 @@ namespace Common
     struct Cases : DirectoryTest
     {
         void ArchiveTest();
+        void ArchivePathsTest();
+        void ArchiveFailureTest();
         void DeleteTest();
         void GetSubDirectoriesTest();
         void GetFilesInDirectoriesTest();
-        void DirectoryPermissionsTest();
+        void ReplaceDirectoryTest();
     };
 
     void Cases::ArchiveTest()
@@ -128,48 +124,19 @@ namespace Common
 
         VerifyFileExists(zip);
 
-        File srcFile;
-        error = srcFile.TryOpen(zip, FileMode::Open, FileAccess::Read, FileShare::None, FileAttributes::Normal);
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip, error).c_str()) << fatal;
-
-        File destFile;
-        error = destFile.TryOpen(zip2, FileMode::CreateNew, FileAccess::Write, FileShare::None, FileAttributes::Normal);
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryOpen {0} failed: {1}", zip2, error).c_str()) << fatal;
-
-        std::size_t bufferSize = 64 * 1024;
-        std::vector<std::byte> buffer;
-        buffer.resize(bufferSize);
-
-        Win32ULong bytesRead = 0;
-        Win32ULong totalBytesRead = 0;
-
-        do
+        auto srcFile = File::open(zip);
+        auto destFile = File::open(zip2, {FileMode::CreateNew, FileAccess::Write});
+        expect(srcFile && destFile) << fatal;
+        std::vector<std::byte> buffer(64 * 1024);
+        for (;;)
         {
-            error = srcFile.TryRead2(buffer.data(), static_cast<int>(buffer.size()), bytesRead);
-            expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("TryRead2 failed: {0}", error).c_str()) << fatal;
-
-            if (error.IsSuccess() && bytesRead > 0)
-            {
-                totalBytesRead += bytesRead;
-
-                Trace.WriteInfo("ArchiveTest", "Read {0} bytes: total={1}", bytesRead, totalBytesRead);
-
-                Win32ULong bytesWritten;
-                error = destFile.TryWrite2(buffer.data(), bytesRead, bytesWritten);
-                expect(error.IsSuccess() && bytesWritten == bytesRead) << Common::formatString("{0}", wformatString("TryRead2 failed: {0} read={1} written={2}", error, bytesRead, bytesWritten).c_str()) << fatal;
-            }
-            else
-            {
-                Trace.WriteInfo("ArchiveTest", "Read failed bytes: error={0} read={1} total={2}", error, bytesRead, totalBytesRead);
-            }
-
-        } while (bytesRead > 0);
-
-        error = srcFile.Close2();
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Close2 {0} failed: {1}", zip, error).c_str()) << fatal;
-
-        error = destFile.Close2();
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Close2 {0} failed: {1}", zip2, error).c_str()) << fatal;
+            auto count = srcFile->read(buffer);
+            expect(count.has_value()) << fatal;
+            if (*count == 0) { break; }
+            expect(destFile->write_all(std::span(buffer).first(*count)).has_value()) << fatal;
+        }
+        expect(srcFile->close().has_value()) << fatal;
+        expect(destFile->close().has_value()) << fatal;
 
         VerifyFileExists(zip2);
 
@@ -191,6 +158,80 @@ namespace Common
             fileCount,
             subDirCount,
             subDirDepth);
+    }
+
+    void Cases::ArchivePathsTest()
+    {
+        auto root = Path::GetFullPath(GetTestRootDir());
+        auto source = Path::Combine(root, L"\u4e2d");
+        auto archive = Path::Combine(root, L"\U0001f30d.sfpkg");
+        auto target = Path::Combine(root, L"expanded");
+        Directory::Create(source);
+        expect(Directory::CreateArchive(source, archive).IsSuccess()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsSuccess()) << fatal;
+        expect(std::filesystem::is_empty(FileAdapters::NativePath(target)));
+
+        auto nested = Path::Combine(std::wstring(130, L'a'), std::wstring(130, L'b'));
+        auto relative = Path::Combine(nested, L"\u4e2d\U0001f30d.bin");
+        auto file = Path::Combine(source, relative);
+        auto result = Path::Combine(target, relative);
+        Directory::Create(Path::Combine(source, nested));
+        Directory::Create(Path::Combine(target, nested));
+        std::vector<std::byte> payload(128 * 1024 + 1, std::byte{0xab});
+        payload.back() = std::byte{0};
+        expect(File::write_file(file, payload).has_value()) << fatal;
+        expect(File::Touch(result).IsSuccess()) << fatal;
+        auto time = opensf::os::to_file_time(std::chrono::sys_days(std::chrono::year(2021)/1/1));
+        std::filesystem::last_write_time(FileAdapters::NativePath(file), time);
+        std::filesystem::last_write_time(FileAdapters::NativePath(Path::Combine(source, nested)), time);
+
+        expect(Directory::CreateArchive(source, archive).IsSuccess()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsSuccess()) << fatal;
+        expect(File::read_file(result) == payload);
+        expect(std::filesystem::last_write_time(FileAdapters::NativePath(result)) == time);
+        expect(std::filesystem::last_write_time(FileAdapters::NativePath(Path::Combine(target, nested))) == time);
+    }
+
+    void Cases::ArchiveFailureTest()
+    {
+        auto source = Path::Combine(GetTestRootDir(), L"source");
+        auto archive = Path::Combine(GetTestRootDir(), L"broken.zip");
+        auto target = Path::Combine(GetTestRootDir(), L"target");
+        auto original = Directory::GetCurrentDirectory();
+        auto error = Directory::CreateArchive(source, archive);
+        expect(error.IsError(ErrorCodeValue::OperationFailed) && !error.Message.empty());
+        expect(Directory::GetCurrentDirectory() == original);
+        VerifyFileNotExists(archive);
+
+        Directory::Create(source);
+        std::string_view content = "archived contents";
+        expect(File::write_file(Path::Combine(source, L"entry"), std::as_bytes(std::span(content))).has_value()) << fatal;
+        expect(Directory::CreateArchive(source, archive).IsSuccess()) << fatal;
+        auto bytes = File::read_text(archive);
+        expect(bytes.has_value()) << fatal;
+
+        // A checksum failure must not replace an existing file with partial output.
+        auto corrupt = *bytes;
+        auto central = corrupt.find("PK\001\002");
+        expect(central != std::string::npos && central + 16 < corrupt.size()) << fatal;
+        corrupt[14] ^= 1;
+        corrupt[central + 16] ^= 1;
+        Directory::Create(target);
+        auto existing = Path::Combine(target, L"entry");
+        expect(File::Touch(existing).IsSuccess()) << fatal;
+        expect(File::write_file(archive, std::as_bytes(std::span(corrupt))).has_value()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsError(ErrorCodeValue::OperationFailed));
+        expect(File::size(existing) == 0);
+        expect(Directory::GetFiles(target).size() == 1);
+
+        // Change the same-length name in both the local header and the central directory.
+        for (auto pos = bytes->find("entry"); pos != std::string::npos; pos = bytes->find("entry", pos + 5))
+        {
+            bytes->replace(pos, 5, "..\\up");
+        }
+        expect(File::write_file(archive, std::as_bytes(std::span(*bytes))).has_value()) << fatal;
+        expect(Directory::ExtractArchive(archive, target).IsError(ErrorCodeValue::OperationFailed));
+        VerifyFileNotExists(Path::Combine(GetTestRootDir(), L"up"));
     }
 
     void Cases::DeleteTest()
@@ -332,72 +373,40 @@ namespace Common
         expect(fileCount == subDirectoriesFiles.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", fileCount, subDirectoriesFiles.size()).c_str()) << fatal;
     }
 
-#if defined(PLATFORM_UNIX)
-    void Cases::DirectoryPermissionsTest()
+    void Cases::ReplaceDirectoryTest()
     {
-        Trace.WriteInfo(DirectoryTest::TestSource, "*** DirectoryPermissionsTest");
-
-        auto testDir = Path::Combine(GetTestRootDir(), L"Directory.test");
-
-        int fileCount = 1;
-        int subDirCount = 1;
-        int subDirDepth = 0;
-
-        CreateTestDirectory(
-            testDir,
-            L"MyFile",
-            L"MySubDir",
-            fileCount,
-            subDirCount,
-            subDirDepth);
-
-        VerifyTestDirectoryExists(
-            testDir,
-            L"MyFile",
-            L"MySubDir",
-            fileCount,
-            subDirCount,
-            subDirDepth);
-
-        std::string pathA = FileNormalizePath(Path::ConvertToNtPath(testDir).c_str());
-        struct stat stat_data;
-        expect(stat(pathA.c_str(), &stat_data) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
-        // Directory::Create requests 0777; the process umask determines the actual mode.
-        mode_t mask = umask(0777);
-        umask(mask);
-        expect((stat_data.st_mode & 0777) == (0777 & ~mask)) << fatal;
-
-        auto path = Path::Combine(Directory::GetCurrentDirectory(), testDir);
-        expect(Directory::Exists(path)) << "Directory doesn;t exist" << fatal;
-        auto error = File::AllowAccessToAll(path);
-        Trace.WriteInfo("DirectoryPermissionsTest", "SetAttributes for {0} completed with {1}", testDir, error);
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Unable to set permissions for the directory {0}", testDir).c_str()) << fatal;
-        struct stat stat_data_1;
-        expect(stat(pathA.c_str(), &stat_data_1) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
-        int mode1 = stat_data_1.st_mode;
-        // Permission should be 777
-        expect(mode1 & S_IRUSR) << "User reda permission not set" << fatal;
-        expect(mode1 & S_IWUSR) << "User write permission not set" << fatal;
-        expect(mode1 & S_IXUSR) << "User execute permission not set" << fatal;
-        expect(mode1 & S_IRGRP) << "Group read permission not set" << fatal;
-        expect(mode1 & S_IXGRP) << "Group execute permission not set" << fatal;
-        expect(mode1 & S_IWGRP) << "Group write permission not set" << fatal;
-        expect(mode1 & S_IROTH) << "Others read permission not set" << fatal;
-        expect(mode1 & S_IXOTH) << "Others read permission not set" << fatal;
-        expect(mode1 & S_IWOTH) << "Others write permission not set" << fatal;
+        auto source = Path::Combine(GetTestRootDir(), L"\u4e2d\U0001f30d");
+        auto target = Path::Combine(GetTestRootDir(), L"target");
+        auto oldFile = Path::Combine(target, L"old");
+        auto newFile = Path::Combine(target, L"new");
+        Directory::Create(source);
+        Directory::Create(target);
+        expect(File::Touch(Path::Combine(source, L"new")).IsSuccess()) << fatal;
+        expect(File::Touch(oldFile).IsSuccess()) << fatal;
+        expect(Directory::try_exists(source) == true);
+        expect(Directory::try_exists(oldFile) == false);
+        expect(Directory::last_write_time(source).has_value());
+        expect(!Directory::Rename(source, target).IsSuccess());
+        expect(!Directory::Rename(Path::Combine(source, L"missing"), target, true).IsSuccess());
+        expect(File::Exists(oldFile) && Directory::Exists(source));
+        expect(Directory::Rename(source, target, true).IsSuccess()) << fatal;
+        expect(!Directory::Exists(source) && File::Exists(newFile) && !File::Exists(oldFile));
+        expect(!Directory::Delete(target, false).IsSuccess());
+        expect(File::SetAttributes(newFile, FileAttributes::ReadOnly).IsSuccess()) << fatal;
+        expect(Directory::Delete(target, true, true).IsSuccess());
+        expect(!Directory::Exists(target));
     }
-#endif
 
     static const boost::ut::suite<"DirectoryTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
         "DirectoryTestSuite/ArchiveTest"_test = [] { Cases().ArchiveTest(); };
+        "DirectoryTestSuite/ArchivePathsTest"_test = [] { Cases().ArchivePathsTest(); };
+        "DirectoryTestSuite/ArchiveFailureTest"_test = [] { Cases().ArchiveFailureTest(); };
         "DirectoryTestSuite/DeleteTest"_test = [] { Cases().DeleteTest(); };
         "DirectoryTestSuite/GetSubDirectoriesTest"_test = [] { Cases().GetSubDirectoriesTest(); };
         "DirectoryTestSuite/GetFilesInDirectoriesTest"_test = [] { Cases().GetFilesInDirectoriesTest(); };
-#if defined(PLATFORM_UNIX)
-        "DirectoryTestSuite/DirectoryPermissionsTest"_test = [] { Cases().DirectoryPermissionsTest(); };
-#endif
+        "DirectoryTestSuite/ReplaceDirectoryTest"_test = [] { Cases().ReplaceDirectoryTest(); };
     };
     }
 
@@ -421,15 +430,10 @@ namespace Common
         {
             auto fileName = Path::Combine(rootDirName, wformatString("{0}{1}{2}", fileNamePrefix, fx, fileExt));
 
-            File file;
-            auto error = file.TryOpen(fileName, FileMode::OpenOrCreate, FileAccess::Write);
-            expect(error.IsSuccess()) << Common::formatString("TryOpen({0}) error={1}", fileName, error) << fatal;
-
-            file.Write(
-                reinterpret_cast<const void*>(fileName.c_str()), 
-                static_cast<int>(fileName.size() * sizeof(wchar_t)));
-            file.Flush();
-            file.Close();
+            auto file = File::open(fileName, {FileMode::OpenOrCreate, FileAccess::Write});
+            expect(file.has_value()) << fatal;
+            expect(file->write_all(std::as_bytes(std::span(fileName))).has_value()) << fatal;
+            expect(file->flush().has_value()) << fatal;
         }
 
         for (int dx=0; dx<subDirCount; ++dx)

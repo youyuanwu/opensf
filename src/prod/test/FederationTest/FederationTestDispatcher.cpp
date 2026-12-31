@@ -1663,20 +1663,13 @@ bool FederationTestDispatcher::SetTicketStore(StringCollection const & params)
 
     auto fileName = Path::Combine(ticketPath, nodeId.ToString() + L".tkt");
 
-    File ticketFile;
-    auto error = ticketFile.TryOpen(fileName, FileMode::Create, FileAccess::Write, FileShare::None);
-    if (!error.IsSuccess())
+    DateTime tickets[]{state.getGlobalTicket(), state.getSuperTicket()};
+    auto written = File::write_file(fileName, std::as_bytes(std::span(tickets)));
+    if (!written)
     {
-        TestSession::WriteError(TraceSource, "Failed to open ticket file {0}:{1}", fileName, error);
+        TestSession::WriteError(TraceSource, "Failed to write ticket file {0}:{1}", fileName, written.error());
         return false;
     }
-    
-    auto global = state.getGlobalTicket();
-    auto super = state.getSuperTicket();
-
-    ticketFile.Write(&global, sizeof(DateTime));
-    ticketFile.Write(&super, sizeof(DateTime));
-
     return true;
 }
 

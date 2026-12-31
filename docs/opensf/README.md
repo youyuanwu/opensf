@@ -26,7 +26,7 @@ prerequisites and run from the repository root:
 
 ```sh
 sudo apt install git curl zip unzip tar build-essential pkg-config ninja-build clang lld libc++-dev libc++abi-dev \
-    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libminizip-dev libssh2-1-dev libxml2-dev \
+    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libssh2-1-dev libxml2-dev \
     libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
@@ -1235,12 +1235,45 @@ and SF's UTF-16 strings at the Common boundary.
 
 | Module | Operations |
 | --- | --- |
-| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime, processor count and secure buffer erasure |
+| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory and page size in bytes, uptime, processor count and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
 | `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
+| `opensf.os.file` | Move-only files, byte-span transfers, positional writes, direct and write-through I/O, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
+| `opensf.os.block_file` | Preallocation without changing EOF, hole punching and batched extent queries on Linux. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
-| `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
+| `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
+
+Use `std::filesystem` for ordinary path operations. Use `opensf::os::file`
+when an operation needs an open file, sharing protection or durability:
+
+```cpp
+import std;
+import opensf.os.file;
+
+std::expected<void, std::error_code> save(
+    std::filesystem::path const & path, std::span<std::byte const> bytes)
+{
+    namespace os = opensf::os;
+    auto file = os::file::open(path, {os::file_access::read_write,
+        os::file_creation::create_always, os::file_lock::exclusive});
+    if (!file) { return std::unexpected(file.error()); }
+    if (auto written = file->write_all(bytes); !written) { return written; }
+    if (auto flushed = file->flush(); !flushed) { return flushed; }
+    return file->close();
+}
+```
+
+The [module interface](../../opensf/modules/os/file.cppm) exports only
+standard C++ types and OpenSF declarations. The implementation uses the
+header-only LLFIO target privately so standalone and SF builds each compile
+it with their own `wchar_t` ABI. LLFIO transfers use explicit offsets;
+`file` maintains the sequential position and synchronizes it with the
+kernel when a native handle is shared. `borrow` never closes the supplied
+handle; `adopt` takes ownership. Acquire locks before truncation.
+`rename_no_replace` and `exchange_paths` require atomic native operations,
+not a check followed by a rename or a link/unlink fallback. Windows returns
+`operation_not_supported` for exchange.
 
 `Common/StackTrace.h` needs only `<string>` on Linux. It keeps `CONTEXT`
 opaque for compatibility. Capture frames through `opensf.os.diagnostics`
@@ -1296,7 +1329,15 @@ SF-specific bridges such as PID-backed `Handle` and Windows jobs belong in
 Common's selected `ProcessUtility.Linux.cpp` and `ProcessUtility.Windows.cpp`,
 not in portable process code. The native SF graph itself still targets Linux.
 
-After configuring `linux-dev`, build the same OS test without the SF headers,
+Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
+`Path.Test.cpp` without platform conditionals. Linux-specific SF checks
+such as the directory creation mask belong in `Directory.Linux.Test.cpp`.
+The shared `OpenSF.Os.Test` exercises the OS contracts. CMake adds
+`OpenSF.Os.Linux.Test` for descriptor flags, permissions, direct I/O and
+access diagnostics, or `OpenSF.Os.Windows.Test` for extended paths, native
+handle duplication, sharing and volume flushing.
+
+After configuring `linux-dev`, build the same OS tests without the SF headers,
 platform definitions, short `wchar_t` or PAL runtime:
 
 ```sh
@@ -1308,7 +1349,7 @@ ctest --test-dir out/build/os-dev --output-on-failure
 ```
 
 For a standalone toolchain provide CMake 4.5 or newer, C++23 `import std`, Asio,
-reproc++, whereami and (for tests) bext-ut. The standalone project does not
+LLFIO, reproc++, whereami and (for tests) bext-ut. The standalone project does not
 need stdexec or the Linux SF dependencies.
 
 ### Tracking platform checks
@@ -1374,11 +1415,102 @@ directly instead of including `Common/InternalComContracts.h`.
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the
 native build. Both the unsuffixed and `W`-suffixed directory and temporary
-path calls use the existing Unicode entry points. Keep raw Linux file calls
-in [File.Linux.h](../../src/prod/src/Common/File.Linux.h) and its adapters.
-Use `opensf.win32.records` for the file records. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
-accessing the find record. `File::NativeHandle` preserves the opaque handle
-type; constructing a `File` from an existing handle borrows it.
+path calls use the existing Unicode entry points.
+
+Keep [File.h](../../src/prod/src/Common/File.h) and
+[File.cpp](../../src/prod/src/Common/File.cpp) platform independent.
+Common translates SF options, paths and error codes and uses `std::filesystem`
+for traversal. The [OS file module](../../opensf/modules/os/file.cppm) owns
+native operations. It preserves write-only access and 0644 creation before
+umask on Linux and the requested sharing mask on Windows. The Windows
+installer calls `opensf::os::flush_volume` to flush a drive after extraction.
+
+[FileAdapters.h](../../src/prod/src/Common/FileAdapters.h) declares the
+helpers `Common::File`, `Common::Directory` and `Common::Path` share to
+convert UTF-16 paths and error codes, read metadata and apply SF rename
+rules. `PathFromUtf16` converts text without changing path components.
+`NativePath` also applies native separators and Windows extended path
+prefixes for filesystem access.
+Linux remote copies use `ScpFileTransfer::Copy`
+separately from local `File::Copy`.
+
+`Common::File::open(path, options)` returns a move-only file in
+`Common::Result<File>`. Pass a native `std::filesystem::path`
+or an SF UTF-16 string. Use `read` and `write` with byte spans when the caller
+needs a partial count, and `read_exact` or `write_all` when the entire buffer
+must transfer. A successful zero-byte read on a nonempty span means EOF;
+`read_exact` reports premature EOF as an error. `read_file`, `write_file`
+and `read_text` handle whole files. `read_text` accepts a byte limit checked
+before allocation. Use `flush()` explicitly for durable writes and `close()`
+when close errors matter; otherwise destruction closes the file.
+
+`Common::Result<T>` is `std::expected<T, Common::ErrorCode>`, available
+from [Result.h](../../src/prod/src/Common/Result.h) or `opensf.common.error`.
+`Common::File` translates `std::error_code` from `opensf::os` at the API
+boundary. Use `if (!result) { return result.error(); }` to propagate a
+failure, or `result.error_or(ErrorCodeValue::Success)` when only the status
+matters. `File::require` throws `std::system_error` for legacy callers.
+`GetHandle()` returns a borrowed
+`std::intptr_t` token; convert it to the OS type only at a native call.
+Constructing a `File` from it borrows rather than adopts it.
+`FabricFileOpen` and `FabricFileOpenEx` return a caller-owned duplicate
+(close-on-exec on Linux). XML streams own a `File` and translate counts,
+seek offsets and errors at the COM boundary.
+
+`FileReaderLock`, `FileWriterLock` and `ExclusiveFile` share the
+[file lock implementation](../../src/prod/src/Common/FileLock.cpp).
+`opensf::os::file::open` applies the requested shared or exclusive lock
+before returning the handle. A zero timeout makes one attempt. `ExclusiveFile`
+locks the supplied file directly, without creating a writer marker.
+
+Reader and writer locks coordinate through a separate file so the protected
+object can be replaced. Windows uses `.ReaderLock` and `.WriterLock` beside
+the object for compatibility with managed ImageStore. POSIX keeps `.RWLock`
+files under `<ObjectFolder>/file.lock` so waiters never lock different inodes
+after an unlink. Writers remove their `.WriteInProgress` (Windows: `.WriterLock`)
+marker before releasing the lock. If a writer exits without doing so, readers
+return `CorruptedImageStoreObjectFound` until a writer completes recovery.
+
+Common passes UTF-16 code units to `std::filesystem` via `std::u16string`,
+not Linux wide-character APIs. `File::Search`
+and `Directory::FindWithFileProperties` return `Common::FileProperties`
+with a UTF-16 name, attributes, a 64-bit size and SF timestamps. Linux
+reports inode status-change time in `creationTime` for compatibility.
+`File::Search` snapshots matching entries and follows links for target
+attributes; `Directory::FindWithFileProperties` skips links during traversal.
+Only symlinks carry `ReparsePoint`. Keep handle-based queries on the open descriptor:
+the pathname may have been replaced since the file was opened.
+
+`Path::GetFullPath` normalizes `.` and `..` lexically, without resolving
+symlinks or requiring the target to exist. Keep SF drive and `//server`
+prefixes outside the native path parser. Use `Path::Combine` for SF strings:
+it appends a rooted second argument instead of replacing the first. SF also
+recognizes backslashes and colons when extracting filenames on Linux.
+
+Use `Directory::try_exists` when a failed lookup must be distinguished
+from a non-directory, and `Directory::Exists` for a simple Boolean check.
+`Directory::last_write_time`, `Path::qualify` and `Path::temp_path` also
+return `Common::Result<T>`. The temporary path includes a trailing separator;
+on POSIX, `TMPDIR` need not exist yet.
+
+`Directory::CreateArchive` and `Directory::ExtractArchive` use libzip for
+ZIP and `.sfpkg` files. Creation walks the supplied root without changing
+the process working directory. Entries use UTF-8 names relative to that
+root, including empty directories. Extraction accepts both path separators,
+rejects rooted paths and parent traversal, and replaces files only after
+reading each entry successfully. ZIP timestamps have two-second resolution.
+
+Directory copies skip SF lock files. File copies lock the destination before
+truncating it and apply permissions before `IN_CLOSE_WRITE`, which
+`std::filesystem::copy_file` cannot guarantee. `opensf::os::rename_no_replace`
+performs an atomic no-overwrite move. To replace a nonempty directory,
+`opensf::os::replace_directory` uses atomic exchange on Linux. Windows
+stages the old directory beside the destination and attempts to restore it
+if publication fails; this is not an atomic exchange.
+Directory deletion honors `recursive` and does not follow symlinks.
+File deletion uses `opensf::os::unlink_file` so it cannot remove
+an empty directory.
+
 Use `Common::FileMode`,
 `FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
 for file operations. File access, sharing and attribute flags use the
@@ -1749,8 +1881,8 @@ retain their throwing string conversions.
 `std::error_code` for filesystem failures and `std::expected` for fallible
 values. Translate to `ktl::StatusCode` at the KTL interface, not in the native
 helpers. Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
-failures. `KTextFile` reads a binary
-file through a scoped `std::FILE`, decodes UTF-8 once or reads BOM-tagged
+failures. `KTextFile` opens and sizes the file through `opensf::os::file`,
+decodes UTF-8 once or reads BOM-tagged
 UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
 Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return
 `std::vector<std::byte>`. `ReadRawBinary` copies all
@@ -1761,21 +1893,27 @@ UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
 entry points use the same Linux implementation. Directory enumeration returns
 `std::vector<std::wstring>` names of regular files or directories, without
 following symlinks. `QueryFullFileAttributes` and its coroutine counterpart
-follow symlinks using `stat` and leave the result unchanged on failure.
+follow symlinks using `opensf::os::storage_info` and leave the result unchanged on failure.
 `KVolumeNamespace::FileMetadata` reports logical and allocated bytes, a
 directory flag, and Unix access, write and status-change times. The change
 time is not a creation time. Removal is nonrecursive.
-`mkdir` retains the requested 0775 mode before umask, and
-`renameat2` supports atomic no-overwrite renames.
+`opensf::os::create_directory` applies mode 0775 before umask on Linux.
+Renames use `opensf::os::rename_replace` or `opensf::os::rename_no_replace`
+so the no-overwrite decision remains atomic.
 
 `KBlockFile` and the physical logger copy path views before queuing work.
 The logger keeps the existing UTF-16 master-block fields, including the
 15-character log type plus terminator. Allocation ranges and stream metadata
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
-Its `O_DIRECT` descriptor stays open across renames. Sizing, preallocation,
-hole punching and batched FIEMAP queries run on KTL workers, without NT
-events. KXM handles asynchronous vectored transfers and flushes, using
+`opensf::os::file` opens the file with direct I/O, optional write-through
+and mode `0700` before umask. KXM borrows the descriptor and releases its
+token before the file closes. The [block-file module](../../opensf/modules/os/block_file.cppm)
+keeps `fallocate` and FIEMAP out of KTL. KTL combines adjacent logical
+extents for allocation queries. Direct KXM mappings also require physical
+contiguity. When growing a non-sparse file, KTL explicitly writes and
+flushes aligned zeroes because direct reads bypass filesystem zero filling.
+KXM handles asynchronous vectored transfers and flushes, using
 filesystem offsets or mapped physical extents. The thread pool binds each
 KXM file to its completion queue. User-space reads and writes,
 including scatter/gather, share a separate process-lifetime `opensf::worker_pool`.
@@ -1789,8 +1927,8 @@ posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
 borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)
 owns that token and binds a replacement to the same port and key before
-releasing the old token. `LinuxBlockFile` owns the POSIX descriptor across
-the switch to filesystem I/O. Use a filesystem supporting
+releasing the old token. The same descriptor stays open across the switch
+to filesystem I/O. Use a filesystem supporting
 direct I/O, sparse files and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
@@ -2780,9 +2918,12 @@ package and backports the [standalone error-code fix](https://github.com/NVIDIA/
 The `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-UUID, OpenSSL, zlib, minizip, libssh2, libxml2, ICU and LTTng come from the
-system packages listed above. An [empty OpenSSL overlay](../../opensf/vcpkg/ports/openssl)
-prevents transitive vcpkg dependencies from building another copy. CMake checks
+UUID, OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
+system packages listed above. The manifest builds libzip without its optional
+compression and encryption backends. Empty overlays for
+[OpenSSL](../../opensf/vcpkg/ports/openssl) and [zlib](../../opensf/vcpkg/linux-ports/zlib)
+prevent transitive vcpkg dependencies from building another copy. The native
+CMake build selects the zlib overlay only for `x64-linux-opensf`. CMake checks
 that the resolved OpenSSL headers and libraries come from the system include
 and library directories under `/usr`.
 

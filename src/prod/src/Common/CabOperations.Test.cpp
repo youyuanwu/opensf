@@ -79,16 +79,15 @@ namespace Common
 
         void VerifyFileContent(wstring fileName, wstring expectedBaseContent, wstring TestDirectory)
         {
-            File fileReader;
-
-            auto error = fileReader.TryOpen(fileName, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
+            auto fileReader = File::open(fileName, {Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read});
+            auto error = fileReader.error_or(ErrorCodeValue::Success);
             VERIFY_IS_TRUE(error.IsSuccess(), wformatString("File {0} not opened because {1}", fileName, error).c_str());
-            int64 fileSize = fileReader.size();
+            int64 fileSize = File::require(fileReader->size());
             size_t size = static_cast<size_t>(fileSize);
             wstring actualText;
             actualText.resize(size / 2);
-            fileReader.Read(&actualText[0], static_cast<int>(size));
-            fileReader.Close();
+            File::require(fileReader->read_exact(std::as_writable_bytes(std::span(actualText))));
+            fileReader->close();
             StringUtility::TrimSpaces(actualText);
             wstring expectedText = Path::Combine(TestDirectory, Path::Combine(PackageBaseDir, expectedBaseContent));
             VERIFY_ARE_EQUAL(StringUtility::Compare(expectedText, actualText), 0, wformatString("{0}-{1}", actualText, expectedText).c_str());

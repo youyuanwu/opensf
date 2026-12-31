@@ -1,5 +1,11 @@
 find_package(ut 2.3.1 CONFIG REQUIRED)
 
+# The standalone OS build and the SF test package run the same contracts.
+set(OPENSF_OS_TESTS Os)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR WIN32)
+    list(APPEND OPENSF_OS_TESTS "Os.${CMAKE_SYSTEM_NAME}")
+endif()
+
 # vcpkg installs the module source but exports only a header target.
 get_target_property(ut_includes Boost::ut INTERFACE_INCLUDE_DIRECTORIES)
 find_file(ut_module boost/ut.cppm PATHS ${ut_includes} NO_DEFAULT_PATH REQUIRED)

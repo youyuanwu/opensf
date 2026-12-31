@@ -6,28 +6,19 @@
 #pragma once
 
 #include <string>
-#if defined(PLATFORM_UNIX)
+#include "Common/GlobalFwd.h"
+#include "Common/Result.h"
+
 // Keep both spellings visible regardless of SDK macro include order.
 #pragma push_macro("GetTempPath")
-#pragma push_macro("GetTempFileName")
 #undef GetTempPath
-#undef GetTempFileName
-#else
-#include <windows.h>
-#endif
-#include "Common/ErrorCode.h"
-#include "Common/GlobalFwd.h"
 
 namespace Common
 {
     class Path
     { 
     public:
-#if defined(PLATFORM_UNIX)
         using ModuleHandle = void *;
-#else
-        using ModuleHandle = HMODULE;
-#endif
 
         // Changes the extension of a file path. The path parameter
         // specifies a file path, and the extension parameter
@@ -96,12 +87,9 @@ namespace Common
         // The resulting string is null if path is null.
         //
         static std::wstring GetPathRoot(std::wstring const & path);
+        static Result<std::wstring> temp_path();
         static Common::ErrorCode GetTempPathW(std::wstring &);
-        static std::wstring GetTempFileNameW();
-#if defined(PLATFORM_UNIX)
         static Common::ErrorCode GetTempPath(std::wstring & path) { return GetTempPathW(path); }
-        static std::wstring GetTempFileName() { return GetTempFileNameW(); }
-#endif
         static bool HasExtension(std::wstring const & path);
         static bool IsPathRooted(std::wstring const & path);
         static std::wstring NormalizePathSeparators(std::wstring const & path);
@@ -114,20 +102,16 @@ namespace Common
         static bool IsSfpkg(std::wstring const & path);
         static void AddSfpkgExtension(/* [in][out] */ std::wstring & path);
 
-#ifdef PLATFORM_UNIX
-        static bool IsRegularFile(std::string const & path); 
-        static bool IsRegularFile(std::wstring const & path); 
-#else
-        static ErrorCode QualifyPath(std::wstring const & path, std::wstring & qualifiedPath);
-#endif
+        static bool IsRegularFile(std::string const & path);
+        static bool IsRegularFile(std::wstring const & path);
+        static Result<std::wstring> qualify(std::wstring const & path);
 
         //
         // Convert the given File path into an NT file path (i.e. \\?\{Device0}...).
         //
         static std::wstring ConvertToNtPath(std::wstring const & filePath);
 
-        // Returns the path to the module HMODULE
-        // This is a wrapper around GetModuleFileName
+        // A null module selects the current executable.
         static std::wstring GetModuleLocation(ModuleHandle hModule);
 
         // Returns the path to a file in the folder of the module
@@ -150,14 +134,11 @@ namespace Common
         static std::wstring GetPathGlobalNamespaceWstr();
 
         // Gets the path root drive letter
-        static const wchar_t GetDriveLetter(std::wstring const & path);
+        static wchar_t GetDriveLetter(std::wstring const & path);
 
         static Common::GlobalWString const SfpkgExtension;
     };
 
 } // end namespace Common
 
-#if defined(PLATFORM_UNIX)
-#pragma pop_macro("GetTempFileName")
 #pragma pop_macro("GetTempPath")
-#endif

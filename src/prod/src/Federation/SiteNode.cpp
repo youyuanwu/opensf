@@ -1342,18 +1342,17 @@ void SiteNode::ProcessLivenessQueryResponse(NodeInstance const & targetInstance,
 std::uint64_t SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId nodeId)
 {
     SiteNodeSavedInfo sni(0);          
-    File file;  
     std::vector<std::byte> data;
     
     std::wstring fullpath = Path::Combine(dir, nodeId.ToString() + L".sni");          
-    auto error = file.TryOpen(fullpath, FileMode::OpenOrCreate, FileAccess::ReadWrite);
-    if (error.IsSuccess())
+    auto file = File::open(fullpath, {FileMode::OpenOrCreate, FileAccess::ReadWrite});
+    if (file)
     {
-        int fileSize = static_cast<int>(file.size());          
-        if ( fileSize>0 )
-        {            
-            data.resize(fileSize); 
-            if (file.TryRead(reinterpret_cast<char*>(data.data()), fileSize)==fileSize)
+        auto fileSize = File::require(file->size());
+        if (fileSize > 0)
+        {
+            data.resize(fileSize);
+            if (file->read_exact(data))
             {
                 if (!FabricSerializer::Deserialize(sni, data).IsSuccess())
                 {   
@@ -1371,7 +1370,7 @@ std::uint64_t SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation:
         ErrorCode ec =  Directory::Create2(dir);
         if ( ec.IsSuccess() )
         {
-            file.TryOpen(fullpath, FileMode::Create, FileAccess::Write);
+            file = File::open(fullpath, {FileMode::Create, FileAccess::Write});
         }
         else
         {  
@@ -1380,19 +1379,22 @@ std::uint64_t SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation:
     }
     else
     {
-        WriteWarning(TraceState, "Return code {0} when OpenOrCreate file {1} in function SiteNode::RetrieveInstanceID", error, fullpath );
+        WriteWarning(TraceState, "Return code {0} when OpenOrCreate file {1} in function SiteNode::RetrieveInstanceID", file.error(), fullpath );
     }
 
     std::uint64_t curTicks = DateTime::Now().get_Ticks();
     sni.InstanceId = (sni.InstanceId>=curTicks) ? sni.InstanceId+1 : curTicks;
             
-    if (file.IsValid())
+    if (file)
     { 
-        file.Seek(0, SeekOrigin::Begin);
+        File::require(file->seek(0, SeekOrigin::Begin));
         data.clear();        
         if (Common::FabricSerializer::Serialize(&sni, data).IsSuccess())
         {
-            file.TryWrite(reinterpret_cast<char*>(data.data()), static_cast<std::uint32_t>(data.size()));
+            if (auto written = file->write_all(data); !written)
+            {
+                WriteWarning(TraceState, "Failed to write instance ID: {0}", written.error());
+            }
         }
         else
         {

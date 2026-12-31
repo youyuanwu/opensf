@@ -4944,34 +4944,21 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                     return;
                 }
 
-                File file;
-                error = file.TryOpen(privKeyPath, FileMode::Open, FileAccess::Read, FileShare::None);
-                if(!error.IsSuccess())
+                auto file = File::open(privKeyPath);
+                if (!file)
                 {
-                    WriteWarning(
-                        TraceType_ActivationManager,
-                        Root.TraceId,
-                        "Failed to open {0}. Error={1}.",
-                        privKeyPath,
-                        error);
+                    WriteWarning(TraceType_ActivationManager, Root.TraceId, "Failed to open {0}. Error={1}.",
+                        privKeyPath, file.error());
                     return;
                 }
-
-                std::vector<wchar_t> buffer(file.size());
-                std::uint32_t bytesRead;
-                error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), file.size(), bytesRead);
-                if(!error.IsSuccess())
+                auto text = file->read_utf16(false);
+                if (!text)
                 {
-                    WriteWarning(
-                        TraceType_ActivationManager,
-                        Root.TraceId,
-                        "Failed to read {0}. Error={1}.",
-                        privKeyPath,
-                        error);
+                    WriteWarning(TraceType_ActivationManager, Root.TraceId, "Failed to read {0}. Error={1}.",
+                        privKeyPath, text.error());
                     return;
                 }
-                file.Close();
-                password = SecureString(std::move(std::wstring(buffer.data())));
+                password = SecureString(std::move(*text));
 #endif
             }
             else if(!it->DataPackageRef.empty())

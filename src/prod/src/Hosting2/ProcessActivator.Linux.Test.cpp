@@ -135,10 +135,15 @@ std::wstring ProcessActivatorTest::GetUnitTestFolder()
 void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring const & fileName, File & fileHandle)
 {
     int retryCount = 0;
-    while (++retryCount < retryMaxCount && !fileHandle.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::None).IsSuccess())
+    while (++retryCount < retryMaxCount)
     {
+        if (auto file = File::open(fileName, {.share = FileShare::Read}))
+        {
+            fileHandle = std::move(*file);
+            break;
+        }
     }
-    expect(fileHandle.GetHandle() != opensf::win32::InvalidHandleValue) << fatal;
+    expect(fileHandle.IsValid()) << fatal;
 }
 
 void ProcessActivatorTest::ActivateTestProcess(

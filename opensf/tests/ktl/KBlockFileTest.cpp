@@ -87,11 +87,14 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(SyncAwait(file->SetFileSizeAsync(2 * block)) == STATUS_SUCCESS);
     KInvariant(fs::file_size(renamed) == 2 * block && !fs::exists(path));
     KInvariant(SyncAwait(file->SetEndOfFileAsync(block + 3)) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->SetEndOfFileAsync(-1)) == STATUS_INVALID_PARAMETER);
     std::int64_t eof;
     KInvariant(SyncAwait(file->GetEndOfFileAsync(eof)) == STATUS_SUCCESS && eof == block + 3);
     KInvariant(SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
     file->Close();
     file->Close();
+    KInvariant(SyncAwait(file->GetEndOfFileAsync(eof)) == STATUS_INVALID_HANDLE && eof == block + 3);
+    KInvariant(SyncAwait(file->SetEndOfFileAsync(0)) == STATUS_INVALID_HANDLE);
     KInvariant(SyncAwait(file->FlushAsync()) == STATUS_INVALID_HANDLE);
     file.Reset();
 

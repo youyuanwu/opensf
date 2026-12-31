@@ -217,8 +217,8 @@ protected:
             }
             else if (error.IsError(ErrorCodeValue::AccessDenied))
             {
-                bool doesStagingLocationExists = false;
-                auto dirError = Directory::Exists(stagingLocationInfo_.ShareLocation, doesStagingLocationExists);
+                auto staging = Directory::try_exists(stagingLocationInfo_.ShareLocation);
+                bool doesStagingLocationExists = staging.value_or(false);
                 WriteInfo(
                     TraceComponent,
                     owner_.TraceId,
@@ -226,7 +226,7 @@ protected:
                     stagingLocationInfo_.ShareLocation,
                     destinationFullPath,
                     error,
-                    dirError,
+                    staging.error_or(ErrorCodeValue::Success),
                     doesStagingLocationExists,
                     this->stagingRelativePath_);
 

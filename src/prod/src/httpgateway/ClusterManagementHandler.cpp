@@ -2356,32 +2356,14 @@ ErrorCode ClusterManagementHandler::ReadFileToBufferSyncForLinux(std::wstring co
 {
     WriteNoise(TraceType, "Responding with the content from {0}", path);
 
-    File file;
-    auto error = file.TryOpen(path, FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::Normal);
-    if (!error.IsSuccess())
+    auto contents = File::read_file(path);
+    if (!contents)
     {
-        WriteInfo(TraceType, "Could not open file '{0}' for read: error = {1}.", path, error);
+        auto error = contents.error();
+        WriteWarning(TraceType, "Failed to read file '{0}': error {1}.", path, error);
         return error;
     }
-
-    int fileSize = static_cast<int>(file.size());
-    bufferUPtr = make_unique<ByteBuffer>();
-    bufferUPtr->resize(fileSize);
-
-    DWORD bytesRead = 0;
-    error = file.TryRead2(reinterpret_cast<void*>(bufferUPtr->data()), fileSize, bytesRead);
-    if (!error.IsSuccess())
-    {
-        WriteWarning(TraceType, "Failed to read file '{0}': error {1}, expected {2} bytes, read {3} bytes.", path, error, fileSize, bytesRead);
-        return error;
-    }
-
-    if (bytesRead != fileSize)
-    {
-        WriteWarning(TraceType, "Failed to read all bytes from file '{0}': expected {1} bytes, read {2} bytes.", path, fileSize, bytesRead);
-        return ErrorCodeValue::OperationFailed;
-    }
-
+    bufferUPtr = make_unique<ByteBuffer>(std::move(*contents));
     return ErrorCode::Success();
 }
 

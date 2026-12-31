@@ -6210,30 +6210,8 @@ namespace Store
 
         auto dataFileName = Path::Combine(dir, *BackupRestoreData::FileName);
 
-        File file;
-        error = file.TryOpen(
-            dataFileName,
-            FileMode::OpenOrCreate,
-            FileAccess::Write,
-            FileShare::None,
-            FileAttributes::None);
-
-        if (!error.IsSuccess())
-        {
-            WriteWarning(
-                TraceComponent, 
-                "{0} Failed open to '{1}': {2}",
-                this->TraceId,
-                dataFileName,
-                error);
-
-            return error;
-        }
-
-        file.Seek(0, SeekOrigin::Begin);
-        file.Write(bufferSPtr->GetBuffer(), bufferSPtr->QuerySize());
-
-        error = file.Close2();
+        std::span bytes(static_cast<std::byte const *>(bufferSPtr->GetBuffer()), bufferSPtr->QuerySize());
+        error = File::write_file(dataFileName, bytes).error_or(ErrorCodeValue::Success);
 
         if (!error.IsSuccess())
         {
@@ -6508,27 +6486,20 @@ namespace Store
 			return ErrorCode(ErrorCodeValue::InvalidBackup, std::move(msg));
         }
 
-        File file;
-        auto error = file.TryOpen(
-            dataFileName,
-            FileMode::Open,
-            FileAccess::Read,
-            FileShare::Read,
-            FileAttributes::ReadOnly);
-
-        if (!error.IsSuccess())
+        auto contents = File::read_file(dataFileName);
+        if (!contents)
         {
             WriteWarning(
                 TraceComponent, 
                 "{0} Failed to open restore data from '{1}': {2}",
                 this->TraceId,
                 dataFileName,
-                error);
+                contents.error());
 
-            return error;
+            return contents.error();
         }
 
-        if (file.size() == 0)
+        if (contents->empty())
         {
             WriteWarning(
                 TraceComponent, 
@@ -6539,24 +6510,7 @@ namespace Store
             return ErrorCodeValue::OperationFailed;
         }
 
-        int fileSize = static_cast<int>(file.size());
-        std::vector<std::byte> buffer(fileSize);
-
-        int bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize);
-        if (bytesRead <= 0)
-        {
-            WriteWarning(
-                TraceComponent, 
-                "{0} Failed to read from '{1}': expected {2} bytes, read {3} bytes",
-                this->TraceId,
-                dataFileName,
-                fileSize,
-                bytesRead);
-
-            return ErrorCodeValue::OperationFailed;
-        }
-
-        error = FabricSerializer::Deserialize(restoreData, buffer);
+        auto error = FabricSerializer::Deserialize(restoreData, *contents);
         if (!error.IsSuccess())
         {
             WriteWarning(

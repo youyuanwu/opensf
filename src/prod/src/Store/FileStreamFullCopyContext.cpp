@@ -46,7 +46,7 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
 
     if (totalBytesRead_ >= fileSize_)
     {
-        auto error = file_.Close2();
+        auto error = file_.close().error_or(ErrorCodeValue::Success);
         
         if (error.IsSuccess()) 
         { 
@@ -69,10 +69,10 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
         return error;
     }
 
-    ByteBuffer buffer(targetCopyOperationSize);
-    Win32ULong bytesRead = 0;
-
-    auto error = file_.TryRead2(buffer.data(), static_cast<int>(buffer.size()), bytesRead);
+    if (!targetCopyOperationSize) { return ErrorCodeValue::InvalidArgument; }
+    auto bytesRead = std::min<std::uint64_t>(targetCopyOperationSize, fileSize_ - totalBytesRead_);
+    ByteBuffer buffer(bytesRead);
+    auto error = file_.read_exact(buffer).error_or(ErrorCodeValue::Success);
 
     if (!error.IsSuccess()) 
     { 
@@ -86,11 +86,6 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
         return error; 
     }
 
-    if (buffer.size() > bytesRead)
-    {
-        buffer.resize(bytesRead);
-    }
-
     totalBytesRead_ += bytesRead;
 
     WriteNoise(
@@ -101,16 +96,6 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
         targetCopyOperationSize,
         totalBytesRead_,
         fileSize_);
-
-    if (bytesRead == 0)
-    {
-        TRACE_ERROR_AND_TESTASSERT(TraceComponent, "{0} read 0 bytes: total={1}/{2}", this->TraceId, totalBytesRead_, fileSize_);
-    }
-
-    if (totalBytesRead_ > fileSize_)
-    {
-        TRACE_ERROR_AND_TESTASSERT(TraceComponent, "{0} read exceeded file size: total={1}/{2}", this->TraceId, totalBytesRead_, fileSize_);
-    }
 
     bool isLastChunk = (totalBytesRead_ >= fileSize_);
 

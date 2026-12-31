@@ -224,13 +224,8 @@ private:
             return;
         }
 
-        File file;
-        error = file.TryOpen(
-            sourceFullPath_,
-            FileMode::Open,
-            FileAccess::Read,
-            FileShare::Read,
-            FileAttributes::SequentialScan);
+        auto file = File::open(sourceFullPath_, {FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::SequentialScan});
+        error = file.error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -244,7 +239,9 @@ private:
             return;
         }
 
-        fileSize_ = file.size();
+        auto length = file->size();
+        if (!length) { TryComplete(thisSPtr, length.error()); return; }
+        fileSize_ = static_cast<std::int64_t>(*length);
         std::size_t maxAllowedBytes = Utility::GetMessageContentThreshold();
         std::int64_t remainingBytesToSend = fileSize_;
         std::uint64_t sequenceNumber = 0;
@@ -258,20 +255,9 @@ private:
         bool isLast = false;
         while (!completedOrCanceled_.load() && !isLast)
         {
-            Win32ULong bytesRead;
-
-            int bufferSize = static_cast<int>(maxAllowedBytes);
-            if (remainingBytesToSend <= std::numeric_limits<int>::max())
-            {
-                int remainingBytes = static_cast<int>(remainingBytesToSend);
-                if (bufferSize > remainingBytes)
-                {
-                    bufferSize = remainingBytes;
-                }
-            }
-
-            std::shared_ptr<ByteBuffer> buffer = std::make_shared<ByteBuffer>(bufferSize);
-            error = file.TryRead2(buffer->data(), bufferSize, bytesRead);
+            auto bytesRead = std::min(maxAllowedBytes, static_cast<std::size_t>(remainingBytesToSend));
+            auto buffer = std::make_shared<ByteBuffer>(bytesRead);
+            error = file->read_exact(*buffer).error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -283,12 +269,6 @@ private:
                     error);
                 this->TryComplete(thisSPtr, error);
                 return;
-            }
-
-            TESTASSERT_IF(bufferSize != static_cast<int>(bytesRead), "BufferSize should be equal to BytesRead. BufferSize={0}, BytesRead={1}", bufferSize, bytesRead);
-            if (bufferSize != static_cast<int>(bytesRead))
-            {
-                buffer->resize(bytesRead);
             }
 
             remainingBytesToSend -= bytesRead;
@@ -487,12 +467,8 @@ public:
 
             // The lifetime of sendChunkBasedAsyncOperation_ is valid till the operation is completed
             sendChunkBasedAsyncOperation_ = AsyncOperation::Get<SendChunkBasedAsyncOperation>(thisSPtr->Parent);
-            auto error = file_.TryOpen(
-                sendChunkBasedAsyncOperation_->sourceFullPath_,
-                FileMode::Open,
-                FileAccess::Read,
-                FileShare::Read,
-                FileAttributes::SequentialScan);
+            auto opened = File::open(sendChunkBasedAsyncOperation_->sourceFullPath_, {.share = FileShare::Read, .attributes = FileAttributes::SequentialScan});
+            auto error = opened.error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -506,6 +482,7 @@ public:
                 return;
             }
 
+            file_ = std::move(*opened);
             error = sendChunkBasedAsyncOperation_->TryAddToPendingSendChunkOperation(sequenceNumber_, thisSPtr);
             if (!error.IsSuccess())
             {
@@ -600,7 +577,7 @@ public:
 
             if (file_.IsValid())
             {
-                file_.Close2();
+                file_.close();
                 TimedAsyncOperation::OnCompleted();
                 operationCompletedOrCanceled_.store(true);
             }
@@ -621,10 +598,8 @@ public:
             }
         }
 
-        ErrorCode ReadFileChunk(int bufferSize, std::shared_ptr<ByteBuffer> buffer)
+        ErrorCode ReadFileChunk(ByteBuffer & buffer)
         {
-            Win32ULong bytesRead = 0;
-
             auto filesize = static_cast<std::uint64_t>(sendChunkBasedAsyncOperation_->fileSize_);
             if (filesize != 0 && startPosition_ >= filesize)
             {
@@ -636,26 +611,9 @@ public:
                 return ErrorCodeValue::OperationCanceled;
             }
 
-            file_.Seek(startPosition_, Common::SeekOrigin::Begin);
-            auto error = file_.TryRead2(buffer->data(), bufferSize, bytesRead);
-            if (!error.IsSuccess() || static_cast<int>(bytesRead) != bufferSize)
-            {
-                WriteWarning(
-                    TraceComponent,
-                    owner_.traceId_,
-                    "{0}: TryRead of '{1}' failed with {2}. BytesRead {3} Expected {4}",
-                    operationId_,
-                    sendChunkBasedAsyncOperation_->sourceFullPath_,
-                    error,
-                    bytesRead,
-                    bufferSize);
-
-                if (static_cast<int>(bytesRead) != bufferSize)
-                {
-                    error.Overwrite(ErrorCodeValue::OperationFailed);
-                }
-            }
-            return error;
+            auto position = file_.seek(startPosition_, Common::SeekOrigin::Begin);
+            if (!position) { return position.error(); }
+            return file_.read_exact(buffer).error_or(ErrorCodeValue::Success);
         }
 
         // This job is not completed until either chunk is successfully sent or got non-retyable error during send.
@@ -679,7 +637,7 @@ public:
             int bufferSize = sendChunkBasedAsyncOperation_->GetChunkSize(sequenceNumber_);
 
             fileChunkBuffer_ = std::make_shared<ByteBuffer>(bufferSize);
-            auto error = ReadFileChunk(bufferSize, fileChunkBuffer_);
+            auto error = ReadFileChunk(*fileChunkBuffer_);
             if (!error.IsSuccess() && !operationCompletedOrCanceled_.load())
             {
                 WriteInfo(
@@ -1129,7 +1087,7 @@ protected:
             completedOrCanceled_.store(true);
             owner_.activeSends_.Remove(operationId_);
             progressHandler_ = IFileStoreServiceClientProgressEventHandlerPtr();
-            file_.Close2();
+            file_.close();
         }
 
         TimerSPtr timer;
@@ -1620,12 +1578,8 @@ private:
             return;
         }
 
-        error = file_.TryOpen(
-            sourceFullPath_,
-            FileMode::Open,
-            FileAccess::Read,
-            FileShare::Read,
-            FileAttributes::SequentialScan);
+        auto opened = File::open(sourceFullPath_, {.share = FileShare::Read, .attributes = FileAttributes::SequentialScan});
+        error = opened.error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -1639,7 +1593,10 @@ private:
             return;
         }
 
-        fileSize_ = file_.size();
+        file_ = std::move(*opened);
+        auto length = file_.size();
+        if (!length) { TryComplete(thisSPtr, length.error()); return; }
+        fileSize_ = static_cast<std::int64_t>(*length);
         error = SendFileCreateMessage();
         if (!error.IsSuccess())
         {

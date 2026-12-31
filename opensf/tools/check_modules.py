@@ -218,7 +218,7 @@ SDK_IMPORTS = {
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
     "opensf.win32.scalars": (),
     "opensf.win32.errors": (),
-    "opensf.win32.records": ("/Common/File.Linux.h", "/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"),
+    "opensf.win32.records": ("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"),
     "opensf.win32.security": ("/Common/Sid.h",),
     "opensf.win32.certificates": ("/Common/CommonName.h", "/Common/X509FindSubjectAltName.h"),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
@@ -260,10 +260,6 @@ NATIVE_REPLICA_TARGETS = {
 TRANSACTION_RUNTIME_FIXTURES = {
     "TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp", "TestComStateProviderFactory.cpp",
 }
-FILE_ADAPTERS = (
-    "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
-    "/Common/ComXmlFileStream.cpp", "/Common/RealConsole.Linux.cpp",
-)
 XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
     "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
@@ -688,8 +684,7 @@ def main():
             forbidden += ("/Common/JsonInterface.h",)
         if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
             forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
-        if not source.as_posix().endswith(FILE_ADAPTERS):
-            forbidden += ("/Common/File.Linux.h",)
+        forbidden += ("/Common/File.Linux.h",)
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")
         if target != "opensf_common_xml_interfaces_module":

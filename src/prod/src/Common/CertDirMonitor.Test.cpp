@@ -197,25 +197,21 @@ void CertDirMonitorTest::WriteToFile(std::wstring const & filePath, std::wstring
     std::wstring tempFileName = Guid::NewGuid().ToString();
     std::wstring tempFilePath = Path::Combine(directoryName, tempFileName);
 
-    File file;
-    auto error = file.TryOpen(tempFilePath, FileMode::Create, FileAccess::Write, FileShare::ReadWrite);
-    if (!error.IsSuccess())
+    auto file = File::open(tempFilePath, {FileMode::Create, FileAccess::Write, FileShare::ReadWrite});
+    if (!file)
     {
         File::Delete(tempFilePath, Common::NOTHROW());
-        FAIL_TEST("Failed to open '{0}' due to {1}", filePath, error);
+        FAIL_TEST("Failed to open '{0}' due to {1}", filePath, file.error());
     }
 
-
-    int size = static_cast<int>(fileText.length() * sizeof(wchar_t));
-    int written = file.TryWrite((void*)fileText.c_str(), size);
-    if (!error.IsSuccess())
+    if (auto written = file->write_all(std::as_bytes(std::span(fileText))); !written)
     {
         File::Delete(tempFilePath, Common::NOTHROW());
-        FAIL_TEST("Failed write file '{0}': size = {1} written = {2}", filePath, size, written);
+        FAIL_TEST("Failed to write '{0}' due to {1}", filePath, written.error());
     }
 
-    file.Flush();
-    file.Close();
+    File::require(file->flush());
+    file->close();
 
     File::Copy(tempFilePath, filePath, true);
     File::Delete(tempFilePath, Common::NOTHROW());

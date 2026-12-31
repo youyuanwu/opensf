@@ -4,6 +4,10 @@ set(vcpkg_toolchain "${CMAKE_CURRENT_SOURCE_DIR}/third_party/vcpkg/scripts/build
 set(CMAKE_TOOLCHAIN_FILE "${vcpkg_toolchain}" CACHE FILEPATH "OpenSF dependency toolchain")
 set(VCPKG_BOOTSTRAP_OPTIONS "-disableMetrics" CACHE STRING "vcpkg bootstrap options")
 set(VCPKG_TARGET_TRIPLET "x64-linux-opensf" CACHE STRING "OpenSF vcpkg target triplet")
+if(VCPKG_TARGET_TRIPLET STREQUAL "x64-linux-opensf")
+    list(APPEND VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_SOURCE_DIR}/opensf/vcpkg/linux-ports")
+    list(REMOVE_DUPLICATES VCPKG_OVERLAY_PORTS)
+endif()
 if(CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain AND NOT EXISTS "${vcpkg_toolchain}")
     find_package(Git REQUIRED)
     execute_process(

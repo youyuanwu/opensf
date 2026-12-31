@@ -649,24 +649,16 @@ namespace Common
         }
 
         std::wstring versionFile = Path::Combine(fabricCodePathW, L"ClusterVersion");
-        File fileReader;
-        error = fileReader.TryOpen(versionFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-        if (!error.IsSuccess())
+        auto text = File::read_text(versionFile);
+        if (!text)
         {
+            auto error = text.error();
             WriteError(TraceType, "Could not read FabricVersion. Unable to start trace sessions: ErrorCode={0}", error);
             return error.ToHResult();
         }
 
-        std::int64_t fileSize = fileReader.size();
-        std::size_t size = static_cast<std::size_t>(fileSize);
-
-        std::string text;
-        text.resize(size);
-        fileReader.Read(&text[0], static_cast<int>(size));
-        fileReader.Close();
-
         std::wstring fabricVersion;
-        StringWriter(fabricVersion).Write(text);
+        StringWriter(fabricVersion).Write(*text);
 
         std::wstring lttngHandlerPath = Path::Combine(fabricCodePathW, L"lttng_handler.sh");
         std::string startTraceSessionCmd = StringUtility::Utf16ToUtf8(wformatString("{0} {1} {2} {3}", lttngHandlerPath, fabricVersion, linuxTraceDiskBufferSizeInMB, keepExistingSFSession ? 1 : 0));

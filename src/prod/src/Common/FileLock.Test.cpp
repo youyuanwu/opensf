@@ -5,73 +5,24 @@
 
 #include "Common/Directory.h"
 #include "Common/ErrorCodeValue.h"
+#include "Common/ExclusiveFile.h"
 #include "Common/File.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
-#include "Common/Path.h"
-#include "Common/StringLiteral.h"
-
-#include "Common/Config.h"
 
 import std;
 import boost.ut;
-import opensf.common.formatting;
+import opensf.os.process;
+import opensf.os.system;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-Common::StringLiteral const TraceType("FileLockTest");
-
 namespace Common
 {
-    using std::string;
-    using std::wstring;
-    using std::for_each;
-
-    class AutoCleanedFile
-    {
-    public:
-        AutoCleanedFile(std::wstring const & path) : path_(path) { }
-
-        ~AutoCleanedFile()
-        {
-            File::Delete(this->path_);
-        }
-
-        bool Create()
-        {
-            auto folder = Path::GetDirectoryName(path_);
-            if (!Directory::Exists(folder))
-            {
-                Directory::Create2(folder);
-            }
-
-            File file;
-            auto error = file.TryOpen(this->path_, FileMode::OpenOrCreate, FileAccess::ReadWrite, FileShare::None);
-            if (!error.IsSuccess())
-            {
-                return false;
-            }
-            int x = 64;
-            file.Write(&x, sizeof(int));
-            file.Close();
-            return true;
-        }
-
-    private:
-        std::wstring path_;
-    };
-
-    // Tests FileConfigStore
-    // For simplicity, it reads the config content from strings
-    // Config tests load the config content from files.
-    class TestFileLock
-    {
-    };
-
     namespace FileLockTest
     {
-    struct Cases : TestFileLock
+    struct Cases
     {
         void TestReadLocksDontConflict();
         void TestReadAndWriteLocksConflict();
@@ -121,17 +72,37 @@ namespace Common
 
     void Cases::TestAbandondenedWriteLockAndReadLocksConflict()
     {
-        wstring fileName(L"Test");
+        namespace os = opensf::os;
+        constexpr auto key = "OPENSF_TEST_ABANDON_WRITER";
+        if (auto child = os::getenv(key))
+        {
+            FileWriterLock writer(std::wstring(child->begin(), child->end()));
+            // Exit without running destructors to leave a genuine abandoned marker.
+            auto error = writer.Acquire();
+            if (error.IsSuccess()) { std::_Exit(37); }
+            if (error.IsError(ErrorCodeValue::Timeout) || error.IsError(ErrorCodeValue::SharingAccessLockViolation))
+            {
+                std::_Exit(38);
+            }
+            std::_Exit(1);
+        }
 
-#ifdef PLATFORM_UNIX
-        AutoCleanedFile file(FileWriterLock::Test_GetWriteInProgressMarkerPath(fileName));
-#else
-        AutoCleanedFile file(fileName + L".WriterLock");
-#endif
-
-        expect(file.Create()) << fatal;
-        FileReaderLock lock2(fileName);
-        expect(!(lock2.Acquire().IsSuccess())) << fatal;
+        auto name = "Abandoned-" + std::to_string(os::process_id());
+        std::wstring path(name.begin(), name.end());
+        auto exe = os::executable_path();
+        expect(exe.has_value()) << fatal;
+        std::vector<std::string> args{exe->string(), "FileLockTest/TestAbandondenedWriteLockAndReadLocksConflict"};
+        FileReaderLock reader(path);
+        expect(reader.Acquire().IsSuccess()) << fatal;
+        expect(os::run_process(args, {{key, name}}) == 38) << fatal;
+        expect(reader.Release()) << fatal;
+        expect(os::run_process(args, {{key, name}}) == 37) << fatal;
+        expect(reader.Acquire().IsError(ErrorCodeValue::CorruptedImageStoreObjectFound)) << fatal;
+        {
+            FileWriterLock recovery(path);
+            expect(recovery.Acquire().IsSuccess()) << fatal;
+        }
+        expect(reader.Acquire().IsSuccess());
     }
 
     void Cases::AccessWhileHoldingWriteLock()
@@ -141,14 +112,12 @@ namespace Common
         expect(lock.Acquire().ReadValue() == ErrorCodeValue::Success) << fatal;
 
         {
-            File fileWriter;
-            auto error = fileWriter.TryOpen(file, FileMode::OpenOrCreate, FileAccess::Write, FileShare::None);
-            expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+            auto fileWriter = File::open(file, {FileMode::OpenOrCreate, FileAccess::Write, FileShare::None});
+            expect(fileWriter.has_value()) << fatal;
         }
 
-        File fileReader;
-        auto error = fileReader.TryOpen(file, FileMode::Open, FileAccess::Read, FileShare::Read);
-        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+        auto fileReader = File::open(file, {FileMode::Open, FileAccess::Read, FileShare::Read});
+        expect(fileReader.has_value()) << fatal;
     }
 
 
@@ -161,6 +130,32 @@ namespace Common
         "FileLockTest/TestWriteAndWriteLocksConflict"_test = [] { Cases().TestWriteAndWriteLocksConflict(); };
         "FileLockTest/TestAbandondenedWriteLockAndReadLocksConflict"_test = [] { Cases().TestAbandondenedWriteLockAndReadLocksConflict(); };
         "FileLockTest/AccessWhileHoldingWriteLock"_test = [] { Cases().AccessWhileHoldingWriteLock(); };
+        "FileLockTest/FailedMarkerCreationReleasesLock"_test = []
+        {
+            auto path = L"MarkerFailure";
+            auto marker = FileWriterLock::Test_GetWriteInProgressMarkerPath(path);
+            Directory::Create(marker);
+            FileWriterLock failed(path);
+            expect(!failed.Acquire().IsSuccess());
+            expect(Directory::Delete(marker, false).IsSuccess()) << fatal;
+            FileWriterLock writer(path);
+            expect(writer.Acquire().IsSuccess());
+        };
+
+        "FileLockTest/ExclusiveTimeoutAndReuse"_test = []
+        {
+            ExclusiveFile holder(L"ExclusiveFile.lock");
+            ExclusiveFile waiter(L"ExclusiveFile.lock");
+            expect(holder.Acquire().IsSuccess()) << fatal;
+            expect(waiter.Acquire().IsError(ErrorCodeValue::Timeout));
+            auto start = std::chrono::steady_clock::now();
+            expect(waiter.Acquire(TimeSpan::FromMilliseconds(20)).IsError(ErrorCodeValue::Timeout));
+            expect(std::chrono::steady_clock::now() - start >= std::chrono::milliseconds(19));
+            expect(holder.Release()) << fatal;
+            expect(waiter.Acquire().IsSuccess()) << fatal;
+            expect(waiter.Release() && !waiter.Release());
+            expect(holder.Acquire().IsSuccess());
+        };
     };
     }
 }

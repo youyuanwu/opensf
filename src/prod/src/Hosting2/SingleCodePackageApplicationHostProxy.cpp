@@ -432,26 +432,15 @@ private:
 
             if (!owner_.codePackageInstance_->DebugParameters.DebugParametersFile.empty())
             {
-                File debugParametersFile;
-                auto error = debugParametersFile.TryOpen(owner_.codePackageInstance_->DebugParameters.DebugParametersFile);
-                if (error.IsSuccess())
+                auto contents = File::read_file(owner_.codePackageInstance_->DebugParameters.DebugParametersFile, FileShare::None);
+                if (contents)
                 {
-                    int fileSize = static_cast<int>(debugParametersFile.size());
-                    ByteBufferUPtr json = std::make_unique<ByteBuffer>();
-                    json->resize(fileSize);
-                    Win32ULong bytesRead;
-                    error = debugParametersFile.TryRead2(reinterpret_cast<void*>((*json).data()), fileSize, bytesRead);
-                    debugParametersFile.Close();
-                    json->resize(bytesRead);
-                    if (error.IsSuccess())
+                    auto json = std::make_unique<ByteBuffer>(std::move(*contents));
+                    ProcessDebugParametersJson p;
+                    if (ReadProcessDebugParameters(p, json).IsSuccess())
                     {
-                        ProcessDebugParametersJson p;
-                        error = ReadProcessDebugParameters(p, json);
-                        if (error.IsSuccess())
-                        {
-                            debugParameters.set_Arguments(p.Arguments);
-                            debugParameters.set_ExePath(p.ExePath);
-                        }
+                        debugParameters.set_Arguments(p.Arguments);
+                        debugParameters.set_ExePath(p.ExePath);
                     }
                 }
             }

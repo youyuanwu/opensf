@@ -58,48 +58,37 @@ public:
 
         result.reset();
 
-        File archiveFile;
-
-        auto error = archiveFile.TryOpen(
-            fileName_,
-            FileMode::Open,
-            FileAccess::Read,
-            FileShare::Read,
-            FileAttributes::Normal);
-
-        if (!error.IsSuccess())
+        auto archiveFile = File::open(fileName_, {FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::Normal});
+        if (!archiveFile)
         {
             WriteWarning(
                 TraceComponent,
                 "{0}: failed to open {1}: error={2}",
                 traceId,
                 fileName_,
-                error);
+                archiveFile.error());
 
-            return error;
+            return archiveFile.error();
         }
 
-        std::int64_t fileSize;
-
-        error = archiveFile.GetSize(fileSize);
-
-        if (!error.IsSuccess())
+        auto length = archiveFile->size();
+        if (!length)
         {
             WriteWarning(
                 TraceComponent,
                 "{0}: failed to get size {1}: error={2}",
                 traceId,
                 fileName_,
-                error);
+                length.error());
 
-            return error;
+            return length.error();
         }
 
         result = std::make_shared<FileStreamFullCopyContext>(
             traceId,
-            std::move(archiveFile),
+            std::move(*archiveFile),
             lsn_,
-            fileSize);
+            static_cast<std::int64_t>(*length));
 
         auto count = ++usageCount_;
 

@@ -28,7 +28,7 @@ namespace Common
     public:
         ErrorCode();
         ErrorCode(ErrorCode const&);
-        ErrorCode(ErrorCode &&);
+        ErrorCode(ErrorCode &&) noexcept;
         ErrorCode(ErrorCodeValue::Enum);
         ErrorCode(ErrorCodeValue::Enum, std::wstring && msg);
         ~ErrorCode();
@@ -39,7 +39,7 @@ namespace Common
         void Overwrite(ErrorCode &&);
         ErrorCode & Reset(ErrorCodeValue::Enum newValue = ErrorCodeValue::Success);
 
-        ErrorCodeValue::Enum ReadValue() const;
+        ErrorCodeValue::Enum ReadValue() const noexcept;
 
         __declspec(property(get=get_Message)) std::wstring const & Message;
         inline std::wstring const& get_Message() const { return message_; }

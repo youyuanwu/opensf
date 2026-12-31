@@ -1907,63 +1907,11 @@ ErrorCode CryptoUtility::GetCertificate(std::wstring const & certFilePath, CertC
 {
     certContext.reset();
 
-    File certFile;
-    ErrorCode error = certFile.TryOpen(certFilePath);
-    if (!error.IsSuccess())
-    {
-        TraceError(
-            TraceTaskCodes::Common,
-            TraceType_CryptoUtility,
-            "GetCertificate: failed to open cert file {0}: {1}",
-            certFilePath,
-            error);
-
-        return error;
-    }
-
-    std::int64_t fileSize;
-    error = certFile.GetSize(fileSize);
-    if (!error.IsSuccess())
-    {
-        TraceError(
-            TraceTaskCodes::Common,
-            TraceType_CryptoUtility,
-            "GetCertificate: failed to get file size of {0}: {1}",
-            certFilePath,
-            error);
-
-        return error;
-    }
-
-    ByteBuffer buffer(fileSize);
-    DWORD bytesRead = 0;
-    error = certFile.TryRead2(buffer.data(), (int)buffer.size(), bytesRead);
-    if (!error.IsSuccess())
-    {
-        TraceError(
-            TraceTaskCodes::Common,
-            TraceType_CryptoUtility,
-            "GetCertificate: failed to read from cert file {0}: {1}",
-            certFilePath,
-            error);
-
-        return error;
-    }
-
-    if (bytesRead != buffer.size())
-    {
-        error = ErrorCodeValue::OperationFailed;
-        TraceError(
-            TraceTaskCodes::Common,
-            TraceType_CryptoUtility,
-            "GetCertificate: failed to read all bytes from cert file {0}: size={1}, read={2}",
-            certFilePath,
-            buffer.size(),
-            bytesRead);
-
-        return error;
-    }
-
+    auto contents = File::read_file(certFilePath, FileShare::None);
+    if (!contents) { return contents.error(); }
+    auto const & buffer = *contents;
+    if (buffer.size() > MAXDWORD) { return ErrorCodeValue::InvalidArgument; }
+    ErrorCode error;
     PCCertContext contextPtr = ::CertCreateCertificateContext(
         X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
         reinterpret_cast<BYTE const *>(buffer.data()),

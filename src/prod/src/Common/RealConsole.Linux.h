@@ -32,13 +32,10 @@ namespace Common
 
     class RealConsole : public TextWriter
     {
-        void * inHandle_;
-        void * outHandle_;
-        int consoleOutput_;
         std::uint32_t currentColor_ = 0;
 
     public:
-        RealConsole();
+        RealConsole() = default;
 
         void SetColor(std::uint32_t color);
 

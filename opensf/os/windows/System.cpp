@@ -43,6 +43,13 @@ namespace opensf::os
         return windows::utf8(std::wstring_view(name).substr(0, size));
     }
 
+    std::size_t page_size() noexcept
+    {
+        SYSTEM_INFO info{};
+        ::GetSystemInfo(&info);
+        return info.dwPageSize;
+    }
+
     std::expected<std::uint64_t, std::error_code> physical_memory()
     {
         MEMORYSTATUSEX info{sizeof(info)};

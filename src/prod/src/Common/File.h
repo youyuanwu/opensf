@@ -5,27 +5,25 @@
 
 #pragma once
 
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
-#include <memory>
+#include <filesystem>
+#include <span>
 #include <string>
-#include "Common/FileRecordsFwd.h"
+#include <utility>
+#include <vector>
+#include "Common/FileProperties.h"
+#include "Common/Result.h"
 #include "Common/SeekOrigin.h"
 #include "Common/macro.h"
-#include "Common/Throw.h"
 #include "Common/TimeSpan.h"
 
-#include "Common/Win32Types.h"
 import opensf.fabrictypes.internal;
-
-#if defined(PLATFORM_UNIX)
-#pragma push_macro("GetTempFileName")
-#undef GetTempFileName
-#endif
+import opensf.os.file;
 
 namespace Common
 {
-    class DateTime;
-    class ErrorCode;
     struct NOTHROW;
 
     namespace FileMode {
@@ -60,7 +58,7 @@ namespace Common
     };
 
     namespace FileAttributes {
-        enum Enum
+        enum Enum : std::uint32_t
         {
             None = 0,
 
@@ -117,149 +115,92 @@ namespace Common
         };
     };
 
+    struct FileOpenOptions
+    {
+        FileMode::Enum mode = FileMode::Open;
+        FileAccess::Enum access = FileAccess::Read;
+        FileShare::Enum share = FileShare::None;
+        FileAttributes::Enum attributes = FileAttributes::None;
+    };
+
     class File
     {
         File(const File&) = delete;
         File& operator = (const File&) = delete;
 
     public:
-#if defined(PLATFORM_UNIX)
-        using NativeHandle = void *;
-#else
-        using NativeHandle = ::HANDLE;
-#endif
+        using NativeHandle = std::intptr_t;
         File();
 
-        File(File &&);
+        File(File &&) noexcept;
 
+        // Borrows an existing handle. Only open() creates an owning File.
         explicit File(NativeHandle handle);
 
-        File& operator = (File &&);
+        File& operator = (File &&) noexcept;
 
-        ErrorCode Open(
-            std::wstring const & fname, 
-            FABRIC_FILE_MODE fileMode, 
-            FABRIC_FILE_ACCESS fileAccess, 
-            FABRIC_FILE_SHARE fileShare,
-            NativeHandle * fileHandle);
+        static Result<File> open(std::filesystem::path const & path, FileOpenOptions options = {});
+        static Result<File> open(std::wstring const & path, FileOpenOptions options = {});
+        static Result<File> open(wchar_t const * path, FileOpenOptions options = {});
+        Result<void> close();
+        Result<NativeHandle> duplicate_handle() const;
+        Result<DateTime> last_write_time() const;
+        Result<std::uint64_t> size() const;
+        // SF treats a missing path as an empty file for size queries.
+        static Result<std::uint64_t> size(std::wstring const & path);
+        Result<void> resize(std::int64_t length);
+        Result<std::uint64_t> seek(std::int64_t offset, SeekOrigin::Enum origin);
+        Result<void> flush();
 
-        ErrorCode Open(
-            std::wstring const & fname,
-            FABRIC_FILE_MODE fileMode,
-            FABRIC_FILE_ACCESS fileAccess,
-            FABRIC_FILE_SHARE fileShare,
-            FABRIC_FILE_ATTRIBUTES fileAttributes,
-            NativeHandle * fileHandle);
+        // A successful partial transfer reports its count; zero from read means EOF.
+        Result<std::size_t> read(std::span<std::byte> buffer);
+        Result<std::size_t> write(std::span<std::byte const> buffer);
+        Result<void> read_exact(std::span<std::byte> buffer);
+        Result<void> write_all(std::span<std::byte const> buffer);
+        Result<std::wstring> read_utf16(bool skipBom);
 
-        ErrorCode TryOpen(
-            std::wstring const & fname, 
-            FileMode::Enum mode = FileMode::Open, 
-            FileAccess::Enum access = FileAccess::Read, 
-            FileShare::Enum share = FileShare::None,
-            FileAttributes::Enum attributes = FileAttributes::None);
+        static Result<std::vector<std::byte>> read_file(std::filesystem::path const & path, FileShare::Enum share = FileShare::Read);
+        static Result<std::vector<std::byte>> read_file(std::wstring const & path, FileShare::Enum share = FileShare::Read);
+        static Result<std::vector<std::byte>> read_file(wchar_t const * path, FileShare::Enum share = FileShare::Read)
+        {
+            return read_file(std::wstring(path), share);
+        }
+        static Result<std::string> read_text(std::wstring const & path, std::size_t limit = SIZE_MAX);
+        static Result<void> write_file(std::filesystem::path const & path, std::span<std::byte const> data);
+        static Result<void> write_file(std::wstring const & path, std::span<std::byte const> data);
+        static Result<void> write_file(wchar_t const * path, std::span<std::byte const> data)
+        {
+            return write_file(std::wstring(path), data);
+        }
+
+        template<class T>
+        static T require(Result<T> result)
+        {
+            if (!result) { ThrowError(result.error()); }
+            return *std::move(result);
+        }
 
         __declspec(property(get=get_FileName)) std::wstring const & FileName;
         std::wstring const & get_FileName() const { return fileName_; }
 
-        void Close();
-        ErrorCode Close2();
-        void GetWriteTime(FILETIME & fileWriteTime);
-#if defined(PLATFORM_UNIX)
-        ErrorCode TryRead2(/* [out][byte_count(count)][bytes_written(bytesRead)] */ void * buffer, int count, Win32ULong & bytesRead);
-        ErrorCode TryWrite2(/* [in][byte_count(count)] */ void const * buffer, int count, Win32ULong & bytesWritten);
-        virtual int TryRead(/* [out][byte_count(count)][bytes_written(return)] */ void * buffer, int count);
-        virtual int TryWrite(/* [in][byte_count(count)] */ void const * buffer, int count);
-#else
-        ErrorCode TryRead2(__out_bcount_part(count, bytesRead) void* buffer, int count, DWORD &bytesRead);
-        ErrorCode TryWrite2(__in_bcount(count) const void* buffer, int count, DWORD & bytesWritten);
-        virtual int TryRead(__out_bcount_part(count, return) void* buffer, int count); 
-        virtual int TryWrite(__in_bcount(count) const void* buffer, int count);        
-#endif
-
-#if defined(PLATFORM_UNIX)
-        void Read(void * buffer, int count)
-#else
-        void Read(__out_bcount_full(count) void* buffer, int count)
-#endif
-        {
-            int read = TryRead(buffer, count);
-            if (read != count)
-                THROW_LAST_ERROR("unexpected number of bytes read");
-        }
-
-#if defined(PLATFORM_UNIX)
-        void Write(void const * buffer, int count)
-#else
-        void Write(__in_bcount(count) const void* buffer, int count)
-#endif
-        {
-            int written = TryWrite(buffer, count);
-            if (written != count)
-                THROW_LAST_ERROR("unexpected number of bytes written");
-        }
-
         bool IsValid() const;
-
-        virtual std::int64_t size() const; // todo, check if this needs to be virtual
-        virtual bool TryGetSize(/* [out] */ std::int64_t & size) const; // todo, check if this needs to be virtual
-        virtual ErrorCode GetSize(/* [out] */ std::int64_t & size) const;
-        static ErrorCode GetSize(std::wstring const &, /* [out] */ std::int64_t & size);
-#if !defined(PLATFORM_UNIX)
-        virtual void resize(std::int64_t position);
-#endif
-
-        std::int64_t Seek(std::int64_t offset, Common::SeekOrigin::Enum origin);
 
         static ErrorCode GetAttributes(const std::wstring& path, FileAttributes::Enum & attributes);
         static ErrorCode SetAttributes(const std::wstring& path, FileAttributes::Enum fileAttributes);
         static ErrorCode RemoveReadOnlyAttribute(const std::wstring& path);
-#if defined(PLATFORM_UNIX)
         static ErrorCode AllowAccessToAll(const std::wstring& path);
-#endif
 
-        void Flush();
+        ~File();
 
-        ~File()
-        {
-            //DTOR_BEGIN
-            if (isHandleOwned_)
-            {
-                Close();
-            }
-            //DTOR_END
-        }
-
-        int ReadByte();
-
-        // The following three functions are used by ut only and 
-        // does not seem to belong to a File class at all
-        bool StringAtPosition(std::wstring const & value, int atPosition);
-        bool StartsWith(std::wstring const & value) { return StringAtPosition(value, 0); }
-        bool Contains(std::wstring const & value);
-
-        //// SIN: refactor until you don't need this method
-        // ISSUE:2006/07/25-jonfisch  I needed this for MiniDumpWriteDump and didn't feel like 
-        // writing wrappers, so sue me :).
-        NativeHandle GetHandle() { return handle_; }
+        // Borrowed until this file is closed or reopened.
+        NativeHandle GetHandle() const;
 
         static std::wstring GetTempFileNameW(std::wstring const& path = L"");
-#if defined(PLATFORM_UNIX)
-        static std::wstring GetTempFileName(std::wstring const & path = L"") { return GetTempFileNameW(path); }
-#endif
 
         static ErrorCode Copy(
             const std::wstring& sourceFileName,
             const std::wstring& destFileName,
             bool overwrite = false);
-
-#if defined(PLATFORM_UNIX)
-        static ErrorCode Copy(
-                const std::wstring& sourceFileName,
-                const std::wstring& destFileName,
-                const std::wstring& accountName,
-                const std::wstring& password,
-                bool overwrite = false);
-#endif
 
         static ErrorCode SafeCopy(
             const std::wstring& sourceFileName,
@@ -288,35 +229,34 @@ namespace Common
 
         static bool Exists(const std::wstring& path);
 
-        static bool CreateHardLink(std::wstring const & fileName, std::wstring const & existingFileName);
-
-#if !defined(PLATFORM_UNIX)
-        static ErrorCode FlushVolume(const WCHAR driveLetter);
-#endif
+        static bool create_hard_link(std::wstring const & fileName, std::wstring const & existingFileName);
 
         static ErrorCode Touch(std::wstring const & fileName);
 
-        static std::string GetFileAccessDiagnostics(std::string const & path);
-
-    public:
-
-        class IFileEnumerator
+        class SearchResults
         {
         public:
-            virtual ErrorCode MoveNext() = 0;
-            virtual WIN32_FIND_DATA const & GetCurrent() = 0;
-            virtual Win32ULong GetCurrentAttributes() = 0;
-            virtual std::wstring GetCurrentPath() = 0;
+            explicit SearchResults(std::wstring pattern);
+            ErrorCode MoveNext();
+            FileProperties const & GetCurrent() const { return entries_[next_ - 1]; }
+            FileAttributes::Enum GetCurrentAttributes() const { return GetCurrent().attributes; }
+            std::wstring const & GetCurrentPath() const { return GetCurrent().name; }
+
+        private:
+            ErrorCode Load();
+            std::wstring pattern_;
+            std::vector<FileProperties> entries_;
+            std::size_t next_ = 0;
+            bool initialized_ = false;
         };
 
-        static std::shared_ptr<IFileEnumerator> Search(std::wstring && pattern);
+        static SearchResults Search(std::wstring pattern);
 
     private:
-        class FileFind;
+        [[noreturn]] static void ThrowError(ErrorCode const & error);
 
         std::wstring fileName_;
-        NativeHandle handle_;
-        bool isHandleOwned_;
+        opensf::os::file file_;
     };
 
     ///
@@ -328,15 +268,8 @@ namespace Common
         DENY_COPY(temporary_file);
     public:
         explicit temporary_file(std::wstring const & fileName);
-        ~temporary_file();
-
     private:
-        File::NativeHandle file_handle_;
-        std::wstring const & file_name_;
+        opensf::os::file file_;
     };
 
 } // end namespace Common
-
-#if defined(PLATFORM_UNIX)
-#pragma pop_macro("GetTempFileName")
-#endif

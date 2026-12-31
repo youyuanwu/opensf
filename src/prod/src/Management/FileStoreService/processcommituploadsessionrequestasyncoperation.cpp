@@ -244,32 +244,20 @@ private:
         }
 
         // Validate file size after joining all the staged files
-        auto mergedFile = std::make_unique<File>();
-        auto openError = mergedFile->TryOpen(
-            this->joinedFileName_,
-            FileMode::Open,
-            FileAccess::Read,
-            FileShare::Read,
-#if defined(PLATFORM_UNIX)
-            FileAttributes::Normal
-#else
-            FileAttributes::ReadOnly
-#endif
-        );
-
-        if (!openError.IsSuccess())
+        auto mergedFile = File::open(this->joinedFileName_, {.share = FileShare::Read});
+        if (!mergedFile)
         {
             WriteWarning(
                 TraceComponent,
                 this->requestManager_.TraceId,
                 "Can't validate size for file {0}. Open file failed with {1}.",
                 this->joinedFileName_,
-                openError);
+                mergedFile.error());
         }
         else
         {
-            std::uint64_t mergedFileSize = static_cast<std::uint64_t>(mergedFile->size());
-            mergedFile->Close2();
+            auto mergedFileSize = File::require(mergedFile->size());
+            mergedFile->close();
 
             if (mergedFileSize != fileSize)
             {

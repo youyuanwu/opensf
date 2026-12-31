@@ -23,7 +23,6 @@ Revision History:
 --*/
 
 #include <cstdint>
-#include <unistd.h>
 #include <ktl.h>
 
 #include "LinuxBlockFile.h"
@@ -32,6 +31,7 @@ Revision History:
 #include <kinstrumentop.h>
 
 import std;
+import opensf.os.system;
 
 #if defined(K_UseResumable)
 using namespace ktl;
@@ -3327,7 +3327,7 @@ Return Value:
     _IsWriteThrough = IsWriteThrough;
     _IsSparseFile = CreateSparseFile;
     _IsReadOnlyFile = (Options & eReadOnly) != 0;
-    _PageSize = ::getpagesize();
+    _PageSize = opensf::os::page_size();
     status = _Backend.Open(_FileName, Disposition, Options, CreateSparseFile, IsWriteThrough, _FileSize);
     if (!ktl::status::succeeded(status)) { return status; }
 

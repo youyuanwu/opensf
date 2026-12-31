@@ -792,7 +792,10 @@ namespace Store
         }
         else
         {
-            return File::GetSize(filePath_, fileSize);
+            auto size = File::size(filePath_);
+            if (!size) { return size.error(); }
+            fileSize = static_cast<int64>(*size);
+            return ErrorCodeValue::Success;
         }
     }
 

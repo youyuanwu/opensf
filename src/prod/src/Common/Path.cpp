@@ -4,86 +4,27 @@
 // ------------------------------------------------------------
 
 #include "Common/Path.h"
-import opensf.win32.scalars;
-import opensf.win32.records;
-import opensf.win32.errors;
-#include <cstdlib>
-#include <cstring>
-#include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/Directory.h"
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
+#include "Common/FileAdapters.h"
 #include "Common/Global.h"
-#include "Common/Throw.h"
 
 import std;
-import opensf.os.error;
 import opensf.common.strings;
-import opensf.common.tracing;
-
-#define ROOT_SEPARATOR_CHAR  ':'
-#define ROOT_ESCAPE_PATH     '\"'
-
-#if !defined(PLATFORM_UNIX)
-
-#define PATH_SEPARATOR_CHAR  '\\'
-#define PATH_SEPARATOR_WSTR  L"\\"
-
-
-#define PATH_GLOBAL_NAMESPACE_WSTR L"\\??\\"
-
-#else
-
-#define PATH_SEPARATOR_CHAR  '/'
-#define PATH_SEPARATOR_WSTR  L"/"
-
-#define PATH_SEPARATOR_WINCHAR  '\\'
-#define PATH_SEPARATOR_WINWSTR  L"\\"
-
-#define PATH_GLOBAL_NAMESPACE_WSTR L""
-
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <dirent.h>
-
-DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
-{
-    if (!lpBuffer)
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidParameter);
-        return 0;
-    }
-    char buf[nBufferLength > 0 ? nBufferLength : 1];
-    char *tmpdir = getenv("TMPDIR");
-    if (!tmpdir)
-    {
-        tmpdir = "/tmp/";
-    }
-    std::wstring tmpdirW = Common::StringUtility::Utf8ToUtf16(tmpdir);
-    if (tmpdirW.back() != L'/')
-    {
-        tmpdirW.push_back(L'/');
-    }
-    if (tmpdirW.length() >= nBufferLength)
-    {
-        opensf::os::set_last_error(opensf::win32::InsufficientBuffer);
-        return tmpdirW.length() + 1;
-    }
-    else
-    {
-        memcpy(lpBuffer, tmpdirW.c_str(), (tmpdirW.length() + 1) * sizeof(wchar_t));
-        return tmpdirW.length();
-    }
-}
-
-#endif
+import opensf.os.file;
 
 namespace
 {
+    namespace fs = std::filesystem;
+    constexpr char Separator = fs::path::preferred_separator;
+
+    using Common::FileAdapters::PathFromUtf16;
+    using Common::FileAdapters::SfPath;
+
     void CheckInvalidPathChars(std::string const & path)
     {
         std::size_t index = path.find_first_of("\"<>|");
@@ -99,6 +40,21 @@ namespace
     template <typename StringType>
     struct PathT
     {
+        // SF filenames recognize drive delimiters and Windows separators even on Linux.
+        using Char = typename StringType::value_type;
+        static constexpr Char FileSeparators[] = { '/', '\\', ':' };
+        static constexpr Char DirectorySeparators[] = { '/', '\\' };
+
+        static std::size_t ExtensionIndex(StringType const & path)
+        {
+            auto dot = path.rfind('.');
+            if (dot == StringType::npos || path.find_first_of(FileSeparators, dot, std::size(FileSeparators)) != StringType::npos)
+            {
+                return StringType::npos;
+            }
+            return dot;
+        }
+
         // Changes the extension of a file path. The path parameter
         // specifies a file path, and the extension parameter
         // specifies a file extension (with a leading period, such as
@@ -114,7 +70,7 @@ namespace
         {
             CheckInvalidPathChars(path);
 
-            std::size_t index = path.rfind('.');
+            auto index = ExtensionIndex(path);
             if (index != StringType::npos)
             {
                 path.resize(index);
@@ -132,19 +88,16 @@ namespace
         {
             if (!path.empty())
             {
-                path.insert(0, 1, (typename StringType::value_type)ROOT_ESCAPE_PATH);
-                path.push_back((typename StringType::value_type)ROOT_ESCAPE_PATH);
+                path.insert(0, 1, '"');
+                path.push_back('"');
             }
         }
 
         static void CombineInPlace(StringType & path1, StringType const & path2, bool escapePath)
         {
-            if (!path2.empty() && !path1.empty())
+            if (!path2.empty() && !path1.empty() && path1.back() != Separator)
             {
-                if (path1.back() != (typename StringType::value_type)PATH_SEPARATOR_CHAR)
-                {
-                    path1.push_back((typename StringType::value_type)PATH_SEPARATOR_CHAR);
-                }
+                path1.push_back(Separator);
             }
 
             path1.append(path2);
@@ -171,65 +124,18 @@ namespace
         static StringType GetDirectoryName(StringType const & path)
         {
             CheckInvalidPathChars(path);
-            std::size_t index = path.rfind((typename StringType::value_type)PATH_SEPARATOR_CHAR);
-
-#if defined(PLATFORM_UNIX)
-            std::size_t index2 = path.rfind((typename StringType::value_type)PATH_SEPARATOR_WINCHAR);
-            if(index!=StringType::npos && index2 !=StringType::npos)
-                index = (index > index2 ? index: index2);
-            else
-                index = (index == StringType::npos ? index2 : index);
-#endif
-            if (index == StringType::npos)
-                return StringType();
-
-            if (index == 0)
-                return StringType();
-
-            if (index < GetRootLength(path))
-            {
-                return StringType();
-            }
-
+            auto index = path.find_last_of(DirectorySeparators, StringType::npos, std::size(DirectorySeparators));
+            if (index == StringType::npos || index == 0 || index < GetRootLength(path)) { return {}; }
             return path.substr(0, index);
         }
 
         static std::size_t GetRootLength(StringType const & path)
         {
-            if (path.empty())
-                return 0;
-
-            if (path.size() == 1)
-                return (path[0] == (typename StringType::value_type)PATH_SEPARATOR_CHAR) ? 1 : 0;
-
-            // path.size >= 2 at this point
-            
-            if (path[1] == ':')
-                return 2;
-
-            if (path[0] != (typename StringType::value_type)PATH_SEPARATOR_CHAR)
-            {
-                return 0;
-            }
-
-            // now path[0] == '\\'
-
-            if (path[1] != (typename StringType::value_type)PATH_SEPARATOR_CHAR)
-                return 1;
-
-            // now path.StartsWith("\\\\")
-
-            if (path.size() == 2)
-                return 2;
-
-            // get the \\server\share part
-            std::size_t index = path.find((typename StringType::value_type)PATH_SEPARATOR_CHAR, 2);
-            if (index == StringType::npos)
-            {
-                return path.size();
-            }
-
-            return index;
+            if (path.size() >= 2 && path[1] == ':') { return 2; }
+            if (!path.starts_with(Separator)) { return 0; }
+            if (path.size() == 1 || path[1] != Separator) { return 1; }
+            auto end = path.find(Separator, 2);
+            return end == StringType::npos ? path.size() : end;
         }
 
         static StringType GetFileNameWithoutExtension(StringType const & path)
@@ -246,26 +152,8 @@ namespace
 
         static StringType GetFileName(StringType const & path)
         {
-            StringType separators({ (typename StringType::value_type)PATH_SEPARATOR_CHAR,(typename StringType::value_type)ROOT_SEPARATOR_CHAR });
-            std::size_t index = path.find_last_of(separators);
-#if defined(PLATFORM_UNIX)
-			StringType separators2({ (typename StringType::value_type)PATH_SEPARATOR_WINCHAR, (typename StringType::value_type)ROOT_SEPARATOR_CHAR });
-            std::size_t index2 = path.find_last_of(separators2);
-			if (index != StringType::npos && index2 != StringType::npos)
-			{
-				index = (index > index2 ? index : index2);
-			}
-			else
-			{
-				index = (index != StringType::npos ? index : index2);
-			}
-#endif
-			if (index == StringType::npos)
-			{
-				return path;
-			}
-
-            return path.substr(index + 1);
+            auto index = path.find_last_of(FileSeparators, StringType::npos, std::size(FileSeparators));
+            return index == StringType::npos ? path : path.substr(index + 1);
         }
     };
 }
@@ -274,94 +162,38 @@ namespace Common
 {
     Common::GlobalWString const Path::SfpkgExtension = make_global<std::wstring>(L".sfpkg");
 
-    bool IsValidDriveChar(const WCHAR value)
+    bool IsValidDriveChar(wchar_t value)
     {
         return ((value >= L'A' && value <= L'Z') || (value >= L'a' && value <= L'z'));
     }
 
-    int PathStartSkip(std::wstring const & path)
+    std::wstring NormalizeDirectorySeparators(std::wstring_view path)
     {
-        int startIndex = 0;
-        while (startIndex < path.length() && path[startIndex] == L' ')
+        auto first = path.find_first_not_of(L' ');
+        if (first != std::wstring_view::npos &&
+            (path[first] == Separator ||
+             (first + 1 < path.size() && path[first + 1] == L':' && IsValidDriveChar(path[first]))))
         {
-            startIndex++;
+            path.remove_prefix(first);
         }
 
-        if (startIndex > 0 && (startIndex < path.length() && path[startIndex] == PATH_SEPARATOR_CHAR)
-            || (startIndex + 1 < path.length() && path[startIndex + 1] == ':' && IsValidDriveChar(path[startIndex])))
+        std::wstring result;
+        result.reserve(path.size());
+        // Keep the first separator separately so a leading UNC pair survives.
+        if (path.starts_with(Separator))
         {
-            // Go ahead and skip spaces as we're either " C:" or " \"
-            return startIndex;
+            result.push_back(Separator);
+            path.remove_prefix(1);
         }
-
-        return 0;
-    }
-
-    std::wstring NormalizeDirectorySeparators(std::wstring const & path)
-    {
-        if (path.empty())
+        for (std::size_t i = 0; i < path.size(); ++i)
         {
-            return path;
-        }
-
-        WCHAR current;
-        int startIndex = PathStartSkip(path);
-
-        if (startIndex == 0)
-        {
-            // Make a pass to see if we need to normalize so we can potentially skip allocating
-            bool normalized = true;
-
-            for (int i = 0; i < path.length(); i++)
+            if (path[i] == Separator && (i + 1 == path.size() || path[i + 1] == Separator))
             {
-                current = path[i];
-                if (current == PATH_SEPARATOR_CHAR
-                    // Check for sequential separators past the first position (we need to keep initial two for UNC/extended)
-                    // Or separator is at the end position
-                    && (i == path.length() - 1 || (i > 0 && i + 1 < path.length() && path[i + 1] == PATH_SEPARATOR_CHAR)))
-                {
-                    normalized = false;
-                    break;
-                }
+                continue;
             }
-
-            if (normalized)
-            {
-                return path;
-            }
+            result.push_back(path[i]);
         }
-
-        std::wstringstream builder;
-        if (path[startIndex] == PATH_SEPARATOR_CHAR)
-        {
-            startIndex++;
-            builder << PATH_SEPARATOR_CHAR;
-        }
-
-        for (int i = startIndex; i < path.length(); i++)
-        {
-            current = path[i];
-
-            // If we have a separator
-            if (current == PATH_SEPARATOR_CHAR)
-            {
-                //If a separator is at the rear of the path, skip adding this
-                if (i == path.length() - 1)
-                {
-                    break;
-                }
-
-                // If the next is a separator, skip adding this
-                if (i + 1 < path.length() && path[i + 1] == PATH_SEPARATOR_CHAR)
-                {
-                    continue;
-                }
-            }
-
-            builder << current;
-        }
-
-        return builder.str();
+        return result;
     }
 
     void Path::ChangeExtension(std::string & path, std::string const & extension)
@@ -404,17 +236,12 @@ namespace Common
     {
         CheckInvalidPathChars(path);
 
-        std::size_t index = path.rfind('.');
+        auto index = PathT<std::wstring>::ExtensionIndex(path);
         if (index == std::wstring::npos)
             return L"";
 
         return path.substr(index);
     }
-
-    // Expands the given path to a fully qualified path. The resulting string
-    // consists of a drive letter, a colon, and a root relative path. This
-    // function does not verify that the resulting path is valid or that it
-    // refers to an existing file or DirectoryInfo on the associated volume.
 
     // Returns the name and extension parts of the given path. The resulting
     // string contains the characters of path that follow the last
@@ -478,91 +305,48 @@ namespace Common
         return NormalizeDirectorySeparators(path);
     }
 
-    /*
-     For Windows the absoulte path starts from a drive letter. for ex: C:\test
-     For Linux, there is no drive letter. Linux have root defined by /.
-     for ex: /home/foo/test. Absoulte paths for linux start with root.
-    */
     std::wstring Path::GetFullPath(std::wstring const & path)
     {
-        auto normalizedPath = NormalizeDirectorySeparators(path);
-
-        auto root = GetPathRoot(normalizedPath);
-
-        if (root.empty())
+        CheckInvalidPathChars(path);
+        auto full = NormalizeDirectorySeparators(path);
+        auto rootLength = PathT<std::wstring>::GetRootLength(full);
+        if (rootLength == 0)
         {
-            normalizedPath = Path::Combine(Directory::GetCurrentDirectory(), normalizedPath);
+            full = Combine(Directory::GetCurrentDirectory(), full);
+            rootLength = PathT<std::wstring>::GetRootLength(full);
         }
-        else if (root.size() == 1)
+        else if (rootLength == 1 && Separator == '\\')
         {
-            // Path starts with '\', the root should be the drive letter and ':'
-            //
-            root = Path::GetPathRoot(Directory::GetCurrentDirectory());
-            normalizedPath = Path::Combine(root, normalizedPath.substr(1, normalizedPath.size() - 1));
-        }
-
-        if (!StringUtility::Contains<std::wstring>(normalizedPath, L"."))
-        {
-            return normalizedPath;
+            auto drive = GetPathRoot(Directory::GetCurrentDirectory());
+            full = Combine(drive, full.substr(1));
+            rootLength = drive.size();
         }
 
-        auto pathWithoutRoot = normalizedPath.substr(root.size(), normalizedPath.size() - root.size());
+        if (!full.contains(L'.') || full.size() == rootLength) { return full; }
 
-        std::vector<std::wstring> segments;
-        StringUtility::Split<std::wstring>(pathWithoutRoot, segments, PATH_SEPARATOR_WSTR);
-
-        std::vector<std::wstring> resultSegments;
-        for (auto const & segment : segments)
-        {
-            if (segment == L".")
-            {
-                continue;
-            }
-            else if (segment == L".." && !resultSegments.empty())
-            {
-                resultSegments.pop_back();
-            }
-            else
-            {
-                resultSegments.push_back(segment);
-            }
-        } 
-
-        auto result = root;
-        for (auto const & segment : resultSegments)
-        {
-#if defined(PLATFORM_UNIX)
-            result.append(PATH_SEPARATOR_WSTR);
-#else
-            if (!result.empty())
-            {
-                result.append(PATH_SEPARATOR_WSTR);
-            }
-#endif
-            result.append(segment);
-        }
-
-        return result;
+        // Anchor the suffix at a native root, keeping SF drive and remote prefixes
+        // out of the host parser. No filesystem lookup or symlink resolution.
+        auto suffix = full.substr(rootLength);
+        if (!suffix.starts_with(Separator)) { suffix.insert(0, 1, Separator); }
+        auto relative = PathFromUtf16(suffix).lexically_normal().relative_path();
+        if (!relative.has_filename()) { relative = relative.parent_path(); }
+        return Combine(full.substr(0, rootLength), SfPath(relative));
     }
 
-    //std::wstring Path::GetTempFileName();
-    //bool Path::HasExtension(std::wstring const & path);
+    Result<std::wstring> Path::temp_path()
+    {
+        auto directory = opensf::os::temporary_directory();
+        if (!directory) { return std::unexpected(FileAdapters::ToError(directory.error())); }
+        auto path = SfPath(*directory);
+        if (!path.ends_with(Separator)) { path.push_back(Separator); }
+        return path;
+    }
 
     ErrorCode Path::GetTempPathW(std::wstring & tempPath)
     {
-        DWORD maxSize = opensf::win32::MaxPath + 1;
-        std::vector<wchar_t> tempPathBuffer(maxSize);
-        DWORD size = ::GetTempPathW(maxSize, tempPathBuffer.data());
-
-        if(size == 0 || size > maxSize)
-        {
-            auto error = ErrorCode::FromWin32Error();
-            Trace.WriteWarning("Path", "GetTempPath failed with {0}", error);
-            return error;
-        }
-
-        tempPath = std::wstring(tempPathBuffer.data());
-
+        auto path = temp_path();
+        if (!path) { return path.error(); }
+        tempPath = std::move(*path);
         return ErrorCodeValue::Success;
     }
 
@@ -593,52 +377,20 @@ namespace Common
 
     std::wstring Path::ConvertToNtPath(std::wstring const & filePath)
     {
-        std::wstring ntFilePath(filePath);
-
-        // UNC is Windows unique - Do passthru for Linux. 
-#if !defined(PLATFORM_UNIX)
-        std::size_t rootLength = PathT<std::wstring>::GetRootLength(filePath);
-        // Prepend '\\?\' to the path if the path
-        // 1) starts with "<Drive>:" or "\\"
-        // 2) does not contain \..\ for parent directory
-        // 3) is not already a UNC path
-        // Safe for Linux since rootLength will be always <= 1
-        if (rootLength >= 2 
-            && std::wstring::npos == ntFilePath.find( L"\\..\\")
-            && std::wstring::npos == ntFilePath.find( L"\\\\?\\" )) 
-        {
-            if(Path::IsRemotePath(ntFilePath))
-            {
-                ntFilePath.insert( 0, L"\\\\?\\UNC" );
-            }
-            else
-            {
-                ntFilePath.insert( 0, L"\\\\?\\" );
-            }
-
-            // Convert '\\' and '/' to '\' if the path is a UNC path since File IO APIs do not modify UNC paths (
-            // http://msdn.microsoft.com/en-us/library/windows/desktop/aa365247(v=vs.85).aspx#maxpath
-            StringUtility::Replace<std::wstring>(ntFilePath, L"/", L"\\");
-            StringUtility::Replace<std::wstring>(ntFilePath, L"\\\\", L"\\", 2);
-        }
-#else
-        std::replace(ntFilePath.begin(), ntFilePath.end(), '\\', '/');
-#endif
-        return ntFilePath;
+        return SfPath(opensf::os::native_path(PathFromUtf16(filePath)));
     }
 
     std::wstring Path::GetModuleLocation(ModuleHandle hModule)
     {
         std::wstring buffer;
-        Environment::GetModuleFileName(hModule, buffer);
+        Environment::GetModuleFileName(static_cast<Environment::ModuleHandle>(hModule), buffer);
         return buffer;
     }
 
     std::wstring Path::GetFilePathInModuleLocation(ModuleHandle hModule, std::wstring const& filename)
     {
-        std::wstring moduleFilePath = Path::GetModuleLocation(hModule);
-        std::wstring containingFolderPath = Path::GetDirectoryName(moduleFilePath);
-        return Path::Combine(containingFolderPath, filename);
+        auto folder = PathFromUtf16(GetModuleLocation(hModule)).parent_path();
+        return Combine(SfPath(folder), filename);
     }
 
     void Path::MakeAbsolute(std::wstring & file)
@@ -663,93 +415,46 @@ namespace Common
         }
     }
 
-#ifdef PLATFORM_UNIX
-
-    bool Path::IsRegularFile(std::wstring const & pathw)
+    bool Path::IsRegularFile(std::wstring const & path)
     {
-        std::string path;
-        StringUtility::Utf16ToUtf8(pathw, path);
-        return IsRegularFile(path);
+        return File::Exists(path);
     }
 
     bool Path::IsRegularFile(std::string const & path)
     {
-        struct stat buf = {};
-        auto retval = stat(path.c_str(), &buf);
-        if (retval < 0)
-        {
-            auto errNo = opensf::os::errno_code().value();
-            Trace.WriteWarning("Path", "stat('{0}') failed: {1}", path, errNo); 
-            return false;
-        }
-
-        return S_ISREG(buf.st_mode);
+        return IsRegularFile(StringUtility::Utf8ToUtf16(path));
     }
 
-#else
-
-    ErrorCode Path::QualifyPath(std::wstring const & path, std::wstring & qualifiedPath)
+    Result<std::wstring> Path::qualify(std::wstring const & path)
     {
-        std::vector<WCHAR> qualifiedPathVector;
-        qualifiedPathVector.resize(opensf::win32::MaxPath + 1);
-
-        if(!PathSearchAndQualify(path.c_str(), qualifiedPathVector.data(), opensf::win32::MaxPath + 1))
-        {
-            return ErrorCode::FromWin32Error();
-        }
-
-        qualifiedPath = std::wstring(qualifiedPathVector.data());
-
-        return ErrorCodeValue::Success;
+        return opensf::os::qualify_path(PathFromUtf16(path)).transform(SfPath).transform_error(FileAdapters::ToError);
     }
-
-#endif
 
     bool Path::IsRemotePath(std::wstring const & path)
     {
-        if(path.empty() || path.size() < 2)
-        {
-            return false;
-        }
-
-        return path[0] == PATH_SEPARATOR_CHAR && path[1] == PATH_SEPARATOR_CHAR;
+        return path.size() >= 2 && path[0] == Separator && path[1] == Separator;
     }
 
     char Path::GetPathSeparatorChar()
     {
-        return PATH_SEPARATOR_CHAR;
+        return Separator;
     }
 
     std::wstring Path::GetPathSeparatorWstr()
     {
-        return PATH_SEPARATOR_WSTR;
+        return std::wstring(1, Separator);
     }
 
     std::wstring Path::GetPathGlobalNamespaceWstr()
     {
-        return PATH_GLOBAL_NAMESPACE_WSTR;
+        return Separator == '\\' ? L"\\??\\" : L"";
     }
 
-#if !defined(PLATFORM_UNIX) 
-    const WCHAR Path::GetDriveLetter(std::wstring const & path)
+    wchar_t Path::GetDriveLetter(std::wstring const & path)
     {
-        std::wstring root = GetPathRoot(path);
-        if (root.length() == 0)
-        {
-            return (WCHAR)0;
-        }
-
-        // Search from rear for valid drive char
-        for (int i = (int)(root.length()) - 1; i >= 0; i--)
-        {
-            if (IsValidDriveChar(root[i]))
-            {
-                return root[i];
-            }
-        }
-
-        return (WCHAR)0;
+        std::wstring_view value(path);
+        if (value.starts_with(L"\\\\?\\")) { value.remove_prefix(4); }
+        return value.size() >= 2 && value[1] == L':' && IsValidDriveChar(value[0]) ? value[0] : L'\0';
     }
-#endif
 
 } // end namespace Common} // end namespace Common

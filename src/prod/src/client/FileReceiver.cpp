@@ -42,8 +42,6 @@ public:
         , sequenceId_(0)
         , fileUPtr_()
     {
-        fileUPtr_ = std::make_unique<File>();
-
         jobQueue_ = std::make_unique<CommonJobQueue<FileReceiver>>(
             L"FileReceiverJobQueue",
             owner_,
@@ -105,7 +103,9 @@ protected:
 
             if (error.IsSuccess())
             {
-                error = fileUPtr_->TryOpen(tempLocation_, FileMode::CreateNew, FileAccess::Write, FileShare::Write);
+                auto file = File::open(tempLocation_, {FileMode::CreateNew, FileAccess::Write, FileShare::Write});
+                if (file) { fileUPtr_ = std::make_unique<File>(std::move(*file)); }
+                else { error = file.error(); }
             }
         }
 
@@ -136,10 +136,7 @@ protected:
             "{0}: Removed operationId from ActiveDownload.",
             operationId_);
 
-        if (fileSPtr)
-        {
-            fileSPtr->Close();
-        }
+        fileSPtr.reset();
 
         if (File::Exists(tempLocation_))
         {
@@ -197,12 +194,10 @@ private:
 
             ASSERT_IFNOT(fileUPtr_, "The file handle should be present");
 
-            Win32ULong bytesWritten;
-            writeError = fileUPtr_->TryWrite2(writeBuffer.data(), static_cast<int>(writeBuffer.size()), bytesWritten);
-
+            writeError = fileUPtr_->write_all(writeBuffer).error_or(ErrorCodeValue::Success);
             if (isLast)
             {
-                fileUPtr_->Close();
+                if (writeError.IsSuccess()) { writeError = fileUPtr_->close().error_or(ErrorCodeValue::Success); }
                 fileUPtr_.reset();
             }
         }
@@ -212,7 +207,7 @@ private:
             WriteWarning(
                 TraceComponent,
                 owner_.traceId_,
-                "{0}: TryWrite2 for SequenceId:{1} failed with {2}. ",
+                "{0}: Write for SequenceId:{1} failed with {2}. ",
                 operationId_,
                 sequenceId,
                 writeError);

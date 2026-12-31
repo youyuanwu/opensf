@@ -1,4 +1,5 @@
 #include <cerrno>
+#include "OsFileFixture.h"
 
 import std;
 import boost.ut;
@@ -6,6 +7,8 @@ import opensf.os;
 
 namespace os = opensf::os;
 namespace fs = std::filesystem;
+
+using opensf::tests::file_fixture;
 
 int main(int argc, char ** argv)
 {
@@ -25,6 +28,163 @@ int main(int argc, char ** argv)
     }
 
     using namespace boost::ut;
+
+    "FileTransfersKeepPositionAcrossResizeAndMove"_test = []
+    {
+        file_fixture test;
+        auto opened = os::file::open(test.path, {os::file_access::read_write, os::file_creation::create_new});
+        expect(opened.has_value()) << fatal;
+        auto & file = *opened;
+        auto data = std::as_bytes(std::span("a\0bc", 4));
+        expect(file.write_all(data).has_value() && file.flush().has_value()) << fatal;
+        expect(file.size() == 4u && file.resize(3).has_value());
+        expect(file.seek(0, std::ios::cur) == 4u);
+        expect(file.seek(-2, std::ios::end) == 1u) << fatal;
+        auto moved = std::move(file);
+        expect(!file.is_open() && moved.is_open());
+        std::byte bytes[4]{};
+        expect(moved.read(bytes) == 2u && bytes[0] == std::byte{} && bytes[1] == std::byte{'b'});
+        expect(moved.read(bytes) == 0u);
+        expect(!moved.seek(std::numeric_limits<std::int64_t>::min(), std::ios::cur));
+        expect(moved.seek(0, std::ios::cur) == 3u);
+        expect(moved.seek(0, std::ios::beg) == 0u);
+        auto shortRead = moved.read_exact(bytes);
+        expect(!shortRead && shortRead.error() == std::errc::io_error);
+        expect(moved.close().has_value() && !moved.read(bytes) && !moved.size());
+        expect(!os::file::open(test.directory));
+    };
+
+    "PositionalWritePreservesSequentialPosition"_test = []
+    {
+        file_fixture test;
+        auto file = os::file::open(test.path, {os::file_access::read_write, os::file_creation::create_new});
+        expect(file.has_value()) << fatal;
+        expect(file->write_all(std::as_bytes(std::span("abcd", 4))).has_value()) << fatal;
+        expect(file->seek(1, std::ios::beg) == 1u) << fatal;
+        expect(file->write_at(2, std::as_bytes(std::span("XY", 2))) == 2u) << fatal;
+        std::array<char, 3> data{};
+        expect(file->read_exact(std::as_writable_bytes(std::span(data))).has_value()) << fatal;
+        expect(std::string_view(data.data(), data.size()) == "bXY");
+    };
+
+    "FileLockPrecedesTruncation"_test = []
+    {
+        file_fixture test;
+        std::ofstream(test.path) << "old";
+        auto reader = os::file::open(test.path, {.lock = os::file_lock::shared});
+        expect(reader.has_value()) << fatal;
+        expect(os::file::open(test.path, {.lock = os::file_lock::shared}).has_value());
+        os::file_options options{os::file_access::read_write, os::file_creation::create_always, os::file_lock::exclusive};
+        auto failed = os::file::open(test.path, options);
+        expect(!failed && failed.error() == std::errc::resource_unavailable_try_again);
+        expect(reader->size() == 3u);
+        expect(reader->close().has_value());
+        auto writer = os::file::open(test.path, options);
+        expect(writer && writer->size() == 0u);
+    };
+
+    "BorrowedFileTracksOwnerPositionWithoutClosingIt"_test = []
+    {
+        file_fixture test;
+        std::ofstream(test.path) << "abc";
+        auto owner = os::file::open(test.path);
+        expect(owner.has_value()) << fatal;
+        std::byte byte[1]{};
+        expect(owner->read(byte) == 1u && byte[0] == std::byte{'a'});
+        {
+            auto borrowed = os::file::borrow(owner->native_handle());
+            expect(borrowed.read(byte) == 1u && byte[0] == std::byte{'b'});
+        }
+        expect(owner->read(byte) == 1u && byte[0] == std::byte{'c'});
+    };
+
+    "StorageInfoForDirectoriesAndFiles"_test = []
+    {
+        file_fixture test;
+        expect(!os::storage_info(test.path));
+        expect(!os::create_directory(test.path, fs::perms::owner_all)) << fatal;
+        expect(os::create_directory(test.path, fs::perms::owner_all) == std::errc::file_exists);
+        auto directory = os::storage_info(test.path);
+        expect(directory && directory->directory);
+
+        auto path = test.directory / "other";
+        std::ofstream(path) << "data";
+        auto file = os::storage_info(path);
+        expect(file && !file->directory && file->size == 4u) << fatal;
+        expect(file->modified == os::to_system_time(fs::last_write_time(path)));
+    };
+
+    "DirectoryReplacementAndRemoval"_test = []
+    {
+        file_fixture test;
+        auto target = test.directory / "other";
+        fs::create_directory(test.path);
+        fs::create_directory(target);
+        std::ofstream(test.path / "new") << "new";
+        std::ofstream(target / "old") << "old";
+        expect(bool(os::remove_directory(target, false, false)));
+        expect(bool(os::replace_directory(test.directory / "missing", target)));
+        expect(fs::exists(target / "old"));
+        expect(!os::replace_directory(test.path, target)) << fatal;
+        expect(!fs::exists(test.path) && !fs::exists(target / "old") && fs::exists(target / "new"));
+        expect(!os::remove_directory(target, true, false));
+        expect(!fs::exists(target));
+    };
+
+    "FilePublicationDoesNotOverwriteAnExistingPath"_test = []
+    {
+        file_fixture test;
+        auto other = test.directory / "other";
+        std::ofstream(test.path) << "first";
+        std::ofstream(other) << "next";
+        expect(static_cast<bool>(os::rename_no_replace(test.path, other)));
+        expect(fs::file_size(test.path) == 5u && fs::file_size(other) == 4u);
+        auto exchanged = os::exchange_paths(test.path, other);
+        if (exchanged == std::errc::operation_not_supported)
+        {
+            expect(fs::file_size(test.path) == 5u && fs::file_size(other) == 4u);
+        }
+        else
+        {
+            expect(!exchanged && fs::file_size(test.path) == 4u && fs::file_size(other) == 5u);
+        }
+        fs::remove(other);
+        expect(!os::rename_no_replace(test.path, other));
+        expect(!fs::exists(test.path) && fs::exists(other));
+    };
+
+    "FileCopyProtectsAliasesAndLockedDestinations"_test = []
+    {
+        file_fixture test;
+        auto target = test.directory / "other";
+        std::ofstream(test.path) << std::string(40000, 'x');
+        fs::create_hard_link(test.path, target);
+        expect(static_cast<bool>(os::file::copy(test.path, target, true)));
+        expect(fs::file_size(test.path) == 40000u);
+        fs::remove(target);
+        std::ofstream(target) << "old";
+        auto owner = os::file::open(target, {.share = os::file_share::none});
+        expect(owner.has_value()) << fatal;
+        expect(static_cast<bool>(os::file::copy(test.path, target, true)));
+        expect(owner->size() == 3u);
+        expect(owner->close().has_value());
+        expect(!os::file::copy(test.path, target, true)) << fatal;
+        auto info = os::metadata(target);
+        expect(info && info->type == fs::file_type::regular && info->size == 40000u);
+    };
+
+    "NamedTemporaryFilesRespectExistingPaths"_test = []
+    {
+        file_fixture test;
+        {
+            auto temp = os::file::temporary(test.path);
+            expect(temp.has_value()) << fatal;
+            expect(fs::exists(test.path) && !os::file::temporary(test.path));
+        }
+        expect(!fs::exists(test.path));
+        expect(static_cast<bool>(os::unlink_file(test.directory, false)));
+        expect(fs::is_directory(test.directory));
+    };
 
     "LastErrorPreservesWin32BitsAndCategory"_test = []
     {

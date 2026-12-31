@@ -62,22 +62,13 @@ ErrorCode GetEtcConfigValue(const std::wstring & name, /* [out] */ std::wstring 
 
 	try
 	{
-		File fileReader;
-		auto error = fileReader.TryOpen(pathToConfigSetting, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
-		if (!error.IsSuccess())
+		auto text = File::read_text(pathToConfigSetting);
+		if (!text)
 		{
 			return ErrorCodeValue::OperationFailed;
 		}
 
-		std::int64_t fileSize = fileReader.size();
-		std::size_t size = static_cast<std::size_t>(fileSize);
-
-		std::string text;
-		text.resize(size);
-		fileReader.Read(&text[0], static_cast<int>(size));
-		fileReader.Close();
-
-		StringWriter(value).Write(text);
+		StringWriter(value).Write(*text);
 	}
 	catch (std::exception const& e)
 	{
