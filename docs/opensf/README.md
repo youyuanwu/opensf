@@ -264,6 +264,11 @@ wrapping the buffers or changing their ownership. Keep `FabricSerializerImpl.h`
 and `FabricSerializationHelper.h` private to the provider, implementation
 and raw-header reference tests.
 
+Use `std::size_t` for local buffer offsets and check totals before narrowing
+to the stream's 32-bit byte count. `GetAllBuffers` reports an undersized
+descriptor array with the informational `K_STATUS_BUFFER_TOO_SMALL`. Check
+it before `ktl::status::succeeded` and retain the resized array through the copy.
+
 `Serialization::Status` is the stream alias for `Common::SfStatus`. The module keeps the exact
 KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
 `ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
@@ -673,7 +678,9 @@ code. Internal registration uses `ktl::status::succeeded` so pending counts
 as success. A remote agent's `Common::ManualResetEvent` stays signaled after
 its last reference is released. Cleanup either polls it or waits for it.
 
-Lease durations are signed 32-bit milliseconds. Multiply by
+Lease durations are signed 32-bit milliseconds. `LeaseAgent::TryGetLeaseMilliseconds`
+maps `TimeSpan::MaxValue` to the driver's infinite TTL and reports
+`InvalidParameter` if finite milliseconds do not fit. Multiply by
 `Common::TimeSpan::TicksPerMillisecond` to compute 100 ns ticks in 64 bits.
 Widening after multiplication overflows for grants longer than 214,748 ms.
 Lease list counts and byte lengths stay unsigned 32-bit values on the wire.

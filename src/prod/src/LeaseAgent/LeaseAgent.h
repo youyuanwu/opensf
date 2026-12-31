@@ -126,7 +126,8 @@ namespace LeaseWrapper
 
         /* [success(return)] */ bool InitializeListenEndpoint(std::wstring const & localLeaseAddress, /* [out] */ TRANSPORT_LISTEN_ENDPOINT & endPoint);
 
-        void InitializeLeaseConfigDurations(LEASE_CONFIG_DURATIONS & durations);
+        /* [success(return)] */ static bool TryGetLeaseMilliseconds(Common::TimeSpan duration, /* [out] */ LONG & milliseconds);
+        /* [success(return)] */ bool InitializeLeaseConfigDurations(/* [out] */ LEASE_CONFIG_DURATIONS & durations);
 
         //
         // Operations
@@ -252,7 +253,7 @@ namespace LeaseWrapper
         HANDLE leaseAgentHandle_; // The handle to the drivers lease agent for this site.
         std::int64_t instanceId_; // Instance of kernel lease agent.
         mutable bool calledFromIPC_; // Ever called from IPC.
-        std::atomic<LONGLONG> expiryTime_; // The expiry time for this lease agent and hence this site node.
+        std::atomic<std::int64_t> expiryTime_; // The expiry time for this lease agent and hence this site node.
         Common::RwLock leaseAgentLock_; // Lock for ensuring serialization of data structure operations.
         static Common::Global<Common::RwLock> healthReportGlobalLock_;
 

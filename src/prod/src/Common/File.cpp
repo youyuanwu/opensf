@@ -527,14 +527,14 @@ BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD
         return false;
     }
 
-    BOOL readSucceeded = 0;
+    bool readSucceeded = false;
     while(true)
     {
-        int res = read((int)hFile, lpBuffer, nNumberOfBytesToRead);
+        auto const res = read((int)hFile, lpBuffer, nNumberOfBytesToRead);
         if (res >= 0)
         {
-            *lpNumberOfBytesRead = res;
-            readSucceeded = 1;
+            *lpNumberOfBytesRead = static_cast<DWORD>(res);
+            readSucceeded = true;
             break;
         }
         else if (opensf::os::errno_code() != std::errc::interrupted)
@@ -560,12 +560,12 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
         return false;
     }
 
-    BOOL writeSucceeded = 0;
+    bool writeSucceeded = false;
     while (true) {
-        int res = write((int) hFile, lpBuffer, nNumberOfBytesToWrite);
+        auto const res = write((int)hFile, lpBuffer, nNumberOfBytesToWrite);
         if (res >= 0) {
-            *lpNumberOfBytesWritten = res;
-            writeSucceeded = 1;
+            *lpNumberOfBytesWritten = static_cast<DWORD>(res);
+            writeSucceeded = true;
             break;
         }
         else if (opensf::os::errno_code() != std::errc::interrupted) {
@@ -578,31 +578,26 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
 
 BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEGER lpNewFilePointer, DWORD dwMoveMethod)
 {
-    LONG dist_low = (LONG)liDistanceToMove.u.LowPart;
-    LONG dist_high = liDistanceToMove.u.HighPart;
-
-    std::map<DWORD, int> WhenceMap = {
-            {Common::SeekOrigin::Begin, SEEK_SET},
-            {Common::SeekOrigin::Current, SEEK_CUR},
-            {Common::SeekOrigin::End, SEEK_END}
-    };
-    if (WhenceMap.find(dwMoveMethod) == WhenceMap.end())
+    int seek_whence;
+    switch (dwMoveMethod)
     {
+    case Common::SeekOrigin::Begin: seek_whence = SEEK_SET; break;
+    case Common::SeekOrigin::Current: seek_whence = SEEK_CUR; break;
+    case Common::SeekOrigin::End: seek_whence = SEEK_END; break;
+    default:
         opensf::os::set_last_error(opensf::win32::InvalidParameter);
         return false;
     }
-    int seek_whence = WhenceMap[dwMoveMethod];
-    std::int64_t seek_offset = 0L;
-    seek_offset = ((std::int64_t)dist_high << 32);
-    seek_offset |= (ULONG) dist_low;
 
-    off_t old_offset = lseek((int)hFile, 0, SEEK_CUR);
+    auto const fd = static_cast<int>(reinterpret_cast<std::intptr_t>(hFile));
+    off_t const seek_offset = liDistanceToMove.QuadPart;
+    off_t const old_offset = lseek(fd, 0, SEEK_CUR);
     if (old_offset == -1)
     {
         opensf::os::set_last_error(opensf::win32::AccessDenied);
         return false;
     }
-    if ((seek_whence == SEEK_SET && seek_offset < 0) || (seek_whence == SEEK_CUR && seek_offset + old_offset < 0))
+    if ((seek_whence == SEEK_SET && seek_offset < 0) || (seek_whence == SEEK_CUR && seek_offset < -old_offset))
     {
         opensf::os::set_last_error(opensf::win32::NegativeSeek);
         return false;
@@ -610,30 +605,25 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     else if (seek_whence == SEEK_END && seek_offset < 0)
     {
         struct stat fileData;
-        if (fstat((int)hFile, &fileData) == -1)
+        if (fstat(fd, &fileData) == -1)
         {
             opensf::os::set_last_error(opensf::win32::AccessDenied);
             return false;
         }
-        if (fileData.st_size < -seek_offset)
+        if (seek_offset < -fileData.st_size)
         {
             opensf::os::set_last_error(opensf::win32::NegativeSeek);
             return false;
         }
     }
-    std::int64_t seek_res = (std::int64_t)lseek((int)hFile, seek_offset, seek_whence);
-    if ( seek_res < 0 )
+    auto const seek_res = lseek(fd, seek_offset, seek_whence);
+    if (seek_res < 0)
     {
-        lseek((int)hFile, old_offset, SEEK_SET);
         opensf::os::set_last_error(opensf::win32::AccessDenied);
         return false;
     }
-    else
-    {
-        lpNewFilePointer->HighPart = (DWORD)(seek_res >> 32);
-        lpNewFilePointer->LowPart = (DWORD)seek_res;
-        return true;
-    }
+    if (lpNewFilePointer) lpNewFilePointer->QuadPart = seek_res;
+    return true;
 }
 
 BOOL GetFileSizeEx(HANDLE hFile,PLARGE_INTEGER lpFileSize)
@@ -654,8 +644,7 @@ BOOL GetFileSizeEx(HANDLE hFile,PLARGE_INTEGER lpFileSize)
         opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return false;
     }
-    lpFileSize->HighPart = (DWORD) (stat_data.st_size >> 32);
-    lpFileSize->LowPart = (DWORD)stat_data.st_size;
+    lpFileSize->QuadPart = stat_data.st_size;
     opensf::os::set_last_error(0);
     return true;
 }

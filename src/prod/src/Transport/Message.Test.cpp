@@ -5,6 +5,7 @@
 
 #include "Transport/ComponentImports.h"
 #include <cstdint>
+#include <kstatus.h>
 #include "Common/MoveUPtr.h"
 #include "Common/NtStatusInterop.h"
 #include "Common/Stopwatch.h"
@@ -2375,6 +2376,23 @@ namespace Transport
             expect(message.GetStatus() == opensf::abi::BufferOverflow);
         };
 
+        "MessageTests/MergeFragmentedStream"_test = []
+        {
+            auto stream = KtlFabricSerializer::CreateSerializableStream();
+            std::vector<std::uint8_t> payload(80 * 1024);
+            for (std::size_t i = 0; i < payload.size(); ++i)
+                payload[i] = static_cast<std::uint8_t>(i % 251);
+            expect(stream->WriteRawBytes(static_cast<std::uint32_t>(payload.size()), payload.data()) >= 0) << fatal;
+            std::size_t count = 0;
+            expect(stream->GetAllBuffers(nullptr, count) == K_STATUS_BUFFER_TOO_SMALL) << fatal;
+            expect(count > 16) << fatal;
+
+            KBuffer::SPtr merged;
+            expect(KtlFabricSerializer::CreateKBufferFromStream(*stream, merged) >= 0) << fatal;
+            stream.reset();
+            expect(merged->QuerySize() == payload.size()) << fatal;
+            expect(std::memcmp(merged->GetBuffer(), payload.data(), payload.size()) == 0);
+        };
         "MessageTests/SerializeOnce_SingleThread"_test = SerializeOnce_SingleThread;
         "MessageTests/SerializeOnce_MultiThread"_test = SerializeOnce_MultiThread;
         "MessageTests/SerializeOnceWithBufferMerging_SingleThread"_test = SerializeOnceWithBufferMerging_SingleThread;

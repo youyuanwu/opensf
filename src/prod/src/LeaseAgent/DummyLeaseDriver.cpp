@@ -298,8 +298,8 @@ BOOL __cdecl Dummy_TerminateLease(/* [in] */ HANDLE lease)
 
 BOOL __cdecl Dummy_GetLeasingApplicationExpirationTime(/* [in] */ HANDLE ,/* [out] */ PLONG RemainingTimeToLiveMilliseconds, /* [out] */ PLONGLONG KernelCurrentTime)
 {
-    *RemainingTimeToLiveMilliseconds = (LONG) TimeSpan::FromMinutes(1.0).TotalMilliseconds();
-    *KernelCurrentTime = (LONGLONG) Stopwatch::GetTimestamp();
+    *RemainingTimeToLiveMilliseconds = 60'000;
+    *KernelCurrentTime = Stopwatch::GetTimestamp();
     return true;
 }
 

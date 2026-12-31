@@ -179,7 +179,7 @@ void LeasePartner::Terminate()
 
         if (!TerminateLease())
         {
-            DWORD errorCode = opensf::os::last_error();
+            auto const errorCode = opensf::os::last_error();
             ASSERT_IF(errorCode != opensf::win32::InvalidHandle && errorCode != opensf::win32::InvalidParameter,
                 "{0} invalid error code {1} from TerminateLease",
                 *this, errorCode);
@@ -271,7 +271,7 @@ void LeasePartner::TryEstablish(LEASE_DURATION_TYPE leaseTimeoutType)
 
     if (leaseHandle_ == NULL)
     {
-        DWORD errorCode = opensf::os::last_error();
+        auto const errorCode = opensf::os::last_error();
         LeaseAgent::WriteWarning(TraceEstablish,
             "{0} got error code {1} from EstablishLease",
             *this, errorCode); 
