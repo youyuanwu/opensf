@@ -142,7 +142,6 @@ class KBlockFileStandard final : public KBlockFile {
 
             void OnStart() override;
             void OnReuse() override { _File.Reset(); }
-            static void OnFlushComplete(void* context, ktl::StatusCode status);
 
             friend class KBlockFileStandard;
             KBlockFileStandard::SPtr _File;
@@ -522,7 +521,6 @@ class KBlockFileStandard final : public KBlockFile {
 
         struct IoPacket {
             IoPacket* Next;
-            KBlockFileStandard* File;
             IoPriority Priority;
             TransferType Type;
             bool IsCopy;
@@ -559,7 +557,7 @@ class KBlockFileStandard final : public KBlockFile {
 
         bool FillIoPacket(IoPacket* packet);
         ktl::StatusCode SendIoPacket(IoPacket* packet);
-        static void CompleteIoPacket(void* context, ktl::StatusCode status);
+        void CompleteIoPacket(IoPacket* packet, ktl::StatusCode status);
 
         std::mutex _QueueLock;
         ktl::LinuxBlockFile _Backend;
@@ -1362,7 +1360,6 @@ ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParamete
     {
         auto packet = _new(parameters.AllocationTag, GetThisAllocator()) IoPacket{};
         if (!packet) { return ktl::status::insufficient_resources; }
-        packet->File = this;
         packet->Next = _FreePackets;
         _FreePackets = packet;
     }
@@ -1516,25 +1513,24 @@ ktl::StatusCode
 KBlockFileStandard::SendIoPacket(IoPacket* packet)
 {
     std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(packet->Length);
-    return _Backend.Submit(packet->Type, packet->Offset,
-        {packet->Buffers, packet->NumBuffers}, packet, CompleteIoPacket);
+    return _Backend.Submit(packet->Type, packet->Offset, {packet->Buffers, packet->NumBuffers},
+        [this, packet](ktl::StatusCode status) { CompleteIoPacket(packet, status); });
 }
 
 
 void
-KBlockFileStandard::CompleteIoPacket(void* context, ktl::StatusCode status)
+KBlockFileStandard::CompleteIoPacket(IoPacket* packet, ktl::StatusCode status)
 {
-    auto packet = static_cast<IoPacket*>(context);
     // Another packet can finish the last owning transfer while dispatch drops the lock.
-    KBlockFileStandard::SPtr file(packet->File);
+    KBlockFileStandard::SPtr keepAlive(this);
     if (ktl::status::succeeded(status) && packet->IsCopy && packet->Type == eRead)
     {
         packet->Type = eWrite;
         packet->Offset = packet->TargetOffset;
-        status = file->SendIoPacket(packet);
+        status = SendIoPacket(packet);
         if (status == ktl::status::pending) { return; }
     }
-    file->DispatchIoPackets(std::unique_lock(file->_QueueLock), packet, status);
+    DispatchIoPackets(std::unique_lock(_QueueLock), packet, status);
 }
 
 void
@@ -1675,14 +1671,8 @@ KBlockFileStandard::FlushStandard::~FlushStandard() = default;
 void
 KBlockFileStandard::FlushStandard::OnStart()
 {
-    auto status = _File->_Backend.SubmitFlush(this, OnFlushComplete);
+    auto status = _File->_Backend.SubmitFlush([this](ktl::StatusCode result) { Complete(result); });
     if (status != ktl::status::pending) { Complete(status); }
-}
-
-void
-KBlockFileStandard::FlushStandard::OnFlushComplete(void* context, ktl::StatusCode status)
-{
-    static_cast<FlushStandard*>(context)->Complete(status);
 }
 
 

@@ -148,35 +148,8 @@ namespace ktl
     }
     catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
-    ktl::StatusCode LinuxBlockFile::Submit(KBlockFile::TransferType type, std::uint64_t offset,
-                                          os::async_file::mutable_buffers buffers, void* context, Completion done)
-    try
+    ktl::StatusCode LinuxBlockFile::ToStatus(std::error_code error)
     {
-        auto file = Binding();
-        if (!file) { return status::invalid_handle; }
-        if (buffers.empty() || buffers.size() > MaxBuffers) { return status::invalid_parameter; }
-        auto complete = [context, done](std::error_code error, std::size_t bytes) {
-            // KTL treats EOF before any data as a failed request.
-            done(context, error ? LinuxError::LinuxErrorToNTStatus(error.value())
-                                : bytes ? status::success : status::internal_error);
-        };
-        if (type == KBlockFile::eWrite) { file->async_write_at(offset, buffers, complete); }
-        else { file->async_read_at(offset, buffers, complete); }
-        return status::pending;
+        return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : status::success;
     }
-    catch (const std::bad_alloc&) { return status::insufficient_resources; }
-    catch (const std::system_error& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
-
-    ktl::StatusCode LinuxBlockFile::SubmitFlush(void* context, Completion done)
-    try
-    {
-        auto file = Binding();
-        if (!file) { return status::invalid_handle; }
-        file->async_flush([context, done](std::error_code error, std::size_t) {
-            done(context, error ? LinuxError::LinuxErrorToNTStatus(error.value()) : status::success);
-        });
-        return status::pending;
-    }
-    catch (const std::bad_alloc&) { return status::insufficient_resources; }
-    catch (const std::system_error& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
 }
