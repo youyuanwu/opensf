@@ -1905,7 +1905,9 @@ The logger keeps the existing UTF-16 master-block fields, including the
 15-character log type plus terminator. Allocation ranges and stream metadata
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
-Its `O_DIRECT` descriptor stays open across renames. Sizing, preallocation,
+`opensf::os::file` adopts the `O_DIRECT` descriptor and handles size queries
+and truncation across renames. KXM borrows the descriptor and releases its
+token before the file closes. Sizing, preallocation,
 hole punching and batched FIEMAP queries run on KTL workers, without NT
 events. KXM handles asynchronous vectored transfers and flushes, using
 filesystem offsets or mapped physical extents. The thread pool binds each
@@ -1921,8 +1923,8 @@ posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
 borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)
 owns that token and binds a replacement to the same port and key before
-releasing the old token. `LinuxBlockFile` owns the POSIX descriptor across
-the switch to filesystem I/O. Use a filesystem supporting
+releasing the old token. The same descriptor stays open across the switch
+to filesystem I/O. Use a filesystem supporting
 direct I/O, sparse files and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
