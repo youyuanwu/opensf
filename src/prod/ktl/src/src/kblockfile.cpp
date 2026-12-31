@@ -239,48 +239,11 @@ class KBlockFileStandard : public KBlockFile {
 
             public:
 
-                void
-                InitializeForTransfer(
-                    /* [in][out] */ KBlockFileStandard& File,
-                    /* [in] */ IoPriority Priority,
-                    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    /* [in] */ TransferType Type,
-                    /* [in] */ std::uint64_t Offset,
-                    /* [in][byte_count(Length)] */ void* Buffer,
-                    /* [in] */ std::uint32_t Length
-                    );
-
-                void
-                InitializeForTransfer(
-                    /* [in][out] */ KBlockFileStandard& File,
-                    /* [in] */ IoPriority Priority,
-                    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    /* [in] */ TransferType Type,
-                    /* [in] */ std::uint64_t Offset,
-                    /* [in] */ KIoBuffer& IoBuffer
-                    );
-
-                void
-                InitializeForCopy(
-                    /* [in][out] */ KBlockFileStandard& File,
-                    /* [in] */ IoPriority Priority,
-                    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    /* [in] */ std::uint64_t SourceOffset,
-                    /* [in] */ std::uint64_t TargetOffset,
-                    /* [in][byte_count(Length)] */ void* Buffer,
-                    /* [in] */ std::uint32_t Length
-                    );
-
-                void
-                InitializeForCopy(
-                    /* [in][out] */ KBlockFileStandard& File,
-                    /* [in] */ IoPriority Priority,
-                    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    /* [in] */ std::uint64_t SourceOffset,
-                    /* [in] */ std::uint64_t TargetOffset,
-                    /* [in] */ KIoBuffer& IoBuffer
-                    );
-
+                void InitializeForTransfer(KBlockFileStandard& file, IoPriority priority, TransferType type,
+                    std::uint64_t offset, void* buffer, std::uint32_t length,
+                    std::optional<std::uint64_t> copyTarget = {});
+                void InitializeForTransfer(KBlockFileStandard& file, IoPriority priority, TransferType type,
+                    std::uint64_t offset, KIoBuffer& buffer, std::optional<std::uint64_t> copyTarget = {});
 
             private:
 
@@ -318,7 +281,6 @@ class KBlockFileStandard : public KBlockFile {
                                 
                 KBlockFileStandard::SPtr _File;
                 IoPriority _Priority;
-                SystemIoPriorityHint _IoPriorityHint;
                 TransferType _TransferType;
                 bool _IsCopy;
                 bool _InQueue;
@@ -812,40 +774,8 @@ class KBlockFileStandard : public KBlockFile {
 
     private:
 
-        //
-        // KBlockFile is implemented to provide high performance IO to
-        // a file. Files may be sparse or non sparse. User and kernel
-        // mode accesses are implemented differently. Where possible,
-        // scatter/gather IO is performed.
-
-        //
-        // Each request from the users of the KBlockFile represent their
-        // data in a KIoBuffer which may contain multiple discontiguous
-        // memory blocks. Each request is represented by a
-        // TransferStandard object. The different memory blocks in the
-        // TransferStandard may be written by different IO operations
-        // and thus is refcounted. Only when all IO operations for a
-        // TransferStandard have completed will the TransferStandard
-        // itself be completed.
-
-        //
-        // When an IO is performed and a TransferStandard is received
-        // the implementation will place it on a RequestQueue. There is
-        // a foreground and a background request queue. Only when all
-        // foreground requests have been completed will
-        // TransferStandards be removed from the background request
-        // queue.
-
-        //
-        // The implementation will process the request queues in
-        // DispatchIoPackets(). This routine will loop processing the
-        // different memory blocks to read/write in the
-        // TransferStandard and placing them into an IoPacket in a way
-        // that aggregates contiguous (on disk) IO and sets up for
-        // scatter/gather IO if possible. The IoPacket describes the
-        // all the buffers for the IO and the TransferStandard to which
-        // they belong.
-        //
+        // A packet can batch adjacent transfers, and a transfer can span packets.
+        // Each packet holds one reference per transfer, not one per buffer.
         static constexpr auto MaxIoSize = ktl::LinuxBlockFile::MaxIoSize;
         static constexpr auto MaxBlocksPerIo = ktl::LinuxBlockFile::MaxBuffers;
 
@@ -858,27 +788,24 @@ class KBlockFileStandard : public KBlockFile {
             std::uint64_t Offset;
             std::uint64_t TargetOffset;
             std::uint32_t Length;
-            void* Buffer;
-            std::uint32_t NumAlignedBuffers;
-            std::span<std::byte> AlignedBuffers[MaxBlocksPerIo];
+            std::uint32_t NumBuffers;
+            std::span<std::byte> Buffers[MaxBlocksPerIo];
             std::uint32_t NumTransferPackets;
-            
             TransferStandard* TransferPackets[MaxBlocksPerIo];
+
+            bool CanAppend(const TransferStandard& transfer) const;
         };
 
         struct RequestQueue {
+            KNodeList<TransferStandard> Queue{FIELD_OFFSET(TransferStandard, ListEntry)};
+            TransferStandard* Current = nullptr;
+            std::uint32_t Offset = 0;
+            std::span<std::byte> Remaining;
+            KIoBufferElement* NextElement = nullptr;
 
-            RequestQueue(
-                );
-
-            bool
-            IsEmpty(
-                );
-
-            KNodeList<TransferStandard> Queue;
-            TransferStandard* CurrentRequest;
-            std::uint32_t CurrentRequestOffset;
-
+            bool IsEmpty() const { return !Current && Queue.IsEmpty(); }
+            void StartRequest();
+            std::span<std::byte> TakeBuffer(std::uint32_t limit);
         };
 
         void
@@ -902,24 +829,7 @@ class KBlockFileStandard : public KBlockFile {
                                ktl::StatusCode status = ktl::status::success);
         void RetireIoPacket(IoPacket* packet, ktl::StatusCode status, KNodeList<TransferStandard>& ready);
 
-        bool
-        FillIoPacket(
-            /* [in][out] */ IoPacket* Packet
-            );
-
-        void
-        AddToIoPacket(
-            /* [in][out] */ IoPacket* Packet,
-            /* [in] */ TransferType Type,
-            /* [in] */ bool IsCopy,
-            /* [in] */ std::uint64_t Offset,
-            /* [in] */ std::uint64_t TargetOffset,
-            /* [in] */ const void* Buffer,
-            /* [in] */ std::uint32_t Length,
-            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            /* [out] */ std::uint32_t& LengthNotAdded
-            );
-
+        bool FillIoPacket(IoPacket* packet);
         ktl::StatusCode SendIoPacket(IoPacket* packet);
         static void CompleteIoPacket(void* context, ktl::StatusCode status);
 
@@ -1972,7 +1882,7 @@ Return Value:
 ktl::StatusCode
 KBlockFileStandard::Transfer(
     /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    /* [in] */ KBlockFile::SystemIoPriorityHint,
     /* [in] */ TransferType Type,
     /* [in] */ std::uint64_t Offset,
     /* [in][byte_count(Length)] */ void* Buffer,
@@ -2052,7 +1962,7 @@ Return Value:
 
     std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(Length);
 
-    context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, Buffer, Length);
+    context->InitializeForTransfer(*this, Priority, Type, Offset, Buffer, Length);
 
     context->Start(ParentAsync, Completion);
 
@@ -2063,7 +1973,7 @@ Return Value:
 Awaitable<ktl::StatusCode>
 KBlockFileStandard::TransferAsync(
     /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    /* [in] */ KBlockFile::SystemIoPriorityHint,
     /* [in] */ TransferType Type,
     /* [in] */ std::uint64_t Offset,
     /* [in][byte_count(Length)] */ void* Buffer,
@@ -2097,7 +2007,7 @@ KBlockFileStandard::TransferAsync(
 
     std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(Length);
 
-    context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, Buffer, Length);
+    context->InitializeForTransfer(*this, Priority, Type, Offset, Buffer, Length);
 
     ktl::kasync::StartAwaiter::SPtr awaiter;
 
@@ -2123,7 +2033,7 @@ KBlockFileStandard::TransferAsync(
 Awaitable<ktl::StatusCode>
 KBlockFileStandard::TransferAsync(
     /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    /* [in] */ KBlockFile::SystemIoPriorityHint,
     /* [in] */ TransferType Type,
     /* [in] */ std::uint64_t Offset,
     /* [in] */ KIoBuffer& IoBuffer,
@@ -2162,7 +2072,7 @@ KBlockFileStandard::TransferAsync(
 
     std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(IoBuffer.QuerySize());
 
-    context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, IoBuffer);
+    context->InitializeForTransfer(*this, Priority, Type, Offset, IoBuffer);
 
     ktl::kasync::StartAwaiter::SPtr awaiter;
 
@@ -2242,7 +2152,7 @@ Return Value:
 ktl::StatusCode
 KBlockFileStandard::Transfer(
     /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    /* [in] */ KBlockFile::SystemIoPriorityHint,
     /* [in] */ TransferType Type,
     /* [in] */ std::uint64_t Offset,
     /* [in] */ KIoBuffer& IoBuffer,
@@ -2317,7 +2227,7 @@ Return Value:
 
     std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(IoBuffer.QuerySize());
 
-    context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, IoBuffer);
+    context->InitializeForTransfer(*this, Priority, Type, Offset, IoBuffer);
 
     context->Start(ParentAsync, Completion);
 
@@ -2386,7 +2296,7 @@ Return Value:
 ktl::StatusCode
 KBlockFileStandard::Copy(
     /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    /* [in] */ KBlockFile::SystemIoPriorityHint,
     /* [in] */ std::uint64_t SourceOffset,
     /* [in] */ std::uint64_t TargetOffset,
     /* [in][byte_count(Length)] */ void* Buffer,
@@ -2463,7 +2373,7 @@ Return Value:
 
     std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(2*Length);
 
-    context->InitializeForCopy(*this, Priority, IoPriorityHint, SourceOffset, TargetOffset, Buffer, Length);
+    context->InitializeForTransfer(*this, Priority, eRead, SourceOffset, Buffer, Length, TargetOffset);
 
     context->Start(ParentAsync, Completion);
 
@@ -2529,7 +2439,7 @@ Return Value:
 ktl::StatusCode
 KBlockFileStandard::Copy(
     /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    /* [in] */ KBlockFile::SystemIoPriorityHint,
     /* [in] */ std::uint64_t SourceOffset,
     /* [in] */ std::uint64_t TargetOffset,
     /* [in] */ KIoBuffer& IoBuffer,
@@ -2603,7 +2513,7 @@ Return Value:
 
     std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(2*IoBuffer.QuerySize());
 
-    context->InitializeForCopy(*this, Priority, IoPriorityHint, SourceOffset, TargetOffset, IoBuffer);
+    context->InitializeForTransfer(*this, Priority, eRead, SourceOffset, IoBuffer, TargetOffset);
 
     context->Start(ParentAsync, Completion);
 
@@ -3359,505 +3269,104 @@ KBlockFileStandard::DispatchIoPackets(std::unique_lock<std::mutex> lock, IoPacke
 }
 
 bool
-KBlockFileStandard::FillIoPacket(
-    /* [in][out] */ IoPacket* Packet
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will examine the current queue of requests and determine if there is anything to place in this IO packet.
-    If the IO packet is filled then this routine return TRUE, other FALSE.
-
-    In some cases this routine will return FALSE even if there are some requests outstanding.  This can happen for priority
-    reasons.  If FALSE is returned, for any reason, this routine is re-called after every io completion to re-evaluate.
-
-Arguments:
-
-    Packet  - Supplies the IO packet to fill.
-
-Return Value:
-
-    FALSE   - The IO packet was not used.
-
-    TRUE    - The IO packet was filled as much as possible with requests at the front of the queue.
-
---*/
-
+KBlockFileStandard::IoPacket::CanAppend(const TransferStandard& transfer) const
 {
-
-    //
-    // Choose foreground queue unless it is empty.  If the foreground queue is empty and there are still outstanding
-    // foreground IO requests, then do nothing.
-    //
-
-    RequestQueue* queue = &_Foreground;
-    Packet->Priority = eForeground;
-
-    if (queue->IsEmpty() && !_NumForegroundIoPacketsOutstanding) {
-
-        //
-        // At this point the foreground queue is empty, meaning there are no foreground requests waiting to be sent to the disk.
-        // In addition, because '_NumForegroundIoPacketsOutstanding' is 0, there are no foreground requests pending to the
-        // disk either.  In this case we can consider sending background requests.
-        //
-
-        if (_NumBackgroundIoPacketsOutstanding >= _MaxBackground) {
-
-            //
-            // The maximum number of background io requests has already been achieved, so we don't consider any more to
-            // send down until then next IO completion.
-            //
-
-            return false;
-        }
-        queue = &_Background;
-        Packet->Priority = eBackground;
-    }
-
-    Packet->Type = eRead;
-    Packet->IsCopy = false;
-    Packet->Offset = 0;
-    Packet->TargetOffset = 0;
-    Packet->Length = 0;
-    Packet->Buffer = NULL;
-
-    Packet->NumAlignedBuffers = 0;
-    Packet->NumTransferPackets = 0;
-
-    if (queue->CurrentRequest) {
-
-        //
-        // Try to add what remains of the current request.
-        //
-
-        if (queue->CurrentRequest->_Buffer) {
-
-            std::uint64_t fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
-            std::uint64_t targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
-            void* buffer = (void*) ((std::byte*) queue->CurrentRequest->_Buffer + queue->CurrentRequestOffset);
-            std::uint32_t length = queue->CurrentRequest->_Length - queue->CurrentRequestOffset;
-            std::uint32_t lengthNotAdded;
-
-            AddToIoPacket(Packet, queue->CurrentRequest->_TransferType, queue->CurrentRequest->_IsCopy, fileOffset, targetOffset,
-                          buffer, length, queue->CurrentRequest->_IoPriorityHint, lengthNotAdded);
-
-            Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
-
-            if (lengthNotAdded) {
-
-                //
-                // We are leaving this request as the 'current' so we need to add a ref count for the io packet.
-                //
-
-                ++queue->CurrentRequest->_RefCount;
-                queue->CurrentRequestOffset += Packet->Length;
-
-                KInvariant(queue->CurrentRequest->_Length > queue->CurrentRequestOffset);
-
-                goto Finish;
-            }
-
-            //
-            // Here we take the ref that was there to keep the request as 'current' and use it for the io packet.
-            //
-
-            queue->CurrentRequest = NULL;
-            queue->CurrentRequestOffset = 0;
-
-        } else {
-
-            KIoBuffer* ioBuffer = queue->CurrentRequest->_IoBuffer.RawPtr();
-            KIoBufferElement* element;
-            std::uint32_t offset = 0;
-
-            for (element = ioBuffer->First(); element; element = ioBuffer->Next(*element)) {
-
-                std::uint32_t next = offset + element->QuerySize();
-
-                if (next > queue->CurrentRequestOffset) {
-
-                    //
-                    // We have found the first element that has not yet been transfered.
-                    //
-
-                    std::uint64_t fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
-                    std::uint64_t targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
-                    void* buffer = (void*) ((std::byte*) element->GetBuffer() + (queue->CurrentRequestOffset - offset));
-                    std::uint32_t length = next - queue->CurrentRequestOffset;
-                    std::uint32_t lengthNotAdded;
-
-                    AddToIoPacket(Packet, queue->CurrentRequest->_TransferType, queue->CurrentRequest->_IsCopy, fileOffset,
-                                  targetOffset, buffer, length, queue->CurrentRequest->_IoPriorityHint, lengthNotAdded);
-
-                    //
-                    // Remember where we are on this current transfer packet.
-                    //
-
-                    queue->CurrentRequestOffset += (length - lengthNotAdded);
-
-                    if (lengthNotAdded) {
-
-                        KInvariant(queue->CurrentRequest->_Length > queue->CurrentRequestOffset);
-
-                        //
-                        // We cannot add any more to this io packet.  The transfer packet remains as 'current'.
-                        // Add a new ref for the io packet.
-                        //
-
-                        Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
-
-                        ++queue->CurrentRequest->_RefCount;
-                        goto Finish;
-                    }
-                }
-
-                offset = next;
-            }
-
-            //
-            // Add this transfer packet to the IO packet.  The ref is just borrowed from the 'current' ref.
-            //
-
-            Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
-
-            queue->CurrentRequest = NULL;
-            queue->CurrentRequestOffset = 0;
-        }
-    }
-
-    //
-    // Now that the current request is exhausted follow up with the next one at the head of the queue.
-    //
-
-    while (queue->Queue.Count() && Packet->Length < MaxIoSize) {
-
-        TransferStandard* transfer = queue->Queue.PeekHead();
-
-        if (transfer->_Buffer) {
-
-            std::uint32_t lengthNotAdded;
-
-            AddToIoPacket(Packet, transfer->_TransferType, transfer->_IsCopy, transfer->_Offset, transfer->_TargetOffset,
-                    transfer->_Buffer, transfer->_Length, transfer->_IoPriorityHint, lengthNotAdded);
-
-            if (lengthNotAdded == transfer->_Length) {
-
-                //
-                // Nothing from this transfer packet could be added to this IO packet.  We are done filling this IO packet.
-                //
-
-                goto Finish;
-            }
-
-            //
-            // We are doing something with this transfer packet so pull it off the queue.
-            //
-
-            queue->Queue.RemoveHead();
-
-            KInvariant(transfer->_InQueue);
-            transfer->_InQueue = false;
-
-            if (lengthNotAdded) {
-
-                //
-                // Not all of the transfer packet was used up.  Set up a remembrance of what remains.  And then we are also
-                // done with filling this IO packet.
-                //
-
-                queue->CurrentRequest = transfer;
-                queue->CurrentRequestOffset = transfer->_Length - lengthNotAdded;
-
-                KInvariant(queue->CurrentRequest->_Length > queue->CurrentRequestOffset);
-
-                //
-                // We take 2 references to this transfer packet.  The first one if for keeping it as 'current'.  The
-                // second is because the of the IO packet that will refer to it.
-                //
-
-                Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
-
-                KInvariant(!queue->CurrentRequest->_RefCount);
-                queue->CurrentRequest->_RefCount = 2;
-
-                goto Finish;
-            }
-
-        } else {
-
-            //
-            // Iterate through the pieces of this IO buffer.
-            //
-
-            KIoBuffer* ioBuffer = transfer->_IoBuffer.RawPtr();
-            KIoBufferElement* element;
-            std::uint32_t offset = 0;
-            bool removed = false;
-
-            for (element = ioBuffer->First(); element; element = ioBuffer->Next(*element)) {
-
-                std::uint64_t fileOffset = transfer->_Offset + offset;
-                std::uint64_t targetOffset = transfer->_TargetOffset + offset;
-                std::uint32_t elementSize = element->QuerySize();
-                std::uint32_t lengthNotAdded;
-
-                AddToIoPacket(Packet, transfer->_TransferType, transfer->_IsCopy, fileOffset, targetOffset, element->GetBuffer(),
-                        elementSize, transfer->_IoPriorityHint, lengthNotAdded);
-
-                if (lengthNotAdded == elementSize) {
-
-                    //
-                    // Nothing was added from this element.  We are done.  If we did anything with this transfer packet
-                    // then remove it from the queue and remember where we were.
-                    //
-
-                    if (removed) {
-                        Packet->TransferPackets[Packet->NumTransferPackets++] = transfer;
-                        KInvariant(!transfer->_RefCount);
-                        transfer->_RefCount = 2;
-                        queue->CurrentRequest = transfer;
-                        queue->CurrentRequestOffset = offset;
-
-                        KInvariant(queue->CurrentRequest->_Length > queue->CurrentRequestOffset);
-                    }
-
-                    goto Finish;
-                }
-
-                //
-                // We took something from this transfer packet.  Has it been removed from the queue yet?
-                //
-
-                if (!removed) {
-                    removed = true;
-                    queue->Queue.RemoveHead();
-                    KInvariant(transfer->_InQueue);
-                    transfer->_InQueue = false;
-                }
-
-                if (lengthNotAdded) {
-
-                    //
-                    // We didn't completely consume this element, so we are done.  Save where we are for the next packet.
-                    //
-
-                    queue->CurrentRequest = transfer;
-                    queue->CurrentRequestOffset = offset + elementSize - lengthNotAdded;
-
-                    KInvariant(queue->CurrentRequest->_Length > queue->CurrentRequestOffset);
-
-                    //
-                    // Set the ref count to 2, for 'current' and for the io packet.
-                    //
-
-                    Packet->TransferPackets[Packet->NumTransferPackets++] = transfer;
-
-                    KInvariant(!transfer->_RefCount);
-                    transfer->_RefCount = 2;
-
-                    goto Finish;
-                }
-
-                offset += elementSize;
-            }
-        }
-
-        //
-        // The entire transfer packet was added to the IO packet.
-        //
-        Packet->TransferPackets[Packet->NumTransferPackets++] = transfer;
-
-        KInvariant(!transfer->_RefCount);
-        transfer->_RefCount = 1;
-    }
-
-Finish:
-
-    if (! Packet->Length) {
+    return Type == transfer._TransferType && IsCopy == transfer._IsCopy &&
+           Offset + Length == transfer._Offset &&
+           (!IsCopy || TargetOffset + Length == transfer._TargetOffset);
+}
+
+bool
+KBlockFileStandard::FillIoPacket(IoPacket* packet)
+{
+    const bool background = _Foreground.IsEmpty();
+    if (background && (_NumForegroundIoPacketsOutstanding || _Background.IsEmpty() ||
+                       _NumBackgroundIoPacketsOutstanding >= _MaxBackground))
+    {
         return false;
     }
 
-    if (Packet->Priority == eForeground) {
-        _NumForegroundIoPacketsOutstanding++;
-    } else {
-        _NumBackgroundIoPacketsOutstanding++;
+    auto& queue = background ? _Background : _Foreground;
+    if (!queue.Current) { queue.StartRequest(); }
+    packet->Priority = background ? eBackground : eForeground;
+    packet->Type = queue.Current->_TransferType;
+    packet->IsCopy = queue.Current->_IsCopy;
+    packet->Offset = queue.Current->_Offset + queue.Offset;
+    packet->TargetOffset = queue.Current->_TargetOffset + queue.Offset;
+    packet->Length = 0;
+    packet->NumBuffers = 0;
+    packet->NumTransferPackets = 0;
+
+    const auto bufferLimit = NoScatterGather ? 1u : MaxBlocksPerIo;
+    for (;;)
+    {
+        auto transfer = queue.Current;
+        if (!packet->Length || !queue.Offset)
+        {
+            packet->TransferPackets[packet->NumTransferPackets++] = transfer;
+        }
+        auto bytes = queue.TakeBuffer(MaxIoSize - packet->Length);
+        packet->Buffers[packet->NumBuffers++] = bytes;
+        packet->Length += static_cast<std::uint32_t>(bytes.size());
+
+        if (packet->Length == MaxIoSize || packet->NumBuffers == bufferLimit)
+        {
+            // Hold the unfinished request until its next packet can be built.
+            if (queue.Current) { ++transfer->_RefCount; }
+            break;
+        }
+        if (queue.Current) { continue; }
+
+        auto next = queue.Queue.PeekHead();
+        if (!next || !packet->CanAppend(*next)) { break; }
+        queue.StartRequest();
     }
 
+    if (background) { ++_NumBackgroundIoPacketsOutstanding; }
+    else { ++_NumForegroundIoPacketsOutstanding; }
     return true;
 }
 
 void
-KBlockFileStandard::AddToIoPacket(
-    /* [in][out] */ IoPacket* Packet,
-    /* [in] */ TransferType Type,
-    /* [in] */ bool IsCopy,
-    /* [in] */ std::uint64_t Offset,
-    /* [in] */ std::uint64_t TargetOffset,
-    /* [in] */ const void* Buffer,
-    /* [in] */ std::uint32_t Length,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    /* [out] */ std::uint32_t& LengthNotAdded
-    )
-
-/*++
-
-Routine Description:
-
-    This routine adds the given buffer and length to this IO packet and returns the length that was not added.
-
-Arguments:
-
-    Packet          - Supplies the IO packet.
-
-    Type            - Supplies whether this is a read or a write.
-
-    IsCopy          - Supplies whether or not this is a copy.  A copy is a read and then a write.
-
-    Offset          - Supplies the offset for the read or write.
-
-    TargetOffset    - Supplies the target offset of the copy if 'IsCopy' is set to true.
-
-    Buffer          - Supplies the buffer.
-
-    Length          - Supplies the length.
-
-    IoPriorityHint  - Supplies the Io priority hint to use for the request
-
-    LengthNotAdded  - Returns the length not added.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::RequestQueue::StartRequest()
 {
-    LengthNotAdded = Length;
+    Current = Queue.RemoveHead();
+    KInvariant(Current && Current->_InQueue && !Current->_RefCount);
+    Current->_InQueue = false;
+    Current->_RefCount = 1;
+    Offset = 0;
+    if (Current->_IoBuffer) { NextElement = Current->_IoBuffer->First(); }
+    else { Remaining = {static_cast<std::byte*>(Current->_Buffer), Current->_Length}; }
+}
 
-    if (Packet->Buffer) {
-
-        //
-        // This packet is already defined in a form that it cannot be added to.
-        //
-
-        return;
+std::span<std::byte>
+KBlockFileStandard::RequestQueue::TakeBuffer(std::uint32_t limit)
+{
+    while (Remaining.empty())
+    {
+        KInvariant(NextElement);
+        auto data = const_cast<void*>(NextElement->GetBuffer());
+        Remaining = {static_cast<std::byte*>(data), NextElement->QuerySize()};
+        NextElement = Current->_IoBuffer->Next(*NextElement);
     }
 
-    //
-    // Determine if the new stuff is aligned ok.
-    //
-
-    std::uintptr_t alignment = ((std::uintptr_t) Buffer)%_PageSize;
-
-    if (alignment || Length%_PageSize || NoScatterGather) {
-
-        //
-        // This transfer is not aligned, or scatter gather is not allowed.  Only add it if the current packet is empty.
-        //
-
-        if (Packet->Length) {
-            return;
-        }
-
-        Packet->Type = Type;
-        Packet->IsCopy = IsCopy;
-        Packet->Offset = Offset;
-        Packet->TargetOffset = TargetOffset;
-        Packet->Length = Length;
-        if (Length > MaxIoSize) {
-            Packet->Length = MaxIoSize;
-        }
-        Packet->Buffer = (void*) Buffer;
-
-        LengthNotAdded = Length - Packet->Length;
-
-        return;
+    auto bytes = Remaining.first(std::min<std::size_t>(limit, Remaining.size()));
+    Remaining = Remaining.subspan(bytes.size());
+    Offset += static_cast<std::uint32_t>(bytes.size());
+    if (Offset == Current->_Length)
+    {
+        Current = nullptr;
+        NextElement = nullptr;
     }
-
-    //
-    // Initialize fields for a not used packet.
-    //
-
-    if (!Packet->Length) {
-        Packet->Type = Type;
-        Packet->IsCopy = IsCopy;
-        Packet->Offset = Offset;
-        Packet->TargetOffset = TargetOffset;
-        static_cast<void>(IoPriorityHint);
-    }
-
-    //
-    // The new buffer is correctly aligned, and the current packet is correctly aligned.  Does this IO fall after the last one?
-    //
-
-    if (Packet->Offset + Packet->Length != Offset) {
-        return;
-    }
-
-    //
-    // Is this the same operation as the last one?
-    //
-
-    if (Packet->Type != Type) {
-        return;
-    }
-
-    //
-    // Are these both copies or both not copies?
-    //
-
-    if (Packet->IsCopy != IsCopy) {
-        return;
-    }
-
-    //
-    // If this is a copy, then does the target line up as well?
-    //
-
-    if (Packet->IsCopy && Packet->TargetOffset + Packet->Length != TargetOffset) {
-        return;
-    }
-
-    //
-    // The stars are aligned and so are these requests.
-    //
-
-    std::uint32_t length = Length;
-
-    if (length > MaxIoSize - Packet->Length) {
-        length = MaxIoSize - Packet->Length;
-    }
-
-    if (!length) {
-        return;
-    }
-
-    LengthNotAdded = Length - length;
-
-    Packet->AlignedBuffers[Packet->NumAlignedBuffers++] = {
-        static_cast<std::byte*>(const_cast<void*>(Buffer)), length};
-
-    Packet->Length += length;
+    return bytes;
 }
 
 ktl::StatusCode
-KBlockFileStandard::SendIoPacket(/* [in][out] */ IoPacket* Packet)
+KBlockFileStandard::SendIoPacket(IoPacket* packet)
 {
-    std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
-    if (Packet->Buffer && !(reinterpret_cast<std::uintptr_t>(Packet->Buffer) % _PageSize) &&
-        !(Packet->Length % _PageSize))
-    {
-        Packet->AlignedBuffers[0] = {static_cast<std::byte*>(Packet->Buffer), Packet->Length};
-        Packet->NumAlignedBuffers = 1;
-    }
-    if (!Packet->NumAlignedBuffers || Packet->Offset % _PageSize)
-    {
-        return ktl::status::invalid_parameter;
-    }
-    return _Backend.Submit(Packet->Type, Packet->Offset,
-        {Packet->AlignedBuffers, Packet->NumAlignedBuffers}, Packet, CompleteIoPacket);
+    std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(packet->Length);
+    return _Backend.Submit(packet->Type, packet->Offset,
+        {packet->Buffers, packet->NumBuffers}, packet, CompleteIoPacket);
 }
 
 
@@ -4179,141 +3688,31 @@ KBlockFileStandard::TransferStandard::TransferStandard(
 }
 
 void
-KBlockFileStandard::TransferStandard::InitializeForTransfer(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in][byte_count(Length)] */ void* Buffer,
-    /* [in] */ std::uint32_t Length
-    )
+KBlockFileStandard::TransferStandard::InitializeForTransfer(KBlockFileStandard& file, IoPriority priority,
+    TransferType type, std::uint64_t offset, void* buffer, std::uint32_t length,
+    std::optional<std::uint64_t> copyTarget)
 {
-    _File = &File;
-    _Priority = Priority;
-
-    if (IoPriorityHint == KBlockFile::SystemIoPriorityHint::eNotDefined)
-    {
-        _IoPriorityHint = _File->_IoPriorityHint;
-    } else {
-        _IoPriorityHint = IoPriorityHint;
-    }
-
-    _TransferType = Type;
-    _IsCopy = false;
+    _File = &file;
+    _Priority = priority;
+    _TransferType = type;
+    _IsCopy = copyTarget.has_value();
     _InQueue = false;
-    _Offset = Offset;
-    _TargetOffset = 0;
-    _Buffer = Buffer;
-    _Length = Length;
-    _IoBuffer = NULL;
+    _Offset = offset;
+    _TargetOffset = copyTarget.value_or(0);
+    _Buffer = buffer;
+    _Length = length;
+    _IoBuffer = nullptr;
     _RefCount = 0;
     _Status = ktl::status::success;
-
-    _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
+    _InstrumentedOperation.SetInstrumentedComponent(*file._InstrumentedComponent);
 }
 
 void
-KBlockFileStandard::TransferStandard::InitializeForTransfer(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    /* [in] */ TransferType Type,
-    /* [in] */ std::uint64_t Offset,
-    /* [in] */ KIoBuffer& IoBuffer
-    )
+KBlockFileStandard::TransferStandard::InitializeForTransfer(KBlockFileStandard& file, IoPriority priority,
+    TransferType type, std::uint64_t offset, KIoBuffer& buffer, std::optional<std::uint64_t> copyTarget)
 {
-    _File = &File;
-    _Priority = Priority;
-
-    if (IoPriorityHint == KBlockFile::SystemIoPriorityHint::eNotDefined)
-    {
-        _IoPriorityHint = _File->_IoPriorityHint;
-    } else {
-        _IoPriorityHint = IoPriorityHint;
-    }
-
-    _TransferType = Type;
-    _IsCopy = false;
-    _InQueue = false;
-    _Offset = Offset;
-    _TargetOffset = 0;
-    _Buffer = NULL;
-    _Length = IoBuffer.QuerySize();
-    _IoBuffer = &IoBuffer;
-    _RefCount = 0;
-    _Status = ktl::status::success;
-    
-    _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
-}
-
-void
-KBlockFileStandard::TransferStandard::InitializeForCopy(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    /* [in] */ std::uint64_t SourceOffset,
-    /* [in] */ std::uint64_t TargetOffset,
-    /* [in][byte_count(Length)] */ void* Buffer,
-    /* [in] */ std::uint32_t Length
-    )
-{
-    _File = &File;
-    _Priority = Priority;
-
-    if (IoPriorityHint == KBlockFile::SystemIoPriorityHint::eNotDefined)
-    {
-        _IoPriorityHint = _File->_IoPriorityHint;
-    } else {
-        _IoPriorityHint = IoPriorityHint;
-    }
-
-    _TransferType = eRead;
-    _IsCopy = true;
-    _InQueue = false;
-    _Offset = SourceOffset;
-    _TargetOffset = TargetOffset;
-    _Buffer = Buffer;
-    _Length = Length;
-    _IoBuffer = NULL;
-    _RefCount = 0;
-    _Status = ktl::status::success;
-    
-    _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
-}
-
-void
-KBlockFileStandard::TransferStandard::InitializeForCopy(
-    /* [in][out] */ KBlockFileStandard& File,
-    /* [in] */ IoPriority Priority,
-    /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    /* [in] */ std::uint64_t SourceOffset,
-    /* [in] */ std::uint64_t TargetOffset,
-    /* [in] */ KIoBuffer& IoBuffer
-    )
-{
-    _File = &File;
-    _Priority = Priority;
-
-    if (IoPriorityHint == KBlockFile::SystemIoPriorityHint::eNotDefined)
-    {
-        _IoPriorityHint = _File->_IoPriorityHint;
-    } else {
-        _IoPriorityHint = IoPriorityHint;
-    }
-
-    _TransferType = eRead;
-    _IsCopy = true;
-    _InQueue = false;
-    _Offset = SourceOffset;
-    _TargetOffset = TargetOffset;
-    _Buffer = NULL;
-    _Length = IoBuffer.QuerySize();
-    _IoBuffer = &IoBuffer;
-    _RefCount = 0;
-    _Status = ktl::status::success;
-    
-    _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
+    InitializeForTransfer(file, priority, type, offset, nullptr, buffer.QuerySize(), copyTarget);
+    _IoBuffer = &buffer;
 }
 
 void
@@ -4516,51 +3915,24 @@ Return Value:
 --*/
 
 {
-    std::uintptr_t memPtr;
+    if (!_Length || (!_Buffer && !_IoBuffer)) { return ktl::status::invalid_parameter; }
 
-    if (_Offset%BlockSize) {
-        KAssert(false);
-        return K_STATUS_MISALIGNED_IO;
-    }
-
-    if (_IsCopy && _TargetOffset%BlockSize) {
-        KAssert(false);
-        return K_STATUS_MISALIGNED_IO;
-    }
-
-    if (_Length%BlockSize) {
-        KAssert(false);
-        return K_STATUS_MISALIGNED_IO;
-    }
-
-    if (_Buffer) {
-        memPtr = (std::uintptr_t) _Buffer;
-
-        if (memPtr%BlockSize) {
-            KAssert(false);
-            return K_STATUS_MISALIGNED_IO;
-        }
-
-    } else {
-
-        KIoBufferElement* elem;
-
-        for (elem = _IoBuffer->First(); elem; elem = _IoBuffer->Next(*elem)) {
-
-            memPtr = (std::uintptr_t) elem->GetBuffer();
-
-            if (memPtr%BlockSize) {
-                KAssert(false);
-                return K_STATUS_MISALIGNED_IO;
-            }
-
-            if (elem->QuerySize()%BlockSize) {
-                KAssert(false);
-                return K_STATUS_MISALIGNED_IO;
-            }
+    // Both block and page alignment are powers of two. Check all low bits
+    // before batching so a bad segment cannot fail a neighboring transfer.
+    auto alignment = _Offset | _TargetOffset | _Length | reinterpret_cast<std::uintptr_t>(_Buffer);
+    if (_IoBuffer)
+    {
+        for (auto elem = _IoBuffer->First(); elem; elem = _IoBuffer->Next(*elem))
+        {
+            alignment |= reinterpret_cast<std::uintptr_t>(elem->GetBuffer()) | elem->QuerySize();
         }
     }
-
+    if (alignment % BlockSize)
+    {
+        KAssert(false);
+        return K_STATUS_MISALIGNED_IO;
+    }
+    if (alignment % _File->_PageSize) { return ktl::status::invalid_parameter; }
     return ktl::status::success;
 }
 
@@ -4812,29 +4184,4 @@ void
 KBlockFileStandard::QueryAllocationsStandard::Execute()
 {
     Complete(_File->_Backend.QueryAllocations(_QueryFrom, _Length, *_Results));
-}
-
-
-
-
-KBlockFileStandard::RequestQueue::RequestQueue(
-    ) : Queue(FIELD_OFFSET(TransferStandard, ListEntry))
-{
-    CurrentRequest = NULL;
-    CurrentRequestOffset = 0;
-}
-
-bool
-KBlockFileStandard::RequestQueue::IsEmpty(
-    )
-{
-    if (Queue.Count()) {
-        return false;
-    }
-
-    if (CurrentRequest) {
-        return false;
-    }
-
-    return true;
 }

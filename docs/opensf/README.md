@@ -1942,7 +1942,12 @@ file, and KXM rejects `KXMFLAG_AVOID_FILESYSTEM`. The optional driver still
 supports event files and completion ports.
 
 `KBlockFile` submits byte spans and flushes directly to `async_file` without
-registering a KXM completion callback. The process-lifetime `async_file_service`
+registering a KXM completion callback. Each priority queue tracks the next
+unread span of a contiguous buffer or `KIoBuffer`. Adjacent requests of the
+same type share a packet of up to 1 MiB; copies also require contiguous
+destinations. `NoScatterGather` limits each packet to one span. Empty
+transfers complete with `STATUS_INVALID_PARAMETER` before queueing.
+The process-lifetime `async_file_service`
 uses a separate Asio file object per transfer so same-direction requests
 can overlap on io_uring. It retries interruptions and advances partial
 transfers by bytes. The backend maps errors to `ktl::StatusCode` and treats

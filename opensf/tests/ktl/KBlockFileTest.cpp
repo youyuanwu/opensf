@@ -110,6 +110,15 @@ static void CheckSplitTransfer(KAllocator& allocator, const fs::path& directory)
         return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type,
             0, *buffers, nullptr, context.RawPtr()));
     };
+    // Empty requests must complete without occupying the head of the queue.
+    KIoBuffer::SPtr empty;
+    KInvariant(KIoBuffer::CreateEmpty(empty, allocator) == STATUS_SUCCESS);
+    KSynchronizer rejected;
+    KInvariant(file->Transfer(File::eForeground, File::eRead, 0, *empty, rejected) == STATUS_PENDING);
+    KInvariant(rejected.WaitForCompletion(5000) == STATUS_INVALID_PARAMETER);
+    KInvariant(file->Transfer(File::eForeground, File::eRead, 0, first, 0, rejected) == STATUS_PENDING);
+    KInvariant(rejected.WaitForCompletion(5000) == STATUS_INVALID_PARAMETER);
+
     // Only the second packet starts at EOF. Reuse the context after the failure.
     KInvariant(transfer(File::eRead) == STATUS_INTERNAL_ERROR);
     KInvariant(SyncAwait(file->SetFileSizeAsync(buffers->QuerySize())) == STATUS_SUCCESS);
@@ -287,10 +296,13 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS && filled(first, 0x25) && filled(second, 0));
 
     File::NoScatterGather = true;
-    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
-        3 * block, second, block)) == STATUS_SUCCESS);
+    file->SetBackgroundQueueLength(1);
+    KInvariant(file->Copy(File::eBackground, 2 * block, 0, *buffers, sync) == STATUS_PENDING);
+    KInvariant(sync.WaitForCompletion(5000) == STATUS_SUCCESS);
     File::NoScatterGather = false;
-    KInvariant(filled(second, 0x42));
+    std::memset(first, 0xff, block);
+    std::memset(second, 0xff, block);
+    KInvariant(transfer(File::eRead) == STATUS_SUCCESS && filled(first, 0) && filled(second, 0x42));
 }
 
 int main()
