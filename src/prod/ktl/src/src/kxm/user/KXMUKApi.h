@@ -14,6 +14,9 @@ Abstract:
 
 #include "KXMKApi.h"
 #include "KxmIo.h"
+#include <optional>
+
+import opensf.os.async_file;
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -52,14 +55,12 @@ public:
         return(_KxmHandle);
     }
 
-    inline void SetUseFileSystemOnly()
-    {
-        _UseFileSystemOnly = true;
-    }
+    std::expected<int, std::error_code> BindFile(int fd);
+    opensf::os::async_file& GetFile() { return *_File; }
     
     inline bool UseFileSystemOnly() const
     {
-        return _UseFileSystemOnly;
+        return _File.has_value();
     }
 
     inline bool SetCompletionPort(KXMHandle CompletionPortHandle)
@@ -100,7 +101,7 @@ public:
     
 private:
     std::atomic<bool> _IsOpen{false};
-    bool _UseFileSystemOnly = false;
+    std::optional<opensf::os::async_file> _File;
     KXMHandle _KxmHandle;
     KXMHandle _CompletionPort;
     std::uintptr_t _CompletionKey;

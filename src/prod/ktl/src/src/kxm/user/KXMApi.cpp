@@ -325,9 +325,13 @@ KXMHandle KXMCreateFile(
         }
         if (Flags & KXMFLAG_USE_FILESYSTEM_ONLY)
         {
-            // The upper layer owns the descriptor, including after direct I/O fallback.
-            handle->SetUseFileSystemOnly();
-            kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(FileFD));
+            auto bound = handle->BindFile(FileFD);
+            if (!bound)
+            {
+                Report(bound.error());
+                return KXM_INVALID_HANDLE_VALUE;
+            }
+            kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(*bound));
         }
     }
     if (kxmHandle == KXM_INVALID_HANDLE_VALUE)

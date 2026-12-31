@@ -1,0 +1,98 @@
+#include "OsFileFixture.h"
+
+import std;
+import boost.ut;
+import opensf.os;
+
+namespace os = opensf::os;
+using opensf::tests::file_fixture;
+using namespace boost::ut;
+
+namespace
+{
+    struct result
+    {
+        std::error_code error;
+        std::size_t bytes;
+        std::thread::id thread;
+    };
+
+    result wait(auto submit)
+    {
+        std::promise<result> done;
+        auto future = done.get_future();
+        submit([&](std::error_code error, std::size_t bytes) {
+            done.set_value({error, bytes, std::this_thread::get_id()});
+        });
+        return future.get();
+    }
+
+    void check_transfers()
+    {
+        file_fixture test;
+        std::ofstream(test.path).close();
+        os::async_file_service service;
+        auto file = service.open(test.path, os::file_access::read_write);
+        expect(file.has_value()) << fatal;
+
+        // More buffers than fit in a single native request, with EOF inside the last buffer.
+        std::array<std::byte, 257> source;
+        std::array<std::span<std::byte const>, 258> writes{};
+        for (std::size_t i = 0; i < source.size(); ++i)
+        {
+            source[i] = static_cast<std::byte>(i);
+            writes[i + 1] = {&source[i], 1};
+        }
+        auto write = wait([&](auto done) { file->async_write_at(31, writes, done); });
+        expect(!write.error && write.bytes == source.size() && write.thread != std::this_thread::get_id()) << fatal;
+        expect(!wait([&](auto done) { file->async_flush(done); }).error);
+        std::array<std::byte, 260> target{};
+        std::span<std::byte> reads[] = {{target.data(), 3}, {target.data() + 3, 257}};
+        auto read = wait([&](auto done) { file->async_read_at(31, reads, done); });
+        expect(!read.error && read.bytes == source.size());
+        expect(std::equal(source.begin(), source.end(), target.begin()));
+        auto eof = wait([&](auto done) { file->async_read_at(31 + source.size(), reads, done); });
+        expect(!eof.error && eof.bytes == 0u);
+        auto invalid = wait([&](auto done) {
+            file->async_read_at(std::numeric_limits<std::uint64_t>::max(), reads, done);
+        });
+        expect(invalid.error == std::errc::invalid_argument && invalid.bytes == 0u);
+        std::stop_source stop;
+        stop.request_stop();
+        auto canceled = wait([&](auto done) { file->async_write_at(512, writes, done, stop.get_token()); });
+        expect(canceled.error == std::errc::operation_canceled && canceled.bytes == 0u);
+        expect(std::filesystem::file_size(test.path) == 31 + source.size());
+
+        auto reader = service.open(test.path, os::file_access::read);
+        expect(reader.has_value()) << fatal;
+        auto denied = wait([&](auto done) { reader->async_write_at(31, writes, done); });
+        expect(bool(denied.error) && denied.bytes == 0u);
+    }
+}
+
+int main()
+{
+    "NativeFileTransfers"_test = [] { check_transfers(); };
+    "ServiceDrainsAcceptedTransfersAndCopiesDescriptors"_test = [] {
+        file_fixture test;
+        std::ofstream(test.path).close();
+        std::atomic<unsigned> completed = 0;
+        std::latch release(1);
+        {
+            os::async_file_service service(1);
+            auto file = service.open(test.path, os::file_access::read_write);
+            expect(file.has_value()) << fatal;
+            file->async_flush([&](auto, auto) { release.wait(); });
+            for (unsigned i = 0; i < 32; ++i)
+            {
+                std::span<std::byte const> data[] = {std::as_bytes(std::span("ok", 2))};
+                file->async_write_at(2 * i, data, [&](auto error, auto bytes) {
+                    if (!error && bytes == 2) { ++completed; }
+                });
+                data[0] = {};
+            }
+            release.count_down();
+        }
+        expect(completed.load() == 32u && std::filesystem::file_size(test.path) == 64u);
+    };
+}

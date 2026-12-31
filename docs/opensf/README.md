@@ -19,6 +19,8 @@ matching `clang-scan-deps`, and libc++ with its C++23 module sources and
 The native build uses C++23 by default, including for code that still uses headers.
 It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
+Filesystem-backed KTL I/O requires a Linux kernel and host policy that allow
+`io_uring`. The native vcpkg manifest supplies liburing.
 
 On Ubuntu 26.04 x86-64, put [CMake 4.5](https://cmake.org/download/) or newer
 on `PATH` ahead of the distribution version. CI uses 4.5.2. Install the other
@@ -1238,7 +1240,8 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory and page size in bytes, uptime, processor count and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
 | `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
-| `opensf.os.file` | Move-only files, byte-span transfers, positional writes, direct and write-through I/O, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
+| `opensf.os.file` | Move-only files, byte-span transfers, positional reads and writes, direct and write-through I/O, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
+| `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
 | `opensf.os.block_file` | Preallocation without changing EOF, hole punching and batched extent queries on Linux. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
@@ -1319,6 +1322,22 @@ nonzero exit status is a result, not a launch error. Do not register this
 child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
 user and cgroup setup keep their own process lifecycle.
 
+`async_file_service::open` opens an existing file with Asio's
+`random_access_file`. Linux uses io_uring and Windows uses overlapped
+I/O with IOCP. `adopt` takes ownership of an existing handle on success;
+on Windows it must be an overlapped handle not yet associated with a
+completion port. Native setup failures propagate to the caller. Only
+flushes use a synchronous file operation posted to the Asio executor.
+
+`async_read_at` and `async_write_at` copy the span descriptors, not the data.
+Each operation retains its file. Keep the payload alive until the callback
+receives the error code and byte count. A short read at EOF is successful. Cancellation
+via `std::stop_token` is checked before each transfer, not during a system
+call; a canceled operation may have transferred data. Operations are
+independent: submit `async_flush` after the writes it must cover complete.
+Callbacks run on service threads and must not throw. Release the files
+before destroying the service outside its threads to drain outstanding operations.
+
 ### Selecting and testing platform backends
 
 Use the standard library first. If an operation needs native APIs, expose
@@ -1332,7 +1351,7 @@ not in portable process code. The native SF graph itself still targets Linux.
 Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
 `Path.Test.cpp` without platform conditionals. Linux-specific SF checks
 such as the directory creation mask belong in `Directory.Linux.Test.cpp`.
-The shared `OpenSF.Os.Test` exercises the OS contracts. CMake adds
+The shared `OpenSF.Os.Test` and `OpenSF.Os.AsyncFile.Test` exercise the OS contracts. CMake adds
 `OpenSF.Os.Linux.Test` for descriptor flags, permissions, direct I/O and
 access diagnostics, or `OpenSF.Os.Windows.Test` for extended paths, native
 handle duplication, sharing and volume flushing.
@@ -1349,7 +1368,7 @@ ctest --test-dir out/build/os-dev --output-on-failure
 ```
 
 For a standalone toolchain provide CMake 4.5 or newer, C++23 `import std`, Asio,
-LLFIO, reproc++, whereami and (for tests) bext-ut. The standalone project does not
+LLFIO, reproc++, whereami, liburing on Linux and (for tests) bext-ut. The standalone project does not
 need stdexec or the Linux SF dependencies.
 
 ### Tracking platform checks
@@ -1907,22 +1926,23 @@ The logger keeps the existing UTF-16 master-block fields, including the
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
 `opensf::os::file` opens the file with direct I/O, optional write-through
-and mode `0700` before umask. KXM borrows the descriptor and releases its
-token before the file closes. The [block-file module](../../opensf/modules/os/block_file.cppm)
+and mode `0700` before umask. Each filesystem KXM token holds one duplicate
+descriptor so queued transfers survive reuse of the original descriptor.
+The [block-file module](../../opensf/modules/os/block_file.cppm)
 keeps `fallocate` and FIEMAP out of KTL. KTL combines adjacent logical
 extents for allocation queries. Direct KXM mappings also require physical
 contiguity. When growing a non-sparse file, KTL explicitly writes and
 flushes aligned zeroes because direct reads bypass filesystem zero filling.
 KXM handles asynchronous vectored transfers and flushes, using
 filesystem offsets or mapped physical extents. The thread pool binds each
-KXM file to its completion queue. User-space reads and writes,
-including scatter/gather, share a separate process-lifetime `opensf::worker_pool`.
-It starts with 4 workers and can grow to 16 when progress stalls. The limit
-applies to concurrent blocking calls, not queued requests.
-The [native transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp)
-operates on an owned array of `iovec` descriptors without KTL or SDK headers.
-It retries interruptions at the same offset and advances partial transfers
-by bytes, not whole buffers. The KXM adapter maps errors to `ktl::StatusCode` and
+KXM file to its completion queue. Filesystem reads and writes share a
+process-lifetime `async_file_service`. Each outstanding transfer borrows
+the token's descriptor in a separate Asio file object so same-direction
+requests can run concurrently on io_uring. Physical-device transfers
+still use the [KXM transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp)
+on `opensf::worker_pool`; driver I/O and synchronous KXM flushes are unchanged.
+Both user paths retry interruptions at the same offset and advance partial
+transfers by bytes. The KXM adapter maps errors to `ktl::StatusCode` and
 posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
 borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)

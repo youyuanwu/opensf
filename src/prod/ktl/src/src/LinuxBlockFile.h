@@ -37,7 +37,7 @@ namespace ktl
         ktl::StatusCode SubmitDirect(KBlockFile::TransferType type, std::uint64_t offset,
                               std::span<KxmFile::Fragment> buffers, IoRequest& completion);
 
-        // KXM borrows the descriptor and must release its token first.
+        // Release the KXM token before closing the original file.
         opensf::os::file file_;
         KxmFile kxm_;
         std::shared_mutex mappingLock_;

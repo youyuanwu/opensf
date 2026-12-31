@@ -2,6 +2,10 @@
   "name": "opensf",
   "dependencies": [
     {
+      "name": "liburing",
+      "platform": "linux"
+    },
+    {
       "name": "libzip",
       "default-features": false
     },

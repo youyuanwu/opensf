@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <cstring>
 #include <fcntl.h>
-#include <sys/uio.h>
+#include <cstdlib>
 #include <unistd.h>
 #include <ktl.h>
 #include <KXMApi.h>
@@ -40,30 +40,6 @@ namespace
     constexpr int fileDescriptor = 4096;
     thread_local int registeredPort = 0;
     unsigned failRegistration = 0;
-    unsigned writeAttempt = 0;
-}
-
-extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t offset)
-{
-    KInvariant(fd == device);
-    constexpr off_t start = 0x100002000;
-    const auto page = getpagesize();
-    switch (++writeAttempt)
-    {
-    case 1:
-        errno = EINTR;
-        return -1;
-    case 2:
-        KInvariant(offset == start && count == 2);
-        return page + 1;
-    case 3:
-        KInvariant(offset == start + page + 1 && count == 1);
-        KInvariant(buffers[0].iov_len == page - 1 && *static_cast<std::byte*>(buffers[0].iov_base) == std::byte{'B'});
-        return page - 1;
-    default:
-        errno = ENOSPC;
-        return -1;
-    }
 }
 
 // Exercise the real KXM ioctl adapter without requiring /dev/sfkxm on the host.
@@ -200,7 +176,10 @@ static void CheckUserTransfers()
     auto emulated = KXM_USER_EMULATION_FD;
     auto port = KXMCreateIoCompletionPort(emulated, opensf::win32::InvalidHandleValue, nullptr, 0, 1);
     std::uint32_t flags = KXMFLAG_USE_FILESYSTEM_ONLY;
-    auto file = KXMCreateFile(emulated, device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
+    char path[] = "ktl-transfer-XXXXXX";
+    int fd = mkstemp(path);
+    KInvariant(fd >= 0 && unlink(path) == 0);
+    auto file = KXMCreateFile(emulated, fd, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != opensf::win32::InvalidHandleValue && port);
     KInvariant(KXMCreateIoCompletionPort(emulated, file, port, UINTPTR_MAX, 1) == port);
     KInvariant(!KXMCreateIoCompletionPort(emulated, file, port, 0, 1));
@@ -220,18 +199,41 @@ static void CheckUserTransfers()
     auto result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Key == UINTPTR_MAX);
     KInvariant(request.Internal == STATUS_SUCCESS && request.InternalHigh == 2 * page && result->Bytes == 2 * page);
+    std::byte marker{};
+    KInvariant(pread(fd, &marker, 1, 0x100002000LL + page + 1) == 1 && marker == std::byte{'B'});
+    KInvariant(close(fd) == 0);
 
-    KInvariant(KXMWriteFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
+    int full = open("/dev/full", O_WRONLY | O_CLOEXEC);
+    KInvariant(full >= 0);
+    auto failing = KXMCreateFile(emulated, full, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
+    KInvariant(failing != opensf::win32::InvalidHandleValue && close(full) == 0);
+    KInvariant(KXMCreateIoCompletionPort(emulated, failing, port, UINTPTR_MAX, 1) == port);
+    KInvariant(KXMWriteFileAsync(emulated, failing, data.data(), 1, &request) == STATUS_PENDING);
     result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Bytes == 0);
     KInvariant(static_cast<ktl::StatusCode>(request.Internal) == STATUS_DISK_FULL && request.InternalHigh == 0);
+    KInvariant(KXMCloseFile(emulated, failing) == STATUS_SUCCESS);
 
-    // The mock device is /dev/null: EOF must not inherit the last write's ENOSPC.
+    // EOF must not inherit the last write's ENOSPC.
+    request.Offset += 2 * page;
     KInvariant(KXMReadFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
     result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Request == &request && result->Bytes == 0);
     KInvariant(static_cast<ktl::StatusCode>(request.Internal) == STATUS_INTERNAL_ERROR);
     KInvariant(KXMCloseFile(emulated, file) == STATUS_SUCCESS);
+
+    // Reusing the caller's descriptor for /dev/null must not change the token's file.
+    int source = open("/dev/zero", O_RDONLY | O_CLOEXEC);
+    KInvariant(source >= 0);
+    file = KXMCreateFile(emulated, source, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
+    KInvariant(file != opensf::win32::InvalidHandleValue);
+    KInvariant(KXMCreateIoCompletionPort(emulated, file, port, 42, 1) == port);
+    KInvariant(dup2(device, source) == source);
+    KInvariant(KXMReadFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
+    result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
+    KInvariant(result && result->Key == 42 && result->Bytes == page && request.Internal == STATUS_SUCCESS);
+    KInvariant(KXMCloseFile(emulated, file) == STATUS_SUCCESS);
+    KInvariant(close(source) == 0);
     KInvariant(KXMCloseIoCompletionPort(emulated, port));
 }
 

@@ -10,20 +10,16 @@ using File = KBlockFile;
 using ktl::SyncAwait;
 constexpr std::uint32_t block = File::BlockSize;
 
-static std::mutex writerLock;
-static std::set<pid_t> writers;
+static std::atomic<unsigned> blockingWrites;
 
 extern "C" ssize_t __real_pwritev(int, const iovec*, int, off_t);
 extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t offset)
 {
-    {
-        std::lock_guard lock(writerLock);
-        writers.insert(gettid());
-    }
+    ++blockingWrites;
     return __real_pwritev(fd, buffers, count, offset);
 }
 
-static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& directory)
+static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& directory)
 {
     constexpr std::uint32_t count = 48;
     std::array<File::SPtr, 2> files;
@@ -34,6 +30,8 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
             files[i], nullptr, allocator)) == STATUS_SUCCESS);
         KInvariant(SyncAwait(files[i]->SetFileSizeAsync(count * block)) == STATUS_SUCCESS);
     }
+    // SetFileSizeAsync also calls pwritev to zero-fill on a KTL worker.
+    blockingWrites = 0;
 
     KIoBuffer::SPtr storage;
     void* data;
@@ -48,10 +46,7 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
             bytes + i * block, block, done[i]) == STATUS_PENDING);
     }
     for (auto& completion : done) { KInvariant(completion.WaitForCompletion() == STATUS_SUCCESS); }
-    {
-        std::lock_guard lock(writerLock);
-        KInvariant(!writers.empty() && writers.size() <= 16);
-    }
+    KInvariant(blockingWrites == 0);
     std::memset(bytes, 0, count * block);
     for (std::uint32_t i = 0; i < count; ++i)
     {
@@ -194,7 +189,7 @@ int main()
     KInvariant(mkdtemp(directory));
     KFinally([&] { fs::remove_all(directory); });
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    CheckSharedFileWorkers(allocator, directory);
+    CheckConcurrentFileTransfers(allocator, directory);
     CheckOpenAndResize(allocator, directory);
     CheckFragmentedFile(allocator, directory);
     CheckSparseTransfers(allocator, directory);

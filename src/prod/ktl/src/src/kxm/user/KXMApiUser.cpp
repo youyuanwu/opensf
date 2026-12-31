@@ -14,6 +14,22 @@ import opensf.os.error;
 
 using ktl::kxm::Direction;
 
+std::expected<int, std::error_code> KXMFileHandle::BindFile(int fd)
+try
+{
+    static auto service = Common::make_global<opensf::os::async_file_service>();
+    // Queued operations must survive reuse of LinuxBlockFile's descriptor.
+    auto copy = opensf::os::file::borrow(fd).duplicate_handle();
+    if (!copy) { return std::unexpected(copy.error()); }
+    KFinally([&] { if (!_File) { close(static_cast<int>(*copy)); } });
+    auto bound = service->adopt(*copy);
+    if (!bound) { return std::unexpected(bound.error()); }
+    _File = std::move(*bound);
+    return static_cast<int>(*copy);
+}
+catch (std::bad_alloc const&) { return std::unexpected(std::make_error_code(std::errc::not_enough_memory)); }
+catch (std::system_error const& error) { return std::unexpected(error.code()); }
+
 namespace
 {
     const auto pageSize = static_cast<std::uint32_t>(getpagesize());
@@ -26,6 +42,51 @@ namespace
     std::uint64_t Offset(const OVERLAPPED& request)
     {
         return (static_cast<std::uint64_t>(request.OffsetHigh) << 32) | request.Offset;
+    }
+
+    void Complete(KXMHandle device, KXMFileHandle& file, Direction direction,
+                  OVERLAPPED* request, ktl::StatusCode status, std::uint32_t bytes)
+    {
+        if (!ktl::status::succeeded(status))
+        {
+            KTraceFailedAsyncRequest(status, nullptr, static_cast<unsigned>(direction),
+                                     reinterpret_cast<std::uintptr_t>(&file));
+        }
+        request->Internal = status;
+        request->InternalHigh = bytes;
+        auto error = ktl::kxm::Post(device, file.GetCompletionPort(), bytes, file.GetCompletionKey(), request);
+        if (error)
+        {
+            KTraceFailedAsyncRequest(status, nullptr, error.value(), reinterpret_cast<std::uintptr_t>(&file));
+            KInvariant(!error);
+        }
+    }
+
+    template<class Byte>
+    void SubmitFile(KXMHandle device, KXMFileHandle& file, Direction direction,
+                    const KXMFileOffset* fragments, int count, OVERLAPPED* request)
+    {
+        std::span<Byte> buffers[KXM_MAX_FILE_SG];
+        for (int i = 0; i < count; ++i)
+        {
+            buffers[i] = {reinterpret_cast<Byte*>(fragments[i].UserAddress), fragments[i].NumPages * pageSize};
+        }
+        auto done = [device, owner = KXMFileHandle::SPtr(&file), direction, request]
+            (std::error_code error, std::size_t bytes) {
+            // KXM reports EOF before any data as failure, and no partial count on error.
+            auto status = error ? LinuxError::LinuxErrorToNTStatus(error.value())
+                                : bytes ? ktl::status::success : ktl::status::internal_error;
+            Complete(device, *owner, direction, request, status, error ? 0 : static_cast<std::uint32_t>(bytes));
+        };
+        auto sequence = std::span(buffers, static_cast<std::size_t>(count));
+        if constexpr (std::is_const_v<Byte>)
+        {
+            file.GetFile().async_write_at(Offset(*request), sequence, std::move(done));
+        }
+        else
+        {
+            file.GetFile().async_read_at(Offset(*request), sequence, std::move(done));
+        }
     }
 }
 
@@ -56,16 +117,7 @@ ktl::StatusCode KXMFileOperation::Submit(KXMHandle device, KXMFileHandle& file, 
                                   const KXMFileOffset* fragments, int count, OVERLAPPED* request)
 {
     if (!request || !fragments || count <= 0 || count > KXM_MAX_FILE_SG) { return ktl::status::invalid_parameter; }
-    SPtr operation = _new(KXM_FILEHANDLE_TAG,
-                          KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator()) KXMFileOperation();
-    if (!operation) { return ktl::status::insufficient_resources; }
-    operation->device_ = device;
-    operation->file_ = &file;
-    operation->direction_ = direction;
-    operation->request_ = request;
-    operation->count_ = count;
-
-    // The caller may release the fragment array immediately. Completion byte counts are 32-bit.
+    // Completion byte counts are 32-bit.
     std::uint32_t total = 0;
     for (int i = 0; i < count; ++i)
     {
@@ -74,15 +126,34 @@ ktl::StatusCode KXMFileOperation::Submit(KXMHandle device, KXMFileHandle& file, 
         {
             return ktl::status::invalid_parameter;
         }
-        auto length = static_cast<std::uint32_t>(fragment.NumPages * pageSize);
-        operation->buffers_[i] = {reinterpret_cast<void*>(fragment.UserAddress), length};
-        operation->offsets_[i] = fragment.PhysicalAddress;
-        total += length;
+        total += static_cast<std::uint32_t>(fragment.NumPages * pageSize);
     }
 
     try
     {
-        // Blocking file calls must not compete with the KTL workers that deliver completions.
+        if (file.UseFileSystemOnly())
+        {
+            if (!file.IsOpen()) { return ktl::status::invalid_handle; }
+            if (direction == Direction::Read) { SubmitFile<std::byte>(device, file, direction, fragments, count, request); }
+            else { SubmitFile<std::byte const>(device, file, direction, fragments, count, request); }
+            return ktl::status::pending;
+        }
+
+        // Physical extents need not be contiguous on disk.
+        SPtr operation = _new(KXM_FILEHANDLE_TAG,
+                              KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator()) KXMFileOperation();
+        if (!operation) { return ktl::status::insufficient_resources; }
+        operation->device_ = device;
+        operation->file_ = &file;
+        operation->direction_ = direction;
+        operation->request_ = request;
+        operation->count_ = count;
+        for (int i = 0; i < count; ++i)
+        {
+            const auto& fragment = fragments[i];
+            operation->buffers_[i] = {reinterpret_cast<void*>(fragment.UserAddress), fragment.NumPages * pageSize};
+            operation->offsets_[i] = fragment.PhysicalAddress;
+        }
         constexpr unsigned maxWorkers = 16;
         constexpr unsigned initialWorkers = 4;
         static auto pool = Common::make_global<opensf::worker_pool>(maxWorkers, initialWorkers);
@@ -115,33 +186,13 @@ void KXMFileOperation::Execute()
     ktl::StatusCode status = ktl::status::invalid_handle;
     if (file_->IsOpen())
     {
-        if (file_->UseFileSystemOnly())
+        for (int i = 0; i < count_; ++i)
         {
-            status = transfer({buffers_, static_cast<std::size_t>(count_)}, Offset(*request_));
-        }
-        else
-        {
-            // Physical extents need not be contiguous on disk.
-            for (int i = 0; i < count_; ++i)
-            {
-                status = transfer({&buffers_[i], 1}, offsets_[i]);
-                if (!ktl::status::succeeded(status)) { break; }
-            }
+            status = transfer({&buffers_[i], 1}, offsets_[i]);
+            if (!ktl::status::succeeded(status)) { break; }
         }
     }
-    if (!ktl::status::succeeded(status))
-    {
-        KTraceFailedAsyncRequest(status, nullptr, static_cast<unsigned>(direction_),
-                                 reinterpret_cast<std::uintptr_t>(file_.RawPtr()));
-    }
-    request_->Internal = status;
-    request_->InternalHigh = bytes;
-    auto error = ktl::kxm::Post(device_, file_->GetCompletionPort(), bytes, file_->GetCompletionKey(), request_);
-    if (error)
-    {
-        KTraceFailedAsyncRequest(status, nullptr, error.value(), reinterpret_cast<std::uintptr_t>(file_.RawPtr()));
-        KInvariant(!error);
-    }
+    Complete(device_, *file_, direction_, request_, status, bytes);
 }
 
 namespace
