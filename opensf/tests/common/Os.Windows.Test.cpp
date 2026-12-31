@@ -15,6 +15,17 @@ int main()
     using namespace boost::ut;
     using opensf::tests::file_fixture;
 
+    "ExtendedPathsPreserveUNCAndRelativeComponents"_test = []
+    {
+        expect(os::native_path(L"D:\\") == L"D:\\");
+        expect(os::native_path(L"D:\\path") == L"\\\\?\\D:\\path");
+        expect(os::native_path(L"\\\\server\\share") == L"\\\\?\\UNC\\server\\share");
+        expect(os::native_path(L"D:\\path\\\\abc").native() == L"\\\\?\\D:\\path\\abc");
+        expect(os::native_path(L"\\\\?\\D:\\path") == L"\\\\?\\D:\\path");
+        expect(os::native_path(L"D:\\path\\..\\abc") == L"D:\\path\\..\\abc");
+        expect(os::native_path(L"D:relative") == L"D:relative");
+    };
+
     "FlushWindowsVolume"_test = []
     {
         wchar_t directory[MAX_PATH]{};

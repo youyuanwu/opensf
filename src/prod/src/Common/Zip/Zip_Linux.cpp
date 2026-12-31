@@ -5,6 +5,7 @@
 
 #if defined(PLATFORM_UNIX)
 #include "Common/Zip/Zip_Linux.h"
+#include "Common/Zip/Zip.h"
 #include <cstring>
 #include <ctime>
 #include <cwchar>
@@ -28,6 +29,16 @@ import opensf.common.strings;
 import opensf.common.formatting;
 
 #define WRITEBUFFERSIZE 8192
+
+int TryZipDirectory(wchar_t const * source, wchar_t const * destination, wchar_t * error, int capacity)
+{
+    return Common::Zip::TryZipDirectory(source, destination, error, capacity);
+}
+
+int TryUnzipDirectory(wchar_t const * source, wchar_t const * destination, wchar_t * error, int capacity)
+{
+    return Common::Zip::TryUnzipDirectory(source, destination, error, capacity);
+}
 
 namespace Common
 {

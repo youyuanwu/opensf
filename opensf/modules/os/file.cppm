@@ -14,6 +14,11 @@ export namespace opensf::os
     using ::opensf::os::file_metadata;
     using ::opensf::os::flush_volume;
     using ::opensf::os::metadata;
+    using ::opensf::os::native_path;
+    using ::opensf::os::qualify_path;
+    using ::opensf::os::temporary_directory;
+    using ::opensf::os::remove_directory;
+    using ::opensf::os::replace_directory;
     using ::opensf::os::set_file_attributes;
     using ::opensf::os::unlink_file;
     using ::opensf::os::replace_file;

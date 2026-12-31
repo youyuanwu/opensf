@@ -10,10 +10,10 @@
 #include <string>
 #include <vector>
 #include "Common/FileProperties.h"
+#include "Common/Result.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"
 
-#if defined(PLATFORM_UNIX)
 // Keep both spellings visible regardless of SDK macro include order.
 #pragma push_macro("CreateDirectory")
 #pragma push_macro("GetCurrentDirectory")
@@ -21,14 +21,9 @@
 #undef CreateDirectory
 #undef GetCurrentDirectory
 #undef SetCurrentDirectory
-#endif
 
 namespace Common
 {
-    class DateTime;
-
-    class ErrorCode;
-
     class Directory
     {
         DENY_COPY(Directory);
@@ -64,20 +59,16 @@ namespace Common
         static bool Exists(
             std::wstring const & path);
 
-        static ErrorCode Exists(
-            std::wstring const & path,
-            /* [out] */ bool& exists);
+        static Result<bool> try_exists(std::wstring const & path);
 
         static std::wstring GetCurrentDirectoryW();
 
         static void SetCurrentDirectoryW(
             std::wstring const & path);
 
-#if defined(PLATFORM_UNIX)
         static void CreateDirectory(std::wstring const & path) { CreateDirectoryW(path); }
         static std::wstring GetCurrentDirectory() { return GetCurrentDirectoryW(); }
         static void SetCurrentDirectory(std::wstring const & path) { SetCurrentDirectoryW(path); }
-#endif
 
         static ErrorCode Copy(std::wstring const & src, std::wstring const & dest, bool overWrite);
 
@@ -101,7 +92,7 @@ namespace Common
         static std::vector<std::wstring> Find(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively);
         static std::map<std::wstring, FileProperties> FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively);
 
-        static ErrorCode GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime);
+        static Result<DateTime> last_write_time(std::wstring const & path);
 
         static ErrorCode Echo(std::wstring const & src, std::wstring const & dest, Common::TimeSpan const timeout = TimeSpan::Zero);
 
@@ -114,18 +105,6 @@ namespace Common
 
     private:
         Directory() { } // deny construction
-
-#if defined(PLATFORM_UNIX)
-        static int TryZipDirectory(wchar_t const * srcDirectoryPath, wchar_t const * destZipFileName, wchar_t * errorMessageBuffer, int errorMessageBufferSize);
-        static int TryUnzipDirectory(wchar_t const * srcFileName, wchar_t const * destDirectoryPath, wchar_t * errorMessageBuffer, int errorMessageBufferSize);
-#endif
-
-        static ErrorCode DeleteInternal(
-            std::wstring const & path,
-            bool recursive,
-            bool deleteReadOnlyFiles);
-
-        static ErrorCode MoveFile(const std::wstring & src, const std::wstring & dest, bool overwrite);
 
         static bool HasFileLockExtension(std::wstring const & fileName);
 
@@ -140,8 +119,6 @@ namespace Common
     };
 }
 
-#if defined(PLATFORM_UNIX)
 #pragma pop_macro("SetCurrentDirectory")
 #pragma pop_macro("GetCurrentDirectory")
 #pragma pop_macro("CreateDirectory")
-#endif

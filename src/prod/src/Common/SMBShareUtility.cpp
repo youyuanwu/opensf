@@ -23,12 +23,8 @@ ErrorCode SMBShareUtility::CreateShare(
     std::wstring const & shareName, 
     SecurityDescriptorSPtr const & securityDescriptor)    
 {    
-    wstring qualifiedLocalPath;
-    auto error = Path::QualifyPath(localPath, qualifiedLocalPath);
-    if(!error.IsSuccess())
-    {
-        return error;
-    }
+    auto qualifiedLocalPath = Path::qualify(localPath);
+    if (!qualifiedLocalPath) { return qualifiedLocalPath.error(); }
 
     // check for existing share
     PSHARE_INFO_502 shareInfoPtr;
@@ -58,7 +54,7 @@ ErrorCode SMBShareUtility::CreateShare(
 
     SHARE_INFO_502 shareInfo;
     shareInfo.shi502_netname = (LPWSTR) shareName.c_str();
-    shareInfo.shi502_path = (LPWSTR) qualifiedLocalPath.c_str();
+    shareInfo.shi502_path = qualifiedLocalPath->data();
     shareInfo.shi502_remark = (LPWSTR) WindowsFabricSMBShareRemark->c_str();
     shareInfo.shi502_type = STYPE_DISKTREE;    
     shareInfo.shi502_max_uses = (DWORD)-1 /*unlimited connections allowed*/;

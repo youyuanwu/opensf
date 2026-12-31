@@ -14,6 +14,11 @@ namespace opensf::os
 {
     using file_timestamp = std::chrono::sys_time<std::filesystem::file_time_type::duration>;
 
+    std::filesystem::path native_path(std::filesystem::path path);
+    std::expected<std::filesystem::path, std::error_code> qualify_path(std::filesystem::path const & path);
+    std::expected<std::filesystem::path, std::error_code> temporary_directory();
+    std::error_code remove_directory(std::filesystem::path const & path, bool recursive, bool clear_read_only);
+    std::error_code replace_directory(std::filesystem::path const & source, std::filesystem::path const & destination);
     std::error_code rename_no_replace(std::filesystem::path const & source, std::filesystem::path const & destination);
     std::error_code exchange_paths(std::filesystem::path const & first, std::filesystem::path const & second);
     std::error_code flush_volume(wchar_t drive);

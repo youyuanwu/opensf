@@ -1,4 +1,5 @@
 #include <cstdlib>
+#include <sys/stat.h>
 #include "Common/DateTime.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
@@ -62,18 +63,18 @@ namespace
             expect(Path::Combine(L"parent", L"/child") == L"parent//child");
         };
 
-        "NativeDirectory/ExtensionsStayInFilename"_test = []
+        "NativeDirectory/DirectoryPermissions"_test = []
         {
-            std::wstring package = L"/store.v1/package";
-            expect(Path::GetExtension(package).empty());
-            Path::AddSfpkgExtension(package);
-            expect(package == L"/store.v1/package.sfpkg");
-            std::string key = "C:\\keys.v2\\client";
-            Path::ChangeExtension(key, "pem");
-            expect(key == "C:\\keys.v2\\client.pem");
-            expect(Path::GetFileNameWithoutExtension(key) == "client");
-            expect(Path::GetFileName(L"file:package.xml") == L"package.xml");
-            expect(Path::GetExtension(L".hidden") == L".hidden");
+            TestDirectory test;
+            auto directory = test.root / "permissions";
+            auto path = StringUtility::Utf8ToUtf16(directory.native());
+            Directory::Create(path);
+            auto mask = ::umask(0777);
+            ::umask(mask);
+            auto permissions = [&] { return fs::status(directory).permissions() & fs::perms::all; };
+            expect(permissions() == static_cast<fs::perms>(0777 & ~mask));
+            expect(File::AllowAccessToAll(path).IsSuccess()) << fatal;
+            expect(permissions() == fs::perms::all);
         };
 
         "NativeDirectory/RegularFilePaths"_test = []
@@ -95,12 +96,10 @@ namespace
             auto previous = opensf::os::getenv("TMPDIR");
             auto configured = "/tmp/" + std::string(1100, 'a') + "/\xe4\xb8\xad";
             expect(!opensf::os::setenv("TMPDIR", configured)) << fatal;
-            std::wstring path;
-            auto result = Path::GetTempPath(path);
+            auto result = Path::temp_path();
             auto restore = previous ? opensf::os::setenv("TMPDIR", *previous) : opensf::os::unsetenv("TMPDIR");
             expect(!restore) << fatal;
-            expect(result.IsSuccess());
-            expect(path == StringUtility::Utf8ToUtf16(configured) + L"/");
+            expect(result == StringUtility::Utf8ToUtf16(configured) + L"/");
         };
 
         "NativeDirectory/ReadOnlyTruncation"_test = []
@@ -220,9 +219,8 @@ namespace
             expect(Directory::Exists(path + L"/link"));
             expect(!Directory::Exists(path + L"/b.txt"));
             expect(Directory::Create2(path + L"/sub/a.txt").IsWin32Error(opensf::win32::AlreadyExists));
-            bool exists = true;
-            expect(Directory::Exists(path + L"/missing", exists).IsWin32Error(opensf::win32::PathNotFound));
-            expect(!exists);
+            auto missing = Directory::try_exists(path + L"/missing");
+            expect(!missing && missing.error().IsWin32Error(opensf::win32::PathNotFound));
             auto files = Directory::Find(path, L"?.txt", 0, true);
             expect(files.size() == 1u && files.front() == path + L"/sub/a.txt");
             auto search = File::Search(path + L"\\*.txt");
@@ -305,11 +303,12 @@ namespace
             auto opened = File::open(path);
             expect(opened.has_value()) << fatal;
             expect(opened->last_write_time() == result);
-            expect(Directory::GetLastWriteTime(root, result).IsSuccess()) << fatal;
-            expect(result == Common::DateTime::FromUnixTime(1, 123456789));
+            auto directoryTime = Directory::last_write_time(root);
+            expect(directoryTime == Common::DateTime::FromUnixTime(1, 123456789)) << fatal;
             fs::remove(file);
+            result = *directoryTime;
             expect(File::GetLastWriteTime(path, result).IsWin32Error(opensf::win32::PathNotFound));
-            expect(result == Common::DateTime::FromUnixTime(1, 123456789));
+            expect(result == *directoryTime);
             expect(opened->last_write_time() == Common::DateTime::FromUnixTime(-1, 123456789));
             std::byte byte[1]{};
             expect(opened->read(byte) == 1u && byte[0] == std::byte{'d'});

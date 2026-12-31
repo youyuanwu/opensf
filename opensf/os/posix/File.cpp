@@ -6,10 +6,58 @@
 #include <unistd.h>
 
 import std;
+import opensf.os.environment;
 
 namespace opensf::os
 {
     namespace fs = std::filesystem;
+
+    fs::path native_path(fs::path path)
+    {
+        if (path.native().find('\\') == std::string::npos) { return path; }
+        auto value = path.native();
+        std::ranges::replace(value, '\\', '/');
+        return value;
+    }
+
+    std::expected<fs::path, std::error_code> qualify_path(fs::path const & path)
+    {
+        std::error_code error;
+        auto full = fs::absolute(native_path(path), error);
+        if (error) { return std::unexpected(error); }
+        full = full.lexically_normal();
+        return full.has_filename() ? full : full.parent_path();
+    }
+
+    std::expected<fs::path, std::error_code> temporary_directory()
+    {
+        // Unlike temp_directory_path(), accept a configured directory before it exists.
+        auto path = opensf::os::getenv("TMPDIR");
+        return fs::path(path && !path->empty() ? *path : "/tmp");
+    }
+
+    std::error_code remove_directory(fs::path const & path, bool recursive, bool)
+    {
+        std::error_code error;
+        auto status = fs::symlink_status(path, error);
+        if (error) { return error; }
+        if (fs::is_symlink(status)) { return unlink_file(path, false); }
+        if (!fs::is_directory(status)) { return std::make_error_code(std::errc::not_a_directory); }
+        // Unlink permission depends on the parent, not the file's read-only bit.
+        auto removed = recursive ? fs::remove_all(path, error) : fs::remove(path, error);
+        if (!removed && !error) { return std::make_error_code(std::errc::no_such_file_or_directory); }
+        return error;
+    }
+
+    std::error_code replace_directory(fs::path const & source, fs::path const & destination)
+    {
+        auto error = rename_replace(source, destination);
+        if (error != std::errc::directory_not_empty && error != std::errc::file_exists) { return error; }
+        // Publish the replacement before removing the old tree.
+        if (auto exchanged = exchange_paths(source, destination)) { return exchanged; }
+        fs::remove_all(source, error);
+        return error;
+    }
 
     std::error_code flush_volume(wchar_t)
     {

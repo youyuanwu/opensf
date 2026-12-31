@@ -1328,10 +1328,12 @@ SF-specific bridges such as PID-backed `Handle` and Windows jobs belong in
 Common's selected `ProcessUtility.Linux.cpp` and `ProcessUtility.Windows.cpp`,
 not in portable process code. The native SF graph itself still targets Linux.
 
-Keep SF file behavior in [File.test.cpp](../../src/prod/src/Common/File.test.cpp)
-without platform conditionals. The shared `OpenSF.Os.Test` exercises the OS
-contracts. CMake adds `OpenSF.Os.Linux.Test` for descriptor flags, permissions,
-direct I/O and access diagnostics, or `OpenSF.Os.Windows.Test` for native
+Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
+`Path.Test.cpp` without platform conditionals. Linux-specific SF checks
+such as the directory creation mask belong in `Directory.Linux.Test.cpp`.
+The shared `OpenSF.Os.Test` exercises the OS contracts. CMake adds
+`OpenSF.Os.Linux.Test` for descriptor flags, permissions, direct I/O and
+access diagnostics, or `OpenSF.Os.Windows.Test` for extended paths, native
 handle duplication, sharing and volume flushing.
 
 After configuring `linux-dev`, build the same OS tests without the SF headers,
@@ -1423,8 +1425,11 @@ umask on Linux and the requested sharing mask on Windows. The Windows
 installer calls `opensf::os::flush_volume` to flush a drive after extraction.
 
 [FileAdapters.h](../../src/prod/src/Common/FileAdapters.h) declares the
-helpers `Common::File` and `Common::Directory` share to convert UTF-16 paths
-and error codes, populate `FileProperties` and apply SF rename rules.
+helpers `Common::File`, `Common::Directory` and `Common::Path` share to
+convert UTF-16 paths and error codes, read metadata and apply SF rename
+rules. `PathFromUtf16` converts text without changing path components.
+`NativePath` also applies native separators and Windows extended path
+prefixes for filesystem access.
 Linux remote copies use `ScpFileTransfer::Copy`
 separately from local `File::Copy`.
 
@@ -1451,8 +1456,8 @@ Constructing a `File` from it borrows rather than adopts it.
 (close-on-exec on Linux). XML streams own a `File` and translate counts,
 seek offsets and errors at the COM boundary.
 
-On Linux, Common converts SF paths to UTF-8 before using `std::filesystem`
-for directory creation, enumeration and path-based metadata. `File::Search`
+Common passes UTF-16 code units to `std::filesystem` via `std::u16string`,
+not Linux wide-character APIs. `File::Search`
 and `Directory::FindWithFileProperties` return `Common::FileProperties`
 with a UTF-16 name, attributes, a 64-bit size and SF timestamps. Linux
 reports inode status-change time in `creationTime` for compatibility.
@@ -1467,10 +1472,19 @@ prefixes outside the native path parser. Use `Path::Combine` for SF strings:
 it appends a rooted second argument instead of replacing the first. SF also
 recognizes backslashes and colons when extracting filenames on Linux.
 
+Use `Directory::try_exists` when a failed lookup must be distinguished
+from a non-directory, and `Directory::Exists` for a simple Boolean check.
+`Directory::last_write_time`, `Path::qualify` and `Path::temp_path` also
+return `Common::Result<T>`. The temporary path includes a trailing separator;
+on POSIX, `TMPDIR` need not exist yet.
+
 Directory copies skip SF lock files. File copies lock the destination before
 truncating it and apply permissions before `IN_CLOSE_WRITE`, which
-`std::filesystem::copy_file` cannot guarantee. Use `opensf::os::rename_no_replace`
-and `exchange_paths` for atomic no-overwrite moves and directory exchange.
+`std::filesystem::copy_file` cannot guarantee. `opensf::os::rename_no_replace`
+performs an atomic no-overwrite move. To replace a nonempty directory,
+`opensf::os::replace_directory` uses atomic exchange on Linux. Windows
+stages the old directory beside the destination and attempts to restore it
+if publication fails; this is not an atomic exchange.
 Directory deletion honors `recursive` and does not follow symlinks.
 File deletion uses `opensf::os::unlink_file` so it cannot remove
 an empty directory.

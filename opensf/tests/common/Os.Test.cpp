@@ -85,6 +85,23 @@ int main(int argc, char ** argv)
         expect(owner->read(byte) == 1u && byte[0] == std::byte{'c'});
     };
 
+    "DirectoryReplacementAndRemoval"_test = []
+    {
+        file_fixture test;
+        auto target = test.directory / "other";
+        fs::create_directory(test.path);
+        fs::create_directory(target);
+        std::ofstream(test.path / "new") << "new";
+        std::ofstream(target / "old") << "old";
+        expect(bool(os::remove_directory(target, false, false)));
+        expect(bool(os::replace_directory(test.directory / "missing", target)));
+        expect(fs::exists(target / "old"));
+        expect(!os::replace_directory(test.path, target)) << fatal;
+        expect(!fs::exists(test.path) && !fs::exists(target / "old") && fs::exists(target / "new"));
+        expect(!os::remove_directory(target, true, false));
+        expect(!fs::exists(target));
+    };
+
     "FilePublicationDoesNotOverwriteAnExistingPath"_test = []
     {
         file_fixture test;

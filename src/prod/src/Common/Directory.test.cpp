@@ -4,19 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/Directory.h"
-#include <stddef.h>
-#include <sys/types.h>
 #include "Common/Config.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
-
-#if defined(PLATFORM_UNIX)
-#include "Common/FileAdapters.h"
-#include <sys/stat.h>
-#endif
 
 import std;
 import boost.ut;
@@ -81,7 +73,7 @@ namespace Common
         void DeleteTest();
         void GetSubDirectoriesTest();
         void GetFilesInDirectoriesTest();
-        void DirectoryPermissionsTest();
+        void ReplaceDirectoryTest();
     };
 
     void Cases::ArchiveTest()
@@ -303,61 +295,29 @@ namespace Common
         expect(fileCount == subDirectoriesFiles.size()) << Common::formatString("{0}", wformatString("Number of files doesnot match. ExpecteCount:{0}, FilesCount:{1}", fileCount, subDirectoriesFiles.size()).c_str()) << fatal;
     }
 
-#if defined(PLATFORM_UNIX)
-    void Cases::DirectoryPermissionsTest()
+    void Cases::ReplaceDirectoryTest()
     {
-        Trace.WriteInfo(DirectoryTest::TestSource, "*** DirectoryPermissionsTest");
-
-        auto testDir = Path::Combine(GetTestRootDir(), L"Directory.test");
-
-        int fileCount = 1;
-        int subDirCount = 1;
-        int subDirDepth = 0;
-
-        CreateTestDirectory(
-            testDir,
-            L"MyFile",
-            L"MySubDir",
-            fileCount,
-            subDirCount,
-            subDirDepth);
-
-        VerifyTestDirectoryExists(
-            testDir,
-            L"MyFile",
-            L"MySubDir",
-            fileCount,
-            subDirCount,
-            subDirDepth);
-
-        auto pathA = FileAdapters::NativePath(testDir);
-        struct stat stat_data;
-        expect(stat(pathA.c_str(), &stat_data) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
-        // Directory::Create requests 0777; the process umask determines the actual mode.
-        mode_t mask = umask(0777);
-        umask(mask);
-        expect((stat_data.st_mode & 0777) == (0777 & ~mask)) << fatal;
-
-        auto path = Path::Combine(Directory::GetCurrentDirectory(), testDir);
-        expect(Directory::Exists(path)) << "Directory doesn;t exist" << fatal;
-        auto error = File::AllowAccessToAll(path);
-        Trace.WriteInfo("DirectoryPermissionsTest", "SetAttributes for {0} completed with {1}", testDir, error);
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("Unable to set permissions for the directory {0}", testDir).c_str()) << fatal;
-        struct stat stat_data_1;
-        expect(stat(pathA.c_str(), &stat_data_1) == 0) << Common::formatString("{0}", wformatString("Unable to retreive the stat for the directory").c_str()) << fatal;
-        int mode1 = stat_data_1.st_mode;
-        // Permission should be 777
-        expect(mode1 & S_IRUSR) << "User reda permission not set" << fatal;
-        expect(mode1 & S_IWUSR) << "User write permission not set" << fatal;
-        expect(mode1 & S_IXUSR) << "User execute permission not set" << fatal;
-        expect(mode1 & S_IRGRP) << "Group read permission not set" << fatal;
-        expect(mode1 & S_IXGRP) << "Group execute permission not set" << fatal;
-        expect(mode1 & S_IWGRP) << "Group write permission not set" << fatal;
-        expect(mode1 & S_IROTH) << "Others read permission not set" << fatal;
-        expect(mode1 & S_IXOTH) << "Others read permission not set" << fatal;
-        expect(mode1 & S_IWOTH) << "Others write permission not set" << fatal;
+        auto source = Path::Combine(GetTestRootDir(), L"\u4e2d\U0001f30d");
+        auto target = Path::Combine(GetTestRootDir(), L"target");
+        auto oldFile = Path::Combine(target, L"old");
+        auto newFile = Path::Combine(target, L"new");
+        Directory::Create(source);
+        Directory::Create(target);
+        expect(File::Touch(Path::Combine(source, L"new")).IsSuccess()) << fatal;
+        expect(File::Touch(oldFile).IsSuccess()) << fatal;
+        expect(Directory::try_exists(source) == true);
+        expect(Directory::try_exists(oldFile) == false);
+        expect(Directory::last_write_time(source).has_value());
+        expect(!Directory::Rename(source, target).IsSuccess());
+        expect(!Directory::Rename(Path::Combine(source, L"missing"), target, true).IsSuccess());
+        expect(File::Exists(oldFile) && Directory::Exists(source));
+        expect(Directory::Rename(source, target, true).IsSuccess()) << fatal;
+        expect(!Directory::Exists(source) && File::Exists(newFile) && !File::Exists(oldFile));
+        expect(!Directory::Delete(target, false).IsSuccess());
+        expect(File::SetAttributes(newFile, FileAttributes::ReadOnly).IsSuccess()) << fatal;
+        expect(Directory::Delete(target, true, true).IsSuccess());
+        expect(!Directory::Exists(target));
     }
-#endif
 
     static const boost::ut::suite<"DirectoryTestSuite"> tests = []
     {
@@ -366,9 +326,7 @@ namespace Common
         "DirectoryTestSuite/DeleteTest"_test = [] { Cases().DeleteTest(); };
         "DirectoryTestSuite/GetSubDirectoriesTest"_test = [] { Cases().GetSubDirectoriesTest(); };
         "DirectoryTestSuite/GetFilesInDirectoriesTest"_test = [] { Cases().GetFilesInDirectoriesTest(); };
-#if defined(PLATFORM_UNIX)
-        "DirectoryTestSuite/DirectoryPermissionsTest"_test = [] { Cases().DirectoryPermissionsTest(); };
-#endif
+        "DirectoryTestSuite/ReplaceDirectoryTest"_test = [] { Cases().ReplaceDirectoryTest(); };
     };
     }
 

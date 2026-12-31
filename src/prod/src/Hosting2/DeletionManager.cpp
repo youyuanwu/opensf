@@ -665,14 +665,10 @@ private:
         }
         else if(Directory::Exists(path))
         {
-            DateTime lastWriteTime;
-            error = Directory::GetLastWriteTime(path, lastWriteTime);
-            if(!error.IsSuccess())
-            {
-                return error;
-            }
+            auto lastWriteTime = Directory::last_write_time(path);
+            if (!lastWriteTime) { return lastWriteTime.error(); }
 
-            if(lastWriteTime <= checkpointTime_)
+            if (*lastWriteTime <= checkpointTime_)
             {
                 // important to delete the marker file first because it represents integrity of an extracted zip
                 // if it can't be deleted, then maintain integrity by aborting

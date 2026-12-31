@@ -10,39 +10,20 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
+#include "Common/FileAdapters.h"
 #include "Common/Global.h"
 
 import std;
 import opensf.common.strings;
-import opensf.common.tracing;
-
-#if !defined(PLATFORM_UNIX)
-import opensf.win32.records;
-#endif
+import opensf.os.file;
 
 namespace
 {
     namespace fs = std::filesystem;
     constexpr char Separator = fs::path::preferred_separator;
 
-#if defined(PLATFORM_UNIX)
-    constexpr auto GlobalNamespace = L"";
-
-    fs::path NativePath(std::wstring const & path)
-    {
-        return Common::StringUtility::Utf16ToUtf8(path);
-    }
-
-    std::wstring SfPath(fs::path const & path)
-    {
-        return Common::StringUtility::Utf8ToUtf16(path.native());
-    }
-#else
-    constexpr auto GlobalNamespace = L"\\??\\";
-
-    fs::path NativePath(std::wstring const & path) { return path; }
-    std::wstring SfPath(fs::path const & path) { return path.native(); }
-#endif
+    using Common::FileAdapters::PathFromUtf16;
+    using Common::FileAdapters::SfPath;
 
     void CheckInvalidPathChars(std::string const & path)
     {
@@ -61,8 +42,8 @@ namespace
     {
         // SF filenames recognize drive delimiters and Windows separators even on Linux.
         using Char = typename StringType::value_type;
-        static constexpr Char FileSeparators[] = { Separator, '\\', ':' };
-        static constexpr Char DirectorySeparators[] = { Separator, '\\' };
+        static constexpr Char FileSeparators[] = { '/', '\\', ':' };
+        static constexpr Char DirectorySeparators[] = { '/', '\\' };
 
         static std::size_t ExtensionIndex(StringType const & path)
         {
@@ -347,31 +328,25 @@ namespace Common
         // out of the host parser. No filesystem lookup or symlink resolution.
         auto suffix = full.substr(rootLength);
         if (!suffix.starts_with(Separator)) { suffix.insert(0, 1, Separator); }
-        auto relative = NativePath(suffix).lexically_normal().relative_path();
+        auto relative = PathFromUtf16(suffix).lexically_normal().relative_path();
         if (!relative.has_filename()) { relative = relative.parent_path(); }
         return Combine(full.substr(0, rootLength), SfPath(relative));
     }
 
+    Result<std::wstring> Path::temp_path()
+    {
+        auto directory = opensf::os::temporary_directory();
+        if (!directory) { return std::unexpected(FileAdapters::ToError(directory.error())); }
+        auto path = SfPath(*directory);
+        if (!path.ends_with(Separator)) { path.push_back(Separator); }
+        return path;
+    }
+
     ErrorCode Path::GetTempPathW(std::wstring & tempPath)
     {
-#if defined(PLATFORM_UNIX)
-        // SF accepts a configured temporary path before the directory exists.
-        Environment::GetEnvironmentVariableW(L"TMPDIR", tempPath, L"/tmp");
-        if (!tempPath.ends_with(L'/')) { tempPath.push_back(L'/'); }
-#else
-        DWORD maxSize = opensf::win32::MaxPath + 1;
-        std::vector<wchar_t> tempPathBuffer(maxSize);
-        DWORD size = ::GetTempPathW(maxSize, tempPathBuffer.data());
-
-        if(size == 0 || size > maxSize)
-        {
-            auto error = ErrorCode::FromWin32Error();
-            Trace.WriteWarning("Path", "GetTempPath failed with {0}", error);
-            return error;
-        }
-
-        tempPath = std::wstring(tempPathBuffer.data());
-#endif
+        auto path = temp_path();
+        if (!path) { return path.error(); }
+        tempPath = std::move(*path);
         return ErrorCodeValue::Success;
     }
 
@@ -402,50 +377,19 @@ namespace Common
 
     std::wstring Path::ConvertToNtPath(std::wstring const & filePath)
     {
-        std::wstring ntFilePath(filePath);
-
-        // UNC is Windows unique - Do passthru for Linux. 
-#if !defined(PLATFORM_UNIX)
-        std::size_t rootLength = PathT<std::wstring>::GetRootLength(filePath);
-        // Prepend '\\?\' to the path if the path
-        // 1) starts with "<Drive>:" or "\\"
-        // 2) does not contain \..\ for parent directory
-        // 3) is not already a UNC path
-        // Safe for Linux since rootLength will be always <= 1
-        if (rootLength >= 2 
-            && std::wstring::npos == ntFilePath.find( L"\\..\\")
-            && std::wstring::npos == ntFilePath.find( L"\\\\?\\" )) 
-        {
-            if(Path::IsRemotePath(ntFilePath))
-            {
-                ntFilePath.insert( 0, L"\\\\?\\UNC" );
-            }
-            else
-            {
-                ntFilePath.insert( 0, L"\\\\?\\" );
-            }
-
-            // Convert '\\' and '/' to '\' if the path is a UNC path since File IO APIs do not modify UNC paths (
-            // http://msdn.microsoft.com/en-us/library/windows/desktop/aa365247(v=vs.85).aspx#maxpath
-            StringUtility::Replace<std::wstring>(ntFilePath, L"/", L"\\");
-            StringUtility::Replace<std::wstring>(ntFilePath, L"\\\\", L"\\", 2);
-        }
-#else
-        std::replace(ntFilePath.begin(), ntFilePath.end(), '\\', '/');
-#endif
-        return ntFilePath;
+        return SfPath(opensf::os::native_path(PathFromUtf16(filePath)));
     }
 
     std::wstring Path::GetModuleLocation(ModuleHandle hModule)
     {
         std::wstring buffer;
-        Environment::GetModuleFileName(hModule, buffer);
+        Environment::GetModuleFileName(static_cast<Environment::ModuleHandle>(hModule), buffer);
         return buffer;
     }
 
     std::wstring Path::GetFilePathInModuleLocation(ModuleHandle hModule, std::wstring const& filename)
     {
-        auto folder = NativePath(GetModuleLocation(hModule)).parent_path();
+        auto folder = PathFromUtf16(GetModuleLocation(hModule)).parent_path();
         return Combine(SfPath(folder), filename);
     }
 
@@ -471,39 +415,20 @@ namespace Common
         }
     }
 
-#ifdef PLATFORM_UNIX
-
-    bool Path::IsRegularFile(std::wstring const & pathw)
+    bool Path::IsRegularFile(std::wstring const & path)
     {
-        return IsRegularFile(StringUtility::Utf16ToUtf8(pathw));
+        return File::Exists(path);
     }
 
     bool Path::IsRegularFile(std::string const & path)
     {
-        std::error_code error;
-        bool regular = fs::is_regular_file(path, error);
-        if (error) { Trace.WriteWarning("Path", "is_regular_file('{0}') failed: {1}", path, error.value()); }
-        return regular;
+        return IsRegularFile(StringUtility::Utf8ToUtf16(path));
     }
 
-#else
-
-    ErrorCode Path::QualifyPath(std::wstring const & path, std::wstring & qualifiedPath)
+    Result<std::wstring> Path::qualify(std::wstring const & path)
     {
-        std::vector<WCHAR> qualifiedPathVector;
-        qualifiedPathVector.resize(opensf::win32::MaxPath + 1);
-
-        if(!PathSearchAndQualify(path.c_str(), qualifiedPathVector.data(), opensf::win32::MaxPath + 1))
-        {
-            return ErrorCode::FromWin32Error();
-        }
-
-        qualifiedPath = std::wstring(qualifiedPathVector.data());
-
-        return ErrorCodeValue::Success;
+        return opensf::os::qualify_path(PathFromUtf16(path)).transform(SfPath).transform_error(FileAdapters::ToError);
     }
-
-#endif
 
     bool Path::IsRemotePath(std::wstring const & path)
     {
@@ -522,29 +447,14 @@ namespace Common
 
     std::wstring Path::GetPathGlobalNamespaceWstr()
     {
-        return GlobalNamespace;
+        return Separator == '\\' ? L"\\??\\" : L"";
     }
 
-#if !defined(PLATFORM_UNIX) 
-    const WCHAR Path::GetDriveLetter(std::wstring const & path)
+    wchar_t Path::GetDriveLetter(std::wstring const & path)
     {
-        std::wstring root = GetPathRoot(path);
-        if (root.length() == 0)
-        {
-            return (WCHAR)0;
-        }
-
-        // Search from rear for valid drive char
-        for (int i = (int)(root.length()) - 1; i >= 0; i--)
-        {
-            if (IsValidDriveChar(root[i]))
-            {
-                return root[i];
-            }
-        }
-
-        return (WCHAR)0;
+        std::wstring_view value(path);
+        if (value.starts_with(L"\\\\?\\")) { value.remove_prefix(4); }
+        return value.size() >= 2 && value[1] == L':' && IsValidDriveChar(value[0]) ? value[0] : L'\0';
     }
-#endif
 
 } // end namespace Common} // end namespace Common

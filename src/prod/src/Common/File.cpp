@@ -26,19 +26,25 @@ namespace Common
     namespace fs = std::filesystem;
     namespace os = opensf::os;
     using FileAdapters::NativePath;
+    using FileAdapters::ToError;
     StringLiteral const TraceSource("File");
+
+    fs::path FileAdapters::PathFromUtf16(std::wstring const & path)
+    {
+        return fs::path(std::u16string(path.begin(), path.end()));
+    }
 
     fs::path FileAdapters::NativePath(std::wstring const & path)
     {
-        auto utf8 = StringUtility::Utf16ToUtf8(Path::ConvertToNtPath(path));
-        while (utf8.size() > 1 && utf8.back() == '/') { utf8.pop_back(); }
-        return fs::path(std::u8string_view(reinterpret_cast<char8_t const *>(utf8.data()), utf8.size()));
+        auto native = os::native_path(PathFromUtf16(path));
+        if (!native.has_filename() && native.has_relative_path()) { native = native.parent_path(); }
+        return native;
     }
 
     std::wstring FileAdapters::SfPath(fs::path const & path)
     {
-        auto utf8 = path.u8string();
-        return StringUtility::Utf8ToUtf16(std::string(reinterpret_cast<char const *>(utf8.data()), utf8.size()));
+        auto text = path.u16string();
+        return std::wstring(text.begin(), text.end());
     }
 
     std::uint32_t FileAdapters::ToWin32Error(std::error_code error)
@@ -66,7 +72,7 @@ namespace Common
         return win::GenFailure;
     }
 
-    static ErrorCode ToError(std::error_code error)
+    ErrorCode FileAdapters::ToError(std::error_code error)
     {
         return ErrorCode::FromWin32Error(FileAdapters::ToWin32Error(error));
     }
@@ -199,18 +205,6 @@ namespace Common
         return open(std::wstring(path), options);
     }
 
-    std::expected<fs::file_status, std::error_code> FileAdapters::FileStatus(fs::path const & path)
-    {
-        std::error_code error;
-        auto status = fs::status(path, error);
-        if (error) { return std::unexpected(error); }
-        if (!fs::is_regular_file(status) && !fs::is_directory(status))
-        {
-            return std::unexpected(std::make_error_code(std::errc::permission_denied));
-        }
-        return status;
-    }
-
     bool File::Exists(std::wstring const & path)
     {
         std::error_code error;
@@ -230,17 +224,25 @@ namespace Common
         return file_.last_write_time().transform(ToDateTime).transform_error(ToError);
     }
 
+    Result<DateTime> FileAdapters::LastWriteTime(fs::path const & path)
+    {
+        std::error_code error;
+        auto status = fs::status(path, error);
+        if (error) { return std::unexpected(ToError(error)); }
+        if (!fs::is_regular_file(status) && !fs::is_directory(status))
+        {
+            return std::unexpected(ErrorCodeValue::AccessDenied);
+        }
+        auto time = fs::last_write_time(path, error);
+        if (error) { return std::unexpected(ToError(error)); }
+        return ToDateTime(os::to_system_time(time));
+    }
+
     ErrorCode File::GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime)
     {
-        auto native = NativePath(path);
-        auto status = FileAdapters::FileStatus(native);
-        if (!status) { return ToError(status.error()); }
-
-        std::error_code error;
-        auto time = fs::last_write_time(native, error);
-        if (error) { return ToError(error); }
-
-        lastWriteTime = ToDateTime(os::to_system_time(time));
+        auto time = FileAdapters::LastWriteTime(NativePath(path));
+        if (!time) { return time.error(); }
+        lastWriteTime = *time;
         return ErrorCodeValue::Success;
     }
 
@@ -511,14 +513,8 @@ namespace Common
         if (status.type() != type) { return std::make_error_code(std::errc::no_such_file_or_directory); }
         if (source == destination) { return {}; }
         if (!overwrite) { return os::rename_no_replace(source, destination); }
-        error = os::rename_replace(source, destination);
-        if (type == fs::file_type::directory && (error == std::errc::directory_not_empty || error == std::errc::file_exists))
-        {
-            // Publish the new tree before removing the old one.
-            error = os::exchange_paths(source, destination);
-            if (!error) { fs::remove_all(source, error); }
-        }
-        return error;
+        if (type == fs::file_type::directory) { return os::replace_directory(source, destination); }
+        return os::rename_replace(source, destination);
     }
 
     ErrorCode File::Move(std::wstring const & source, std::wstring const & destination, bool throwIfFail)

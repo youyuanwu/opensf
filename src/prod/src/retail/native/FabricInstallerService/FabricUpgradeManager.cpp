@@ -805,11 +805,14 @@ private:
             wstring upgradeTempSubDirectory = Path::Combine(srcRoot, Constants::ChildrenFolders[i]);
             ASSERT_IF(!Directory::Exists(upgradeTempSubDirectory), "MoveFabricBits UpgradeTemp directory \"{0}\" did not exist", upgradeTempSubDirectory);
 
-            bool fabricRootSubDirectoryExists;
-            error = Directory::Exists(fabricRootSubDirectory, fabricRootSubDirectoryExists);
-            ASSERT_IFNOT(error.IsSuccess(), "MoveFabricBits Directory::Exists failed for {0} with error {1}", fabricRootSubDirectory, error);
+            auto exists = [](wstring const & path)
+            {
+                auto result = Directory::try_exists(path);
+                if (!result) { Assert::CodingError("MoveFabricBits Directory::try_exists failed for {0} with error {1}", path, result.error()); }
+                return *result;
+            };
 
-            if (fabricRootSubDirectoryExists) // If child directory existed in previous install
+            if (exists(fabricRootSubDirectory)) // If child directory existed in previous install
             {
                 WriteInfo(
                     TraceType,
@@ -818,11 +821,7 @@ private:
                     fabricRootSubDirectory);
                 wstring frRenameDir = fabricRootSubDirectory + Constants::OldDirectoryRenameSuffix;
 
-                bool frRenameDirExists;
-                error = Directory::Exists(frRenameDir, frRenameDirExists);
-                ASSERT_IFNOT(error.IsSuccess(), "MoveFabricBits Directory::Exists failed for {0} with error {1}", frRenameDir, error);
-
-                if (frRenameDirExists)
+                if (exists(frRenameDir))
                 {
                     WriteInfo(
                         TraceType,
@@ -862,9 +861,7 @@ private:
                     continue;
                 }
 
-                error = Directory::Exists(fabricRootSubDirectory, fabricRootSubDirectoryExists);
-                ASSERT_IFNOT(error.IsSuccess(), "MoveFabricBits Directory::Exists failed for fabricRootSubDirectory {0}. Error: {1}.", fabricRootSubDirectory, error);
-                ASSERT_IF(fabricRootSubDirectoryExists, "MoveFabricBits failed to rename fabricRootSubDirectory {0}. Still exists.", fabricRootSubDirectory);
+                ASSERT_IF(exists(fabricRootSubDirectory), "MoveFabricBits failed to rename fabricRootSubDirectory {0}. Still exists.", fabricRootSubDirectory);
 
                 error = Directory::Delete_WithRetry(frRenameDir, true, true);
                 if (!error.IsSuccess())
@@ -884,12 +881,7 @@ private:
             ASSERT_IFNOT(error.IsSuccess(),
                 "MoveFabricBits temporary dir move conflict error {0}: from {1} to {2}.", error, upgradeTempSubDirectory, fabricRootSubDirectory);
 
-            bool upgradeTempSubDirectoryExists;
-            error = Directory::Exists(upgradeTempSubDirectory, upgradeTempSubDirectoryExists);
-
-            ASSERT_IFNOT(error.IsSuccess(),
-                "MoveFabricBits Directory::Exists failed for upgradeTempSubDirectory {0}: error: {1}.", upgradeTempSubDirectory, error);
-            ASSERT_IF(upgradeTempSubDirectoryExists, "MoveFabricBits upgradeTempSubDirectory {0} was supposed to be renamed. It still exists.", upgradeTempSubDirectory);
+            ASSERT_IF(exists(upgradeTempSubDirectory), "MoveFabricBits upgradeTempSubDirectory {0} was supposed to be renamed. It still exists.", upgradeTempSubDirectory);
 
             WriteInfo(
                 TraceType,

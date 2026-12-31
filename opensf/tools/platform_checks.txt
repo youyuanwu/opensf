@@ -17,8 +17,6 @@ src/prod/src/Common/CryptoUtility.Test.cpp 7
 src/prod/src/Common/CryptoUtility.cpp 25
 src/prod/src/Common/DateTime.Test.cpp 1
 src/prod/src/Common/DesktopHandle.cpp 1
-src/prod/src/Common/Directory.cpp 5
-src/prod/src/Common/Directory.test.cpp 3
 src/prod/src/Common/Endpoint.Test.cpp 2
 src/prod/src/Common/Endpoint.cpp 3
 src/prod/src/Common/Environment.Test.cpp 5
@@ -36,8 +34,6 @@ src/prod/src/Common/MutexHandle.cpp 1
 src/prod/src/Common/MutexHandle.test.cpp 2
 src/prod/src/Common/NamingUri.Test.cpp 1
 src/prod/src/Common/NamingUri.cpp 2
-src/prod/src/Common/Path.Test.cpp 7
-src/prod/src/Common/Path.cpp 6
 src/prod/src/Common/PerformanceCounter.Test.cpp 1
 src/prod/src/Common/PerformanceCounterSet.cpp 1
 src/prod/src/Common/PerformanceCounterSetInstance.cpp 4
