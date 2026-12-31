@@ -124,15 +124,30 @@ static void CheckEnvironment()
     KInvariant(path && *path == std::filesystem::read_symlink("/proc/self/exe"));
 }
 
+static thread_local std::u16string informationalEvent;
+
+extern "C" void __wrap_LttngTraceWrapper(
+    const char* task, const char* event, int level, const char* id, const char* data)
+{
+    if (task == "KTL"sv && event == "Debug.PrintfInformational"sv && level == levelInfo)
+    {
+        KInvariant(*reinterpret_cast<const char16_t*>(id) == 0);
+        informationalEvent = reinterpret_cast<const char16_t*>(data);
+    }
+}
+
 static void CheckBoundedText()
 {
-    // Disabled LTTng groups must skip argument evaluation without suppressing callbacks.
+    // Disabled groups must skip argument evaluation without suppressing callbacks.
     int evaluations = 0;
-    auto argument = [&] { ++evaluations; return "message"; };
+    std::string longMessage(1024, 'x');
+    auto argument = [&] { ++evaluations; return longMessage.c_str(); };
+    informationalEvent.clear();
     TRACE_EID_DBG_PRINTF(argument());
     KInvariant(evaluations == 0);
     TRACE_EID_DBG_PRINTF_INFORMATIONAL(argument());
-    KInvariant(evaluations == 1);
+    KInvariant(evaluations == OPENSF_KTL_LTTNG);
+    KInvariant(informationalEvent == std::u16string(OPENSF_KTL_LTTNG ? 1023 : 0, u'x'));
 
     static std::string trace;
     static std::uint16_t level;
@@ -143,8 +158,9 @@ static void CheckBoundedText()
     __KDbgCheckpoint(42UL, "text", "fn", 7, "file");
     KInvariant(trace == "Checkpoint Id: 42 Message: text\n  Function: fn Line: 7\n  File: file\n");
     KInvariant(level == levelNoise);
-    KInvariant(__KDbgPrintfInformational("progress: %d%%", 75) == opensf::win32::Ok);
-    KInvariant(trace == "progress: 75%" && level == levelInfo);
+    KInvariant(__KDbgPrintfInformational("progress: %d%% \xff", 75) == opensf::win32::Ok);
+    KInvariant(trace == "progress: 75% \xff" && level == levelInfo);
+    KInvariant(informationalEvent == (OPENSF_KTL_LTTNG ? u"progress: 75% ?" : u""));
     std::string message(511, 'x');
     KInvariant(__KDbgPrintf("%s", message.c_str()) == opensf::win32::Ok && trace == message);
     KInvariant(__KDbgPrintf("%s!", message.c_str()) == opensf::win32::FromWin32(opensf::win32::InsufficientBuffer) && trace == message);

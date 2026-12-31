@@ -2,6 +2,8 @@ if(NOT BUILD_SF_NATIVE)
     cmake_minimum_required (VERSION 2.6...3.10)
 else()
     include_directories("${CMAKE_SOURCE_DIR}/opensf/include")
+    # FabricCommon owns SF probes even when the standalone KTL provider is disabled.
+    pkg_check_modules(LTTNG_UST QUIET IMPORTED_TARGET lttng-ust)
 endif()
 
 # build ktl first as it has its own "toplevel" CMakeLists.txt

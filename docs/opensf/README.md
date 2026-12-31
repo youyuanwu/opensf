@@ -1774,15 +1774,19 @@ an event with its request and `ktl::StatusCode`. Only the legacy KXM handle and
 Boolean APIs publish translated errors via `opensf::os::set_last_error()`.
 Read those with `opensf::os::last_error()`, not as POSIX errors.
 
-KTL sends Linux events directly to LTTng using the original event groups.
-The registered trace callback is independent of that filter. Truncated
+KTL selects its event provider at build time. Linux defaults to LTTng with
+the original event groups and UTF-16 payloads. Configure with
+`-DOPENSF_KTL_LTTNG=OFF` to build KTL without LTTng. Disabled event macros
+skip argument evaluation; registered trace callbacks and console mirroring
+still work. This option does not disable FabricCommon's own LTTng probes or
+remove the dependency from a full SF build. Truncated
 printf traces deliver the terminated prefix and return the original
 insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
 `check_modules.py` rejects SDK include paths, headers and module mappings
 in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, both SF logger
-shims and their tests, `opensf_utf16`, `SfWideString` and the LTTng provider. It also
+shims and their tests, `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`

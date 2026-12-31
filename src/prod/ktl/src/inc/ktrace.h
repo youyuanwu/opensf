@@ -20,7 +20,7 @@ History:
 #include <cstdio>
 #include <format>
 #include <KtlStatus.h>
-#include <ktlevents.um.linux.h>
+#include <KTraceEvents.h>
 
 extern volatile bool KDbgMirrorToDebugger;
 

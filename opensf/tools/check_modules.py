@@ -49,7 +49,7 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_statemanager_native", "objects_LoggingReplicatorNative",
-                    "objects_ktlfile", "objects_ktllttng", "SfWideString",
+                    "objects_ktlfile", "objects_ktltrace", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}

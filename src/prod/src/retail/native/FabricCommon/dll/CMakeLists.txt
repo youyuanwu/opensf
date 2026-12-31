@@ -6,6 +6,9 @@ if(BUILD_SF_NATIVE)
         set_source_files_properties(dllmain.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
     endif()
     target_compile_definitions(FabricCommon PRIVATE SF_USE_SYSTEM_LTTNG)
+    if(TARGET PkgConfig::LTTNG_UST)
+        target_link_libraries(FabricCommon PRIVATE PkgConfig::LTTNG_UST)
+    endif()
     configure_sf_shared_library(FabricCommon FabricCommon FabricCommonStatic ImageModel
         Federation LeaseAgent Lease Client ClientServerTransport)
     # ELF has no DllMain reference to pull the public entry points from FabricCommonStatic.

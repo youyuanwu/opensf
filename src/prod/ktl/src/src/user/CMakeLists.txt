@@ -146,7 +146,7 @@ foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
 endforeach()
 target_link_libraries(${lib_ktlcore} PRIVATE opensf::utf16 opensf::os_module)
 target_link_libraries(${lib_ktlfull} PRIVATE opensf::utf16)
-target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService rt ${lib_KtlLttng})
+target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService rt ktltrace)
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
