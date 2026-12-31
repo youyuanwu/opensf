@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/IntegerTypes.h"
 #include "ServiceModel/UpgradeType.h"
 #include "ServiceModel/reliability/failover/NodeDeactivationStatus.h"
 
@@ -316,8 +315,8 @@ LoadBalancingComponent::NodeDescription NodeInfo::GetPLBNodeDescription() const
         move(nodePropertiesForPLB),
         FaultDomainIds.empty() ? LoadBalancingComponent::NodeDescription::DomainId() : LoadBalancingComponent::NodeDescription::DomainId(FaultDomainIds[0].Segments),
         wstring(UpgradeDomainId),
-        map<wstring, uint>(NodeCapacityRatios),
-        map<wstring, uint>(NodeCapacities));
+        map<wstring, unsigned int>(NodeCapacityRatios),
+        map<wstring, unsigned int>(NodeCapacities));
 }
 
 void NodeInfo::PostUpdate(DateTime updatedTime)

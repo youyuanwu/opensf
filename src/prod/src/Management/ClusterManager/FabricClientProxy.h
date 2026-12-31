@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -54,7 +56,7 @@ namespace Management
             Common::AsyncOperationSPtr BeginCreateService(
                 Naming::PartitionedServiceDescriptor const &,
                 ServiceModelVersion const & packageVersion,
-                uint64 packageInstance,
+                std::uint64_t packageInstance,
                 Common::ActivityId const &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,

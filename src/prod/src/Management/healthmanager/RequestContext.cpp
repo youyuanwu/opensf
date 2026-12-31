@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -91,11 +90,11 @@ void RequestContext::SetError(ErrorCode && error) const
     }
 }
 
-uint64 RequestContext::GetEstimatedSize() const
+std::uint64_t RequestContext::GetEstimatedSize() const
 {
     if (estimatedSize_ == 0)
     {
-        estimatedSize_ = static_cast<uint64>(EstimateSize());
+        estimatedSize_ = static_cast<std::uint64_t>(EstimateSize());
     }
 
     return estimatedSize_;

@@ -906,7 +906,7 @@ ServicePackageInstanceIdentifier const & ServicePackage2::get_Id() const
     return this->context_.ServicePackageInstanceId;
 }
 
-int64 const ServicePackage2::get_InstanceId() const
+std::int64_t const ServicePackage2::get_InstanceId() const
 { 
     return this->instanceId_; 
 }
@@ -930,7 +930,7 @@ DeployedServiceManifestQueryResult ServicePackage2::GetDeployedServiceManifestQu
         serviceManifestName = packageDescription__.ManifestName;
         serviceManifestVersion = packageDescription__.ManifestVersion;
 
-        uint64 currentState = this->GetState_CallerHoldsLock();
+        std::uint64_t currentState = this->GetState_CallerHoldsLock();
         if(currentState & (Inactive|Activating))
         {
             status = DeploymentStatus::Activating;
@@ -990,7 +990,7 @@ void ServicePackage2::OnServiceTypesUnregistered(
     }
 }
 
-uint32 ServicePackage2::GetFailureCount() const
+std::uint32_t ServicePackage2::GetFailureCount() const
 {
     VersionedServicePackageSPtr versionedServicePackage;
     {
@@ -1106,7 +1106,7 @@ ErrorCode ServicePackage2::AnalyzeApplicationUpgrade(
 }
 
 void ServicePackage2::OnServiceTypeRegistrationNotFound(
-    uint64 const registrationTableVersion,
+    std::uint64_t const registrationTableVersion,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId)
 {    
@@ -1209,7 +1209,7 @@ void ServicePackage2::NotifyDcaAboutServicePackages()
     bool notify = false;
     {
         AcquireReadLock lock(Lock);
-        uint64 state = GetState_CallerHoldsLock();
+        std::uint64_t state = GetState_CallerHoldsLock();
         if ((Active == state) || (Analyzing == state))
         {
             applicationVersion = currentVersionInstance__.Version.ApplicationVersionValue.ToString();

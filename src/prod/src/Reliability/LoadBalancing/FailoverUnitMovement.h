@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "FailoverUnitMovementType.h"
 #include "PLBSchedulerActionType.h"
 
@@ -87,7 +88,7 @@ namespace Reliability
                 Common::Guid failoverUnitId,
                 std::wstring && serviceName,
                 bool isStateful,
-                int64 version,
+                std::int64_t version,
                 bool isFuInTransition,
                 std::vector<PLBAction> && actions);
 
@@ -110,8 +111,8 @@ namespace Reliability
             __declspec (property(get=get_ServiceName)) std::wstring const& ServiceName;
             std::wstring const& get_ServiceName() const { return serviceName_; }
 
-            __declspec (property(get=get_Version)) int64 Version;
-            int64 get_Version() const { return version_; }
+            __declspec (property(get=get_Version)) std::int64_t Version;
+            std::int64_t get_Version() const { return version_; }
 
             __declspec (property(get = get_IsFuInTransition)) bool IsFuInTransition;
             bool get_IsFuInTransition() const { return isFuInTransition_; }
@@ -131,7 +132,7 @@ namespace Reliability
             Common::Guid failoverUnitId_;
             std::wstring serviceName_;
             bool isStateful_;
-            int64 version_;
+            std::int64_t version_;
             bool isFuInTransition_;
             std::vector<PLBAction> actions_;
         };

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/JobQueue.h"
 #include "Common/SynchronizedMap.h"
 #include "api/definitions/InterfacePointers.h"
@@ -61,7 +62,7 @@ namespace Naming
             std::wstring const & serviceName,
             std::wstring const & storeRelativePath,
             bool const shouldOverwrite,
-            uint64 const fileSize,
+            std::uint64_t const fileSize,
             Common::Guid const & operationId,
             Transport::ISendTarget::SPtr const & target,
             Common::TimeSpan const & timeout);
@@ -82,7 +83,7 @@ namespace Naming
             Common::TimeSpan const & timeout);
 
         void SendResponseToClient(Common::ErrorCode const & error, Transport::ISendTarget::SPtr target, Transport::Actor::Enum const actor, Common::Guid const operationId_, bool useSingleFileUploadProtocolVersion = false);
-        Common::ErrorCode ReplyToSender(Transport::ISendTarget::SPtr const & sendTarget, Common::Guid const & operationId, uint64 const sequenceId, Common::ErrorCode const & error, Common::TimeSpan timeout);
+        Common::ErrorCode ReplyToSender(Transport::ISendTarget::SPtr const & sendTarget, Common::Guid const & operationId, std::uint64_t const sequenceId, Common::ErrorCode const & error, Common::TimeSpan timeout);
 
         void CleanupUploadChunks();
         bool IsNativeImageStoreEnabled() const;

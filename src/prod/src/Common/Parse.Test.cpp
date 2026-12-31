@@ -8,7 +8,6 @@
 #include <cstdlib>
 #include <limits>
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/TryParse.h"
 
@@ -35,7 +34,7 @@ namespace Common
         expect(retval) << fatal;
         expect(value == 0) << fatal;
 
-        uint uvalue = 101;
+        unsigned int uvalue = 101;
         retval = StringUtility::TryFromWString(L"0", uvalue);
         expect(retval) << fatal;
         expect(uvalue == 0U) << fatal;
@@ -43,7 +42,7 @@ namespace Common
 
     static void Smoke1()
     {
-        int32 i = 5;
+        std::int32_t i = 5;
 
         std::string s = "5";
 
@@ -170,13 +169,13 @@ namespace Common
     static void Smoke7()
     {
         std::string sMin;
-        StringWriterA(sMin).Write("{0}", (std::numeric_limits<int64>::min()));
+        StringWriterA(sMin).Write("{0}", (std::numeric_limits<std::int64_t>::min()));
 
         std::string sMax;
-        StringWriterA(sMax).Write("{0}", (std::numeric_limits<int64>::max()));
+        StringWriterA(sMax).Write("{0}", (std::numeric_limits<std::int64_t>::max()));
 
-        expect(Int64_Parse(sMin) == std::numeric_limits<int64>::min()) << fatal;
-        expect(Int64_Parse(sMax) == std::numeric_limits<int64>::max()) << fatal;
+        expect(Int64_Parse(sMin) == std::numeric_limits<std::int64_t>::min()) << fatal;
+        expect(Int64_Parse(sMax) == std::numeric_limits<std::int64_t>::max()) << fatal;
         expect(Int64_Parse("2767011611056432742") == 2767011611056432742) << fatal;
         expect(Int64_Parse("0") == 0) << fatal;
         expect(Int64_Parse("0x0") == 0) << fatal;
@@ -184,7 +183,7 @@ namespace Common
         expect(Int64_Parse("0x0123456789a") == 0x123456789a) << fatal;
         expect(Int64_Parse("0x000123456789a") == 0x123456789a) << fatal;
 
-        int64 result = 0;
+        std::int64_t result = 0;
         auto success = TryParseInt64("123456", result, 16);
         expect(success) << fatal;
         expect(result == 0x123456) << fatal;
@@ -192,13 +191,13 @@ namespace Common
         success = TryParseInt64("0xffffffffffffffff", result);
         expect(!(success)) << fatal;
 
-        uint64 uresult = 0;
+        std::uint64_t uresult = 0;
         success = TryParseUInt64("0xffffffffffffffff", uresult);
         expect(success) << fatal;
         success = TryParseUInt64("ffffffffffffffff", uresult, 16);
         expect(success) << fatal;
 
-        uint32 uint32Result = 0;
+        std::uint32_t uint32Result = 0;
         success = StringUtility::TryFromWString(L"0xffffffff", uint32Result);
         expect(success) << fatal;
         success = StringUtility::TryFromWString(L"ffffffff", uint32Result, 16);
@@ -232,7 +231,7 @@ namespace Common
     static void Underflow_Int16()
     {
         std::string s;
-        StringWriterA(s).Write("{0}", (std::numeric_limits<int16>::min() - 1));
+        StringWriterA(s).Write("{0}", (std::numeric_limits<std::int16_t>::min() - 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int16_Parse(s); })) << fatal;
@@ -241,7 +240,7 @@ namespace Common
     static void Overflow_Int16()
     {
         std::string s;
-        StringWriterA(s).Write("{0}", (std::numeric_limits<int16>::max() + 1));
+        StringWriterA(s).Write("{0}", (std::numeric_limits<std::int16_t>::max() + 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         try
@@ -259,7 +258,7 @@ namespace Common
     static void Underflow_Int32()
     {
         std::string s;
-        StringWriterA(s).Write("{0}1", (std::numeric_limits<int32>::min()));
+        StringWriterA(s).Write("{0}1", (std::numeric_limits<std::int32_t>::min()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
@@ -268,7 +267,7 @@ namespace Common
     static void Overflow_Int32()
     {
         std::string s;
-        StringWriterA(s).Write("{0}1", (std::numeric_limits<int32>::max()));
+        StringWriterA(s).Write("{0}1", (std::numeric_limits<std::int32_t>::max()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
@@ -277,7 +276,7 @@ namespace Common
     static void Underflow_Int64()
     {
         std::string s;
-        StringWriterA(s).Write("{0}1", std::numeric_limits<int64>::min());
+        StringWriterA(s).Write("{0}1", std::numeric_limits<std::int64_t>::min());
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int64_Parse(s); })) << fatal;
@@ -285,26 +284,26 @@ namespace Common
 
     static void Int64Boundaries()
     {
-        int64 value;
+        std::int64_t value;
         expect(TryParseInt64("-9223372036854775808", value)) << fatal;
-        expect(value == std::numeric_limits<int64>::min()) << fatal;
+        expect(value == std::numeric_limits<std::int64_t>::min()) << fatal;
         expect(!TryParseInt64("-9223372036854775809", value)) << fatal;
         expect(TryParseInt64(L"9223372036854775807", value)) << fatal;
-        expect(value == std::numeric_limits<int64>::max()) << fatal;
+        expect(value == std::numeric_limits<std::int64_t>::max()) << fatal;
         expect(!TryParseInt64(L"9223372036854775808", value)) << fatal;
     }
 
     static void IntegerSyntax()
     {
-        int64 signedValue;
-        uint64 unsignedValue;
+        std::int64_t signedValue;
+        std::uint64_t unsignedValue;
         expect(TryParseInt64("  +010  ", signedValue) && signedValue == 10);
         expect(TryParseInt64(L" -fF ", signedValue, 16) && signedValue == -255);
         expect(TryParseInt64("-8000000000000000", signedValue, 16) &&
-            signedValue == std::numeric_limits<int64>::min());
+            signedValue == std::numeric_limits<std::int64_t>::min());
         expect(TryParseUInt64(L" 0Xff ", unsignedValue) && unsignedValue == 255);
         expect(TryParseUInt64("+18446744073709551615", unsignedValue) &&
-            unsignedValue == std::numeric_limits<uint64>::max());
+            unsignedValue == std::numeric_limits<std::uint64_t>::max());
         expect(!TryParseUInt64(L"18446744073709551616", unsignedValue));
         expect(!TryParseUInt64("-0", unsignedValue));
         expect(!TryParseInt64("0xff", signedValue, 16));
@@ -351,7 +350,7 @@ namespace Common
     static void Underflow_Int16_W()
     {
         std::wstring s;
-        StringWriter(s).Write("{0}", (std::numeric_limits<int16>::min() - 1));
+        StringWriter(s).Write("{0}", (std::numeric_limits<std::int16_t>::min() - 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int16_Parse(s); })) << fatal;
@@ -360,7 +359,7 @@ namespace Common
     static void Overflow_Int16_W()
     {
         std::wstring s;
-        StringWriter(s).Write("{0}", (std::numeric_limits<int16>::max() + 1));
+        StringWriter(s).Write("{0}", (std::numeric_limits<std::int16_t>::max() + 1));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int16_Parse(s); })) << fatal;
@@ -369,7 +368,7 @@ namespace Common
     static void Underflow_Int32_W()
     {
         std::wstring s;
-        StringWriter(s).Write("{0}1", (std::numeric_limits<int32>::min()));
+        StringWriter(s).Write("{0}1", (std::numeric_limits<std::int32_t>::min()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
@@ -378,7 +377,7 @@ namespace Common
     static void Overflow_Int32_W()
     {
         std::wstring s;
-        StringWriter(s).Write("{0}1", (std::numeric_limits<int32>::max()));
+        StringWriter(s).Write("{0}1", (std::numeric_limits<std::int32_t>::max()));
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int32_Parse(s); })) << fatal;
@@ -387,7 +386,7 @@ namespace Common
     static void Underflow_Int64_W()
     {
         std::wstring s;
-        StringWriter(s).Write("{0}1", std::numeric_limits<int64>::min());
+        StringWriter(s).Write("{0}1", std::numeric_limits<std::int64_t>::min());
 
         Assert::DisableDebugBreakInThisScope disableDebugBreakInThisScope;
         expect(boost::ut::throws<std::system_error>([&] { Int64_Parse(s); })) << fatal;

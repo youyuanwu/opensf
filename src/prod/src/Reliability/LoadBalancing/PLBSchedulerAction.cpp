@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTrace.h"
-#include "Common/IntegerTypes.h"
 #include "PLBSchedulerActionType.h"
 
 import std;
@@ -103,7 +102,7 @@ void PLBSchedulerAction::WriteTo(Common::TextWriter & w, Common::FormatOptions c
     w.Write("/{0}/{1}", iteration_, isSkip_);
 }
 
-void PLBSchedulerAction::WriteToEtw(uint16 contextSequenceId) const
+void PLBSchedulerAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

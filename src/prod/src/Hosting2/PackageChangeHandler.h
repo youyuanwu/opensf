@@ -5,7 +5,7 @@
 
 #pragma once 
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -14,7 +14,7 @@ namespace Hosting2
     {
         public:
             PackageChangeHandler(
-                int64 id,
+                std::int64_t id,
                 Common::ComPointer<THandlerInterface> const & handler,
                 std::wstring const & sourceId)
                 : id_(id)
@@ -23,8 +23,8 @@ namespace Hosting2
             {
             }
 
-            __declspec(property(get=get_HandleId)) int64 Id;
-            int64 get_HandleId() { return id_; }
+            __declspec(property(get=get_HandleId)) std::int64_t Id;
+            std::int64_t get_HandleId() { return id_; }
 
             __declspec(property(get=get_Handler)) Common::ComPointer<THandlerInterface> const & Handler;
             Common::ComPointer<THandlerInterface> const & get_Handler() { return handler_; }
@@ -33,7 +33,7 @@ namespace Hosting2
             std::wstring const& get_SourceId() { return sourceId_; }
 
         private:
-            int64 id_;
+            std::int64_t id_;
             Common::ComPointer<THandlerInterface> handler_;
             std::wstring sourceId_;
     };

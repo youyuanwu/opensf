@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -22,7 +24,7 @@ namespace Management
                 FABRIC_INSTANCE_ID instance,
                 FABRIC_SEQUENCE_NUMBER fromLsn,
                 FABRIC_SEQUENCE_NUMBER upToLsn,
-                uint64 reportCount,
+                std::uint64_t reportCount,
                 FABRIC_SEQUENCE_NUMBER invalidateLsn);
 
             SequenceStreamInformation(
@@ -53,8 +55,8 @@ namespace Management
             __declspec(property(get=get_UpToLsn)) FABRIC_SEQUENCE_NUMBER UpToLsn;
             FABRIC_SEQUENCE_NUMBER get_UpToLsn() const { return upToLsn_; }
 
-            __declspec(property(get=get_ReportCount)) uint64 ReportCount;
-            uint64 get_ReportCount() const { return reportCount_; }
+            __declspec(property(get=get_ReportCount)) std::uint64_t ReportCount;
+            std::uint64_t get_ReportCount() const { return reportCount_; }
 
             __declspec(property(get=get_InvalidateLsn)) FABRIC_SEQUENCE_NUMBER InvalidateLsn;
             FABRIC_SEQUENCE_NUMBER get_InvalidateLsn() const { return invalidateLsn_; }
@@ -82,7 +84,7 @@ namespace Management
             FABRIC_SEQUENCE_NUMBER invalidateLsn_;
 
             // The number of reports that are generated in this range [fromLsn, upToLsn)
-            uint64 reportCount_;
+            std::uint64_t reportCount_;
         };
     }
 }

@@ -152,7 +152,7 @@ ErrorCode HealthReportingComponent::OnClose()
         {
             open_ = false;
 
-            uint64 pendingReportCount = static_cast<uint64>(currentReportCount_.load());
+            std::uint64_t pendingReportCount = static_cast<std::uint64_t>(currentReportCount_.load());
             if (pendingReportCount == 0)
             {
                 Trace->Close(traceContext_);
@@ -921,7 +921,7 @@ Common::AsyncOperationSPtr HealthReportingComponent::CreateTransportOperationRoo
 
 Common::TimeSpan HealthReportingComponent::GetServiceTooBusyBackoff() const
 {
-    int64 delaySec = consecutiveHMBusyCount_ * ClientConfig::GetConfig().HealthReportSendBackOffStepInSeconds;
+    std::int64_t delaySec = consecutiveHMBusyCount_ * ClientConfig::GetConfig().HealthReportSendBackOffStepInSeconds;
     if (delaySec > ClientConfig::GetConfig().HealthReportSendMaxBackOffInterval.TotalSeconds())
     {
         return ClientConfig::GetConfig().HealthReportSendMaxBackOffInterval;

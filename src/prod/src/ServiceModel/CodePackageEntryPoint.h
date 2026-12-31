@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class CodePackageEntryPoint 
@@ -16,12 +18,12 @@ namespace ServiceModel
 
         CodePackageEntryPoint(
             std::wstring const & entryPointLocation, 
-            int64 processId, 
+            std::int64_t processId,
             std::wstring const & runAsUserName, 
             Common::DateTime const & nextActivationTime,        
             EntryPointStatus::Enum entryPointStatus,
             CodePackageEntryPointStatistics const & statistics,
-            int64 instanceId);
+            std::int64_t instanceId);
 
         void ToPublicApi(
             /* [in] */ Common::ScopedHeap & heap,
@@ -35,8 +37,8 @@ namespace ServiceModel
         __declspec(property(get=get_EntryPointLocation)) std::wstring const & EntryPointLocation;
         std::wstring const& get_EntryPointLocation() const { return entryPointLocation_; }
 
-        __declspec(property(get=get_ProcessId)) int64 ProcessId;
-        int64 get_ProcessId() const { return processId_; }
+        __declspec(property(get=get_ProcessId)) std::int64_t ProcessId;
+        std::int64_t get_ProcessId() const { return processId_; }
 
          __declspec(property(get=get_RunAsUserName)) std::wstring const & RunAsUserName;
         std::wstring const& get_RunAsUserName() const { return runAsUserName_; }
@@ -50,8 +52,8 @@ namespace ServiceModel
         __declspec(property(get=get_Statistics)) CodePackageEntryPointStatistics const & Statistics;
         CodePackageEntryPointStatistics const & get_Statistics() const { return statistics_; }
 
-        __declspec(property(get=get_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return instanceId_; }    
+        __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::EntryPointLocation, entryPointLocation_)
@@ -67,11 +69,11 @@ namespace ServiceModel
 
     private:
         std::wstring entryPointLocation_;
-        int64 processId_;
+        std::int64_t processId_;
         std::wstring runAsUserName_;        
         Common::DateTime nextActivationTime_;        
         EntryPointStatus::Enum entryPointStatus_;
         CodePackageEntryPointStatistics statistics_;
-        int64 instanceId_;
+        std::int64_t instanceId_;
     };
 }

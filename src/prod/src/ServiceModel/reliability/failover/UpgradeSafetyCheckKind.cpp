@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -43,7 +42,7 @@ void Reliability::UpgradeSafetyCheckKind::WriteToTextWriter(TextWriter & w, Enum
             w << L"WaitForResourceAvailability";
             return;
         default:
-            w << "UpgradeSafetyCheckKind(" << static_cast<uint>(value) << ')';
+            w << "UpgradeSafetyCheckKind(" << static_cast<unsigned int>(value) << ')';
             return;
     }
 }

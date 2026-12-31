@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -23,7 +22,7 @@ namespace Naming
                 case Failed: { w << L"Failed"; return; }
                 default:
                 {
-                    Common::Assert::CodingError("Unknown PropertyBatchInfoKind value {0}", static_cast<uint>(val));
+                    Common::Assert::CodingError("Unknown PropertyBatchInfoKind value {0}", static_cast<unsigned int>(val));
                 }
             }
         }

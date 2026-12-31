@@ -324,14 +324,14 @@ int main()
         auto const finish = Stopwatch::GetTimestamp();
         expect(ticks >= start / 100 && ticks <= finish / 100);
         expect(eq(Stopwatch::ConvertTicksToMicroseconds(199), 19));
-        expect(eq(Stopwatch::ConvertTicksToMilliseconds(int64{-19999}), -1));
+        expect(eq(Stopwatch::ConvertTicksToMilliseconds(std::int64_t{-19999}), -1));
     };
 
     "ConcurrentSequenceNumbersAreUniqueAndIncreasing"_test = []
     {
         constexpr size_t workerCount = 4;
         constexpr size_t count = 512;
-        std::array<int64, workerCount * count> values;
+        std::array<std::int64_t, workerCount * count> values;
         std::latch start(workerCount);
         std::array<std::thread, workerCount> workers;
         for (size_t i = 0; i < workers.size(); ++i)

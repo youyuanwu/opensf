@@ -236,7 +236,7 @@ namespace Naming
     void EntreeService::RequestAsyncOperationBase::RouteToNode(
         Transport::MessageUPtr && request,
         Federation::NodeId const & nodeId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         bool useExactRouting,
         Common::AsyncOperationSPtr const & thisSPtr)
     {

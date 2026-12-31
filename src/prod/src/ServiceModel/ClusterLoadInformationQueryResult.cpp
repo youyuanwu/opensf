@@ -101,7 +101,7 @@ ErrorCode ClusterLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_CLU
     loadMetricInformation_.clear();
     auto item = (FABRIC_LOAD_METRIC_INFORMATION *)loadMetricInformationList->Items;
 
-    for(uint i=0; i!= loadMetricInformationList->Count; ++i)
+    for(unsigned int i=0; i!= loadMetricInformationList->Count; ++i)
     {
         LoadMetricInformation loadMetricInformation;
         loadMetricInformation.FromPublicApi(*(item+i));

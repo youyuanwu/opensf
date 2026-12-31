@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -66,9 +68,9 @@ namespace Reliability
 
             // TODO: update the two count when we allow dynamic configuration on the two throttling
             std::set<std::wstring> inBuildThrottledServiceNames_;
-            int64 inBuildReplicaCount_;
+            std::int64_t inBuildReplicaCount_;
             std::set<std::wstring> swapPrimaryThrottledServiceNames_;
-            int64 swapPrimaryReplicaCount_;
+            std::int64_t swapPrimaryReplicaCount_;
         };
     }
 }

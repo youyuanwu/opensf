@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ClusterHealth : public EntityHealthBase
@@ -39,7 +41,7 @@ namespace ServiceModel
             FABRIC_CLUSTER_HEALTH const & publicClusterHealth);
         
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const override;
-        void WriteToEtw(uint16 contextSequenceId) const override;
+        void WriteToEtw(std::uint16_t contextSequenceId) const override;
 
         std::wstring ToString() const;
         static Common::ErrorCode FromString(std::wstring const & clusterHealthStr, /* [out] */ ClusterHealth & clusterHealth);

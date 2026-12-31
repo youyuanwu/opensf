@@ -148,9 +148,9 @@ namespace
                 unsigned relocations = 0;
                 for (int i = 1; i < 1024; ++i)
                 {
-                    auto before = reinterpret_cast<uintptr_t>(std::addressof((*batch)[0]));
+                    auto before = reinterpret_cast<std::uintptr_t>(std::addressof((*batch)[0]));
                     batch->Append(*record);
-                    if (before != reinterpret_cast<uintptr_t>(std::addressof((*batch)[0]))) { ++relocations; }
+                    if (before != reinterpret_cast<std::uintptr_t>(std::addressof((*batch)[0]))) { ++relocations; }
                 }
                 expect(relocations < 64) << "Repeated appends must not reserve exact capacity per record";
                 expect(batch->BufferCount == 4096 && (*batch)[4095].RawPtr() == payload.RawPtr());

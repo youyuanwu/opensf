@@ -5,7 +5,6 @@
 
 #include "Common/ActivityId.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -46,7 +45,7 @@ namespace Common
     {
     }
 
-    ActivityId::ActivityId(ActivityId const & other, uint64 shiftIndex)
+    ActivityId::ActivityId(ActivityId const & other, std::uint64_t shiftIndex)
         : guid_(other.guid_)
         , index_(other.index_ + shiftIndex)
     {
@@ -117,7 +116,7 @@ namespace Common
     string ActivityId::AddField(TraceEvent & traceEvent, std::string const & name)
     {
         traceEvent.AddField<Common::Guid>(name + ".id");
-        traceEvent.AddField<uint64>(name + ".index");
+        traceEvent.AddField<std::uint64_t>(name + ".index");
         
         return "{0}:{1}";
     }
@@ -125,7 +124,7 @@ namespace Common
     void ActivityId::FillEventData(TraceEventContext & context) const
     {
         context.Write<Common::Guid>(guid_);
-        context.Write<uint64>(index_);
+        context.Write<std::uint64_t>(index_);
     }
 
     void ActivityId::IncrementIndex()

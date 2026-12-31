@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -13,14 +15,14 @@ namespace Reliability
         {
         public:
 
-            Common::TraceEventWriter<Federation::NodeId, uint64> NodeAddedToGFUM;
-            Common::TraceEventWriter<Federation::NodeId, uint64> NodeRemovedFromGFUM;
+            Common::TraceEventWriter<Federation::NodeId, std::uint64_t> NodeAddedToGFUM;
+            Common::TraceEventWriter<Federation::NodeId, std::uint64_t> NodeRemovedFromGFUM;
             
-            Common::TraceEventWriter<std::wstring, uint64> NodeUp;
-            Common::TraceEventWriter<std::wstring, uint64> NodeDown;
-            Common::TraceEventWriter<Common::Guid, std::wstring, uint64, Common::DateTime> NodeUpOperational;
-            Common::TraceEventWriter<Common::Guid, std::wstring, uint64, Common::DateTime> NodeDownOperational;
-            Common::TraceEventWriter<std::wstring, uint64> NodeStateRemoved;
+            Common::TraceEventWriter<std::wstring, std::uint64_t> NodeUp;
+            Common::TraceEventWriter<std::wstring, std::uint64_t> NodeDown;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, Common::DateTime> NodeUpOperational;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, Common::DateTime> NodeDownOperational;
+            Common::TraceEventWriter<std::wstring, std::uint64_t> NodeStateRemoved;
 
             Common::TraceEventWriter<std::wstring, size_t, size_t, FailoverUnitId, bool> DeactivateNodeStatus;
             Common::TraceEventWriter<Federation::NodeId, Common::ErrorCode> DeactivateNodeFailure;
@@ -28,10 +30,10 @@ namespace Reliability
             Common::TraceEventWriter<Federation::NodeId> PartitionNotificationSequenceNumberStale;
 
             Common::TraceEventWriter<NodeCounts> NodeCounts;
-            Common::TraceEventWriter<Common::Guid, std::wstring, uint64, std::wstring, NodeDeactivationIntent::Trace> DeactivateNodeStartOperational;
-            Common::TraceEventWriter<Common::Guid, std::wstring, uint64, NodeDeactivationIntent::Trace, std::wstring, Common::DateTime> DeactivateNodeCompletedOperational;
-            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, uint64, std::wstring, std::wstring, std::wstring, std::wstring> NodeAddedOperational;
-            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, uint64, std::wstring, std::wstring, std::wstring, std::wstring> NodeRemovedOperational;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, std::wstring, NodeDeactivationIntent::Trace> DeactivateNodeStartOperational;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, NodeDeactivationIntent::Trace, std::wstring, Common::DateTime> DeactivateNodeCompletedOperational;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, std::uint64_t, std::wstring, std::wstring, std::wstring, std::wstring> NodeAddedOperational;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, std::uint64_t, std::wstring, std::wstring, std::wstring, std::wstring> NodeRemovedOperational;
 
             NodeEventSource(Common::TraceTaskCodes::Enum id);
 

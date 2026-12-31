@@ -89,15 +89,15 @@ public:
         lastSynchronizedVersion_ = 0;
     }
 
-    std::map<uint64, Naming::NotificationClientSynchronizationRequestBody> GetSynchronizationRequestPages(
+    std::map<std::uint64_t, Naming::NotificationClientSynchronizationRequestBody> GetSynchronizationRequestPages(
         Common::ActivityId const & activityId,
-        int64 lastDeletedEmptyPartitionVersion)
+        std::int64_t lastDeletedEmptyPartitionVersion)
     {
         auto const & clientId = owner_.clientId_;
         auto const & clientGeneration = owner_.generation_;
         auto const & clientVersions = owner_.versions_;
 
-        std::map<uint64, Naming::NotificationClientSynchronizationRequestBody> pages;
+        std::map<std::uint64_t, Naming::NotificationClientSynchronizationRequestBody> pages;
 
         auto pageSizeLimit = static_cast<size_t>(
             ServiceModel::ServiceModelConfig::GetConfig().MaxMessageSize * ServiceModel::ServiceModelConfig::GetConfig().MessageContentBufferRatio);
@@ -107,7 +107,7 @@ public:
 
         size_t currentPageSize = baseSizeEstimate;
 
-        uint64 pageIndex = 0;
+        std::uint64_t pageIndex = 0;
         std::vector<Reliability::VersionedConsistencyUnitId> undeletedPartitions;
 
         for (auto const & partition : this->GetUndeletedPartitionsToCheck(
@@ -134,7 +134,7 @@ public:
                         undeletedPartitions.back().Version,
                         undeletedPartitions.size());
 
-                    pages.insert(std::make_pair<uint64, Naming::NotificationClientSynchronizationRequestBody>(
+                    pages.insert(std::make_pair<std::uint64_t, Naming::NotificationClientSynchronizationRequestBody>(
                         std::move(index),
                         std::move(Naming::NotificationClientSynchronizationRequestBody(
                             clientId,
@@ -151,7 +151,7 @@ public:
 
         if (!undeletedPartitions.empty())
         {
-            pages.insert(std::make_pair<uint64, Naming::NotificationClientSynchronizationRequestBody>(
+            pages.insert(std::make_pair<std::uint64_t, Naming::NotificationClientSynchronizationRequestBody>(
                 std::move(++pageIndex),
                 std::move(Naming::NotificationClientSynchronizationRequestBody(
                     clientId,
@@ -164,8 +164,8 @@ public:
 
     Reliability::ServiceTableEntrySPtr CreateEmptyServiceTableEntry(
         Common::ActivityId const & activityId, 
-        uint64 pageIndex,
-        int64 deletedVersion)
+        std::uint64_t pageIndex,
+        std::int64_t deletedVersion)
     {
         Reliability::ServiceTableEntrySPtr result;
 
@@ -240,7 +240,7 @@ public:
         {
             if (findIt == undeletedVersionsByCuid_.end())
             {
-                undeletedPartitionsByVersion_.insert(std::make_pair<int64, UndeletedPartitionDataSPtr>(
+                undeletedPartitionsByVersion_.insert(std::make_pair<std::int64_t, UndeletedPartitionDataSPtr>(
                     entry.Version,
                     std::make_shared<UndeletedPartitionData>(entry.ServiceName, entry.ConsistencyUnitId)));
 
@@ -256,7 +256,7 @@ public:
             }
             else
             {
-                int64 newVersion = entry.Version;
+                std::int64_t newVersion = entry.Version;
                 UndeletedPartitionDataSPtr partitionData;
 
                 auto it = undeletedPartitionsByVersion_.find(findIt->second.Version);
@@ -286,7 +286,7 @@ public:
         return updated;
     }
 
-    int64 GetLastSynchronizedVersion()
+    std::int64_t GetLastSynchronizedVersion()
     {
         return lastSynchronizedVersion_;
     }
@@ -319,7 +319,7 @@ private:
         __declspec (property(get=get_Cuid)) Reliability::ConsistencyUnitId const & Cuid;
         Reliability::ConsistencyUnitId const & get_Cuid() const { return cuid_; }
 
-        Reliability::ServiceTableEntrySPtr CreateEmptyServiceTableEntry(int64 deletedVersion)
+        Reliability::ServiceTableEntrySPtr CreateEmptyServiceTableEntry(std::int64_t deletedVersion)
         {
             // Note that the gateway no longer knows the actual version of
             // the delete so we use the same version as the update being
@@ -346,7 +346,7 @@ private:
     class VersionData
     {
     public:
-        VersionData(int64 version, std::wstring const & primaryEndpoint)
+        VersionData(std::int64_t version, std::wstring const & primaryEndpoint)
             : version_(version)
             , primaryEndpoint_(primaryEndpoint)
         {
@@ -358,10 +358,10 @@ private:
         {
         }
 
-        __declspec (property(get=get_Version)) int64 Version;
-        int64 get_Version() const { return version_; }
+        __declspec (property(get=get_Version)) std::int64_t Version;
+        std::int64_t get_Version() const { return version_; }
 
-        void UpdateVersion(int64 version)
+        void UpdateVersion(std::int64_t version)
         {
             version_ = version;
         }
@@ -381,18 +381,18 @@ private:
         }
 
     private:
-        int64 version_;
+        std::int64_t version_;
         std::wstring primaryEndpoint_;
     };
 
     typedef std::shared_ptr<UndeletedPartitionData> UndeletedPartitionDataSPtr;
     typedef std::unordered_map<Reliability::ConsistencyUnitId, VersionData, Reliability::ConsistencyUnitId::Hasher> CuidVersionHash;
-    typedef std::pair<int64, UndeletedPartitionDataSPtr> VersionedPartitionDataPair;
-    typedef std::map<int64, UndeletedPartitionDataSPtr> VersionedPartitionDataMap;
+    typedef std::pair<std::int64_t, UndeletedPartitionDataSPtr> VersionedPartitionDataPair;
+    typedef std::map<std::int64_t, UndeletedPartitionDataSPtr> VersionedPartitionDataMap;
 
     std::vector<Reliability::VersionedConsistencyUnitId> GetUndeletedPartitionsToCheck(
         Common::VersionRangeCollectionSPtr const & clientVersions,
-        int64 lastDeletedEmptyPartitionVersion)
+        std::int64_t lastDeletedEmptyPartitionVersion)
     {
         std::vector<Reliability::VersionedConsistencyUnitId> results;
 
@@ -422,7 +422,7 @@ private:
     ServiceNotificationClient & owner_;
     CuidVersionHash undeletedVersionsByCuid_;
     VersionedPartitionDataMap undeletedPartitionsByVersion_;
-    int64 lastSynchronizedVersion_;
+    std::int64_t lastSynchronizedVersion_;
     Common::ExclusiveLock lock_;
 };
 
@@ -618,7 +618,7 @@ private:
             "{0}: collecting synchronization filters",
             this->ActivityId);
 
-        vector<uint64> filterIds;
+        vector<std::uint64_t> filterIds;
         vector<ServiceNotificationFilterSPtr> filters;
         GenerationNumber generation;
         shared_ptr<VersionRangeCollection> versions;
@@ -727,7 +727,7 @@ private:
     void StartSynchronization(
         AsyncOperationSPtr const & thisSPtr,
         GenerationNumber const & cacheGeneration,
-        int64 lastDeletedEmptyPartitionVersion)
+        std::int64_t lastDeletedEmptyPartitionVersion)
     {
         WriteInfo(
             TraceComponent, 
@@ -744,7 +744,7 @@ private:
             {
                 AcquireExclusiveLock lock(synchronizationPagesLock_);
 
-                map<uint64, NotificationClientSynchronizationRequestBody> temp(move(synchronizationContext_.GetSynchronizationRequestPages(
+                map<std::uint64_t, NotificationClientSynchronizationRequestBody> temp(move(synchronizationContext_.GetSynchronizationRequestPages(
                     this->ActivityId,
                     lastDeletedEmptyPartitionVersion)));
                 synchronizationPages_.swap(temp);
@@ -762,11 +762,11 @@ private:
     {
         if (this->TryCancelIfStaleGateway(thisSPtr)) { return; }
 
-        vector<pair<uint64,shared_ptr<ClientServerRequestMessageUPtr>>> requests;
+        vector<pair<std::uint64_t,shared_ptr<ClientServerRequestMessageUPtr>>> requests;
         {
             AcquireExclusiveLock lock(synchronizationPagesLock_);
 
-            pendingSynchronizationPageCount_.store(static_cast<int32>(synchronizationPages_.size()));
+            pendingSynchronizationPageCount_.store(static_cast<std::int32_t>(synchronizationPages_.size()));
 
             for (auto const & it : synchronizationPages_)
             {
@@ -815,7 +815,7 @@ private:
     }
 
     void OnSynchronizationRequestComplete(
-        uint64 pageIndex,
+        std::uint64_t pageIndex,
         AsyncOperationSPtr const & operation,
         bool expectedCompletedSynchronously)
     {
@@ -929,7 +929,7 @@ private:
 
     Stopwatch sendStopwatch_;
 
-    map<uint64, NotificationClientSynchronizationRequestBody> synchronizationPages_;
+    map<std::uint64_t, NotificationClientSynchronizationRequestBody> synchronizationPages_;
     ExclusiveLock synchronizationPagesLock_;
     Common::atomic_long pendingSynchronizationPageCount_;
 };
@@ -1015,7 +1015,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ uint64 & filterId)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::uint64_t & filterId)
     {
         auto casted = AsyncOperation::End<RegisterFilterAsyncOperation>(operation);
 
@@ -1104,7 +1104,7 @@ private:
     }
 
     ServiceNotificationFilterSPtr filter_;
-    uint64 filterId_;
+    std::uint64_t filterId_;
 };
 
 //
@@ -1117,7 +1117,7 @@ public:
     UnregisterFilterAsyncOperation(
         /* [in] */ ServiceNotificationClient & owner,
         Common::ActivityId const & activityId,
-        uint64 filterId,
+        std::uint64_t filterId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1203,7 +1203,7 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    uint64 filterId_;
+    std::uint64_t filterId_;
 };
 
 //
@@ -1432,14 +1432,14 @@ AsyncOperationSPtr ServiceNotificationClient::BeginRegisterFilter(
 
 ErrorCode ServiceNotificationClient::EndRegisterFilter(
     AsyncOperationSPtr const & operation,
-    /* [out] */ uint64 & filterId)
+    /* [out] */ std::uint64_t & filterId)
 {
     return RegisterFilterAsyncOperation::End(operation, filterId);
 }
 
 AsyncOperationSPtr ServiceNotificationClient::BeginUnregisterFilter(
     ActivityId const & activityId,
-    uint64 filterId,
+    std::uint64_t filterId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -1459,7 +1459,7 @@ ErrorCode ServiceNotificationClient::EndUnregisterFilter(
     return UnregisterFilterAsyncOperation::End(operation);
 }
 
-uint64 ServiceNotificationClient::GetNextFilterId()
+std::uint64_t ServiceNotificationClient::GetNextFilterId()
 {
     AcquireWriteLock lock(lifecycleLock_);
 
@@ -1475,7 +1475,7 @@ void ServiceNotificationClient::AddFilter(
         filter));
 }
 
-void ServiceNotificationClient::RemoveFilter(uint64 filterId)
+void ServiceNotificationClient::RemoveFilter(std::uint64_t filterId)
 {
     AcquireWriteLock lock(lifecycleLock_);
 

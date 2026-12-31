@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ComReplicatorTypes.h"
+#include <cstdint>
 #include "Common/ConfigSettingsConfigStore.h"
 #include "TestHeaders.h"
 #include "Common/Config.h"
@@ -109,21 +110,21 @@ namespace TransactionalReplicatorTests
 
         void GetPublicApiSettings(
             /* [out] */ TRANSACTIONAL_REPLICATOR_SETTINGS * config,
-            /* [in] */ int64 checkpointThresholdInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 slowApiMonitoringDuration = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 slowLogIODuration = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 slowLogIOCountThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 slowLogIOTimeThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 slowLogIOHealthReportDuration = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 maxAccumulatedBackupLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 minLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 truncationThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 throttlingThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 maxRecordSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 maxStreamSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 maxWriteQueueDepthInKB = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 maxMetadataSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
-            /* [in] */ int64 serializationVersion = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t checkpointThresholdInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t slowApiMonitoringDuration = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t slowLogIODuration = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t slowLogIOCountThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t slowLogIOTimeThreshold = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t slowLogIOHealthReportDuration = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t maxAccumulatedBackupLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t minLogSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t truncationThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t throttlingThresholdFactor = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t maxRecordSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t maxStreamSizeInMB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t maxWriteQueueDepthInKB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t maxMetadataSizeInKB = DEFAULT_TXN_REPLICATOR_SETTING,
+            /* [in] */ std::int64_t serializationVersion = DEFAULT_TXN_REPLICATOR_SETTING,
             /* [in] */ bool enableSecondaryCommitApplyAcknowledgement = false,
             /* [in] */ bool optimizeLogForLowerDiskUsage = true,
             /* [in] */ bool enableIncrementalBackupsAcrossReplicas = false)
@@ -363,7 +364,7 @@ namespace TransactionalReplicatorTests
             expect(e.IsSuccess() == expectedStatus) << fatal;     // Confirm validation status
         }
 
-        DWORD DWord(/* [in] */ int64 value)
+        DWORD DWord(/* [in] */ std::int64_t value)
         {
             return static_cast<DWORD>(value);
         }
@@ -733,13 +734,13 @@ namespace TransactionalReplicatorTests
             // Set values for CheckpointThresholdInMb, SlowApiMonitoringDuration, MaxAccumulatedBackupLogSizeInMB 
             //                SlowLogIODuration, SlowLogIOCountThreshold, SlowLogIOTimeThreshold, SlowLogIOHealthReportDuration
 
-            int64 initialCheckpointThreshold = 120;
-            int64 initialSlowApiMonitoringDuration = 340;
-            int64 initialMaxAccumulatedBackupLogSizeInMb = 440;
-            int64 initialSlowLogIODuration = 200;
-            int64 initialSlowLogIOCountThreshold = 15;
-            int64 initialSlowLogIOTimeThreshold = 300;
-            int64 initialSlowLogIOHealthReportTTL = 150;
+            std::int64_t initialCheckpointThreshold = 120;
+            std::int64_t initialSlowApiMonitoringDuration = 340;
+            std::int64_t initialMaxAccumulatedBackupLogSizeInMb = 440;
+            std::int64_t initialSlowLogIODuration = 200;
+            std::int64_t initialSlowLogIOCountThreshold = 15;
+            std::int64_t initialSlowLogIOTimeThreshold = 300;
+            std::int64_t initialSlowLogIOHealthReportTTL = 150;
 
             GetPublicApiSettings(
                 &config,

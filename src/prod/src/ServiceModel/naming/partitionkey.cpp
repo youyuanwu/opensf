@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -29,7 +28,7 @@ namespace Naming
     {
     }
 
-    PartitionKey::PartitionKey(int64 intKey)
+    PartitionKey::PartitionKey(std::int64_t intKey)
       : keyType_(FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64)
       , intKey_(intKey)
       , stringKey_()
@@ -92,7 +91,7 @@ namespace Naming
         case FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64:
             {
                 keyType_ = FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64;
-                intKey_ = *(reinterpret_cast<const int64*>(partitionKey));
+                intKey_ = *(reinterpret_cast<const std::int64_t*>(partitionKey));
                 return ErrorCode(ErrorCodeValue::Success);
             }
         case FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_STRING:

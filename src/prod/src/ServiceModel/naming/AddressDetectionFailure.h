@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class AddressDetectionFailure 
@@ -18,7 +20,7 @@ namespace Naming
             Common::NamingUri const & name,
             PartitionKey const & partitionKey,
             Common::ErrorCodeValue::Enum const error,
-            int64 storeVersion);
+            std::int64_t storeVersion);
 
         AddressDetectionFailure(AddressDetectionFailure && other);
         AddressDetectionFailure & operator = (AddressDetectionFailure && other);
@@ -32,8 +34,8 @@ namespace Naming
         __declspec(property(get=get_PartitionData)) PartitionKey PartitionData;
         inline PartitionKey get_PartitionData() const { return partitionData_; }
 
-        __declspec(property(get=get_StoreVersion)) int64 StoreVersion;
-        inline int64 get_StoreVersion() const { return storeVersion_; }
+        __declspec(property(get=get_StoreVersion)) std::int64_t StoreVersion;
+        inline std::int64_t get_StoreVersion() const { return storeVersion_; }
 
         __declspec(property(get=get_Error)) Common::ErrorCodeValue::Enum Error;
         inline Common::ErrorCodeValue::Enum  get_Error() const { return error_; }
@@ -41,14 +43,14 @@ namespace Naming
         bool IsObsolete(AddressDetectionFailure const & update) const;
         static bool IsObsolete(
             Common::ErrorCodeValue::Enum const oldError, 
-            int64 oldStoreVersion,
+            std::int64_t oldStoreVersion,
             Common::ErrorCodeValue::Enum const newError, 
-            int64 newStoreVersion);
+            std::int64_t newStoreVersion);
 
         Common::SfResult GetHResult() const { return Common::ErrorCode(error_).ToHResult(); }
         
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         std::wstring ToString() const;
 
@@ -63,7 +65,7 @@ namespace Naming
         Common::NamingUri name_;
         PartitionKey partitionData_;
         Common::ErrorCodeValue::Enum error_;
-        int64 storeVersion_;
+        std::int64_t storeVersion_;
     };
  
     typedef std::shared_ptr<AddressDetectionFailure> AddressDetectionFailureSPtr;

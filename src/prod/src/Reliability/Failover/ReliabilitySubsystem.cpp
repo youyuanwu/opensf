@@ -575,14 +575,14 @@ void ReliabilitySubsystem::SendAvailableContainerImagesHandler(SendAvailableCont
     this->federationWrapper_.SendToFM(move(msg));
 }
 
-void ReliabilitySubsystem::ProcessRGMetrics(std::wstring const& resourceName, uint64 resourceCapacity)
+void ReliabilitySubsystem::ProcessRGMetrics(std::wstring const& resourceName, std::uint64_t resourceCapacity)
 {
     auto itResourceCapacity = nodeCapacityMap_.find(resourceName);
     if (itResourceCapacity == nodeCapacityMap_.end())
     {
         // if user didn't specify capacities in the cluster manifest
         // read real capacities from LRM and insert into the map
-        nodeCapacityMap_.insert(make_pair(resourceName, static_cast<uint>(resourceCapacity)));
+        nodeCapacityMap_.insert(make_pair(resourceName, static_cast<unsigned int>(resourceCapacity)));
         WriteInfo(TraceLifeCycle,
             "Refreshed node capacities - inserted metric {0} -  capacity : {1}",
             resourceName, 
@@ -596,15 +596,15 @@ void ReliabilitySubsystem::ProcessRGMetrics(std::wstring const& resourceName, ui
             resourceName,
             itResourceCapacity->second, 
             resourceCapacity);
-        itResourceCapacity->second = static_cast<uint>(resourceCapacity);
+        itResourceCapacity->second = static_cast<unsigned int>(resourceCapacity);
     }
 }
 
 void ReliabilitySubsystem::RefreshNodeCapacity()
 {
     //read node capacities from LRM
-    uint64 cpuNodeCapacity = hostingSubsystem_.GetResourceNodeCapacity(*ServiceModel::Constants::SystemMetricNameCpuCores);
-    uint64 memoryNodeCapacity = hostingSubsystem_.GetResourceNodeCapacity(*ServiceModel::Constants::SystemMetricNameMemoryInMB);
+    std::uint64_t cpuNodeCapacity = hostingSubsystem_.GetResourceNodeCapacity(*ServiceModel::Constants::SystemMetricNameCpuCores);
+    std::uint64_t memoryNodeCapacity = hostingSubsystem_.GetResourceNodeCapacity(*ServiceModel::Constants::SystemMetricNameMemoryInMB);
 
     // insert or correct them in the node capacity map
     if (cpuNodeCapacity != UINT64_MAX)
@@ -811,7 +811,7 @@ void ReliabilitySubsystem::ProcessLFUMUploadReply(Reliability::GenerationHeader 
     ra_->ProcessLFUMUploadReply(generationHeader);
 }
 
-void ReliabilitySubsystem::PopulateMetricsAdjustRG(std::map<std::wstring, uint> & capacitiesAdjust, std::map<std::wstring, uint> const & capacitiesBase) const
+void ReliabilitySubsystem::PopulateMetricsAdjustRG(std::map<std::wstring, unsigned int> & capacitiesAdjust, std::map<std::wstring, unsigned int> const & capacitiesBase) const
 {
     for (auto itNodeCapacities = capacitiesBase.begin(); itNodeCapacities != capacitiesBase.end(); ++itNodeCapacities)
     {

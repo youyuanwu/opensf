@@ -36,7 +36,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
 
     ServiceGroupCommonEventSource::GetEvents().Info_0_ServiceGroupCommon(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this)
+        reinterpret_cast<std::uintptr_t>(this)
         );
 
     Common::AcquireWriteLock lockPartition(lock_);
@@ -54,7 +54,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
             {
                 ServiceGroupCommonEventSource::GetEvents().Error_0_ServiceGroupCommon(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this)
+                    reinterpret_cast<std::uintptr_t>(this)
                     );
     
                 return error.ToHResult();
@@ -66,7 +66,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
                 {
                     ServiceGroupCommonEventSource::GetEvents().Warning_0_ServiceGroupCommon(
                         partitionIdString_,
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         metrics[indexMetric].Name
                         );
 
@@ -79,7 +79,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
 
                 ServiceGroupCommonEventSource::GetEvents().Info_1_ServiceGroupCommon(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     metricName.c_str(),
                     metrics[indexMetric].Value,
                     serviceReporting
@@ -91,7 +91,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
             {
                 ServiceGroupCommonEventSource::GetEvents().Error_1_ServiceGroupCommon(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this)
+                    reinterpret_cast<std::uintptr_t>(this)
                     );
 
                 return hr;
@@ -107,7 +107,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
         {
             ServiceGroupCommonEventSource::GetEvents().Error_1_ServiceGroupCommon(
                 partitionIdString_,
-                reinterpret_cast<uintptr_t>(this)
+                reinterpret_cast<std::uintptr_t>(this)
                 );
             
             return hr;
@@ -122,7 +122,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
             {
                 ServiceGroupCommonEventSource::GetEvents().Error_0_ServiceGroupCommon(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this)
+                    reinterpret_cast<std::uintptr_t>(this)
                     );
     
                 return error.ToHResult();
@@ -136,7 +136,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
                     {
                         ServiceGroupCommonEventSource::GetEvents().Info_2_ServiceGroupCommon(
                             partitionIdString_,
-                            reinterpret_cast<uintptr_t>(this),
+                            reinterpret_cast<std::uintptr_t>(this),
                             metricName.c_str(),
                             metrics[indexMetric].Value,
                             serviceReporting
@@ -152,7 +152,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
 
                 ServiceGroupCommonEventSource::GetEvents().Info_1_ServiceGroupCommon(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     metricName.c_str(),
                     metrics[indexMetric].Value,
                     serviceReporting
@@ -164,7 +164,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
             {
                 ServiceGroupCommonEventSource::GetEvents().Error_2_ServiceGroupCommon(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this)
+                    reinterpret_cast<std::uintptr_t>(this)
                     );
 
                 return hr;
@@ -193,7 +193,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
                     {
                         ServiceGroupCommonEventSource::GetEvents().Error_3_ServiceGroupCommon(
                             partitionIdString_,
-                            reinterpret_cast<uintptr_t>(this)
+                            reinterpret_cast<std::uintptr_t>(this)
                             );
                         hr = E_INVALIDARG;
                         break;
@@ -207,7 +207,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
             {
                 ServiceGroupCommonEventSource::GetEvents().Error_4_ServiceGroupCommon(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this)
+                    reinterpret_cast<std::uintptr_t>(this)
                     );
         
                 delete[] updatedMetrics;
@@ -217,7 +217,7 @@ HRESULT CBaseServiceGroup::UpdateLoadMetrics(
 
         ServiceGroupCommonEventSource::GetEvents().Info_3_ServiceGroupCommon(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             updatedMetrics[indexMetric].Name,
             updatedMetrics[indexMetric].Value
             );

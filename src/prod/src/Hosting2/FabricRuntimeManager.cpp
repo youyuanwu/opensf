@@ -76,7 +76,7 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     Reliability::ServiceDescription const & serviceDescription,
     ServiceModel::ServicePackageActivationContext const & activationContext,
-    /* [out] */ uint64 & sequenceNumber,
+    /* [out] */ std::uint64_t & sequenceNumber,
     /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration)
 {
     return FindServiceTypeRegistration(
@@ -108,7 +108,7 @@ ErrorCode FabricRuntimeManager::GetHostId(
 {
     static_cast<void>(applicationName);
     
-    uint64 sequenceNumber;
+    std::uint64_t sequenceNumber;
     ServiceTypeRegistrationSPtr registrationSPtr;
 
     auto error = FindServiceTypeRegistration(
@@ -132,7 +132,7 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
     Reliability::ServiceDescription const & serviceDescription,
     ServiceModel::ServicePackageActivationContext const & activationContext,
     bool shouldActivate,
-    /* [out] */ uint64 & sequenceNumber,
+    /* [out] */ std::uint64_t & sequenceNumber,
     /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration)
 {
     serviceTypeRegistration = ServiceTypeRegistrationSPtr();
@@ -307,7 +307,7 @@ ErrorCode FabricRuntimeManager::GetRuntimeIds(
 }
 
 ErrorCode FabricRuntimeManager::DownloadAndActivate(
-    uint64 const sequenceNumber,
+    std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & servicePackagePublicActivationId,
@@ -356,7 +356,7 @@ ErrorCode FabricRuntimeManager::DownloadAndActivate(
 
 void FabricRuntimeManager::OnDownloadAndActivateCompleted(
     AsyncOperationSPtr const & operation,
-    uint64 const sequenceNumber,
+    std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & servicePackagePublicActivationId)
@@ -374,7 +374,7 @@ void FabricRuntimeManager::OnDownloadAndActivateCompleted(
 
 ErrorCode FabricRuntimeManager::FinishDownloadAndActivate(
     AsyncOperationSPtr const & operation,
-    uint64 const sequenceNumber,
+    std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & servicePackagePublicActivationId)
@@ -916,7 +916,7 @@ void FabricRuntimeManager::OnRuntimeUnregistered(RuntimeRegistrationSPtr const &
 // this method is called when a service package is closed
 void FabricRuntimeManager::OnServicePackageClosed(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    int64 const instanceId)
+    std::int64_t const instanceId)
 {
     // remove runtime registrations from this service package
     vector<RuntimeRegistrationSPtr> runtimeRegistrationsRemoved;
@@ -946,7 +946,7 @@ void FabricRuntimeManager::OnServicePackageClosed(
 // this method is called when a code package is closed
 void FabricRuntimeManager::OnCodePackageClosed(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    int64 const instanceId)
+    std::int64_t const instanceId)
 {
     // remove runtime registrations from this service package
     vector<RuntimeRegistrationSPtr> runtimeRegistrationsRemoved;

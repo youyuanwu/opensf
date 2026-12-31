@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -53,7 +55,7 @@ namespace Management
             void set_NodeName(std::wstring const & value) { nodeName_ = value; attributeFlags_.SetNodeName(); }
 
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             FABRIC_FIELDS_06(deployedApplicationId_, instanceId_, nodeName_, nodeInstanceId_, stateFlags_, attributeFlags_);
 

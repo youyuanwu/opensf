@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
@@ -35,7 +34,7 @@ PortAclMap::~PortAclMap()
 
 ErrorCode PortAclMap::GetOrAdd(
     wstring const & principalSid,
-    uint port,
+    unsigned int port,
     bool isHttps,
     vector<wstring> const & prefixes,
     PortAclRefSPtr & portAclRef)
@@ -70,7 +69,7 @@ ErrorCode PortAclMap::GetOrAdd(
 
 ErrorCode PortAclMap::Find(
     wstring const & principalSid,
-    uint port,
+    unsigned int port,
     /* [out] */ PortAclRefSPtr & portAclRef) const
 {
     {
@@ -90,7 +89,7 @@ ErrorCode PortAclMap::Find(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode PortAclMap::Remove(uint port)
+ErrorCode PortAclMap::Remove(unsigned int port)
 {
     {
         AcquireWriteLock writelock(lock_);
@@ -113,7 +112,7 @@ ErrorCode PortAclMap::Remove(uint port)
 }
 
 ErrorCode PortAclMap::GetOrAddCertRef(
-    uint port,
+    unsigned int port,
     wstring const & principalSid,
     wstring const & x509FindValue,
     wstring const & x509StoreName,
@@ -151,7 +150,7 @@ ErrorCode PortAclMap::GetOrAddCertRef(
 }
 
 ErrorCode PortAclMap::GetCertRef(
-    uint port,
+    unsigned int port,
     wstring const &,
     wstring const & x509FindValue,
     wstring const &,
@@ -179,7 +178,7 @@ ErrorCode PortAclMap::GetCertRef(
 }
 
 ErrorCode PortAclMap::FindCertRef(
-    uint port,
+    unsigned int port,
     /* [out] */ PortCertRefSPtr & portCertRef) const
 {
     {
@@ -198,7 +197,7 @@ ErrorCode PortAclMap::FindCertRef(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode PortAclMap::RemoveCertRef(uint port)
+ErrorCode PortAclMap::RemoveCertRef(unsigned int port)
 {
     {
         AcquireWriteLock writelock(certLock_);

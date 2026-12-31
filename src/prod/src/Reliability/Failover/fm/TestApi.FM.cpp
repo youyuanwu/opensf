@@ -40,7 +40,7 @@ bool FailoverManagerTestHelper::get_IsReady() const
     return fm_->IsReady;
 }
 
-int64 FailoverManagerTestHelper::get_HighestLookupVersion() const
+std::int64_t FailoverManagerTestHelper::get_HighestLookupVersion() const
 {
     return (fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion - 1);
 }
@@ -50,7 +50,7 @@ FabricVersion FailoverManagerTestHelper::get_FabricUpgradeTargetVersion() const
     return fm_->FabricUpgradeManager.Upgrade->Description.Version;
 }
 
-int64 FailoverManagerTestHelper::get_SavedLookupVersion() const
+std::int64_t FailoverManagerTestHelper::get_SavedLookupVersion() const
 {
     return fm_->FailoverUnitCacheObj.SavedLookupVersion;
 }
@@ -458,7 +458,7 @@ bool ReplicaSnapshot::get_IsUp() const
     return replica_->IsUp;
 }
 
-int64 ReplicaSnapshot::get_InstanceId() const
+std::int64_t ReplicaSnapshot::get_InstanceId() const
 {
     return replica_->InstanceId;
 }
@@ -488,7 +488,7 @@ Reliability::ReplicaStatus::Enum ReplicaSnapshot::get_ReplicaStatus() const
     return replica_->ReplicaDescription.ReplicaStatus;
 }
 
-int64 ReplicaSnapshot::get_ReplicaId() const
+std::int64_t ReplicaSnapshot::get_ReplicaId() const
 {
     return replica_->ReplicaId;
 }

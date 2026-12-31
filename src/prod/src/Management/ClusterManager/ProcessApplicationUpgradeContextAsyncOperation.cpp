@@ -326,7 +326,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::InitializeUpg
 
     NamingUri serviceName = StringToNamingUri(owner_.activeDefaultServiceDescriptions_[operationIndex].Service.Name);
 
-    Common::ActivityId innerActivityId(owner_.UpgradeContext.ActivityId, static_cast<uint64>(operationIndex));
+    Common::ActivityId innerActivityId(owner_.UpgradeContext.ActivityId, static_cast<std::uint64_t>(operationIndex));
     return owner_.Client.BeginGetServiceDescription(
         serviceName,
         innerActivityId,
@@ -1138,7 +1138,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginUpdateDe
         serviceUpdateDescriptions.size());
     auto it = serviceUpdateDescriptions.begin();
     advance(it, operationIndex);
-    Common::ActivityId innerActivityId(this->UpgradeContext.ActivityId, static_cast<uint64>(operationIndex));
+    Common::ActivityId innerActivityId(this->UpgradeContext.ActivityId, static_cast<std::uint64_t>(operationIndex));
     return this->Client.BeginUpdateService(
         it->first,
         it->second,
@@ -1378,7 +1378,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginCreateSe
         this->UpgradeContext.ActivityId,
         operationIndex,
         this->UpgradeContext.AddedDefaultServices.size());
-    Common::ActivityId innerActivityId(this->UpgradeContext.ActivityId, static_cast<uint64>(operationIndex));
+    Common::ActivityId innerActivityId(this->UpgradeContext.ActivityId, static_cast<std::uint64_t>(operationIndex));
     auto &defaultServiceContext = this->UpgradeContext.AddedDefaultServices[operationIndex];
     return AsyncOperation::CreateAndStart<CreateDefaultServiceWithDnsNameIfNeededAsyncOperation>(
         defaultServiceContext,
@@ -1550,7 +1550,7 @@ AsyncOperationSPtr ProcessApplicationUpgradeContextAsyncOperation::BeginDeleteSe
         serviceDescription = DeleteServiceDescription(this->UpgradeContext.DeletedDefaultServices[operationIndex]);
     }
 
-    Common::ActivityId innerActivityId(this->UpgradeContext.ActivityId, static_cast<uint64>(operationIndex));
+    Common::ActivityId innerActivityId(this->UpgradeContext.ActivityId, static_cast<std::uint64_t>(operationIndex));
     return this->Client.BeginDeleteService(
         this->UpgradeContext.UpgradeDescription.ApplicationName,
         serviceDescription,
@@ -3249,7 +3249,7 @@ ErrorCode ProcessApplicationUpgradeContextAsyncOperation::LoadMessageBody(
     vector<StoreDataServicePackage> const & removedTypes,
     map<ServiceModelPackageName, vector<wstring>> const & codePackages,
     TimeSpan const replicaSetCheckTimeout,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     ServiceModel::ServicePackageResourceGovernanceMap && spRGSettings,
     ServiceModel::CodePackageContainersImagesMap && cpContainersImages,
     vector<wstring> && networks,

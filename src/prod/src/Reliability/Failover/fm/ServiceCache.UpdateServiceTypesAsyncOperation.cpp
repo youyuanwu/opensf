@@ -21,7 +21,7 @@ using namespace Reliability::FailoverManagerComponent;
 ServiceCache::UpdateServiceTypesAsyncOperation::UpdateServiceTypesAsyncOperation(
     ServiceCache & serviceCache,
     vector<ServiceTypeIdentifier> && serviceTypeIds,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     Federation::NodeId const& nodeId,
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
     AsyncCallback const& callback,

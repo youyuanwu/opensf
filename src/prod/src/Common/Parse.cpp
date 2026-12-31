@@ -5,7 +5,6 @@
 
 #include "Common/Parse.h"
 
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TryParse.h"
 
@@ -25,7 +24,7 @@ namespace
 
     // Parsing also runs during shutdown, when locale-dependent conversions are unsafe.
     template<typename Number>
-    bool ParseNumber(string_view input, Number & value, uint base = 0)
+    bool ParseNumber(string_view input, Number & value, unsigned int base = 0)
     {
         value = 0;
         while (input.starts_with(' ')) input.remove_prefix(1);
@@ -65,7 +64,7 @@ namespace
     }
 
     template <typename StringType>
-    bool TraceParseReturnT(bool retval, Common::StringLiteral traceType, StringType const & input, const char* targetType, uint base)
+    bool TraceParseReturnT(bool retval, Common::StringLiteral traceType, StringType const & input, const char* targetType, unsigned int base)
     {
         if (retval) return true;
 
@@ -83,32 +82,32 @@ namespace
 
 namespace Common
 {
-    bool TraceParseReturn(bool retval, StringLiteral traceType, wstring const & input, const char* targetType, uint base)
+    bool TraceParseReturn(bool retval, StringLiteral traceType, wstring const & input, const char* targetType, unsigned int base)
     {
         return TraceParseReturnT(retval, traceType, input, targetType, base);
     }
 
-    bool TraceParseReturn(bool retval, StringLiteral traceType, string const & input, const char* targetType, uint base)
+    bool TraceParseReturn(bool retval, StringLiteral traceType, string const & input, const char* targetType, unsigned int base)
     {
         return TraceParseReturnT(retval, traceType, input, targetType, base);
     }
 
-    bool TryParseUInt64(std::wstring const & str, /* [out] */ uint64 & value, uint base)
+    bool TryParseUInt64(std::wstring const & str, /* [out] */ std::uint64_t & value, unsigned int base)
     {
         return ParseNumber(NumericAscii(str), value, base);
     }
 
-    bool TryParseUInt64(std::string const & str, /* [out] */ uint64 & value, uint base)
+    bool TryParseUInt64(std::string const & str, /* [out] */ std::uint64_t & value, unsigned int base)
     {
         return ParseNumber(str, value, base);
     }
 
-    bool TryParseInt64(std::wstring const & str, /* [out] */ int64 & value, uint base)
+    bool TryParseInt64(std::wstring const & str, /* [out] */ std::int64_t & value, unsigned int base)
     {
         return ParseNumber(NumericAscii(str), value, base);
     }
 
-    bool TryParseInt64(std::string const & str, /* [out] */ int64 & value, uint base)
+    bool TryParseInt64(std::string const & str, /* [out] */ std::int64_t & value, unsigned int base)
     {
         return ParseNumber(str, value, base);
     }

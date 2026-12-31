@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -47,8 +49,8 @@ namespace Reliability
                 std::vector<StateMachineActionUPtr> const & actions,
                 bool updated,
                 int replicaDifference,
-                int64 commitDuration,
-                int64 plbDuration,
+                std::int64_t commitDuration,
+                std::int64_t plbDuration,
                 bool isBackground);
 
             void ProcessThreadContexts(FailoverUnit const & failoverUnit, bool isSuccess);
@@ -83,7 +85,7 @@ namespace Reliability
             Common::TimerSPtr timer_;
 
             // Number of active threads for the current periodic run.
-            int32 activeThreadCount_;
+            std::int32_t activeThreadCount_;
 
             Common::ExclusiveLock throttleLock_;
             bool volatile isThrottled_;

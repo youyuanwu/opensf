@@ -136,7 +136,7 @@ CandidateSolution Searcher::SearchForSolution(
         return SearchForPlacement(
             config.MaxPercentageToMoveForPlacement,
             config.PlacementSearchTimeout,
-            static_cast<uint64>(config.MaxSimulatedAnnealingIterations),
+            static_cast<std::uint64_t>(config.MaxSimulatedAnnealingIterations),
             config.PlacementSearchIterationsPerRound,
             config.SimulatedAnnealingIterationsPerRound,
             0.8,
@@ -147,7 +147,7 @@ CandidateSolution Searcher::SearchForSolution(
     {
         return SearchForConstraintCheck(
             config.ConstraintCheckSearchTimeout,
-            static_cast<uint64>(config.MaxSimulatedAnnealingIterations),
+            static_cast<std::uint64_t>(config.MaxSimulatedAnnealingIterations),
             config.ConstraintCheckIterationsPerRound,
             config.SimulatedAnnealingIterationsPerRound,
             0.8,
@@ -159,7 +159,7 @@ CandidateSolution Searcher::SearchForSolution(
             true,
             config.MaxPercentageToMove,
             config.FastBalancingSearchTimeout,
-            static_cast<uint64>(config.MaxSimulatedAnnealingIterations),
+            static_cast<std::uint64_t>(config.MaxSimulatedAnnealingIterations),
             config.SimulatedAnnealingIterationsPerRound,
             config.FastBalancingTemperatureDecayRate,
             containsDefragMetric,
@@ -171,7 +171,7 @@ CandidateSolution Searcher::SearchForSolution(
             false,
             config.MaxPercentageToMove,
             config.SlowBalancingSearchTimeout,
-            static_cast<uint64>(config.MaxSimulatedAnnealingIterations),
+            static_cast<std::uint64_t>(config.MaxSimulatedAnnealingIterations),
             config.SimulatedAnnealingIterationsPerRound,
             config.SlowBalancingTemperatureDecayRate,
             containsDefragMetric,
@@ -475,7 +475,7 @@ bool Searcher::UseBatchPlacement() const
 CandidateSolution Searcher::SearchForPlacement(
     double maxPercentageToMove,
     TimeSpan timeout,
-    uint64 maxRound,
+    std::uint64_t maxRound,
     size_t placementSearchIterationsPerRound,
     size_t simuAnnealingTransitionsPerRound,
     double temperatureDecayRatio,
@@ -555,7 +555,7 @@ CandidateSolution Searcher::SearchForPlacement(
         return solution;
     }
 
-    uint64 placementRound = maxRound;
+    std::uint64_t placementRound = maxRound;
     if (PLBConfig::GetConfig().MaxSimulatedAnnealingIterations != -1)
     {
         placementRound = maxRound / 5 + 1;
@@ -739,7 +739,7 @@ void Searcher::RandomWalkPlacementWithReplicaMove(
     CandidateSolution & solution,
     int & maxConstraintPriority,
     StopwatchTime endTime,
-    uint64 maxRound,
+    std::uint64_t maxRound,
     size_t transitionPerRound,
     bool totalRandom,
     bool usePartialClosure)
@@ -747,13 +747,13 @@ void Searcher::RandomWalkPlacementWithReplicaMove(
     maxConstraintPriority = 0;
     size_t currentBestPlacementCount = 0;
     size_t placementCount = 0;
-    uint64 totalIterations = 0;
-    uint64 totalTransitions = 0;
+    std::uint64_t totalIterations = 0;
+    std::uint64_t totalTransitions = 0;
 
     StopwatchTime lastStartTime = Stopwatch::Now();
 
     TempSolution tempSolution(solution);
-    for (uint64 round = 0; round < maxRound && !toStop_.load() && currentBestPlacementCount < solution.OriginalPlacement->NewReplicaCount; ++round)
+    for (std::uint64_t round = 0; round < maxRound && !toStop_.load() && currentBestPlacementCount < solution.OriginalPlacement->NewReplicaCount; ++round)
     {
         StopwatchTime now = Stopwatch::Now();
         if (round != 0 && now >= endTime)
@@ -869,7 +869,7 @@ void Searcher::RandomWalking(
     CandidateSolution & solution,
     std::vector<PlacementSolution> & solutions,
     Common::StopwatchTime endTime,
-    uint64 maxRound,
+    std::uint64_t maxRound,
     size_t transitionPerRound,
     bool relaxAffinity /* = false */)
 {
@@ -877,9 +877,9 @@ void Searcher::RandomWalking(
 
     TempSolution tempSolution(solution);
 
-    uint64 totalIterations = 0;
-    uint64 totalTransitions = 0;
-    for (uint64 round = 0; round < maxRound && !toStop_.load() && IsRunning(solutions); ++round)
+    std::uint64_t totalIterations = 0;
+    std::uint64_t totalTransitions = 0;
+    for (std::uint64_t round = 0; round < maxRound && !toStop_.load() && IsRunning(solutions); ++round)
     {
         StopwatchTime now = Stopwatch::Now();
         if (round != 0 && now >= endTime)
@@ -983,7 +983,7 @@ void Searcher::RandomWalkPlacement(
     CandidateSolution & solution,
     int & maxConstraintPriority,
     StopwatchTime endTime,
-    uint64 maxRound,
+    std::uint64_t maxRound,
     size_t transitionPerRound,
     bool relaxAffinity /* = false */)
 {
@@ -1048,7 +1048,7 @@ public:
 
 CandidateSolution Searcher::SearchForConstraintCheck(
     TimeSpan timeout,
-    uint64 maxRound,
+    std::uint64_t maxRound,
     size_t constraintCheckIterationsPerRound,
     size_t simuAnnealingTransitionsPerRound,
     double temperatureDecayRatio,
@@ -1143,7 +1143,7 @@ CandidateSolution Searcher::SearchForConstraintCheck(
     return solution;
 }
 
-void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & maxConstraintPriority, StopwatchTime endTime, uint64 maxRound, size_t transitionPerRound, bool constraintFixLight)
+void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & maxConstraintPriority, StopwatchTime endTime, std::uint64_t maxRound, size_t transitionPerRound, bool constraintFixLight)
 {
 
     int maxPriority = checker_->GetMaxPriority();
@@ -1225,9 +1225,9 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
     }
 
     StopwatchTime lastStartTime = Stopwatch::Now();
-    uint64 totalIterations = 0;
-    uint64 totalTransitions = 0;
-    for (uint64 round = 0; round < maxRound && !toStop_.load() && IsRunning(solutions); ++round)
+    std::uint64_t totalIterations = 0;
+    std::uint64_t totalTransitions = 0;
+    for (std::uint64_t round = 0; round < maxRound && !toStop_.load() && IsRunning(solutions); ++round)
     {
         int bestCurrentPriority = INT_MIN;
 
@@ -1382,7 +1382,7 @@ CandidateSolution Searcher::SearchForBalancing(
     bool useNodeLoadAsHeuristic,
     double maxPercentageToMove,
     TimeSpan timeout,
-    uint64 maxRound,
+    std::uint64_t maxRound,
     size_t transitionPerRound,
     double temperatureDecayRatio,
     bool containsDefragMetric,
@@ -1460,7 +1460,7 @@ CandidateSolution Searcher::SearchForBalancing(
 CandidateSolution Searcher::SimulatedAnnealing(
     vector<SimulatedAnnealingSolution> && solutions,
     StopwatchTime endTime,
-    uint64 maxRound,
+    std::uint64_t maxRound,
     size_t transitionPerRound,
     double temperatureDecayRatio,
     size_t noChangeRoundToExit,
@@ -1501,12 +1501,12 @@ CandidateSolution Searcher::SimulatedAnnealing(
     vector<bool> previousBest;
     previousBest.resize(solutions.size(), false);
 
-    uint64 totalIterations = 0;
-    uint64 totalTransitions = 0;
-    uint64 totalPositiveTransitions = 0;
-    uint64 successfulMoves = 0;
+    std::uint64_t totalIterations = 0;
+    std::uint64_t totalTransitions = 0;
+    std::uint64_t totalPositiveTransitions = 0;
+    std::uint64_t successfulMoves = 0;
 
-    for (uint64 round = 0; IsRunning(solutions) && !toStop_.load() && round < maxRound; ++round)
+    for (std::uint64_t round = 0; IsRunning(solutions) && !toStop_.load() && round < maxRound; ++round)
     {
         StopwatchTime now = Stopwatch::Now();
         if (now >= endTime)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -17,8 +19,8 @@ namespace Reliability
 
             public:
 
-                __declspec(property(get=get_InstanceId)) uint64 InstanceId;
-                uint64 get_InstanceId() const { return instanceId_; }
+                __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
+                std::uint64_t get_InstanceId() const { return instanceId_; }
             
                 virtual void SendReply() = 0;
 
@@ -27,13 +29,13 @@ namespace Reliability
                 }
 
             protected:
-                ICancelUpgradeContext(uint64 instanceId)
+                ICancelUpgradeContext(std::uint64_t instanceId)
                 : instanceId_(instanceId)
                 {
                 }
 
             private:
-                uint64 const instanceId_;
+                std::uint64_t const instanceId_;
             };
 
             class CancelFabricUpgradeContext : public ICancelUpgradeContext

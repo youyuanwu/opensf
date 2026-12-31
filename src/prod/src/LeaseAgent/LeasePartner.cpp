@@ -118,7 +118,7 @@ LeasePartner::LeasePartner(
     std::wstring const & remoteId,
     std::wstring const & remoteFaultDomain,
     std::wstring const & remoteLeaseAgentAddress,
-    int64 remoteLeaseAgentInstanceId
+    std::int64_t remoteLeaseAgentInstanceId
     ):
 agent_(agent),
     appHandle_(appHandle),
@@ -314,7 +314,7 @@ void LeasePartner::TryEstablish(LEASE_DURATION_TYPE leaseTimeoutType)
     }
 }
 
-void LeasePartner::EstablishAfterArbitration(int64 remoteLeaseAgentInstance)
+void LeasePartner::EstablishAfterArbitration(std::int64_t remoteLeaseAgentInstance)
 {
     if (remoteLeaseAgentInstanceId_ != remoteLeaseAgentInstance ||
         state_ != LeaseStates::Failed)

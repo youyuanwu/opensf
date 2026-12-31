@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class Epoch : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
@@ -15,7 +17,7 @@ namespace Reliability
             dataLossVersion_(0)
         {}
 
-        Epoch(int64 dataLossVersion, int64 configurationVersion) :
+        Epoch(std::int64_t dataLossVersion, std::int64_t configurationVersion) :
             dataLossVersion_(dataLossVersion),
             configurationVersion_(configurationVersion)
         {}
@@ -25,14 +27,14 @@ namespace Reliability
             dataLossVersion_(other.DataLossNumber)
         {}
 
-        __declspec(property(get=get_ConfigurationVersion, put=set_ConfigurationVersion)) int64 ConfigurationVersion;
-        __declspec(property(get=get_DataLossVersion, put=set_DataLossVersion)) int64 DataLossVersion;
+        __declspec(property(get=get_ConfigurationVersion, put=set_ConfigurationVersion)) std::int64_t ConfigurationVersion;
+        __declspec(property(get=get_DataLossVersion, put=set_DataLossVersion)) std::int64_t DataLossVersion;
 
-        int64 const get_ConfigurationVersion() const { return configurationVersion_; }
-        void set_ConfigurationVersion(int64 value) { configurationVersion_ = value; }
+        std::int64_t const get_ConfigurationVersion() const { return configurationVersion_; }
+        void set_ConfigurationVersion(std::int64_t value) { configurationVersion_ = value; }
         
-        int64 const get_DataLossVersion() const { return dataLossVersion_; }
-        void set_DataLossVersion(int64 value) { dataLossVersion_ = value; }
+        std::int64_t const get_DataLossVersion() const { return dataLossVersion_; }
+        void set_DataLossVersion(std::int64_t value) { dataLossVersion_ = value; }
 
         bool IsInvalid() const;
         bool IsValid() const;
@@ -62,13 +64,13 @@ namespace Reliability
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigurationVersion, configurationVersion_)
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::DataLossVersion, dataLossVersion_)
             END_JSON_SERIALIZABLE_PROPERTIES()
-        static int64 const PrimaryEpochMask;
+        static std::int64_t const PrimaryEpochMask;
 
     private:
         static void CheckEpoch(Epoch const & toCheck);
 
         static const Epoch invalidEpoch_;
-        int64 configurationVersion_;
-        int64 dataLossVersion_;
+        std::int64_t configurationVersion_;
+        std::int64_t dataLossVersion_;
     };
 }

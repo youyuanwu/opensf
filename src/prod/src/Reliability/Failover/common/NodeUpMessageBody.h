@@ -73,11 +73,11 @@ namespace Reliability
         __declspec (property(get=get_NodeFaultDomainIds)) std::vector<Common::Uri> const& NodeFaultDomainIds;
         std::vector<Common::Uri> const& get_NodeFaultDomainIds() const { return nodeDescription_.NodeFaultDomainIds; }
 
-        __declspec (property(get=get_NodeCapacityRatioMap)) std::map<std::wstring, uint> const& NodeCapacityRatioMap;
-        std::map<std::wstring, uint> get_NodeCapacityRatioMap() const { return nodeDescription_.NodeCapacityRatioMap; }
+        __declspec (property(get=get_NodeCapacityRatioMap)) std::map<std::wstring, unsigned int> const& NodeCapacityRatioMap;
+        std::map<std::wstring, unsigned int> get_NodeCapacityRatioMap() const { return nodeDescription_.NodeCapacityRatioMap; }
 
-        __declspec (property(get=get_NodeCapacityMap)) std::map<std::wstring, uint> const& NodeCapacityMap;
-        std::map<std::wstring, uint> get_NodeCapacityMap() const { return nodeDescription_.NodeCapacityMap; }
+        __declspec (property(get=get_NodeCapacityMap)) std::map<std::wstring, unsigned int> const& NodeCapacityMap;
+        std::map<std::wstring, unsigned int> get_NodeCapacityMap() const { return nodeDescription_.NodeCapacityMap; }
 
         __declspec (property(get=get_NodeName)) std::wstring const& NodeName;
         std::wstring const& get_NodeName() const { return nodeDescription_.NodeName; }

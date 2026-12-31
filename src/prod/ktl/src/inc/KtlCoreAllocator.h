@@ -12,6 +12,8 @@
 --*/
 
 #pragma once
+
+#include <cstdint>
 #include <mutex>
 
 #if DBG
@@ -113,7 +115,7 @@ private:
 
     std::atomic<std::int32_t>& Counter(void* address)
     {
-        return _AllocationCounts[(reinterpret_cast<uintptr_t>(address) >> 4) & (BucketCount - 1)];
+        return _AllocationCounts[(reinterpret_cast<std::uintptr_t>(address) >> 4) & (BucketCount - 1)];
     }
 #endif
 

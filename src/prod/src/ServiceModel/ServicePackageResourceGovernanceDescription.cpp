@@ -103,7 +103,7 @@ void ServicePackageResourceGovernanceDescription::ReadFromXml(Common::XmlReaderU
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_MemoryInMB))
     {
         auto memoryInMB = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_MemoryInMB);
-        if (!StringUtility::TryFromWString<uint>(
+        if (!StringUtility::TryFromWString<unsigned int>(
             memoryInMB,
             this->MemoryInMB))
         {
@@ -159,7 +159,7 @@ ErrorCode ServicePackageResourceGovernanceDescription::WriteToXml(Common::XmlWri
 
     if (this->MemoryInMB > 0)
     {
-        er = xmlWriter->WriteAttribute(*SchemaNames::Attribute_MemoryInMB, StringUtility::ToWString<uint>(this->MemoryInMB));
+        er = xmlWriter->WriteAttribute(*SchemaNames::Attribute_MemoryInMB, StringUtility::ToWString<unsigned int>(this->MemoryInMB));
         if (!er.IsSuccess())
         {
             return er;
@@ -187,7 +187,7 @@ void ServicePackageResourceGovernanceDescription::SetMemoryInMB(std::vector<Dige
         return;
     }
 
-    uint newValue = 0;
+    unsigned int newValue = 0;
 
     for (auto codePackageDescription : codePackages)
     {

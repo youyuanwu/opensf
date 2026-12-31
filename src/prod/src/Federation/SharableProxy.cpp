@@ -76,7 +76,7 @@ ErrorCode SharableProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
 
     VoteOwnerData ownerData;
     wstring key;
-    int64 sequenceNumber;
+    std::int64_t sequenceNumber;
     error = GetVoteOwnerData(trans, ownerData, sequenceNumber);
     bool dataFound = !error.IsError(ErrorCodeValue::EnumerationCompleted);
 
@@ -109,7 +109,7 @@ ErrorCode SharableProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
     return trans->Commit();
 }
 
-ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & trans, VoteOwnerData &ownerData, int64 & operationLSN)
+ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & trans, VoteOwnerData &ownerData, std::int64_t & operationLSN)
 {
     ILocalStore::EnumerationSPtr owners;
     ErrorCode error = store_->CreateEnumerationByTypeAndKey(trans, VoteOwnerType, L"", owners);
@@ -136,7 +136,7 @@ ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & t
         return error;
     }
 
-    error = FabricSerializer::Deserialize(ownerData, static_cast<uint32>(value.size()), value.data());
+    error = FabricSerializer::Deserialize(ownerData, static_cast<std::uint32_t>(value.size()), value.data());
     if (error.IsSuccess())
     {
         VoteProxyEventSource::Events->VoteOwnerDataRead(
@@ -152,7 +152,7 @@ ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & t
 ErrorCode SharableProxy::SetTicket(bool isGlobalTicket, DateTime expiryTime)
 {
     VoteOwnerData owner;
-    int64 ownerSequenceNumber;
+    std::int64_t ownerSequenceNumber;
     ILocalStore::TransactionSPtr trans;
     ErrorCode error = store_->CreateTransaction(trans);
 
@@ -199,7 +199,7 @@ ErrorCode SharableProxy::SetTicket(bool isGlobalTicket, DateTime expiryTime)
     return error;
 }
 
-ErrorCode SharableProxy::SetVoteOwnerData(VoteOwnerData const & ownerData, ILocalStore::TransactionSPtr const & trans, int64 sequenceNumber)
+ErrorCode SharableProxy::SetVoteOwnerData(VoteOwnerData const & ownerData, ILocalStore::TransactionSPtr const & trans, std::int64_t sequenceNumber)
 {
     VoteProxyEventSource::Events->VoteOwnerDataWrite(
         ownerData.Id,
@@ -338,7 +338,7 @@ void SharableProxy::RecordVector::RevertSubject(LeaseAgentInstance const & monit
     }
 }
 
-void SharableProxy::RecordVector::Reset(int64 instance)
+void SharableProxy::RecordVector::Reset(std::int64_t instance)
 {
     instance_ = instance;
     records_.clear();
@@ -377,7 +377,7 @@ ErrorCode SharableProxy::AribtrateAsyncOperation::GetRecords(
             return error;
         }
 
-        error = FabricSerializer::Deserialize(records, static_cast<uint32>(bytes.size()), bytes.data());
+        error = FabricSerializer::Deserialize(records, static_cast<std::uint32_t>(bytes.size()), bytes.data());
 
         if (error.IsSuccess())
         {

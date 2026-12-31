@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SenderTypes.h"
+#include <cstdint>
 #include "OperationTypes.h"
 #include "Common/Random.h"
 #include "ComTestStateProvider.h"
@@ -79,7 +80,7 @@ namespace ReplicationUnitTest
 
         void CheckSws(size_t sws, SendWindowSizeState expectedSwsState);
         
-        void CheckRequestAck(uint64 minExpectedValue);
+        void CheckRequestAck(std::uint64_t minExpectedValue);
         void WaitUntilSWSReduced(size_t sws);
 
         void Open();
@@ -732,9 +733,9 @@ namespace ReplicationUnitTest
         sendWindowSize_ = sws;
     }
 
-    void ReliableOperationSenderWrapper::CheckRequestAck(uint64 minExpectedValue)
+    void ReliableOperationSenderWrapper::CheckRequestAck(std::uint64_t minExpectedValue)
     {
-        uint64 requestAckCount = 0;
+        std::uint64_t requestAckCount = 0;
         for (int retry = 0; retry < CheckRequestACKRetryCount; retry++)
         {
             // Sleep more than retry interval and 

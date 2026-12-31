@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -80,7 +79,7 @@ namespace Management
                 default:
                     // we should never hit this line. Not preferring to do an Assert::CodingError
                     // since this is just an enum-to-string dumping method				
-                    w << "RepairTaskHealthCheckState(" << static_cast<uint32>(e) << ')';
+                    w << "RepairTaskHealthCheckState(" << static_cast<std::uint32_t>(e) << ')';
                 }
             }
         }

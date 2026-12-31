@@ -34,8 +34,8 @@ void FTEventSource::TraceFTUpdateBackground(
     LockedFailoverUnitPtr & failoverUnit,
     std::vector<StateMachineActionUPtr> const & actions,
     int replicaDifference, 
-    int64 commitDuration,
-    int64 plbDuration) const
+    std::int64_t commitDuration,
+    std::int64_t plbDuration) const
 {
     if (HasDetailedTraceIntervalExpired(failoverUnit))
     {
@@ -87,7 +87,7 @@ void FTEventSource::TraceFTUpdateReplicaDown(LockedFailoverUnitPtr & failoverUni
     }
 }
 
-void FTEventSource::TraceFTAction(FailoverUnit const& failoverUnit, vector<StateMachineActionUPtr> const& actions, int32 replicaDifference) const
+void FTEventSource::TraceFTAction(FailoverUnit const& failoverUnit, vector<StateMachineActionUPtr> const& actions, std::int32_t replicaDifference) const
 {
     if (HasDcaTraceIntervalExpired(failoverUnit))
     {

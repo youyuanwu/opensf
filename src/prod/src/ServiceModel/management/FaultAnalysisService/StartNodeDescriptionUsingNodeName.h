@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -19,12 +21,12 @@ namespace Management
             StartNodeDescriptionUsingNodeName(StartNodeDescriptionUsingNodeName &&);
 
             __declspec(property(get = get_NodeName)) std::wstring const & NodeName;
-            __declspec(property(get = get_NodeInstanceId)) uint64 NodeInstanceId;
+            __declspec(property(get = get_NodeInstanceId)) std::uint64_t NodeInstanceId;
             __declspec(property(get = get_IPAddressOrFQDN)) std::wstring const & IPAddressOrFQDN;
             __declspec(property(get = get_ClusterConnectionPort)) Common::Win32ULong const ClusterConnectionPort;
 
             std::wstring const & get_NodeName() const { return nodeName_; }
-            uint64 get_NodeInstanceId() const { return instanceId_; }
+            std::uint64_t get_NodeInstanceId() const { return instanceId_; }
             std::wstring const & get_IPAddressOrFQDN() const { return ipAddressOrFQDN_; }
             Common::Win32ULong get_ClusterConnectionPort() const { return clusterConnectionPort_; }
 
@@ -40,7 +42,7 @@ namespace Management
         private:
 
             std::wstring nodeName_;
-            uint64 instanceId_;
+            std::uint64_t instanceId_;
             std::wstring ipAddressOrFQDN_;
             Common::Win32ULong clusterConnectionPort_;
         };

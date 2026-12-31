@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
@@ -197,16 +196,16 @@ void ClusterHealth::WriteTo(TextWriter & w, FormatOptions const &) const
     }
 }
 
-void ClusterHealth::WriteToEtw(uint16 contextSequenceId) const
+void ClusterHealth::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (unhealthyEvaluations_.empty())
     {
         ServiceModelEventSource::Trace->ClusterHealthTrace(
             contextSequenceId,
             wformatString(aggregatedHealthState_),
-            static_cast<uint64>(events_.size()),
-            static_cast<uint64>(applicationsAggregatedHealthStates_.size()),
-            static_cast<uint64>(nodesAggregatedHealthStates_.size()),
+            static_cast<std::uint64_t>(events_.size()),
+            static_cast<std::uint64_t>(applicationsAggregatedHealthStates_.size()),
+            static_cast<std::uint64_t>(nodesAggregatedHealthStates_.size()),
             this->GetStatsString());
     }
     else
@@ -214,9 +213,9 @@ void ClusterHealth::WriteToEtw(uint16 contextSequenceId) const
         ServiceModelEventSource::Trace->ClusterHealthWithEvaluationsTrace(
             contextSequenceId,
             wformatString(aggregatedHealthState_),
-            static_cast<uint64>(events_.size()),
-            static_cast<uint64>(applicationsAggregatedHealthStates_.size()),
-            static_cast<uint64>(nodesAggregatedHealthStates_.size()),
+            static_cast<std::uint64_t>(events_.size()),
+            static_cast<std::uint64_t>(applicationsAggregatedHealthStates_.size()),
+            static_cast<std::uint64_t>(nodesAggregatedHealthStates_.size()),
             this->GetStatsString(),
             *unhealthyEvaluations_[0].get_EvaluationReason());
     }

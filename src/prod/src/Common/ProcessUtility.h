@@ -13,7 +13,6 @@
 #endif
 #include "Common/ErrorCode.h"
 #include "Common/Handle.h"
-#include "Common/IntegerTypes.h"
 #include "Common/NativeHandle.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
@@ -113,7 +112,7 @@ namespace Common
         static void TerminateProcess(
             Common::HandleUPtr const & processHandle);
         static void TerminateProcess(NativeHandle processHandle);
-        static Common::ErrorCode TryTerminateProcess(NativeHandle processHandle, uint exitCode);
+        static Common::ErrorCode TryTerminateProcess(NativeHandle processHandle, unsigned int exitCode);
         
         static constexpr Win32ULong CreateUnicodeEnvironment = 0x00000400;
         static constexpr Win32ULong CreateNoWindow = 0x08000000;

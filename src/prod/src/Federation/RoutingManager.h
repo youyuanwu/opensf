@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class RoutingManager : public Common::TextTraceComponent<Common::TraceTaskCodes::Routing>
@@ -19,7 +21,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRoute(
                 Transport::MessageUPtr && message,
                 NodeId nodeId,
-                uint64 instance,
+                std::uint64_t instance,
                 std::wstring const & toRing,
                 bool useExactRouting,
                 Common::TimeSpan retryTimeout,
@@ -32,7 +34,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRouteRequest(
                 Transport::MessageUPtr && request,
                 NodeId nodeId,
-                uint64 instance,
+                std::uint64_t instance,
                 std::wstring const & toRing,
                 bool useExactRouting,
                 Common::TimeSpan retryTimeout,
@@ -85,7 +87,7 @@ namespace Federation
             Transport::MessageUPtr && message,
             bool isRequest,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,

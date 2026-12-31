@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class ArbitrationOperation : public Common::TextTraceComponent<Common::TraceTaskCodes::Arbitration>
@@ -19,9 +21,9 @@ namespace Federation
             LeaseWrapper::LeaseAgentInstance const & remote,
             Common::TimeSpan remoteTTL,
             Common::TimeSpan historyNeeded,
-            int64 monitorLeaseInstance,
-            int64 subjectLeaseInstance,
-            int64 extraData,
+            std::int64_t monitorLeaseInstance,
+            std::int64_t subjectLeaseInstance,
+            std::int64_t extraData,
             ArbitrationType::Enum type);
 
         void Start(std::shared_ptr<ArbitrationOperation> const & thisSPtr);
@@ -81,9 +83,9 @@ namespace Federation
         Common::StopwatchTime startTime_;
         Common::StopwatchTime remoteExpireTime_;
         Common::TimeSpan historyNeeded_;
-        int64 monitorLeaseInstance_;
-        int64 subjectLeaseInstance_;
-        int64 extraData_;
+        std::int64_t monitorLeaseInstance_;
+        std::int64_t subjectLeaseInstance_;
+        std::int64_t extraData_;
         ArbitrationType::Enum type_;
         Common::StopwatchTime expireTime_;
         RWLOCK(Federation.ArbitrationOperation, lock_);;

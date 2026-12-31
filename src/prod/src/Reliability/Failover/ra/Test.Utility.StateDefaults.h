@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 /*
 
 The following default objects are defined for ease of use in the tests
@@ -64,9 +66,9 @@ namespace Reliability
 
                     static std::wstring const Delimiter;
 
-                    static const uint64 ApplicationUpgradeInstanceId = 2;
-                    static const uint64 ServicePackage1InstanceId = 1;
-                    static const uint64 ServicePackage2InstanceId = 1;
+                    static const std::uint64_t ApplicationUpgradeInstanceId = 2;
+                    static const std::uint64_t ServicePackage1InstanceId = 1;
+                    static const std::uint64_t ServicePackage2InstanceId = 1;
 
                     __declspec(property(get = get_SL1_SP1_STContext)) ServiceTypeReadContext const & SL1_SP1_STContext;
                     ServiceTypeReadContext const & get_SL1_SP1_STContext() const { return sL1_SP1_STContext_; }

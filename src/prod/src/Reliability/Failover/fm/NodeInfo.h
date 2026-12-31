@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -110,9 +112,9 @@ namespace Reliability
             __declspec (property(get=get_LastUpdated)) Common::DateTime LastUpdated;
             Common::DateTime get_LastUpdated() const { return lastUpdated_; }
 
-            __declspec (property(get=get_SequenceNumber, put=set_SequenceNumber)) uint64 SequenceNumber;
-            uint64 get_SequenceNumber() const { return sequenceNumber_; }
-            void set_SequenceNumber(uint64 value) { sequenceNumber_ = value; }
+            __declspec (property(get=get_SequenceNumber, put=set_SequenceNumber)) std::uint64_t SequenceNumber;
+            std::uint64_t get_SequenceNumber() const { return sequenceNumber_; }
+            void set_SequenceNumber(std::uint64_t value) { sequenceNumber_ = value; }
 
             __declspec (property(get=get_HealthSequence, put=set_HealthSequence)) FABRIC_SEQUENCE_NUMBER HealthSequence;
             FABRIC_SEQUENCE_NUMBER get_HealthSequence() const { return healthSequence_; }
@@ -129,11 +131,11 @@ namespace Reliability
             __declspec (property(get=get_NodeProperties)) std::map<std::wstring, std::wstring> const& NodeProperties;
             std::map<std::wstring, std::wstring> const& get_NodeProperties() const { return nodeDescription_.NodePropertyMap; }
 
-            __declspec (property(get=get_NodeCapacityRatios)) std::map<std::wstring, uint> const& NodeCapacityRatios;
-            std::map<std::wstring, uint> const& get_NodeCapacityRatios() const { return nodeDescription_.NodeCapacityRatioMap; }
+            __declspec (property(get=get_NodeCapacityRatios)) std::map<std::wstring, unsigned int> const& NodeCapacityRatios;
+            std::map<std::wstring, unsigned int> const& get_NodeCapacityRatios() const { return nodeDescription_.NodeCapacityRatioMap; }
 
-            __declspec (property(get=get_NodeCapacities)) std::map<std::wstring, uint> const& NodeCapacities;
-            std::map<std::wstring, uint> const& get_NodeCapacities() const { return nodeDescription_.NodeCapacityMap; }
+            __declspec (property(get=get_NodeCapacities)) std::map<std::wstring, unsigned int> const& NodeCapacities;
+            std::map<std::wstring, unsigned int> const& get_NodeCapacities() const { return nodeDescription_.NodeCapacityMap; }
 
             __declspec (property(get=get_UpgradeDomainId)) std::wstring const& UpgradeDomainId;
             std::wstring const& get_UpgradeDomainId() const { return nodeDescription_.NodeUpgradeDomainId; }
@@ -201,7 +203,7 @@ namespace Reliability
             std::wstring actualUpgradeDomainId_;
 
             // Used to detect stale messages
-            uint64 sequenceNumber_;
+            std::uint64_t sequenceNumber_;
 
             NodeDeactivationInfo deactivationInfo_;
 

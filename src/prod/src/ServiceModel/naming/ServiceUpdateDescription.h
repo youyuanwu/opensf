@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ByteBufferTypes.h"
 
 namespace Naming
@@ -145,7 +146,7 @@ namespace Naming
 
         Common::ErrorCode IsValid() const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
 
         FABRIC_FIELDS_15(

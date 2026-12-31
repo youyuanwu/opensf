@@ -6,7 +6,6 @@
 #include "Common/StringResource.h"
 #include <stddef.h>
 #include "Common/CommonConfig.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "resources/Resources.h"
 
@@ -19,7 +18,7 @@ using namespace Common;
 
 StringLiteral TraceComponent = "StringResource";
 
-wstring StringResource::Get(uint id)
+wstring StringResource::Get(unsigned int id)
 {
     wstring buffer;
     buffer.resize(CommonConfig::GetConfig().MinResourceStringBufferSizeInWChars);

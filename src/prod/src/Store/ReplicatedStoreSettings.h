@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStoreSettings
@@ -22,8 +24,8 @@ namespace Store
             int transactionLowWatermark,
             int transactionHighWatermark,
             int commitBatchingPeriodExtension,
-            uint64 throttleReplicationQueueOperationCount,
-            uint64 throttleReplicationQueueSizeBytes,
+            std::uint64_t throttleReplicationQueueOperationCount,
+            std::uint64_t throttleReplicationQueueSizeBytes,
             bool enableFlushOnDrain,
             SecondaryNotificationMode::Enum = SecondaryNotificationMode::None);
 
@@ -38,8 +40,8 @@ namespace Store
         __declspec(property(get=get_TransactionLowWatermark)) int TransactionLowWatermark;
         __declspec(property(get=get_TransactionHighWatermark)) int TransactionHighWatermark;
         __declspec(property(get=get_CommitBatchingPeriodExtension)) int CommitBatchingPeriodExtension;
-        __declspec(property(get=get_ThrottleReplicationQueueOperationCount)) uint64 ThrottleReplicationQueueOperationCount;
-        __declspec(property(get=get_ThrottleReplicationQueueSizeBytes)) uint64 ThrottleReplicationQueueSizeBytes;
+        __declspec(property(get=get_ThrottleReplicationQueueOperationCount)) std::uint64_t ThrottleReplicationQueueOperationCount;
+        __declspec(property(get=get_ThrottleReplicationQueueSizeBytes)) std::uint64_t ThrottleReplicationQueueSizeBytes;
         __declspec(property(get=get_EnableStreamFaults,put=set_EnableStreamFaults)) bool EnableStreamFaults;
         __declspec(property(get=get_EnableFlushOnDrain,put=set_EnableFlushOnDrain)) bool EnableFlushOnDrain;
         __declspec(property(get=get_NotificationMode,put=set_NotificationMode)) SecondaryNotificationMode::Enum NotificationMode;
@@ -56,8 +58,8 @@ namespace Store
         int get_TransactionLowWatermark() const { return transactionLowWatermark_; }
         int get_TransactionHighWatermark() const { return transactionHighWatermark_; }
         int get_CommitBatchingPeriodExtension() const { return commitBatchingPeriodExtension_; }
-        uint64 get_ThrottleReplicationQueueOperationCount() const { return throttleReplicationQueueOperationCount_; }
-        uint64 get_ThrottleReplicationQueueSizeBytes() const { return throttleReplicationQueueSizeBytes_; }
+        std::uint64_t get_ThrottleReplicationQueueOperationCount() const { return throttleReplicationQueueOperationCount_; }
+        std::uint64_t get_ThrottleReplicationQueueSizeBytes() const { return throttleReplicationQueueSizeBytes_; }
         bool get_EnableStreamFaults() const { return enableStreamFaults_; }
         bool get_EnableFlushOnDrain() const { return enableFlushOnDrain_; }
         SecondaryNotificationMode::Enum get_NotificationMode() const { return secondaryNotificationMode_; }
@@ -94,8 +96,8 @@ namespace Store
         int transactionLowWatermark_;
         int transactionHighWatermark_;
         int commitBatchingPeriodExtension_;
-        uint64 throttleReplicationQueueOperationCount_;
-        uint64 throttleReplicationQueueSizeBytes_;
+        std::uint64_t throttleReplicationQueueOperationCount_;
+        std::uint64_t throttleReplicationQueueSizeBytes_;
         bool enableStreamFaults_;
         bool enableFlushOnDrain_;
         SecondaryNotificationMode::Enum secondaryNotificationMode_;

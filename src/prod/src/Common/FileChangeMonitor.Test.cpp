@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/FileChangeMonitor.h"
+#include <cstdint>
 #include "Common/WaitHandle.h"
 #include <ktl.h>
 #include "Common/Atomics.h"
@@ -12,7 +13,6 @@
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
@@ -48,7 +48,7 @@ protected:
     wstring ReadFromFile(wstring const & filepath);
     void WriteToFile(wstring const & filepath, wstring const & filetext);
     void TouchFile(wstring const &, int round);
-    void VerifyNotificationCount(int32 expectedNotificationCount, TimeSpan waitTimeMax);
+    void VerifyNotificationCount(std::int32_t expectedNotificationCount, TimeSpan waitTimeMax);
     
     vector<TestContextSPtr> contexts_;
 
@@ -284,7 +284,7 @@ void FileChangeMonitorTest::TouchFile(wstring const & filePath, int round)
             context->changeNotificationCount_.load());
     }
 }
-void FileChangeMonitorTest::VerifyNotificationCount(int32 expectedNotificationCount, TimeSpan waitTimeMax)
+void FileChangeMonitorTest::VerifyNotificationCount(std::int32_t expectedNotificationCount, TimeSpan waitTimeMax)
 {
     TimeSpan waitTime = TimeSpan::Zero;
     TimeSpan retryDelay = TimeSpan::FromMilliseconds(300);

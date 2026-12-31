@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -51,19 +53,19 @@ namespace Management
 
             void CheckIfAllRequestsProcessed(
                 Common::AsyncOperationSPtr const & thisSPtr,
-                uint64 pendingRequests);
+                std::uint64_t pendingRequests);
 
         private:
             // Number of reports batched in the message
             // plus the number of sequence streams that need to be persisted to store
-            uint64 requestCount_;
+            std::uint64_t requestCount_;
             
             // The sequence stream information contained in the message
             // associated with the number of pending contexts.
             // When the number gets to 0, a sequence stream context is created to 
             // persist the new range to store.
             // If persistance is successful, an ACK is added to reply
-            using SequenceStreamWithPendingCountPair = std::pair<SequenceStreamInformation, uint64>;
+            using SequenceStreamWithPendingCountPair = std::pair<SequenceStreamInformation, std::uint64_t>;
             std::vector<SequenceStreamWithPendingCountPair> sequenceStreams_;
             
             // Vector with results for each request

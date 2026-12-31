@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "ReplicaRole.h"
 #include "LoadEntry.h"
 #include "NodeSet.h"
@@ -39,7 +41,7 @@ namespace Reliability
             std::vector<std::wstring> const& get_ContainerImages() const { return containerImages_; }
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             std::wstring name_;

@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ActivityId.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricNodeConfig.h"
-#include "Common/IntegerTypes.h"
 #include "Common/NamingUri.h"
 #include "ServiceModel/reliability/failover/FaultType.h"
 #include "api/definitions/InterfacePointers.h"
@@ -65,7 +65,7 @@ namespace ClientTest
         Common::AsyncOperationSPtr BeginInternalCreateService(
             Naming::PartitionedServiceDescriptor const &,
             ServiceModel::ServicePackageVersion const&,
-            uint64 packageInstance,
+            std::uint64_t packageInstance,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent);
@@ -189,10 +189,10 @@ namespace ClientTest
             Common::NamingUri const &name,
             Naming::PartitionKey const &key,
             Api::ServicePartitionResolutionChangeCallback const &handler,
-            /* [in][out] */ int64 * callbackHandle);
+            /* [in][out] */ std::int64_t * callbackHandle);
 
         Common::ErrorCode UnRegisterServicePartitionResolutionChangeHandler(
-            int64 callbackHandle);
+            std::int64_t callbackHandle);
 
         Common::AsyncOperationSPtr BeginGetServiceManifest(
             std::wstring const& applicationTypeName,
@@ -209,7 +209,7 @@ namespace ClientTest
         Common::AsyncOperationSPtr BeginReportFault(
             std::wstring const & nodeName,
             Common::Guid const & partitionId,
-            int64 replicaId,
+            std::int64_t replicaId,
             Reliability::FaultType::Enum faultType,
             bool isForce,
             Common::TimeSpan const timeout,
@@ -225,10 +225,10 @@ namespace ClientTest
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndRegisterServiceNotificationFilter(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ uint64 & filterId);
+            /* [out] */ std::uint64_t & filterId);
 
         Common::AsyncOperationSPtr BeginUnregisterServiceNotificationFilter(
-            uint64 filterId,
+            std::uint64_t filterId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);

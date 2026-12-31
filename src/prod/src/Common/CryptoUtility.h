@@ -17,7 +17,6 @@
 #endif
 #include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/SecureString.h"
@@ -324,22 +323,22 @@ namespace Common
         static CrlOfflineErrCache & GetDefault();
         CrlOfflineErrCache();
 
-        static bool CrlCheckingEnabled(uint certChainFlags);
+        static bool CrlCheckingEnabled(unsigned int certChainFlags);
 
-        uint MaskX509CertChainFlags(Thumbprint const & cert, uint flags, bool shouldIgnoreCrlOffline) const;
-        void AddError(Thumbprint const & cert, CertContext const* certContext, uint certChainFlagsUsed);
-        void TryRemoveError(Thumbprint const & cert, uint certChainFlagsUsed);
-        void Update(Thumbprint const & cert, CertContext const* certContext, uint certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched);
+        unsigned int MaskX509CertChainFlags(Thumbprint const & cert, unsigned int flags, bool shouldIgnoreCrlOffline) const;
+        void AddError(Thumbprint const & cert, CertContext const* certContext, unsigned int certChainFlagsUsed);
+        void TryRemoveError(Thumbprint const & cert, unsigned int certChainFlagsUsed);
+        void Update(Thumbprint const & cert, CertContext const* certContext, unsigned int certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched);
 
         using HealthReportCallback = std::function<void(size_t errCount, std::wstring const & description)>;
         void SetHealthReportCallback(HealthReportCallback const & callback);
 
         struct ErrorRecord
         {
-            ErrorRecord(CertContext const * cert, uint certChainFlagsUsed, StopwatchTime time);
+            ErrorRecord(CertContext const * cert, unsigned int certChainFlagsUsed, StopwatchTime time);
 
             std::shared_ptr<const CertContext> certContext_;
-            uint certChainFlagsUsed_;
+            unsigned int certChainFlagsUsed_;
             StopwatchTime failureTime_;
         };
 
@@ -347,7 +346,7 @@ namespace Common
 
         CacheMap Test_GetCacheCopy() const;
         void Test_Reset();
-        void Test_CheckCrl(uint certChainFlags, uint & errorStatus);
+        void Test_CheckCrl(unsigned int certChainFlags, unsigned int & errorStatus);
 
     private:
         void PurgeExpired_LockHeld(StopwatchTime now);

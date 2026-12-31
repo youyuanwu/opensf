@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -27,7 +26,7 @@ ConfigureEndpointSecurityRequest::ConfigureEndpointSecurityRequest()
 
 ConfigureEndpointSecurityRequest::ConfigureEndpointSecurityRequest(
     wstring const & principalSid,
-    uint port,
+    unsigned int port,
     bool isHttps,
     wstring const & prefix,
     wstring const & servicePackageId,

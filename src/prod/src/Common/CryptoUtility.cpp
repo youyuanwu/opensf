@@ -27,7 +27,6 @@ import opensf.win32.errors;
 #include "Common/FileWriter.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/Path.h"
@@ -102,7 +101,7 @@ X509StoreLocation::Enum X509Default::StoreLocation()
     return X509StoreLocation::LocalMachine;
 }
 
-CrlOfflineErrCache::ErrorRecord::ErrorRecord(CertContext const * cert, uint certChainFlagsUsed, StopwatchTime time)
+CrlOfflineErrCache::ErrorRecord::ErrorRecord(CertContext const * cert, unsigned int certChainFlagsUsed, StopwatchTime time)
     : certChainFlagsUsed_(certChainFlagsUsed)
     , failureTime_(time)
 #ifndef PLATFORM_UNIX
@@ -182,7 +181,7 @@ void CrlOfflineErrCache::GetHealthReport_LockHeld(size_t & cacheSize, std::wstri
     description.clear();
     StringWriter sw(description);
     sw.Write("CRL offline encountered for certificates: ");
-    uint count = 0;
+    unsigned int count = 0;
 
     for(auto const & e : cache_)
     {
@@ -203,7 +202,7 @@ void CrlOfflineErrCache::GetHealthReport_LockHeld(size_t & cacheSize, std::wstri
     sw.Write("Please ensure the reporting machine has access to 'CRL Distribution Point' at ALL levels in the certificate chain. 'CRL Distribution Point' is an extension in the certificate.");
 }
 
-void CrlOfflineErrCache::TryRemoveError(Thumbprint const & cert, uint certChainFlagsUsed)
+void CrlOfflineErrCache::TryRemoveError(Thumbprint const & cert, unsigned int certChainFlagsUsed)
 {
     auto enabled = CrlCheckingEnabled(certChainFlagsUsed);
     Trace.WriteTrace(
@@ -222,7 +221,7 @@ void CrlOfflineErrCache::TryRemoveError(Thumbprint const & cert, uint certChainF
     }
 }
 
-bool CrlOfflineErrCache::CrlCheckingEnabled(uint certChainFlags)
+bool CrlOfflineErrCache::CrlCheckingEnabled(unsigned int certChainFlags)
 {
     //CERT_CHAIN_REVOCATION_CHECK_CACHE_ONLY is unrelated to CRL offline error
     return
@@ -231,7 +230,7 @@ bool CrlOfflineErrCache::CrlCheckingEnabled(uint certChainFlags)
         (certChainFlags & opensf::win32::CheckChainExcludeRoot);
 }
 
-void CrlOfflineErrCache::Update(Thumbprint const & cert, CertContext const * certContext, uint certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched)
+void CrlOfflineErrCache::Update(Thumbprint const & cert, CertContext const * certContext, unsigned int certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched)
 {
     if (onlyCrlOfflineEncountered)
     {
@@ -246,7 +245,7 @@ void CrlOfflineErrCache::Update(Thumbprint const & cert, CertContext const * cer
     CrlOfflineErrCache::GetDefault().TryRemoveError(cert, certChainFlagsUsed);
 }
 
-void CrlOfflineErrCache::AddError(Thumbprint const & cert, CertContext const* certContext, uint certChainFlagsUsed)
+void CrlOfflineErrCache::AddError(Thumbprint const & cert, CertContext const* certContext, unsigned int certChainFlagsUsed)
 {
     auto enabled = CrlCheckingEnabled(certChainFlagsUsed);
     Trace.WriteInfo(
@@ -461,7 +460,7 @@ void CrlOfflineErrCache::RecheckCrl(Thumbprint const & thumbprint, ErrorRecord c
 #endif
 }
 
-uint CrlOfflineErrCache::MaskX509CertChainFlags(Thumbprint const & cert, uint flags, bool shouldIgnoreCrlOffline) const
+unsigned int CrlOfflineErrCache::MaskX509CertChainFlags(Thumbprint const & cert, unsigned int flags, bool shouldIgnoreCrlOffline) const
 {
     if (!shouldIgnoreCrlOffline)
     {
@@ -489,7 +488,7 @@ uint CrlOfflineErrCache::MaskX509CertChainFlags(Thumbprint const & cert, uint fl
     return maskedFlags;
 }
 
-void CrlOfflineErrCache::Test_CheckCrl(uint certChainFlags, uint & errorStatus)
+void CrlOfflineErrCache::Test_CheckCrl(unsigned int certChainFlags, unsigned int & errorStatus)
 {
     if (errorStatus || !CrlCheckingEnabled(certChainFlags)) return;
 
@@ -510,7 +509,7 @@ void CrlOfflineErrCache::Test_CheckCrl(uint certChainFlags, uint & errorStatus)
 #ifdef PLATFORM_UNIX
         errorStatus = X509_V_ERR_UNABLE_TO_GET_CRL;
 #else
-        errorStatus = (uint)CRYPT_E_REVOCATION_OFFLINE; 
+        errorStatus = (unsigned int)CRYPT_E_REVOCATION_OFFLINE;
 #endif
     }
 }
@@ -572,7 +571,7 @@ ErrorCode CryptoUtility::SignMessage(
     CertContextUPtr const & certContext,
     ByteBuffer & signedMessage)
 {
-    if (inputSize > std::numeric_limits<uint>::max())
+    if (inputSize > std::numeric_limits<unsigned int>::max())
     {
         TraceError(
             TraceTaskCodes::Common,
@@ -583,7 +582,7 @@ ErrorCode CryptoUtility::SignMessage(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    auto inputSizeUInt = (uint)inputSize;
+    auto inputSizeUInt = (unsigned int)inputSize;
 
 #if defined(PLATFORM_UNIX)
     return LinuxCryptUtil().Pkcs7Sign(certContext, inputBuffer, inputSize, signedMessage);
@@ -1924,7 +1923,7 @@ ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContex
         return error;
     }
 
-    int64 fileSize;
+    std::int64_t fileSize;
     error = certFile.GetSize(fileSize);
     if (!error.IsSuccess())
     {

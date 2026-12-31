@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TraceEventWriter.h"
 #include "Common/ErrorCode.h"
 #include <string>
 #include <stddef.h>
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
@@ -33,26 +33,26 @@ namespace Common
         // An string trace
         // Simple mechanism to trace a constant string when you need to
         DECLARE_COMMON_STRUCTURED_TRACE(TraceConstantString,
-            uint16,
+            std::uint16_t,
             Common::StringLiteral
             );
 
         DECLARE_COMMON_STRUCTURED_TRACE(TraceDynamicWString,
-            uint16,
+            std::uint16_t,
             std::wstring
             );
         
         DECLARE_COMMON_STRUCTURED_TRACE(TraceDynamicString,
-            uint16,
+            std::uint16_t,
             std::string
             );
 
         DECLARE_COMMON_STRUCTURED_TRACE(ErrorCode,
-            uint16,
+            std::uint16_t,
             std::wstring
             );
          DECLARE_COMMON_STRUCTURED_TRACE(UriTrace,
-            uint16,
+            std::uint16_t,
             std::wstring, //scheme
             std::wstring, //path
             std::wstring, //querySeparator
@@ -61,7 +61,7 @@ namespace Common
             std::wstring  //fragment
             );
         DECLARE_COMMON_STRUCTURED_TRACE(UriAuthorityTrace,
-            uint16,
+            std::uint16_t,
             std::wstring, //scheme
             std::wstring, //authority
             std::wstring, //path
@@ -71,7 +71,7 @@ namespace Common
             std::wstring  //fragment
             );
         DECLARE_COMMON_STRUCTURED_TRACE(UnrecognizedUriTrace,
-            uint16,
+            std::uint16_t,
             int, //type
             std::wstring, //scheme
             std::wstring, //path
@@ -106,20 +106,20 @@ namespace Common
             );
         DECLARE_COMMON_STRUCTURED_TRACE(JobQueueEnqueueFailed,
             std::wstring,
-            uint64,
+            std::uint64_t,
             Common::ErrorCode,
             int,
             int,
             int,
             int,
-            uint64,
-            uint64,
-            uint64
+            std::uint64_t,
+            std::uint64_t,
+            std::uint64_t
             );
         DECLARE_COMMON_STRUCTURED_TRACE(VersionRange,
-            uint16,
-            int64,
-            int64);
+            std::uint16_t,
+            std::int64_t,
+            std::int64_t);
 
         CommonEventSource() :
             COMMON_STRUCTURED_TRACE(ErrorCode, 10, "ErrorCode", Info, "{1}", "contextSequenceId", "error"),

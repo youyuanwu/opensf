@@ -6,7 +6,6 @@
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 
 import std;
@@ -129,7 +128,7 @@ ApplicationHostIsolationContext::ProcessSharingLevel ApplicationHostIsolationCon
 ApplicationHostIsolationContext ApplicationHostIsolationContext::Create(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     wstring const & runAs,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     CodePackageIsolationPolicyType::Enum const & codeIsolationPolicy)
 {
     wstring userContext = L"User:" + runAs;

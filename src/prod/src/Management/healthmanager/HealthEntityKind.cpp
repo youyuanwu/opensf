@@ -33,7 +33,7 @@ namespace Management
                 case DeployedApplication: w << "DeployedApplication"; return;
                 case DeployedServicePackage: w << "DeployedServicePackage"; return;
                 case Cluster: w << "Cluster"; return;
-                default: w << "HealthEntityKind(" << static_cast<uint>(e) << ')'; return;
+                default: w << "HealthEntityKind(" << static_cast<unsigned int>(e) << ')'; return;
                 }
             }
 

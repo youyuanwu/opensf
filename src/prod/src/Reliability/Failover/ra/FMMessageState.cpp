@@ -156,7 +156,7 @@ void FMMessageState::OnReplicaUp(
 
 void FMMessageState::OnReplicaDown(
     bool isPersisted,
-    int64 replicaInstance,
+    std::int64_t replicaInstance,
     Infrastructure::StateUpdateContext & stateUpdateContext)
 {
     AssertIfMessageStageIs({ FMMessageStage::EndpointAvailable, FMMessageStage::ReplicaDropped }, "Invalid messagestage OnReplicaDown");
@@ -186,7 +186,7 @@ void FMMessageState::OnReplicaDown(
 }
 
 void FMMessageState::OnLoadedFromLfum(
-    int64 replicaInstance,
+    std::int64_t replicaInstance,
     Infrastructure::StateUpdateContext & stateUpdateContext)
 {
     AssertIfMessageStageIsNot({ FMMessageStage::None }, "Invalid messagestage OnLoadedFromLfum");
@@ -214,7 +214,7 @@ void FMMessageState::OnReplicaUpAcknowledged(
 }
 
 void FMMessageState::OnReplicaDownReply(
-    int64 replicaInstance,
+    std::int64_t replicaInstance,
     Infrastructure::StateUpdateContext & stateUpdateContext)
 {
     AssertIfMessageStageIs({ FMMessageStage::ReplicaUpload }, "Invalid messagestage OnReplicaUpAcknowledeged");
@@ -240,14 +240,14 @@ void FMMessageState::OnReplicaDroppedReply(
 
 bool FMMessageState::ShouldRetry(
     Common::StopwatchTime now,
-    /* [out] */ int64 & sequenceNumber) const
+    /* [out] */ std::int64_t & sequenceNumber) const
 {
     return retryState_.ShouldRetry(now, sequenceNumber);
 }
 
 void FMMessageState::OnRetry(
     Common::StopwatchTime now,
-    int64 sequenceNumber,
+    std::int64_t sequenceNumber,
     Infrastructure::StateUpdateContext & stateUpdateContext)
 {
     if (retryState_.OnRetry(sequenceNumber, now))
@@ -308,7 +308,7 @@ void FMMessageState::ClearInstanceIfSet(
 }
 
 void FMMessageState::SetInstance(
-    int64 replicaInstance,
+    std::int64_t replicaInstance,
     Infrastructure::StateUpdateContext & stateUpdateContext)
 {
     stateUpdateContext.UpdateContextObj.EnableInMemoryUpdate();

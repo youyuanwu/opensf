@@ -34,7 +34,7 @@ ktl::Task StoreConditionalGetAsyncInternal(
     IStore<KString::SPtr, KBuffer::SPtr>* store,
     Transaction* txn,
     LPCWSTR key,
-    int64 timeout,
+    std::int64_t timeout,
     Store_LockMode lockMode,
     size_t* objectHandle,
     Buffer* value,
@@ -87,7 +87,7 @@ ktl::Task StoreConditionalGetAsyncInternal(
             KBuffer::SPtr kBufferSptr;
             kBufferSptr = kvpair.Value;
             char* buffer = (char*)kBufferSptr->GetBuffer();
-            uint32_t bufferLength = kBufferSptr->QuerySize();
+            std::uint32_t bufferLength = kBufferSptr->QuerySize();
 #ifdef FEATURE_CACHE_OBJHANDLE
             *objectHandle = *(size_t*)buffer;
             buffer += sizeof(size_t);
@@ -132,8 +132,8 @@ ktl::Task StoreAddAsyncInternal(
     LPCWSTR key, 
     size_t objectHandle, 
     void* bytes, 
-    uint32_t bytesLength, 
-    int64 timeout, 
+    std::uint32_t bytesLength,
+    std::int64_t timeout,
     ktl::CancellationTokenSource** cts,
     fnNotifyAsyncCompletion callback,
     void* ctx, 
@@ -202,8 +202,8 @@ ktl::Task StoreConditionalUpdateAsyncInternal(
     LPCWSTR key,
     size_t objectHandle,
     void* bytes,
-    uint32_t bytesLength,
-    int64 timeout,
+    std::uint32_t bytesLength,
+    std::int64_t timeout,
     ktl::CancellationTokenSource** cts,
     LONG64 conditionalVersion,
     BOOL* updated,
@@ -274,7 +274,7 @@ ktl::Task StoreConditionalRemoveAsyncInternal(
     IStore<KString::SPtr, KBuffer::SPtr>* store,
     Transaction* txn,
     LPCWSTR key,
-    int64 timeout,
+    std::int64_t timeout,
     ktl::CancellationTokenSource** cts,
     LONG64 conditionalVersion,
     BOOL* removed,
@@ -327,7 +327,7 @@ ktl::Task StoreContainsKeyAsyncInternal(
     IStore<KString::SPtr, KBuffer::SPtr>* store,
     Transaction* txn,
     LPCWSTR key,
-    int64 timeout,
+    std::int64_t timeout,
     Store_LockMode lockMode,
     ktl::CancellationTokenSource** cts,
     BOOL* found,
@@ -385,11 +385,11 @@ extern "C" HRESULT Store_ConditionalGetAsync(
     /* [in] */ StateProviderHandle stateProviderHandle,
     /* [in] */ TransactionHandle txn,
     /* [in] */ LPCWSTR key,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [in] */ Store_LockMode lockMode,
     /* [out] */ size_t* objectHandle,
     /* [out] */ Buffer* value,
-    /* [out] */ int64_t* versionSequenceNumber,
+    /* [out] */ std::int64_t* versionSequenceNumber,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [out] */ BOOL* found,
     /* [in] */ fnNotifyGetAsyncCompletion callback,
@@ -428,8 +428,8 @@ extern "C" HRESULT Store_AddAsync(
     /* [in] */ LPCWSTR key,
     /* [in] */ size_t objectHandle,
     /* [in] */ void* bytes,
-    /* [in] */ uint32_t bytesLength,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::uint32_t bytesLength,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -458,10 +458,10 @@ extern "C" HRESULT Store_ConditionalUpdateAsync(
     /* [in] */ LPCWSTR key,
     /* [in] */ size_t objectHandle,
     /* [in] */ void* bytes,
-    /* [in] */ uint32_t bytesLength,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::uint32_t bytesLength,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
-    /* [in] */ int64_t conditionalVersion,
+    /* [in] */ std::int64_t conditionalVersion,
     /* [out] */ BOOL* updated,
     /* [in] */ fnNotifyUpdateAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -488,9 +488,9 @@ extern "C" HRESULT Store_ConditionalRemoveAsync(
     /* [in] */ StateProviderHandle stateProviderHandle,
     /* [in] */ TransactionHandle txn,
     /* [in] */ LPCWSTR key,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
-    /* [in] */ int64_t conditionalVersion,
+    /* [in] */ std::int64_t conditionalVersion,
     /* [out] */ BOOL* removed,
     /* [in] */ fnNotifyRemoveAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -515,7 +515,7 @@ extern "C" HRESULT Store_ConditionalRemoveAsync(
 
 extern "C" HRESULT Store_GetCount(
     /* [in] */ StateProviderHandle stateProviderHandle,
-    /* [out] */ int64_t* count)
+    /* [out] */ std::int64_t* count)
 {
     NTSTATUS status = STATUS_SUCCESS;
     IStateProvider2* stateProvider = reinterpret_cast<IStateProvider2*>(stateProviderHandle);
@@ -757,7 +757,7 @@ extern "C" HRESULT Store_ContainsKeyAsync(
     /* [in] */ StateProviderHandle stateProviderHandle,
     /* [in] */ TransactionHandle txn,
     /* [in] */ LPCWSTR key,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [in] */ Store_LockMode lockMode,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [out] */ BOOL* found,

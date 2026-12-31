@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Client
 {
     class ResolvedServicePartitionResult
@@ -26,8 +28,8 @@ namespace Client
 
         Reliability::ServiceReplicaSet const& GetServiceReplicaSet();
         Common::ErrorCode CompareVersion(Api::IResolvedServicePartitionResultPtr other, /* [in][out] */ Common::Win32Long *result);
-        Common::ErrorCode GetFMVersion(/* [in][out] */ int64 *value);
-        Common::ErrorCode GetGeneration(/* [in][out] */ int64 *value);
+        Common::ErrorCode GetFMVersion(/* [in][out] */ std::int64_t *value);
+        Common::ErrorCode GetGeneration(/* [in][out] */ std::int64_t *value);
 
     private:
         Naming::ResolvedServicePartitionSPtr rsp_;

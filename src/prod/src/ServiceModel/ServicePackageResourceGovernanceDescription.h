@@ -63,14 +63,14 @@ namespace ServiceModel
 
     public:
         bool IsGoverned;
-        uint MemoryInMB;
+        unsigned int MemoryInMB;
 
     private:
         friend struct ServiceManifestDescription;
         friend struct ServicePackageDescription;
 
         double cpuCores_;
-        uint notUsed_;
+        unsigned int notUsed_;
     };
 }
 

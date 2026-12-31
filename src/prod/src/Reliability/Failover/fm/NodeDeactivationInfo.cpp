@@ -120,7 +120,7 @@ void NodeDeactivationInfo::Initialize()
     }
 }
 
-void NodeDeactivationInfo::AddBatch(wstring const& batchId, NodeDeactivationIntent::Enum intent, int64 sequenceNumber)
+void NodeDeactivationInfo::AddBatch(wstring const& batchId, NodeDeactivationIntent::Enum intent, std::int64_t sequenceNumber)
 {
     bool isFound = false;
 
@@ -165,7 +165,7 @@ std::wstring NodeDeactivationInfo::GetBatchIdsWithIntent()
     return result;
 }
 
-void NodeDeactivationInfo::RemoveBatch(wstring const& batchId, int64 sequenceNumber, bool isNodeUp)
+void NodeDeactivationInfo::RemoveBatch(wstring const& batchId, std::int64_t sequenceNumber, bool isNodeUp)
 {
     for (int i = 0; i < batchIds_.size(); i++)
     {

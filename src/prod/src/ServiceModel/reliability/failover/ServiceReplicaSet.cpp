@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -36,7 +35,7 @@ ServiceReplicaSet::ServiceReplicaSet(
     bool isPrimaryLocationValid,
     std::wstring && primaryLocation,
     std::vector<std::wstring> && replicaLocations,
-    int64 lookupVersion)
+    std::int64_t lookupVersion)
     : isStateful_(isStateful),
     isPrimaryLocationValid_(isPrimaryLocationValid),
     primaryLocation_(move(primaryLocation)),
@@ -166,7 +165,7 @@ string ServiceReplicaSet::AddField(Common::TraceEvent &traceEvent, string const&
     traceEvent.AddField<wstring>(name + ".primary");
     traceEvent.AddField<wstring>(name + ".replicaType");
     traceEvent.AddField<wstring>(name + ".replicas");
-    traceEvent.AddField<int64>(name + ".version");
+    traceEvent.AddField<std::int64_t>(name + ".version");
     return "{0}{1}=[{2}], Version={3}";
 }
          
@@ -210,6 +209,6 @@ void ServiceReplicaSet::FillEventData(TraceEventContext &context) const
 
     context.WriteCopy<wstring>(replicas);
 
-    context.Write<int64>(lookupVersion_);
+    context.Write<std::int64_t>(lookupVersion_);
 }
 

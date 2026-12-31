@@ -46,8 +46,8 @@ namespace Store
         int transactionLowWatermark,
         int transactionHighWatermark,
         int commitBatchingPeriodExtension,
-        uint64 throttleReplicationQueueOperationCount,
-        uint64 throttleReplicationQueueSizeBytes,
+        std::uint64_t throttleReplicationQueueOperationCount,
+        std::uint64_t throttleReplicationQueueSizeBytes,
         bool enableFlushOnDrain,
         SecondaryNotificationMode::Enum secondaryNotificationMode)
     {

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -16,7 +16,7 @@ namespace Hosting2
         StartRegisterApplicationHostRequest(
             std::wstring const & applicationHostId,
             ApplicationHostType::Enum applicationHostType,
-            uint32 applicationHostProcessId,
+            std::uint32_t applicationHostProcessId,
             bool isContainerHost,
             bool isCodePackageActivatorHost,
             Common::TimeSpan timeout);
@@ -27,8 +27,8 @@ namespace Hosting2
         __declspec(property(get = get_hostType)) ApplicationHostType::Enum Type;
         ApplicationHostType::Enum get_hostType() const { return type_; }
 
-        __declspec(property(get = get_ProcessId)) uint32 ProcessId;
-        uint32 get_ProcessId() const { return processId_; }
+        __declspec(property(get = get_ProcessId)) std::uint32_t ProcessId;
+        std::uint32_t get_ProcessId() const { return processId_; }
 
         __declspec(property(get = get_IsContainerHost)) bool IsContainerHost;
         bool get_IsContainerHost() const { return isContainerHost_; }
@@ -46,7 +46,7 @@ namespace Hosting2
     private:
         std::wstring id_;
         ApplicationHostType::Enum type_;
-        uint32 processId_;
+        std::uint32_t processId_;
         bool isContainerHost_;
         bool isCodePackageActivatorHost_;
         Common::TimeSpan timeout_;

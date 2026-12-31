@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 
 import std;
@@ -23,7 +22,7 @@ ServiceCache::DeleteServiceAsyncOperation::DeleteServiceAsyncOperation(
     ServiceCache & serviceCache,
     wstring const& serviceName,
     bool const isForce,
-    uint64 serviceInstance,
+    std::uint64_t serviceInstance,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
@@ -120,7 +119,7 @@ void ServiceCache::DeleteServiceAsyncOperation::StartDeleteService(AsyncOperatio
 
 void ServiceCache::DeleteServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOperationSPtr const& updateOperation)
 {
-    int64 commitDuration;
+    std::int64_t commitDuration;
     ErrorCode error = serviceCache_.fm_.Store.EndUpdateData(*newServiceInfo_, updateOperation, commitDuration);
 
     if (error.IsSuccess())
@@ -128,7 +127,7 @@ void ServiceCache::DeleteServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOper
         // Make a copy of the ServiceInfo shared pointer to be used later for processing FailoverUnit tasks
         ServiceInfoSPtr serviceInfo = newServiceInfo_;
 
-        int64 plbDuration(0);
+        std::int64_t plbDuration(0);
         serviceCache_.InternalUpdateServiceInfoCache(lockedServiceInfo_, move(newServiceInfo_), commitDuration, plbDuration);
 
         for (auto const& failoverUnitId : serviceInfo->FailoverUnitIds)

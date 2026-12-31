@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -40,7 +39,7 @@ void Reliability::SafetyCheckKind::WriteToTextWriter(TextWriter & w, Enum const&
             w << L"EnsureAvailability";
             return;
         default:
-            w << "SafetyCheckKind(" << static_cast<uint>(value) << ')';
+            w << "SafetyCheckKind(" << static_cast<unsigned int>(value) << ')';
             return;
     }
 }

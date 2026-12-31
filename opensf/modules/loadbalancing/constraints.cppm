@@ -5,7 +5,6 @@ module;
 #include <set>
 #include <vector>
 #include "Common/EnumTrace.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 
 namespace Common

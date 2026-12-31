@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/macro.h"
 #include "Reliability/Failover/common/ReplicaFlags.h"
@@ -249,7 +248,7 @@ void Replica::set_FederationNodeInstance(Federation::NodeInstance const & value)
     PersistenceState = PersistenceState::ToBeUpdated;
 }
 
-void Replica::set_ReplicaId(int64 value)
+void Replica::set_ReplicaId(std::int64_t value)
 {
     if (replicaDesc_.ReplicaId != value)
     {
@@ -258,7 +257,7 @@ void Replica::set_ReplicaId(int64 value)
     }
 }
 
-void Replica::set_InstanceId(int64 value)
+void Replica::set_InstanceId(std::int64_t value)
 {
     if (replicaDesc_.InstanceId != value)
     {
@@ -355,7 +354,7 @@ void Replica::set_VersionInstance(ServiceModel::ServicePackageVersionInstance co
     }
 }
 
-void Replica::set_ServiceUpdateVersion(uint64 value)
+void Replica::set_ServiceUpdateVersion(std::uint64_t value)
 {
     if (serviceUpdateVersion_ != value)
     {
@@ -485,8 +484,8 @@ Replica::Replica(FailoverUnit * failoverUnit, NodeInfoSPtr && nodeInfo)
       lastBuildTime_(DateTime::Now().Ticks),
       lastUpDownTime_(DateTime::Now())
 {
-    int64 instanceId = DateTime::Now().Ticks;
-    int64 replicaId = instanceId;
+    std::int64_t instanceId = DateTime::Now().Ticks;
+    std::int64_t replicaId = instanceId;
 
     for (auto replica = failoverUnit_->BeginIterator; replica != failoverUnit_->EndIterator; ++replica)
     {
@@ -502,8 +501,8 @@ Replica::Replica(FailoverUnit * failoverUnit, NodeInfoSPtr && nodeInfo)
 
 Replica::Replica(FailoverUnit * failoverUnit,
                  NodeInfoSPtr && nodeInfo,
-                 int64 replicaId,
-                 int64 instanceId,
+                 std::int64_t replicaId,
+                 std::int64_t instanceId,
                  ReplicaStates::Enum state,
                  ReplicaFlags::Enum flags,
                  Reliability::ReplicaRole::Enum previousConfigurationRole,
@@ -529,7 +528,7 @@ Replica::Replica(FailoverUnit * failoverUnit,
 Replica::Replica(
     FailoverUnit * failoverUnit,
     Reliability::ReplicaDescription const& replicaDescription,
-    uint64 serviceUpdateVersion,
+    std::uint64_t serviceUpdateVersion,
     ReplicaFlags::Enum flags,
     PersistenceState::Enum persistenceState,
     Common::DateTime lastUpdated)
@@ -565,8 +564,8 @@ Replica::~Replica()
 
 void Replica::Reuse(NodeInfoSPtr && node)
 {
-    int64 instanceId = max(DateTime::Now().Ticks, InstanceId + 1);
-    int64 replicaId = instanceId;
+    std::int64_t instanceId = max(DateTime::Now().Ticks, InstanceId + 1);
+    std::int64_t replicaId = instanceId;
 
     for (auto replica = failoverUnit_->BeginIterator; replica != failoverUnit_->EndIterator; ++replica)
     {
@@ -748,7 +747,7 @@ void Replica::WriteTo(TextWriter& writer, FormatOptions const&) const
         LastUpdated);
 }
 
-void Replica::WriteToEtw(uint16 contextSequenceId) const
+void Replica::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (ShouldBePrinted())
     {

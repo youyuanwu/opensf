@@ -32,11 +32,11 @@ using std::vector;
 OperationQueue::OperationQueue(
     Common::Guid const & partitionId, 
     std::wstring const & description,
-    uint64 initialSize,
-    uint64 maxSize,
-    uint64 maxMemorySize,
-    uint64 maxCompletedOperationsCount,
-    uint64 maxCompletedOperationsMemorySize,
+    std::uint64_t initialSize,
+    std::uint64_t maxSize,
+    std::uint64_t maxMemorySize,
+    std::uint64_t maxCompletedOperationsCount,
+    std::uint64_t maxCompletedOperationsMemorySize,
     bool requireServiceAck,
     bool cleanOnComplete,
     bool ignoreCommit,
@@ -99,11 +99,11 @@ OperationQueue::OperationQueue(
 OperationQueue::OperationQueue(
     wstring const & newDescription,
     OperationQueue && other,
-    uint64 initialSize,
-    uint64 maxSize,
-    uint64 maxMemorySize,
-    uint64 maxCompletedOperationsCount,
-    uint64 maxCompletedOperationsMemorySize,
+    std::uint64_t initialSize,
+    std::uint64_t maxSize,
+    std::uint64_t maxMemorySize,
+    std::uint64_t maxCompletedOperationsCount,
+    std::uint64_t maxCompletedOperationsMemorySize,
     bool cleanOnComplete,
     REPerformanceCountersSPtr const & perfCounters)
     :   initialSize_(initialSize),
@@ -247,13 +247,13 @@ size_t OperationQueue::GetPosition(FABRIC_SEQUENCE_NUMBER sequenceNumber, FABRIC
     return SafeConvert<size_t>(sequenceNumber & mask);
 }
 
-uint64 OperationQueue::get_ConvergentCapacity() const
+std::uint64_t OperationQueue::get_ConvergentCapacity() const
 { 
     if (convergentCapacity_ == 0)
     {
         // Cache the value so next time it won't be computed. 
         // The value is invalidated when the sum and change count are modified
-        convergentCapacity_ = GetCeilingPowerOf2(static_cast<uint64>(capacitySum_ / capacityChangeCount_));
+        convergentCapacity_ = GetCeilingPowerOf2(static_cast<std::uint64_t>(capacitySum_ / capacityChangeCount_));
     }
 
     return convergentCapacity_; 
@@ -261,7 +261,7 @@ uint64 OperationQueue::get_ConvergentCapacity() const
       
 ErrorCode OperationQueue::MakeRoomForOperations(
     FABRIC_SEQUENCE_NUMBER lastSequenceNumber,
-    uint64 totalDataSize)
+    std::uint64_t totalDataSize)
 {
     if (maxMemorySize_ > 0)
     {
@@ -271,7 +271,7 @@ ErrorCode OperationQueue::MakeRoomForOperations(
             if (lastSequenceNumber < tail_)
             {
                 FABRIC_SEQUENCE_NUMBER lsnDropStart = tail_ - 1;
-                uint64 memoryAfterDrop = totalMemorySize_ - completedMemorySize_ + totalDataSize;
+                std::uint64_t memoryAfterDrop = totalMemorySize_ - completedMemorySize_ + totalDataSize;
                 while (lsnDropStart > lastSequenceNumber && memoryAfterDrop > maxMemorySize_)
                 {
                     memoryAfterDrop -= queue_[GetPosition(lsnDropStart)]->DataSize;
@@ -309,7 +309,7 @@ ErrorCode OperationQueue::MakeRoomForOperations(
                 return ErrorCode(Common::ErrorCodeValue::REQueueFull);
             }
         }
-        uint64 newMemorySize = totalMemorySize_ + totalDataSize;
+        std::uint64_t newMemorySize = totalMemorySize_ + totalDataSize;
         if (newMemorySize > maxMemorySize_)
         {
             // Try to remove some completed operations to make room for this new operation.
@@ -505,10 +505,10 @@ bool OperationQueue::GetOperations(
     return true;
 }
 
-bool OperationQueue::Expand(uint64 activeItemsCount)
+bool OperationQueue::Expand(std::uint64_t activeItemsCount)
 {
     ASSERT_IFNOT(activeItemsCount >= capacity_, "Queue {0}: Expand is only needed if there is not enough room", ToString());
-    uint64 newCapacity;
+    std::uint64_t newCapacity;
     if (ConvergentCapacity > activeItemsCount)
     {
         // Increase the capacity directly to the convergent value
@@ -574,7 +574,7 @@ void OperationQueue::ClearCompleted(FABRIC_SEQUENCE_NUMBER sequenceNumber)
     CheckQueueInvariants();
 }
     
-bool OperationQueue::Shrink(uint64 activeItemsCount, bool clearCompleted)
+bool OperationQueue::Shrink(std::uint64_t activeItemsCount, bool clearCompleted)
 {
     if (!expandedLast_)
     {
@@ -582,7 +582,7 @@ bool OperationQueue::Shrink(uint64 activeItemsCount, bool clearCompleted)
     }
 
     // Determine the correct size based on the number of active items
-    uint64 newCapacity = initialSize_;
+    std::uint64_t newCapacity = initialSize_;
     while(newCapacity < capacity_ && newCapacity < activeItemsCount)
     {
         // Increase the capacity until all active items have room
@@ -1297,7 +1297,7 @@ void OperationQueue::RemoveItem(
 
     if (queue_[pos])
     {
-        uint64 dataSize = queue_[pos]->DataSize;
+        std::uint64_t dataSize = queue_[pos]->DataSize;
         operationCount_ -= 1;
         totalMemorySize_ -= dataSize;
         if (sequenceNumber < head_)
@@ -1340,7 +1340,7 @@ void OperationQueue::UpdatePerfCounter(
 }
 
 void OperationQueue::UpdateRatePerfCounters(
-    uint64 dataSize) const
+    std::uint64_t dataSize) const
 {
     if(perfCounters_)
     {
@@ -1413,14 +1413,14 @@ void OperationQueue::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOp
 /*******************************************************
 * Helper Methods
 *******************************************************/
-uint64 OperationQueue::GetCeilingPowerOf2(uint64 n)
+std::uint64_t OperationQueue::GetCeilingPowerOf2(std::uint64_t n)
 {
     if (IsPowerOf2(n))
     {
         return n;
     }
 
-    uint64 x = n - 1;
+    std::uint64_t x = n - 1;
     x |= x >> 1;
     x |= x >> 2;
     x |= x >> 4;
@@ -1429,7 +1429,7 @@ uint64 OperationQueue::GetCeilingPowerOf2(uint64 n)
     return ++x;
 }
 
-bool OperationQueue::IsPowerOf2(uint64 n)
+bool OperationQueue::IsPowerOf2(std::uint64_t n)
 {
     // n is always greater than 1
     return (n & (n - 1)) == 0;

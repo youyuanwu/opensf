@@ -32,7 +32,6 @@ import opensf.win32.errors;
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
@@ -593,8 +592,8 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
         return false;
     }
     int seek_whence = WhenceMap[dwMoveMethod];
-    int64_t seek_offset = 0L;
-    seek_offset = ((int64_t)dist_high << 32);
+    std::int64_t seek_offset = 0L;
+    seek_offset = ((std::int64_t)dist_high << 32);
     seek_offset |= (ULONG) dist_low;
 
     off_t old_offset = lseek((int)hFile, 0, SEEK_CUR);
@@ -622,7 +621,7 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
             return false;
         }
     }
-    int64_t seek_res = (int64_t)lseek((int)hFile, seek_offset, seek_whence);
+    std::int64_t seek_res = (std::int64_t)lseek((int)hFile, seek_offset, seek_whence);
     if ( seek_res < 0 )
     {
         lseek((int)hFile, old_offset, SEEK_SET);
@@ -1389,12 +1388,12 @@ namespace Common
         return make_shared<FileFind>(move(pattern));
     }
 
-    bool File::TryGetSize(/* [out] */ int64 & size) const
+    bool File::TryGetSize(/* [out] */ std::int64_t & size) const
     {
         return GetSize(size).IsSuccess();
     }
 
-    ErrorCode File::GetSize(int64 & size) const
+    ErrorCode File::GetSize(std::int64_t & size) const
     {
         ::LARGE_INTEGER length;
         if (GetFileSizeEx(handle_, &length) == 0)
@@ -1407,7 +1406,7 @@ namespace Common
         return ErrorCode();
     }
 
-    ErrorCode File::GetSize(wstring const & fname, /* [out] */ int64 & size)
+    ErrorCode File::GetSize(wstring const & fname, /* [out] */ std::int64_t & size)
     {
         if (!File::Exists(fname))
         {
@@ -1433,7 +1432,7 @@ namespace Common
             return error;
         }
 
-        int64 fileSize = 0;
+        std::int64_t fileSize = 0;
         error = file.GetSize(fileSize);
         if (!error.IsSuccess()) 
         { 
@@ -1463,15 +1462,15 @@ namespace Common
         return error;
     }
 
-    int64 File::size() const
+    std::int64_t File::size() const
     {
-        int64 size;
+        std::int64_t size;
         CHK_WBOOL(TryGetSize(size));
         return size;
     }
 
 #if !defined(PLATFORM_UNIX)
-    void File::resize(int64 position)
+    void File::resize(std::int64_t position)
     {
         ::LARGE_INTEGER oldPosition, delta;
         delta.QuadPart = position;
@@ -1480,7 +1479,7 @@ namespace Common
     }
 #endif
 
-    int64 File::Seek(int64 offset, Common::SeekOrigin::Enum origin)
+    std::int64_t File::Seek(std::int64_t offset, Common::SeekOrigin::Enum origin)
     {
         ::LARGE_INTEGER newPosition, delta;
         delta.QuadPart = offset;

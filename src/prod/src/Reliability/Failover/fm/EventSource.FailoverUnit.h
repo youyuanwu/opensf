@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -13,15 +15,15 @@ namespace Reliability
         {
         public:
 
-            Common::TraceEventWriter<Common::Guid, uint16> FTProcessing;
+            Common::TraceEventWriter<Common::Guid, std::uint16_t> FTProcessing;
             Common::TraceEventWriter<Common::Guid> FTLockFailure;
             
-            Common::TraceEventWriter<Common::Guid, int64, Federation::NodeId> BuildReplicaSuccess;
-            Common::TraceEventWriter<Common::Guid, int64, Federation::NodeId, Common::ErrorCode> BuildReplicaFailure;
+            Common::TraceEventWriter<Common::Guid, std::int64_t, Federation::NodeId> BuildReplicaSuccess;
+            Common::TraceEventWriter<Common::Guid, std::int64_t, Federation::NodeId, Common::ErrorCode> BuildReplicaFailure;
             
-            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, int32, int64, int64 > FTUpdateBackground;
-            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, int32, int64, int64 > FTUpdateBackgroundNoise;
-            Common::TraceEventWriter<Common::Guid, FailoverUnit, FailoverUnit, std::vector<StateMachineActionUPtr>, int32, int64, int64> FTUpdateBackgroundWithOld;
+            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, std::int32_t, std::int64_t, std::int64_t > FTUpdateBackground;
+            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, std::int32_t, std::int64_t, std::int64_t > FTUpdateBackgroundNoise;
+            Common::TraceEventWriter<Common::Guid, FailoverUnit, FailoverUnit, std::vector<StateMachineActionUPtr>, std::int32_t, std::int64_t, std::int64_t> FTUpdateBackgroundWithOld;
             Common::TraceEventWriter<Common::Guid> FTUpdateInBuildQuorumLossRebuild;
             Common::TraceEventWriter<Common::Guid, FailoverUnit> FTUpdateDataLossRebuild;
             Common::TraceEventWriter<Common::Guid, FailoverUnit> FTUpdateNodeStateRemoved;
@@ -36,10 +38,10 @@ namespace Reliability
             Common::TraceEventWriter<Common::Guid, FailoverUnit> FTUpdateRebuildComplete;
             Common::TraceEventWriter<Common::Guid, FailoverUnit> FTState;
             Common::TraceEventWriter<std::wstring, std::wstring> FTStateAdmin;
-            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, int32> FTAction;
-            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, int32> FTActionDca;
+            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, std::int32_t> FTAction;
+            Common::TraceEventWriter<Common::Guid, FailoverUnit, std::vector<StateMachineActionUPtr>, std::int32_t> FTActionDca;
             Common::TraceEventWriter<Common::Guid, std::wstring, Common::TraceCorrelatedEventBase> FTMessageProcessing;
-            Common::TraceEventWriter<std::wstring, std::wstring, Federation::NodeId, int64, Common::TraceCorrelatedEventBase> FTMessageSend;
+            Common::TraceEventWriter<std::wstring, std::wstring, Federation::NodeId, std::int64_t, Common::TraceCorrelatedEventBase> FTMessageSend;
             Common::TraceEventWriter<Common::Guid, FailoverUnit> FTQuorumLoss;
             Common::TraceEventWriter<std::wstring, std::wstring> FTQuorumLossAdmin;
             Common::TraceEventWriter<Common::Guid, FailoverUnit> FTQuorumLossDuringDelete;
@@ -47,12 +49,12 @@ namespace Reliability
             Common::TraceEventWriter<Common::Guid, FailoverUnit> FTQuorumRestored;
             Common::TraceEventWriter<std::wstring> FTInBuildQuorumLoss;
             Common::TraceEventWriter<Common::Guid, Epoch> FTDataLoss;
-            Common::TraceEventWriter<Common::Guid, std::wstring, Federation::NodeId, int64, Common::TraceCorrelatedEventBase> FTMessageIgnore;
+            Common::TraceEventWriter<Common::Guid, std::wstring, Federation::NodeId, std::int64_t, Common::TraceCorrelatedEventBase> FTMessageIgnore;
 
-            Common::TraceEventWriter<std::wstring, uint64, std::wstring, std::wstring> ReconfigurationStarted;
-            Common::TraceEventWriter<std::wstring, uint64, std::wstring, std::wstring> ReconfigurationCompleted;
-            Common::TraceEventWriter<std::wstring, uint64, std::wstring> ServiceLocationUpdated;
-            Common::TraceEventWriter<std::wstring, uint64> PartitionDeleted;
+            Common::TraceEventWriter<std::wstring, std::uint64_t, std::wstring, std::wstring> ReconfigurationStarted;
+            Common::TraceEventWriter<std::wstring, std::uint64_t, std::wstring, std::wstring> ReconfigurationCompleted;
+            Common::TraceEventWriter<std::wstring, std::uint64_t, std::wstring> ServiceLocationUpdated;
+            Common::TraceEventWriter<std::wstring, std::uint64_t> PartitionDeleted;
             Common::TraceEventWriter<Common::Guid, FailoverUnit, Common::ErrorCode> FTUpdateFailureError;
             Common::TraceEventWriter<Common::Guid> FTUpdateFailureBecauseAlreadyDeleted;
 
@@ -62,8 +64,8 @@ namespace Reliability
                 LockedFailoverUnitPtr & failoverUnit,
                 std::vector<StateMachineActionUPtr> const & actions,
                 int replicaDifference,
-                int64 commitDuration,
-                int64 plbDuration) const;
+                std::int64_t commitDuration,
+                std::int64_t plbDuration) const;
 
             void TraceFTUpdateNodeStateRemoved(LockedFailoverUnitPtr & failoverUnit) const;
 
@@ -71,7 +73,7 @@ namespace Reliability
 
             void TraceFTUpdateReplicaDown(LockedFailoverUnitPtr & failoverUnit) const;
 
-            void TraceFTAction(FailoverUnit const& failoverUnit, std::vector<StateMachineActionUPtr> const& actions, int32 replicaDifference) const;
+            void TraceFTAction(FailoverUnit const& failoverUnit, std::vector<StateMachineActionUPtr> const& actions, std::int32_t replicaDifference) const;
 
         };
     }

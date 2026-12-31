@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/LargeInteger.h"
 
 namespace Common
@@ -15,7 +15,7 @@ namespace Common
     {
     public:
 
-        BigInteger(uint32 * digits, int size);
+        BigInteger(std::uint32_t * digits, int size);
 
         ~BigInteger();
 
@@ -30,7 +30,7 @@ namespace Common
     private:
 
         // digits_[0] contains the lowest bits
-        uint32 * digits_;
+        std::uint32_t * digits_;
 
         // Excluding leading zero-words
         int size_;

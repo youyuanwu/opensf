@@ -971,7 +971,7 @@ void ProcessFabricUpgradeContextAsyncOperation::TrySchedulePrepareStartRollback(
 ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadMessageBody(
     FabricVersion const & version,
     TimeSpan const replicaSetCheckTimeout,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     bool isMonitored,
     bool isManual,
     bool isRollback,

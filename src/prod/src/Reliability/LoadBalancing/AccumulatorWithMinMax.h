@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Accumulator.h"
 #include "ServiceModel/federation/NodeId.h"
 
@@ -21,8 +22,8 @@ namespace Reliability
             
             virtual ~AccumulatorWithMinMax();
 
-            __declspec (property(get = get_Min)) int64 Min;
-            int64 get_Min() const;
+            __declspec (property(get = get_Min)) std::int64_t Min;
+            std::int64_t get_Min() const;
 
             __declspec (property(get = get_MinNode)) Federation::NodeId MinNode;
             Federation::NodeId get_MinNode() const;
@@ -34,8 +35,8 @@ namespace Reliability
             __declspec (property(get = get_IsMinValid)) bool IsMinValid;
             bool get_IsMinValid() const { return minValid_; }
 
-            __declspec (property(get = get_Max)) int64 Max;
-            int64 get_Max() const;
+            __declspec (property(get = get_Max)) std::int64_t Max;
+            std::int64_t get_Max() const;
 
             // Is current maximum value valid?
             __declspec (property(get = get_IsMaxValid)) bool IsMaxValid;
@@ -54,37 +55,37 @@ namespace Reliability
             __declspec (property(get = get_NonEmptyNodeCount)) size_t NonEmptyNodeCount;
             size_t get_NonEmptyNodeCount() const { return nonEmptyNodeCount_; }
 
-            __declspec (property(get = get_NonEmptyNodeLoad)) int64 NonEmptyNodeLoad;
-            int64 get_NonEmptyNodeLoad() const { return nonEmptyNodeLoad_; }
+            __declspec (property(get = get_NonEmptyNodeLoad)) std::int64_t NonEmptyNodeLoad;
+            std::int64_t get_NonEmptyNodeLoad() const { return nonEmptyNodeLoad_; }
 
-            __declspec (property(get = get_NonBeneficialMin)) int64 NonBeneficialMin;
-            int64 get_NonBeneficialMin() const { return nonBeneficialMin_; }
+            __declspec (property(get = get_NonBeneficialMin)) std::int64_t NonBeneficialMin;
+            std::int64_t get_NonBeneficialMin() const { return nonBeneficialMin_; }
 
-            __declspec (property(get = get_NonBeneficialMax)) int64 NonBeneficialMax;
-            int64 get_NonBeneficialMax() const { return nonBeneficialMax_; }
+            __declspec (property(get = get_NonBeneficialMax)) std::int64_t NonBeneficialMax;
+            std::int64_t get_NonBeneficialMax() const { return nonBeneficialMax_; }
 
             __declspec (property(get = get_NonBeneficialCount)) size_t NonBeneficialCount;
             size_t get_NonBeneficialCount() const { return nonBeneficialCount_; }
 
             virtual void Clear();
-            virtual void AddOneValue(int64 value, int64 capacity, Federation::NodeId const & nodeId);
-            virtual void AdjustOneValue(int64 oldValue, int64 newValue, int64 capacity, Federation::NodeId const & nodeId);
+            virtual void AddOneValue(std::int64_t value, std::int64_t capacity, Federation::NodeId const & nodeId);
+            virtual void AdjustOneValue(std::int64_t oldValue, std::int64_t newValue, std::int64_t capacity, Federation::NodeId const & nodeId);
             virtual void AddEmptyNodes(size_t nodeCount);
-            virtual void AddNonEmptyLoad(int64 val);
-            virtual void AddNonBeneficialLoad(int64 val);
+            virtual void AddNonEmptyLoad(std::int64_t val);
+            virtual void AddNonBeneficialLoad(std::int64_t val);
 
         private:
-            int64 min_;
+            std::int64_t min_;
             bool minValid_;
-            int64 max_;
+            std::int64_t max_;
             bool maxValid_;
             Federation::NodeId minNode_;
             Federation::NodeId maxNode_;
             size_t emptyNodeCount_;
             size_t nonEmptyNodeCount_;
-            int64 nonEmptyNodeLoad_;
-            int64 nonBeneficialMin_;
-            int64 nonBeneficialMax_;
+            std::int64_t nonEmptyNodeLoad_;
+            std::int64_t nonBeneficialMin_;
+            std::int64_t nonBeneficialMax_;
             size_t nonBeneficialCount_;
         };
     }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <atomic>
 
 namespace Federation
@@ -98,7 +99,7 @@ namespace Federation
         void Route(
             Transport::MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             bool useExactRouting,
             Common::TimeSpan retryTimeout = Common::TimeSpan::FromSeconds(5),
             Common::TimeSpan timeout = Common::TimeSpan::FromSeconds(15));
@@ -184,9 +185,9 @@ namespace Federation
             Common::TimeSpan localTTL, 
             LeaseWrapper::LeaseAgentInstance const & remote, 
             Common::TimeSpan remoteTTL,
-            uint16 remoteVersion,
-            int64 monitorLeaseInstance,
-            int64 subjectLeaseInstance,
+            std::uint16_t remoteVersion,
+            std::int64_t monitorLeaseInstance,
+            std::int64_t subjectLeaseInstance,
             Common::Win32Long remoteArbitrationDurationUpperBound);
 
         bool LivenessQuery(FederationPartnerNodeHeader const & target);
@@ -194,11 +195,11 @@ namespace Federation
         Transport::ISendTarget::SPtr ResolveTarget(
             std::wstring const & address,
             std::wstring const & targetId,
-            uint64 instance);
+            std::uint64_t instance);
 
         Common::TimeSpan GetLeaseDuration(PartnerNode const & remotePartner, LEASE_DURATION_TYPE & durationType);
 
-        void ReportArbitrationFailure(LeaseWrapper::LeaseAgentInstance const & local, LeaseWrapper::LeaseAgentInstance const & remote, int64 monitorLeaseInstance, int64 subjectLeaseInstance, std::string const & arbitrationType);
+        void ReportArbitrationFailure(LeaseWrapper::LeaseAgentInstance const & local, LeaseWrapper::LeaseAgentInstance const & remote, std::int64_t monitorLeaseInstance, std::int64_t subjectLeaseInstance, std::string const & arbitrationType);
 
         bool IsRingNameMatched(std::wstring const & ringName) const
         {
@@ -231,7 +232,7 @@ namespace Federation
         Common::AsyncOperationSPtr OnBeginRoute(
             Transport::MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
@@ -242,7 +243,7 @@ namespace Federation
         Common::AsyncOperationSPtr OnBeginRouteRequest(
             Transport::MessageUPtr && request,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
@@ -365,7 +366,7 @@ namespace Federation
         void PreSendDepartMessageCleanup();
         void PostSendDepartMessageCleanup();
 
-        static uint64 RetrieveInstanceID(std::wstring const & dir, Federation::NodeId nodeId);
+        static std::uint64_t RetrieveInstanceID(std::wstring const & dir, Federation::NodeId nodeId);
 
         friend class RoutingTable;
         friend class JoinManager;

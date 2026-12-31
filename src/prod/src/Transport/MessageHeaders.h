@@ -99,7 +99,7 @@ namespace Transport
         BiqueChunkIterator BeginChunks();
         BiqueChunkIterator EndChunks();
 
-        uint SerializedSize(); // The total size of serialized headers, incoming plus locally added
+        unsigned int SerializedSize(); // The total size of serialized headers, incoming plus locally added
 
         // Serializes and adds the header to the collection. Allows multiple instances of the same type.
         // A message header object is serialized into byte stream in the following way: MessageHeaderId

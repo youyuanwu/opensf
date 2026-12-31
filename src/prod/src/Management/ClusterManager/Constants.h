@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -19,7 +21,7 @@ namespace Management
             static Common::GlobalWString TokenDelimeter;
             static Common::GlobalWString QualifiedTypeDelimeter;
 
-            static uint64 const InitialApplicationVersionInstance;
+            static std::uint64_t const InitialApplicationVersionInstance;
 
             // -------------------------------
             // Service Description

@@ -344,7 +344,7 @@ public:
     {
     }
 
-    static ErrorCode ActivateProcessAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ uint32 & processId)
+    static ErrorCode ActivateProcessAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ std::uint32_t & processId)
     {
         auto thisPtr = AsyncOperation::End<ActivateProcessAsyncOperation>(operation);
 
@@ -466,7 +466,7 @@ private:
     wstring const secUser_;
     wstring const applicationId_;
     wstring const appServiceId_;
-    uint32 processId_;
+    std::uint32_t processId_;
     bool isContainerHost_;
 };
 
@@ -1128,7 +1128,7 @@ public:
     ConfigureSecurityPrincipalsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
         wstring const & applicationId,
-        uint32 applicationPackageCounter,
+        std::uint32_t applicationPackageCounter,
         PrincipalsDescription const & principalsDescription,
         int const allowedUserCreationFailureCount,
         bool const configureForNode,
@@ -1249,7 +1249,7 @@ private:
     FabricActivatorClient & owner_;
     PrincipalsDescription const & principalsDescription_;
     wstring const applicationId_;
-    uint32 applicationPackageCounter_;
+    std::uint32_t applicationPackageCounter_;
     PrincipalsProviderContextUPtr principalsContext_;
     int const allowedUserCreationFailureCount_;
     bool const configureForNode_;
@@ -1699,7 +1699,7 @@ public:
     ConfigureEndpointSecurityAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
         wstring const & principalSid,
-        uint port,
+        unsigned int port,
         bool isHttps,
         bool cleanupAcls,
         wstring const & prefix,
@@ -1824,7 +1824,7 @@ private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     wstring const principalSid_;
-    uint port_;
+    unsigned int port_;
     bool isHttps_;
     bool cleanupAcls_;
     wstring prefix_;
@@ -1970,7 +1970,7 @@ private:
             Assert::CodingError("Fabric unable to communicate with FabricHost after {0} attempts", retryCount_);
         }
 
-        int64 retryTicks = (uint64)(FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks);
+        std::int64_t retryTicks = (std::uint64_t)(FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks);
         TimeSpan delay = TimeSpan::FromTicks(retryTicks);
         {
             WriteInfo(
@@ -2253,7 +2253,7 @@ public:
     CreateSymbolicLinkAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
         vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
-        uint32 flags,
+        std::uint32_t flags,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2350,7 +2350,7 @@ private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     vector<ArrayPair<wstring, wstring>> symbolicLinks_;
-    uint32 flags_;
+    std::uint32_t flags_;
 };
 
 class FabricActivatorClient::ConfigureSharedFolderACLsAsyncOperation : public AsyncOperation
@@ -2462,7 +2462,7 @@ public:
     ConfigureSBMShareAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
         vector<std::wstring> const & sidPrincipals,
-        uint32 accessMask,
+        std::uint32_t accessMask,
         wstring const & localFullPath,
         wstring const & shareName,
         TimeSpan const & timeout,
@@ -2566,7 +2566,7 @@ private:
     FabricActivatorClient & owner_;
 
     vector<std::wstring> sidPrincipals_;
-    uint32 accessMask_;
+    std::uint32_t accessMask_;
     wstring localFullPath_;
     wstring shareName_;
 };
@@ -2854,7 +2854,7 @@ public:
         wstring const & networkName,
         wstring const & nodeIpAddress,
         wstring const & instanceID,
-        int64 const & sequenceNumber,
+        std::int64_t const & sequenceNumber,
         bool const & isDelta,
         std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr> const & networkMappingTable,
         TimeSpan const & timeSpan,
@@ -2966,7 +2966,7 @@ private:
     wstring networkName_;
     wstring nodeIpAddress_;
     wstring instanceID_;
-    int64 sequenceNumber_;
+    std::int64_t sequenceNumber_;
     bool isDelta_;
     std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr> networkMappingTable_;
 };
@@ -3392,10 +3392,10 @@ public:
     ConfigureResourceACLsAsyncOperation(
         /* [in] */ FabricActivatorClient & owner,
         vector<wstring> const & sids,
-        uint32 accessMask,
+        std::uint32_t accessMask,
         vector<CertificateAccessDescription> const & certificateAccessDescriptions,
         vector<wstring> const & applicationFolders,
-        uint32 applicationCounter,
+        std::uint32_t applicationCounter,
         wstring const & nodeId,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -3511,8 +3511,8 @@ private:
     vector<wstring>  sids_;
     vector<CertificateAccessDescription> const & certificateAccessDescription_;
     vector<wstring> const & applicationFolders_;
-    uint32 accessMask_;
-    uint32 applicationCounter_;
+    std::uint32_t accessMask_;
+    std::uint32_t applicationCounter_;
     wstring nodeId_;
 };
 
@@ -3620,7 +3620,7 @@ private:
     {
         retryCount_++;
 
-        int64 retryTicks = HostingConfig::GetConfig().ContainerImageDownloadBackoff.Ticks;
+        std::int64_t retryTicks = HostingConfig::GetConfig().ContainerImageDownloadBackoff.Ticks;
         TimeSpan delay = TimeSpan::FromTicks(retryTicks);
         {
             WriteInfo(
@@ -4100,7 +4100,7 @@ FabricActivatorClient::FabricActivatorClient(
     /* [in] */ HostingSubsystem & hosting,
     wstring const & nodeId,
     wstring const & fabricBinFolder,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
     : RootedObject(root)
     , hosting_(hosting)
     , fabricBinFolder_(fabricBinFolder)
@@ -4356,7 +4356,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginActivateProcess(
         parent);
 }
 
-ErrorCode FabricActivatorClient::EndActivateProcess(Common::AsyncOperationSPtr const & operation, /* [out] */ uint32 & processId)
+ErrorCode FabricActivatorClient::EndActivateProcess(Common::AsyncOperationSPtr const & operation, /* [out] */ std::uint32_t & processId)
 {
     return ActivateProcessAsyncOperation::End(operation, processId);
 }
@@ -4613,7 +4613,7 @@ void FabricActivatorClient::ProcessPublishNetworkTablesRequest(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipals(
     wstring const & applicationId,
-    uint32 applicationPackageCounter,
+    std::uint32_t applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -4642,7 +4642,7 @@ ErrorCode FabricActivatorClient::EndConfigureSecurityPrincipals(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipalsForNode(
     wstring const & applicationId,
-    uint32 applicationPackageCounter,
+    std::uint32_t applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     int allowedUserCreationFailureCount,
     bool updateExisting,
@@ -4744,7 +4744,7 @@ ErrorCode FabricActivatorClient::EndDeleteApplicationFolder(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSMBShare(
     std::vector<std::wstring> const & sidPrincipals,
-    uint32 accessMask,
+    std::uint32_t accessMask,
     std::wstring const & localFullPath,
     std::wstring const & shareName,
     TimeSpan timeout,
@@ -4770,7 +4770,7 @@ ErrorCode FabricActivatorClient::EndConfigureSMBShare(Common::AsyncOperationSPtr
 
 AsyncOperationSPtr FabricActivatorClient::BeginCreateSymbolicLink(
     vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
-    uint32 flags,
+    std::uint32_t flags,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4862,7 +4862,7 @@ ErrorCode FabricActivatorClient::EndFabricUpgrade(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureEndpointSecurity(
     wstring const & principalSid,
-    uint port,
+    unsigned int port,
     bool isHttps,
     bool cleanupAcls,
     wstring const & prefix,
@@ -4958,10 +4958,10 @@ ErrorCode FabricActivatorClient::EndConfigureEndpointCertificateAndFirewallPolic
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureResourceACLs(
     vector<wstring> const & sids,
-    uint32 accessMask,
+    std::uint32_t accessMask,
     vector<CertificateAccessDescription> const & certificateAccessDescriptions,
     vector<wstring> const & applicationFolders,
-    uint32 applicationCounter,
+    std::uint32_t applicationCounter,
     wstring const & nodeId,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -5113,7 +5113,7 @@ Common::ErrorCode FabricActivatorClient::EndUpdateRoutes(Common::AsyncOperationS
 
 ErrorCode FabricActivatorClient::ConfigureEndpointSecurity(
     wstring const & principalSid,
-    uint port,
+    unsigned int port,
     bool isHttps,
     bool cleanupAcls,
     wstring const & servicePackageId,

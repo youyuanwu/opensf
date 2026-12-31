@@ -544,7 +544,7 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
         }
         return false;
     }
-    uint32 dumpType;
+    std::uint32_t dumpType;
     if (!key.GetValue(DumpTypeValueName, dumpType))
     {
         if ((key.Error != opensf::abi::ErrorPathNotFound) && (key.Error != opensf::abi::ErrorFileNotFound))

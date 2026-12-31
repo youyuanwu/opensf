@@ -947,7 +947,7 @@ bool Replicator::VerifyIsPrimaryAndAccessGrantedCallerHoldsLock(
 ServiceModel::ReplicatorQueueStatus Replicator::GetReplicatorQueueStatusForQuery(
     OperationQueue const & queue)
 {
-    uint queueFullPercent = GetQueueFullPercentage(queue);
+    unsigned int queueFullPercent = GetQueueFullPercentage(queue);
 
     return ServiceModel::ReplicatorQueueStatus(
         queueFullPercent,
@@ -958,7 +958,7 @@ ServiceModel::ReplicatorQueueStatus Replicator::GetReplicatorQueueStatusForQuery
         queue.LastSequenceNumber);
 }
 
-uint Replicator::GetQueueFullPercentage(
+unsigned int Replicator::GetQueueFullPercentage(
     OperationQueue const & queue)
 {
     double queueFullMemoryPercent = 0.0;
@@ -986,11 +986,11 @@ uint Replicator::GetQueueFullPercentage(
         }
     }
 
-    uint queueFullPercent = 0;
+    unsigned int queueFullPercent = 0;
     // Use the higher of the 2 percentages calculated above
     queueFullPercent = queueFullMemoryPercent > queueFullNumberOfOpsPercent ?
-        static_cast<uint>(queueFullMemoryPercent * 100) :
-        static_cast<uint>(queueFullNumberOfOpsPercent * 100);
+        static_cast<unsigned int>(queueFullMemoryPercent * 100) :
+        static_cast<unsigned int>(queueFullNumberOfOpsPercent * 100);
 
     TESTASSERT_IF(queueFullPercent > 100, "QueueFull Percentage cannot be greater than 100");
 

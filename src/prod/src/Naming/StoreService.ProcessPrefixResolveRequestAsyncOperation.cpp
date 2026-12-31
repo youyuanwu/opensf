@@ -201,7 +201,7 @@ namespace Naming
             nameString = currentPrefix_.ToString())
         {
             HierarchyNameData nameData;
-            int64 nameSequenceNumber = -1;
+            std::int64_t nameSequenceNumber = -1;
 
             error = this->Store.TryReadData(
                 txSPtr,

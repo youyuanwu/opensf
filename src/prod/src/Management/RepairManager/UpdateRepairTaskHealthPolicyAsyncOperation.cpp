@@ -75,7 +75,7 @@ AsyncOperationSPtr UpdateRepairTaskHealthPolicyAsyncOperation::BeginAcceptReques
 
 ErrorCode UpdateRepairTaskHealthPolicyAsyncOperation::EndAcceptRequest(AsyncOperationSPtr const & operation)
 {
-    int64 commitVersion = 0;
+    std::int64_t commitVersion = 0;
     ErrorCode error = this->Replica.EndAcceptUpdateRepairTaskHealthPolicy(operation, commitVersion);
 
     if (error.IsSuccess())

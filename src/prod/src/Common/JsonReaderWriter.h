@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <stdexcept>
@@ -18,7 +19,6 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricConfigVersion.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/JsonBackend.h"
 #include "Common/LargeInteger.h"
 #include "Common/ParameterValidator.h"
@@ -79,34 +79,34 @@ namespace Common
             WRITE_PROPERTY_VALUE(BoolValue, bValue);
         }
 
-        SfResult Visit(wchar_t const * pszName, int64 nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::int64_t nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
-            std::wstring strValue = StringUtility::ToWString<int64>(nValue);
+            std::wstring strValue = StringUtility::ToWString<std::int64_t>(nValue);
 
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
         }
 
-        SfResult Visit(wchar_t const * pszName, uint64 nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::uint64_t nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
-            std::wstring strValue = StringUtility::ToWString<uint64>(nValue);
+            std::wstring strValue = StringUtility::ToWString<std::uint64_t>(nValue);
 
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
         }
 
-        SfResult Visit_Int64AsNum(wchar_t const * pszName, uint64 nValue, bool condition = true)
+        SfResult Visit_Int64AsNum(wchar_t const * pszName, std::uint64_t nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(UIntValue, nValue);
         }
 
-        SfResult Visit_Int64AsNum(wchar_t const * pszName, int64 nValue, bool condition = true)
+        SfResult Visit_Int64AsNum(wchar_t const * pszName, std::int64_t nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -211,7 +211,7 @@ namespace Common
             }
             else
             {
-                strValue = StringUtility::ToWString<int64>(dateTimeValue.get_Ticks());
+                strValue = StringUtility::ToWString<std::int64_t>(dateTimeValue.get_Ticks());
             }
 
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
@@ -229,7 +229,7 @@ namespace Common
             }
             else
             {
-                strValue = StringUtility::ToWString<int64>(timeSpanValue.TotalMilliseconds());
+                strValue = StringUtility::ToWString<std::int64_t>(timeSpanValue.TotalMilliseconds());
             }
 
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
@@ -503,10 +503,10 @@ namespace Common
         }
 
         INTRINSIC_SPECIALIZATION(unsigned char)
-        INTRINSIC_SPECIALIZATION(int64)
+        INTRINSIC_SPECIALIZATION(std::int64_t)
         INTRINSIC_SPECIALIZATION(unsigned int)
         INTRINSIC_SPECIALIZATION(bool)
-        INTRINSIC_SPECIALIZATION(uint64)
+        INTRINSIC_SPECIALIZATION(std::uint64_t)
         INTRINSIC_SPECIALIZATION(double)
         INTRINSIC_SPECIALIZATION(int)
 #undef INTRINSIC_SPECIALIZATION

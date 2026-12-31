@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -32,7 +34,7 @@ namespace Reliability
                     ServiceModel::QueryArgumentMap const & queryArgs,
                     /* [out] */ std::wstring & serviceManifestName,
                     /* [out] */ FailoverUnitId & failoverUnitId,
-                    /* [out] */ int64 & replicaId);
+                    /* [out] */ std::int64_t & replicaId);
 
                 void OnCompleteSendResponse(
                     std::wstring const & activityId,

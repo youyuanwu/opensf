@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class Application2 : 
@@ -52,8 +54,8 @@ namespace Hosting2
 
         bool IsActiveInVersion(ServiceModel::ApplicationVersion const & thisVersion) const;
 
-        __declspec(property(get=get_InstanceId)) int64 const InstanceId;
-        int64 const get_InstanceId() const;
+        __declspec(property(get=get_InstanceId)) std::int64_t const InstanceId;
+        std::int64_t const get_InstanceId() const;
 
         ServiceModel::DeployedApplicationQueryResult GetDeployedApplicationQueryResult();
 
@@ -138,7 +140,7 @@ namespace Hosting2
             /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
 
         void OnServiceTypeRegistrationNotFound(
-            uint64 const registrationTableVersion,
+            std::uint64_t const registrationTableVersion,
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId);
 
@@ -156,7 +158,7 @@ namespace Hosting2
             ServiceModel::ApplicationVersion const & appVersion,
             /* [out] */ ServiceModel::ApplicationPackageDescription & appPackageDescription);
 
-        uint64 GetActiveStatesMask() const;
+        std::uint64_t GetActiveStatesMask() const;
 
     private:
         class ActivateAsyncOperation;
@@ -178,7 +180,7 @@ namespace Hosting2
 
         ServiceModel::ApplicationIdentifier const id_;
         std::wstring const appName_;
-        int64 const instanceId_;
+        std::int64_t const instanceId_;
         ServiceModel::ApplicationVersion version__;
         ServiceModel::ApplicationPackageDescription packageDescription__;
         VersionedApplicationSPtr versionedApplication__;

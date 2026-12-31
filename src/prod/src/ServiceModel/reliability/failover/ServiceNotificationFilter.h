@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceNotificationFilter : public Serialization::FabricSerializable
@@ -15,8 +17,8 @@ namespace Reliability
         ServiceNotificationFilter(ServiceNotificationFilter &&);
         ServiceNotificationFilter(Common::NamingUri const &, ServiceNotificationFilterFlags const & flags);
 
-        __declspec(property(get=get_FilterId)) uint64 FilterId;
-        uint64 get_FilterId() const { return filterId_; }
+        __declspec(property(get=get_FilterId)) std::uint64_t FilterId;
+        std::uint64_t get_FilterId() const { return filterId_; }
 
         __declspec(property(get=get_Name)) Common::NamingUri const & Name;
         Common::NamingUri const & get_Name() const { return name_; }
@@ -30,7 +32,7 @@ namespace Reliability
         __declspec(property(get=get_IsPrimaryOnly)) bool IsPrimaryOnly;
         bool get_IsPrimaryOnly() const { return flags_.IsPrimaryOnlySet(); }
 
-        void SetFilterId(uint64 id) { filterId_ = id; }
+        void SetFilterId(std::uint64_t id) { filterId_ = id; }
 
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_NOTIFICATION_FILTER_DESCRIPTION const &);
 
@@ -41,7 +43,7 @@ namespace Reliability
         FABRIC_FIELDS_03(filterId_, name_, flags_);
 
     private:
-        uint64 filterId_;
+        std::uint64_t filterId_;
         Common::NamingUri name_;
         ServiceNotificationFilterFlags flags_;
     };

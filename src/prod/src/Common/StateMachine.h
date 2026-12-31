@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
@@ -26,22 +26,22 @@ namespace Common
         DENY_COPY(StateMachine)
     
     public:
-        static const uint64 Aborted = 1;
+        static const std::uint64_t Aborted = 1;
     
     public:
         virtual ~StateMachine();
         void Abort();
-        uint64 GetState() const;
-        void GetStateAndRefCount(/* [out] */ uint64 & state, /* [out] */ uint64 & refCount) const;
-        virtual std::wstring StateToString(uint64 const state) const;
+        std::uint64_t GetState() const;
+        void GetStateAndRefCount(/* [out] */ std::uint64_t & state, /* [out] */ std::uint64_t & refCount) const;
+        virtual std::wstring StateToString(std::uint64_t const state) const;
 
         Common::AsyncOperationSPtr BeginWaitForTransition(
-            uint64 const targetStateMask,
+            std::uint64_t const targetStateMask,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) const;
         Common::AsyncOperationSPtr BeginWaitForTransition(
-            uint64 const targetStateMask,
+            std::uint64_t const targetStateMask,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) const;
         Common::ErrorCode EndWaitForTransition(
@@ -60,17 +60,17 @@ namespace Common
         Common::AsyncOperationSPtr const & operation);
 
     protected:
-        StateMachine(uint64 initialState);
+        StateMachine(std::uint64_t initialState);
 
-        Common::ErrorCode TransitionTo(uint64 target, uint64 entryMask);
-        Common::ErrorCode TransitionTo(uint64 target, uint64 entryMask, /* [out] */ uint64 & before);
-        uint64 GetState_CallerHoldsLock() const;
-        uint64 GetRefCount_CallerHoldsLock() const;
+        Common::ErrorCode TransitionTo(std::uint64_t target, std::uint64_t entryMask);
+        Common::ErrorCode TransitionTo(std::uint64_t target, std::uint64_t entryMask, /* [out] */ std::uint64_t & before);
+        std::uint64_t GetState_CallerHoldsLock() const;
+        std::uint64_t GetRefCount_CallerHoldsLock() const;
         virtual void OnAbort() = 0;
-        virtual uint64 GetAbortEntryMask() const = 0;
-        virtual uint64 GetTerminalStatesMask() const = 0;
+        virtual std::uint64_t GetAbortEntryMask() const = 0;
+        virtual std::uint64_t GetTerminalStatesMask() const = 0;
 
-        virtual uint64 GetRefCountedStatesMask();
+        virtual std::uint64_t GetRefCountedStatesMask();
 
          __declspec(property(get=get_Lock)) Common::RwLock & Lock;
         Common::RwLock & get_Lock() const { return this->lock_; }
@@ -79,15 +79,15 @@ namespace Common
         void TransitionToAborted();
         void CancelTransitionWaiters();
         
-        bool IsRefCountedState(uint64 state);
+        bool IsRefCountedState(std::uint64_t state);
 
         class TransitionWaitAsyncOperation;
         
     private:
         mutable Common::RwLock lock_;
         mutable std::map<std::wstring, Common::AsyncOperationSPtr> transitionWaiters_;
-        uint64 current_;
-        uint64 currentRefCount_;
+        std::uint64_t current_;
+        std::uint64_t currentRefCount_;
         bool abortCalled_;
         std::wstring traceId_;
     };

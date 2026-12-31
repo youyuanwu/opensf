@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -26,7 +28,7 @@ namespace Reliability
                 Common::ErrorCode GetReplicaQueryResult(
                     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
                     std::wstring const & serviceManifestName,
-                    int64 const & replicaId,
+                    std::int64_t const & replicaId,
                     /* [out] */ std::wstring & runtimeId,
                     /* [out] */ FailoverUnitDescription & failoverUnitDescription,
                     /* [out] */ ReplicaDescription & replicaDescription,

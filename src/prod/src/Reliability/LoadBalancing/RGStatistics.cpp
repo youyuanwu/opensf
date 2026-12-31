@@ -43,7 +43,7 @@ void ResourceMetricStatistics::ProcessServicePackage(ServicePackageDescription c
     }
 }
 
-void ResourceMetricStatistics::RemoveResourceTotal(uint64_t res)
+void ResourceMetricStatistics::RemoveResourceTotal(std::uint64_t res)
 {
     TESTASSERT_IF(resourceTotal_ < res,
         "RGStatistics: Trying to remove more resource ({1}) than available ({2})",
@@ -58,7 +58,7 @@ std::string ResourceMetricStatistics::AddField(Common::TraceEvent & traceEvent, 
     size_t index = 0;
 
     traceEvent.AddEventField<double>(format, name + ".resourceUsed", index);
-    traceEvent.AddEventField<uint64_t>(format, name + ".totalResource", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".totalResource", index);
 
     traceEvent.AddEventField<double>(format, name + ".minRequest", index);
     traceEvent.AddEventField<double>(format, name + ".maxRequest", index);
@@ -242,11 +242,11 @@ string RGStatistics::AddField(Common::TraceEvent & traceEvent, string const & na
     string format = "ServicePackages={0}\r\nGovernedServicePackages={1}\r\nExclusiveServiceCount={2}\r\nSharedServiceCount={3}\r\nAutoDetectResources=({4})\r\nCpuCores=({5})\r\nMemoryInMB=({6})";
     size_t index = 0;
 
-    traceEvent.AddEventField<uint64_t>(format, name + ".servicePackageCount", index);
-    traceEvent.AddEventField<uint64_t>(format, name + ".governedServicePackageCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".servicePackageCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".governedServicePackageCount", index);
 
-    traceEvent.AddEventField<uint64_t>(format, name + ".exclusiveServiceCount", index);
-    traceEvent.AddEventField<uint64_t>(format, name + ".sharedServiceCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".exclusiveServiceCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".sharedServiceCount", index);
 
     traceEvent.AddEventField<bool>(format, name + ".autoDetectResources", index);
 

@@ -30,7 +30,7 @@ MockServiceTableEntryCache::MockServiceTableEntryCache()
     cacheIndex_ = make_unique<NotificationCacheIndex>(generation_.ToString());
 }
 
-MockServiceTableEntryCache::MockServiceTableEntryCache(uint64 generation)
+MockServiceTableEntryCache::MockServiceTableEntryCache(std::uint64_t generation)
     : handler_()
     , handlerLock_()
     , generation_(generation, NodeId::MinNodeId)
@@ -68,7 +68,7 @@ MatchedServiceTableEntryMap MockServiceTableEntryCache::GetUpdatesCallerHoldsCac
     VersionRangeCollectionSPtr const & clientVersions,
     /* [out] */ GenerationNumber & cacheGeneration,
     /* [out] */ VersionRangeCollectionSPtr & cacheVersions,
-    /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
+    /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
 {
     auto results = cacheIndex_->GetMatches(
         activityId,
@@ -86,7 +86,7 @@ MatchedServiceTableEntryMap MockServiceTableEntryCache::GetUpdatesCallerHoldsCac
 
 void MockServiceTableEntryCache::GetUpdateMetadata(
     /* [out] */ GenerationNumber & cacheGeneration,
-    /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
+    /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
 {
     cacheGeneration = generation_;
     lastDeletedEmptyPartitionVersion = cacheIndex_->GetLastDeletedEmptyPartitionVersion();
@@ -96,7 +96,7 @@ void MockServiceTableEntryCache::GetDeletedVersions(
     GenerationNumber const & clientGeneration,
     vector<VersionedConsistencyUnitId> const & partitionsTocheck,
     /* [out] */ GenerationNumber & cacheGeneration,
-    /* [out] */ vector<int64> & deletedVersions)
+    /* [out] */ vector<std::int64_t> & deletedVersions)
 {
     cacheGeneration = generation_;
 
@@ -106,7 +106,7 @@ void MockServiceTableEntryCache::GetDeletedVersions(
     }
     else
     {
-        deletedVersions = vector<int64>();
+        deletedVersions = vector<std::int64_t>();
     }
 }
 

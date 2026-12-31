@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 import opensf.failover.events;
 import opensf.failover.nodes;
 
 using namespace Reliability;
 
-void NodeFabricUpgradeReplyMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void NodeFabricUpgradeReplyMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->NodeFabricUpgradeReplyMessageBody(contextSequenceId, versionInstance_);
 }

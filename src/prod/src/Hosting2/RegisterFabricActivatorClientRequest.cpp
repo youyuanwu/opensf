@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -21,9 +20,9 @@ RegisterFabricActivatorClientRequest::RegisterFabricActivatorClientRequest()
 }
 
 RegisterFabricActivatorClientRequest::RegisterFabricActivatorClientRequest(
-    uint32 parentProcessId,
+    std::uint32_t parentProcessId,
     wstring const & nodeId,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
     : parentProcessId_(parentProcessId),
     nodeId_(nodeId),
     nodeInstanceId_(nodeInstanceId)

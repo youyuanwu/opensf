@@ -33,15 +33,15 @@ EntitySet::~EntitySet()
 {
 }
 
-uint64 EntitySet::AddEntity(Infrastructure::EntityEntryBaseSPtr const & entity)
+std::uint64_t EntitySet::AddEntity(Infrastructure::EntityEntryBaseSPtr const & entity)
 {
-    uint64 rv = 0;
+    std::uint64_t rv = 0;
 
     {
         AcquireWriteLock grab(lock_);
         auto inserted = entities_.insert(entity).second;
         TESTASSERT_IF(!inserted, "attempted to add a duplicate entity into a set {0} {1}", displayName_, entity->GetEntityIdForTrace());
-        rv = static_cast<uint64>(entities_.size());
+        rv = static_cast<std::uint64_t>(entities_.size());
     }
 
     if (perfData_ != nullptr)
@@ -52,15 +52,15 @@ uint64 EntitySet::AddEntity(Infrastructure::EntityEntryBaseSPtr const & entity)
     return rv;
 }
 
-uint64 EntitySet::RemoveEntity(Infrastructure::EntityEntryBaseSPtr const & entity)
+std::uint64_t EntitySet::RemoveEntity(Infrastructure::EntityEntryBaseSPtr const & entity)
 {
-    uint64 rv = 0;
+    std::uint64_t rv = 0;
 
     {
         AcquireWriteLock grab(lock_);
         auto countErased = entities_.erase(entity);
         TESTASSERT_IF(countErased != 1, "attempted to remove an entity not in the set {0} {1}", displayName_, entity->GetEntityIdForTrace());
-        rv = static_cast<uint64>(entities_.size());
+        rv = static_cast<std::uint64_t>(entities_.size());
     }
 
     if (perfData_ != nullptr)
@@ -125,7 +125,7 @@ void EntitySet::ChangeSetMembershipAction::OnPerformAction(
     auto & set = data.Set;
     auto timer = data.Timer;
 
-    uint64 size = 0;
+    std::uint64_t size = 0;
 
     if (addToSet_)
     {

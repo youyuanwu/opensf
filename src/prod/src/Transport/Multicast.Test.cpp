@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
+#include <cstdint>
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/Message.h"
 #include "Transport/MessageHeadersCollection.h"
@@ -117,7 +118,7 @@ namespace TransportUnitTest
         DENY_COPY(MulticastSender)
 
     public:
-        __declspec(property(get=get_SentMessageCount)) int32 SentMessageCount;
+        __declspec(property(get=get_SentMessageCount)) std::int32_t SentMessageCount;
         __declspec(property(get=get_TestBody)) TestMessageBody const & TestBody;
         __declspec(property(get=get_TestHeaders)) MessageHeadersCollection & TestHeaders;
 
@@ -178,7 +179,7 @@ namespace TransportUnitTest
             sentMessageCount_++;
         }
 
-        int32 get_SentMessageCount() const
+        std::int32_t get_SentMessageCount() const
         {
             return sentMessageCount_.load();
         }
@@ -227,7 +228,7 @@ namespace TransportUnitTest
     public:
         __declspec(property(get=get_Address)) wstring const & Address;
         __declspec(property(get=get_Index)) size_t Index;
-        __declspec(property(get=get_ReceivedMessageCount)) int32 ReceivedMessageCount;
+        __declspec(property(get=get_ReceivedMessageCount)) std::int32_t ReceivedMessageCount;
         __declspec(property(get=get_ReceivedMessages)) vector<MessageUPtr> const & ReceivedMessages;
 
         Receiver(wstring const & address, size_t index = 0, bool storeMessages = false)
@@ -253,7 +254,7 @@ namespace TransportUnitTest
             receivedMessageCount_++;
         }
 
-        int32 get_ReceivedMessageCount() const
+        std::int32_t get_ReceivedMessageCount() const
         {
             return receivedMessageCount_.load();
         }

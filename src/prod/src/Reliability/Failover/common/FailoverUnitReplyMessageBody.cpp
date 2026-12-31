@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -20,7 +19,7 @@ void FailoverUnitReplyMessageBody::WriteTo(Common::TextWriter& w, Common::Format
     errorCode_.WriteTo(w, options);
 }
 
-void FailoverUnitReplyMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void FailoverUnitReplyMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->FailoverUnitReplyMessageBody(contextSequenceId, fudesc_, errorCode_);
 }

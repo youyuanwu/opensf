@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStore::Enumeration 
@@ -21,7 +23,7 @@ namespace Store
         virtual ~Enumeration();
 
         virtual Common::ErrorCode MoveNext();
-        virtual Common::ErrorCode CurrentOperationLSN(/* [out] */ int64 & lsn);
+        virtual Common::ErrorCode CurrentOperationLSN(/* [out] */ std::int64_t & lsn);
         virtual Common::ErrorCode CurrentLastModifiedFILETIME(/* [out] */ FILETIME & fileTime);
         virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(/* [out] */ FILETIME & fileTime);
         virtual Common::ErrorCode CurrentType(/* [out] */ std::wstring & buffer);

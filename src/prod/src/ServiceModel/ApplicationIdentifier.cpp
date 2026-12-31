@@ -7,7 +7,6 @@
 #include "Common/EnvironmentMap.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
@@ -40,7 +39,7 @@ ApplicationIdentifier::ApplicationIdentifier()
 
 ApplicationIdentifier::ApplicationIdentifier(
     wstring const & applicationTypeName, 
-    uint32 applicationNumber)
+    std::uint32_t applicationNumber)
     : applicationTypeName_(applicationTypeName),
     applicationNumber_(applicationNumber)
 {
@@ -173,8 +172,8 @@ ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, /*
 
         wstring applicationTypeName = applicationIdStr.substr(0, pos - Delimiter->length() + 1);
         wstring applicationNumberStr = applicationIdStr.substr(pos + 1);
-        uint32 appNumber;
-        if (!StringUtility::TryFromWString<uint32>(applicationNumberStr, appNumber))
+        std::uint32_t appNumber;
+        if (!StringUtility::TryFromWString<std::uint32_t>(applicationNumberStr, appNumber))
         {
             TraceNoise(
                 TraceTaskCodes::ServiceModel,
@@ -212,7 +211,7 @@ string ApplicationIdentifier::AddField(Common::TraceEvent & traceEvent, std::str
     traceEvent.AddField<bool>(name + ".isEmpty");
     traceEvent.AddField<std::wstring>(name + ".typeName");
     traceEvent.AddField<std::wstring>(name + ".delimiter");
-    traceEvent.AddField<uint32>(name + ".applicationNumber");
+    traceEvent.AddField<std::uint32_t>(name + ".applicationNumber");
 
     return "isEmpty={0};appId={1}{2}{3}";
 }
@@ -222,5 +221,5 @@ void ApplicationIdentifier::FillEventData(Common::TraceEventContext & context) c
     context.Write<bool>(IsEmpty());
     context.Write<std::wstring>(applicationTypeName_);
     context.Write<std::wstring>(Delimiter);
-    context.WriteCopy<uint32>(static_cast<uint32>(applicationNumber_));
+    context.WriteCopy<std::uint32_t>(static_cast<std::uint32_t>(applicationNumber_));
 }

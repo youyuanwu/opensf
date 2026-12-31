@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -114,13 +113,13 @@ namespace Common
     } \
 
 #define BEGIN_DECLARE_FLAGS_CLASS( ClassName ) \
-    BEGIN_DECLARE_T_FLAGS_CLASS( uint, ClassName ) \
+    BEGIN_DECLARE_T_FLAGS_CLASS( unsigned int, ClassName ) \
 
 #define BEGIN_DEFINE_FLAG_CLASS( ClassName, FirstFlag, LastFlag ) \
-    BEGIN_DEFINE_T_FLAG_CLASS( uint, ClassName, FirstFlag, LastFlag) \
+    BEGIN_DEFINE_T_FLAG_CLASS( unsigned int, ClassName, FirstFlag, LastFlag) \
 
 #define IDL_FLAG_TYPE_CONVERSIONS( PublicType ) \
-    IDL_T_FLAG_TYPE_CONVERSIONS( uint, PublicType ) \
+    IDL_T_FLAG_TYPE_CONVERSIONS( unsigned int, PublicType ) \
 
     template <typename T>
     class FlagsBase : public Serialization::FabricSerializable

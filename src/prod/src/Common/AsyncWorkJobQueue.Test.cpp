@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncWorkJobQueue.h"
+#include <cstdint>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncWorkJobItem.h"
@@ -12,7 +13,6 @@
 #include "Common/Config.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/JobQueueConfigSettingsHolder.h"
 #include "Common/JobQueueDequePolicyHelper.h"
 #include "Common/Threadpool.h"
@@ -245,7 +245,7 @@ namespace Common
                 }
             }
 
-            void Wait(uint64 sequenceNumber, AsyncWorkJobItemState::Enum state)
+            void Wait(std::uint64_t sequenceNumber, AsyncWorkJobItemState::Enum state)
             {
                 if (event_)
                 {
@@ -255,7 +255,7 @@ namespace Common
                 }
             }
 
-            void Set(uint64 sequenceNumber)
+            void Set(std::uint64_t sequenceNumber)
             {
                 if (event_)
                 {
@@ -391,7 +391,7 @@ namespace Common
             TestAsyncWorkJobItem syncJobItem(jobRoot, true, false, false, false);
             syncJobItem.CheckState(AsyncWorkJobItemState::NotStarted);
 
-            auto state = syncJobItem.ProcessJob([](uint64){ expect(false) << "The sync jobs should not call the callback" << fatal; });
+            auto state = syncJobItem.ProcessJob([](std::uint64_t){ expect(false) << "The sync jobs should not call the callback" << fatal; });
             expect(state == AsyncWorkJobItemState::CompletedSync) << fatal;
             syncJobItem.CheckState(AsyncWorkJobItemState::CompletedSync);
         }
@@ -403,7 +403,7 @@ namespace Common
             TestAsyncWorkJobItem asyncJobItem(jobRoot, false, false, false, false);
             asyncJobItem.CheckState(AsyncWorkJobItemState::NotStarted);
             auto state = asyncJobItem.ProcessJob(
-                [&asyncJobItem, jobRoot](uint64 sequenceNumber)
+                [&asyncJobItem, jobRoot](std::uint64_t sequenceNumber)
                 {
                     Trace.WriteInfo("TestAsyncWorkJobItemStateTransitions", "{0}: callback invoked, call ProcessJob, state {1}", sequenceNumber, asyncJobItem.State);
                     asyncJobItem.ProcessJob(nullptr);

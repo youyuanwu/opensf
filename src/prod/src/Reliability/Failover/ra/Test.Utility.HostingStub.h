@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "RATestPointers.h"
 
 namespace Reliability
@@ -221,7 +223,7 @@ namespace Reliability
                     ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
                     Reliability::ServiceDescription const & serviceDescription,
                     ServiceModel::ServicePackageActivationContext const & activationContext,
-                    /* [out] */ uint64 & sequenceNumber,
+                    /* [out] */ std::uint64_t & sequenceNumber,
                     /* [out] */ Hosting2::ServiceTypeRegistrationSPtr & registration) override
                 {
                     sequenceNumber = 0;
@@ -519,7 +521,7 @@ namespace Reliability
                 }
 
                 Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-                    int64,
+                    std::int64_t,
                     std::wstring,
                     std::wstring,
                     std::wstring,
@@ -532,7 +534,7 @@ namespace Reliability
                 }
                 
                 Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-                    int64,
+                    std::int64_t,
                     std::wstring const &,
                     std::wstring const &,
 					std::wstring const &,
@@ -562,7 +564,7 @@ namespace Reliability
                     Common::Assert::CodingError("NotImpl");
                 }
 
-                uint64 GetResourceNodeCapacity(std::wstring const&) const
+                std::uint64_t GetResourceNodeCapacity(std::wstring const&) const
                 {
                     Common::Assert::CodingError("NotImpl");
                 }
@@ -595,7 +597,7 @@ namespace Reliability
                     ServiceModel::VersionedServiceTypeIdentifier const & ,
                     Reliability::ServiceDescription const & ,
                     ServiceModel::ServicePackageActivationContext const & ,
-                    /* [out] */ uint64 & sequenceNumber,
+                    /* [out] */ std::uint64_t & sequenceNumber,
                     /* [out] */ Hosting2::ServiceTypeRegistrationSPtr & registration) override
                 {
                     sequenceNumber = 0;
@@ -836,7 +838,7 @@ namespace Reliability
                 }
 
                 Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-                    int64,
+                    std::int64_t,
                     std::wstring,
                     std::wstring,
                     std::wstring,
@@ -849,7 +851,7 @@ namespace Reliability
                 }
                 
                 Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-                    int64,
+                    std::int64_t,
                     std::wstring const &,
                     std::wstring const &,
                     std::wstring const &,
@@ -879,7 +881,7 @@ namespace Reliability
                     Common::Assert::CodingError("NotImpl");
                 }
 
-                uint64 GetResourceNodeCapacity(std::wstring const&) const
+                std::uint64_t GetResourceNodeCapacity(std::wstring const&) const
                 {
                     Common::Assert::CodingError("NotImpl");
                 }

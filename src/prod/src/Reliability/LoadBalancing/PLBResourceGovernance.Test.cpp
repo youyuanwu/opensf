@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Config.h"
+#include <cstdint>
 #include "TestFM.h"
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/ServicePackageResourceGovernanceDescription.h"
@@ -29,8 +30,8 @@ namespace PlacementAndLoadBalancingUnitTest
         FABRIC_FIELDS_03(IsGoverned, CpuCores, MemoryInMB);
 
         bool IsGoverned;
-        uint CpuCores; 
-        uint MemoryInMB;
+        unsigned int CpuCores;
+        unsigned int MemoryInMB;
     };
 
     class TestResorceGovernance
@@ -52,7 +53,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         shared_ptr<TestFM> fm_;
 
-        void VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, int64 expectedReservedLoadUsed, Federation::NodeId nodeId);
+        void VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, std::int64_t expectedReservedLoadUsed, Federation::NodeId nodeId);
         void VerifyServicePackageReplicaNumber(ServiceModel::ServicePackageIdentifier const& servicePackageIdentifier,
             int exclusiveRegularReplicaCount,
             int sharedRegularReplicaCount,
@@ -5052,10 +5053,10 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(sharedDisappearReplicaCount == expectedSharedDisappearReplicaCount) << fatal;
     }
 
-    void TestResorceGovernance::VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, int64 expectedReservedLoad, Federation::NodeId nodeId)
+    void TestResorceGovernance::VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, std::int64_t expectedReservedLoad, Federation::NodeId nodeId)
     {
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        int64 reservedLoad(0);
+        std::int64_t reservedLoad(0);
 
         plbTestHelper.GetReservedLoadNode(metricName, reservedLoad, nodeId);
 

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Win32Types.h"
 
 namespace Hosting2
@@ -20,7 +21,7 @@ namespace Hosting2
             bool cleanup,
             bool cleanupFirewallPolicy,
             std::vector<Common::Win32Long> const & firewallPorts,
-            uint64 nodeInstanceId);
+            std::uint64_t nodeInstanceId);
 
         __declspec(property(get = get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
@@ -40,8 +41,8 @@ namespace Hosting2
         __declspec(property(get = get_FirewallPorts)) std::vector<Common::Win32Long> FirewallPorts;
         std::vector<Common::Win32Long> get_FirewallPorts() const { return firewallPorts_; }
 
-        __declspec(property(get = get_NodeInstanceId)) uint64 NodeInstanceId;
-        uint64 get_NodeInstanceId() const { return nodeInstanceId_; }
+        __declspec(property(get = get_NodeInstanceId)) std::uint64_t NodeInstanceId;
+        std::uint64_t get_NodeInstanceId() const { return nodeInstanceId_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -54,6 +55,6 @@ namespace Hosting2
         bool cleanup_;
         bool cleanupFirewallPolicy_;
         std::vector<Common::Win32Long> firewallPorts_;
-        uint64 nodeInstanceId_;
+        std::uint64_t nodeInstanceId_;
     };
 }

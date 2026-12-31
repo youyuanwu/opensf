@@ -269,7 +269,7 @@ namespace Naming
             else if (authorityEntry.ServiceState == UserServiceState::Creating)
             {
                 PartitionedServiceDescriptor psd;
-                int64 unused;
+                std::int64_t unused;
                 error = store_.TryReadData(
                     txSPtr,
                     Constants::UserServiceRecoveryDataType,
@@ -298,7 +298,7 @@ namespace Naming
             else if (authorityEntry.ServiceState == UserServiceState::Updating)
             {
                 ServiceUpdateDescription updateDescription;
-                int64 unused;
+                std::int64_t unused;
                 error = store_.TryReadData(
                     txSPtr,
                     Constants::UserServiceUpdateDataType,

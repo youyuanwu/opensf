@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data
 {
     namespace TStore
@@ -12,7 +14,7 @@ namespace Data
         namespace DictionaryChangeEventMask
         {
             // Don't change these value - they need to match exactly with C API layer
-            enum Enum : uint32_t 
+            enum Enum : std::uint32_t
             {
                 None = 0x0,
                 Add = 0x1,

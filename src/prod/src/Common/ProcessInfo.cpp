@@ -9,7 +9,6 @@
 #include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -53,14 +52,14 @@ namespace
     }
 }
 
-uint32 ProcessInfo::CurrentProcessId() noexcept
+std::uint32_t ProcessInfo::CurrentProcessId() noexcept
 {
     return opensf::os::process_id();
 }
 
-uint32 ProcessInfo::CurrentThreadId() noexcept
+std::uint32_t ProcessInfo::CurrentThreadId() noexcept
 {
-    return static_cast<uint32>(opensf::os::thread_id());
+    return static_cast<std::uint32_t>(opensf::os::thread_id());
 }
 
 ProcessInfo* ProcessInfo::GetSingleton()
@@ -125,7 +124,7 @@ void ProcessInfo::read_proc_self_status()
         }
         else if (key == "Threads")
         {
-            threadCount_ = static_cast<uint>(ReadNumber(fields));
+            threadCount_ = static_cast<unsigned int>(ReadNumber(fields));
             haveThreads = true;
         }
         if (haveVmPeak && haveRssPeak && haveThreads) return;
@@ -152,7 +151,7 @@ size_t ProcessInfo::GetDataSizeAndSummary(string & summary)
 }
 
 string ProcessInfo::GenerateSummaryString(
-    uint thrCount,
+    unsigned int thrCount,
     size_t dataSize,
     size_t vmSize,
     size_t vmPeak,

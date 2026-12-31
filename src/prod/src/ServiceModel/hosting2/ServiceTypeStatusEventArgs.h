@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ServiceTypeStatusEventArgs
@@ -13,7 +15,7 @@ namespace Hosting2
         //TODO: Remove default value to force all references to explicitly pass isolation context.
         // The fault value specified here is temporary to get the code to compile.
         ServiceTypeStatusEventArgs(
-            uint64 const sequenceNumber, 
+            std::uint64_t const sequenceNumber,
             ServiceModel::ServiceTypeIdentifier const & serviceTypeId,
             ServiceModel::ServicePackageActivationContext activationContext,
             std::wstring const & servicePackagePublicActivationId);
@@ -21,8 +23,8 @@ namespace Hosting2
         ServiceTypeStatusEventArgs(ServiceTypeStatusEventArgs const & other);
         ServiceTypeStatusEventArgs(ServiceTypeStatusEventArgs && other);
 
-        __declspec(property(get=get_SequenceNumber)) uint64 const SequenceNumber;
-        inline uint64 const get_SequenceNumber() const { return sequenceNumber_; };
+        __declspec(property(get=get_SequenceNumber)) std::uint64_t const SequenceNumber;
+        inline std::uint64_t const get_SequenceNumber() const { return sequenceNumber_; };
 
          __declspec(property(get=get_ServiceTypeIdentifier)) ServiceModel::ServiceTypeIdentifier const & ServiceTypeId;
         inline ServiceModel::ServiceTypeIdentifier const & get_ServiceTypeIdentifier() const { return serviceTypeId_; };
@@ -40,7 +42,7 @@ namespace Hosting2
 
     private:
          ServiceModel::ServiceTypeIdentifier serviceTypeId_;
-         uint64 sequenceNumber_;
+         std::uint64_t sequenceNumber_;
          ServiceModel::ServicePackageActivationContext activationContext_;
          std::wstring servicePackagePublicActivationId_;
     };

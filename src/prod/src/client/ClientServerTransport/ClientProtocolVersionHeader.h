@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ClientServerTransport
 {
     class ClientProtocolVersionHeader : 
@@ -13,8 +15,8 @@ namespace ClientServerTransport
     {
     public:
 
-        static const int64 CurrentMajorVersion = 1;
-        static const int64 CurrentMinorVersion = 2;
+        static const std::int64_t CurrentMajorVersion = 1;
+        static const std::int64_t CurrentMinorVersion = 2;
 
         static Common::Global<ClientProtocolVersionHeader> CurrentVersionHeader;
         static Common::Global<ClientProtocolVersionHeader> SingleFileUploadVersionHeader;
@@ -26,7 +28,7 @@ namespace ClientServerTransport
             , minor_(0)
         { }
 
-        explicit ClientProtocolVersionHeader(int64 major, int64 minor)
+        explicit ClientProtocolVersionHeader(std::int64_t major, std::int64_t minor)
             : major_(major) 
             , minor_(minor)
         { }
@@ -36,11 +38,11 @@ namespace ClientServerTransport
             , minor_(other.minor_) 
         { }
         
-        __declspec(property(get=get_Major)) int64 Major;
-        inline int64 get_Major() const { return major_; }
+        __declspec(property(get=get_Major)) std::int64_t Major;
+        inline std::int64_t get_Major() const { return major_; }
 
-        __declspec(property(get=get_Minor)) int64 Minor;
-        inline int64 get_Minor() const { return minor_; }
+        __declspec(property(get=get_Minor)) std::int64_t Minor;
+        inline std::int64_t get_Minor() const { return minor_; }
 
 
         bool IsChunkedFileUploadSupported() const
@@ -70,16 +72,16 @@ namespace ClientServerTransport
         //               - Introduced Minor version field
         // 1.2           - Support for file upload based on chunk APIs.
         
-        static const int64 MinorVersion_PingReplyMessageBodySupport = 1;
-        static const int64 MinorVersion_ChunkedFileUploadSupport = 2;
+        static const std::int64_t MinorVersion_PingReplyMessageBodySupport = 1;
+        static const std::int64_t MinorVersion_ChunkedFileUploadSupport = 2;
 
-        bool IsMinorAtLeast(int64 minorMinimum) const
+        bool IsMinorAtLeast(std::int64_t minorMinimum) const
         {
             return (major_ == CurrentMajorVersion && minor_ >= minorMinimum);
         }
 
 
-        int64 major_;
-        int64 minor_;
+        std::int64_t major_;
+        std::int64_t minor_;
     };
 }

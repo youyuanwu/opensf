@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Threadpool.h"
+#include <cstdint>
 #include "Common/AsyncExclusiveLock.h"
 #include <list>
 #include <memory>
@@ -12,7 +13,6 @@
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/TimeSpan.h"
@@ -47,7 +47,7 @@ namespace Common
 
         void SynchronousTakeLock(AsyncOperationSPtr const & thisSPtr)
         {
-            LockTrace.EndLockAcquireSuccess(reinterpret_cast<uint64>(thisSPtr->Parent.get()));
+            LockTrace.EndLockAcquireSuccess(reinterpret_cast<std::uint64_t>(thisSPtr->Parent.get()));
             this->TryComplete(thisSPtr, ErrorCodeValue::Success);
         }
 
@@ -55,7 +55,7 @@ namespace Common
         {
             if (TryStartComplete())
             {
-                LockTrace.EndLockAcquireSuccess(reinterpret_cast<uint64>(thisSPtr->Parent.get()));
+                LockTrace.EndLockAcquireSuccess(reinterpret_cast<std::uint64_t>(thisSPtr->Parent.get()));
                 Threadpool::Post([thisSPtr]() { thisSPtr->FinishComplete(thisSPtr, ErrorCodeValue::Success); });
                 return true;
             }
@@ -69,7 +69,7 @@ namespace Common
         void OnStart(AsyncOperationSPtr const & thisSPtr)
         {
             shared_ptr<LockAsyncOperation> thisLockSPtr = static_pointer_cast<LockAsyncOperation, AsyncOperation>(thisSPtr);
-            LockTrace.BeginLockAcquire(reinterpret_cast<uint64>(thisLockSPtr->Parent.get()));
+            LockTrace.BeginLockAcquire(reinterpret_cast<std::uint64_t>(thisLockSPtr->Parent.get()));
 
             bool hasLock = false;
             {
@@ -96,7 +96,7 @@ namespace Common
         {
             AcquireExclusiveLock lock(operationQueueLock_);
 
-            LockTrace.EndLockAcquireTimeout(reinterpret_cast<uint64>(thisSPtr->Parent.get()));
+            LockTrace.EndLockAcquireTimeout(reinterpret_cast<std::uint64_t>(thisSPtr->Parent.get()));
 
             operationQueue_.remove_if([&thisSPtr](shared_ptr<LockAsyncOperation> const & item) { return (item.get() == thisSPtr.get()); });
         }
@@ -137,9 +137,9 @@ namespace Common
         ASSERT_IFNOT(
             operation == operationQueue_.front()->Parent,
             "AsyncOperation {0} does not own lock.",
-            reinterpret_cast<uint64>(operation.get()));
+            reinterpret_cast<std::uint64_t>(operation.get()));
 
-        LockTrace.LockRelease(reinterpret_cast<uint64>(operation.get()));
+        LockTrace.LockRelease(reinterpret_cast<std::uint64_t>(operation.get()));
         bool lockAcquired = false;
         bool queueEmpty = false;
         shared_ptr<LockAsyncOperation> lockOwner = nullptr;

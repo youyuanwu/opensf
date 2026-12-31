@@ -35,7 +35,7 @@ namespace Api
 
         virtual Common::ErrorCode StartEventMonitoring(
             bool isContainerServiceManaged,
-            uint64 sinceTime);
+            std::uint64_t sinceTime);
 
         virtual Common::AsyncOperationSPtr BeginActivateContainer(
             Hosting2::ContainerActivationArgs const & activationArgs,
@@ -539,7 +539,7 @@ ComProxyContainerActivatorService::~ComProxyContainerActivatorService()
 
 ErrorCode ComProxyContainerActivatorService::StartEventMonitoring(
     bool isContainerServiceManaged,
-    uint64 sinceTime)
+    std::uint64_t sinceTime)
 {
     auto hr = comImpl_->StartEventMonitoring(isContainerServiceManaged, sinceTime);
 

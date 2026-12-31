@@ -25,8 +25,8 @@ NodeDescription::NodeDescription(
     map<wstring, wstring> && nodeProperties,
     DomainId && faultDomainId,
     wstring && upgradeDomainId,
-    map<wstring, uint> && capacityRatios,
-    map<wstring, uint> && capacities)
+    map<wstring, unsigned int> && capacityRatios,
+    map<wstring, unsigned int> && capacities)
     : nodeInstance_(nodeInstance), 
     isUp_(isUp), 
     deactivationIntent_(deactivationIntent),
@@ -111,7 +111,7 @@ void NodeDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
         nodeIndex_);
 }
 
-void NodeDescription::WriteToEtw(uint16 contextSequenceId) const
+void NodeDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

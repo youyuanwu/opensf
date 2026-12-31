@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ComPointerFwd.h"
 #include "Common/Win32Types.h"
 
@@ -21,16 +22,16 @@ namespace TxnReplicator
     {
     public:
 
-        static const int64 DefaultMinLogSizeInMBDivider;
-        static const int64 SmallestMinLogSizeInMB;
-        static const int64 SpareMaxStreamSizeInMB;
+        static const std::int64_t DefaultMinLogSizeInMBDivider;
+        static const std::int64_t SmallestMinLogSizeInMB;
+        static const std::int64_t SpareMaxStreamSizeInMB;
 
         // Gets the min log size in MB.
         // 0 MinLogSizeInMB indicates that CheckpointThresholdInMB / DefaultMinLogDivider needs to be used.
         static Common::ErrorCode GetMinLogSizeInMB(
             /* [in] */ Common::StringWriter & messageWriter,
-            /* [in] */ int64 checkpointThresholdinMB,
-            /* [out] */ int64 & minLogSizeInMB);
+            /* [in] */ std::int64_t checkpointThresholdinMB,
+            /* [out] */ std::int64_t & minLogSizeInMB);
 
         // Load settings from public API
         static Common::ErrorCode FromPublicApi(
@@ -49,8 +50,8 @@ namespace TxnReplicator
             /* [in] */ std::wstring const & sectionName,
             /* [out] */ IFabricTransactionalReplicatorSettingsResult ** replicatorSettings);
 
-        __declspec(property(get = get_Flags)) uint64 Flags;
-        uint64 get_Flags() const
+        __declspec(property(get = get_Flags)) std::uint64_t Flags;
+        std::uint64_t get_Flags() const
         {
             return flags_;
         }
@@ -77,10 +78,10 @@ namespace TxnReplicator
             /* [in] */ TransactionalReplicatorSettingsUPtr && toBeValidated,
             /* [out] */ TransactionalReplicatorSettingsUPtr & output);
 
-        static int64 GetThrottleThresholdInMB(
-            /* [in] */ int64 throttleThresholdFactor,
-            /* [in] */ int64 checkpointThresholdInMB,
-            /* [in] */ int64 minLogSizeInMb);
+        static std::int64_t GetThrottleThresholdInMB(
+            /* [in] */ std::int64_t throttleThresholdFactor,
+            /* [in] */ std::int64_t checkpointThresholdInMB,
+            /* [in] */ std::int64_t minLogSizeInMb);
 
         static Common::ErrorCode ValidateMinLogSize(
             /* [in] */ Common::StringWriter & messageWriter,
@@ -96,11 +97,11 @@ namespace TxnReplicator
             /* [in] */ TransactionalReplicatorSettingsUPtr & toBeValidated,
             /* [in] */ std::shared_ptr<TRConfigValues> & defaultValues);
 
-        static bool IsMultipleOf4(/* [in] */ int64 value);
+        static bool IsMultipleOf4(/* [in] */ std::int64_t value);
 
-        static bool IsTRSettingsEx1FlagsUsed(/* [in] */ uint64 const & flags);
+        static bool IsTRSettingsEx1FlagsUsed(/* [in] */ std::uint64_t const & flags);
 
-        uint64 flags_;
+        std::uint64_t flags_;
 
         DEFINE_TR_PRIVATE_CONFIG_MEMBERS();
     };

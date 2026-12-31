@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -72,7 +72,7 @@ namespace Hosting2
             ServiceModel::ApplicationIdentifier const & applicationId,
             ServiceModel::ApplicationVersion const & applicationVersion,
             std::wstring const & applicationName,
-            uint32 maxFailureCount,
+            std::uint32_t maxFailureCount,
             bool onlyIfUsed,
             bool ensureLatestVersion,
             Common::AsyncCallback const & callback,
@@ -83,7 +83,7 @@ namespace Hosting2
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
             ServiceModel::ServicePackageVersionInstance const & servicePackageVersionInstance,
             std::shared_ptr<ServiceModel::ServicePackageDescription> const & packageDescription,
-            uint32 maxFailureCount,
+            std::uint32_t maxFailureCount,
             bool onlyIfUsed,
             bool ensureLatestVersion,
             Common::AsyncCallback const & callback,

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -22,7 +21,7 @@ DeactivateContainerRequest::DeactivateContainerRequest()
 
 DeactivateContainerRequest::DeactivateContainerRequest(
     ContainerDeactivationArgs && deactivationArgs,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : deactivationArgs_(move(deactivationArgs))
     , timeoutTicks_(timeoutTicks)
 {

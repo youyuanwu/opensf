@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -31,8 +30,8 @@ ServiceLoadMetricDescription::ServiceLoadMetricDescription()
 ServiceLoadMetricDescription::ServiceLoadMetricDescription(
     std::wstring const& name, 
     FABRIC_SERVICE_LOAD_METRIC_WEIGHT weight, 
-    uint primaryDefaultLoad,
-    uint secondaryDefaultLoad)
+    unsigned int primaryDefaultLoad,
+    unsigned int secondaryDefaultLoad)
     : name_(name), 
     weight_(weight),
     primaryDefaultLoad_(primaryDefaultLoad),
@@ -82,7 +81,7 @@ ServiceLoadMetricDescription & ServiceLoadMetricDescription::operator = (Service
     return *this;
 }
 
-void ServiceLoadMetricDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServiceLoadMetricDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->ServiceLoadMetricDescription(
         contextSequenceId,
@@ -94,7 +93,7 @@ void ServiceLoadMetricDescription::WriteToEtw(uint16 contextSequenceId) const
 
 void ServiceLoadMetricDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
 {
-    writer.Write("{0} {1} {2} {3}", name_, static_cast<uint>(weight_), primaryDefaultLoad_, secondaryDefaultLoad_);
+    writer.Write("{0} {1} {2} {3}", name_, static_cast<unsigned int>(weight_), primaryDefaultLoad_, secondaryDefaultLoad_);
 }
 
 bool ServiceLoadMetricDescription::operator == (ServiceLoadMetricDescription const & other) const

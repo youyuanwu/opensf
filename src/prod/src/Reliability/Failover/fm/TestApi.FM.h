@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Reliability/Failover/common/FailoverConfig.h"
 #include "Reliability/Failover/fm/NodeDeactivationInfo.h"
 #include "Reliability/Failover/common/ReplicaRole.h"
@@ -27,11 +28,11 @@ namespace ReliabilityTestApi
             __declspec(property(get=get_IsReady)) bool IsReady;
             bool get_IsReady() const;
 
-            __declspec(property(get = get_HighestLookupVersion)) int64 HighestLookupVersion;
-            int64 get_HighestLookupVersion() const;
+            __declspec(property(get = get_HighestLookupVersion)) std::int64_t HighestLookupVersion;
+            std::int64_t get_HighestLookupVersion() const;
 
-            __declspec(property(get = get_SavedLookupVersion)) int64 SavedLookupVersion;
-            int64 get_SavedLookupVersion() const;
+            __declspec(property(get = get_SavedLookupVersion)) std::int64_t SavedLookupVersion;
+            std::int64_t get_SavedLookupVersion() const;
 
             __declspec(property(get = get_FabricUpgradeTargetVersion)) Common::FabricVersion FabricUpgradeTargetVersion;
             Common::FabricVersion get_FabricUpgradeTargetVersion() const;
@@ -200,8 +201,8 @@ namespace ReliabilityTestApi
             __declspec(property(get=get_IsUp)) bool IsUp;
             bool get_IsUp() const;
 
-            __declspec(property(get=get_InstanceId)) int64 InstanceId;
-            int64 get_InstanceId() const;
+            __declspec(property(get=get_InstanceId)) std::int64_t InstanceId;
+            std::int64_t get_InstanceId() const;
 
             __declspec(property(get = get_IsToBeDropped)) bool IsToBeDropped;
             bool get_IsToBeDropped() const;
@@ -218,8 +219,8 @@ namespace ReliabilityTestApi
             __declspec(property(get=get_ReplicaStatus)) Reliability::ReplicaStatus::Enum ReplicaStatus;
             Reliability::ReplicaStatus::Enum get_ReplicaStatus() const;
 
-            __declspec (property(get=get_ReplicaId, put=set_ReplicaId)) int64 ReplicaId;
-            int64 get_ReplicaId() const;
+            __declspec (property(get=get_ReplicaId, put=set_ReplicaId)) std::int64_t ReplicaId;
+            std::int64_t get_ReplicaId() const;
 
             __declspec(property(get=get_IsInCurrentConfiguration)) bool IsInCurrentConfiguration;
             bool get_IsInCurrentConfiguration() const;

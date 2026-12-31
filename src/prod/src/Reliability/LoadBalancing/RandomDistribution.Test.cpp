@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <map>
-#include "Common/IntegerTypes.h"
 #include "RandomDistribution.h"
 
 import boost.ut;
@@ -27,7 +27,7 @@ namespace PlacementAndLoadBalancingUnitTest
             expect(ClassSetup()) << fatal;
         }
         bool ClassSetup();
-        uint32_t seed_;
+        std::uint32_t seed_;
     };
 
     namespace RandomDistributionTestSuite

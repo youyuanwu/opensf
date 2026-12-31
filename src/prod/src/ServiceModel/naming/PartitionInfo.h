@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class PartitionInfo 
@@ -14,7 +16,7 @@ namespace Naming
     public:
         PartitionInfo();
 
-        PartitionInfo(int64 lowKeyInclusive, int64 highKeyInclusive);
+        PartitionInfo(std::int64_t lowKeyInclusive, std::int64_t highKeyInclusive);
 
         explicit PartitionInfo(std::wstring const & partitionName);
 
@@ -81,15 +83,15 @@ namespace Naming
         __declspec(property(get=get_PartitionScheme)) FABRIC_PARTITION_SCHEME PartitionScheme;
         inline FABRIC_PARTITION_SCHEME get_PartitionScheme() const { return scheme_; }
 
-        __declspec(property(get=get_LowKeyInclusive)) int64 LowKey;
-        inline int64 get_LowKeyInclusive() const
+        __declspec(property(get=get_LowKeyInclusive)) std::int64_t LowKey;
+        inline std::int64_t get_LowKeyInclusive() const
         { 
             ASSERT_IFNOT(scheme_ == FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE, "Cannot access int range for key scheme_ {0}", static_cast<int>(scheme_));
             return lowKeyInclusive_;
         }
 
-        __declspec(property(get=get_HighKeyInclusive)) int64 HighKey;
-        inline int64 get_HighKeyInclusive() const
+        __declspec(property(get=get_HighKeyInclusive)) std::int64_t HighKey;
+        inline std::int64_t get_HighKeyInclusive() const
         { 
             ASSERT_IFNOT(scheme_ == FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE, "Cannot access int range for key scheme_ {0}", static_cast<int>(scheme_));
             return highKeyInclusive_;
@@ -111,8 +113,8 @@ namespace Naming
 
     private:
         FABRIC_PARTITION_SCHEME scheme_;
-        int64 lowKeyInclusive_;
-        int64 highKeyInclusive_;
+        std::int64_t lowKeyInclusive_;
+        std::int64_t highKeyInclusive_;
         std::wstring partitionName_;
     };
 }

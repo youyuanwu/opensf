@@ -23,7 +23,7 @@ namespace Naming
     ServiceLocationNotificationReplyBody::ServiceLocationNotificationReplyBody(
         std::vector<ResolvedServicePartition> && partitions,
         std::vector<AddressDetectionFailure> && failures,
-        uint64 firstNonProcessedRequestIndex)
+        std::uint64_t firstNonProcessedRequestIndex)
         : partitions_(std::move(partitions))
         , failures_(std::move(failures))
         , firstNonProcessedRequestIndex_(firstNonProcessedRequestIndex)

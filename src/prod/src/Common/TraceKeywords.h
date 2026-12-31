@@ -5,15 +5,15 @@
 
 #pragma once
 
+#include <cstdint>
 #include <iosfwd>
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
     namespace TraceKeywords
     {
         // User-defined ETW keywords. Values must be powers of 2, starting with 0x1.
-        enum Enum : uint64
+        enum Enum : std::uint64_t
         {
             Default           = 0x01,
             AppInstance       = 0x02,
@@ -53,7 +53,7 @@ namespace Common
             All = 0xffffffffffffffff,
         };
 
-        uint64 ParseTestKeyword(std::wstring const& testKeyword);
+        std::uint64_t ParseTestKeyword(std::wstring const& testKeyword);
     }
 
 #define TRACE_KEYWORDS2(x,y) (Common::TraceKeywords::Enum)(Common::TraceKeywords::x | Common::TraceKeywords::y)

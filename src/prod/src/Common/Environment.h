@@ -5,6 +5,7 @@
 
 #pragma once // intellisense workaround
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #if !defined(PLATFORM_UNIX)
@@ -14,7 +15,6 @@
 #include "Common/DateTime.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/OperationFlags.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextTraceComponent.h"
@@ -97,7 +97,7 @@ namespace Common
         static std::wstring GetCurrentModuleFileName() {std::wstring result; GetCurrentModuleFileName(result); return result;}
         static void GetModuleFileName(ModuleHandle module, std::wstring & buffer);
         static Win32ULong GetNumberOfProcessors();
-        static Common::ErrorCode GetAvailableMemoryInBytes(/* [out] */ uint64 & memoryInBytes);
+        static Common::ErrorCode GetAvailableMemoryInBytes(/* [out] */ std::uint64_t & memoryInBytes);
 
         static Common::ErrorCode GetCurrentModuleFileName2(/* [out] */ std::wstring & moduleFileName);
         static Common::ErrorCode GetModuleFileName2(ModuleHandle module, /* [out] */ std::wstring & moduleFileName);

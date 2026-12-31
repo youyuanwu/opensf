@@ -57,34 +57,34 @@ class IpcServer::ClientTable
 public:
     ClientTable(wstring const & traceId);
 
-    void UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, uint32 clientProcessId);
+    void UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, std::uint32_t clientProcessId);
     bool Remove(wstring const & clientId);
-    ISendTarget::SPtr GetSendTarget(wstring const & clientId, /* [out] */ uint32 & clientProcessId);
+    ISendTarget::SPtr GetSendTarget(wstring const & clientId, /* [out] */ std::uint32_t & clientProcessId);
 
     void Close();
 
 private:
     wstring const traceId_;
     RwLock lock_;
-    unordered_map<wstring /* client ID */, pair<ISendTarget::SPtr, uint32/*ClientProcessId*/>> clients_;
+    unordered_map<wstring /* client ID */, pair<ISendTarget::SPtr, std::uint32_t/*ClientProcessId*/>> clients_;
 };
 
 IpcServer::ClientTable::ClientTable(wstring const & traceId) : traceId_(traceId)
 {
 }
 
-void IpcServer::ClientTable::UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, uint32 clientProcessId)
+void IpcServer::ClientTable::UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, std::uint32_t clientProcessId)
 {
     AcquireWriteLock lockInScope(lock_);
 
     auto iter = clients_.find(clientId);
     if (iter == clients_.end())
     {
-        clients_.emplace(pair<wstring, pair<ISendTarget::SPtr, uint32>>(clientId, pair<ISendTarget::SPtr, uint32>(sendTarget, clientProcessId)));
+        clients_.emplace(pair<wstring, pair<ISendTarget::SPtr, std::uint32_t>>(clientId, pair<ISendTarget::SPtr, std::uint32_t>(sendTarget, clientProcessId)));
     }
     else if ((sendTarget != iter->second.first) || (clientProcessId != iter->second.second))
     {
-        iter->second = pair<ISendTarget::SPtr, uint32>(sendTarget, clientProcessId);
+        iter->second = pair<ISendTarget::SPtr, std::uint32_t>(sendTarget, clientProcessId);
     }
 }
 
@@ -104,7 +104,7 @@ bool IpcServer::ClientTable::Remove(wstring const & clientId)
     return true;
 }
 
-ISendTarget::SPtr IpcServer::ClientTable::GetSendTarget(wstring const & clientId, uint32 & clientProcessId)
+ISendTarget::SPtr IpcServer::ClientTable::GetSendTarget(wstring const & clientId, std::uint32_t & clientProcessId)
 {
     AcquireReadLock lockInScope(lock_);
 
@@ -339,7 +339,7 @@ AsyncOperationSPtr IpcServer::BeginRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    uint32 clientProcessId;
+    std::uint32_t clientProcessId;
     ISendTarget::SPtr sendTarget = localUnit_.clientTable_->GetSendTarget(client, clientProcessId);
     if (sendTarget)
     {
@@ -375,7 +375,7 @@ ErrorCode IpcServer::EndRequest(AsyncOperationSPtr const & operation, MessageUPt
 
 Common::ErrorCode IpcServer::SendOneWay(wstring const & client, MessageUPtr && message, TimeSpan expiration)
 {
-    uint32 clientProcessId;
+    std::uint32_t clientProcessId;
     ISendTarget::SPtr sendTarget = localUnit_.clientTable_->GetSendTarget(client, clientProcessId);
     if (sendTarget)
     {
@@ -463,7 +463,7 @@ Common::Thumbprint const & IpcServer::get_ServerCertThumbprintTls() const
     return tlsUnit_->transport_->Security()->Credentails()->X509CertThumbprint();
 }
 
-void IpcServer::SetMaxIncomingMessageSize(uint value)
+void IpcServer::SetMaxIncomingMessageSize(unsigned int value)
 {
     localUnit_.transport_->SetMaxIncomingFrameSize(value);
     if (tlsUnit_)
@@ -474,7 +474,7 @@ void IpcServer::SetMaxIncomingMessageSize(uint value)
 
 void IpcServer::DisableIncomingMessageSizeLimit()
 {
-    SetMaxIncomingMessageSize((uint)TcpFrameHeader::FrameSizeHardLimit());
+    SetMaxIncomingMessageSize((unsigned int)TcpFrameHeader::FrameSizeHardLimit());
 }
 
 HHandler IpcServer::RegisterTlsSecuritySettingsUpdatedEvent(EventHandler const & handler)

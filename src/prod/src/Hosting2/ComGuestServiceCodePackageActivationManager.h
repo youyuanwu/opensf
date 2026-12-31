@@ -5,11 +5,13 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     typedef std::map<
         std::wstring, 
-        std::pair<bool, int64>,
+        std::pair<bool, std::int64_t>,
         Common::IsLessCaseInsensitiveComparer<std::wstring>> CodePackageEventTracker;
 
     class ComGuestServiceCodePackageActivationManager :

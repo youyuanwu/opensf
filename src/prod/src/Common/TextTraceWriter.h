@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <array>
 #include <format>
 #include <span>
@@ -12,7 +13,6 @@
 #include <string_view>
 #include <type_traits>
 #include "Common/Trace.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/StdFormat.h"
@@ -232,7 +232,7 @@ namespace Common
 		detail::WriteLegacyTrace(&writer, type, args...);
 	}
 
-	void ServiceFabricKtlTraceCallback(/* [in] */ wchar_t const * typeText, /* [in] */ uint16 level, /* [in] */ char const * textA);
+	void ServiceFabricKtlTraceCallback(/* [in] */ wchar_t const * typeText, /* [in] */ std::uint16_t level, /* [in] */ char const * textA);
 
 }
 

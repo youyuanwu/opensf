@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
@@ -35,8 +36,8 @@ namespace
     {
         Info() : IsUp(true) {}
 
-        int64 ReplicaId;
-        int64 ReplicaInstanceId;
+        std::int64_t ReplicaId;
+        std::int64_t ReplicaInstanceId;
         Reliability::ReplicaStates::Enum State;
         bool IsUp;
     };
@@ -65,13 +66,13 @@ namespace Reliability
                             return false;
                         }
 
-                        if (!reader.Read<int64>(L':', rv.ReplicaId))
+                        if (!reader.Read<std::int64_t>(L':', rv.ReplicaId))
                         {
                             errLogger.Log(L"ReplicaId");
                             return false;
                         }
 
-                        if (!reader.Read<int64>(L' ', rv.ReplicaInstanceId))
+                        if (!reader.Read<std::int64_t>(L' ', rv.ReplicaInstanceId))
                         {
                             errLogger.Log(L"ReplicaInstanceId");
                             return false;

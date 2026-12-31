@@ -19,8 +19,8 @@ namespace ServiceModel
             __declspec(property(get = get_Name)) std::wstring const & Name;
             std::wstring const & get_Name() const { return name_; }
 
-            __declspec(property(get = get_ListenPort)) uint const & ListenPort;
-            uint const & get_ListenPort() const { return listenPort_; }
+            __declspec(property(get = get_ListenPort)) unsigned int const & ListenPort;
+            unsigned int const & get_ListenPort() const { return listenPort_; }
 
             __declspec(property(get = get_Destination)) GatewayDestination const & Destination;
             GatewayDestination const & get_Destination() const { return destination_; }
@@ -47,7 +47,7 @@ namespace ServiceModel
             Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_GATEWAY_RESOURCE_TCP_CONFIG &) const;
 
             std::wstring name_;
-            uint listenPort_;
+            unsigned int listenPort_;
             GatewayDestination destination_;
         };
     }

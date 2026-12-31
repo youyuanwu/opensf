@@ -534,7 +534,7 @@ ErrorCode NetworkInventoryAllocationManager::NetworkCreateAsync(
             return ErrorCode(ErrorCodeValue::NameAlreadyExists);
         }
 
-        std::vector<uint> vsidList;
+        std::vector<unsigned int> vsidList;
         error = this->macPool_->VSIDPool->ReserveElements(1, vsidList);
         if(this->macPool_->PersistenceState != PersistenceState::ToBeInserted)
         {

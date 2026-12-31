@@ -41,7 +41,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportStartTaskSuccess(
             std::wstring const & taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::TimeSpan const,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
@@ -50,7 +50,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportFinishTaskSuccess(
             std::wstring const & taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::TimeSpan const,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
@@ -59,7 +59,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportTaskFailure(
             std::wstring const & taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::TimeSpan const,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
@@ -165,7 +165,7 @@ public:
     ReportTaskAsyncOperationBase(
         /* [in] */ IFabricInfrastructureService & comImpl,
         wstring const & taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -189,7 +189,7 @@ protected:
 
     IFabricInfrastructureService & comImpl_;
     wstring taskId_;
-    uint64 instanceId_;
+    std::uint64_t instanceId_;
     TimeSpan const timeout_;
 };
 
@@ -201,7 +201,7 @@ public:
     ReportStartTaskSuccessAsyncOperation(
         /* [in] */ IFabricInfrastructureService & comImpl,
         wstring const & taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -236,7 +236,7 @@ public:
     ReportFinishTaskSuccessAsyncOperation(
         /* [in] */ IFabricInfrastructureService & comImpl,
         wstring const & taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -271,7 +271,7 @@ public:
     ReportTaskFailureAsyncOperation(
         /* [in] */ IFabricInfrastructureService & comImpl,
         wstring const & taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -339,7 +339,7 @@ ErrorCode ComProxyInfrastructureService::EndRunCommand(
 
 AsyncOperationSPtr ComProxyInfrastructureService::BeginReportStartTaskSuccess(
     wstring const & taskId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
@@ -363,7 +363,7 @@ ErrorCode ComProxyInfrastructureService::EndReportStartTaskSuccess(
 
 AsyncOperationSPtr ComProxyInfrastructureService::BeginReportFinishTaskSuccess(
     wstring const & taskId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
@@ -387,7 +387,7 @@ ErrorCode ComProxyInfrastructureService::EndReportFinishTaskSuccess(
 
 AsyncOperationSPtr ComProxyInfrastructureService::BeginReportTaskFailure(
     wstring const & taskId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)

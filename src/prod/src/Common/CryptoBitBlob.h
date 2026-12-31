@@ -11,7 +11,6 @@
 #include "Common/CertificateTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerialization.h"
-#include "Common/IntegerTypes.h"
 
 struct _CRYPT_BIT_BLOB;
 
@@ -26,7 +25,7 @@ namespace Common
         typedef std::shared_ptr<CryptoBitBlob> SPtr;
         typedef std::unique_ptr<CryptoBitBlob> UPtr;
 
-        CryptoBitBlob(uint unusedBits = 0);
+        CryptoBitBlob(unsigned int unusedBits = 0);
         CryptoBitBlob(_CRYPT_BIT_BLOB const & blob);
         CryptoBitBlob(ByteBuffer && data);
         CryptoBitBlob(CryptoBitBlob const &) = default;
@@ -50,6 +49,6 @@ namespace Common
 
     private:
         ByteBuffer data_;
-        uint unusedBits_ = 0;
+        unsigned int unusedBits_ = 0;
     };
 }

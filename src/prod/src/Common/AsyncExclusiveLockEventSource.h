@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/LogLevel.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/TraceTaskCodes.h"
@@ -15,10 +15,10 @@ namespace Common
     class AsyncExclusiveLockEventSource
     { 
     public:
-        Common::TraceEventWriter<uint64> BeginLockAcquire;
-        Common::TraceEventWriter<uint64> EndLockAcquireSuccess;
-        Common::TraceEventWriter<uint64> EndLockAcquireTimeout;
-        Common::TraceEventWriter<uint64> LockRelease;
+        Common::TraceEventWriter<std::uint64_t> BeginLockAcquire;
+        Common::TraceEventWriter<std::uint64_t> EndLockAcquireSuccess;
+        Common::TraceEventWriter<std::uint64_t> EndLockAcquireTimeout;
+        Common::TraceEventWriter<std::uint64_t> LockRelease;
 
         AsyncExclusiveLockEventSource()
           : BeginLockAcquire(Common::TraceTaskCodes::AsyncExclusiveLock, 4, "BeginLockAcquire", Common::LogLevel::Noise

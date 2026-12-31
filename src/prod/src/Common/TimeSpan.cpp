@@ -6,7 +6,6 @@
 #include "Common/TimeSpan.h"
 
 #include <cctype>
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -15,8 +14,8 @@ import opensf.common.strings;
 namespace Common
 {
     TimeSpan const TimeSpan::Zero = TimeSpan(0);
-    TimeSpan const TimeSpan::MaxValue = TimeSpan(std::numeric_limits<int64>::max());
-    TimeSpan const TimeSpan::MinValue = TimeSpan(std::numeric_limits<int64>::min());
+    TimeSpan const TimeSpan::MaxValue = TimeSpan(std::numeric_limits<std::int64_t>::max());
+    TimeSpan const TimeSpan::MinValue = TimeSpan(std::numeric_limits<std::int64_t>::min());
 
     std::wstring TimeSpan::ToString() const
     {
@@ -31,7 +30,7 @@ namespace Common
         if (ticks_ < 0)
         {
             // int64 min is -9,223,372,036,854,775,808, max is 9,223,372,036,854,775,807
-            if (ticks_ == std::numeric_limits<int64>::min())
+            if (ticks_ == std::numeric_limits<std::int64_t>::min())
             {
                 return L"-P10675199DT2H48M5.4775808S";
             }
@@ -42,7 +41,7 @@ namespace Common
             return result;
         }
 
-        if (ticks_ == std::numeric_limits<int64>::max())
+        if (ticks_ == std::numeric_limits<std::int64_t>::max())
         {
             // std::fmod has roundoff's preventing timespan.maxval from getting the correct microsecond value
             return L"P10675199DT2H48M5.4775807S";
@@ -77,7 +76,7 @@ namespace Common
             return true;
         }
 
-        int64 ticks = 0;
+        std::int64_t ticks = 0;
         std::string cur;
         bool isNegative = false;
         bool isParseTime = false;
@@ -108,13 +107,13 @@ namespace Common
                     switch (c)
                     {
                     case 'Y':
-                        ticks += (int64)(std::stod(cur) * TimeSpan::TicksPerYear);
+                        ticks += (std::int64_t)(std::stod(cur) * TimeSpan::TicksPerYear);
                         break;
                     case 'M':
-                        ticks += (int64)(std::stod(cur) * TimeSpan::TicksPerMonth);
+                        ticks += (std::int64_t)(std::stod(cur) * TimeSpan::TicksPerMonth);
                         break;
                     case 'D':
-                        ticks += (int64)(std::stod(cur) * TimeSpan::TicksPerDay);
+                        ticks += (std::int64_t)(std::stod(cur) * TimeSpan::TicksPerDay);
                         break;
                     case 'T':
                         isParseTime = true;
@@ -128,13 +127,13 @@ namespace Common
                     switch (c)
                     {
                     case 'H':
-                        ticks += (int64)(std::stod(cur) * TimeSpan::TicksPerHour);
+                        ticks += (std::int64_t)(std::stod(cur) * TimeSpan::TicksPerHour);
                         break;
                     case 'M':
-                        ticks += (int64)(std::stod(cur) * TimeSpan::TicksPerMinute);
+                        ticks += (std::int64_t)(std::stod(cur) * TimeSpan::TicksPerMinute);
                         break;
                     case 'S':
-                        ticks += (int64)(std::stod(cur) * TimeSpan::TicksPerSecond);
+                        ticks += (std::int64_t)(std::stod(cur) * TimeSpan::TicksPerSecond);
                         break;
                     default:
                         return false;
@@ -191,7 +190,7 @@ namespace Common
         w.Write("{0:02d}.{1,03:d}", Seconds, Milliseconds);
     }
 
-    TimeSpan TimeSpan::CreateTimespanWithRangeCheck(double value, int64 scale) 
+    TimeSpan TimeSpan::CreateTimespanWithRangeCheck(double value, std::int64_t scale)
     {
         if (value >= MaxValue.ticks_/scale){
             return TimeSpan::MaxValue;
@@ -200,7 +199,7 @@ namespace Common
             return TimeSpan::MinValue;
         }
 
-        return TimeSpan(static_cast<int64>(value * scale));
+        return TimeSpan(static_cast<std::int64_t>(value * scale));
     }
 
     TimeSpan TimeSpan::AddWithMaxAndMinValueCheck(TimeSpan const& rhs) const
@@ -234,10 +233,10 @@ namespace Common
     //
     // Convert this timespan to minutes, rounding up or down based upon the number of seconds.
     //
-    int64 TimeSpan::TotalRoundedMinutes() const
+    std::int64_t TimeSpan::TotalRoundedMinutes() const
     {
-        int64 seconds = TotalSeconds();
-        int64 minutes = seconds / 60;
+        std::int64_t seconds = TotalSeconds();
+        std::int64_t minutes = seconds / 60;
         if ((seconds - (minutes * 60)) >= 30)
         {
             ++minutes;
@@ -246,7 +245,7 @@ namespace Common
         return minutes;
     }
 
-    uint64 TimeSpan::TotalPositiveMilliseconds() const
+    std::uint64_t TimeSpan::TotalPositiveMilliseconds() const
     {
         if (ticks_ < 0)
         {

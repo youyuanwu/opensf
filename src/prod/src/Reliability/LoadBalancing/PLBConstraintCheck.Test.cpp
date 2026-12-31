@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "math.h"
+#include <cstdint>
 #include "TestFM.h"
 #include "DiagnosticTypes.h"
 
@@ -47,7 +48,7 @@ namespace PlacementAndLoadBalancingUnitTest
         shared_ptr<TestFM> fm_;
 
         void CheckLoadValue(std::wstring &serviceName, int fuId, std::wstring &metric, ReplicaRole::Enum role,
-            uint load, int nodeId = -1, bool GetSecondaryLoad = false)
+            unsigned int load, int nodeId = -1, bool GetSecondaryLoad = false)
         {
             Trace.WriteInfo("PLBTest.CheckLoadValue", "CheckLoadValue: replica {0}:{1}:{2} node: {3} metric: {4} load: {5}",
                 serviceName, CreateGuid(fuId), role, CreateNodeId(nodeId), metric, load);
@@ -296,7 +297,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // FU0 secondary default load is 0 and secondary load on node 1 is increased to 100, over node capacity,
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 100));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 100, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -345,7 +346,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1"), 0));
 
         // FU0 secondary default load is 0 and secondary load on node 1 is increased to 100, over node capacity,
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 100));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 100, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -403,7 +404,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1"), 0));
 
         // FU0 secondary default load is 0 and secondary load on node 1 is increased to 50, over node capacity,
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 60));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 100, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -1997,7 +1998,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(0, L"MyMetric/90"));
 
-        map<wstring, uint> capacities2;
+        map<wstring, unsigned int> capacities2;
         capacities2.insert(make_pair(wstring(L"MyMetric"), 99));
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(1, L"MyMetric/99"));
 
@@ -2045,7 +2046,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"P/1, S/0"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 100));
         // Update the load of both primary and secondary of service 0 (100)
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService1", L"MyMetric1", 100, loads));
@@ -2064,7 +2065,7 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBConstraintCheckTestSource", "ConstraintCheckCapacityViolationsTest4: capacity violation on node0 for the parent service while affinity exist");
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
-        map<wstring, uint> capacities;
+        map<wstring, unsigned int> capacities;
         capacities.insert(make_pair(wstring(L"MyMetric"), 100));
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(0, L"MyMetric/100"));
         plb.UpdateNode(CreateNodeDescription(1));
@@ -2116,7 +2117,7 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBConstraintCheckTestSource", "ConstraintCheckCapacityViolationsTest6: capacity violation with affinity");
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
-        map<wstring, uint> capacities;
+        map<wstring, unsigned int> capacities;
         capacities.insert(make_pair(wstring(L"MyMetric"), 100));
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(0, L"MyMetric/100"));
         plb.UpdateNode(CreateNodeDescriptionWithCapacity(1, L"MyMetric/100"));
@@ -2558,7 +2559,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(
             CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0,S/1,S/2,S/3,S/4,S/5"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(4), 40));
         loads.insert(make_pair(CreateNodeId(5), 40));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"MyMetric", 50, loads));
@@ -2587,7 +2588,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         newLoads.insert(make_pair(CreateNodeId(0), 40));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"CPU", 0, newLoads, false));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -2623,7 +2624,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->RefreshPLB(Stopwatch::Now());
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         newLoads.insert(make_pair(CreateNodeId(0), 40));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"CPU", 0, newLoads, false));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -2664,7 +2665,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(
             CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0,S/1,S/2,S/3,S/4,S/5"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(4), 40));
         loads.insert(make_pair(CreateNodeId(5), 40));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"MyMetric", 50, loads));
@@ -2801,8 +2802,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             vector<wstring>(Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", L"fd:/1").Segments),
             wstring(L"8"),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
         plb.UpdateNode(NodeDescription(CreateNodeInstance(9, 0),
             false,
             Reliability::NodeDeactivationIntent::Enum::None,
@@ -2810,8 +2811,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             vector<wstring>(Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", L"fd:/2").Segments),
             wstring(L"9"),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
         plb.UpdateNode(NodeDescription(CreateNodeInstance(10, 0),
             false,
             Reliability::NodeDeactivationIntent::Enum::None,
@@ -2819,8 +2820,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             vector<wstring>(Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", L"fd:/3").Segments),
             wstring(L"10"),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
@@ -3926,7 +3927,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService0"), 0, CreateReplicas(L"P/0, S/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 100));
         // Update the load of both primary and secondary of service 0 (100)
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestService1", L"MyMetric2", 100, loads));
@@ -4033,7 +4034,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"MyMetric01/10")));
         plb.ProcessPendingUpdatesPeriodicTask();
         expect(20 == plb.GetTotalClusterCapacity(L"MyMetric01")) << fatal;
@@ -4046,7 +4047,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"MyMetric01/10")));
         plb.ProcessPendingUpdatesPeriodicTask();
         expect(30 == plb.GetTotalClusterCapacity(L"MyMetric01")) << fatal;
@@ -4060,7 +4061,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"MyMetric01/10")));
         plb.ProcessPendingUpdatesPeriodicTask();
         expect(20 == plb.GetTotalClusterCapacity(L"MyMetric01")) << fatal;
@@ -4073,7 +4074,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"MyMetric01/10")));
         plb.ProcessPendingUpdatesPeriodicTask();
         expect(30 == plb.GetTotalClusterCapacity(L"MyMetric01")) << fatal;
@@ -4282,7 +4283,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"ConstraintCheckSeparateSecondaryLoadTest1Service0"),
             0, CreateReplicas(L"P/0, S/1, S/2"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(2), 11));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"ConstraintCheckSeparateSecondaryLoadTest1Service0", L"MyMetric", 5, loads));
@@ -4320,7 +4321,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"ConstraintCheckSeparateSecondaryLoadTest2_Service1"),
             0, CreateReplicas(L"P/4"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(2), 15));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"ConstraintCheckSeparateSecondaryLoadTest2_Service0", L"MyMetric", 5, loads));
 
@@ -4372,7 +4373,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"ConstraintCheckSeparateSecondaryLoadTest3_Service0"),
             0, CreateReplicas(L"P/0, S/3, S/4"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(3), 10));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"ConstraintCheckSeparateSecondaryLoadTest3_Service0", L"MyMetric", 20, loads));
 
@@ -4417,7 +4418,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(serviceName, testType, true, CreateMetrics(wformatString("{0}/1.0/50/50", metric))));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index++), wstring(serviceName), 0, CreateReplicas(L"P/0,S/1,S/2"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 100));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 50, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -4502,7 +4503,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(serviceName, testType, true, CreateMetrics(L"MyMetric/1.0/20/20")));
 
         wstring replicas = L"P/0,S/1,S/2";
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 200));
         loads.insert(make_pair(CreateNodeId(2), 200));
         for (int i = 6; i < 6 + batchNodes; ++i)
@@ -5186,7 +5187,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescription(serviceName, testType, true, CreateMetrics(wformatString("{0}/1.0/50/50", metric))));
         plb.UpdateFailoverUnit(FailoverUnitDescription(
             CreateGuid(index++), wstring(serviceName), 0, CreateReplicas(L"P/0,S/1,S/3"), 0));
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(3), 45));
         // Replica 3 load 45 will be added into secondary load map
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 50, loads));
@@ -5244,7 +5245,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index++), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1"), 0));
 
         // FU0 deafult secondary load is 10, but it is increased to 140
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 140));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 10, loads));
 
@@ -5353,7 +5354,7 @@ namespace PlacementAndLoadBalancingUnitTest
             CreateGuid(index++), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1"), 0));
 
         // FU0 deafult load on nodes 0 and 1 is 10, but it is increased to 55
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 55));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 55, loads));
 
@@ -5434,7 +5435,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index++), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1"), 0));
 
         // FU0 default load is 10, primary on node 0 is increased to 60, secondary on node 1 is increased to 140
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 140));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 60, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -5536,7 +5537,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index++), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1"), 0));
 
         // FU0 default load is 10, primary load on node 0 is increased to 10, secondary load on node 1 is increased to 140
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 140));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 50, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -5617,7 +5618,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index), wstring(mainServiceName), 0, CreateReplicas(L"S/0,S/1"), 0));
 
         // FU0 default load is 0, secondary load for both replicas is increased to 90
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(0), 90));
         loads.insert(make_pair(CreateNodeId(1), 90));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 0, loads));
@@ -5783,7 +5784,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index++), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1"), 0));
 
         // FU0 default load is 10 and both primary on node 0 and secondary load on node 1 are increased to 150
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 150));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 150, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -5842,7 +5843,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->UpdatePlb();
 
         // FU0: primary load 20, secondary on node 0 has load 30, secondary on node 1 has load 50 (in violation)
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(0), 30));
         loads.insert(make_pair(CreateNodeId(1), 50));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 20, loads));
@@ -5934,7 +5935,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1,S/2,S/3"), 0));
 
         // FU0 default load is 10 and both primary on node 0 and secondary load on node 1 are increased to 150
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 150));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, metric, 15, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -6055,7 +6056,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // FU0 default load is 10 and both primary on node 0 and secondary load on node 1 are increased to 150
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 50));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, mainServiceName, m1, 10, loads));
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -6128,7 +6129,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(mainServiceName), 0, CreateReplicas(L"P/0,S/1,S/2"), 0));
 
         // Secondary load updats 1(50), 2(30)
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 50));
         loads.insert(make_pair(CreateNodeId(2), 30));
 
@@ -6609,8 +6610,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
 
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
 
@@ -6808,9 +6809,9 @@ namespace PlacementAndLoadBalancingUnitTest
         // We need to fix FD constraint (final outcome will be that scaleout count is respected)!
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
-        int64 movesFrom0 = CountIf(actionList, ActionMatch(L"0|1 move secondary 0=>*", value));
-        int64 movesFrom1 = CountIf(actionList, ActionMatch(L"0|1 move secondary 1=>*", value));
-        int64 movesTo3 = CountIf(actionList, ActionMatch(L"* move * *=>3", value));
+        std::int64_t movesFrom0 = CountIf(actionList, ActionMatch(L"0|1 move secondary 0=>*", value));
+        std::int64_t movesFrom1 = CountIf(actionList, ActionMatch(L"0|1 move secondary 1=>*", value));
+        std::int64_t movesTo3 = CountIf(actionList, ActionMatch(L"* move * *=>3", value));
         bool situationOK = ((movesFrom0 == 2 && movesFrom1 == 0) || (movesFrom0 == 0 && movesFrom1 == 2)) && (movesTo3 == 2);
         expect(situationOK) << fatal;
     }
@@ -6878,8 +6879,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
 
         // First, add service with application name but without an application
         wstring applicationName = wformatString("{0}_Application", testName);
@@ -7106,7 +7107,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Big load for two services
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, unsigned int>()));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -7132,8 +7133,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
@@ -7349,14 +7350,14 @@ namespace PlacementAndLoadBalancingUnitTest
             wstring serviceName = wformatString("TestService{0}", i);
             plb.UpdateService(CreateServiceDescription(serviceName, L"TestType", true, CreateMetrics(L"CPU/0/1/1")));
             plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(i), wstring(serviceName), 0, CreateReplicas(L"P/0"), 0));
-            plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(i, serviceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_LOW, std::map<Federation::NodeId, uint>()));
+            plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(i, serviceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_LOW, std::map<Federation::NodeId, unsigned int>()));
             fm_->FuMap.insert(make_pair(CreateGuid(i), FailoverUnitDescription(CreateGuid(i), wstring(serviceName), 0, CreateReplicas(L"P/0"), 0)));
         }
 
         wstring largeServiceName = L"TestServiceLarge";
         plb.UpdateService(CreateServiceDescription(largeServiceName, L"TestType", true, CreateMetrics(L"CPU/0/30/30")));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(30), wstring(largeServiceName), 0, CreateReplicas(L"P/0"), 0));
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(30, largeServiceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_MEDIUM, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(30, largeServiceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_MEDIUM, std::map<Federation::NodeId, unsigned int>()));
         fm_->FuMap.insert(make_pair(CreateGuid(30), FailoverUnitDescription(CreateGuid(30), wstring(largeServiceName), 0, CreateReplicas(L"P/0"), 0)));
 
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -7394,14 +7395,14 @@ namespace PlacementAndLoadBalancingUnitTest
             wstring serviceName = wformatString("TestService{0}", i);
             plb.UpdateService(CreateServiceDescription(serviceName, L"TestType", true, CreateMetrics(L"CPU/0/1/1")));
             plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(i), wstring(serviceName), 0, CreateReplicas(L"P/0"), 0));
-            plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(i, serviceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_LOW, std::map<Federation::NodeId, uint>()));
+            plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(i, serviceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_LOW, std::map<Federation::NodeId, unsigned int>()));
             fm_->FuMap.insert(make_pair(CreateGuid(i), FailoverUnitDescription(CreateGuid(i), wstring(serviceName), 0, CreateReplicas(L"P/0"), 0)));
         }
 
         wstring largeServiceName = L"TestServiceLarge";
         plb.UpdateService(CreateServiceDescription(largeServiceName, L"TestType", true, CreateMetrics(L"CPU/0/30/30")));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(40), wstring(largeServiceName), 0, CreateReplicas(L"P/0"), 0));
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(40, largeServiceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_MEDIUM, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(40, largeServiceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_MEDIUM, std::map<Federation::NodeId, unsigned int>()));
         fm_->FuMap.insert(make_pair(CreateGuid(40), FailoverUnitDescription(CreateGuid(30), wstring(largeServiceName), 0, CreateReplicas(L"P/0"), 0)));
 
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -7438,14 +7439,14 @@ namespace PlacementAndLoadBalancingUnitTest
             wstring serviceName = wformatString("TestService{0}", i);
             plb.UpdateService(CreateServiceDescription(serviceName, L"TestType", true, CreateMetrics(L"CPU/0/1/1")));
             plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(i), wstring(serviceName), 0, CreateReplicas(L"P/0"), 0));
-            plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(i, serviceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_LOW, std::map<Federation::NodeId, uint>()));
+            plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(i, serviceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_LOW, std::map<Federation::NodeId, unsigned int>()));
             fm_->FuMap.insert(make_pair(CreateGuid(i), FailoverUnitDescription(CreateGuid(i), wstring(serviceName), 0, CreateReplicas(L"P/0"), 0)));
         }
 
         wstring largeServiceName = L"TestServiceLarge";
         plb.UpdateService(CreateServiceDescription(largeServiceName, L"TestType", true, CreateMetrics(L"CPU/0/30/30")));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(40), wstring(largeServiceName), 0, CreateReplicas(L"P/0"), 0));
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(40, largeServiceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_HIGH, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(40, largeServiceName, wstring(*Constants::MoveCostMetricName), FABRIC_MOVE_COST::FABRIC_MOVE_COST_HIGH, std::map<Federation::NodeId, unsigned int>()));
         fm_->FuMap.insert(make_pair(CreateGuid(40), FailoverUnitDescription(CreateGuid(30), wstring(largeServiceName), 0, CreateReplicas(L"P/0"), 0)));
 
         plb.ProcessPendingUpdatesPeriodicTask();

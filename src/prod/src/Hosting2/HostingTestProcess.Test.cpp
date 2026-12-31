@@ -119,7 +119,7 @@ void signal_parent()
         return;
     }
 
-    uint64_t value = 1;
+    std::uint64_t value = 1;
     int res = write(syncEventFD, &value, sizeof(value));
     if (res == -1)
     {

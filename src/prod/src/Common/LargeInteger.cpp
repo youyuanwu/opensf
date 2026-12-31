@@ -5,7 +5,6 @@
 
 #include "Common/LargeInteger.h"
 #include <stddef.h>
-#include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringUtility.h"
 
@@ -17,7 +16,7 @@ using namespace Common;
 
 wchar_t HexTable[] = { L'0', L'1', L'2', L'3', L'4', L'5', L'6', L'7', L'8', L'9', L'a', L'b', L'c', L'd', L'e', L'f' }; 
 
-size_t const LargeInteger::SizeOfLargeInteger = sizeof(uint64) * 2;
+size_t const LargeInteger::SizeOfLargeInteger = sizeof(std::uint64_t) * 2;
 
 int const LargeInteger::NumBits = static_cast<int>(LargeInteger::SizeOfLargeInteger * 8);
 
@@ -33,7 +32,7 @@ LargeInteger const & LargeInteger::StaticInit_Zero()
 
 LargeInteger const & LargeInteger::Zero = LargeInteger::StaticInit_Zero();
 
-uint64 const LargeInteger::MostSignificantBit = ((uint64) 1) << (LargeInteger::NumHalfBits - 1);
+std::uint64_t const LargeInteger::MostSignificantBit = ((std::uint64_t) 1) << (LargeInteger::NumHalfBits - 1);
 
 LargeInteger const & LargeInteger::StaticInit_MaxValue()
 {
@@ -50,7 +49,7 @@ LargeInteger::LargeInteger()
 {
 }
 
-LargeInteger::LargeInteger(uint64 high, uint64 low)      
+LargeInteger::LargeInteger(std::uint64_t high, std::uint64_t low)
     : high_(high), low_(low)
 {
 }
@@ -105,7 +104,7 @@ bool LargeInteger::operator != (LargeInteger const & other ) const
 // Add the other LargeInteger to the current LargeInteger.  Overflow will be discarded.
 LargeInteger & LargeInteger::operator +=(LargeInteger const & other)
 {
-    uint64 newLow = low_ + other.low_;
+    std::uint64_t newLow = low_ + other.low_;
     if (newLow < low_)
     {
         high_ ++;
@@ -128,7 +127,7 @@ const LargeInteger LargeInteger::operator +(LargeInteger const & other) const
 // Subtract the other LargeInteger from the current LargeInteger.  Overflow will be discarded.
 LargeInteger & LargeInteger::operator -=(LargeInteger const & other)
 {        
-    uint64 newLow = low_ - other.low_;
+    std::uint64_t newLow = low_ - other.low_;
     if (newLow > low_)
     {
         high_ --;
@@ -150,26 +149,26 @@ const LargeInteger LargeInteger::operator -(LargeInteger const & other) const
 
 // Multiply two 64 bit unsigned integers and return the result as a LargeInteger.
 // a*b = c * 2^64 + (d+e) * 2^32 + f
-const LargeInteger GetProduct(const uint64 a, const uint64 b)
+const LargeInteger GetProduct(const std::uint64_t a, const std::uint64_t b)
 {
-    uint64 mask = (static_cast<uint64>(1) << 32) - 1;
-    uint64 aHigh = (a & ~mask) >> 32;
-    uint64 aLow = a & mask;
-    uint64 bHigh = (b & ~mask) >> 32;
-    uint64 bLow = b & mask;
+    std::uint64_t mask = (static_cast<std::uint64_t>(1) << 32) - 1;
+    std::uint64_t aHigh = (a & ~mask) >> 32;
+    std::uint64_t aLow = a & mask;
+    std::uint64_t bHigh = (b & ~mask) >> 32;
+    std::uint64_t bLow = b & mask;
 
     // y = (d+e) * 2^32
-    uint64 d = aHigh * bLow;
-    uint64 e = aLow * bHigh;
+    std::uint64_t d = aHigh * bLow;
+    std::uint64_t e = aLow * bHigh;
     LargeInteger y(0, d);
     y += LargeInteger(0, e);
     y <<= 32;
 
-    uint64 c = aHigh * bHigh;
+    std::uint64_t c = aHigh * bHigh;
     LargeInteger product(c, 0);
 
     product += y;
-    uint64 f = aLow * bLow;
+    std::uint64_t f = aLow * bLow;
     product += LargeInteger(0, f);
 
     return product;
@@ -226,7 +225,7 @@ LargeInteger & LargeInteger::operator <<=(int count)
     if (count < NumHalfBits)
     {
         int overflow_bit = NumHalfBits - count;
-        uint64 overflow = low_ >> overflow_bit;
+        std::uint64_t overflow = low_ >> overflow_bit;
         low_ <<= count;
         high_ <<= count;
         high_ |= overflow;
@@ -258,7 +257,7 @@ LargeInteger & LargeInteger::operator >>=(int count)
     if (count < NumHalfBits)
     {
         int overflow_bit = NumHalfBits - count;
-        uint64 overflow = high_ << overflow_bit;
+        std::uint64_t overflow = high_ << overflow_bit;
         low_ >>= count;
         high_ >>= count;
         low_ |= overflow;
@@ -346,8 +345,8 @@ const LargeInteger LargeInteger::operator -(void) const
 
 LargeInteger LargeInteger::RandomLargeInteger_()
 {
-    uint64 low = (uint64) RandomEngine();
-    uint64 high = (uint64) RandomEngine();
+    std::uint64_t low = (std::uint64_t) RandomEngine();
+    std::uint64_t high = (std::uint64_t) RandomEngine();
  
     return LargeInteger(low, high);
 }
@@ -357,7 +356,7 @@ bool LargeInteger::IsSmallerPart() const
     return (high_ & MostSignificantBit) == 0;
 }
 
-void WriteLargeInteger_To(uint64 high, uint64 low, TextWriter& writer)
+void WriteLargeInteger_To(std::uint64_t high, std::uint64_t low, TextWriter& writer)
 {
     if (high == 0)
     {
@@ -369,7 +368,7 @@ void WriteLargeInteger_To(uint64 high, uint64 low, TextWriter& writer)
     }
 }
 
-bool TryParseLargeInteger(size_t sizeOfLargeInteger, wstring const & from, uint64 & high, uint64 & low)
+bool TryParseLargeInteger(size_t sizeOfLargeInteger, wstring const & from, std::uint64_t & high, std::uint64_t & low)
 {
     low = 0;
     high = 0;
@@ -414,16 +413,16 @@ void LargeInteger::WriteTo(TextWriter& writer, FormatOptions const &) const
 
 std::string LargeInteger::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<uint64>(name + "._type:LargeInteger_high");
-    traceEvent.AddField<uint64>(name + ".low");
+    traceEvent.AddField<std::uint64_t>(name + "._type:LargeInteger_high");
+    traceEvent.AddField<std::uint64_t>(name + ".low");
 
     return "{0:x}{1:x}";
 }
 
 void LargeInteger::FillEventData(TraceEventContext & context) const
 {
-    context.Write<uint64>(high_);
-    context.Write<uint64>(low_);
+    context.Write<std::uint64_t>(high_);
+    context.Write<std::uint64_t>(low_);
 }
 
 bool LargeInteger::TryParse(wstring const & from, LargeInteger & value)

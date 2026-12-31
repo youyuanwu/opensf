@@ -27,11 +27,11 @@ const std::wstring LocalNatPolicyDescription = L"Dev scenario rule for NAT netwo
 
 #if defined(PLATFORM_UNIX)
 // Preserve the profile bits used in existing firewall rule names.
-constexpr int32 DomainProfile = 1;
-constexpr int32 PrivateProfile = 2;
-constexpr int32 PublicProfile = 4;
-constexpr int32 TcpProtocol = IPPROTO_TCP;
-constexpr int32 UdpProtocol = IPPROTO_UDP;
+constexpr std::int32_t DomainProfile = 1;
+constexpr std::int32_t PrivateProfile = 2;
+constexpr std::int32_t PublicProfile = 4;
+constexpr std::int32_t TcpProtocol = IPPROTO_TCP;
+constexpr std::int32_t UdpProtocol = IPPROTO_UDP;
 const int IPTABLES_LINE_SIZE = 2048;
 static Common::RwLock IptablesOpLock;
 
@@ -156,11 +156,11 @@ HRESULT RemoveIp6tablesEntry(const string & name)
 }
 
 #else
-constexpr int32 DomainProfile = NET_FW_PROFILE2_DOMAIN;
-constexpr int32 PrivateProfile = NET_FW_PROFILE2_PRIVATE;
-constexpr int32 PublicProfile = NET_FW_PROFILE2_PUBLIC;
-constexpr int32 TcpProtocol = NET_FW_IP_PROTOCOL_TCP;
-constexpr int32 UdpProtocol = NET_FW_IP_PROTOCOL_UDP;
+constexpr std::int32_t DomainProfile = NET_FW_PROFILE2_DOMAIN;
+constexpr std::int32_t PrivateProfile = NET_FW_PROFILE2_PRIVATE;
+constexpr std::int32_t PublicProfile = NET_FW_PROFILE2_PUBLIC;
+constexpr std::int32_t TcpProtocol = NET_FW_IP_PROTOCOL_TCP;
+constexpr std::int32_t UdpProtocol = NET_FW_IP_PROTOCOL_UDP;
 #endif
 
 FirewallSecurityProvider::FirewallSecurityProvider(
@@ -222,7 +222,7 @@ void FirewallSecurityProvider::OnAbort()
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
     wstring const & policyName,
     vector<Common::Win32Long> ports,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
     return ConfigurePortFirewallPolicyInternal(policyName, ports, nodeInstanceId, true);
@@ -246,7 +246,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
     wstring const & policyName,
     vector<Common::Win32Long> ports,
-    uint64 nodeInstanceId,
+    std::uint64_t nodeInstanceId,
     bool isComInitialized)
 {
     if (this->State.Value != FabricComponentState::Opened)
@@ -334,7 +334,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
 
     ComPtr<INetFwPolicy2> fwPolicy;
     ComPtr<INetFwRules> pFwRules;
-    int32 currentProfilesBitMask = 0;
+    std::int32_t currentProfilesBitMask = 0;
 
     auto error = FirewallSecurityProviderHelper::GetRules(&fwPolicy, &pFwRules);
     if (!error.IsSuccess())
@@ -454,9 +454,9 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
 HRESULT FirewallSecurityProvider::AddRule(
     wstring const & policyName,
     wstring const & ruleDescription,
-    int32 currentProfilesBitMask,
-    int32 protocol,
-    int32 port,
+    std::int32_t currentProfilesBitMask,
+    std::int32_t protocol,
+    std::int32_t port,
     bool outgoing)
 {
     string policyNameA = StringUtility::Utf16ToUtf8(policyName);
@@ -480,9 +480,9 @@ HRESULT FirewallSecurityProvider::AddRule(
     ComPtr<INetFwRules> pFwRules,
     wstring const & policyName,
     wstring const & ruleDescription,
-    int32 currentProfilesBitMask,
-    int32 protocol,
-    int32 port,
+    std::int32_t currentProfilesBitMask,
+    std::int32_t protocol,
+    std::int32_t port,
     bool outgoing)
 {
     HRESULT hr = S_OK;
@@ -502,7 +502,7 @@ HRESULT FirewallSecurityProvider::AddRule(
         pFwRule->put_Description((BSTR)ruleDescription.c_str());
         pFwRule->put_ApplicationName(nullptr);
         pFwRule->put_Protocol(protocol);
-        pFwRule->put_LocalPorts((BSTR)StringUtility::ToWString<uint>(port).c_str());
+        pFwRule->put_LocalPorts((BSTR)StringUtility::ToWString<unsigned int>(port).c_str());
         if (outgoing)
         {
             pFwRule->put_Direction(NET_FW_RULE_DIR_OUT);
@@ -660,7 +660,7 @@ ErrorCode FirewallSecurityProvider::RemoveLocalNatFirewallRule()
 ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
     wstring const & policyName,
     vector<Common::Win32Long> const& ports,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
     return RemoveFirewallRuleInternal(policyName, ports, nodeInstanceId, true);
@@ -684,7 +684,7 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
 ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
     wstring const & policyName,
     vector<Common::Win32Long> const& ports,
-    uint64 nodeInstanceId,
+    std::uint64_t nodeInstanceId,
     bool isComInitialized)
 {
     if (this->State.Value != FabricComponentState::Opened)
@@ -722,7 +722,7 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
 }
 
 #if defined(PLATFORM_UNIX)
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, vector<Common::Win32Long> const& ports, uint64 nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;
@@ -762,7 +762,7 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
     return ErrorCode::FromHResult(last_hr);
 }
 #else
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, ComPtr<INetFwRules> pFwRules, vector<Common::Win32Long> const& ports, uint64 nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, ComPtr<INetFwRules> pFwRules, vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;
@@ -813,10 +813,10 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
 wstring FirewallSecurityProvider::GetFirewallRuleName(
     wstring const & packageId,
     bool outgoing,
-    int32 profileType,
-    int32 protocol,
-    int32 port,
-    uint64 nodeInstanceId)
+    std::int32_t profileType,
+    std::int32_t protocol,
+    std::int32_t port,
+    std::uint64_t nodeInstanceId)
 {
     wstring profileName = L"";
 

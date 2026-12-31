@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // Contains information about the replica that is being affected by the message.
@@ -46,7 +48,7 @@ namespace Reliability
         Reliability::ServiceDescription const & get_ServiceDescription() const { return service_; }
 
         virtual void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        virtual void WriteToEtw(uint16 contextSequenceId) const;
+        virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_03(fudesc_, replica_, service_);
 

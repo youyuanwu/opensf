@@ -30,7 +30,7 @@ namespace Management
 
             static void DeleteEmptyDirectory(std::wstring const & directoryPath, int level);
 
-            static Common::ErrorCode RetriableOperation(std::function<Common::ErrorCode()> const & operation, uint const maxRetryCount);
+            static Common::ErrorCode RetriableOperation(std::function<Common::ErrorCode()> const & operation, unsigned int const maxRetryCount);
 
             // tokenMap is the full list, while newTokens contains the values which are not in the original tokenMap
             static Common::ErrorCode GetAccessTokens(

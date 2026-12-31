@@ -5,17 +5,19 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class SiteNodeSavedInfo  : public Serialization::FabricSerializable
     {    
     public:
-        explicit SiteNodeSavedInfo(uint64 inVal):instanceId_(inVal){};
+        explicit SiteNodeSavedInfo(std::uint64_t inVal):instanceId_(inVal){};
 
-        __declspec (property(get=getInstanceId,put=setInstanceId)) uint64 InstanceId;            
+        __declspec (property(get=getInstanceId,put=setInstanceId)) std::uint64_t InstanceId;
 
-        uint64 getInstanceId() const { return instanceId_; }
-        void setInstanceId(uint64 inInsId) { instanceId_ = inInsId; }
+        std::uint64_t getInstanceId() const { return instanceId_; }
+        void setInstanceId(std::uint64_t inInsId) { instanceId_ = inInsId; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
         {
@@ -25,6 +27,6 @@ namespace Federation
         FABRIC_FIELDS_01(instanceId_);    
 
     private:
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
     }; 
 }

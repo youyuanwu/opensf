@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Reliability
 {
@@ -23,35 +23,35 @@ namespace Reliability
         class OperationQueueEventSource
         {
         public:
-            DECLARE_OQ_STRUCTURED_TRACE(Ctor, Common::Guid, std::wstring, int64, int64, int64, int64, uint64, uint64, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(Dtor, Common::Guid, std::wstring, int64, int64, int64, int64, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(Duplicate, Common::Guid, std::wstring, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(DuplicateBatch, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(QueueFull, Common::Guid, std::wstring, int64, int64, int64, int64, int64, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(QueueMemoryFull, Common::Guid, std::wstring, int64, int64, int64, int64, int64, uint64, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(Enqueue, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(EnqueueBatch, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(Resize, Common::Guid, std::wstring, int64, int64, int64, int64, uint64, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(Complete, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(Commit, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(ResetHead, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(UpdateCommitBack, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteBack, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteFront, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(Skip, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(Query, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(CancelOp, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(Remove, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(CompleteLess, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(Gap, Common::Guid, std::wstring, int64, int64, int64, int64, int64, std::wstring);
-            DECLARE_OQ_STRUCTURED_TRACE(ShrinkError, Common::Guid, std::wstring, int64, int64, int64, int64, uint64, uint64);
-            DECLARE_OQ_STRUCTURED_TRACE(DiscardPendingOps, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationCommit, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationComplete, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationCleanup, int64, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationAck, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationAckCallback, Common::Guid, std::wstring, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(CompleteAckGap, Common::Guid, std::wstring, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(Ctor, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Dtor, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Duplicate, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(DuplicateBatch, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(QueueFull, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(QueueMemoryFull, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Enqueue, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, int, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(EnqueueBatch, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Resize, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Complete, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Commit, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(ResetHead, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::wstring, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(UpdateCommitBack, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::wstring, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteBack, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteFront, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Skip, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::wstring, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Query, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(CancelOp, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::wstring, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Remove, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(CompleteLess, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(Gap, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::wstring);
+            DECLARE_OQ_STRUCTURED_TRACE(ShrinkError, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::uint64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(DiscardPendingOps, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationCommit, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationComplete, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationCleanup, std::int64_t, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationAck, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationAckCallback, Common::Guid, std::wstring, std::int64_t);
+            DECLARE_OQ_STRUCTURED_TRACE(CompleteAckGap, Common::Guid, std::wstring, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
                         
             OperationQueueEventSource();
 

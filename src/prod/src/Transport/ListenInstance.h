@@ -5,19 +5,21 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class ListenInstance : public Serialization::FabricSerializable
     {
     public:
         ListenInstance();
-        ListenInstance(std::wstring const & address, uint64 instance, Common::Guid const & nonce);
+        ListenInstance(std::wstring const & address, std::uint64_t instance, Common::Guid const & nonce);
 
         void SetAddress(std::wstring const & address) { address_ = address; }
         std::wstring const & Address() const { return address_; }
 
-        uint64 Instance() const { return instance_; }
-        void SetInstance(uint64 instance);
+        std::uint64_t Instance() const { return instance_; }
+        void SetInstance(std::uint64_t instance);
 
         // For duplicate connection elimination
         Common::Guid const & Nonce() const { return nonce_; }
@@ -43,7 +45,7 @@ namespace Transport
 
     private:
         std::wstring address_;
-        uint64 instance_;
+        std::uint64_t instance_;
         Common::Guid nonce_;
     };
 }

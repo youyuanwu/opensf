@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -85,7 +84,7 @@ bool ServiceCorrelationDescription::operator == (ServiceCorrelationDescription c
     return true;
 }
 
-void ServiceCorrelationDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServiceCorrelationDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->ServiceCorrelationDescription(
         contextSequenceId,
@@ -95,5 +94,5 @@ void ServiceCorrelationDescription::WriteToEtw(uint16 contextSequenceId) const
 
 void ServiceCorrelationDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
 {
-    writer.Write("{0} {1}", serviceName_, static_cast<uint>(scheme_));
+    writer.Write("{0} {1}", serviceName_, static_cast<unsigned int>(scheme_));
 }

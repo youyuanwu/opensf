@@ -107,7 +107,7 @@ bool ServicePackageDescription::operator != (ServicePackageDescription const& ot
     return !(*this == other);
 }
 
-uint ServicePackageDescription::GetMetricRgReservation(std::wstring const & metricName) const
+unsigned int ServicePackageDescription::GetMetricRgReservation(std::wstring const & metricName) const
 {
     auto itResource = correctedRequiredResources_.find(metricName);
     if (itResource != correctedRequiredResources_.end())
@@ -146,7 +146,7 @@ void ServicePackageDescription::WriteTo(TextWriter& writer, FormatOptions const 
     writer.Write("{0} {1} {2}", servicePackageIdentifier_, requiredResources_, containersImages_);
 }
 
-void ServicePackageDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServicePackageDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -156,14 +156,14 @@ void ServicePackageDescription::CorrectCpuMetric()
     correctedRequiredResources_.clear();
     for (auto reqResource : requiredResources_)
     {
-        uint value;
+        unsigned int value;
         if (reqResource.first == ServiceModel::Constants::SystemMetricNameCpuCores)
         {
-            value = static_cast<uint>(ceil(reqResource.second * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor));
+            value = static_cast<unsigned int>(ceil(reqResource.second * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor));
         }
         else
         {
-            value = static_cast<uint>(reqResource.second);
+            value = static_cast<unsigned int>(reqResource.second);
         }
         correctedRequiredResources_.insert(make_pair(reqResource.first, value));
     }

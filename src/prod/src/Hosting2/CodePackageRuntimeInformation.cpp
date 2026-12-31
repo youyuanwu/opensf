@@ -4,14 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/CodePackageRuntimeInformation.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 
 using namespace std;
 using namespace Hosting2;
 
-CodePackageRuntimeInformation::CodePackageRuntimeInformation(std::wstring const & processPath, uint32 processId)
+CodePackageRuntimeInformation::CodePackageRuntimeInformation(std::wstring const & processPath, std::uint32_t processId)
 	: processPath_(processPath)
 	, processId_(processId)
 {
@@ -22,7 +21,7 @@ wstring const & CodePackageRuntimeInformation::get_ExePath() const
 	return processPath_;
 }
 
-uint32 CodePackageRuntimeInformation::get_ProcessId() const
+std::uint32_t CodePackageRuntimeInformation::get_ProcessId() const
 {
 	return processId_;
 }

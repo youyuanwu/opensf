@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class IpcClient : public Common::FabricComponent, public Common::TextTraceComponent<Common::TraceTaskCodes::IPC>
@@ -24,8 +26,8 @@ namespace Transport
         __declspec (property(get=get_ClientId)) std::wstring ClientId;
         std::wstring get_ClientId() const { return clientId_; }
 
-        __declspec (property(get=get_ProcessId)) uint32 ProcessId;
-        uint32 get_ProcessId() const { return processId_; }
+        __declspec (property(get=get_ProcessId)) std::uint32_t ProcessId;
+        std::uint32_t get_ProcessId() const { return processId_; }
 
         void RegisterMessageHandler(Actor::Enum actor, IpcMessageHandler const & messageHandler, bool dispatchOnTransportThread);
 
@@ -64,7 +66,7 @@ namespace Transport
         void OnAbort();
         virtual void Reconnect();
 
-        void SetMaxOutgoingFrameSize(uint32 value);
+        void SetMaxOutgoingFrameSize(std::uint32_t value);
 
     private:
 
@@ -74,7 +76,7 @@ namespace Transport
 
         std::wstring const clientId_;
         std::wstring const traceId_;
-        uint32 processId_;
+        std::uint32_t processId_;
         std::wstring const serverTransportAddress_;
         std::shared_ptr<IDatagramTransport> transport_;
         IpcDemuxer demuxer_;

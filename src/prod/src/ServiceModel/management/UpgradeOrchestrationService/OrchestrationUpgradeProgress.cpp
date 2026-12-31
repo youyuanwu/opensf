@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -53,7 +52,7 @@ OrchestrationUpgradeProgress & OrchestrationUpgradeProgress::operator=(Orchestra
 
 OrchestrationUpgradeProgress::OrchestrationUpgradeProgress(
     OrchestrationUpgradeState::Enum state,
-    uint32 progressStatus,
+    std::uint32_t progressStatus,
 	const std::wstring &configVersion,
     const std::wstring &details)
     : state_(state),

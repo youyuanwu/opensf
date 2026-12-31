@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     // Class that keeps a list of items that can fit the desired max size.
@@ -33,7 +35,7 @@ namespace ServiceModel
 
         // If the maxResults value is invalid, then we will simply ignore the value
         // Value is invalid if it is zero or negative.
-        void SetMaxResults(int64 maxResults);
+        void SetMaxResults(std::int64_t maxResults);
         void OverrideContinuationTokenManual(/* [in] */ std::wstring & continuationToken);
 
         Common::ErrorCode TryAdd(T && entry);
@@ -48,7 +50,7 @@ namespace ServiceModel
         size_t currentSize_;
         std::vector<T> entries_;
         PagingStatusUPtr pagingStatus_;
-        int64 maxResults_;
+        std::int64_t maxResults_;
     };
 
     template <class TKey, class TEntry>

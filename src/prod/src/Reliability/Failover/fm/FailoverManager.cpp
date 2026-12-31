@@ -115,7 +115,7 @@ FailoverManagerSPtr FailoverManager::CreateFM(
     FailoverManagerStoreUPtr && fmStore,
     ComPointer<IFabricStatefulServicePartition> const& servicePartition,
     Guid const& partitionId,
-    int64 replicaId)
+    std::int64_t replicaId)
 {
     wstring fmId = federation->Instance.ToString() + L":" + StringUtility::ToWString(SequenceNumber::GetNext());
     wstring performanceCounterInstanceName = partitionId.ToString() + L":" + wformatString(replicaId) + L":" + wformatString(Common::SequenceNumber::GetNext());
@@ -390,7 +390,7 @@ void FailoverManager::Load()
                     (*it)->UpdatePointers(*this, *nodeCache_, *serviceCache_);
                 }
 
-                int64 savedLookupVersion;
+                std::int64_t savedLookupVersion;
                 auto i = keyValues.find(Constants::LookupVersionKey);
                 if (i != keyValues.end())
                 {
@@ -2280,7 +2280,7 @@ MessageUPtr FailoverManager::ServiceTableRequestMessageHandler(Message& request)
     vector<ServiceTableEntry> entriesToUpdate;
 
     VersionRangeCollection versionRangesToUpdate;
-    int64 endVersion;
+    std::int64_t endVersion;
     bool result = FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(
         pageSizeLimit,
         body.Generation,
@@ -2294,7 +2294,7 @@ MessageUPtr FailoverManager::ServiceTableRequestMessageHandler(Message& request)
         return nullptr;
     }
 
-    MessageEvents.ResolutionReply(activityId, wformatString(versionRangesToUpdate), static_cast<uint64>(entriesToUpdate.size()));
+    MessageEvents.ResolutionReply(activityId, wformatString(versionRangesToUpdate), static_cast<std::uint64_t>(entriesToUpdate.size()));
 
     ServiceTableUpdateMessageBody replyBody(move(entriesToUpdate), generation_, move(versionRangesToUpdate), endVersion, IsMaster);
     return RSMessage::GetServiceTableUpdate().CreateMessage(replyBody);
@@ -2430,7 +2430,7 @@ void FailoverManager::UpdateServiceTypeAsyncMessageHandler(
     }
 
     auto messageId = request.MessageId;
-    uint64 sequenceNumber = body.SequenceNumber;
+    std::uint64_t sequenceNumber = body.SequenceNumber;
 
     if (serviceTypeUpdateEvent == ServiceTypeUpdateKind::Enabled)
     {
@@ -2467,7 +2467,7 @@ void FailoverManager::UpdateServiceTypeAsyncMessageHandler(
 void FailoverManager::OnNodeSequenceNumberUpdated(
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
     vector<ServiceTypeIdentifier> && serviceTypes,
-    uint64 sequenceNum,
+    std::uint64_t sequenceNum,
     MessageId const& messageId,
     NodeInstance const& from)
 {
@@ -2488,7 +2488,7 @@ void FailoverManager::OnNodeSequenceNumberUpdated(
 void FailoverManager::OnUpdateServiceTypeCompleted(
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
     MessageId const& messageId,
-    uint64 sequenceNum,
+    std::uint64_t sequenceNum,
     NodeInstance const& from,
     ErrorCode error)
 {
@@ -2633,7 +2633,7 @@ void FailoverManager::ProcessGFUMTransfer(GFUMMessageBody & body)
 
     // Persist the FailoverUnit
     failoverUnit->PersistenceState = PersistenceState::ToBeInserted;
-    int64 commitDuration;
+    std::int64_t commitDuration;
     error = Store.UpdateData(*failoverUnit, commitDuration);
     if (error.IsSuccess())
     {

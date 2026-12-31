@@ -85,7 +85,7 @@ void ServiceDomainMetric::DecreaseServiceCount(double metricWeightInService, boo
     }
 }
 
-void ServiceDomainMetric::AddLoad(Federation::NodeId node, uint load, bool shouldDisappear)
+void ServiceDomainMetric::AddLoad(Federation::NodeId node, unsigned int load, bool shouldDisappear)
 {
     if (load > 0)
     {
@@ -102,7 +102,7 @@ void ServiceDomainMetric::AddLoad(Federation::NodeId node, uint load, bool shoul
     }
 }
 
-void ServiceDomainMetric::AddTotalLoad(uint load)
+void ServiceDomainMetric::AddTotalLoad(unsigned int load)
 {
     if (load > 0)
     {
@@ -110,7 +110,7 @@ void ServiceDomainMetric::AddTotalLoad(uint load)
     }
 }
 
-void ServiceDomainMetric::AddLoadInternal(Federation::NodeId node, uint load, std::map<Federation::NodeId, int64> & loads)
+void ServiceDomainMetric::AddLoadInternal(Federation::NodeId node, unsigned int load, std::map<Federation::NodeId, std::int64_t> & loads)
 {
     auto itNode = loads.find(node);
     if (itNode == loads.end())
@@ -121,7 +121,7 @@ void ServiceDomainMetric::AddLoadInternal(Federation::NodeId node, uint load, st
     itNode->second += load;
 }
 
-void ServiceDomainMetric::DeleteLoad(Federation::NodeId node, uint load, bool shouldDisappear)
+void ServiceDomainMetric::DeleteLoad(Federation::NodeId node, unsigned int load, bool shouldDisappear)
 {
     if (load > 0)
     {
@@ -139,7 +139,7 @@ void ServiceDomainMetric::DeleteLoad(Federation::NodeId node, uint load, bool sh
     }
 }
 
-void ServiceDomainMetric::DeleteTotalLoad(uint load)
+void ServiceDomainMetric::DeleteTotalLoad(unsigned int load)
 {
     if (load > 0)
     {
@@ -148,7 +148,7 @@ void ServiceDomainMetric::DeleteTotalLoad(uint load)
     }
 }
 
-void ServiceDomainMetric::DeleteLoadInternal(Federation::NodeId node, uint load, std::map<Federation::NodeId, int64> & loads)
+void ServiceDomainMetric::DeleteLoadInternal(Federation::NodeId node, unsigned int load, std::map<Federation::NodeId, std::int64_t> & loads)
 {
     auto itNode = loads.find(node);
     ASSERT_IF(itNode == loads.end(), "Node {0} doesn't exist", node);
@@ -164,9 +164,9 @@ void ServiceDomainMetric::DeleteLoadInternal(Federation::NodeId node, uint load,
     }
 }
 
-int64 ServiceDomainMetric::GetLoad(Federation::NodeId node, bool shouldDisappear) const
+std::int64_t ServiceDomainMetric::GetLoad(Federation::NodeId node, bool shouldDisappear) const
 {
-    std::map<Federation::NodeId, int64> const* loads = shouldDisappear ? &shouldDisappearNodeLoads_ : &nodeLoads_;
+    std::map<Federation::NodeId, std::int64_t> const* loads = shouldDisappear ? &shouldDisappearNodeLoads_ : &nodeLoads_;
 
     auto itNode = loads->find(node);
     if (itNode != loads->end())
@@ -179,7 +179,7 @@ int64 ServiceDomainMetric::GetLoad(Federation::NodeId node, bool shouldDisappear
     }
 }
 
-void ServiceDomainMetric::UpdateBlockNodeServiceCount(uint64 nodeIndex, int delta)
+void ServiceDomainMetric::UpdateBlockNodeServiceCount(std::uint64_t nodeIndex, int delta)
 {
     auto it = blockNodeMap_.find(nodeIndex);
     if (it == blockNodeMap_.end())
@@ -204,7 +204,7 @@ DynamicBitSet ServiceDomainMetric::GetBlockNodeList() const
     {
         // all services that have this metric have bloclisted this node (except services that are spanned across all nodes),
         // so this metric should not consider this node
-        if (it->second == static_cast<int64>(serviceCount_) - static_cast<int64>(notAffectingBalancingServiceCount_))
+        if (it->second == static_cast<std::int64_t>(serviceCount_) - static_cast<std::int64_t>(notAffectingBalancingServiceCount_))
         {
             blockList.Add(it->first);
         }
@@ -214,11 +214,11 @@ DynamicBitSet ServiceDomainMetric::GetBlockNodeList() const
 
 void ServiceDomainMetric::VerifyLoads(ServiceDomainLocalMetric const& baseLoads, bool includeDisappearingReplicas) const
 {
-    std::map<Federation::NodeId, int64> const& loads = includeDisappearingReplicas ? shouldDisappearNodeLoads_ : nodeLoads_;
+    std::map<Federation::NodeId, std::int64_t> const& loads = includeDisappearingReplicas ? shouldDisappearNodeLoads_ : nodeLoads_;
 
     for (auto it = loads.begin(); it != loads.end(); ++it)
     {
-        int64 rhsLoad = baseLoads.GetLoad(it->first);
+        std::int64_t rhsLoad = baseLoads.GetLoad(it->first);
         ASSERT_IF(it->second != rhsLoad, "Verifying ServiceDomainMetric {0}loads failed: {1} does not match {2} on node {3}",
             includeDisappearingReplicas ? "includeDisappearingReplicas " : "", it->second, rhsLoad, it->first);
     }
@@ -226,7 +226,7 @@ void ServiceDomainMetric::VerifyLoads(ServiceDomainLocalMetric const& baseLoads,
 
 void ServiceDomainMetric::VerifyAreZero(bool includeDisappearingReplicas) const
 {
-    std::map<Federation::NodeId, int64> const& loads = includeDisappearingReplicas ? shouldDisappearNodeLoads_ : nodeLoads_;
+    std::map<Federation::NodeId, std::int64_t> const& loads = includeDisappearingReplicas ? shouldDisappearNodeLoads_ : nodeLoads_;
 
     for (auto it = loads.begin(); it != loads.end(); ++it)
     {
@@ -237,12 +237,12 @@ void ServiceDomainMetric::VerifyAreZero(bool includeDisappearingReplicas) const
 
 bool ServiceDomainMetric::WriteFor(Node node, StringWriterA& w) const
 {
-    int64 load = GetLoad(node.NodeDescriptionObj.NodeId);
-    int64 shouldDisappearLoad = GetLoad(node.NodeDescriptionObj.NodeId, true);
+    std::int64_t load = GetLoad(node.NodeDescriptionObj.NodeId);
+    std::int64_t shouldDisappearLoad = GetLoad(node.NodeDescriptionObj.NodeId, true);
 
     auto & totalCapacities = node.NodeDescriptionObj.Capacities;
     auto itTotalCapacity = totalCapacities.find(name_);
-    int64 totalCapacity = itTotalCapacity == totalCapacities.end() ? -1LL : static_cast<int64>(itTotalCapacity->second);
+    std::int64_t totalCapacity = itTotalCapacity == totalCapacities.end() ? -1LL : static_cast<std::int64_t>(itTotalCapacity->second);
 
     w.Write(" ");
     if (totalCapacity < 0)

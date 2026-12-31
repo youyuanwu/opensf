@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Win32Types.h"
 
 namespace Management
@@ -53,10 +54,10 @@ namespace Management
                 FABRIC_HEALTH_STATE aggregatedHealthState);
 
         protected:
-            uint64 okCount_;
-            uint64 warningCount_;
-            uint64 errorCount_;
-            uint64 totalCount_;
+            std::uint64_t okCount_;
+            std::uint64_t warningCount_;
+            std::uint64_t errorCount_;
+            std::uint64_t totalCount_;
         };
     }
 }

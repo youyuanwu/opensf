@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -56,7 +58,7 @@ namespace Management
             FABRIC_SERVICE_KIND get_Kind() const { return (this->UseInstance) ? FABRIC_SERVICE_KIND_STATEFUL : FABRIC_SERVICE_KIND_STATELESS;}
 
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             Common::ErrorCode TryAcceptHealthReport(
                 ServiceModel::HealthReport const & healthReport,

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Management
 {
@@ -25,20 +25,20 @@ namespace Management
                 FABRIC_NODE_TRANSITION_TYPE nodeTransitionType,
                 Common::Guid const & operationId,
                 std::wstring const & nodeName,
-                uint64 nodeInstanceId,
-                uint32 stopDurationInSeconds);
+                std::uint64_t nodeInstanceId,
+                std::uint32_t stopDurationInSeconds);
             
             __declspec(property(get = get_OperationId)) Common::Guid const & OperationId;
             __declspec(property(get = get_NodeTransitionType)) FABRIC_NODE_TRANSITION_TYPE NodeTransitionType;
             __declspec(property(get = get_NodeName)) std::wstring const & NodeName;
-            __declspec(property(get = get_NodeInstanceId)) uint64 NodeInstanceId;
-            __declspec(property(get = get_StopDurationInSeconds)) uint32 StopDurationInSeconds;
+            __declspec(property(get = get_NodeInstanceId)) std::uint64_t NodeInstanceId;
+            __declspec(property(get = get_StopDurationInSeconds)) std::uint32_t StopDurationInSeconds;
 
             Common::Guid const & get_OperationId() const { return operationId_; }
             FABRIC_NODE_TRANSITION_TYPE  get_NodeTransitionType() const { return nodeTransitionType_; }
             std::wstring const & get_NodeName() const { return nodeName_; }
-            uint64 get_NodeInstanceId() const { return instanceId_; }
-            uint32 get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
+            std::uint64_t get_NodeInstanceId() const { return instanceId_; }
+            std::uint32_t get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
             
             Common::ErrorCode FromPublicApi(FABRIC_NODE_TRANSITION_DESCRIPTION const &);
             void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_NODE_TRANSITION_DESCRIPTION &) const;
@@ -55,10 +55,10 @@ namespace Management
             Common::Guid operationId_;
 
             std::wstring nodeName_;
-            uint64 instanceId_;
+            std::uint64_t instanceId_;
 
             // stop only
-            uint32 stopDurationInSeconds_;
+            std::uint32_t stopDurationInSeconds_;
         };
     }
 }

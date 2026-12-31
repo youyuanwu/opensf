@@ -14,8 +14,8 @@ namespace ServiceModel
     public:
         std::wstring Name;
         FABRIC_SERVICE_LOAD_METRIC_WEIGHT Weight;
-        uint PrimaryDefaultLoad;
-        uint SecondaryDefaultLoad;
+        unsigned int PrimaryDefaultLoad;
+        unsigned int SecondaryDefaultLoad;
 
         FABRIC_FIELDS_04(
             Name,
@@ -77,7 +77,7 @@ namespace ServiceModel
         std::wstring ServiceName; 
         std::vector<byte> ServiceGroupMemberInitializationData;
         std::vector<CServiceGroupMemberLoadMetricDescription> Metrics;
-        uint DefaultMoveCost;
+        unsigned int DefaultMoveCost;
     
         FABRIC_FIELDS_07(
             Identifier,

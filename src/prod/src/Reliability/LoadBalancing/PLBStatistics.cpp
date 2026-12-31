@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTrace.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TextWriter.h"
 #include "PLBStatistics.h"
 

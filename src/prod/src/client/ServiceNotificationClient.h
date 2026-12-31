@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class ServiceNotificationClient 
@@ -16,8 +18,8 @@ namespace Client
         static const ClientEventSource Trace;
 
         typedef std::function<Common::ErrorCode(std::vector<ServiceNotificationResultSPtr> const &)> NotificationHandler;
-        typedef std::pair<uint64, Reliability::ServiceNotificationFilterSPtr> RegisteredFilterPair;
-        typedef std::map<uint64, Reliability::ServiceNotificationFilterSPtr> RegisteredFilterMap;
+        typedef std::pair<std::uint64_t, Reliability::ServiceNotificationFilterSPtr> RegisteredFilterPair;
+        typedef std::map<std::uint64_t, Reliability::ServiceNotificationFilterSPtr> RegisteredFilterMap;
         
     public:
         ServiceNotificationClient(
@@ -57,11 +59,11 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndRegisterFilter(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ uint64 & filterId);
+            /* [out] */ std::uint64_t & filterId);
 
         Common::AsyncOperationSPtr BeginUnregisterFilter(
             Common::ActivityId const &,
-            uint64 filterId,
+            std::uint64_t filterId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
@@ -86,12 +88,12 @@ namespace Client
         class UnregisterFilterAsyncOperation;
         class ProcessNotificationAsyncOperation;
 
-        uint64 GetNextFilterId();
+        std::uint64_t GetNextFilterId();
 
         void AddFilter(
             Reliability::ServiceNotificationFilterSPtr const & filter);
 
-        void RemoveFilter(uint64 filterId);
+        void RemoveFilter(std::uint64_t filterId);
 
         void UpdateVersionsCallerHoldsLock(
             Reliability::GenerationNumber const &,
@@ -149,8 +151,8 @@ namespace Client
         //
         Naming::GatewayDescription targetGateway_;
         Naming::GatewayDescription currentGateway_;
-        uint64 nextFilterId_;
-        std::map<uint64, Reliability::ServiceNotificationFilterSPtr> registeredFilters_;
+        std::uint64_t nextFilterId_;
+        std::map<std::uint64_t, Reliability::ServiceNotificationFilterSPtr> registeredFilters_;
         Reliability::GenerationNumber generation_;
         Common::VersionRangeCollectionSPtr versions_;
         std::unique_ptr<GatewaySynchronizationContext> gatewaySynchronizationContext_;

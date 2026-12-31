@@ -174,7 +174,7 @@ AsyncOperationSPtr DeleteApplicationContextAsyncOperation::BeginDeleteService(
     ASSERT_IFNOT(success, "Could not parse {0} into a NamingUri", serviceNames_[operationIndex].Name);
 
     // parallelAsyncOperation keeps thisSPtr alive as its parent
-    Common::ActivityId innerActivityId(context_.ActivityId, static_cast<uint64>(operationIndex));
+    Common::ActivityId innerActivityId(context_.ActivityId, static_cast<std::uint64_t>(operationIndex));
     return this->Client.BeginDeleteService(
         context_.ApplicationName,
         DeleteServiceDescription(namingUri, context_.IsForceDelete),

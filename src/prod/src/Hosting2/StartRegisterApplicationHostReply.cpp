@@ -37,9 +37,9 @@ StartRegisterApplicationHostReply::StartRegisterApplicationHostReply()
 
 StartRegisterApplicationHostReply::StartRegisterApplicationHostReply(
     wstring const & nodeId,
-    uint64 nodeInstanceId,
+    std::uint64_t nodeInstanceId,
     wstring const & nodeName,
-    uint32 nodeHostProcessId,
+    std::uint32_t nodeHostProcessId,
     wstring const & nodeType,
     wstring const & ipAddressOrFQDN,
     std::wstring const & clientConnectionAddress,
@@ -60,7 +60,7 @@ StartRegisterApplicationHostReply::StartRegisterApplicationHostReply(
     nodeType_(nodeType),
     ipAddressOrFQDN_(ipAddressOrFQDN),
     initialLeaseTTL_(initialLeaseTTL),
-    nodeLeaseHandle_(reinterpret_cast<uint64>(nodeLeaseHandle)),
+    nodeLeaseHandle_(reinterpret_cast<std::uint64_t>(nodeLeaseHandle)),
     nodeLeaseDuration_(nodeLeaseDuration),
     errorCode_(errorCode),
     clientConnectionAddress_(clientConnectionAddress),
@@ -83,7 +83,7 @@ void StartRegisterApplicationHostReply::WriteTo(TextWriter & w, FormatOptions co
     w.Write("IPAddressOrFQDN = {0} ", ipAddressOrFQDN_);
     w.Write("ClientConnectionAddress = {0} ", clientConnectionAddress_);
     w.Write("DeploymentDirectory = {0} ", deploymentDirectory_);
-    w.Write("NodeLeaseHandle = {0}, ", (uint64)NodeLeaseHandle);
+    w.Write("NodeLeaseHandle = {0}, ", (std::uint64_t)NodeLeaseHandle);
     w.Write("NodeLeaseDuration = {0}, ", NodeLeaseDuration);
     w.Write("ErrorCode = {0}, ", Error);
     w.Write("NodeWorkFolder = {0}, ", NodeWorkFolder);

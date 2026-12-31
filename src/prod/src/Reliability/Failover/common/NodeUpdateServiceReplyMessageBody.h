@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class NodeUpdateServiceReplyMessageBody : public Serialization::FabricSerializable
@@ -15,7 +17,7 @@ namespace Reliability
         {
         }
 
-        NodeUpdateServiceReplyMessageBody(std::wstring const& serviceName, uint64 serviceInstance, uint64 serviceUpdateVersion)
+        NodeUpdateServiceReplyMessageBody(std::wstring const& serviceName, std::uint64_t serviceInstance, std::uint64_t serviceUpdateVersion)
             : serviceName_(serviceName),
               serviceInstance_(serviceInstance),
               serviceUpdateVersion_(serviceUpdateVersion)
@@ -25,25 +27,25 @@ namespace Reliability
         __declspec (property(get=get_ServiceName)) std::wstring const& ServiceName;
         std::wstring const& get_ServiceName() const { return serviceName_; }
 
-        __declspec (property(get=get_ServiceInstance)) uint64 ServiceInstance;
-        uint64 get_ServiceInstance() const { return serviceInstance_; }
+        __declspec (property(get=get_ServiceInstance)) std::uint64_t ServiceInstance;
+        std::uint64_t get_ServiceInstance() const { return serviceInstance_; }
 
-        __declspec (property(get=get_ServiceUpdateVersion)) uint64 ServiceUpdateVersion;
-        uint64 get_ServiceUpdateVersion() const { return serviceUpdateVersion_; }
+        __declspec (property(get=get_ServiceUpdateVersion)) std::uint64_t ServiceUpdateVersion;
+        std::uint64_t get_ServiceUpdateVersion() const { return serviceUpdateVersion_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
         {
             w.WriteLine("{0} {1}:{2}", serviceName_, serviceInstance_, serviceUpdateVersion_);
         }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_03(serviceName_, serviceInstance_, serviceUpdateVersion_);
 
     private:
 
         std::wstring serviceName_;
-        uint64 serviceInstance_;
-        uint64 serviceUpdateVersion_;
+        std::uint64_t serviceInstance_;
+        std::uint64_t serviceUpdateVersion_;
     };
 }

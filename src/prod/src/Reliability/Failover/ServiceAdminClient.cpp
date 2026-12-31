@@ -565,7 +565,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginDeleteService(
 AsyncOperationSPtr ServiceAdminClient::BeginDeleteService(
     std::wstring const & serviceName,
     bool const isForce,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     FabricActivityHeader const & activityHeader,
     Common::TimeSpan timeout,
     AsyncCallback const & callback,

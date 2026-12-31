@@ -58,7 +58,7 @@ void Throttle::SampleHistory::Initialize(size_t samplesPerCycle)
     data_.reserve(capacity);
 }
 
-int64 Throttle::SampleHistory::AddSample(int64 sample)
+std::int64_t Throttle::SampleHistory::AddSample(std::int64_t sample)
 {
     total2_ += sample;
     index2_++;
@@ -133,9 +133,9 @@ void Throttle::EnableInternal()
 
     threadThrottle_ = static_cast<Common::Win32ULong>(config.ThreadThrottle);
     throttleTestAssertThreshold_ = config.ThrottleTestAssertThreshold;
-    memoryThrottle_ = static_cast<int64>(config.MemoryThrottleInMB) * 1024 * 1024;
+    memoryThrottle_ = static_cast<std::int64_t>(config.MemoryThrottleInMB) * 1024 * 1024;
     memoryThrottleInterval_ = config.MemoryThrottleInterval;
-    memoryThrottleUpperLimit_ = static_cast<int64>(config.MemoryThrottleUpperLimitInMB) * 1024 * 1024;
+    memoryThrottleUpperLimit_ = static_cast<std::int64_t>(config.MemoryThrottleUpperLimitInMB) * 1024 * 1024;
     memoryThrottleIncrementRatio_ = config.MemoryThrottleIncrementRatio;
 
     shortMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryThrottleInterval.get_Ticks() / sampleInterval.get_Ticks()));
@@ -199,14 +199,14 @@ void Throttle::ReloadThreadThrottle()
 void Throttle::ReloadMemoryThrottle()
 {
     auto oldValue = memoryThrottle_;
-    memoryThrottle_ = static_cast<int64>(TransportConfig::GetConfig().MemoryThrottleInMB) * 1024 * 1024;
+    memoryThrottle_ = static_cast<std::int64_t>(TransportConfig::GetConfig().MemoryThrottleInMB) * 1024 * 1024;
     WriteInfo(TraceThrottle, "MemoryThrottle updated: {0} bytes -> {1} bytes", oldValue, memoryThrottle_);
 }
 
 void Throttle::ReloadMemoryThrottleUpperLimit()
 {
     auto oldValue = memoryThrottleUpperLimit_;
-    memoryThrottleUpperLimit_ = static_cast<int64>(TransportConfig::GetConfig().MemoryThrottleUpperLimitInMB) * 1024 * 1024;
+    memoryThrottleUpperLimit_ = static_cast<std::int64_t>(TransportConfig::GetConfig().MemoryThrottleUpperLimitInMB) * 1024 * 1024;
     WriteInfo(TraceThrottle, "MemoryThrottleUpperLimit updated: {0} bytes -> {1} bytes", oldValue, memoryThrottleUpperLimit_);
 
 }
@@ -276,14 +276,14 @@ void Throttle::GetMemorySize()
 
     if (GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(PROCESS_MEMORY_COUNTERS)))
     {
-        memorySize_ = static_cast<int64>(counters.PagefileUsage);
+        memorySize_ = static_cast<std::int64_t>(counters.PagefileUsage);
     }
 #endif
 }
 
-void Throttle::IncreaseMemoryThrottle(int64 baseValue, int64 upperLimit)
+void Throttle::IncreaseMemoryThrottle(std::int64_t baseValue, std::int64_t upperLimit)
 {
-    int64 newValue = static_cast<int64>(baseValue * (1 + memoryThrottleIncrementRatio_));
+    std::int64_t newValue = static_cast<std::int64_t>(baseValue * (1 + memoryThrottleIncrementRatio_));
     if (upperLimit > 0 && newValue > upperLimit)
     {
         newValue = upperLimit;
@@ -309,7 +309,7 @@ void Throttle::QueryPerfData()
     threadCount_ = GetThreadCount();
     GetMemorySize();
 
-    int64 shortAverage, longAverage;
+    std::int64_t shortAverage, longAverage;
     {
         AcquireExclusiveLock grab(lock_);
 
@@ -335,7 +335,7 @@ void Throttle::QueryPerfData()
         }
         else if (longAverage * (1 + memoryThrottleIncrementRatio_) > memoryThrottle_)
         {
-            IncreaseMemoryThrottle(memoryThrottle_, static_cast<int64>(memoryThrottleUpperLimit_ * (1 - memoryThrottleIncrementRatio_)));
+            IncreaseMemoryThrottle(memoryThrottle_, static_cast<std::int64_t>(memoryThrottleUpperLimit_ * (1 - memoryThrottleIncrementRatio_)));
         }
     }
 

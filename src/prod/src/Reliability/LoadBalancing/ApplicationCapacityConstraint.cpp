@@ -79,7 +79,7 @@ void ApplicationCapacitySubspace::GetTargetNodesForReplicas(
 
                 size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex];
 
-                int64 loadValue(0);
+                std::int64_t loadValue(0);
                 loadValue = replica->ReplicaEntry->Values[metricIndex];
                 newReplicaLoad.AddLoad(globalMetricIndex - globalMetricStartIndex, loadValue);
             }
@@ -92,8 +92,8 @@ void ApplicationCapacitySubspace::GetTargetNodesForReplicas(
             // Check if application total load is over capacity
             for (size_t metricIndex = 0; metricIndex < globalMetricCount; ++metricIndex)
             {
-                int64 loadValue = newReplicaLoad.Values[metricIndex];
-                int64 capacity = application->AppCapacities.Values[metricIndex];
+                std::int64_t loadValue = newReplicaLoad.Values[metricIndex];
+                std::int64_t capacity = application->AppCapacities.Values[metricIndex];
 
                 if (loadValue > 0 && capacity >= 0 && appTotalLoad.Values[metricIndex] + loadValue > capacity)
                 {
@@ -111,7 +111,7 @@ void ApplicationCapacitySubspace::GetTargetNodesForReplicas(
                             if (candidateNodesSnapshot.Check(nodeEntry))
                             {
                                 LoadEntry const& localReplicaLoad = curPartition->GetReplicaEntry(ReplicaRole::Enum::StandBy, true /* useNodeId */, nodeEntry->NodeId);
-                                int64 standByReplicaLoad = PlacementReplica::GetReplicaLoadValue(curPartition, localReplicaLoad, metricIndex, globalMetricStartIndex);
+                                std::int64_t standByReplicaLoad = PlacementReplica::GetReplicaLoadValue(curPartition, localReplicaLoad, metricIndex, globalMetricStartIndex);
                                 if ((appTotalLoad.Values[metricIndex] + loadValue - standByReplicaLoad <= capacity))
                                 {
                                     candidateNodes.Add(nodeEntry->NodeIndex);
@@ -128,7 +128,7 @@ void ApplicationCapacitySubspace::GetTargetNodesForReplicas(
                             application->HasPartitionsInSingletonReplicaUpgrade &&
                             tempSolution.OriginalPlacement->Settings.RelaxScaleoutConstraintDuringUpgrade)
                     {
-                        int64 totalStandByReplicaLoad = 0;
+                        std::int64_t totalStandByReplicaLoad = 0;
                         NodeEntry const* curStandByLocation = nullptr;
                         NodeEntry const* commonStandByLocation = nullptr;
                         NodeSet candidateNodesSnapshot(candidateNodes);
@@ -212,7 +212,7 @@ bool ApplicationCapacitySubspace::FilterByNodeCapacity(
     NodeEntry const* node,
     TempSolution const& tempSolution,
     std::vector<PlacementReplica const*> const& replicas,
-    int64 replicaLoadValue,
+    std::int64_t replicaLoadValue,
     bool useNodeBufferCapacity,
     size_t capacityIndex,
     size_t globalMetricIndex,
@@ -235,10 +235,10 @@ bool ApplicationCapacitySubspace::FilterByNodeCapacity(
         return true;
     }
 
-    int64 baseMetricLoadOnNode = ((NodeMetrics const&)tempSolution.BaseSolution.ApplicationNodeLoad[application])[node].Values[capacityIndex]; 
-    int64 applicationMetricLoadOnNode = ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node].Values[capacityIndex];
+    std::int64_t baseMetricLoadOnNode = ((NodeMetrics const&)tempSolution.BaseSolution.ApplicationNodeLoad[application])[node].Values[capacityIndex];
+    std::int64_t applicationMetricLoadOnNode = ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node].Values[capacityIndex];
 
-    int64 capacity = application->PerNodeCapacities.Values[capacityIndex];
+    std::int64_t capacity = application->PerNodeCapacities.Values[capacityIndex];
     if (capacity >= 0)
     {
         if (relaxed_)
@@ -313,7 +313,7 @@ void ApplicationCapacitySubspace::PromoteSecondaryForPartitions(TempSolution con
                     size_t globalMetricIndex = partition->Service->GlobalMetricIndices[metricIndex];
                     size_t capacityIndex = globalMetricIndex - globalMetricStartIndex;
 
-                    int64 swapLoadDiffValue = primaryEntry.Values[metricIndex] - secondaryEntry.Values[metricIndex];
+                    std::int64_t swapLoadDiffValue = primaryEntry.Values[metricIndex] - secondaryEntry.Values[metricIndex];
 
                     swapLoadDiffEntry.AddLoad(capacityIndex, swapLoadDiffValue);
                 }
@@ -339,16 +339,16 @@ void ApplicationCapacitySubspace::PromoteSecondaryForPartitions(TempSolution con
 
             for (size_t metricIndex = 0; metricIndex < globalMetricCount; metricIndex++)
             {
-                int64 capacity = applicationNodeCapacities.Values[metricIndex];
+                std::int64_t capacity = applicationNodeCapacities.Values[metricIndex];
 
                 if (capacity > 0)
                 {
-                    int64 disappearingMetricLoad = application->GetDisappearingMetricNodeLoad(node, metricIndex);
+                    std::int64_t disappearingMetricLoad = application->GetDisappearingMetricNodeLoad(node, metricIndex);
                     
-                    int64 applicationMetricLoadOnNode = ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node].Values[metricIndex];
+                    std::int64_t applicationMetricLoadOnNode = ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node].Values[metricIndex];
 
-                    int64 totalLoad = applicationMetricLoadOnNode + disappearingMetricLoad;
-                    int64 swapDiff = loadDiff.Values[metricIndex];
+                    std::int64_t totalLoad = applicationMetricLoadOnNode + disappearingMetricLoad;
+                    std::int64_t swapDiff = loadDiff.Values[metricIndex];
 
                     if (totalLoad + swapDiff > capacity)
                     {
@@ -417,7 +417,7 @@ IViolationUPtr ApplicationCapacityConstraint::GetViolations(
     (void)random;
     size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
     map<NodeEntry const*, LoadEntry> nodeLoadOverCapacity;
-    int64 totalLoadOverCapacity = 0;
+    std::int64_t totalLoadOverCapacity = 0;
 
     tempSolution.ForEachApplication(false, [&](ApplicationEntry const* application) -> bool
     {
@@ -439,7 +439,7 @@ IViolationUPtr ApplicationCapacityConstraint::GetViolations(
 
             LoadEntry loadOverCapacity(globalMetricCount);
 
-            int64 totalNodeViolation = CalculateNodeLoadDiff(tempSolution, application, node, relaxed, loadOverCapacity);
+            std::int64_t totalNodeViolation = CalculateNodeLoadDiff(tempSolution, application, node, relaxed, loadOverCapacity);
             if (totalNodeViolation > 0)
             {
                 auto nodeLoadIt = nodeLoadOverCapacity.find(node);
@@ -502,7 +502,7 @@ ConstraintCheckResult ApplicationCapacityConstraint::CheckSolutionAndGenerateSub
             }
             LoadEntry loadOverCapacity(globalMetricCount);
 
-            int64 totalNodeViolation = CalculateNodeLoadDiff(tempSolution, application, node, relaxed, loadOverCapacity, diagnosticsDataPtr);
+            std::int64_t totalNodeViolation = CalculateNodeLoadDiff(tempSolution, application, node, relaxed, loadOverCapacity, diagnosticsDataPtr);
 
             if (0 == totalNodeViolation)
             {
@@ -544,7 +544,7 @@ ConstraintCheckResult ApplicationCapacityConstraint::CheckSolutionAndGenerateSub
     return ConstraintCheckResult(make_unique<ApplicationCapacitySubspace>(relaxed, move(nodeChanges)), move(invalidReplicas));
 }
 
-int64 ApplicationCapacityConstraint::CalculateNodeLoadDiff(
+std::int64_t ApplicationCapacityConstraint::CalculateNodeLoadDiff(
     TempSolution const& tempSolution,
     ApplicationEntry const* application,
     NodeEntry const* node,
@@ -556,13 +556,13 @@ int64 ApplicationCapacityConstraint::CalculateNodeLoadDiff(
     size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
     ASSERT_IFNOT(totalMetricCount >= globalMetricCount, "Invalid metric count");
 
-    int64 totalLoadOverCapacity(0);
+    std::int64_t totalLoadOverCapacity(0);
     for (size_t i = 0; i < globalMetricCount; ++i)
     {
-        int64 baseMetricLoadOnNode = ((NodeMetrics const&)tempSolution.BaseSolution.ApplicationNodeLoad[application])[node].Values[i];
-        int64 applicationMetricLoadOnNode = ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node].Values[i];
+        std::int64_t baseMetricLoadOnNode = ((NodeMetrics const&)tempSolution.BaseSolution.ApplicationNodeLoad[application])[node].Values[i];
+        std::int64_t applicationMetricLoadOnNode = ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node].Values[i];
 
-        int64 capacity = application->PerNodeCapacities.Values[i];
+        std::int64_t capacity = application->PerNodeCapacities.Values[i];
         if (capacity >= 0)
         {
             if (relaxed)

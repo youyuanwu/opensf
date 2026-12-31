@@ -478,13 +478,13 @@ void EntityCacheManager::TryAccept(
 
 bool EntityCacheManager::TryAccept(RequestContext const & context)
 {
-    uint64 contextSize = context.GetEstimatedSize();
-    uint64 max;
-    uint64 count;
+    std::uint64_t contextSize = context.GetEstimatedSize();
+    std::uint64_t max;
+    std::uint64_t count;
     if (ManagementConfig::GetConfig().EnableMaxPendingHealthReportSizeEstimation)
     {
         // Use size estimation to determine whether the request can be accepted
-        max = static_cast<uint64>(ManagementConfig::GetConfig().MaxPendingHealthReportSizeBytes);
+        max = static_cast<std::uint64_t>(ManagementConfig::GetConfig().MaxPendingHealthReportSizeBytes);
         if (context.Priority == Priority::Critical)
         {
             count = (pendingCriticalReportAmount_ += contextSize) + contextSize;
@@ -498,7 +498,7 @@ bool EntityCacheManager::TryAccept(RequestContext const & context)
     else
     {
         // Use count estimation to determine whether the context can be accepted
-        max = static_cast<uint64>(ManagementConfig::GetConfig().MaxPendingHealthReportCount);
+        max = static_cast<std::uint64_t>(ManagementConfig::GetConfig().MaxPendingHealthReportCount);
         if (context.Priority == Priority::Critical)
         {
             count = ++pendingCriticalReportAmount_;
@@ -521,7 +521,7 @@ bool EntityCacheManager::TryAccept(RequestContext const & context)
 
 void EntityCacheManager::OnContextCompleted(RequestContext const & context)
 {
-    uint64 contextSize = context.GetEstimatedSize();
+    std::uint64_t contextSize = context.GetEstimatedSize();
 
     if (ManagementConfig::GetConfig().EnableMaxPendingHealthReportSizeEstimation)
     {
@@ -559,8 +559,8 @@ Common::ErrorCode EntityCacheManager::TryCreateCleanupJob(Common::ActivityId con
 {
     // Tentatively increment the pending cleanup job count,
     // to optimize for the path where there are not too many job items.
-    uint64 count = pendingCleanupJobCount_++;
-    if (count >= static_cast<uint64>(ManagementConfig::GetConfig().MaxPendingHealthCleanupJobCount))
+    std::uint64_t count = pendingCleanupJobCount_++;
+    if (count >= static_cast<std::uint64_t>(ManagementConfig::GetConfig().MaxPendingHealthCleanupJobCount))
     {
         // Revert the count to previous value
         --pendingCleanupJobCount_;

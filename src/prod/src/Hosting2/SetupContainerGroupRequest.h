@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class SetupContainerGroupRequest : public Serialization::FabricSerializable
@@ -23,7 +25,7 @@ namespace Hosting2
             std::wstring const & openNetworkAssignedIp,
             std::map<std::wstring, std::wstring> const & overlayNetworkResources,
             std::vector<std::wstring> const & dnsServers,
-            int64 timeoutTicks,
+            std::int64_t timeoutTicks,
 #if defined(PLATFORM_UNIX)
             ContainerPodDescription const & podDesc,
 #endif
@@ -62,8 +64,8 @@ namespace Hosting2
         __declspec(property(get = get_DnsServers))  std::vector<std::wstring> const & DnsServers;
         inline std::vector<std::wstring> const & get_DnsServers() const { return dnsServers_; };
 
-        __declspec(property(get = get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return ticks_; }
+        __declspec(property(get = get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return ticks_; }
 
         __declspec(property(get = get_ServicePackageRG)) ServiceModel::ServicePackageResourceGovernanceDescription const & ServicePackageRG;
         ServiceModel::ServicePackageResourceGovernanceDescription const & get_ServicePackageRG() const { return spRg_; }
@@ -98,7 +100,7 @@ namespace Hosting2
         std::wstring nodeId_;
         std::wstring partitionId_;
         std::wstring servicePackageActivationId_;
-        int64 ticks_;
+        std::int64_t ticks_;
         ServiceModel::ServicePackageResourceGovernanceDescription spRg_;
 #if defined(PLATFORM_UNIX)
         ContainerPodDescription podDescription_;

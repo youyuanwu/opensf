@@ -5,7 +5,7 @@
 
 #pragma once 
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Api
 {
@@ -14,7 +14,7 @@ namespace Api
     public:
         virtual ~IStoreItemMetadata() {};
 
-        virtual int64 GetOperationLSN() const = 0;
+        virtual std::int64_t GetOperationLSN() const = 0;
         virtual std::wstring const & GetType() const = 0;
         virtual std::wstring const & GetKey() const = 0;
         virtual Common::DateTime GetLastModifiedUtc() const = 0;

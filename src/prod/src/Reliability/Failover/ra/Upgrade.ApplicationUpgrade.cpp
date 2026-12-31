@@ -408,7 +408,7 @@ UpgradeStateName::Enum ApplicationUpgrade::Analyze()
     affectedRuntimes_.clear();
     auto error = ra_.HostingObj.AnalyzeApplicationUpgrade(CreateFilteredUpgradeSpecification(), affectedRuntimes_);
 
-    RAEventSource::Events->UpgradePrintAnalyzeResult(ra_.NodeInstanceIdStr, GetActivityId(), error, static_cast<uint64>(affectedRuntimes_.size()));
+    RAEventSource::Events->UpgradePrintAnalyzeResult(ra_.NodeInstanceIdStr, GetActivityId(), error, static_cast<std::uint64_t>(affectedRuntimes_.size()));
 
     if (!error.IsSuccess())
     {
@@ -662,7 +662,7 @@ void ApplicationUpgrade::OnReplicaDownCompletionCheckComplete(MultipleEntityWork
         casted.Context.AddToListIfReplyNotReceived(casted.Id, stillPendingAckFTs);
     }
 
-    RAEventSource::Events->UpgradeReplicaDownCompletionCheckResult(ra_.NodeInstanceIdStr, GetActivityId(), static_cast<uint64>(stillPendingAckFTs.size()), stillPendingAckFTs);
+    RAEventSource::Events->UpgradeReplicaDownCompletionCheckResult(ra_.NodeInstanceIdStr, GetActivityId(), static_cast<std::uint64_t>(stillPendingAckFTs.size()), stillPendingAckFTs);
 
     if (stillPendingAckFTs.empty())
     {
@@ -742,7 +742,7 @@ void ApplicationUpgrade::OnUpgradeFinalized(MultipleEntityWork const &, AsyncSta
     callback(UpgradeStateName::Completed);       
 }
 
-void ApplicationUpgrade::WriteToEtw(uint16 contextSequenceId) const
+void ApplicationUpgrade::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     RAEventSource::Events->ApplicationUpgrade(contextSequenceId, GetActivityId(), UpgradeSpecification);
 }

@@ -6,7 +6,6 @@
 #include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -52,18 +51,18 @@ NodeQueryResult::NodeQueryResult(
     std::wstring const & codeVersion,
     std::wstring const & configVersion,
     FABRIC_QUERY_NODE_STATUS nodeStatus,
-    int64 nodeUpTimeInSeconds,
-    int64 nodeDownTimeInSeconds,
+    std::int64_t nodeUpTimeInSeconds,
+    std::int64_t nodeDownTimeInSeconds,
     DateTime nodeUpAt,
     DateTime nodeDownAt,
     bool isSeedNode,
     std::wstring const & upgradeDomain,
     std::wstring const & faultDomain,
     Federation::NodeId const & nodeId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     NodeDeactivationQueryResult && nodeDeactivationInfo,
     unsigned short httpGatewayPort,
-    uint32 clusterConnectionPort,
+    std::uint32_t clusterConnectionPort,
     bool isStopped)
     : nodeName_(nodeName)
     , ipAddressOrFQDN_(ipAddressOrFQDN)

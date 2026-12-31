@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "FailoverUnitTypes.h"
+#include <cstdint>
 #include "Infrastructure.CommitTypeDescription.h"
 #include "Infrastructure.Clock.h"
 #include "Test.Utility.TestLog.h"
@@ -45,7 +46,7 @@ protected:
         reconfigState_->FinishDemote(clock_);
     }
 
-    void VerifyIsNotReconfiguring(int64 expectedPhase0Duration)
+    void VerifyIsNotReconfiguring(std::int64_t expectedPhase0Duration)
     {
         VerifyPhase(FailoverUnitReconfigurationStage::None);
         Verify::IsTrue(!reconfigState_->IsReconfiguring, L"IsReconfiguring");
@@ -53,7 +54,7 @@ protected:
         VerifyPhase0Duration(expectedPhase0Duration);
     }
 
-    void VerifyPhase0Duration(int64 expectedPhase0Duration)
+    void VerifyPhase0Duration(std::int64_t expectedPhase0Duration)
     {
         Verify::AreEqual(reconfigState_->Phase0Duration.TotalSeconds(), expectedPhase0Duration, L"ExpectedPhase0");
     }
@@ -78,7 +79,7 @@ protected:
         reconfigState_->Start(ReconfigurationType::Other, TimeSpan::Zero, clock_);
     }
 
-    void StartContinueSwap(int64 expectedPhase0)
+    void StartContinueSwap(std::int64_t expectedPhase0)
     {
         reconfigState_->Start(true, false, true, TimeSpan::FromSeconds(static_cast<double>(expectedPhase0)), clock_);
     }

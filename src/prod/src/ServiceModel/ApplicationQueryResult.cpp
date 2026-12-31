@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -65,7 +64,7 @@ void ApplicationQueryResult::ToPublicApi(
     publicApplicationQueryResult.ApplicationTypeVersion = heap.AddString(applicationTypeVersion_);
     publicApplicationQueryResult.Status = ApplicationStatus::ConvertToPublicApplicationStatus(applicationStatus_);
     auto applicationParameters = heap.AddItem<::FABRIC_APPLICATION_PARAMETER_LIST>();
-    applicationParameters->Count = static_cast<uint32>(applicationParameters_.size());
+    applicationParameters->Count = static_cast<std::uint32_t>(applicationParameters_.size());
     auto applicationParametersArray = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(applicationParameters->Count);
 
     int i = 0;
@@ -86,7 +85,7 @@ void ApplicationQueryResult::ToPublicApi(
         queryResultEx1->UpgradeTypeVersion = heap.AddString(upgradeTypeVersion_);
 
         auto upgradeParametersEx1 = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
-        upgradeParametersEx1->Count = static_cast<uint32>(upgradeParameters_.size());
+        upgradeParametersEx1->Count = static_cast<std::uint32_t>(upgradeParameters_.size());
 
         auto upgradeParametersArrayEx1 = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(upgradeParameters_.size());
 
@@ -127,7 +126,7 @@ ErrorCode ApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_QU
 
     if (publicApplicationQueryResult.ApplicationParameters != nullptr)
     {
-        for(uint32 i = 0; i < publicApplicationQueryResult.ApplicationParameters->Count; i++)
+        for(std::uint32_t i = 0; i < publicApplicationQueryResult.ApplicationParameters->Count; i++)
         {
             wstring name;
             hr = StringUtility::LpcwstrToWstring(publicApplicationQueryResult.ApplicationParameters->Items[i].Name, false, name);
@@ -154,7 +153,7 @@ ErrorCode ApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_QU
             hr = StringUtility::LpcwstrToWstring(queryResultEx1->UpgradeTypeVersion, true, upgradeTypeVersion_);
             if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-            for (uint32 i = 0; i < queryResultEx1->UpgradeParameters->Count; ++i)
+            for (std::uint32_t i = 0; i < queryResultEx1->UpgradeParameters->Count; ++i)
             {
                 wstring paramName;
                 hr = StringUtility::LpcwstrToWstring(queryResultEx1->UpgradeParameters[i].Items->Name, false, paramName);

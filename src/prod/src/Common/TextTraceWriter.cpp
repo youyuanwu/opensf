@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TextTraceWriter.h"
+#include <cstdint>
 #include <format>
 #include <span>
 #include <string>
@@ -77,7 +78,7 @@ namespace Common
 	// KtlSystem::RegisterServiceFabricKtlTraceCallback to pass this to
 	// KTL
 	//
-	void ServiceFabricKtlTraceCallback(/* [in] */ wchar_t const * typeText, /* [in] */ uint16 level, /* [in] */ char const * textA)
+	void ServiceFabricKtlTraceCallback(/* [in] */ wchar_t const * typeText, /* [in] */ std::uint16_t level, /* [in] */ char const * textA)
 	{
 		wstring parsed_typeText;
 		auto parseHResult = StringUtility::LpcwstrToWstring(typeText, false, parsed_typeText);

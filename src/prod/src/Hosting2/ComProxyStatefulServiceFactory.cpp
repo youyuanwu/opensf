@@ -19,7 +19,7 @@ using namespace Hosting2;
 ErrorCode ComProxyStatefulServiceFactory::CreateReplica(
     wstring const & serviceType, 
     wstring const & serviceName, 
-    vector<uint8_t> const & initParams,
+    vector<std::uint8_t> const & initParams,
     Guid const & partitionId,
     const FABRIC_REPLICA_ID replicaId, 
     Common::ComPointer<IFabricStatefulServiceReplica> & service)

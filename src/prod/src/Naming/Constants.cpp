@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -31,7 +30,7 @@ namespace Naming
     // -------------------------------
     // FabricClient General
     // -------------------------------
-    int64 Constants::CurrentNotificationHandlerId(0L);
+    std::int64_t Constants::CurrentNotificationHandlerId(0L);
 
     // -------------------------------
     // Reliability
@@ -45,7 +44,7 @@ namespace Naming
     // -------------------------------
 
     int const Constants::ScaleoutCount(0);
-    uint const Constants::DefaultMoveCost(::FABRIC_MOVE_COST_LOW);
+    unsigned int const Constants::DefaultMoveCost(::FABRIC_MOVE_COST_LOW);
         
     // -------------------------------
     // Store Service

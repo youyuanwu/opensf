@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // Used for creating or updating scaleout parameters of an application.
@@ -16,7 +18,7 @@ namespace Reliability
         CreateApplicationRequestMessageBody(
             Common::NamingUri const & appName,
             ServiceModel::ApplicationIdentifier const & appId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             ApplicationCapacityDescription const & appCapacity,
             ServiceModel::ServicePackageResourceGovernanceMap const& spRGDescription,
             ServiceModel::CodePackageContainersImagesMap const& cpContainersImages)
@@ -32,7 +34,7 @@ namespace Reliability
         CreateApplicationRequestMessageBody(
             Common::NamingUri const & appName,
             ServiceModel::ApplicationIdentifier const & appId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             ApplicationCapacityDescription const & appCapacity,
             ServiceModel::ServicePackageResourceGovernanceMap const& spRGDescription,
             ServiceModel::CodePackageContainersImagesMap const& cpContainersImages,
@@ -54,9 +56,9 @@ namespace Reliability
         ServiceModel::ApplicationIdentifier const & get_ApplicationId() const { return applicationId_; }
         void put_ApplicationId(ServiceModel::ApplicationIdentifier const & applicationId) { applicationId_ = applicationId; }
 
-        __declspec(property(get = get_InstanceId, put = put_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return instanceId_; }
-        void put_InstanceId(uint64 instanceId) { instanceId_ = instanceId; }
+        __declspec(property(get = get_InstanceId, put = put_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
+        void put_InstanceId(std::uint64_t instanceId) { instanceId_ = instanceId; }
 
         __declspec(property(get = get_ApplicationCapacity, put = put_ApplicationCapacity)) ApplicationCapacityDescription const & ApplicationCapacity;
         ApplicationCapacityDescription const & get_ApplicationCapacity() const { return capacityDescription_; }
@@ -97,7 +99,7 @@ namespace Reliability
     private:
         Common::NamingUri applicationName_;
         ServiceModel::ApplicationIdentifier applicationId_;
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
         ApplicationCapacityDescription capacityDescription_;        
         ServiceModel::ServicePackageResourceGovernanceMap resourceGovernanceDescription_;
         ServiceModel::CodePackageContainersImagesMap codePackageContainersImages_;

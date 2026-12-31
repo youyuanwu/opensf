@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -76,7 +75,7 @@ bool NodeTaskDescription::operator != (NodeTaskDescription const & other) const
     return !(*this == other);
 }
 
-void NodeTaskDescription::WriteToEtw(uint16 contextSequenceId) const
+void NodeTaskDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->NodeTaskDescription(contextSequenceId, nodeName_, taskType_);
 }

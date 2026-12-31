@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace NetworkInventoryManager
@@ -22,7 +24,7 @@ namespace Management
                 std::vector<NetworkAllocationEntrySPtr>& networkMappingTable,
                 bool isDelta,
                 const std::wstring &instanceID,
-                int64 sequenceNumber)
+                std::int64_t sequenceNumber)
                 : sequenceNumber_(sequenceNumber),
                 instanceID_(instanceID),
                 isDelta_(isDelta),
@@ -40,8 +42,8 @@ namespace Management
             const std::wstring & get_InstanceID() const { return instanceID_; }
             void set_InstanceID(const std::wstring & value) { instanceID_ = value; }
 
-            __declspec(property(get=get_SequenceNumber)) int64 SequenceNumber;
-            int64 get_SequenceNumber() const { return sequenceNumber_; }
+            __declspec(property(get=get_SequenceNumber)) std::int64_t SequenceNumber;
+            std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
             __declspec(property(get = get_IsDelta)) bool IsDelta;
             bool get_IsDelta() const { return isDelta_; }
@@ -67,7 +69,7 @@ namespace Management
             std::wstring instanceID_;
             std::vector<Federation::NodeInstance> nodeInstances_;
             std::vector<NetworkAllocationEntrySPtr> networkMappingTable_;
-            int64 sequenceNumber_;
+            std::int64_t sequenceNumber_;
             bool isDelta_;
         };
     }

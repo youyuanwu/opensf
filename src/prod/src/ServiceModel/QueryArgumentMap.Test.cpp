@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
@@ -37,7 +37,7 @@ protected:
 
     void Insert(
         wstring fieldName,
-        int64 value)
+        std::int64_t value)
     {
         auto stringValue = wformatString(value);
         queryArgumentMap_.Insert(fieldName, stringValue);
@@ -56,7 +56,7 @@ protected:
         return queryArgumentMap_.TryGetValue(key, outVal);
     }
 
-    bool TryGetValue(wstring key, int64 & outVal) const
+    bool TryGetValue(wstring key, std::int64_t & outVal) const
     {
         return queryArgumentMap_.TryGetValue(key, outVal);
     }
@@ -71,7 +71,7 @@ protected:
         return queryArgumentMap_.TryGetPartitionId(outVal);
     }
 
-    bool TryGetReplicaId(int64 & outVal) const
+    bool TryGetReplicaId(std::int64_t & outVal) const
     {
         return queryArgumentMap_.TryGetReplicaId(outVal);
     }
@@ -123,9 +123,9 @@ void Cases::WithMissingStringValue()
 void Cases::WithInt64Value()
 {
     auto key = L"key";
-    int64 inputVal = 123456789;
+    std::int64_t inputVal = 123456789;
     Insert(key, inputVal);
-    int64 outVal;
+    std::int64_t outVal;
 
     expect(TryGetValue(key, outVal)) << fatal;
     expect(inputVal == outVal) << fatal;
@@ -134,7 +134,7 @@ void Cases::WithInt64Value()
 void Cases::WithMissingInt64Value()
 {
     auto key = L"key";
-    int64 outVal;
+    std::int64_t outVal;
 
     expect(!TryGetValue(key, outVal)) << fatal;
 }
@@ -144,7 +144,7 @@ void Cases::WithInvalidInt64FormatValue()
     auto key = L"key";
     wstring inputVal = L"invalidFormatValue";
     Insert(key, inputVal);
-    int64 outVal;
+    std::int64_t outVal;
      
     expect(!TryGetValue(key, outVal)) << fatal;
 }
@@ -200,9 +200,9 @@ void Cases::WithPartitionId()
 
 void Cases::WithReplicaId()
 {
-    int64 inputVal = 123456789;
+    std::int64_t inputVal = 123456789;
     Insert(QueryResourceProperties::Replica::ReplicaId, inputVal);
-    int64 outVal;
+    std::int64_t outVal;
 
     expect(TryGetReplicaId(outVal)) << fatal;
     expect(inputVal == outVal) << fatal;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class IpcReceiverContext : public ReceiverContext
@@ -21,8 +23,8 @@ namespace Transport
         __declspec(property(get = getFrom)) std::wstring const & From;
         std::wstring const & getFrom() const { return ipcHeader_.From; }
 
-        __declspec(property(get = getFromProcessId)) uint32 FromProcessId;
-        uint32 getFromProcessId() const { return ipcHeader_.FromProcessId; }
+        __declspec(property(get = getFromProcessId)) std::uint32_t FromProcessId;
+        std::uint32_t getFromProcessId() const { return ipcHeader_.FromProcessId; }
 
     private:
         IpcHeader ipcHeader_;

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "ServiceModel/PublicApiHelper.h"
@@ -96,7 +95,7 @@ ApplicationUpgradeStatusDescription::ApplicationUpgradeStatusDescription(
     wstring && inProgressUpgradeDomain,
     vector<wstring> && completedUpgradeDomains,
     vector<wstring> && pendingUpgradeDomains,
-    uint64 upgradeInstance, 
+    std::uint64_t upgradeInstance,
     ServiceModel::RollingUpgradeMode::Enum rollingUpgradeMode,
     shared_ptr<ApplicationUpgradeDescription> && upgradeDescription,
     TimeSpan const upgradeDuration,
@@ -178,7 +177,7 @@ wstring const& ApplicationUpgradeStatusDescription::GetNextUpgradeDomain() const
     return nextUpgradeDomain_;
 }
 
-uint64 ApplicationUpgradeStatusDescription::GetUpgradeInstance() const
+std::uint64_t ApplicationUpgradeStatusDescription::GetUpgradeInstance() const
 {
     return upgradeInstance_;
 }
@@ -366,14 +365,14 @@ void ApplicationUpgradeStatusDescription::ToPublicApi(
     this->ToPublicUpgradeDomains(heap, domains);
 
     auto domainListPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION_LIST>();
-    domainListPtr->Count = static_cast<uint32>(domains.GetCount());
+    domainListPtr->Count = static_cast<std::uint32_t>(domains.GetCount());
     domainListPtr->Items = domains.GetRawArray();
 
     progressResult.UpgradeDomains = domainListPtr.GetRawPointer();
 
-    progressResult.UpgradeDurationInSeconds = static_cast<uint32>(upgradeDuration_.TotalSeconds());
+    progressResult.UpgradeDurationInSeconds = static_cast<std::uint32_t>(upgradeDuration_.TotalSeconds());
 
-    progressResult.CurrentUpgradeDomainDurationInSeconds = static_cast<uint32>(currentUpgradeDomainDuration_.TotalSeconds());
+    progressResult.CurrentUpgradeDomainDurationInSeconds = static_cast<std::uint32_t>(currentUpgradeDomainDuration_.TotalSeconds());
 
     auto publicHealthEvaluationsPtr = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
     auto error = PublicApiHelper::ToPublicApiList<HealthEvaluation, FABRIC_HEALTH_EVALUATION, FABRIC_HEALTH_EVALUATION_LIST>(

@@ -3,6 +3,7 @@
 //-----------------------------------------------------------------------------
 
 #include "Common/Directory.h"
+#include <cstdint>
 #include "Common/Environment.h"
 #include "Common/FabricSerializer.h"
 #include "Common/File.h"
@@ -70,7 +71,7 @@ namespace ServiceModelTests
             auto error = testFile.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::None, FileAttributes::Normal);
             expect(error.IsSuccess()) << Common::formatString("TryOpen {0} failed: {1}", fileName, error) << fatal;
 
-            int64 size = 0;
+            std::int64_t size = 0;
             error = testFile.GetSize(size);
             expect(error.IsSuccess()) << Common::formatString("GetSize {0} failed: {1}", fileName, error) << fatal;
 

@@ -6,7 +6,6 @@
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -35,9 +34,9 @@ DeltaNodesCheckHealthEvaluation::DeltaNodesCheckHealthEvaluation()
 
 DeltaNodesCheckHealthEvaluation::DeltaNodesCheckHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
-    uint32 baselineErrorCount,
-    uint32 baselineTotalCount,
-    uint32 totalCount,
+    std::uint32_t baselineErrorCount,
+    std::uint32_t baselineTotalCount,
+    std::uint32_t totalCount,
     unsigned char maxPercentDeltaUnhealthyNodes,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_DELTA_NODES_CHECK, aggregatedHealthState, move(unhealthyEvaluations))

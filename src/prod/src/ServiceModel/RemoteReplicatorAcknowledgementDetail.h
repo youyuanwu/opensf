@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class RemoteReplicatorAcknowledgementDetail
@@ -15,8 +17,8 @@ namespace ServiceModel
         RemoteReplicatorAcknowledgementDetail();
 
         RemoteReplicatorAcknowledgementDetail(
-            int64 avgReplicationReceiveAckDuration,
-            int64 avgReplicationApplyAckDuration,
+            std::int64_t avgReplicationReceiveAckDuration,
+            std::int64_t avgReplicationApplyAckDuration,
             FABRIC_SEQUENCE_NUMBER notReceivedReplicationCount,
             FABRIC_SEQUENCE_NUMBER receivedAndNotAppliedReplicationCount);
 
@@ -47,8 +49,8 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        int64 avgReceiveAckDuration_;
-        int64 avgApplyAckDuration_;
+        std::int64_t avgReceiveAckDuration_;
+        std::int64_t avgApplyAckDuration_;
         FABRIC_SEQUENCE_NUMBER notReceivedCount_;
         FABRIC_SEQUENCE_NUMBER receivedAndNotAppliedCount_;
     };

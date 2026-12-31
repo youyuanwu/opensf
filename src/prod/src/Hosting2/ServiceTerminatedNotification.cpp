@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -26,7 +25,7 @@ ServiceTerminatedNotification::ServiceTerminatedNotification(
     Common::ActivityDescription const & activityDescription,
     wstring const & parentId,
     vector<wstring> const & appServiceIds,
-    uint32 exitCode,
+    std::uint32_t exitCode,
     bool isContainerGroup)
     : activityDescription_(activityDescription),
     parentId_(parentId), 

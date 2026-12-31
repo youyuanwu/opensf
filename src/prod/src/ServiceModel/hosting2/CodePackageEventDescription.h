@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     namespace CodePackageEventType
@@ -55,7 +57,7 @@ namespace Hosting2
             bool isContainerHost,
             CodePackageEventType::Enum eventType,
             Common::DateTime timeStamp,
-            int64 squenceNumber,
+            std::int64_t squenceNumber,
             std::map<std::wstring, std::wstring> const & properties);
 
         __declspec(property(get = get_CodePackageName)) std::wstring const & CodePackageName;
@@ -73,8 +75,8 @@ namespace Hosting2
         __declspec(property(get = get_TimeStamp)) Common::DateTime TimeStamp;
         Common::DateTime get_TimeStamp() const { return timeStamp_; }
 
-        __declspec(property(get = get_SquenceNumber)) int64 SquenceNumber;
-        int64 get_SquenceNumber() const { return squenceNumber_; }
+        __declspec(property(get = get_SquenceNumber)) std::int64_t SquenceNumber;
+        std::int64_t get_SquenceNumber() const { return squenceNumber_; }
 
         __declspec(property(get = get_Properties))  std::map<std::wstring, std::wstring> const & Properties;
         inline std::map<std::wstring, std::wstring> const & get_Properties() const { return properties_; };
@@ -96,7 +98,7 @@ namespace Hosting2
         bool isContainerHost_;
         CodePackageEventType::Enum eventType_;
         Common::DateTime timeStamp_;
-        int64 squenceNumber_;
+        std::int64_t squenceNumber_;
         std::map<std::wstring, std::wstring> properties_;
     };
 }

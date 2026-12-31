@@ -277,7 +277,7 @@ private:
 
         vector<DeployedCodePackageQueryResult> resultList;
         result.MoveList<DeployedCodePackageQueryResult>(resultList);
-        int64 codePackageInstanceId;
+        std::int64_t codePackageInstanceId;
         wstring servicePackageActivationIdArgument;
         if (!resultList.empty())
         {
@@ -396,7 +396,7 @@ private:
 
         vector<DeployedCodePackageQueryResult> resultList;
         result.MoveList<DeployedCodePackageQueryResult>(resultList);
-        int64 codePackageInstanceId;
+        std::int64_t codePackageInstanceId;
         wstring servicePackageActivationIdArgument;
         if (!resultList.empty())
         {
@@ -753,7 +753,7 @@ class HostingQueryManager::RestartDeployedCodePackageAsyncOperation : public Tim
 public:
     RestartDeployedCodePackageAsyncOperation(
         /* [in] */ HostingQueryManager &owner,
-        int64 codePackageInstanceId,
+        std::int64_t codePackageInstanceId,
         wstring const & applicationNameArgument,
         wstring const & serviceManifestNameArgument,
         wstring const & servicePackageActivationId,
@@ -850,7 +850,7 @@ private:
 
 private:
     HostingQueryManager & owner_;
-    int64 codePackageInstanceId_;
+    std::int64_t codePackageInstanceId_;
     wstring applicationNameArgument_;
     wstring serviceManifestNameArgument_;
     std::wstring servicePackageActivationId_;
@@ -934,7 +934,7 @@ Common::ErrorCode HostingQueryManager::EndProcessQuery(
 }
 
 Common::AsyncOperationSPtr HostingQueryManager::BeginRestartDeployedPackage(
-    int64 codePackageInstanceId,
+    std::int64_t codePackageInstanceId,
     std::wstring applicationNameArgument,
     std::wstring serviceManifestNameArgument,
     std::wstring codePackageNameArgument,
@@ -957,7 +957,7 @@ Common::AsyncOperationSPtr HostingQueryManager::BeginRestartDeployedPackage(
 }
 
 AsyncOperationSPtr HostingQueryManager::BeginRestartDeployedPackage(
-    int64 codePackageInstanceId,
+    std::int64_t codePackageInstanceId,
     wstring const & applicationNameArgument,
     wstring const & serviceManifestNameArgument,
     wstring const & servicePackageActivationId,
@@ -1394,7 +1394,7 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
         {
             auto deployedCodePackageQueryResult = (*itCodePackage)->GetDeployedCodePackageQueryResult();
             if (!codePackageInstanceSpecified ||
-                (deployedCodePackageQueryResult.EntryPoint.InstanceId == (uint64)codePackageInstance))
+                (deployedCodePackageQueryResult.EntryPoint.InstanceId == (std::uint64_t)codePackageInstance))
             {
                 deployedCodePackageQueryResult.NodeName = hosting_.NodeName;
                 codePackageQueryResult.push_back(move(deployedCodePackageQueryResult));
@@ -1536,7 +1536,7 @@ void HostingQueryManager::TraceDeployedServiceManifestQueryResult(
 }
 
 ErrorCode HostingQueryManager::GetCodePackage(
-    int64 codePackageInstanceId,
+    std::int64_t codePackageInstanceId,
     wstring const & applicationNameArgument,
     wstring const & serviceManifestNameArgument,
     wstring const & servicePackageActivationId,

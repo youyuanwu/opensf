@@ -19,7 +19,7 @@ using namespace ServiceModel;
 
 LoadMetricReport::LoadMetricReport(
     std::wstring const & name,
-    uint value,
+    unsigned int value,
     double currentValue,
     Common::DateTime lastReportedTime)
     : name_(name)

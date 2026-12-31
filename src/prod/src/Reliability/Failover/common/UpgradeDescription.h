@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class UpgradeDescription : public Serialization::FabricSerializable
@@ -33,9 +35,9 @@ namespace Reliability
         __declspec(property(get=get_ApplicationId, put=put_ApplicationId)) ServiceModel::ApplicationIdentifier const & ApplicationId;
         ServiceModel::ApplicationIdentifier const & get_ApplicationId() const { return specification_.ApplicationId; }
 
-        __declspec(property(get=get_InstanceId, put=set_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return specification_.InstanceId; }
-        void set_InstanceId(uint64 value) { specification_.InstanceId = value; }
+        __declspec(property(get=get_InstanceId, put=set_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return specification_.InstanceId; }
+        void set_InstanceId(std::uint64_t value) { specification_.InstanceId = value; }
 
         __declspec(property(get=get_IsMonitored)) bool IsMonitored;
         bool get_IsMonitored() const { return specification_.IsMonitored; }
@@ -45,7 +47,7 @@ namespace Reliability
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_01(specification_);
 

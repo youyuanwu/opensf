@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Naming
 {
@@ -23,13 +23,13 @@ namespace Naming
 
         void SetTraceId(std::wstring const &);
 
-        int64 GetNextInstance();
+        std::int64_t GetNextInstance();
 
-        void UpdateToHigherInstance(int64 higherInstance);
+        void UpdateToHigherInstance(std::int64_t higherInstance);
 
     private:
         std::wstring traceId_;
-        int64 instance_;
+        std::int64_t instance_;
         Common::RwLock lock_;
     };
 

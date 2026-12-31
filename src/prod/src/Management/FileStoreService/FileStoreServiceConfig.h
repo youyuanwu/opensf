@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 // This explicit include allows a preprocessing script to expand
 // the SL_CONFIG_PROPERTIES macro into individual CONFIG_ENTRY
 // macros for the fabric setting CSV script to parse.
@@ -29,17 +31,17 @@ namespace Management
             // The timeout for performing query operation
             PUBLIC_CONFIG_ENTRY(Common::TimeSpan, L"FileStoreService", QueryOperationTimeout, Common::TimeSpan::FromSeconds(60.0), Common::ConfigEntryUpgradePolicy::Dynamic);
             // The maximum number of parallel files that secondary can copy from primary. '0' == number of cores 
-            PUBLIC_CONFIG_ENTRY(uint, L"FileStoreService", MaxCopyOperationThreads, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxCopyOperationThreads, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
             // The maximum number of parallel threads allowed to perform FileOperations (Copy/Move) in the primary. '0' == number of cores 
-            PUBLIC_CONFIG_ENTRY(uint, L"FileStoreService", MaxFileOperationThreads, 100, Common::ConfigEntryUpgradePolicy::Static);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxFileOperationThreads, 100, Common::ConfigEntryUpgradePolicy::Static);
             // The maximum number of parallel store transaction operations allowed on primary. '0' == number of cores 
-            PUBLIC_CONFIG_ENTRY(uint, L"FileStoreService", MaxStoreOperations, 4096, Common::ConfigEntryUpgradePolicy::Static);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxStoreOperations, 4096, Common::ConfigEntryUpgradePolicy::Static);
             // The maximum number of parallel threads allowed to process requests in the primary. '0' == number of cores 
-            PUBLIC_CONFIG_ENTRY(uint, L"FileStoreService", MaxRequestProcessingThreads, 200, Common::ConfigEntryUpgradePolicy::Static);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxRequestProcessingThreads, 200, Common::ConfigEntryUpgradePolicy::Static);
             // The maximum number of file copy retries on the secondary before giving up
-            PUBLIC_CONFIG_ENTRY(uint, L"FileStoreService", MaxSecondaryFileCopyFailureThreshold, 25, Common::ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxSecondaryFileCopyFailureThreshold, 25, Common::ConfigEntryUpgradePolicy::Dynamic);
             // The file copy retry delay (in milliseconds)
-            PUBLIC_CONFIG_ENTRY(uint, L"FileStoreService", SecondaryFileCopyRetryDelayMilliseconds, 500, Common::ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"FileStoreService", SecondaryFileCopyRetryDelayMilliseconds, 500, Common::ConfigEntryUpgradePolicy::Dynamic);
             // Enable/Disable anonymous access to the FileStoreService shares
             PUBLIC_CONFIG_ENTRY(bool, L"FileStoreService", AnonymousAccessEnabled, true, Common::ConfigEntryUpgradePolicy::Static);
 
@@ -129,14 +131,14 @@ namespace Management
             // The batch period extension. When batching period needs to be extended, it will be extended this much every time.  0 means extending CommitBatchingPeriod.
             INTERNAL_CONFIG_ENTRY(int, L"FileStoreService", CommitBatchingPeriodExtension, 0, Common::ConfigEntryUpgradePolicy::Static);
             // The store will throttle operations once the number of operations in the replication queue reaches this value
-            INTERNAL_CONFIG_ENTRY(int64, L"FileStoreService", ThrottleOperationCount, 0, Common::ConfigEntryUpgradePolicy::Static);
+            INTERNAL_CONFIG_ENTRY(std::int64_t, L"FileStoreService", ThrottleOperationCount, 0, Common::ConfigEntryUpgradePolicy::Static);
             // The store will throttle operations once the memory utilization (bytes) of the replication queue reaches this value
-            INTERNAL_CONFIG_ENTRY(int64, L"FileStoreService", ThrottleQueueSizeBytes, 0, Common::ConfigEntryUpgradePolicy::Static);
+            INTERNAL_CONFIG_ENTRY(std::int64_t, L"FileStoreService", ThrottleQueueSizeBytes, 0, Common::ConfigEntryUpgradePolicy::Static);
             // The max cursors for ese store
             INTERNAL_CONFIG_ENTRY(int, L"FileStoreService", MaxCursors, 16384, Common::ConfigEntryUpgradePolicy::Static);
 
             // The maximum number of parallel threads allowed during upload/download of files in the client. '0' == number of cores
-            INTERNAL_CONFIG_ENTRY(uint, L"FileStoreService", MaxClientOperationThreads, 25, Common::ConfigEntryUpgradePolicy::Static);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxClientOperationThreads, 25, Common::ConfigEntryUpgradePolicy::Static);
             // The backoff interval for StoreTransaction failures
             INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"FileStoreService", StoreTransactionRetryInterval, Common::TimeSpan::FromSeconds(3.0), Common::ConfigEntryUpgradePolicy::Dynamic);
             // The max backoff interval for StoreTransaction failures
@@ -146,13 +148,13 @@ namespace Management
             // Timeout for getting the primary staging location on client
             INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"FileStoreService", GetStagingLocationTimeout, Common::TimeSpan::FromSeconds(30.0), Common::ConfigEntryUpgradePolicy::Dynamic);
             // Retry attempt for getting the staging location from FSS primary
-            INTERNAL_CONFIG_ENTRY(uint, L"FileStoreService", MaxGetStagingLocationRetryAttempt, 5, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxGetStagingLocationRetryAttempt, 5, Common::ConfigEntryUpgradePolicy::Dynamic);
             // Timeout for getting the primary staging location on client
             INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"FileStoreService", InternalServiceCallTimeout, Common::TimeSpan::FromSeconds(90.0), Common::ConfigEntryUpgradePolicy::Dynamic);
             // The backoff interval for client-side retries
             INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"FileStoreService", ClientRetryInterval, Common::TimeSpan::FromSeconds(5.0), Common::ConfigEntryUpgradePolicy::Dynamic);            
             // The max retry count on file operation failure
-            INTERNAL_CONFIG_ENTRY(uint, L"FileStoreService", MaxFileOperationFailureRetryCount, 3, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxFileOperationFailureRetryCount, 3, Common::ConfigEntryUpgradePolicy::Dynamic);
             // The backoff interval for file operations
             INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"FileStoreService", FileOperationBackoffInterval, Common::TimeSpan::FromSeconds(1.0), Common::ConfigEntryUpgradePolicy::Dynamic);
             //The timeout for upload session
@@ -160,7 +162,7 @@ namespace Management
             //The interval of processing the next cleanup of upload sessions
             INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"FileStoreService", ProcessPendingCleanupInterval, Common::TimeSpan::FromMinutes(5), Common::ConfigEntryUpgradePolicy::Dynamic);
             // The max retry count on staging file SMB copy to the FSS primary staging location
-            INTERNAL_CONFIG_ENTRY(uint, L"FileStoreService", MaxStagingCopyFailureRetryCount, 20, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"FileStoreService", MaxStagingCopyFailureRetryCount, 20, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             // The store will be auto-compacted during open when the database file size exceeds this threshold (<=0 to disable)
             INTERNAL_CONFIG_ENTRY(int, L"FileStoreService", CompactionThresholdInMB, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
@@ -189,7 +191,7 @@ namespace Management
             TEST_CONFIG_ENTRY(bool, L"FileStoreService", EnableAutomaticRecoveryAfterDataloss, false, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //Config threshold for retrying missing file copy in primary's recovery operation
-            TEST_CONFIG_ENTRY(uint, L"FileStoreService", RetryMissingCopyFileCountDuringRecovery, 10, Common::ConfigEntryUpgradePolicy::Dynamic);
+            TEST_CONFIG_ENTRY(unsigned int, L"FileStoreService", RetryMissingCopyFileCountDuringRecovery, 10, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             RE_INTERNAL_CONFIG_PROPERTIES(L"FileStoreService/Replication", 0, 8192, 314572800, 16384, 314572800);
             TR_INTERNAL_CONFIG_PROPERTIES(L"FileStoreService/TransactionalReplicator2");

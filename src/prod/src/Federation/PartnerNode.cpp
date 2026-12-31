@@ -121,7 +121,7 @@ namespace Federation
     // TODO: target to self?    
     PartnerNode::PartnerNode(
         NodeId const& id,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         wstring const& address,
         wstring const &leaseAgentAddress,
         Uri const & nodeFaultDomainId,
@@ -224,7 +224,7 @@ namespace Federation
         if (globalTimeUpperLimit_ != TimeSpan::MaxValue)
         {
             TimeSpan elapsed = now - lastGlobalTimeRefresh_;
-            int64 delta = elapsed.get_Ticks() / config.GlobalTimeClockDriftRatio;
+            std::int64_t delta = elapsed.get_Ticks() / config.GlobalTimeClockDriftRatio;
             if (delta > 0)
             {
                 globalTimeUpperLimit_ = globalTimeUpperLimit_ + TimeSpan::FromTicks(delta);

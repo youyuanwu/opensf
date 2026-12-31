@@ -30,7 +30,7 @@ namespace Transport
 
     private:
 #ifdef PLATFORM_UNIX
-        void AcceptCallback(int sd, uint events);
+        void AcceptCallback(int sd, unsigned int events);
 
         Common::EventLoop & eventLoop_;
         Common::EventLoop::FdContext* fdContext_;

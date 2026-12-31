@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceResolverTransport;
@@ -44,7 +46,7 @@ namespace Reliability
             /* [out] */ GenerationNumber & generation);
 
         Common::AsyncOperationSPtr BeginResolveFMService(
-            int64 lookupVersion,
+            std::int64_t lookupVersion,
             GenerationNumber const & generation,
             CacheMode::Enum refreshMode,
             Transport::FabricActivityHeader const & activityHeader,

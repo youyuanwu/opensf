@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class ServiceLocationNotificationReplyBody : public Serialization::FabricSerializable
@@ -17,7 +19,7 @@ namespace Naming
         ServiceLocationNotificationReplyBody(
             std::vector<ResolvedServicePartition> && partitions,
             std::vector<AddressDetectionFailure> && failures,
-            uint64 firstNonProcessedRequestIndex);
+            std::uint64_t firstNonProcessedRequestIndex);
 
         __declspec(property(get=get_Partitions)) std::vector<ResolvedServicePartition> const & Partitions;
         std::vector<ResolvedServicePartition> const & get_Partitions() const { return partitions_; }
@@ -25,8 +27,8 @@ namespace Naming
         __declspec(property(get=get_Failures)) std::vector<AddressDetectionFailure> const & Failures;
         std::vector<AddressDetectionFailure> const & get_Failures() const { return failures_; }
 
-        __declspec(property(get=get_FirstNonProcessedRequestIndex)) uint64 FirstNonProcessedRequestIndex;
-        uint64 get_FirstNonProcessedRequestIndex() const { return firstNonProcessedRequestIndex_; }
+        __declspec(property(get=get_FirstNonProcessedRequestIndex)) std::uint64_t FirstNonProcessedRequestIndex;
+        std::uint64_t get_FirstNonProcessedRequestIndex() const { return firstNonProcessedRequestIndex_; }
 
         std::vector<ResolvedServicePartition> && MovePartitions() { return std::move(partitions_); }
         std::vector<AddressDetectionFailure> && MoveFailures() { return std::move(failures_); }
@@ -38,6 +40,6 @@ namespace Naming
         std::vector<AddressDetectionFailure> failures_;
         // If there are too many requests, mark the first one that didn't fit in the reply.
         // The naming client will ask for re-processing on this request
-        uint64 firstNonProcessedRequestIndex_;
+        std::uint64_t firstNonProcessedRequestIndex_;
     };
 }

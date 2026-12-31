@@ -92,7 +92,7 @@ namespace Hosting2
         //  Success, if an IP can be assigned; a failure value if it cannot
         //  (this includes pool exhaustion and calling before initialization)
         //
-        Common::ErrorCode Reserve(std::wstring const &reservationId, uint &ip);
+        Common::ErrorCode Reserve(std::wstring const &reservationId, unsigned int &ip);
 
         // Release: Release a previously reserved IP using the supplied
         // reservation key.  This is idempotent, in that it will succeed if
@@ -115,7 +115,7 @@ namespace Hosting2
         std::list<std::wstring> GetGhostReservations();
 
         // Get the subnet(CIDR) and gateway ip address for the vnet
-        Common::ErrorCode GetSubnetAndGatewayIpAddress(std::wstring &subnetCIDR, uint &gatewayIpAddress);
+        Common::ErrorCode GetSubnetAndGatewayIpAddress(std::wstring &subnetCIDR, unsigned int &gatewayIpAddress);
 
         // Get the number of ips that are currently managed, and not
         // reserved.
@@ -171,7 +171,7 @@ namespace Hosting2
         // Returns:
         //  The IPs from the configuration that could be reserved.
         //
-        std::list<uint> GetIpsFromConfig(FlatIPConfiguration &config);
+        std::list<unsigned int> GetIpsFromConfig(FlatIPConfiguration &config);
 
         // GetSubnetAndGatewayIpAddressFromConfig: This helper method walks though the configuration
         // data, retrieving the subnet and gateway for the primary interface.
@@ -180,7 +180,7 @@ namespace Hosting2
         // config: The configuration data to apply.
         //
         // Returns: Subnet and gateway ip address.
-        void GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, std::wstring &subnetCIDR, uint &gatewayIp);
+        void GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, std::wstring &subnetCIDR, unsigned int &gatewayIp);
 
         // RemoveGhostIf: This helper method removes the supplied reservation
         // from the set of ghost reservations, if it was present.  Otherwise,
@@ -247,7 +247,7 @@ namespace Hosting2
         std::function<void(Common::DateTime)> ghostChangeCallback_;
 
         // Gateway ip address for the vnet
-        uint gatewayIpAddress_;
+        unsigned int gatewayIpAddress_;
 
         // Subnet address for the vnet in CIDR format
         std::wstring subnetCIDR_;

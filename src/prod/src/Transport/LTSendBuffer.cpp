@@ -45,8 +45,8 @@ LTSendBuffer::Frame::Frame(
     if (message_->Actor == Actor::SecurityContext)
     {
         auto fs = message_->SerializedBodySize();
-        Invariant(fs < numeric_limits<uint>::max());
-        header_.FrameSize = (uint)fs;
+        Invariant(fs < numeric_limits<unsigned int>::max());
+        header_.FrameSize = (unsigned int)fs;
         header_.FrameType = 0; // sec nego message, frame will not get on wire
     }
     else
@@ -54,8 +54,8 @@ LTSendBuffer::Frame::Frame(
         auto fs = message_->SerializedBodySize();
         fs += sizeof(header_);
         Invariant(message_->SerializedBodySize() < fs);
-        Invariant(fs < numeric_limits<uint>::max());
-        header_.SetFrameSize((uint)fs);
+        Invariant(fs < numeric_limits<unsigned int>::max());
+        header_.SetFrameSize((unsigned int)fs);
     }
 
     auto count = ++frameCount;
@@ -339,7 +339,7 @@ void LTSendBuffer::Consume(size_t length)
     Invariant(consumedBytes == length);
     messageQueue_.truncate_before(frame);
     sendingLength_ = 0;
-    totalBufferedBytes_ -= (uint32)length;
+    totalBufferedBytes_ -= (std::uint32_t)length;
     sentByteTotal_ += length;
     TcpConnection::WriteNoise(
         TraceType, connection_->TraceId(),
@@ -356,8 +356,8 @@ void LTSendBuffer::Abort()
 
     ErrorCode sendError = connection_->fault_.IsSuccess() ? ErrorCodeValue::OperationCanceled : connection_->fault_;
 
-    const uint dropTraceLimit = 9;
-    uint dropCount = 0;
+    const unsigned int dropTraceLimit = 9;
+    unsigned int dropCount = 0;
     for (auto & message : messagesDelayedBySecurityNegotiation_)
     {
 
@@ -445,14 +445,14 @@ void LTSendBuffer::EnqueueImpl(MessageUPtr && message, TimeSpan expiration, bool
         return;
     }
 
-    uint32 messageCount = MessageCount();
+    std::uint32_t messageCount = MessageCount();
     messageQueue_.emplace_back(move(message), securityProviderMask_, expiration, shouldEncrypt);
     trace.LTEnqueue(
         connection_->TraceId(),
         messageQueue_.back().LTMessageId(),
         messageQueue_.back().Message()->SerializedBodySize(),
         messageCount, 
-        (uint32)totalBufferedBytes_);
+        (std::uint32_t)totalBufferedBytes_);
 
     totalBufferedBytes_ += messageQueue_.back().FrameLength();
 }

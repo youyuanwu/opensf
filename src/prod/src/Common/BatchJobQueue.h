@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <vector>
 #include <deque>
 #include <functional>
@@ -14,7 +15,6 @@
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ComponentRoot.h"
-#include "Common/IntegerTypes.h"
 #include "Common/JobQueueThreads.h"
 #include "Common/RwLock.h"
 
@@ -27,7 +27,7 @@ namespace Common
         DENY_COPY(BatchJobQueue);
 
     public:
-        BatchJobQueue(std::wstring const & name, std::function<void(std::vector<T> &, R &)> const & callback, R & root, bool forceEnqueue = false, int maxThreads = 0, uint64 maxQueueSize = UINT64_MAX)
+        BatchJobQueue(std::wstring const & name, std::function<void(std::vector<T> &, R &)> const & callback, R & root, bool forceEnqueue = false, int maxThreads = 0, std::uint64_t maxQueueSize = UINT64_MAX)
             : name_(name),
             processCallBack_(callback),
             root_(root),
@@ -68,19 +68,19 @@ namespace Common
             return maxThreads_;
         }
 
-        uint64 GetQueueLength()
+        std::uint64_t GetQueueLength()
         {
             AcquireReadLock grab(lock_);
             return queue_.size();
         }
 
-        uint64 GetActiveThreads()
+        std::uint64_t GetActiveThreads()
         {
             AcquireReadLock grab(lock_);
             return activeThreads_;
         }
 
-        uint GetCompleted()
+        unsigned int GetCompleted()
         {
             return completed_;
         }
@@ -238,7 +238,7 @@ namespace Common
         bool forceEnqueue_;
         bool isClosed_;
         std::wstring name_;
-        uint64 maxQueueSize_;
+        std::uint64_t maxQueueSize_;
         RWLOCK(BatchJobQueue, lock_);
 
 

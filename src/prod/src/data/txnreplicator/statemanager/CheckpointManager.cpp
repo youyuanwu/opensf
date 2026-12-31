@@ -553,7 +553,7 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
         L"GetCurrentState: Create NamedOperationDataStream.",
         Helper::CheckpointManager);
 
-    int64 time = stopwatch.ElapsedMilliseconds;
+    std::int64_t time = stopwatch.ElapsedMilliseconds;
     auto sortedMetadata = GetOrderedMetadataArray();
     time = stopwatch.ElapsedMilliseconds - time;
     

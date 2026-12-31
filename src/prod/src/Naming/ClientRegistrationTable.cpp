@@ -72,7 +72,7 @@ ErrorCode ClientRegistration::TryAddFilter(ServiceNotificationFilterSPtr const &
     return ErrorCodeValue::Success;
 }
 
-ServiceNotificationFilterSPtr ClientRegistration::TryRemoveFilter(uint64 filterId)
+ServiceNotificationFilterSPtr ClientRegistration::TryRemoveFilter(std::uint64_t filterId)
 {
     auto it = filtersById_.find(filterId);
 

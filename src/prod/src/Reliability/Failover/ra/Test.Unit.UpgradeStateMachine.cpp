@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ContextTypes.h"
+#include <cstdint>
 #include "Test.Utility.Upgrade.h"
 #include "Test.Utility.h"
 
@@ -1430,8 +1431,8 @@ namespace ReliabilityUnitTest
     void Cases::EnteringATimerStateCausesARetry()
     {
         const TimeSpan retryInterval = TimeSpan::FromMilliseconds(50);
-        int64 startTS;
-        int64 executionTS;
+        std::int64_t startTS;
+        std::int64_t executionTS;
 
         auto state1 = CreateState(UpgradeStateName::Test2);
 

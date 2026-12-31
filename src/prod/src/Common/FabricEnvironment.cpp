@@ -16,7 +16,6 @@
 #include "Common/File.h"
 #include "Common/FileWriter.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LinuxPackageManagerType.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
@@ -222,7 +221,7 @@ ErrorCode FabricEnvironment::GetFabricVersion(/* [out] */ wstring & fabricVersio
         return error;
     }
 
-    int64 fileSize = fileReader.size();
+    std::int64_t fileSize = fileReader.size();
     size_t size = static_cast<size_t>(fileSize);
 
     string text;
@@ -533,7 +532,7 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode v
             return valueNotFound;
         }
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
 
         string text;

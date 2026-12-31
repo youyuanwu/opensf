@@ -1,4 +1,5 @@
 #include "Common/TestPortHelper.h"
+#include <cstdint>
 #include "Common/WaitHandle.h"
 #include "Reliability/Failover/fm/FederationTypes.h"
 #include "Common/FileChangeMonitor.h"
@@ -31,7 +32,7 @@ int main()
         expect(Directory::Create2(workDir).IsSuccess()) << fatal;
         KFinally([&] { expect(Directory::Delete(workDir, true).IsSuccess()); });
 
-        uint16 port;
+        std::uint16_t port;
         TestPortHelper::GetPorts(2, port);
         auto const address = wformatString("127.0.0.1:{0}", port);
         auto const nodeId = NodeId::MinNodeId;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class DeleteApplicationRequestMessageBody : public Serialization::FabricSerializable
@@ -14,7 +16,7 @@ namespace Reliability
 
         DeleteApplicationRequestMessageBody(
             ServiceModel::ApplicationIdentifier const & appId,
-            uint64 instanceId)
+            std::uint64_t instanceId)
             : appId_(appId)
             , instanceId_(instanceId)
         {
@@ -23,8 +25,8 @@ namespace Reliability
         __declspec (property(get=get_ApplicationId)) ServiceModel::ApplicationIdentifier const & ApplicationId;
         ServiceModel::ApplicationIdentifier const & get_ApplicationId() const { return appId_; }
 
-        __declspec (property(get=get_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return instanceId_; }
+        __declspec (property(get=get_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
         {
@@ -35,6 +37,6 @@ namespace Reliability
 
     private:
         ServiceModel::ApplicationIdentifier appId_;
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
     };
 }

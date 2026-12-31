@@ -11,7 +11,7 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-int64 LeaseInstanceId = ThreadRandom::Next(std::numeric_limits<int>::max());
+std::int64_t LeaseInstanceId = ThreadRandom::Next(std::numeric_limits<int>::max());
 
 PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER
 LeaseEventConstructor(

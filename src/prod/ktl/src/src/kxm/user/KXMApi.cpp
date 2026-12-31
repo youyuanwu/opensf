@@ -12,6 +12,7 @@ Abstract:
 
 --*/
 
+#include <cstdint>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
@@ -318,14 +319,14 @@ KXMHandle KXMCreateFile(
         if (!(Flags & KXMFLAG_USE_FILESYSTEM_ONLY))
         {
             auto direct = GetDirectDiskDeviceFD(FileName);
-            if (direct) { kxmHandle = reinterpret_cast<KXMHandle>(static_cast<intptr_t>(*direct)); }
+            if (direct) { kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(*direct)); }
             else { Flags |= KXMFLAG_USE_FILESYSTEM_ONLY; }
         }
         if (Flags & KXMFLAG_USE_FILESYSTEM_ONLY)
         {
             // The upper layer owns the descriptor, including after direct I/O fallback.
             handle->SetUseFileSystemOnly();
-            kxmHandle = reinterpret_cast<KXMHandle>(static_cast<intptr_t>(FileFD));
+            kxmHandle = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(FileFD));
         }
     }
     if (kxmHandle == KXM_INVALID_HANDLE_VALUE)

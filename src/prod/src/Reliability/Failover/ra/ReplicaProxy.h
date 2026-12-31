@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -60,7 +62,7 @@ namespace Reliability
             void set_BuildIdleOperation(ExecutingOperation const & value) { buildIdleOperation_ = value;}
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             Reliability::ReplicaDescription replicaDescription_;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -32,11 +34,11 @@ namespace Management
             __declspec(property(get = get_SessionId)) Common::Guid const & SessionId;
             inline Common::Guid const & get_SessionId() const { return uploadChunkContentDescription_.SessionId; }
 
-            __declspec(property(get = get_StartPosition)) uint64 StartPosition;
-            inline uint64 get_StartPosition() const { return uploadChunkContentDescription_.StartPosition; }
+            __declspec(property(get = get_StartPosition)) std::uint64_t StartPosition;
+            inline std::uint64_t get_StartPosition() const { return uploadChunkContentDescription_.StartPosition; }
 
-            __declspec(property(get = get_EndPosition)) uint64 EndPosition;
-            inline uint64 get_EndPosition() const { return uploadChunkContentDescription_.EndPosition; }
+            __declspec(property(get = get_EndPosition)) std::uint64_t EndPosition;
+            inline std::uint64_t get_EndPosition() const { return uploadChunkContentDescription_.EndPosition; }
 
             __declspec(property(get = get_ChunkContent)) Common::ByteBuffer const & ChunkContent;
             inline Common::ByteBuffer const & get_ChunkContent() const { return chunkContent_; }

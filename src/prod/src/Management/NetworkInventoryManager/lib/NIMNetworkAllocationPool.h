@@ -5,10 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
+
 using namespace Common;
 
-DEFINE_AS_BLITTABLE(uint);
-DEFINE_AS_BLITTABLE(uint64);
+DEFINE_AS_BLITTABLE(unsigned int);
+DEFINE_AS_BLITTABLE(std::uint64_t);
 
 namespace Management
 {
@@ -29,7 +31,7 @@ namespace Management
 
             ErrorCode InitializeScalar(T low, T high);
 
-            ErrorCode ReserveElements(uint count,
+            ErrorCode ReserveElements(unsigned int count,
                 /* [out] */ std::vector<T>& elements);
 
             ErrorCode ReturnElements(std::vector<T>& elements);
@@ -51,7 +53,7 @@ namespace Management
             T poolBottom_;
             T poolTop_;
             T currentBottom_;
-            uint freeCount_;
+            unsigned int freeCount_;
 
             //std::vector<std::pair<T, T>> forbidenRanges_;
             std::deque<T> freeElements_;
@@ -61,7 +63,7 @@ namespace Management
 
         //--------
         // Address pool specialization for IPv4 addresss.
-        class NIMIPv4AllocationPool : public NIMNetworkAllocationPool<uint>
+        class NIMIPv4AllocationPool : public NIMNetworkAllocationPool<unsigned int>
         {
         public:
             NIMIPv4AllocationPool()
@@ -77,11 +79,11 @@ namespace Management
 
             //--------
             // Get the string representation for the IPv4 address in dot format.
-            static std::wstring GetIpString(uint scalar);
+            static std::wstring GetIpString(unsigned int scalar);
 
             //--------
             // Get the scalar representation for the IPv4 string (in dot format)
-            static ErrorCode GetScalarFromIpAddress(const std::wstring ipStr, uint & value);
+            static ErrorCode GetScalarFromIpAddress(const std::wstring ipStr, unsigned int & value);
 
         private:
 
@@ -89,7 +91,7 @@ namespace Management
 
         //--------
         // Address pool specialization for MAC addresss.
-        class NIMMACAllocationPool : public NIMNetworkAllocationPool<uint64>
+        class NIMMACAllocationPool : public NIMNetworkAllocationPool<std::uint64_t>
         {
         public:
             NIMMACAllocationPool() {}
@@ -108,11 +110,11 @@ namespace Management
 
             //--------
             // Get the string representation for the MAC in 00-00-00-00-00-01 format.
-            std::wstring GetMacString(uint64 scalar) const;
+            std::wstring GetMacString(std::uint64_t scalar) const;
 
             //--------
             // Get the scalar representation for the MAC string (in 00-00-00-00-00-01 format)
-            ErrorCode GetScalarFromMacAddress(const std::wstring ipStr, uint64 & value);
+            ErrorCode GetScalarFromMacAddress(const std::wstring ipStr, std::uint64_t & value);
 
         private:
 
@@ -120,7 +122,7 @@ namespace Management
 
         //--------
         // Address pool specialization for MAC addresss.
-        class NIMVSIDAllocationPool : public NIMNetworkAllocationPool<uint>
+        class NIMVSIDAllocationPool : public NIMNetworkAllocationPool<unsigned int>
         {
         public:
             NIMVSIDAllocationPool() {}

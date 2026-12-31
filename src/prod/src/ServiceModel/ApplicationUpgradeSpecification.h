@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     typedef std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> ServicePackageResourceGovernanceMap;
@@ -18,7 +20,7 @@ namespace ServiceModel
             ApplicationIdentifier const & applicationId, 
             ApplicationVersion const & applicationVersion, 
             std::wstring const & applicationName,
-            uint64 instanceId, 
+            std::uint64_t instanceId,
             UpgradeType::Enum upgradeType,
             bool isMonitored,
             bool isManual,
@@ -43,9 +45,9 @@ namespace ServiceModel
         std::wstring const & get_ApplicationName() const { return applicationName_; }
         void put_ApplicationName(std::wstring const & value) { applicationName_ = value; }
 
-        __declspec(property(get=get_InstanceId, put=put_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return instanceId_; }
-        void put_InstanceId(uint64 value) { instanceId_ = value; }
+        __declspec(property(get=get_InstanceId, put=put_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
+        void put_InstanceId(std::uint64_t value) { instanceId_ = value; }
 
         __declspec(property(get=get_UpgradeType)) UpgradeType::Enum UpgradeType;
         UpgradeType::Enum get_UpgradeType() const { return upgradeType_; }
@@ -110,7 +112,7 @@ namespace ServiceModel
             traceEvent.AddEventField<ServiceModel::ApplicationIdentifier>(format, name + ".appId", index);
             traceEvent.AddEventField<ServiceModel::ApplicationVersion>(format, name + ".version", index);
             traceEvent.AddEventField<std::wstring>(format, name + ".appname", index);
-            traceEvent.AddEventField<uint64>(format, name + ".instanceId", index);
+            traceEvent.AddEventField<std::uint64_t>(format, name + ".instanceId", index);
             traceEvent.AddEventField<std::wstring>(format, name + ".upgradeType", index);
             traceEvent.AddEventField<bool>(format, name + ".isMonitored", index);
             traceEvent.AddEventField<bool>(format, name + ".isManual", index);
@@ -127,7 +129,7 @@ namespace ServiceModel
         ApplicationIdentifier applicationId_;
         ApplicationVersion applicationVersion_;
         std::wstring applicationName_;
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
         UpgradeType::Enum upgradeType_;
         bool isMonitored_;
         bool isManual_;

@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace RepairManager
@@ -15,16 +17,16 @@ namespace Management
         public:
             UpdateRepairTaskReplyMessageBody() : commitVersion_(0) { }
 
-            UpdateRepairTaskReplyMessageBody(int64 commitVersion) : commitVersion_(commitVersion) { }
+            UpdateRepairTaskReplyMessageBody(std::int64_t commitVersion) : commitVersion_(commitVersion) { }
 
-            __declspec(property(get=get_CommitVersion)) int64 CommitVersion;
+            __declspec(property(get=get_CommitVersion)) std::int64_t CommitVersion;
 
-            int64 get_CommitVersion() { return commitVersion_; }
+            std::int64_t get_CommitVersion() { return commitVersion_; }
 
             FABRIC_FIELDS_01(commitVersion_);
 
         private:
-            int64 commitVersion_;
+            std::int64_t commitVersion_;
         };
     }
 }

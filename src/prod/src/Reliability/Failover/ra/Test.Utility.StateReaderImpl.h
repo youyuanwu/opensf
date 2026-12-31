@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 /*
 
 This file contains specializations of all the template functions
@@ -24,7 +26,7 @@ namespace Reliability
             {
 # pragma region Utility
 
-                inline Federation::NodeInstance CreateNodeInstanceEx(int64 nodeId, int64 nodeInstanceId)
+                inline Federation::NodeInstance CreateNodeInstanceEx(std::int64_t nodeId, std::int64_t nodeInstanceId)
                 {
                     return Federation::NodeInstance(Federation::NodeId(Common::LargeInteger(0, nodeId)), nodeInstanceId);
                 }
@@ -35,10 +37,10 @@ namespace Reliability
 
                 struct ReplicaAndNodeId
                 {
-                    int64 NodeId;
-                    int64 NodeInstanceId;
-                    int64 ReplicaId;
-                    int64 ReplicaInstanceId;
+                    std::int64_t NodeId;
+                    std::int64_t NodeInstanceId;
+                    std::int64_t ReplicaId;
+                    std::int64_t ReplicaInstanceId;
 
                     ReplicaAndNodeId()
                     {
@@ -62,15 +64,15 @@ namespace Reliability
                         ErrorLogger errLogger(L"ReplicaAndNodeId", value);
                         Reader reader(value, context);
 
-                        std::vector<int64> values;
+                        std::vector<std::int64_t> values;
 
                         // ReplicaId:ReplicaInstanceId (NodeId = Replica Id and NodeInstance = 1)
                         // NodeId:ReplicaId:ReplicaInstanceId (Node Instance = 1)*/
                         // read 4 int 64's 
                         for (int i = 0; i < 4; i++)
                         {
-                            int64 val = 0;
-                            if (!reader.Read<int64>(L':', val))
+                            std::int64_t val = 0;
+                            if (!reader.Read<std::int64_t>(L':', val))
                             {
                                 break;
                             }
@@ -86,7 +88,7 @@ namespace Reliability
 
                         if (values.size() == 1)
                         {
-                            int64 replicaId = values[0];
+                            std::int64_t replicaId = values[0];
 
                             rv.NodeId = replicaId;
                             rv.NodeInstanceId = 1;
@@ -95,8 +97,8 @@ namespace Reliability
                         }
                         else if (values.size() == 2)
                         {
-                            int64 replicaId = values[0];
-                            int64 replicaInstanceId = values[1];
+                            std::int64_t replicaId = values[0];
+                            std::int64_t replicaInstanceId = values[1];
 
                             rv.NodeId = replicaId;
                             rv.NodeInstanceId = 1;
@@ -105,9 +107,9 @@ namespace Reliability
                         }
                         else if (values.size() == 3)
                         {
-                            int64 nodeId = values[0];
-                            int64 replicaId = values[1];
-                            int64 replicaInstanceId = values[2];
+                            std::int64_t nodeId = values[0];
+                            std::int64_t replicaId = values[1];
+                            std::int64_t replicaInstanceId = values[2];
 
                             rv.NodeId = nodeId;
                             rv.NodeInstanceId = 1;
@@ -147,7 +149,7 @@ namespace Reliability
                 {
                     static bool Read(std::wstring const & value, ReadOption::Enum, ReadContext const &, int & rv)
                     {
-                        int64 val;
+                        std::int64_t val;
                         if (!Common::TryParseInt64(value, val))
                         {
                             return false;
@@ -159,9 +161,9 @@ namespace Reliability
                 };
 
                 template<>
-                struct ReaderImpl < int64 >
+                struct ReaderImpl < std::int64_t >
                 {
-                    static bool Read(std::wstring const & value, ReadOption::Enum, ReadContext const &, int64 & rv)
+                    static bool Read(std::wstring const & value, ReadOption::Enum, ReadContext const &, std::int64_t & rv)
                     {
                         if (!Common::TryParseInt64(value, rv))
                         {
@@ -174,35 +176,35 @@ namespace Reliability
                 };
 
                 template<>
-                struct ReaderImpl < uint32 >
+                struct ReaderImpl < std::uint32_t >
                 {
-                    static bool Read(std::wstring const & value, ReadOption::Enum e, ReadContext const & c, uint32 & rv)
+                    static bool Read(std::wstring const & value, ReadOption::Enum e, ReadContext const & c, std::uint32_t & rv)
                     {
-                        int64 temp = 0;
-                        bool parsed = ReaderImpl<int64>::Read(value, e, c, temp);
+                        std::int64_t temp = 0;
+                        bool parsed = ReaderImpl<std::int64_t>::Read(value, e, c, temp);
                         if (!parsed)
                         {
                             return parsed;
                         }
 
-                        rv = static_cast<uint32>(temp);
+                        rv = static_cast<std::uint32_t>(temp);
                         return true;
                     }
                 };
 
                 template<>
-                struct ReaderImpl < uint64 >
+                struct ReaderImpl < std::uint64_t >
                 {
-                    static bool Read(std::wstring const & value, ReadOption::Enum e, ReadContext const & c, uint64 & rv)
+                    static bool Read(std::wstring const & value, ReadOption::Enum e, ReadContext const & c, std::uint64_t & rv)
                     {
-                        int64 temp = 0;
-                        bool parsed = ReaderImpl<int64>::Read(value, e, c, temp);
+                        std::int64_t temp = 0;
+                        bool parsed = ReaderImpl<std::int64_t>::Read(value, e, c, temp);
                         if (!parsed)
                         {
                             return parsed;
                         }
 
-                        rv = static_cast<uint64>(temp);
+                        rv = static_cast<std::uint64_t>(temp);
                         return true;
                     }
                 };
@@ -302,9 +304,9 @@ namespace Reliability
                             return false;
                         }
 
-                        int64 v0 = epoch[2] - L'0';
-                        int64 v1 = epoch[1] - L'0';
-                        int64 v2 = epoch[0] - L'0';
+                        std::int64_t v0 = epoch[2] - L'0';
+                        std::int64_t v1 = epoch[1] - L'0';
+                        std::int64_t v2 = epoch[0] - L'0';
 
                         rv = Reliability::Epoch(v2, (v1 << 32) + v0);
                         return true;
@@ -611,20 +613,20 @@ namespace Reliability
                         ErrorLogger errLogger(L"Reliability::GenerationNumber", value);
                         Reader reader(value, rc);
 
-                        int64 nodeId, genNumber;
-                        if (!reader.Read<int64>(L':', nodeId))
+                        std::int64_t nodeId, genNumber;
+                        if (!reader.Read<std::int64_t>(L':', nodeId))
                         {
                             errLogger.Log(L"NodeId");
                             return false;
                         }
 
-                        if (!reader.Read<int64>(L' ', genNumber))
+                        if (!reader.Read<std::int64_t>(L' ', genNumber))
                         {
                             errLogger.Log(L"Reliability::GenerationNumber");
                             return false;
                         }
 
-                        rv = Reliability::GenerationNumber(genNumber, Federation::NodeId(Common::LargeInteger(0, static_cast<uint64>(nodeId))));
+                        rv = Reliability::GenerationNumber(genNumber, Federation::NodeId(Common::LargeInteger(0, static_cast<std::uint64_t>(nodeId))));
                         return true;
                     }
                 };
@@ -696,8 +698,8 @@ namespace Reliability
                 struct PackageVersionAndLsnInfo
                 {
                     ServiceModel::ServicePackageVersionInstance SPVI;
-                    int64 FirstAcknowledgedLSN;
-                    int64 LastAcknowledgedLSN;
+                    std::int64_t FirstAcknowledgedLSN;
+                    std::int64_t LastAcknowledgedLSN;
                     std::wstring ReplicatorEndpoint;
                     std::wstring ServiceEndpoint;
                 };
@@ -710,8 +712,8 @@ namespace Reliability
                         ErrorLogger errLogger(L"PackageVersionAndLsnInfo", value);
                         Reader reader(value, raw);
 
-                        int64 firstAcknowledgedLSN = -1;
-                        int64 lastAcknowledgedLSN = -1;
+                        std::int64_t firstAcknowledgedLSN = -1;
+                        std::int64_t lastAcknowledgedLSN = -1;
 
                         ServiceModel::ServicePackageVersionInstance spvi;
                         auto derivedPtr = raw.TryGetDerived<SingleFTReadContext>();
@@ -753,13 +755,13 @@ namespace Reliability
                             }
                             else
                             {
-                                if (!reader.Read<int64>(L' ', firstAcknowledgedLSN))
+                                if (!reader.Read<std::int64_t>(L' ', firstAcknowledgedLSN))
                                 {
                                     errLogger.Log(L"FirstAckLSN");
                                     return false;
                                 }
 
-                                if (!reader.Read<int64>(L' ', lastAcknowledgedLSN))
+                                if (!reader.Read<std::int64_t>(L' ', lastAcknowledgedLSN))
                                 {
                                     errLogger.Log(L"LastAckLSN");
                                     return false;
@@ -778,7 +780,7 @@ namespace Reliability
 
                 static bool ParseLoadEntry(Reader & reader, ErrorLogger & errLogger, Reliability::LoadBalancingComponent::LoadOrMoveCostDescription & loadReports)
                 {
-                    uint64 load = 0;
+                    std::uint64_t load = 0;
                     Federation::NodeId nodeId = Federation::NodeId();
                     bool isPrimary = false;
                     wchar_t role = reader.PeekChar();
@@ -799,7 +801,7 @@ namespace Reliability
 
                     reader.ReadString(L'\\');
                     std::wstring metricName = reader.ReadString(L'\\');
-                    if (!reader.Read<uint64>(L'\\', load))
+                    if (!reader.Read<std::uint64_t>(L'\\', load))
                     {
                         errLogger.Log(L"MetricLoad");
                         return false;
@@ -814,7 +816,7 @@ namespace Reliability
                         }
                     }
 
-                    Reliability::LoadBalancingComponent::LoadMetric loadObject(std::move(metricName), (uint32)load);
+                    Reliability::LoadBalancingComponent::LoadMetric loadObject(std::move(metricName), (std::uint32_t)load);
                     std::vector<Reliability::LoadBalancingComponent::LoadMetric> loadVector;
                     loadVector.push_back(std::move(loadObject));
 
@@ -900,10 +902,10 @@ namespace Reliability
                         Reader reader(value, raw);
                         ErrorLogger errLogger(L"Management::ResourceMonitor::ResourceUsage", value);
 
-                        uint64 memory = 0;
+                        std::uint64_t memory = 0;
                         double cpuLoad = 0.0;
 
-                        if (!reader.Read<uint64>(L' ', memory))
+                        if (!reader.Read<std::uint64_t>(L' ', memory))
                         {
                             errLogger.Log(L"Memory");
                             return false;
@@ -1045,15 +1047,15 @@ namespace Reliability
                         ErrorLogger errLogger(L"ServiceModel::RolloutVersion", value);
                         Reader reader(value, context);
 
-                        uint32 major, minor;
+                        std::uint32_t major, minor;
 
-                        if (!reader.Read<uint32>(L'.', major))
+                        if (!reader.Read<std::uint32_t>(L'.', major))
                         {
                             errLogger.Log(L"Major");
                             return false;
                         }
 
-                        if (!reader.Read<uint32>(L' ', minor))
+                        if (!reader.Read<std::uint32_t>(L' ', minor))
                         {
                             errLogger.Log(L"Minor");
                             return false;
@@ -1157,8 +1159,8 @@ namespace Reliability
                             return false;
                         }
 
-                        uint64 instance;
-                        if (!reader.Read<uint64>(L' ', instance))
+                        std::uint64_t instance;
+                        if (!reader.Read<std::uint64_t>(L' ', instance))
                         {
                             errLogger.Log(L"Instance");
                             return false;
@@ -1178,21 +1180,21 @@ namespace Reliability
                         ErrorLogger errLogger(L"FabricVersion", value);
                         Reader reader(value, context);
 
-                        uint32 major, minor, hotfix;
+                        std::uint32_t major, minor, hotfix;
 
-                        if (!reader.Read<uint32>(L'.', major))
+                        if (!reader.Read<std::uint32_t>(L'.', major))
                         {
                             errLogger.Log(L"Major");
                             return false;
                         }
 
-                        if (!reader.Read<uint32>(L'.', minor))
+                        if (!reader.Read<std::uint32_t>(L'.', minor))
                         {
                             errLogger.Log(L"minor");
                             return false;
                         }
 
-                        if (!reader.Read<uint32>(L':', hotfix))
+                        if (!reader.Read<std::uint32_t>(L':', hotfix))
                         {
                             errLogger.Log(L"hotfix");
                             return false;
@@ -1212,7 +1214,7 @@ namespace Reliability
                         Reader reader(value, context);
 
                         Common::FabricCodeVersion codeVersion;
-                        uint64 instance;
+                        std::uint64_t instance;
                         std::wstring cfg;
 
                         if (!reader.Read(L':', codeVersion))
@@ -1231,7 +1233,7 @@ namespace Reliability
                             return false;
                         }
 
-                        if (!reader.Read<uint64>(L'\0', instance))
+                        if (!reader.Read<std::uint64_t>(L'\0', instance))
                         {
                             errLogger.Log(L"Instance");
                             return false;
@@ -1254,7 +1256,7 @@ namespace Reliability
                         Reader reader(value, context);
 
                         Reliability::Epoch epoch;
-                        int64 catchupLSN;
+                        std::int64_t catchupLSN;
 
                         if (!reader.Read(L':', epoch))
                         {
@@ -1529,7 +1531,7 @@ namespace Reliability
                             return false;
                         }
 
-                        uint64 sequenceNumber;
+                        std::uint64_t sequenceNumber;
                         if (!reader.Read(L' ', sequenceNumber))
                         {
                             errLogger.Log(L"SequenceNumber");
@@ -1556,7 +1558,7 @@ namespace Reliability
                             return false;
                         }
 
-                        uint64 sequenceNumber;
+                        std::uint64_t sequenceNumber;
                         if (!reader.Read(L' ', sequenceNumber))
                         {
                             errLogger.Log(L"SequenceNumber");
@@ -1576,7 +1578,7 @@ namespace Reliability
                         Reader reader(value, context);
                         ErrorLogger errLogger(L"ServiceTypeUpdateReplyMessageBody", value);
 
-                        uint64 sequenceNumber;
+                        std::uint64_t sequenceNumber;
                         if (!reader.Read(L' ', sequenceNumber))
                         {
                             errLogger.Log(L"SequenceNumber");
@@ -1637,8 +1639,8 @@ namespace Reliability
                         ErrorLogger errLogger(L"Reliability::UpgradeDescription", value);
                         Reader reader(value, context);
 
-                        uint64 instanceId;
-                        if (!reader.Read<uint64>(L' ', instanceId))
+                        std::uint64_t instanceId;
+                        if (!reader.Read<std::uint64_t>(L' ', instanceId))
                         {
                             errLogger.Log(L"InstanceId");
                             return false;
@@ -2323,7 +2325,7 @@ namespace Reliability
                             return false;
                         }
 
-                        uint64 activationSequenceNumber = 0;
+                        std::uint64_t activationSequenceNumber = 0;
                         if (!reader.Read(L' ', activationSequenceNumber))
                         {
                             errLogger.Log(L"ActivationSequenceNumber");
@@ -2351,7 +2353,7 @@ namespace Reliability
                     Reader reader(value, context);
                     ErrorLogger errLogger(name, value);
 
-                    int64 sequenceNumber;
+                    std::int64_t sequenceNumber;
                     if (!reader.Read(L' ', sequenceNumber))
                     {
                         errLogger.Log(L"SequenceNumber");
@@ -2375,7 +2377,7 @@ namespace Reliability
                     Reader reader(value, context);
                     ErrorLogger errLogger(name, value);
 
-                    int64 sequenceNumber;
+                    std::int64_t sequenceNumber;
                     if (!reader.Read(L' ', sequenceNumber))
                     {
                         errLogger.Log(L"SequenceNumber");
@@ -3176,14 +3178,14 @@ namespace Reliability
                             return false;
                         }
 
-                        uint64 updateVersion = 0;
+                        std::uint64_t updateVersion = 0;
                         if (!reader.Read(L' ', updateVersion))
                         {
                             errLogger.Log(L"UpdateVersion");
                             return false;
                         }
 
-                        uint64 instance = 0;
+                        std::uint64_t instance = 0;
                         if (!reader.Read(L'\0', instance))
                         {
                             errLogger.Log(L"Instance");
@@ -3218,14 +3220,14 @@ namespace Reliability
                             return false;
                         }
 
-                        uint64 updateVersion = 0;
+                        std::uint64_t updateVersion = 0;
                         if (!reader.Read(L' ', updateVersion))
                         {
                             errLogger.Log(L"UpdateVersion");
                             return false;
                         }
 
-                        uint64 instance = 0;
+                        std::uint64_t instance = 0;
                         if (!reader.Read(L'\0', instance))
                         {
                             errLogger.Log(L"Instance");
@@ -3260,7 +3262,7 @@ namespace Reliability
 
                         Common::Guid partitionId = ftContext->FUID.Guid;
 
-                        int64 replicaId;
+                        std::int64_t replicaId;
                         if (!reader.Read(L' ', replicaId))
                         {
                             errLogger.Log(L"ReplciaId");
@@ -3430,8 +3432,8 @@ namespace Reliability
                             return false;
                         }
 
-                        int64 firstAcknowledgedLSN = -1;
-                        int64 lastAcknowledgedLSN = -1;
+                        std::int64_t firstAcknowledgedLSN = -1;
+                        std::int64_t lastAcknowledgedLSN = -1;
                         Reliability::ReplicaDeactivationInfo deactivationInfo;
 
                         ServiceModel::ServicePackageVersionInstance spvi = readContext.STInfo.ServicePackageVersionInstance;
@@ -3507,8 +3509,8 @@ namespace Reliability
                     static void ReadLSNInformation(
                         Reader & reader,
                         ErrorLogger & errLogger,
-                        /* [out] */ int64 & firstAcknowledgedLSN,
-                        /* [out] */ int64 & lastAcknowledegedLSN,
+                        /* [out] */ std::int64_t & firstAcknowledgedLSN,
+                        /* [out] */ std::int64_t & lastAcknowledegedLSN,
                         /* [out] */ Reliability::ReplicaDeactivationInfo & replicaDeactivationInfo)
                     {
                         firstAcknowledgedLSN = FABRIC_INVALID_SEQUENCE_NUMBER;
@@ -3528,7 +3530,7 @@ namespace Reliability
                             return;
                         }
 
-                        if (!reader.Read<int64>(L' ', firstAcknowledgedLSN))
+                        if (!reader.Read<std::int64_t>(L' ', firstAcknowledgedLSN))
                         {
                             errLogger.Log(L"FirstAckLSN");
                             return;
@@ -3540,7 +3542,7 @@ namespace Reliability
                             return;
                         }
 
-                        if (!reader.Read<int64>(L' ', lastAcknowledegedLSN))
+                        if (!reader.Read<std::int64_t>(L' ', lastAcknowledegedLSN))
                         {
                             errLogger.Log(L"LastAckLSN");
                             return;
@@ -3671,7 +3673,7 @@ namespace Reliability
                         failoverUnit->Test_SetLocalReplicaInstanceId(localReplicaInstanceId);
                         failoverUnit->Test_SetLastStableEpoch(pcEpoch);
 
-                        int64 downReplicaInstanceId = -1;
+                        std::int64_t downReplicaInstanceId = -1;
                         if (iswdigit(reader.PeekChar()))
                         {
                             if (!reader.Read(L' ', downReplicaInstanceId))
@@ -3916,7 +3918,7 @@ namespace Reliability
 
                         if (specifiedUpdateVersion != -1)
                         {
-                            copy.UpdateVersion = static_cast<uint64>(specifiedUpdateVersion);
+                            copy.UpdateVersion = static_cast<std::uint64_t>(specifiedUpdateVersion);
                         }
 
                         failoverUnit->Test_SetServiceDescription(copy);

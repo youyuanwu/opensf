@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class ResolvedServicePartition 
@@ -19,7 +21,7 @@ namespace Naming
             Reliability::ServiceTableEntry const & locations, 
             PartitionInfo const & partitionData,
             Reliability::GenerationNumber const & generation,
-            int64 storeVersion,
+            std::int64_t storeVersion,
             PartitionedServiceDescriptorSPtr const &);
 
         ResolvedServicePartition(
@@ -45,8 +47,8 @@ namespace Naming
         __declspec(property(get=get_PartitionData)) PartitionInfo PartitionData;
         inline PartitionInfo get_PartitionData() const { return partitionData_; }
 
-        __declspec(property(get=get_FMVersion)) int64 FMVersion;
-        inline int64 get_FMVersion() const { return locations_.Version; }
+        __declspec(property(get=get_FMVersion)) std::int64_t FMVersion;
+        inline std::int64_t get_FMVersion() const { return locations_.Version; }
         
         __declspec(property(get=get_Generation)) Reliability::GenerationNumber const & Generation;
         inline Reliability::GenerationNumber get_Generation() const { return generation_; }
@@ -54,8 +56,8 @@ namespace Naming
         __declspec(property(get=get_Psd)) PartitionedServiceDescriptorSPtr const & Psd;
         inline PartitionedServiceDescriptorSPtr const & get_Psd() const { return psd_; }
 
-        __declspec(property(get=get_StoreVersion)) int64 StoreVersion;
-        inline int64 get_StoreVersion() const { return storeVersion_; }
+        __declspec(property(get=get_StoreVersion)) std::int64_t StoreVersion;
+        inline std::int64_t get_StoreVersion() const { return storeVersion_; }
 
         __declspec(property(get=get_IsServiceGroup)) bool IsServiceGroup;
         inline bool get_IsServiceGroup() const { return isServiceGroup_; }
@@ -90,7 +92,7 @@ namespace Naming
         bool IsMoreRecent(ServiceLocationVersion const & prev);
         
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         std::wstring ToString() const;
         FABRIC_FIELDS_06(isServiceGroup_, locations_, partitionData_, storeVersion_, generation_, psd_);
@@ -106,12 +108,12 @@ namespace Naming
 
         Common::Win32Long CompareVersionNoValidation(
             Reliability::GenerationNumber const &generation,
-            int64 FMVersion) const;
+            std::int64_t FMVersion) const;
 
         bool isServiceGroup_;
         Reliability::ServiceTableEntry locations_;
         PartitionInfo partitionData_;
-        int64 storeVersion_;
+        std::int64_t storeVersion_;
         Reliability::GenerationNumber generation_;
         PartitionedServiceDescriptorSPtr psd_;
     };

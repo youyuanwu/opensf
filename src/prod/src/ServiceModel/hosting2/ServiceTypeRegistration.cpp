@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/Win32Types.h"
 
 import std;
@@ -23,7 +22,7 @@ ServiceTypeRegistrationSPtr ServiceTypeRegistration::Test_Create(
     std::wstring const & hostId,
     std::wstring const & runtimeId,
     std::wstring const & codePackageName,
-    int64 servicePackageInstanceId,
+    std::int64_t servicePackageInstanceId,
     Common::Win32ULong pid)
 {
     return make_shared<ServiceTypeRegistration>(
@@ -47,7 +46,7 @@ ServiceTypeRegistration::ServiceTypeRegistration(
     Common::Win32ULong hostProcessId,
     std::wstring const & runtimeId,
     std::wstring const & codePackageName,
-    int64 servicePackageInstanceId)
+    std::int64_t servicePackageInstanceId)
     : versionedServiceTypeId_(VersionedServiceTypeIdentifier(serviceTypeId, packageVersionInstance)),
     hostId_(hostId),
     hostProcessId_(hostProcessId),
@@ -93,7 +92,7 @@ Common::Win32ULong ServiceTypeRegistration::get_HostProcessId() const
     return hostProcessId_;
 }
 
-int64 const & ServiceTypeRegistration::get_ServicePackageInstanceId() const
+std::int64_t const & ServiceTypeRegistration::get_ServicePackageInstanceId() const
 {
     return servicePackageInstanceId_;
 }

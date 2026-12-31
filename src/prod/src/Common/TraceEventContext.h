@@ -5,13 +5,13 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cstring>
 #include <map>
 #include <stddef.h>
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
@@ -79,8 +79,8 @@ namespace Common
             }
 
             auto & descriptor = events_[eventIndex_];
-            descriptor.Ptr = reinterpret_cast<uintptr_t>(data);
-            descriptor.Size = static_cast<uint32>(size);
+            descriptor.Ptr = reinterpret_cast<std::uintptr_t>(data);
+            descriptor.Size = static_cast<std::uint32_t>(size);
             descriptor.Reserved = 0;
             eventIndex_++;
         }
@@ -105,7 +105,7 @@ namespace Common
                 {
                     __if_exists (IMPLEMENTS(T, WriteToEtw))
                     {
-                        uint16 id = GenerateContextSequenceId(1);
+                        std::uint16_t id = GenerateContextSequenceId(1);
                         t.WriteToEtw(id);
                         context.WriteCopy(id);
                     }
@@ -123,7 +123,7 @@ namespace Common
         {
             static void Write(TraceEventContext & context, std::vector<ChildT> const & t)
             {
-                uint16 id = GenerateContextSequenceId(t.size());
+                std::uint16_t id = GenerateContextSequenceId(t.size());
 
                 for (ChildT const & child : t)
                 {
@@ -147,7 +147,7 @@ namespace Common
         {
             static void Write(TraceEventContext & context, std::map<keyT, valueT> const & t)
             {
-                uint16 id = GenerateContextSequenceId(t.size());
+                std::uint16_t id = GenerateContextSequenceId(t.size());
 
                 for(auto it = t.cbegin(); it != t.cend(); ++it)
                 {
@@ -212,9 +212,9 @@ namespace Common
         {
             static void Write(TraceEventContext & context, bool const & t)
             {
-                static int32 trueValue = 1;
-                static int32 falseValue = 0;
-                context.SetEventData(t ? &trueValue : &falseValue, sizeof(int32));
+                static std::int32_t trueValue = 1;
+                static std::int32_t falseValue = 0;
+                context.SetEventData(t ? &trueValue : &falseValue, sizeof(std::int32_t));
             }
         };
 #pragma endregion
@@ -233,13 +233,13 @@ namespace Common
         template <>
         void WriteCopy<Common::TimeSpan>(Common::TimeSpan const & timespan)
         {
-            int64 elapsed = timespan.TotalMilliseconds();
-            WriteCopy<int64>(elapsed);
+            std::int64_t elapsed = timespan.TotalMilliseconds();
+            WriteCopy<std::int64_t>(elapsed);
         }
 #pragma endregion
 
     private:
-        static uint16 GenerateContextSequenceId(size_t count);
+        static std::uint16_t GenerateContextSequenceId(size_t count);
         void* GetExternalBuffer(size_t size);
 
         size_t eventCount_;

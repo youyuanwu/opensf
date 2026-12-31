@@ -21,8 +21,8 @@ ktl::Task ConcurrentQueueEnqueueAsyncInternal(
     Transaction* txn, 
     size_t objectHandle, 
     void* bytes, 
-    uint32_t bytesLength, 
-    int64 timeout, 
+    std::uint32_t bytesLength,
+    std::int64_t timeout,
     ktl::CancellationTokenSource** cts,
     fnNotifyAsyncCompletion callback,
     void* ctx, 
@@ -83,8 +83,8 @@ extern "C" HRESULT ConcurrentQueue_EnqueueAsync(
     /* [in] */ TransactionHandle txn,
     /* [in] */ size_t objectHandle,
     /* [in] */ void* bytes,
-    /* [in] */ uint32_t bytesLength,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::uint32_t bytesLength,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -111,7 +111,7 @@ extern "C" HRESULT ConcurrentQueue_EnqueueAsync(
 ktl::Task ConcurrentQueueTryDequeueAsyncInternal(
     IReliableConcurrentQueue<KBuffer::SPtr>* rcq,
     Transaction* txn,
-    int64 timeout,
+    std::int64_t timeout,
     size_t* objectHandle,
     Buffer* value,
     ktl::CancellationTokenSource** cts,
@@ -145,7 +145,7 @@ ktl::Task ConcurrentQueueTryDequeueAsyncInternal(
         if (*succeeded)
         {
             char* buffer = (char*)bufferSPtr->GetBuffer();
-            uint32_t bufferLength = bufferSPtr->QuerySize();
+            std::uint32_t bufferLength = bufferSPtr->QuerySize();
 #ifdef FEATURE_CACHE_OBJHANDLE
             *objectHandle = *(size_t*)buffer;
             buffer += sizeof(size_t);
@@ -189,7 +189,7 @@ ktl::Task ConcurrentQueueTryDequeueAsyncInternal(
 extern "C" HRESULT ConcurrentQueue_TryDequeueAsync(
     /* [in] */ StateProviderHandle stateProviderHandle,
     /* [in] */ TransactionHandle txn,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ size_t* objectHandle,
     /* [out] */ Buffer* value,
     /* [out] */ CancellationTokenSourceHandle* cts,
@@ -223,7 +223,7 @@ extern "C" HRESULT ConcurrentQueue_TryDequeueAsync(
 
 extern "C" HRESULT ConcurrentQueue_GetCount(
     /* [in] */ StateProviderHandle stateProviderHandle,
-    /* [out] */ int64_t* count)
+    /* [out] */ std::int64_t* count)
 {
     NTSTATUS status = STATUS_SUCCESS;
 

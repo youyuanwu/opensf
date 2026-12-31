@@ -15,7 +15,7 @@ namespace ServiceModel
         ReplicatorQueueStatus();
 
         ReplicatorQueueStatus(
-            uint queueUtilizationPercentage,
+            unsigned int queueUtilizationPercentage,
             decltype(FABRIC_REPLICATOR_QUEUE_STATUS::QueueMemorySize) queueMemorySize,
             FABRIC_SEQUENCE_NUMBER firstSequenceNumber,
             FABRIC_SEQUENCE_NUMBER completedSequenceNumber,
@@ -54,7 +54,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        uint queueUtilizationPercentage_;
+        unsigned int queueUtilizationPercentage_;
         decltype(FABRIC_REPLICATOR_QUEUE_STATUS::QueueMemorySize) queueMemorySize_;
         FABRIC_SEQUENCE_NUMBER firstSequenceNumber_;
         FABRIC_SEQUENCE_NUMBER completedSequenceNumber_;

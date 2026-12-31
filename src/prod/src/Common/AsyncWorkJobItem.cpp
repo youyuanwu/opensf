@@ -8,7 +8,6 @@
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncWaitHandle.h"
 #include "Common/AsyncWorkJobItemState.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeSpan.h"
 #include "Common/Utility.h"
@@ -19,7 +18,7 @@ import opensf.common.formatting;
 using namespace std;
 using namespace Common;
 
-static std::atomic<uint64> globalSequenceNumber{0};
+static std::atomic<std::uint64_t> globalSequenceNumber{0};
 
 AsyncWorkJobItem::AsyncWorkJobItem()
     : AsyncWorkJobItem(TimeSpan::MaxValue)
@@ -115,7 +114,7 @@ AsyncWorkJobItemState::Enum AsyncWorkJobItem::ProcessJob(
         bool completedSync;
 
         this->StartWork(
-            [this](uint64 sequenceNumber) { this->OnInnerAsyncWorkReadyToComplete(sequenceNumber); },
+            [this](std::uint64_t sequenceNumber) { this->OnInnerAsyncWorkReadyToComplete(sequenceNumber); },
             /*out*/completedSync);
         if (completedSync)
         {
@@ -153,7 +152,7 @@ AsyncWorkJobItemState::Enum AsyncWorkJobItem::ProcessJob(
 }
 
 void AsyncWorkJobItem::OnInnerAsyncWorkReadyToComplete(
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     // First wait for BeginWork to complete to prevent races.
     // The job queue callback holds the job queue alive, which holds the job item
@@ -170,7 +169,7 @@ void AsyncWorkJobItem::OnInnerAsyncWorkReadyToComplete(
 
 void AsyncWorkJobItem::OnBeginWaitCompleted(
     AsyncOperationSPtr const & operation,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     bool completedSynchronously)
 {
     if (operation->CompletedSynchronously != completedSynchronously) { return; }

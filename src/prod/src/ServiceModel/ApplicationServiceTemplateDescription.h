@@ -38,9 +38,9 @@ namespace ServiceModel
         std::vector<ServiceLoadMetricDescription> LoadMetrics;
         std::wstring PlacementConstraints;
         bool IsPlacementConstraintsSpecified;
-        uint DefaultMoveCost;
+        unsigned int DefaultMoveCost;
         bool IsDefaultMoveCostSpecified;
-        uint ScaleoutCount;
+        unsigned int ScaleoutCount;
         std::vector<ServiceCorrelationDescription> ServiceCorrelations;
         std::vector<ServicePlacementPolicyDescription> ServicePlacementPolicies;
         std::vector<ServiceGroupMemberDescription> ServiceGroupMembers;

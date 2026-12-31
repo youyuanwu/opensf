@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -20,12 +22,12 @@ namespace Management
                 : public Serialization::FabricSerializable
                 , public Common::IFabricJsonSerializable
             {
-                uint64 StartPosition;
-                uint64 EndPosition;
+                std::uint64_t StartPosition;
+                std::uint64_t EndPosition;
 
                 ChunkRangePair() :StartPosition(), EndPosition() {}
 
-                ChunkRangePair(uint64 startPosition, uint64 endPosition)
+                ChunkRangePair(std::uint64_t startPosition, std::uint64_t endPosition)
                     : StartPosition(startPosition), EndPosition(endPosition) {}
 
                 FABRIC_FIELDS_02(StartPosition, EndPosition)
@@ -42,7 +44,7 @@ namespace Management
             UploadSessionInfo(
                 std::wstring storeRelativeLocation,
                 Common::Guid sessionId,
-                uint64 fileSize,
+                std::uint64_t fileSize,
                 Common::DateTime modifiedDate,
                 std::vector<ChunkRangePair> && expectedRanges);
 
@@ -58,8 +60,8 @@ namespace Management
             __declspec(property(get = get_SessionId)) Common::Guid const & SessionId;
             Common::Guid const & get_SessionId() const { return sessionId_; }
 
-            __declspec(property(get = get_FileSize)) uint64 FileSize;
-            uint64 get_FileSize() const { return fileSize_; }
+            __declspec(property(get = get_FileSize)) std::uint64_t FileSize;
+            std::uint64_t get_FileSize() const { return fileSize_; }
 
             __declspec(property(get = get_ModifiedDate)) Common::DateTime const & ModifiedDate;
             Common::DateTime const & get_ModifiedDate() const { return modifiedDate_; }
@@ -82,7 +84,7 @@ namespace Management
         private:
             std::wstring storeRelativeLocation_;
             Common::Guid sessionId_;
-            uint64 fileSize_;
+            std::uint64_t fileSize_;
             Common::DateTime modifiedDate_;
             std::vector<ChunkRangePair> expectedRanges_;
         };

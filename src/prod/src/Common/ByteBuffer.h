@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cassert>
 #include <memory>
 #include <string>
@@ -15,7 +16,6 @@
 #include <string.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBufferTypes.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 namespace Common
@@ -95,7 +95,7 @@ namespace Common
             size_ = 0;
         }
 
-        void append(void const* buf, uint size)
+        void append(void const* buf, unsigned int size)
         {
             assert(data_);
             assert(size_ > 0);
@@ -104,15 +104,15 @@ namespace Common
 
             if (!size) return;
 
-            int64 remaining = data_ + size_ - appendCursor_;
-            Invariant((int64)size <= remaining);
+            std::int64_t remaining = data_ + size_ - appendCursor_;
+            Invariant((std::int64_t)size <= remaining);
             memcpy(appendCursor_, buf, size);
             appendCursor_ += size;
         }
 
         unsigned char* AppendCursor() const noexcept { return appendCursor_; }
 
-        unsigned char* AdvanceAppendCursor(uint offset) noexcept
+        unsigned char* AdvanceAppendCursor(unsigned int offset) noexcept
         {
             Invariant((appendCursor_ + offset) <= (data_ + size_));
             appendCursor_ += offset;

@@ -5,7 +5,6 @@
 
 module;
 
-#include "Common/IntegerTypes.h"
 
 module opensf.hosting.addresses;
 
@@ -17,9 +16,9 @@ using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
-bool IPHelper::TryParse(const wstring &ipString, uint &ip)
+bool IPHelper::TryParse(const wstring &ipString, unsigned int &ip)
 {
-    uint dig1, dig2, dig3, dig4;
+    unsigned int dig1, dig2, dig3, dig4;
 
     vector<wstring> ipAddressParts;
     StringUtility::Split<wstring>(ipString, ipAddressParts, L".");
@@ -28,10 +27,10 @@ bool IPHelper::TryParse(const wstring &ipString, uint &ip)
         return false;
     }
 
-    if (StringUtility::TryFromWString<uint>(ipAddressParts[0], dig1) &&
-        StringUtility::TryFromWString<uint>(ipAddressParts[1], dig2) &&
-        StringUtility::TryFromWString<uint>(ipAddressParts[2], dig3) &&
-        StringUtility::TryFromWString<uint>(ipAddressParts[3], dig4))
+    if (StringUtility::TryFromWString<unsigned int>(ipAddressParts[0], dig1) &&
+        StringUtility::TryFromWString<unsigned int>(ipAddressParts[1], dig2) &&
+        StringUtility::TryFromWString<unsigned int>(ipAddressParts[2], dig3) &&
+        StringUtility::TryFromWString<unsigned int>(ipAddressParts[3], dig4))
     {
         if (dig1 > 255 || dig2 > 255 || dig3 > 255 || dig4 > 255)
         {
@@ -48,7 +47,7 @@ bool IPHelper::TryParse(const wstring &ipString, uint &ip)
     return true;
 }
 
-wstring IPHelper::Format(uint ip)
+wstring IPHelper::Format(unsigned int ip)
 {
     return wformatString(L"{0}.{1}.{2}.{3}",
         (ip >> 24) & 0xFF,
@@ -57,9 +56,9 @@ wstring IPHelper::Format(uint ip)
         ip & 0xFF);
 }
 
-bool IPHelper::TryParseCIDR(const wstring &cidr, uint &baseIp, int &maskNum)
+bool IPHelper::TryParseCIDR(const wstring &cidr, unsigned int &baseIp, int &maskNum)
 {
-    uint dig1, dig2, dig3, dig4;
+    unsigned int dig1, dig2, dig3, dig4;
 
     // split cidr format string into base ip and mask
     vector<wstring> segments;
@@ -81,10 +80,10 @@ bool IPHelper::TryParseCIDR(const wstring &cidr, uint &baseIp, int &maskNum)
         return false;
     }
 
-    if (StringUtility::TryFromWString<uint>(ipAddressParts[0], dig1) &&
-        StringUtility::TryFromWString<uint>(ipAddressParts[1], dig2) &&
-        StringUtility::TryFromWString<uint>(ipAddressParts[2], dig3) &&
-        StringUtility::TryFromWString<uint>(ipAddressParts[3], dig4))
+    if (StringUtility::TryFromWString<unsigned int>(ipAddressParts[0], dig1) &&
+        StringUtility::TryFromWString<unsigned int>(ipAddressParts[1], dig2) &&
+        StringUtility::TryFromWString<unsigned int>(ipAddressParts[2], dig3) &&
+        StringUtility::TryFromWString<unsigned int>(ipAddressParts[3], dig4))
     {
         if (dig1 > 255 || dig2 > 255 || dig3 > 255 || dig4 > 255)
         {
@@ -101,7 +100,7 @@ bool IPHelper::TryParseCIDR(const wstring &cidr, uint &baseIp, int &maskNum)
     return true;
 }
 
-wstring IPHelper::FormatCIDR(uint ip, int maskNum)
+wstring IPHelper::FormatCIDR(unsigned int ip, int maskNum)
 {
     return wformatString(L"{0} / {1}", Format(ip), maskNum);
 }

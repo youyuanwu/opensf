@@ -13,7 +13,6 @@
 #include <pthread.h>
 #include <stddef.h>
 #include <sys/epoll.h>
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
@@ -25,18 +24,18 @@ namespace Common
     class EventLoop : public Common::TextTraceComponent<Common::TraceTaskCodes::Common>
     {
     public:
-        typedef std::function<void(int fd, uint event)> Callback;
+        typedef std::function<void(int fd, unsigned int event)> Callback;
 
         EventLoop();
         ~EventLoop();
 
         class FdContext;
-        FdContext* RegisterFd(int fd, uint events, bool dispatchEventAsync, Callback const & cb);
+        FdContext* RegisterFd(int fd, unsigned int events, bool dispatchEventAsync, Callback const & cb);
         void UnregisterFd(FdContext* fdc, bool waitForCallback);
 
         Common::ErrorCode Activate(FdContext* fdc);
 
-        static bool IsFdClosedOrInError(uint events) { return events & (EPOLLERR|EPOLLHUP); }
+        static bool IsFdClosedOrInError(unsigned int events) { return events & (EPOLLERR|EPOLLHUP); }
 
         void SetSchedParam(int policy, int priority);
 
@@ -62,7 +61,7 @@ namespace Common
     public:
         EventLoopPool(
             std::wstring const & tag = L"",
-            uint concurrency = 0);
+            unsigned int concurrency = 0);
 
         EventLoop& Assign();
         void AssignPair(EventLoop** inLoop, EventLoop** outLoop);
@@ -77,6 +76,6 @@ namespace Common
         Common::RwLock lock_;
         std::wstring id_;
         std::vector<std::unique_ptr<EventLoop>> pool_;
-        uint assignmentIndex_;
+        unsigned int assignmentIndex_;
     };
 }

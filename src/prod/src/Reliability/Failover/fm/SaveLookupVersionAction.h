@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -14,15 +16,15 @@ namespace Reliability
             DENY_COPY(SaveLookupVersionAction);
 
         public:
-            SaveLookupVersionAction(int64 lookupVersion_);
+            SaveLookupVersionAction(std::int64_t lookupVersion_);
 
             int OnPerformAction(FailoverManager& failoverManager);
 
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
-            int64 lookupVersion_;
+            std::int64_t lookupVersion_;
 
         };
     }

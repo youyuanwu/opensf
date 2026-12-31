@@ -5,6 +5,7 @@
 
 #pragma once 
 
+#include <cstdint>
 #include "Common/FabricSerialization.h"
 #include "Common/SizeEstimatorHelper.h"
 
@@ -24,7 +25,7 @@ namespace ServiceModel
 
         ServicePartitionInformation(Common::Guid const & partitionId, std::wstring const & partitionName);
 
-        ServicePartitionInformation(Common::Guid const & partitionId, int64 lowKey, int64 highKey);
+        ServicePartitionInformation(Common::Guid const & partitionId, std::int64_t lowKey, std::int64_t highKey);
 
         ServicePartitionInformation(/* [in] */ FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation);
 
@@ -40,11 +41,11 @@ namespace ServiceModel
         __declspec(property(get = get_PartitionName)) std::wstring const & PartitionName;
         std::wstring const & get_PartitionName() const { return partitionName_; }
 
-        __declspec(property(get = get_PartitionLowKey)) int64 const & PartitionLowKey;
-        int64 const & get_PartitionLowKey() const { return lowKey_; }
+        __declspec(property(get = get_PartitionLowKey)) std::int64_t const & PartitionLowKey;
+        std::int64_t const & get_PartitionLowKey() const { return lowKey_; }
 
-        __declspec(property(get = get_PartitionHighKey)) int64 const & PartitionHighKey;
-        int64 const & get_PartitionHighKey() const { return highKey_; }
+        __declspec(property(get = get_PartitionHighKey)) std::int64_t const & PartitionHighKey;
+        std::int64_t const & get_PartitionHighKey() const { return highKey_; }
 
         bool AreEqualIgnorePartitionId(ServicePartitionInformation const & other) const;
 
@@ -78,7 +79,7 @@ namespace ServiceModel
         FABRIC_SERVICE_PARTITION_KIND partitionKind_;
         Common::Guid partitionId_;
         std::wstring partitionName_;
-        int64 lowKey_;
-        int64 highKey_;
+        std::int64_t lowKey_;
+        std::int64_t highKey_;
     };
 }

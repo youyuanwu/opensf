@@ -37,11 +37,11 @@ template Serialization::Status FabricSerializationHelper::Read(
 
 // Parse the validation sets while the libc++ templates are visible.
 template std::unordered_set<std::wstring>::~unordered_set();
-template std::unordered_set<uint>::~unordered_set();
+template std::unordered_set<unsigned int>::~unordered_set();
 template std::pair<std::unordered_set<std::wstring>::iterator, bool>
     std::unordered_set<std::wstring>::insert(std::wstring const &);
-template std::pair<std::unordered_set<uint>::iterator, bool>
-    std::unordered_set<uint>::insert(uint const &);
+template std::pair<std::unordered_set<unsigned int>::iterator, bool>
+    std::unordered_set<unsigned int>::insert(unsigned int const &);
 template std::unordered_set<std::wstring>::iterator std::unordered_set<std::wstring>::find(std::wstring const &);
 
 export namespace Common

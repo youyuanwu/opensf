@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricSerializationMacros.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/QueryResultMacroDefinitions.h"
 

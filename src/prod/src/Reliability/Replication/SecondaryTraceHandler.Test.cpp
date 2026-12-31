@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SettingsTypes.h"
+#include <cstdint>
 #include "Common/DateTime.h"
 #include "SecondaryReplicatorTraceInfo.h"
 #include "SecondaryReplicatorTraceHandler.h"
@@ -37,7 +38,7 @@ namespace ReplicationUnitTest
         {
             config_ = REInternalSettings::Create(nullptr, std::make_shared<REConfig>());
 
-            traceHandler_ = std::make_shared<SecondaryReplicatorTraceHandler>(static_cast<uint64>(config_->SecondaryReplicatorBatchTracingArraySize));
+            traceHandler_ = std::make_shared<SecondaryReplicatorTraceHandler>(static_cast<std::uint64_t>(config_->SecondaryReplicatorBatchTracingArraySize));
 
             return true;
         }
@@ -60,14 +61,14 @@ namespace ReplicationUnitTest
         }
 
         void AddPendingTraceMessages(
-            /* [in] */ int64 numberOfOperations,
+            /* [in] */ std::int64_t numberOfOperations,
             /* [in] */ FABRIC_SEQUENCE_NUMBER startingLsn)
         {
-            int64 operationsToAdd = numberOfOperations;
+            std::int64_t operationsToAdd = numberOfOperations;
             currentLsn_ = startingLsn;
             FABRIC_SEQUENCE_NUMBER batchLowLsn;
             FABRIC_SEQUENCE_NUMBER batchHighLsn;
-            int64 lastIndex;
+            std::int64_t lastIndex;
 
             while(operationsToAdd > 0)
             {

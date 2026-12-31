@@ -15,7 +15,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ResourceHolder.h"
 #include "Common/SecureString.h"
 #include "Common/StringLiteral.h"
@@ -43,7 +42,7 @@ GlobalWString AccountHelper::GroupNameLOCAL = make_global<wstring>(L"Local");
 GlobalWString AccountHelper::PasswordPrefix = make_global<wstring>(L"ABCD!abcd@#$");
 Win32ULong const AccountHelper::RandomDigitsInPassword = 10;
 size_t const AccountHelper::MaxCharactersInAccountUsername = 20;
-int64 const AccountHelper::ExpiryBaselineTicks = 131592384000000000; // ticks for January 1st, 2018
+std::int64_t const AccountHelper::ExpiryBaselineTicks = 131592384000000000; // ticks for January 1st, 2018
 
 StringLiteral TraceType_AccountHelper = "AccountHelper";
 
@@ -316,8 +315,8 @@ std::wstring AccountHelper::GenerateUserAcountName(
     
     // Compress the date time in 4 characters
     // Take the ticks for January 1, 2018
-    int64 ticks = expirationTime.Ticks;
-    int64 diff = ticks - ExpiryBaselineTicks;
+    std::int64_t ticks = expirationTime.Ticks;
+    std::int64_t diff = ticks - ExpiryBaselineTicks;
     // If ticks is less than baseline, the certificate is expired, reject
     ASSERT_IF(
         diff < 0,
@@ -326,14 +325,14 @@ std::wstring AccountHelper::GenerateUserAcountName(
         ticks,
         ExpiryBaselineTicks);
 
-    int64 minutes = TimeSpan::FromTicks(diff).TotalRoundedMinutes();
+    std::int64_t minutes = TimeSpan::FromTicks(diff).TotalRoundedMinutes();
 
     // Take the minutes and convert to ULONG (4 BYTES, 2^32), then discard the first BYTE.
     // The max value before overflow is 0xffffff (16777215).
     // January 1, 2018 + max allowed minutes will cover expiry dates less than 2049.
     // For expiration times greater than this value, the algorithm works but we have less precision.
     Win32ULong minSinceBaseline = static_cast<Win32ULong>(minutes);
-    if (static_cast<int64>(minSinceBaseline) != minutes)
+    if (static_cast<std::int64_t>(minSinceBaseline) != minutes)
     {
         TraceWarning(
             TraceTaskCodes::Common,

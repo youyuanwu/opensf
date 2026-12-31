@@ -42,7 +42,7 @@ ApplicationInfo::ApplicationInfo(ApplicationInfo const& other)
 ApplicationInfo::ApplicationInfo(
     ServiceModel::ApplicationIdentifier const & applicationId,
     NamingUri const& applicationName,
-    uint64 instanceId)
+    std::uint64_t instanceId)
     : StoreData(PersistenceState::ToBeInserted),
       applicationId_(applicationId),
       instanceId_(instanceId),
@@ -61,8 +61,8 @@ ApplicationInfo::ApplicationInfo(
 
 ApplicationInfo::ApplicationInfo(ServiceModel::ApplicationIdentifier const & applicationId,
     Common::NamingUri const & applicationName,
-    uint64 instanceId,
-    uint64 updateId,
+    std::uint64_t instanceId,
+    std::uint64_t updateId,
     ApplicationCapacityDescription const & appCapacity,
     ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
     ServiceModel::CodePackageContainersImagesMap const& cpContainersImages)
@@ -103,7 +103,7 @@ ApplicationInfo::ApplicationInfo(
     instanceId_ = (upgrade_ ? upgrade_->Description.InstanceId : other.instanceId_);
 }
 
-ApplicationInfo::ApplicationInfo(ApplicationInfo const& other, uint64 instanceId)
+ApplicationInfo::ApplicationInfo(ApplicationInfo const& other, std::uint64_t instanceId)
     : StoreData(other.OperationLSN, PersistenceState::ToBeUpdated)
     , applicationId_(other.applicationId_)
     , idString_(other.idString_)
@@ -172,7 +172,7 @@ bool ApplicationInfo::GetRollbackVersionForServiceType(ServiceTypeIdentifier con
     return rollback_->Description.Specification.GetUpgradeVersionForServiceType(typeId, result);
 }
 
-void ApplicationInfo::PostRead(int64 version)
+void ApplicationInfo::PostRead(std::int64_t version)
 {
     StoreData::PostRead(version);
 

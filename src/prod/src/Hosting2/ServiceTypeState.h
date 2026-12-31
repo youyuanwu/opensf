@@ -5,13 +5,15 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     struct ServiceTypeState 
     {
     public:
         ServiceTypeState();
-        ServiceTypeState(ServiceTypeStatus::Enum status, uint64 lastSequenceNumber);
+        ServiceTypeState(ServiceTypeStatus::Enum status, std::uint64_t lastSequenceNumber);
         ServiceTypeState(ServiceTypeState const & other);
         ServiceTypeState(ServiceTypeState && other);
 
@@ -26,6 +28,6 @@ namespace Hosting2
         std::wstring CodePackageName;
         std::wstring HostId;
         std::wstring FailureId;
-        uint64 LastSequenceNumber;
+        std::uint64_t LastSequenceNumber;
     };
 }

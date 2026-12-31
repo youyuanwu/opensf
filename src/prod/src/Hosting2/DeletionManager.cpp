@@ -145,7 +145,7 @@ private:
                 owner_.Root.TraceId,
                 "Failed to deserialize ApplicationTypeDependencyResult: ErrorCode={0}",
                 error);
-            uint64 pendingAppTypeCount = --pendingAppTypeCount_;
+            std::uint64_t pendingAppTypeCount = --pendingAppTypeCount_;
             CheckPendingOperations(operation->Parent, pendingAppTypeCount);
             return;
         }
@@ -153,7 +153,7 @@ private:
         CleanupAppTypeFolder(operation->Parent, appTypeName, queryResult);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingAppTypeCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingAppTypeCount)
     {
         if (pendingAppTypeCount == 0)
         {
@@ -254,7 +254,7 @@ private:
                     appTypeName,
                     error);
                 
-                uint64 pendingAppTypeCount = --pendingAppTypeCount_;
+                std::uint64_t pendingAppTypeCount = --pendingAppTypeCount_;
                 CheckPendingOperations(thisSPtr, pendingAppTypeCount);
                 return;
             }
@@ -275,7 +275,7 @@ private:
             DeleteIfNotModifiedSinceCheckpoint(appTypeName, content, false /* shouldAcquireCacheLock */).ReadValue();
         }
 
-        uint64 pendingAppTypeCount = --pendingAppTypeCount_;
+        std::uint64_t pendingAppTypeCount = --pendingAppTypeCount_;
         CheckPendingOperations(thisSPtr, pendingAppTypeCount);
     }
 
@@ -1396,7 +1396,7 @@ ErrorCode DeletionManager::OnOpen()
         interval.TotalMilliseconds() > 0)
     {
         double randomStartTime;
-        int64 timeRange;
+        std::int64_t timeRange;
 
         if(interval < TimeSpan::MaxValue/2)
         {

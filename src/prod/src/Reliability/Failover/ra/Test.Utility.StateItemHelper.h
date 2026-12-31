@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "RATestPointers.h"
 #include <memory>
 #include "Reliability/Failover/ra/Diagnostics.IEventWriter.h"
@@ -22,7 +24,7 @@ namespace Reliability
                 class GenerationInfo
                 {
                 public:
-                    GenerationInfo(int64 number, int nodeId)
+                    GenerationInfo(std::int64_t number, int nodeId)
                         : number_(number, Federation::NodeId(Common::LargeInteger(0, nodeId)))
                     {
                     }
@@ -233,15 +235,15 @@ namespace Reliability
 
                     void ValidateDownloadCount(size_t expected);
                     void ValidateDownloadSpecification(size_t downloadIndex, size_t packageCountExpected);
-                    void ValidateDownloadPackageSpecification(size_t downloadIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, std::wstring const & packageName);
+                    void ValidateDownloadPackageSpecification(size_t downloadIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, std::wstring const & packageName);
 
                     void ValidateUpgradeCount(size_t expected);
                     void ValidateUpgradeSpecification(size_t upgradeIndex, size_t packageCountExpected);
-                    void ValidateUpgradePackageSpecification(size_t upgradeIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, std::wstring const & packageName);
+                    void ValidateUpgradePackageSpecification(size_t upgradeIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, std::wstring const & packageName);
 
                     void ValidateAnalyzeCount(size_t expected);
                     void ValidateAnalyzeSpecification(size_t analyzeIndex, size_t packageCountExpected);
-                    void ValidateAnalyzePackageSpecification(size_t analyzeIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, std::wstring const & packageName);
+                    void ValidateAnalyzePackageSpecification(size_t analyzeIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, std::wstring const & packageName);
 
                     void SetAllAsyncApisToCompleteSynchronouslyWithSuccess();
 
@@ -259,8 +261,8 @@ namespace Reliability
                         std::vector<ServiceModel::ApplicationUpgradeSpecification> const & actual,
                         size_t index,
                         size_t packageIndex,
-                        uint32 rolloutMajorVersion,
-                        uint32 rolloutMinorVersion,
+                        std::uint32_t rolloutMajorVersion,
+                        std::uint32_t rolloutMinorVersion,
                         std::wstring const & packageName,
                         std::wstring const & tag);
 
@@ -584,18 +586,18 @@ namespace Reliability
                     RAMessageStateItemHelper(FederationWrapperStub & federation);
 
                     template<StateManagement::MessageType::Enum T>
-                    void ValidateMessage(uint64 nodeId, std::wstring const & body, StateManagement::ReadContext const & context)
+                    void ValidateMessage(std::uint64_t nodeId, std::wstring const & body, StateManagement::ReadContext const & context)
                     {
                         ValidateMessageHelper<T>(stateItem_, federation_.OtherNodeMessages[Federation::NodeId(Common::LargeInteger(0, nodeId))], body, context, StateManagement::ReadOption::None);
                     }
 
                     template<StateManagement::MessageType::Enum T>
-                    void ValidateMessage(uint64 nodeId)
+                    void ValidateMessage(std::uint64_t nodeId)
                     {
                         ValidateMessageHelper<T>(stateItem_, federation_.OtherNodeMessages[Federation::NodeId(Common::LargeInteger(0, nodeId))]);
                     }
 
-                    void ValidateNoMessages(uint64 nodeId)
+                    void ValidateNoMessages(std::uint64_t nodeId)
                     {
                         Verify::AreEqualLogOnError(0, federation_.OtherNodeMessages[Federation::NodeId(Common::LargeInteger(0, nodeId))].size(), L"Remote RA Message count not zero");
                     }
@@ -664,15 +666,15 @@ namespace Reliability
                         Health::ReplicaHealthEvent::Enum type,
                         Reliability::FailoverUnitId const & ftId,
                         bool isStateful,
-                        uint64 replicaId,
-                        uint64 instanceId);
+                        std::uint64_t replicaId,
+                        std::uint64_t instanceId);
 
                     void ValidateReplicaHealthEvent(
                         Health::ReplicaHealthEvent::Enum type,
                         Reliability::FailoverUnitId const & ftId,
                         bool isStateful,
-                        uint64 replicaId,
-                        uint64 instanceId,
+                        std::uint64_t replicaId,
+                        std::uint64_t instanceId,
                         Common::ErrorCodeValue::Enum error);
 
                     void ValidateNoReplicaHealthEvent();

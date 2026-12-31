@@ -232,7 +232,7 @@ Common::ErrorCode DeployedApplicationEntity::EvaluateDeployedServicePackageChunk
 
     HealthCount deployedServicePackageHealthCount;
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
-    uint32 totalCount = 0;
+    std::uint32_t totalCount = 0;
 
     // For each deployedServicePackage, compute the aggregated health using the deployedServicePackage entity policy
     for (auto it = deployedServicePackages.begin(); it != deployedServicePackages.end(); ++it)

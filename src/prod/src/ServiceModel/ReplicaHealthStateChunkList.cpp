@@ -5,7 +5,6 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -26,7 +25,7 @@ ReplicaHealthStateChunkList::ReplicaHealthStateChunkList()
 }
 
 ReplicaHealthStateChunkList::ReplicaHealthStateChunkList(
-    uint32 totalCount,
+    std::uint32_t totalCount,
     std::vector<ReplicaHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
     , items_(move(items))

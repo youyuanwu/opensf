@@ -57,7 +57,7 @@ ErrorCode ResolvedServicePartitionResult::CompareVersion(IResolvedServicePartiti
     return rsp_->CompareVersion(otherResult->ResolvedServicePartition, *result);
 }
 
-ErrorCode ResolvedServicePartitionResult::GetFMVersion(/* [in][out] */ int64 *value)
+ErrorCode ResolvedServicePartitionResult::GetFMVersion(/* [in][out] */ std::int64_t *value)
 {
     if (value == NULL)
     {
@@ -68,7 +68,7 @@ ErrorCode ResolvedServicePartitionResult::GetFMVersion(/* [in][out] */ int64 *va
     return ErrorCode::Success();
 }
 
-ErrorCode ResolvedServicePartitionResult::GetGeneration(/* [in][out] */ int64 *value)
+ErrorCode ResolvedServicePartitionResult::GetGeneration(/* [in][out] */ std::int64_t *value)
 {
     if (value == NULL)
     {

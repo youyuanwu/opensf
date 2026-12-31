@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
+#include <cstdint>
 #include "ServiceCommunicationTransport.h"
 
 #include "ServiceCommunicationClientFactory.h"
@@ -152,7 +153,7 @@ namespace Communication
         protected:
             TcpServiceCommunicationTests()
             {
-                uint16 port;
+                std::uint16_t port;
                 TestPortHelper::GetPorts(1, port);
                 address_ = wformatString("localhost:{0}", port);
             }

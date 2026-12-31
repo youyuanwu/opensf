@@ -927,7 +927,7 @@ void LeaseAgent::Establish(
     wstring const & remoteLeasingApplicationId,
     wstring const & remoteFaultDomain,
     wstring const & remoteLeaseAddress,
-    int64 remoteLeaseAgentInstanceId,
+    std::int64_t remoteLeaseAgentInstanceId,
     LEASE_DURATION_TYPE leaseTimeoutType)
 {
     // Optimize to avoid actually creating async operation?
@@ -950,7 +950,7 @@ AsyncOperationSPtr LeaseAgent::BeginEstablish(
     wstring const & remoteLeasingApplicationId,
     wstring const & remoteFaultDomain,
     wstring const &remoteLeaseAgentAddress,
-    int64 remoteLeaseAgentInstanceId,
+    std::int64_t remoteLeaseAgentInstanceId,
     LEASE_DURATION_TYPE leaseTimeoutType,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -1041,7 +1041,7 @@ bool LeaseAgent::getIsLeaseExpired()
     LeaseAgentEventSource::Events->TTL(
         leaseAgentConfig_.leasingApplicationId_,
         leaseAgentConfig_.localLeaseAddress_,
-        static_cast<int64>(milliseconds));
+        static_cast<std::int64_t>(milliseconds));
     
     if (milliseconds == 0)
         return true;
@@ -1116,10 +1116,10 @@ void LeaseAgent::OnLeaseEstablished( std::wstring remoteLeasingApplicationId, HA
 
 void LeaseAgent::Arbitrate(
     HANDLE appHandle,
-    int64 localInstance,
+    std::int64_t localInstance,
     long localTTL,
     wstring const & remoteLeaseAddress,
-    int64 remoteInstance,
+    std::int64_t remoteInstance,
     long remoteTTL,
     USHORT remoteVersion,
     LONGLONG monitorLeaseInstance,

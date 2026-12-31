@@ -15,8 +15,8 @@ namespace Reliability
         ApplicationCapacityDescription();
 
         ApplicationCapacityDescription(
-            uint minimumNodes,
-            uint maximumNodes,
+            unsigned int minimumNodes,
+            unsigned int maximumNodes,
             std::vector<Reliability::ApplicationMetricDescription> metrics);
 
         ApplicationCapacityDescription(ApplicationCapacityDescription const& other);
@@ -30,13 +30,13 @@ namespace Reliability
         bool operator == (ApplicationCapacityDescription const & other) const;
         bool operator != (ApplicationCapacityDescription const & other) const;
 
-        __declspec(property(get = get_MinimumNodes, put = put_MinimumNodes)) uint MinimumNodes;
-        uint get_MinimumNodes() const { return minimumNodes_; }
-        void put_MinimumNodes(uint minNodes) { minimumNodes_ = minNodes; }
+        __declspec(property(get = get_MinimumNodes, put = put_MinimumNodes)) unsigned int MinimumNodes;
+        unsigned int get_MinimumNodes() const { return minimumNodes_; }
+        void put_MinimumNodes(unsigned int minNodes) { minimumNodes_ = minNodes; }
 
-        __declspec(property(get = get_MaximumNodes, put = put_MaximumNodes)) uint MaximumNodes;
-        uint get_MaximumNodes() const { return maximumNodes_; }
-        void put_MaximumNodes(uint maxNodes) { maximumNodes_ = maxNodes; }
+        __declspec(property(get = get_MaximumNodes, put = put_MaximumNodes)) unsigned int MaximumNodes;
+        unsigned int get_MaximumNodes() const { return maximumNodes_; }
+        void put_MaximumNodes(unsigned int maxNodes) { maximumNodes_ = maxNodes; }
 
         __declspec(property(get = get_Metrics, put = put_Metrics)) std::vector<Reliability::ApplicationMetricDescription> const &Metrics;
         std::vector<Reliability::ApplicationMetricDescription> const& get_Metrics() const { return metrics_; };
@@ -57,8 +57,8 @@ namespace Reliability
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        uint maximumNodes_;
-        uint minimumNodes_;
+        unsigned int maximumNodes_;
+        unsigned int minimumNodes_;
         std::vector<Reliability::ApplicationMetricDescription> metrics_;
     };
 }

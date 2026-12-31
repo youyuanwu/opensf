@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -104,7 +106,7 @@ namespace Management
             Query::QueryNames::Enum queryName_;
             ServiceModel::QueryArgumentMap queryArgs_;
             Transport::MessageUPtr reply_;
-            int64 startTime_;
+            std::int64_t startTime_;
         };
     }
 }

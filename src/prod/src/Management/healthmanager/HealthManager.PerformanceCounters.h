@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/PerformanceCounter.h"
 
 namespace Management
@@ -101,13 +102,13 @@ namespace Management
 
         public:
             void OnHealthReportsReceived(size_t count);
-            void OnSuccessfulHealthReport(int64 startTime);
+            void OnSuccessfulHealthReport(std::int64_t startTime);
             void OnHealthQueryReceived();
             void OnHealthQueryDropped();
-            void OnSuccessfulHealthQuery(int64 startTime);
+            void OnSuccessfulHealthQuery(std::int64_t startTime);
             void OnRequestContextTryAcceptCompleted(RequestContext const & context);
             void OnRequestContextCompleted(RequestContext const & context);
-            void OnEvaluateClusterHealthCompleted(int64 startTime);
+            void OnEvaluateClusterHealthCompleted(std::int64_t startTime);
 
         private:
             void OnRequestContextAcceptedForProcessing(RequestContext const & context);

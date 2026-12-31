@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -49,7 +48,7 @@ SetupContainerGroupRequest::SetupContainerGroupRequest(
     std::wstring const & openNetworkAssignedIp,
     std::map<std::wstring, std::wstring> const & overlayNetworkResources,
     std::vector<std::wstring> const & dnsServers,
-    int64 timeoutTicks,
+    std::int64_t timeoutTicks,
 #if defined(PLATFORM_UNIX)
     ContainerPodDescription const & podDesc,
 #endif

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -36,7 +35,7 @@ namespace Naming
         NamingUri const & name,
         PartitionKey const & partitionData,
         ErrorCodeValue::Enum const error,
-        int64 storeVersion)
+        std::int64_t storeVersion)
       : name_(name)
       , partitionData_(partitionData)
       , error_(error)
@@ -93,9 +92,9 @@ namespace Naming
 
     bool AddressDetectionFailure::IsObsolete(
         Common::ErrorCodeValue::Enum const oldError, 
-        int64 oldStoreVersion,
+        std::int64_t oldStoreVersion,
         Common::ErrorCodeValue::Enum const newError, 
-        int64 newStoreVersion)
+        std::int64_t newStoreVersion)
     {
         if (oldError == newError)
         {
@@ -124,7 +123,7 @@ namespace Naming
         w.Write("ADF(serviceName='{0}',error={1},version={2})", name_.get_Name(), error_, storeVersion_);
     }
 
-    void AddressDetectionFailure::WriteToEtw(uint16 contextSequenceId) const
+    void AddressDetectionFailure::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         ServiceModelEventSource::Trace->ADFTrace(
             contextSequenceId,

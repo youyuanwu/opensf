@@ -116,8 +116,8 @@ namespace Reliability
             __declspec (property(get = get_IsInUpgrade)) bool IsInUpgrade;
             bool get_IsInUpgrade() const { return IsPrimaryToBeSwappedOut || IsPrimaryToBePlaced || IsReplicaToBePlaced; };
 
-            __declspec (property(get = get_VerifyReplicaLoad)) std::vector<uint> & VerifyReplicaLoad;
-            std::vector<uint> & get_VerifyReplicaLoad() const { return verifyReplicaLoad_; };
+            __declspec (property(get = get_VerifyReplicaLoad)) std::vector<unsigned int> & VerifyReplicaLoad;
+            std::vector<unsigned int> & get_VerifyReplicaLoad() const { return verifyReplicaLoad_; };
 
             bool UsePrimaryLoad() const;
             bool UseSecondaryLoad() const;
@@ -148,7 +148,7 @@ namespace Reliability
             Reliability::ReplicaFlags::Enum flags_;
 
             //Verify replica load added on node
-            mutable std::vector<uint> verifyReplicaLoad_;
+            mutable std::vector<unsigned int> verifyReplicaLoad_;
         };
     }
 }

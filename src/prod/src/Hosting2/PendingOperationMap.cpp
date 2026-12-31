@@ -34,7 +34,7 @@ public:
 public:
     OperationStatus Status;
     AsyncOperationSPtr Operation;
-    uint64 InstanceId;
+    std::uint64_t InstanceId;
 };
 
 // ********************************************************************************************************************
@@ -53,7 +53,7 @@ PendingOperationMap::~PendingOperationMap()
 
 ErrorCode PendingOperationMap::Get(
     std::wstring const & operationId,
-    /* [out] */ uint64 & instanceId,
+    /* [out] */ std::uint64_t & instanceId,
     /* [out] */ Common::AsyncOperationSPtr & operation,
     /* [out] */ OperationStatus & status) const
 {
@@ -118,7 +118,7 @@ ErrorCode PendingOperationMap::GetPendingAsyncOperations(/* [out] */ vector<Asyn
 
 ErrorCode PendingOperationMap::Start(
     wstring const & operationId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     AsyncOperationSPtr const & operation,
     /* [out] */ OperationStatus & status)
 {
@@ -127,7 +127,7 @@ ErrorCode PendingOperationMap::Start(
 
 ErrorCode PendingOperationMap::Start(
     wstring const & operationId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     AsyncOperationSPtr const & operation,
     ShouldReplaceCallback const & shouldReplaceCallback,
     /* [out] */ OperationStatus & status)
@@ -172,7 +172,7 @@ ErrorCode PendingOperationMap::Start(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode PendingOperationMap::UpdateStatus(wstring const & operationId, uint64 instanceId, OperationStatus const status)
+ErrorCode PendingOperationMap::UpdateStatus(wstring const & operationId, std::uint64_t instanceId, OperationStatus const status)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -198,7 +198,7 @@ ErrorCode PendingOperationMap::UpdateStatus(wstring const & operationId, uint64 
     }
 }
 
-ErrorCode PendingOperationMap::Complete(wstring const & operationId, uint64 instanceId, OperationStatus const status)
+ErrorCode PendingOperationMap::Complete(wstring const & operationId, std::uint64_t instanceId, OperationStatus const status)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -218,7 +218,7 @@ ErrorCode PendingOperationMap::Complete(wstring const & operationId, uint64 inst
     }
 }
 
-void PendingOperationMap::Remove(wstring const & operationId, uint64 instanceId)
+void PendingOperationMap::Remove(wstring const & operationId, std::uint64_t instanceId)
 {
     {
         AcquireWriteLock lock(lock_);

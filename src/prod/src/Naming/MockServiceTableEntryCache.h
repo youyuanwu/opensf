@@ -5,13 +5,15 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class MockServiceTableEntryCache : public Reliability::IServiceTableEntryCache
     {
     public:
         MockServiceTableEntryCache();
-        explicit MockServiceTableEntryCache(uint64 generation);
+        explicit MockServiceTableEntryCache(std::uint64_t generation);
 
         Common::VersionRangeCollection const & GetVersions() const 
         { 
@@ -47,17 +49,17 @@ namespace Naming
             Common::VersionRangeCollectionSPtr const & clientVersions,
             /* [out] */ Reliability::GenerationNumber & cacheGeneration,
             /* [out] */ Common::VersionRangeCollectionSPtr & cacheVersions,
-            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion);
 
         virtual void GetUpdateMetadata(
             /* [out] */ Reliability::GenerationNumber & cacheGeneration,
-            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion);
 
         virtual void GetDeletedVersions(
             Reliability::GenerationNumber const & clientGeneration,
             std::vector<Reliability::VersionedConsistencyUnitId> const & partitionsTocheck,
             /* [out] */ Reliability::GenerationNumber & cacheGeneration,
-            /* [out] */ std::vector<int64> & deletedVersions);
+            /* [out] */ std::vector<std::int64_t> & deletedVersions);
 
         virtual void GetCurrentVersions(
             /* [out] */ Reliability::GenerationNumber & cacheGeneration,

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/Win32Types.h"
@@ -42,7 +41,7 @@ namespace Naming
         ServiceTableEntry const & locations, 
         PartitionInfo const & partitionData,
         GenerationNumber const & generation,
-        int64 storeVersion,
+        std::int64_t storeVersion,
         PartitionedServiceDescriptorSPtr const & psd)
       : isServiceGroup_(isServiceGroup)
       , locations_(locations)
@@ -197,7 +196,7 @@ namespace Naming
 
     Common::Win32Long ResolvedServicePartition::CompareVersionNoValidation(
         GenerationNumber const &otherGeneration,
-        int64 otherFMVersion) const
+        std::int64_t otherFMVersion) const
     {
         if (this->Generation < otherGeneration)
         {
@@ -357,7 +356,7 @@ namespace Naming
         w << ")";
     }
 
-    void ResolvedServicePartition::WriteToEtw(uint16 contextSequenceId) const
+    void ResolvedServicePartition::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         ServiceModelEventSource::Trace->RSPTrace(
             contextSequenceId,

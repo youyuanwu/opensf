@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     template <class TSpecification>
@@ -20,7 +22,7 @@ namespace Reliability
             TSpecification && specification,
             Common::TimeSpan upgradeReplicaSetCheckTimeout,
             std::vector<std::wstring> && verifiedUpgradeDomains,
-            int64 sequenceNumber,
+            std::int64_t sequenceNumber,
             bool isRollback)
             : specification_(std::move(specification)),
               upgradeReplicaSetCheckTimeout_(upgradeReplicaSetCheckTimeout),
@@ -43,9 +45,9 @@ namespace Reliability
         __declspec (property(get=get_VerifiedUpgradeDomains)) std::vector<std::wstring> const & VerifiedUpgradeDomains;
         std::vector<std::wstring> const & get_VerifiedUpgradeDomains() const { return verifiedUpgradeDomains_; }
 
-        __declspec (property(get = get_SequenceNumber)) int64 SequenceNumber;
-        int64 get_SequenceNumber() const { return sequenceNumber_; }
-        void SetSequenceNumber(int64 value) { sequenceNumber_ = value; }
+        __declspec (property(get = get_SequenceNumber)) std::int64_t SequenceNumber;
+        std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
+        void SetSequenceNumber(std::int64_t value) { sequenceNumber_ = value; }
 
         __declspec(property(get = get_IsRollback)) bool IsRollback;
         bool get_IsRollback() const { return isRollback_; }
@@ -72,7 +74,7 @@ namespace Reliability
         TSpecification specification_;
         Common::TimeSpan upgradeReplicaSetCheckTimeout_;
         std::vector<std::wstring> verifiedUpgradeDomains_;
-        int64 sequenceNumber_;
+        std::int64_t sequenceNumber_;
         bool isRollback_;
     };
 

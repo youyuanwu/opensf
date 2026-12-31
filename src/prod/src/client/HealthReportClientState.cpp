@@ -21,7 +21,7 @@ namespace Client
             {
             case PendingSend: w << "PendingSend"; return;
             case PendingAck: w << "PendingAck"; return;
-            default: w << "HealthReportClientState(" << static_cast<uint>(e) << ')'; return;
+            default: w << "HealthReportClientState(" << static_cast<unsigned int>(e) << ')'; return;
             }
         }
 

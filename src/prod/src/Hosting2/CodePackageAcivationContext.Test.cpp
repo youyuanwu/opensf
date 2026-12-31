@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/NodeServiceTypes.h"
+#include <cstdint>
 #include "Common/ComImports.h"
 #include "Hosting2/ActivationContextTypes.h"
 #include "Hosting2/HostingHelper.h"
@@ -667,7 +668,7 @@ void Cases::TestActivationContext()
         auto error = fileReader.TryOpen(resultsFile, Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read);
         expect(error.IsSuccess()) << fatal;
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
 
         string text;
@@ -729,7 +730,7 @@ void Cases::EndpointReservationLifecycle()
 
     PortAclRef acl(L"principal", third->Port, true, {L"/"});
     int changes = 0;
-    HttpPortAclCallback update = [&](wstring, uint port, bool https, vector<wstring> prefixes)
+    HttpPortAclCallback update = [&](wstring, unsigned int port, bool https, vector<wstring> prefixes)
     {
         expect(port == 8100u && https && prefixes == vector<wstring>{L"/"});
         ++changes;

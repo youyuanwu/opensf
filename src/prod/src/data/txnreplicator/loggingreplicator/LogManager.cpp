@@ -51,7 +51,7 @@ LogManager::LogManager(
         TracePartitionId,
         ReplicaId,
         L"LogManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     THROW_ON_CONSTRUCTOR_FAILURE(logReaderRanges_);
 }
@@ -62,7 +62,7 @@ LogManager::~LogManager()
         TracePartitionId,
         ReplicaId,
         L"LogManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     ASSERT_IFNOT(
         isDisposed_, 

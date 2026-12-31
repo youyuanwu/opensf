@@ -25,7 +25,7 @@ class PartitionContext::RefreshStagingLocationAsyncOperation : public TimedAsync
 public:
     RefreshStagingLocationAsyncOperation(
         PartitionContext & owner,
-        uint64 const currentSequenceNumber,
+        std::uint64_t const currentSequenceNumber,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -177,10 +177,10 @@ protected:
     }
 
 private:
-    uint64 const currentSequenceNumber_;
+    std::uint64_t const currentSequenceNumber_;
     PartitionContext & owner_;
     shared_ptr<EventT<RefreshedStagingLocationEventArgs>> refreshedEvent_;
-    uint32 retryCount_;
+    std::uint32_t retryCount_;
 };
 
 class PartitionContext::GetStagingLocationAsyncOperation : public TimedAsyncOperation
@@ -221,7 +221,7 @@ protected:
         ErrorCode error;
         bool startRefresh = false;
         bool waitForPendingRefresh = false;
-        uint64 currentSequenceNumber = 0;
+        std::uint64_t currentSequenceNumber = 0;
         {
             AcquireReadLock readLock(owner_.lock_);
             AcquireExclusiveLock exclusiveLock(this->asyncOperationLock_);
@@ -281,7 +281,7 @@ protected:
         }
     }
 
-    void StartRefresh(AsyncOperationSPtr const & thisSPtr, uint64 const currentSequenceNumber)
+    void StartRefresh(AsyncOperationSPtr const & thisSPtr, std::uint64_t const currentSequenceNumber)
     {        
         owner_.StartRefresh(currentSequenceNumber);
 
@@ -325,7 +325,7 @@ private:
     ExclusiveLock asyncOperationLock_;
 
     // access under lock
-    uint refreshCount_;
+    unsigned int refreshCount_;
     EventT<RefreshedStagingLocationEventArgs>::HHandler eventHandle_;
     TimerSPtr timer_;
 };
@@ -368,14 +368,14 @@ Common::ErrorCode PartitionContext::EndGetStagingLocation(
     return GetStagingLocationAsyncOperation::End(operation, stagingLocationInfo);
 }
 
-bool PartitionContext::DoesMatchPartition(uint64 const partitionKey) const
+bool PartitionContext::DoesMatchPartition(std::uint64_t const partitionKey) const
 {
     // Partitioned service not supported yet
     (void)partitionKey;
     return true;
 }
 
-void PartitionContext::StartRefresh(uint64 const currentSequenceNumber)
+void PartitionContext::StartRefresh(std::uint64_t const currentSequenceNumber)
 {
     WriteNoise(        
         TraceComponent,

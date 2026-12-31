@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     namespace HealthMonitoredOperationName
@@ -90,7 +92,7 @@ namespace Naming
         ServiceModel::HealthReport GenerateHealthReport(
             ServiceModel::EntityHealthInformationSPtr && entityInfo,
             Common::TimeSpan const & reportTTL,
-            int64 reportSequenceNumber) const;
+            std::int64_t reportSequenceNumber) const;
         
     private:
         std::wstring GenerateHealthReportProperty() const;

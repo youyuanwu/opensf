@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -14,10 +14,10 @@ namespace Hosting2
     {
     public:
         RegisterContainerActivatorServiceRequest();
-        RegisterContainerActivatorServiceRequest(uint32 processId, std::wstring const & listenAddress);
+        RegisterContainerActivatorServiceRequest(std::uint32_t processId, std::wstring const & listenAddress);
             
-        __declspec(property(get=get_ProcessId)) uint32 ProcessId;
-        uint32 get_ProcessId() const { return processId_; }
+        __declspec(property(get=get_ProcessId)) std::uint32_t ProcessId;
+        std::uint32_t get_ProcessId() const { return processId_; }
 
         __declspec(property(get=get_ListenAddress)) std::wstring const & ListenAddress;
         std::wstring const & get_ListenAddress() const { return listenAddress_; }
@@ -27,7 +27,7 @@ namespace Hosting2
         FABRIC_FIELDS_02(processId_, listenAddress_);
 
     private:
-        uint32 processId_;
+        std::uint32_t processId_;
         std::wstring listenAddress_;
     };
 }

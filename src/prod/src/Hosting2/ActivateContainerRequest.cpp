@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -23,7 +22,7 @@ ActivateContainerRequest::ActivateContainerRequest()
 
 ActivateContainerRequest::ActivateContainerRequest(
     ContainerActivationArgs && activationArgs,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : activationArgs_(move(activationArgs))
     , timeoutTicks_(timeoutTicks)
 {

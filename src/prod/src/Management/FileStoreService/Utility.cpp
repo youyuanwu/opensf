@@ -192,9 +192,9 @@ void Utility::DeleteEmptyDirectory(wstring const & directoryPath, int level)
     }
 }
 
-ErrorCode Utility::RetriableOperation(std::function<ErrorCode()> const & operation, uint const maxRetryCount)
+ErrorCode Utility::RetriableOperation(std::function<ErrorCode()> const & operation, unsigned int const maxRetryCount)
 {
-    uint retryCount = 0;
+    unsigned int retryCount = 0;
     ErrorCode result;
     do
     {

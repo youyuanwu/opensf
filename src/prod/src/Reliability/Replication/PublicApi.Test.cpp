@@ -54,8 +54,8 @@ namespace ReplicationUnitTest
     public:
         ReplicatorTestWrapper(
             bool hasPersistedState,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             bool changeStateOnDataLoss) 
             :   partitionId_(Common::Guid::NewGuid()),
                 failoverUnitId_(partitionId_.ToString()),
@@ -350,8 +350,8 @@ namespace ReplicationUnitTest
         vector<::FABRIC_REPLICA_ID> secondaryIds_;
         ::FABRIC_EPOCH epoch_;
         bool hasPersistedState_;
-        int64 numberOfCopyOps_;
-        int64 numberOfCopyContextOps_;
+        std::int64_t numberOfCopyOps_;
+        std::int64_t numberOfCopyContextOps_;
         bool changeStateOnDataLoss_;
         ComProxyTestReplicatorSPtr primary_;
         vector<ComProxyTestReplicatorSPtr> secondaries_;
@@ -364,8 +364,8 @@ namespace ReplicationUnitTest
     {
     public:
         ComTestFaultyStateProvider(
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             bool failGetCopyContext,
             Common::ComponentRoot const & root) 
             :   ComTestStateProvider(numberOfCopyOps, numberOfCopyContextOps, root, false),
@@ -481,8 +481,8 @@ namespace ReplicationUnitTest
         epoch.ConfigurationNumber = 122;
         epoch.Reserved = NULL;
 
-        int64 numberOfCopyOps = 2;
-        int64 numberOfCopyContextOps = 1;
+        std::int64_t numberOfCopyOps = 2;
+        std::int64_t numberOfCopyContextOps = 1;
 
         auto transportSecondary0 = TestChangeRole::CreateAndOpen(
             s0Id, 
@@ -987,7 +987,7 @@ namespace ReplicationUnitTest
 
         // Create replicators at multiple ports and check the factory
 
-        uint16 basePort = 0;
+        std::uint16_t basePort = 0;
         TestPortHelper::GetPorts(10, basePort);
         wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
         wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
@@ -1059,8 +1059,8 @@ namespace ReplicationUnitTest
     void Cases::TestCancelBuildIdle()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 13891;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 13891;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
         
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1096,8 +1096,8 @@ namespace ReplicationUnitTest
     void Cases::TestBuildUnreachable()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 1;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 1;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
 
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1113,7 +1113,7 @@ namespace ReplicationUnitTest
         ComTestStatefulServicePartition * partition = nullptr;
         wrapper.CreatePrimary(&partition);
 
-        uint16 unusedPort = 0;
+        std::uint16_t unusedPort = 0;
         TestPortHelper::GetPorts(1, unusedPort);
         ReplicaInformation replica(
             12341,
@@ -1185,8 +1185,8 @@ namespace ReplicationUnitTest
     void Cases::TestBuildIdleWithSecondaryCopyContextErrors()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 13891;
-        int64 numberOfCopyContextOps = hasPersistedState ? 120 : -1;
+        std::int64_t numberOfCopyOps = 13891;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 120 : -1;
         
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1254,8 +1254,8 @@ namespace ReplicationUnitTest
     void Cases::TestCancelCatchUp()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 0;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 0;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
         
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1375,8 +1375,8 @@ namespace ReplicationUnitTest
             "Start TestStateReplicator, persisted state {0}",
             hasPersistedState);
 
-        int64 numberOfCopyOps = 0;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 0;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
 
         ReplicatorTestWrapper wrapper(
             hasPersistedState, 
@@ -1400,8 +1400,8 @@ namespace ReplicationUnitTest
     void TestPublicApi::TestDataLoss(bool changeStateOnDataLoss)
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 0;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 0;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
                 
         ComTestOperation::WriteInfo(
             PublicTestSource,

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class PartitionedServiceDescWrapper : public Common::IFabricJsonSerializable
@@ -19,9 +21,9 @@ namespace ServiceModel
             std::wstring const& serviceTypeName,
             Common::ByteBuffer const& initializationData,
             PartitionSchemeDescription::Enum partScheme,
-            uint partitionCount_,       
-            int64 lowKeyInt64_,
-            int64 highKeyInt64_,
+            unsigned int partitionCount_,
+            std::int64_t lowKeyInt64_,
+            std::int64_t highKeyInt64_,
             std::vector<std::wstring> const& partitionNames,
             Common::Win32Long instanceCount,
             Common::Win32Long TargetReplicaSize,
@@ -58,9 +60,9 @@ namespace ServiceModel
         __declspec(property(get=get_ServiceTypeName)) std::wstring const &ServiceTypeName;
         __declspec(property(get=get_InitData)) Common::ByteBuffer const &InitializationData;
         __declspec(property(get=get_PartitionScheme)) PartitionSchemeDescription::Enum const &PartitionScheme;
-        __declspec(property(get=get_PartitionCount)) uint const &PartitionCount;
-        __declspec(property(get=get_LowKey)) int64 const &LowKeyInt64;
-        __declspec(property(get=get_HighKey)) int64 const& HighKeyInt64;
+        __declspec(property(get=get_PartitionCount)) unsigned int const &PartitionCount;
+        __declspec(property(get=get_LowKey)) std::int64_t const &LowKeyInt64;
+        __declspec(property(get=get_HighKey)) std::int64_t const& HighKeyInt64;
         __declspec(property(get=get_PartitionNames)) std::vector<std::wstring> const& PartitionNames;
         __declspec(property(get=get_InstanceCount)) Common::Win32Long const& InstanceCount;
         __declspec(property(get=get_TargetReplicaSize)) Common::Win32Long const& TargetReplicaSetSize;
@@ -87,9 +89,9 @@ namespace ServiceModel
         std::wstring const& get_ServiceTypeName() const { return serviceTypeName_; }
         Common::ByteBuffer const& get_InitData() const { return initializationData_; }
         PartitionSchemeDescription::Enum const& get_PartitionScheme() const { return partitionDescription_.Scheme; }
-        uint const& get_PartitionCount() const { return partitionDescription_.PartitionCount; }
-        int64 const& get_LowKey() const { return partitionDescription_.LowKey; }
-        int64 const& get_HighKey() const { return partitionDescription_.HighKey; }
+        unsigned int const& get_PartitionCount() const { return partitionDescription_.PartitionCount; }
+        std::int64_t const& get_LowKey() const { return partitionDescription_.LowKey; }
+        std::int64_t const& get_HighKey() const { return partitionDescription_.HighKey; }
         std::vector<std::wstring> const& get_PartitionNames() const { return partitionDescription_.PartitionNames; }
         Common::Win32Long const& get_InstanceCount() const { return instanceCount_; }
         Common::Win32Long const& get_TargetReplicaSize() const { return targetReplicaSetSize_; }

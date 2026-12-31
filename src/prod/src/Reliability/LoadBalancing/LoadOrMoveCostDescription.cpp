@@ -100,7 +100,7 @@ bool LoadOrMoveCostDescription::CreateLoadReportForResources(
     ReplicaRole::Enum replicaRole, 
     Federation::NodeId const& nodeId, 
     double cpuUsage, 
-    uint64 memoryUsage,
+    std::uint64_t memoryUsage,
     LoadOrMoveCostDescription & loadDescription)
 {
     if (replicaRole == ReplicaRole::Primary || replicaRole == ReplicaRole::Secondary)
@@ -112,8 +112,8 @@ bool LoadOrMoveCostDescription::CreateLoadReportForResources(
         vector<LoadMetric> loads;
         //memory is in MB once it reaches the RA already
         //cpu is corrected for PLB
-        LoadMetric loadStatMemory(wstring(*ServiceModel::Constants::SystemMetricNameMemoryInMB), (uint)(memoryUsage));
-        LoadMetric loadStatCpu(wstring(*ServiceModel::Constants::SystemMetricNameCpuCores), (uint)(ceil(cpuUsage * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor)));
+        LoadMetric loadStatMemory(wstring(*ServiceModel::Constants::SystemMetricNameMemoryInMB), (unsigned int)(memoryUsage));
+        LoadMetric loadStatCpu(wstring(*ServiceModel::Constants::SystemMetricNameCpuCores), (unsigned int)(ceil(cpuUsage * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor)));
         loads.push_back(loadStatMemory);
         loads.push_back(loadStatCpu);
 

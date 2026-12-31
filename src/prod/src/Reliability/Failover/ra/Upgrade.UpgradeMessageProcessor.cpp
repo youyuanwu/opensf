@@ -115,7 +115,7 @@ bool UpgradeMessageProcessor::ProcessUpgradeMessage(std::wstring const & applica
 {
     ASSERT_IF(incomingUpgrade == nullptr, "sm can't be null");
 
-    uint64 instanceId = incomingUpgrade->InstanceId;
+    std::uint64_t instanceId = incomingUpgrade->InstanceId;
 
     {
         AcquireReadLock grab(lock_);
@@ -324,7 +324,7 @@ bool UpgradeMessageProcessor::DecideCancelAction(
 
 void UpgradeMessageProcessor::DecideUpgradeAction(
     std::wstring const & applicationId, 
-    uint64 instanceId, 
+    std::uint64_t instanceId,
     UpgradeStateMachineSPtr const & incomingUpgrade,
     Action::Enum & incomingUpgradeAction,
     UpgradeStateMachineSPtr & existingUpgrade,

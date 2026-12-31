@@ -152,9 +152,9 @@ private:
     void ProcessFileContent(
         AsyncOperationSPtr const & thisSPtr,
         vector<Common::const_buffer> && buffers,
-        uint64 const sequenceId,
+        std::uint64_t const sequenceId,
         bool const isLast,
-        uint64 const totalBufferSize,
+        std::uint64_t const totalBufferSize,
         ISendTarget::SPtr const & sendTarget)
     {
         WriteNoise(

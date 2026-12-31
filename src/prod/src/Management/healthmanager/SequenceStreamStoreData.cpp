@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 
 import std;
@@ -117,7 +116,7 @@ void SequenceStreamStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common:
         highestLsn_);
 }
 
-void SequenceStreamStoreData::WriteToEtw(uint16 contextSequenceId) const
+void SequenceStreamStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->SequenceStreamStoreDataTrace(
         contextSequenceId,

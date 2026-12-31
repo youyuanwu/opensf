@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 
@@ -63,7 +62,7 @@ void MultipleEntityWork::OnExecutionStarted()
     ASSERT_IF(hasStarted_, "Cannot start execution twice");
     ASSERT_IF(jobItems_.empty(), "cannot execute empty ft work");
     hasStarted_ = true;
-    completed_.store(static_cast<uint64>(jobItems_.size()));
+    completed_.store(static_cast<std::uint64_t>(jobItems_.size()));
 }
 
 bool MultipleEntityWork::OnFailoverUnitJobComplete()

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -100,7 +102,7 @@ namespace Reliability
                 return it == replicas.end() ? Replica::InvalidReplica : *it;
             }
 
-            void RemoveReplica(int64 replicaId)
+            void RemoveReplica(std::int64_t replicaId)
             {
                 auto & replicas = GetVector();
                 replicas.erase
@@ -117,7 +119,7 @@ namespace Reliability
                 );
             }
 
-            void Remove(std::vector<int64> const & replicaIdsToRemove)
+            void Remove(std::vector<std::int64_t> const & replicaIdsToRemove)
             {
                 for (auto it : replicaIdsToRemove)
                 {

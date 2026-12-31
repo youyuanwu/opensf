@@ -17,7 +17,7 @@ Common::atomic_long MessageId::localProcessCounter_(0);
 MessageId::MessageId()
 {
     guid_ = MessageId::localProcessGuid_;
-    index_ = static_cast<uint32>(++MessageId::localProcessCounter_);
+    index_ = static_cast<std::uint32_t>(++MessageId::localProcessCounter_);
 }
 
 MessageId::MessageId(MessageId const & rhs)
@@ -26,14 +26,14 @@ MessageId::MessageId(MessageId const & rhs)
     index_ = rhs.index_;
 }
 
-MessageId::MessageId(Common::Guid const & guid, uint32 index)
+MessageId::MessageId(Common::Guid const & guid, std::uint32_t index)
 {
     guid_ = guid;
     index_ = index;
 }
 
 Common::Guid const & MessageId::get_Guid() const { return guid_; }
-uint32 MessageId::get_Index() const { return index_; }
+std::uint32_t MessageId::get_Index() const { return index_; }
 
 void MessageId::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 { 
@@ -79,7 +79,7 @@ size_t MessageId::GetHash() const
 std::string MessageId::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     traceEvent.AddField<Common::Guid>(name + ".id");
-    traceEvent.AddField<uint32>(name + ".index");
+    traceEvent.AddField<std::uint32_t>(name + ".index");
             
     return "{0}:{1}";
 }
@@ -87,5 +87,5 @@ std::string MessageId::AddField(Common::TraceEvent & traceEvent, std::string con
 void MessageId::FillEventData(Common::TraceEventContext & context) const
 {
     context.Write<Common::Guid>(guid_);
-    context.Write<uint32>(index_);
+    context.Write<std::uint32_t>(index_);
 }

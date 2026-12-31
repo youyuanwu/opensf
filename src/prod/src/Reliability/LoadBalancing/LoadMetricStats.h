@@ -15,7 +15,7 @@ namespace Reliability
             // empty constructor, used by serialization only
             LoadMetricStats();
 
-            LoadMetricStats(std::wstring && name, uint value, Common::StopwatchTime timestamp);
+            LoadMetricStats(std::wstring && name, unsigned int value, Common::StopwatchTime timestamp);
 
             LoadMetricStats(LoadMetricStats && other);
 
@@ -32,12 +32,12 @@ namespace Reliability
             __declspec (property(get=get_LastReportTime)) Common::StopwatchTime LastReportTime;
             Common::StopwatchTime get_LastReportTime() const { return lastReportTime_; }
 
-            __declspec (property(get=get_Value)) uint Value;
-            uint get_Value() const;
+            __declspec (property(get=get_Value)) unsigned int Value;
+            unsigned int get_Value() const;
 
             void AdjustTimestamp(Common::TimeSpan diff);
 
-            bool Update(uint value, Common::StopwatchTime timestamp);
+            bool Update(unsigned int value, Common::StopwatchTime timestamp);
 
             bool Update(LoadMetricStats && other);
 
@@ -50,9 +50,9 @@ namespace Reliability
             void ValidateValues() const;
 
             std::wstring name_;
-            uint lastReportValue_;
+            unsigned int lastReportValue_;
             Common::StopwatchTime lastReportTime_;
-            uint count_;
+            unsigned int count_;
             double weightedSum_;
             double sumOfWeight_;
         };

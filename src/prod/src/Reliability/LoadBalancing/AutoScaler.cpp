@@ -102,7 +102,7 @@ void AutoScaler::RefreshFTs(StopwatchTime timestamp, ServiceDomain & serviceDoma
             {
                 // Perform auto scaling only if there are load reports.
                 wstring const & metricName = trigger->MetricName;
-                uint metricLoad;
+                unsigned int metricLoad;
                 if (metricName == *ServiceModel::Constants::SystemMetricNameCpuCores || metricName == *ServiceModel::Constants::SystemMetricNameMemoryInMB)
                 {
                     metricLoad = failoverUnit.GetResourceAverageLoad(metricName);
@@ -222,7 +222,7 @@ void AutoScaler::ProcessFailoverUnitTargetUpdate(Common::Guid const & failoverUn
     }
 }
 
-void AutoScaler::AddService(uint64_t serviceId, Common::StopwatchTime expiry)
+void AutoScaler::AddService(std::uint64_t serviceId, Common::StopwatchTime expiry)
 {
     if (expiry != StopwatchTime::Zero)
     {
@@ -230,13 +230,13 @@ void AutoScaler::AddService(uint64_t serviceId, Common::StopwatchTime expiry)
     }
 }
 
-void AutoScaler::RemoveService(uint64_t serviceId, Common::StopwatchTime expiry)
+void AutoScaler::RemoveService(std::uint64_t serviceId, Common::StopwatchTime expiry)
 {
     pendingAutoScaleServices_.erase(ServiceAndExpiry(serviceId, expiry));
     ongoingServiceUpdates_.erase(serviceId);
 }
 
-void AutoScaler::UpdateServicePartitionCount(uint64_t serviceId, int change)
+void AutoScaler::UpdateServicePartitionCount(std::uint64_t serviceId, int change)
 {
     // Only if partition count has changed, remove the service from pending.
     if (change != 0)
@@ -245,7 +245,7 @@ void AutoScaler::UpdateServicePartitionCount(uint64_t serviceId, int change)
     }
 }
 
-void AutoScaler::UpdateServiceAutoScalingOperationFailed(uint64_t serviceId)
+void AutoScaler::UpdateServiceAutoScalingOperationFailed(std::uint64_t serviceId)
 {
     ongoingServiceUpdates_.erase(serviceId);
 }

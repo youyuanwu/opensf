@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Transport
 {
@@ -15,7 +15,7 @@ namespace Transport
 
     public:
         IpcHeader();
-        IpcHeader(std::wstring const & from, uint32 fromProcessId);
+        IpcHeader(std::wstring const & from, std::uint32_t fromProcessId);
         IpcHeader(IpcHeader && rhs);
 
         IpcHeader & operator=(IpcHeader && rhs);
@@ -23,8 +23,8 @@ namespace Transport
         __declspec(property(get=getFrom)) std::wstring const & From;
         std::wstring const & getFrom() const { return from_; }
 
-        __declspec(property(get = getFromProcessId)) uint32 FromProcessId;
-        uint32 getFromProcessId() const { return fromProcessId_; }
+        __declspec(property(get = getFromProcessId)) std::uint32_t FromProcessId;
+        std::uint32_t getFromProcessId() const { return fromProcessId_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -32,6 +32,6 @@ namespace Transport
 
     private:
         std::wstring from_;
-        uint32 fromProcessId_;
+        std::uint32_t fromProcessId_;
     };
 }

@@ -80,7 +80,7 @@ namespace Naming
         auto nameString = name_.ToString();
 
         HierarchyNameData nameData;
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
 
         if (error.IsSuccess())
         {
@@ -154,7 +154,7 @@ namespace Naming
                 // time after the timeout. As long as the replication is pending, the underlying
                 // database transaction is still open, so conflicting writes will still fail.
                 //
-                int64 seqNumber = -1;
+                std::int64_t seqNumber = -1;
                 error = store_.TryGetCurrentSequenceNumber(
                     txSPtr,
                     userServiceUpdateDataType,

@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <atomic>
 
 namespace Reliability
@@ -62,14 +64,14 @@ namespace Reliability
             Common::ErrorCode DeactivateNodes(
                 std::map<Federation::NodeId, NodeDeactivationIntent::Enum> const& nodesToDeactivate,
                 std::wstring const& batchId,
-                int64 sequenceNumber);
+                std::int64_t sequenceNumber);
 
             Common::ErrorCode GetNodeDeactivationStatus(
                 std::wstring const& batchId,
                 /* [out] */ NodeDeactivationStatus::Enum & nodeDeactivationStatus,
                 /* [out] */ std::vector<NodeProgress> & progressDetails) const;
 
-            Common::ErrorCode RemoveNodeDeactivation(std::wstring const& batchId, int64 sequenceNumber);
+            Common::ErrorCode RemoveNodeDeactivation(std::wstring const& batchId, std::int64_t sequenceNumber);
 
             Common::ErrorCode UpdateNodeDeactivationStatus(
                 Federation::NodeId nodeId,
@@ -83,7 +85,7 @@ namespace Reliability
 
             Common::AsyncOperationSPtr BeginUpdateNodeSequenceNumber(
                 Federation::NodeInstance const& nodeInstance,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 Common::AsyncCallback const& callback,
                 Common::AsyncOperationSPtr const& state);
             Common::ErrorCode EndUpdateNodeSequenceNumber(Common::AsyncOperationSPtr const& operation);
@@ -96,8 +98,8 @@ namespace Reliability
 
             void UpdateVersionInstanceAsync(Federation::NodeInstance const& nodeInstance, Common::FabricVersionInstance const& versionInstance);
 
-            void ProcessNodeDeactivateReplyAsync(Federation::NodeId const& nodeId, int64 sequenceNumber);
-            void ProcessNodeActivateReplyAsync(Federation::NodeId const& nodeId, int64 sequenceNumber);
+            void ProcessNodeDeactivateReplyAsync(Federation::NodeId const& nodeId, std::int64_t sequenceNumber);
+            void ProcessNodeActivateReplyAsync(Federation::NodeId const& nodeId, std::int64_t sequenceNumber);
 
             NodeDeactivationInfo GetNodeDeactivationInfo(Federation::NodeId const& nodeId) const;
 
@@ -127,7 +129,7 @@ namespace Reliability
 
             Common::ErrorCode RemovePendingApplicationUpgrade(Federation::NodeInstance const& nodeInstance, ServiceModel::ApplicationIdentifier const& applicationId);
 
-            void FinishRemoveNode(LockedNodeInfo & lockedNodeInfo, int64 commitDuration);
+            void FinishRemoveNode(LockedNodeInfo & lockedNodeInfo, std::int64_t commitDuration);
 
             static void SortUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, /* [in][out] */ std::vector<std::wstring> & upgradeDomains);
             static bool CompareUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, std::wstring const& upgradeDomain1, std::wstring const& upgradeDomain2);

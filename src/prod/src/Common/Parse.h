@@ -5,18 +5,18 @@
 
 #pragma once
 
+#include <cstdint>
 #include <limits>
 #include <string>
-#include "Common/IntegerTypes.h"
 #include "Common/Throw.h"
 #include "Common/TryParse.h"
 
 namespace Common
 {
     template <typename StringType>
-    int64 Int64_Parse(StringType const & str)
+    std::int64_t Int64_Parse(StringType const & str)
     {
-        int64 value;
+        std::int64_t value;
         if (!TryParseInt64(str, value))
         {
             THROW_SYSTEM_ERROR(detail::ArithmeticOverflowError(), "Not a valid number");
@@ -26,57 +26,57 @@ namespace Common
     }
 
     template <int N>
-    inline int64 Int64_Parse(char const (&str)[N])
+    inline std::int64_t Int64_Parse(char const (&str)[N])
     {
         return Int64_Parse(std::string(str, N - 1));
     }
 
     template <int N>
-    inline int64 Int64_parse(wchar_t const (&str)[N])
+    inline std::int64_t Int64_parse(wchar_t const (&str)[N])
     {
         return Int64_Parse(std::wstring(str, N - 1));
     }
 
     template <typename StringType>
-    int32 Int32_Parse(StringType const & value)
+    std::int32_t Int32_Parse(StringType const & value)
     {
-        int64 result = Int64_Parse(value);
-        if (std::numeric_limits<int32>::min() <= result && result <= std::numeric_limits<int32>::max()) {
-            return int32(result);
+        std::int64_t result = Int64_Parse(value);
+        if (std::numeric_limits<std::int32_t>::min() <= result && result <= std::numeric_limits<std::int32_t>::max()) {
+            return std::int32_t(result);
         }
         THROW_SYSTEM_ERROR(detail::ArithmeticOverflowError(), "value doesn't fit a Int32");
     }
 
     template <int N>
-    inline int32 Int32_Parse(char const (&str)[N])
+    inline std::int32_t Int32_Parse(char const (&str)[N])
     {
         return Int32_Parse(std::string(str, N - 1));
     }
 
     template <int N>
-    inline int32 Int32_Parse(wchar_t const (&str)[N])
+    inline std::int32_t Int32_Parse(wchar_t const (&str)[N])
     {
         return Int32_Parse(std::wstring(str, N - 1));
     }
 
     template <typename StringType>
-    int16 Int16_Parse(StringType const & value)
+    std::int16_t Int16_Parse(StringType const & value)
     {
-        int64 result = Int64_Parse(value);
-        if (std::numeric_limits<int16>::min() <= result && result <= std::numeric_limits<int16>::max()) {
-            return int16(result);
+        std::int64_t result = Int64_Parse(value);
+        if (std::numeric_limits<std::int16_t>::min() <= result && result <= std::numeric_limits<std::int16_t>::max()) {
+            return std::int16_t(result);
         }
         THROW_SYSTEM_ERROR(detail::ArithmeticOverflowError(), "value doesn't fit a Int16");
     }
 
     template <int N>
-    inline int16 Int16_Parse(char const (&str)[N])
+    inline std::int16_t Int16_Parse(char const (&str)[N])
     {
         return Int16_Parse(std::string(str, N - 1));
     }
 
     template <int N>
-    inline int16 Int16_Parse(wchar_t const (&str)[N])
+    inline std::int16_t Int16_Parse(wchar_t const (&str)[N])
     {
         return Int16_Parse(std::wstring(str, N - 1));
     }

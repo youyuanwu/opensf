@@ -84,7 +84,7 @@ namespace Federation
 
                 if (oldTokenVersion_ != table_.site_.Token.Version)
                 {
-                    table_.OnRoutingTokenChanged((static_cast<uint>(oldTokenVersion_)) != table_.site_.Token.TokenVersion);
+                    table_.OnRoutingTokenChanged((static_cast<unsigned int>(oldTokenVersion_)) != table_.site_.Token.TokenVersion);
                 }
             }
         }
@@ -92,8 +92,8 @@ namespace Federation
     private:
         AcquireWriteLock grab_;
         RoutingTable & table_;
-        uint64 oldTokenVersion_;
-        uint oldNeighborhoodVersion_;
+        std::uint64_t oldTokenVersion_;
+        unsigned int oldNeighborhoodVersion_;
     };
 
     class GapRequestAction : public StateMachineAction
@@ -507,7 +507,7 @@ namespace Federation
         return InternalConsider(nodeInfo, isInserting);
     }
 
-    PartnerNodeSPtr const& RoutingTable::InternalConsider(FederationPartnerNodeHeader const & nodeInfo, bool isInserting, int64 now)
+    PartnerNodeSPtr const& RoutingTable::InternalConsider(FederationPartnerNodeHeader const & nodeInfo, bool isInserting, std::int64_t now)
     {
         if (nodeInfo.Instance.Id == site_.Id && nodeInfo.RingName == site_.RingName)
         {
@@ -2785,7 +2785,7 @@ namespace Federation
                 {
                     WriteTokenInfo(TraceProbe, 
                         "Rejecting Token echo message at {0} due to version mismatch. Original {1}, Current {2}",
-                        site_.Instance, ((uint32)probeHeader.GetSourceVersion()), site_.Token.TokenVersion);
+                        site_.Instance, ((std::uint32_t)probeHeader.GetSourceVersion()), site_.Token.TokenVersion);
                     oneWayReceiverContext.Accept();
                     return;
                 }
@@ -2934,7 +2934,7 @@ namespace Federation
         return site_.Token;
     }
 
-    bool RoutingTable::CanRecover(uint64 version, NodeId const& origin, bool succDirection)
+    bool RoutingTable::CanRecover(std::uint64_t version, NodeId const& origin, bool succDirection)
     {
         LargeInteger distance;
         bool canRecover;
@@ -3201,7 +3201,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::Split(PartnerNodeSPtr const & neighbor, NodeId const & ownerId, vector<FederationRoutingTokenHeader> & tokens, uint64 targetVersion)
+    void RoutingTable::Split(PartnerNodeSPtr const & neighbor, NodeId const & ownerId, vector<FederationRoutingTokenHeader> & tokens, std::uint64_t targetVersion)
     {
         RoutingToken & token = site_.GetTokenForUpdate();
         RoutingToken neighborToken = neighbor->Token;
@@ -3666,7 +3666,7 @@ namespace Federation
         globalTimeManager_.BecomeLeader();
     }
 	
-    int64 RoutingTable::GetGlobalTimeInfo(int64 & lowerLimit, int64 & upperLimit, bool & isAuthority)
+    std::int64_t RoutingTable::GetGlobalTimeInfo(std::int64_t & lowerLimit, std::int64_t & upperLimit, bool & isAuthority)
     {
         return globalTimeManager_.GetInfo(lowerLimit, upperLimit, isAuthority);
     }
@@ -3682,13 +3682,13 @@ namespace Federation
         implicitLeaseContext_.ReportImplicitArbitrationResult(result);
     }
 
-    void RoutingTable::ReportArbitrationQueryResult(wstring const & address, int64 instance, StopwatchTime remoteResult)
+    void RoutingTable::ReportArbitrationQueryResult(wstring const & address, std::int64_t instance, StopwatchTime remoteResult)
     {
         WriteLock grab(*this);
         implicitLeaseContext_.ReportArbitrationQueryResult(address, instance, remoteResult);
     }
 
-    void RoutingTable::EchoedProbeList::Add(uint64 version, LargeInteger distance)
+    void RoutingTable::EchoedProbeList::Add(std::uint64_t version, LargeInteger distance)
     {
         // Add a new promise.  Since this code is always called
         // with the routing table lock, and before the call we
@@ -3732,7 +3732,7 @@ namespace Federation
         echos_.push_back(EchoedProbe(version, distance));
     }
 
-    bool RoutingTable::EchoedProbeList::CanRecover(uint64 version, LargeInteger dist)
+    bool RoutingTable::EchoedProbeList::CanRecover(std::uint64_t version, LargeInteger dist)
     {
         while (echos_.size() > 0)
         {
@@ -3799,7 +3799,7 @@ namespace Federation
     private:
         ArbitrationType::Enum type_; 
         LeaseAgentInstance remote_;
-        int64 extraData_;
+        std::int64_t extraData_;
     };
 
     RoutingTable::ImplicitLeaseContext::ImplicitLeaseContext(SiteNode & site)
@@ -3956,7 +3956,7 @@ namespace Federation
         }
     }
 
-    void RoutingTable::ImplicitLeaseContext::ReportArbitrationQueryResult(wstring const & address, int64 instance, StopwatchTime remoteResult)
+    void RoutingTable::ImplicitLeaseContext::ReportArbitrationQueryResult(wstring const & address, std::int64_t instance, StopwatchTime remoteResult)
     {
         FederationConfig const & config = FederationConfig::GetConfig();
         if (succQuery_)

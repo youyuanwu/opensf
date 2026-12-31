@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "ResourceMacros.h"
 #include "RolloutContextType.h"
 #include "RolloutStatus.h"
@@ -116,7 +115,7 @@ FabricUpgradeContext::FabricUpgradeContext(
     ClientRequestSPtr const & request,
     FabricUpgradeDescription const & upgradeDescription,
     Common::FabricVersion const & currentVersion,
-    uint64 upgradeInstance)
+    std::uint64_t upgradeInstance)
     : RolloutContext(FabricUpgradeContextType, replica, request)
     , upgradeDescription_(upgradeDescription)
     , upgradeState_(FabricUpgradeState::RollingForward)
@@ -152,7 +151,7 @@ FabricUpgradeContext::FabricUpgradeContext(
     Store::ReplicaActivityId const & activityId,
     FabricUpgradeDescription const & upgradeDescription,
     Common::FabricVersion const & currentVersion,
-    uint64 upgradeInstance)
+    std::uint64_t upgradeInstance)
     : RolloutContext(FabricUpgradeContextType, activityId)
     , upgradeDescription_(upgradeDescription)
     , upgradeState_(FabricUpgradeState::RollingForward)
@@ -316,7 +315,7 @@ ErrorCode FabricUpgradeContext::CompleteRollback(StoreTransaction const & storeT
     return this->Complete(storeTx);
 }
 
-void FabricUpgradeContext::RefreshUpgradeInstance(uint64 instance)
+void FabricUpgradeContext::RefreshUpgradeInstance(std::uint64_t instance)
 {
     if (upgradeInstance_ < instance)
     {

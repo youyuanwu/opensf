@@ -42,7 +42,7 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
 ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
     EntityEntryBaseSPtr const & entityEntry,
     wstring const & serviceManifestName,
-    int64 const & replicaId,
+    std::int64_t const & replicaId,
     /* [out] */ wstring & runtimeId,
     /* [out] */ FailoverUnitDescription & failoverUnitDescription,
     /* [out] */ ReplicaDescription & replicaDescription,
@@ -140,7 +140,7 @@ ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
 
     std::shared_ptr<wstring> servicePackageActivationIdSPtr;
     wstring codePackageName = L"";
-    uint32 hostProcessId = 0;
+    std::uint32_t hostProcessId = 0;
     if (lock->ServiceTypeRegistration != nullptr)
     {
         servicePackageActivationIdSPtr = make_shared<wstring>(lock->ServiceTypeRegistration->ServicePackagePublicActivationId);

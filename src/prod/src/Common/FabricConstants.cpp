@@ -52,7 +52,7 @@ GlobalWString FabricConstants::DefaultSettingsConfigStoreLocation = make_global<
 GlobalWString FabricConstants::DefaultClientSettingsConfigStoreLocation = make_global<wstring>(L"FabricClientSettings.xml");
 
 // Async File Read Constants
-uint32 FabricConstants::MaxFileSize = 1073741824;
+std::uint32_t FabricConstants::MaxFileSize = 1073741824;
 
 // DnsService related constants
 GlobalWString FabricConstants::FabricDnsServerIPAddressRegKeyName = make_global<wstring>(L"FabricDnsServerIPAddress");

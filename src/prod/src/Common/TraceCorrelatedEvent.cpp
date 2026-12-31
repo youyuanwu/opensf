@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/TraceCorrelatedEvent.h"
+#include <cstdint>
 #include "Common/CommonEventSource.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 using namespace Common;
 
-void TraceCorrelatedEventBase::TraceConstantString(uint16 contextSequenceId, StringLiteral const & optionalText)
+void TraceCorrelatedEventBase::TraceConstantString(std::uint16_t contextSequenceId, StringLiteral const & optionalText)
 {
     CommonEventSource::Events->TraceConstantString(contextSequenceId, optionalText);
 }

@@ -25,7 +25,7 @@ namespace Store
                 case DropDatabase: w << "DropDatabase"; return;
                 case TerminateProcess: w << "TerminateProcess"; return;
             }
-            w << "RepairAction(" << static_cast<uint>(e) << ')';
+            w << "RepairAction(" << static_cast<unsigned int>(e) << ')';
         }
 
         ENUM_STRUCTURED_TRACE( RepairAction, FirstValidEnum, LastValidEnum )

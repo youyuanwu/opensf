@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <algorithm>
 #include <memory>
 #include <ranges>
@@ -112,14 +113,14 @@ public:
     auto GetEnumerator(/* [in][optional] */ std::int32_t first = 0, /* [in][optional] */ std::int32_t last = INT32_MAX, /* [in][optional] */ std::int32_t step = 1)
     {
         if (last == INT32_MAX) { last = static_cast<std::int32_t>(_count); }
-        KInvariant(first >= 0 && first <= static_cast<int64_t>(_count));
-        KInvariant(last >= -1 && last <= static_cast<int64_t>(_count));
+        KInvariant(first >= 0 && first <= static_cast<std::int64_t>(_count));
+        KInvariant(last >= -1 && last <= static_cast<std::int64_t>(_count));
         KInvariant((step > 0 && first <= last) || (step < 0 && first >= last));
-        auto distance = std::abs(static_cast<int64_t>(last) - first);
-        auto stride = std::abs(static_cast<int64_t>(step));
+        auto distance = std::abs(static_cast<std::int64_t>(last) - first);
+        auto stride = std::abs(static_cast<std::int64_t>(step));
         auto length = first == _count ? 0 : (distance + stride - 1) / stride;
-        return std::views::iota(int64_t{0}, length)
-            | std::views::transform([this, first, step](int64_t i) -> T& { return (*this)[first + i * step]; });
+        return std::views::iota(std::int64_t{0}, length)
+            | std::views::transform([this, first, step](std::int64_t i) -> T& { return (*this)[first + i * step]; });
     }
 
     ktl::StatusCode Reserve(/* [in] */ std::uint32_t capacity)
@@ -177,7 +178,7 @@ private:
     {
         if (_count == Max())
         {
-            auto increment = std::max<uint64_t>(1, static_cast<uint64_t>(_count) * _growth / 100);
+            auto increment = std::max<std::uint64_t>(1, static_cast<std::uint64_t>(_count) * _growth / 100);
             if (!_growth || increment > UINT32_MAX - _count)
             {
                 this->SetStatus(ktl::status::insufficient_resources);

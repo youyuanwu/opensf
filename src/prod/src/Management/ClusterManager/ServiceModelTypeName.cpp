@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;

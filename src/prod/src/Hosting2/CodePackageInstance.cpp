@@ -988,7 +988,7 @@ void CodePackageInstance::FinishStartCompleted(AsyncOperationSPtr const & operat
     }
 }
 
-void CodePackageInstance::OnEntryPointTerminated(CodePackageActivationId const & activationId, uint32 exitCode, bool ignoreReporting)
+void CodePackageInstance::OnEntryPointTerminated(CodePackageActivationId const & activationId, std::uint32_t exitCode, bool ignoreReporting)
 {
     // TODO: Bug check activationId value and ignore any stale notification
     // since this code needs to run outside of the state machine, the use of activationId must be protected
@@ -1125,7 +1125,7 @@ ErrorCode CodePackageInstance::TerminateExternally()
         We will wait for the CodePackageInstance to go to Started state again.
         */
 
-        uint64 currentState = this->GetState();
+        std::uint64_t currentState = this->GetState();
 
         //TODO: Can be changed to BeginWaitForTransition to STarted stated. In this case, we won't need the due time in VersionedSP.
         if (currentState == Scheduling || currentState == Scheduled || currentState == Stopped || currentState == Starting)
@@ -1179,7 +1179,7 @@ void CodePackageInstance::SendDependentCodePackageEvent(
 CodePackageEntryPoint CodePackageInstance::GetCodePackageEntryPoint()
 {    
     wstring exePath = L"";
-    int64 processId = -1;
+    std::int64_t processId = -1;
     ServiceModel::CodePackageEntryPointStatistics stats;
     EntryPointStatus::Enum status;
     DateTime nextActivationTime = DateTime::Zero;
@@ -1187,7 +1187,7 @@ CodePackageEntryPoint CodePackageInstance::GetCodePackageEntryPoint()
         AcquireReadLock lock(this->Lock);        
         stats = stats_.Stats;        
 
-        uint64 currentState = this->GetState_CallerHoldsLock();
+        std::uint64_t currentState = this->GetState_CallerHoldsLock();
         if(currentState == Scheduled)
         {
             status = EntryPointStatus::Pending;

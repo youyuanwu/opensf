@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class ReceiveBuffer
@@ -26,12 +28,12 @@ namespace Transport
 
     protected:
         TcpConnection* const connectionPtr_;
-        uint64 receiveCount_ = 0;
-        uint64 receivedByteTotal_ = 0;
+        std::uint64_t receiveCount_ = 0;
+        std::uint64_t receivedByteTotal_ = 0;
         Common::bique<byte> receiveQueue_;
         Common::bique<byte>* msgBuffers_;
         Buffers buffers_;
-        uint32 currentFrameMissing_ = 0;
+        std::uint32_t currentFrameMissing_ = 0;
         bool haveFrameHeader_ = false;
         bool firstFrameHeaderSaved_ = false;
 

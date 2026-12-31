@@ -5,32 +5,34 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Fabric
 {
     class FabricNodeEventSource
     {
     public:
         
-        Common::TraceEventWriter<std::wstring, uint64, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring> NodeOpening;
-        Common::TraceEventWriter<std::wstring, uint64, Common::ErrorCodeValue::Trace> NodeOpened;
-        Common::TraceEventWriter<std::wstring, uint64> NodeClosing;
-        Common::TraceEventWriter<std::wstring, uint64, Common::ErrorCodeValue::Trace> NodeClosed;
-        Common::TraceEventWriter<std::wstring, uint64> NodeAborting;
-        Common::TraceEventWriter<std::wstring, uint64> NodeAborted;
-        Common::TraceEventWriter<std::wstring, uint64, Common::Guid> ResolvingNamingService;
-        Common::TraceEventWriter<std::wstring, uint64, Common::ErrorCodeValue::Trace> ResolvedNamingService;
-        Common::TraceEventWriter<std::wstring, uint64, Common::ErrorCodeValue::Trace> RetryingResolveNamingService;
-        Common::TraceEventWriter<std::wstring, uint64, Common::TimeSpan> CreatingNamingService;
-        Common::TraceEventWriter<std::wstring, uint64, Common::ErrorCodeValue::Trace> CreatedNamingService;
-        Common::TraceEventWriter<std::wstring, uint64, Common::ErrorCodeValue::Trace> RetryingCreateNamingService;
-        Common::TraceEventWriter<std::wstring, uint64> StartingCreateNamingServiceTimer;
-        Common::TraceEventWriter<std::wstring, uint64, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring, std::wstring, std::wstring> State;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring> NodeOpening;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::ErrorCodeValue::Trace> NodeOpened;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> NodeClosing;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::ErrorCodeValue::Trace> NodeClosed;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> NodeAborting;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> NodeAborted;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::Guid> ResolvingNamingService;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::ErrorCodeValue::Trace> ResolvedNamingService;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::ErrorCodeValue::Trace> RetryingResolveNamingService;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::TimeSpan> CreatingNamingService;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::ErrorCodeValue::Trace> CreatedNamingService;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, Common::ErrorCodeValue::Trace> RetryingCreateNamingService;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> StartingCreateNamingServiceTimer;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring, std::wstring, std::wstring> State;
         Common::TraceEventWriter<std::wstring, bool> ZombieModeState;
-        Common::TraceEventWriter<std::wstring, Common::DateTime, int64, Common::DateTime, Common::DateTime> Time;
-        Common::TraceEventWriter<Common::Guid, std::wstring, uint64, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring> NodeOpenedSuccessOperational;
-        Common::TraceEventWriter<Common::Guid, std::wstring, uint64, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring, Common::ErrorCodeValue::Trace> NodeOpenedFailedOperational;
-        Common::TraceEventWriter<Common::Guid, std::wstring, uint64, std::wstring, Common::ErrorCodeValue::Trace> NodeClosedOperational;
-        Common::TraceEventWriter<Common::Guid, std::wstring, uint64, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring> NodeAbortedOperational;
+        Common::TraceEventWriter<std::wstring, Common::DateTime, std::int64_t, Common::DateTime, Common::DateTime> Time;
+        Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring> NodeOpenedSuccessOperational;
+        Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring, Common::ErrorCodeValue::Trace> NodeOpenedFailedOperational;
+        Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, std::wstring, Common::ErrorCodeValue::Trace> NodeClosedOperational;
+        Common::TraceEventWriter<Common::Guid, std::wstring, std::uint64_t, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::wstring> NodeAbortedOperational;
 
         FabricNodeEventSource() :
             NodeOpening(Common::TraceTaskCodes::FabricNode, 4, "_Nodes_NodeOpening", Common::LogLevel::Info, Common::TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), "{0}:{1} is opening with instance name: {2} upgrade domain: {3}, fault domain: {4}, address: {5}, hostname: {6}, isSeedNode: {7}, versionInstance: {8}", "id", "dca_instance", "instanceName", "upgradeDomain", "faultDomain", "address", "hostname", "isSeedNode", "versionInstance"),

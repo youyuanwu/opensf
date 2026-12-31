@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -18,7 +18,7 @@ namespace Hosting2
         ConfigureSecurityPrincipalRequest(
             std::wstring const & nodeId,
             std::wstring const & applicationId,
-            uint32 applicationPackageCounter,
+            std::uint32_t applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             int const allowedUserCreationFailureCount,
             bool const configureForNode,
@@ -42,8 +42,8 @@ namespace Hosting2
         __declspec(property(get = get_IsConfiguredForNode)) bool const  IsConfiguredForNode;
         bool const get_IsConfiguredForNode() const { return configureForNode_; }
 
-        __declspec(property(get=get_ApplicationPackageCounter)) uint32 ApplicationPackageCounter;
-        uint32 get_ApplicationPackageCounter() const { return applicationPackageCounter_; }
+        __declspec(property(get=get_ApplicationPackageCounter)) std::uint32_t ApplicationPackageCounter;
+        std::uint32_t get_ApplicationPackageCounter() const { return applicationPackageCounter_; }
 
         __declspec(property(get = get_UpdateExisting)) bool const UpdateExisting;
         bool const get_UpdateExisting() const { return updateExisting_; }
@@ -61,7 +61,7 @@ namespace Hosting2
     private:
         std::wstring nodeId_;
         std::wstring applicationId_;
-        uint32 applicationPackageCounter_;
+        std::uint32_t applicationPackageCounter_;
         ServiceModel::PrincipalsDescription principalsDescription_;
         int allowedUserCreationFailureCount_;
         bool configureForNode_;

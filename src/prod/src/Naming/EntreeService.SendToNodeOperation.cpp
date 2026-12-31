@@ -28,7 +28,7 @@ namespace Naming
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent,
         NodeId nodeId,
-        uint64 nodeInstanceId)
+        std::uint64_t nodeInstanceId)
         : RequestAsyncOperationBase (properties, std::move(receivedMessage), timeout, callback, parent),
         nodeId_(nodeId),
         nodeInstanceId_(nodeInstanceId)

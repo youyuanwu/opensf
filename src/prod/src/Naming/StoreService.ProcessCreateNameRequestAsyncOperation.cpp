@@ -462,7 +462,7 @@ namespace Naming
         wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
 
         HierarchyNameData parentNameData;
-        int64 parentNameSequenceNumber = -1;
+        std::int64_t parentNameSequenceNumber = -1;
 
         // All hierarchy names must be created by extending a parent name in the hierarchy. 
         // Doing this has the effect of serializing subname and property writes but 
@@ -511,7 +511,7 @@ namespace Naming
             UserServiceState::None, 
             DateTime::Now().Ticks); // base store version acts as instance id across deletes
 
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
         error = Store.TryReadData(txSPtr, dataType, nameString, nameData, nameSequenceNumber);
        
         if (error.IsSuccess())

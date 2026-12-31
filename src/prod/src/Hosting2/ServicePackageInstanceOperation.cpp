@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "ServiceModel/UpgradeTypeEnum.h"
 
 import std;
@@ -28,7 +27,7 @@ ServicePackageInstanceOperation::ServicePackageInstanceOperation(
     ServicePackageActivationContext activationContext,
 	wstring const & servicePackagePublicActivationId,
     RolloutVersion const & packageRolloutVersion,
-    int64 const versionInstanceId,
+    std::int64_t const versionInstanceId,
     ServicePackageDescription const & packageDescription,
     ServiceModel::UpgradeType::Enum const upgradeType)
     : activationContext_(activationContext)

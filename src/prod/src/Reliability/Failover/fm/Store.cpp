@@ -31,13 +31,13 @@ template ErrorCode FailoverManagerStore::LoadAll<vector<LoadInfoSPtr>>(vector<Lo
 template ErrorCode FailoverManagerStore::LoadAll<vector<InBuildFailoverUnitUPtr>>(vector<InBuildFailoverUnitUPtr> & data) const;
 template ErrorCode FailoverManagerStore::LoadAll<vector<NodeInfoSPtr>>(vector<NodeInfoSPtr> & data) const;
 
-template ErrorCode FailoverManagerStore::UpdateData<ApplicationInfo>(ApplicationInfo & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<ServiceInfo>(ServiceInfo & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<ServiceType>(ServiceType & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<FailoverUnit>(FailoverUnit & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<NodeInfo>(NodeInfo & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<LoadInfo>(LoadInfo & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<InBuildFailoverUnit>(InBuildFailoverUnit & data, /* [out] */ int64 & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<ApplicationInfo>(ApplicationInfo & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<ServiceInfo>(ServiceInfo & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<ServiceType>(ServiceType & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<FailoverUnit>(FailoverUnit & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<NodeInfo>(NodeInfo & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<LoadInfo>(LoadInfo & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<InBuildFailoverUnit>(InBuildFailoverUnit & data, /* [out] */ std::int64_t & commitDuration) const;
 
 template AsyncOperationSPtr FailoverManagerStore::BeginUpdateData<ApplicationInfo>(ApplicationInfo & data, AsyncCallback const& callback, AsyncOperationSPtr const& state) const;
 template AsyncOperationSPtr FailoverManagerStore::BeginUpdateData<ServiceInfo>(ServiceInfo & data, AsyncCallback const& callback, AsyncOperationSPtr const& state) const;
@@ -45,11 +45,11 @@ template AsyncOperationSPtr FailoverManagerStore::BeginUpdateData<ServiceType>(S
 template AsyncOperationSPtr FailoverManagerStore::BeginUpdateData<FailoverUnit>(FailoverUnit & data, AsyncCallback const& callback, AsyncOperationSPtr const& state) const;
 template AsyncOperationSPtr FailoverManagerStore::BeginUpdateData<NodeInfo>(NodeInfo & data, AsyncCallback const& callback, AsyncOperationSPtr const& state) const;
 
-template ErrorCode FailoverManagerStore::EndUpdateData<ApplicationInfo>(ApplicationInfo & data, AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::EndUpdateData<ServiceInfo>(ServiceInfo & data, AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::EndUpdateData<ServiceType>(ServiceType & data, AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::EndUpdateData<FailoverUnit>(FailoverUnit & data, AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::EndUpdateData<NodeInfo>(NodeInfo & data, AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const;
+template ErrorCode FailoverManagerStore::EndUpdateData<ApplicationInfo>(ApplicationInfo & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::EndUpdateData<ServiceInfo>(ServiceInfo & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::EndUpdateData<ServiceType>(ServiceType & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::EndUpdateData<FailoverUnit>(FailoverUnit & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::EndUpdateData<NodeInfo>(NodeInfo & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const;
 
 
 template ErrorCode FailoverManagerStore::LoadAll<vector<std::shared_ptr<NIMNetworkNodeAllocationStoreData>>>(vector<std::shared_ptr<NIMNetworkNodeAllocationStoreData>> & data) const;
@@ -57,10 +57,10 @@ template ErrorCode FailoverManagerStore::LoadAll<vector<std::shared_ptr<NIMNetwo
 template ErrorCode FailoverManagerStore::LoadAll<vector<NIMNetworkMACAddressPoolStoreDataSPtr>>(vector<NIMNetworkMACAddressPoolStoreDataSPtr> & data) const;
 template ErrorCode FailoverManagerStore::LoadAll<vector<NIMNetworkIPv4AddressPoolStoreDataSPtr>>(vector<NIMNetworkIPv4AddressPoolStoreDataSPtr> & data) const;
 
-template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkNodeAllocationStoreData>(NIMNetworkNodeAllocationStoreData & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkDefinitionStoreData>(NIMNetworkDefinitionStoreData & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkMACAddressPoolStoreData>(NIMNetworkMACAddressPoolStoreData & data, /* [out] */ int64 & commitDuration) const;
-template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkIPv4AddressPoolStoreData>(NIMNetworkIPv4AddressPoolStoreData & data, /* [out] */ int64 & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkNodeAllocationStoreData>(NIMNetworkNodeAllocationStoreData & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkDefinitionStoreData>(NIMNetworkDefinitionStoreData & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkMACAddressPoolStoreData>(NIMNetworkMACAddressPoolStoreData & data, /* [out] */ std::int64_t & commitDuration) const;
+template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkIPv4AddressPoolStoreData>(NIMNetworkIPv4AddressPoolStoreData & data, /* [out] */ std::int64_t & commitDuration) const;
 
 
 StringLiteral const TraceStore("Store");
@@ -207,7 +207,7 @@ ErrorCode FailoverManagerStore::LoadAll(T & data) const
 }
 
 template <class T>
-ErrorCode FailoverManagerStore::UpdateData(T & data, /* [out] */ int64 & commitDuration) const
+ErrorCode FailoverManagerStore::UpdateData(T & data, /* [out] */ std::int64_t & commitDuration) const
 {
     Stopwatch stopwatch;
     stopwatch.Start();
@@ -218,7 +218,7 @@ ErrorCode FailoverManagerStore::UpdateData(T & data, /* [out] */ int64 & commitD
     {
         error = UpdateData(tx, data);
 
-        int64 operationLSN = 0;
+        std::int64_t operationLSN = 0;
 
         if (error.IsSuccess())
         {
@@ -301,12 +301,12 @@ AsyncOperationSPtr FailoverManagerStore::BeginUpdateData(
 }
 
 template <typename TData>
-ErrorCode FailoverManagerStore::EndUpdateData(TData & data, AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const
+ErrorCode FailoverManagerStore::EndUpdateData(TData & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const
 {
     unique_ptr<OperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>> context = updateOperation->PopOperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>();
     if (context)
     {
-        int64 operationLSN = 0;
+        std::int64_t operationLSN = 0;
 
         ErrorCode error = context->Context.first->EndCommit(updateOperation, operationLSN);
 
@@ -526,13 +526,13 @@ ErrorCode FailoverManagerStore::EndUpdateServiceAndFailoverUnits(
     ServiceTypeSPtr const& serviceType,
     ServiceInfo & serviceInfo,
     vector<FailoverUnitUPtr> const& failoverUnits,
-    /* [out] */ int64 & commitDuration) const
+    /* [out] */ std::int64_t & commitDuration) const
 {
     unique_ptr<OperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>> context = operation->PopOperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>();
 
     if (context)
     {
-        int64 operationLSN = 0;
+        std::int64_t operationLSN = 0;
 
         ErrorCode error = context->Context.first->EndCommit(operation, operationLSN);
 
@@ -578,7 +578,7 @@ ErrorCode FailoverManagerStore::DeleteInBuildFailoverUnitAndUpdateFailoverUnit(I
             error = TryDeleteData(tx, InBuildFailoverUnitType, failoverUnitId, inBuildFailoverUnit->OperationLSN);
         }
 
-        int64 operationLSN = 0;
+        std::int64_t operationLSN = 0;
 
         if (error.IsSuccess())
         {
@@ -768,7 +768,7 @@ ErrorCode FailoverManagerStore::UpdateNodes(vector<NodeInfoSPtr> & nodes) const
         }
     }
 
-    int64 operationLSN = 0;
+    std::int64_t operationLSN = 0;
 
     if (error.IsSuccess())
     {
@@ -863,7 +863,7 @@ ErrorCode FailoverManagerStore::TryUpdateData(
     T const & data, 
     wstring const & type, 
     wstring const & key, 
-    int64 currentSequenceNumber) const
+    std::int64_t currentSequenceNumber) const
 {                       
     RootedStoreSPtr rootedStoreSPtr;
     auto error = this->TryGetStore(rootedStoreSPtr);
@@ -893,7 +893,7 @@ ErrorCode FailoverManagerStore::TryDeleteData(
     IStoreBase::TransactionSPtr const & tx, 
     wstring const & type, 
     wstring const & key, 
-    int64 currentSequenceNumber) const
+    std::int64_t currentSequenceNumber) const
 {                       
     RootedStoreSPtr rootedStoreSPtr;
     auto error = this->TryGetStore(rootedStoreSPtr);
@@ -918,7 +918,7 @@ ErrorCode FailoverManagerStore::ReadCurrentData(IStoreBase::EnumerationSPtr cons
         return error;
     }
 
-    int64 operationLSN;
+    std::int64_t operationLSN;
     if (!(error = enumeration->CurrentOperationLSN(operationLSN)).IsSuccess())
     {
         return error;

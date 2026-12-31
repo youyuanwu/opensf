@@ -5,7 +5,6 @@
 
 #include "Common/DateTime.h"
 
-#include "Common/IntegerTypes.h"
 #include "Common/Parse.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
@@ -17,13 +16,13 @@ import opensf.os.system;
 namespace Common
 {
     DateTime const DateTime::Zero = DateTime(0);
-    DateTime const DateTime::MaxValue = DateTime(std::numeric_limits<int64>::max());
+    DateTime const DateTime::MaxValue = DateTime(std::numeric_limits<std::int64_t>::max());
     namespace
     {
-        constexpr int64 UnixEpochSeconds = 11644473600LL;
+        constexpr std::int64_t UnixEpochSeconds = 11644473600LL;
     }
 
-    DateTime DateTime::FromUnixTime(int64 seconds, int64 nanoseconds)
+    DateTime DateTime::FromUnixTime(std::int64_t seconds, std::int64_t nanoseconds)
     {
         return DateTime((seconds + UnixEpochSeconds) * TimeSpan::TicksPerSecond + nanoseconds / 100);
     }
@@ -158,9 +157,9 @@ namespace Common
     }
 
 
-    int64 DateTime::SafeAdd (int64 lhsTicks, int64 rhsTicks) const
+    std::int64_t DateTime::SafeAdd (std::int64_t lhsTicks, std::int64_t rhsTicks) const
     {
-        int64 tempTicks = lhsTicks + rhsTicks;
+        std::int64_t tempTicks = lhsTicks + rhsTicks;
         if (tempTicks < 0) 
         {
             tempTicks = 1; // we don't want to kill cluster service if they adjust machine clock

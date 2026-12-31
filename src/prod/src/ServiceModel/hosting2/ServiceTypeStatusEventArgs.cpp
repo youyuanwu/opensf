@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -15,7 +14,7 @@ using namespace ServiceModel;
 using namespace Hosting2;
 
 ServiceTypeStatusEventArgs::ServiceTypeStatusEventArgs(
-    uint64 const sequenceNumber, 
+    std::uint64_t const sequenceNumber,
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext activationContext,
     wstring const & servicePackagePublicActivationId)

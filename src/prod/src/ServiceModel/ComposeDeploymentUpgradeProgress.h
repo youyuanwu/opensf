@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ComposeDeploymentUpgradeProgress
@@ -37,7 +39,7 @@ namespace ServiceModel
                 std::wstring && inProgressUpgradeDomain,
                 std::vector<std::wstring> completedUpgradeDomains,
                 std::vector<std::wstring> pendingUpgradeDomains,
-                uint64 upgradeInstance,
+                std::uint64_t upgradeInstance,
                 Common::TimeSpan upgradeDuration,
                 Common::TimeSpan currentUpgradeDomainDuration,
                 std::vector<HealthEvaluation> && unhealthyEvaluations,
@@ -159,7 +161,7 @@ namespace ServiceModel
             std::wstring nextUpgradeDomain_;
             std::vector<std::wstring> completedUpgradeDomains_;
             std::vector<std::wstring> pendingUpgradeDomains_;
-            uint64 upgradeInstance_;
+            std::uint64_t upgradeInstance_;
             Common::TimeSpan upgradeDuration_;
             Common::TimeSpan currentUpgradeDomainDuration_;
             std::vector<ServiceModel::HealthEvaluation> unhealthyEvaluations_;

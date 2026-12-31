@@ -136,7 +136,7 @@ struct ComReplicateJobPtr
             replicaManager.EndpointUniqueId.PartitionId,
             replicaManager.EndpointUniqueId,
             operation_->SequenceNumber,
-            static_cast<uint64>(sessions_.size()));
+            static_cast<std::uint64_t>(sessions_.size()));
         
         for(auto const &r: sessions_)
         {
@@ -513,8 +513,8 @@ public:
         /* [in] */ ReplicationSessionVector const & pc,
         /* [in] */ FABRIC_SEQUENCE_NUMBER const & firstLsn,
         /* [in] */ FABRIC_SEQUENCE_NUMBER const & lastLsn,
-        /* [in] */ uint const & queueUsage,
-        /* [in] */ uint const & queueUsageThreshold)
+        /* [in] */ unsigned int const & queueUsage,
+        /* [in] */ unsigned int const & queueUsageThreshold)
     {
         std::wstring content;
         Common::StringWriter writer(content);
@@ -839,7 +839,7 @@ void ReplicaManager::CloseInnerObjects(bool isCreatingSecondary)
     ReplicatorEventSource::Events->PrimaryReplicateCancel(
         partitionId_,
         endpointUniqueId_, 
-        static_cast<uint64>(replOps.size()));
+        static_cast<std::uint64_t>(replOps.size()));
 
     for (auto const & pair : replOps)
     {
@@ -1346,7 +1346,7 @@ ErrorCode ReplicaManager::UpdateConfiguration(
             this->partitionId_,
             this->endpointUniqueId_,
             (secondary.first)->ReplicaId,
-            static_cast<uint64>(secondary.second.size()));
+            static_cast<std::uint64_t>(secondary.second.size()));
         (secondary.first)->AddReplicateOperations(secondary.second, currentCompletedLsn);
     }
        
@@ -1359,8 +1359,8 @@ bool ReplicaManager::HasEnoughReplicas(
 {
     if (writeQuorum > 1)
     {
-        uint64 activeReplicaQuorum = static_cast<uint64>(writeQuorum - 1);
-        uint64 activeReplicaCount = static_cast<uint64>(replicas.size());
+        std::uint64_t activeReplicaQuorum = static_cast<std::uint64_t>(writeQuorum - 1);
+        std::uint64_t activeReplicaCount = static_cast<std::uint64_t>(replicas.size());
         // Check whether there are enough replicas for quorum in current configuration
         if (activeReplicaQuorum > activeReplicaCount)
         {
@@ -1843,7 +1843,7 @@ ErrorCode ReplicaManager::AddReplicateOperation(
     /* [out] */ bool & operationCommitted,
     /* [out] */ ComOperationCPtr & opComPtr)
 {
-    uint replicationQueueUsagePercent = 0;
+    unsigned int replicationQueueUsagePercent = 0;
     
     auto error = AddReplicateOperationPrivate(
         thisSPtr,
@@ -1873,7 +1873,7 @@ ErrorCode ReplicaManager::AddReplicateOperation(
 //  https://microsoft.sharepoint.com/teams/WindowsFabric/_layouts/OneNote.aspx?id=%2Fteams%2FWindowsFabric%2FNotebooks%2FV2%2FFailover%2FFailover&wd=target%28V1Replicator.one%7C386E56AB-8E09-46E9-A94E-4A2AC457BA81%2FSlow%20Active%20Secondary%20Detection%20and%20Mitigation%7C5E48B351-015A-4EB1-AD1B-E001395F9C28%2F%29
 //  onenote:https://microsoft.sharepoint.com/teams/WindowsFabric/Notebooks/V2/Failover/Failover/V1Replicator.one#Slow%20Active%20Secondary%20Detection%20and%20Mitigation&section-id={386E56AB-8E09-46E9-A94E-4A2AC457BA81}&page-id={5E48B351-015A-4EB1-AD1B-E001395F9C28}&end
 // ***************************************************************************************************************************
-void ReplicaManager::FaultSlowActiveSecondaryReplicasIfPossible(uint replicationQueueUsagePercent)
+void ReplicaManager::FaultSlowActiveSecondaryReplicasIfPossible(unsigned int replicationQueueUsagePercent)
 {
     ReplicationSessionSPtr toBeRestartedReplica = nullptr;
     StandardDeviation avgReceiveAckDuration, avgApplyAckDuration;
@@ -1892,7 +1892,7 @@ void ReplicaManager::FaultSlowActiveSecondaryReplicasIfPossible(uint replication
         ReplicationSessionVector nonFaultedActiveReplicas = Helpers::GetActiveReplicasThatAreNotFaultedDueToSlowProgress(activeReplicas_);
 
         // CHECK 2 - Ensure taking down a secondary will NOT result in WQL
-        if (nonFaultedActiveReplicas.size() < writeQuorum_ + static_cast<uint>(config_->ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness)) // use config object as it is a dynamic config
+        if (nonFaultedActiveReplicas.size() < writeQuorum_ + static_cast<unsigned int>(config_->ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness)) // use config object as it is a dynamic config
         {
             // If taking down an active replica will cause write quorum loss, return
             // Also, return if user has configured a min number of replicas greater than write quorum to be in the set even though they are slow
@@ -1951,7 +1951,7 @@ void ReplicaManager::FaultSlowActiveSecondaryReplicasIfPossible(uint replication
         {
             AcquireWriteLock grab(lock_);
  
-            auto newReplicationQueueUsagePercent = (uint)perfCounters_->ReplicationQueueFullPercentage.Value;
+            auto newReplicationQueueUsagePercent = (unsigned int)perfCounters_->ReplicationQueueFullPercentage.Value;
 
             if (newReplicationQueueUsagePercent < config_->SlowActiveSecondaryRestartAtQueueUsagePercent)
             {
@@ -1972,7 +1972,7 @@ void ReplicaManager::FaultSlowActiveSecondaryReplicasIfPossible(uint replication
             }
 
             UpdateProgressPrivateCallerHoldsLock(false);
-            newReplicationQueueUsagePercent = (uint)perfCounters_->ReplicationQueueFullPercentage.Value;
+            newReplicationQueueUsagePercent = (unsigned int)perfCounters_->ReplicationQueueFullPercentage.Value;
 
             ReplicatorEventSource::Events->PrimaryCleanupQueueDueToSlowSecondary(
                 partitionId_,
@@ -1985,7 +1985,7 @@ void ReplicaManager::FaultSlowActiveSecondaryReplicasIfPossible(uint replication
     }
 }
 
-void ReplicaManager::FaultSlowIdleReplicasIfPossible(uint replicationQueueUsagePercent)
+void ReplicaManager::FaultSlowIdleReplicasIfPossible(unsigned int replicationQueueUsagePercent)
 {
     FABRIC_SEQUENCE_NUMBER lastReplicationSequenceNumber;
     ReplicationSessionVector nonFaultedIdleReplicas;
@@ -2007,14 +2007,14 @@ void ReplicaManager::FaultSlowIdleReplicasIfPossible(uint replicationQueueUsageP
         return;
     }
 
-    uint newReplicationQueueUsagePercent = replicationQueueUsagePercent;
+    unsigned int newReplicationQueueUsagePercent = replicationQueueUsagePercent;
 
     // First, check if extending the replication LSN of build completion helps in clearing out the queue
     if (Helpers::UpdateLastReplicationLSNsForIdleReplicas(nonFaultedIdleReplicas, lastReplicationSequenceNumber))
     {
         // There was atleast 1 idle, whose replicationLSN was increased. Lets try to updateprogress
         UpdateProgress();
-        newReplicationQueueUsagePercent = (uint)perfCounters_->ReplicationQueueFullPercentage.Value;
+        newReplicationQueueUsagePercent = (unsigned int)perfCounters_->ReplicationQueueFullPercentage.Value;
 
         ReplicatorEventSource::Events->PrimaryCleanupQueueDueToSlowIdle(
             partitionId_,
@@ -2026,7 +2026,7 @@ void ReplicaManager::FaultSlowIdleReplicasIfPossible(uint replicationQueueUsageP
     }
 
     bool faultedIdleReplicas = false;
-    if (newReplicationQueueUsagePercent < static_cast<uint>(config_->SlowIdleRestartAtQueueUsagePercent))
+    if (newReplicationQueueUsagePercent < static_cast<unsigned int>(config_->SlowIdleRestartAtQueueUsagePercent))
     {
         // We have either cleared up some items or the user has disabled faulting idle replicas. So return back
         return;
@@ -2066,7 +2066,7 @@ void ReplicaManager::FaultSlowIdleReplicasIfPossible(uint replicationQueueUsageP
     {
         // There was atleast 1 idle faulted. Update progress to check if it clears out the replication queue
         UpdateProgress();
-        newReplicationQueueUsagePercent = (uint)perfCounters_->ReplicationQueueFullPercentage.Value;
+        newReplicationQueueUsagePercent = (unsigned int)perfCounters_->ReplicationQueueFullPercentage.Value;
 
         ReplicatorEventSource::Events->PrimaryCleanupQueueDueToSlowIdle(
             partitionId_,
@@ -2081,7 +2081,7 @@ void ReplicaManager::FaultSlowIdleReplicasIfPossible(uint replicationQueueUsageP
 ErrorCode ReplicaManager::AddReplicateOperationPrivate(
     AsyncOperationSPtr const & thisSPtr,
     ComPointer<IFabricOperationData> && comOperationPointer,
-    /* [out] */ uint & replicationQueueUsagePercent,
+    /* [out] */ unsigned int & replicationQueueUsagePercent,
     /* [out] */ bool & operationCommitted,
     /* [out] */ ComOperationCPtr & opComPtr)
 {
@@ -2112,7 +2112,7 @@ ErrorCode ReplicaManager::AddReplicateOperationPrivate(
             epoch_,
             opComPtr);
         
-        replicationQueueUsagePercent = (uint)perfCounters_->ReplicationQueueFullPercentage.Value;
+        replicationQueueUsagePercent = (unsigned int)perfCounters_->ReplicationQueueFullPercentage.Value;
 
         if (replicationQueueUsagePercent >= config_->QueueHealthWarningAtUsagePercent)
         {
@@ -2123,7 +2123,7 @@ ErrorCode ReplicaManager::AddReplicateOperationPrivate(
                 replicationQueueManager_.FirstLSNInReplicationQueue,
                 replicationQueueManager_.GetLastSequenceNumber(),
                 replicationQueueUsagePercent,
-                static_cast<uint>(config_->QueueHealthWarningAtUsagePercent));
+                static_cast<unsigned int>(config_->QueueHealthWarningAtUsagePercent));
 
             healthReporter_->ScheduleWarningReport(desc);
         }
@@ -2665,10 +2665,10 @@ std::string ReplicaManager::AddField(Common::TraceEvent & traceEvent, std::strin
     std::string format = "\r\nAvgReceiveDur={0}ms (SD={1}ms), AvgApplyDur={2}ms (SD={3}ms) \r\nactive:\r\n{4}\r\nidle:\r\n{5}\r\nprevious:\r\n{6}\r\n";
     size_t index = 0;
 
-    traceEvent.AddEventField<int64>(format, name + ".avgReceiveAckDur", index);
-    traceEvent.AddEventField<int64>(format, name + ".receiveAckSD", index);
-    traceEvent.AddEventField<int64>(format, name + ".avgApplyAckDur", index);
-    traceEvent.AddEventField<int64>(format, name + ".applyAckSD", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".avgReceiveAckDur", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".receiveAckSD", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".avgApplyAckDur", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".applyAckSD", index);
     traceEvent.AddEventField<ReplicationSessionVector>(format, name + ".active", index);
     traceEvent.AddEventField<ReplicationSessionVector>(format, name + ".idle", index);
     traceEvent.AddEventField<ReplicationSessionVector>(format, name + ".previous", index);
@@ -2697,10 +2697,10 @@ void ReplicaManager::FillEventData(Common::TraceEventContext & context) const
             true);
     }
 
-    context.WriteCopy<int64>(receiveAck.Average.TotalMilliseconds());
-    context.WriteCopy<int64>(receiveAck.StdDev.TotalMilliseconds());
-    context.WriteCopy<int64>(applyAck.Average.TotalMilliseconds());
-    context.WriteCopy<int64>(applyAck.StdDev.TotalMilliseconds());
+    context.WriteCopy<std::int64_t>(receiveAck.Average.TotalMilliseconds());
+    context.WriteCopy<std::int64_t>(receiveAck.StdDev.TotalMilliseconds());
+    context.WriteCopy<std::int64_t>(applyAck.Average.TotalMilliseconds());
+    context.WriteCopy<std::int64_t>(applyAck.StdDev.TotalMilliseconds());
     context.Write<ReplicationSessionVector>(activeReplicas_);
     context.Write<ReplicationSessionVector>(idleReplicas_);
     context.Write<ReplicationSessionVector>(previousActiveReplicas_);

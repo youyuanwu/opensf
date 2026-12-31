@@ -37,7 +37,7 @@ Common::ErrorCode UploadChunkContentRequest::InitializeBuffer()
     std::vector<Common::const_buffer> buffers;
     if (chunkContentMessage_->GetBody(buffers))
     {
-        uint64 chunkSize = uploadChunkContentDescription_.StartPosition != uploadChunkContentDescription_.EndPosition ?
+        std::uint64_t chunkSize = uploadChunkContentDescription_.StartPosition != uploadChunkContentDescription_.EndPosition ?
             (uploadChunkContentDescription_.EndPosition - uploadChunkContentDescription_.StartPosition + 1) : 0;
 
         chunkContent_.reserve(chunkSize);
@@ -63,7 +63,7 @@ Common::ErrorCode UploadChunkContentRequest::InitializeBuffer()
 
 void UploadChunkContentRequest::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
-    uint64 chunkSize = uploadChunkContentDescription_.StartPosition != uploadChunkContentDescription_.EndPosition ?
+    std::uint64_t chunkSize = uploadChunkContentDescription_.StartPosition != uploadChunkContentDescription_.EndPosition ?
         (uploadChunkContentDescription_.EndPosition - uploadChunkContentDescription_.StartPosition + 1) : 0;
 
     w.Write("UploadChunkContentRequest{ChunkContentSize={0},SessionId={1},StartPosition={2},EndPosition={3}}", chunkSize, uploadChunkContentDescription_.SessionId, uploadChunkContentDescription_.StartPosition, uploadChunkContentDescription_.EndPosition);

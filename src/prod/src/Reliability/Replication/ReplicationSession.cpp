@@ -278,7 +278,7 @@ void ReplicationSession::FaultReplicaMessageSender(Common::TimerSPtr const & tim
         -1,
         L"NA",
         message->MessageId.Guid,
-        static_cast<uint32>(message->MessageId.Index));
+        static_cast<std::uint32_t>(message->MessageId.Index));
 
     SendTransportMessage(induceFaultHeadersSPtr_, move(message), true);
 }
@@ -386,7 +386,7 @@ bool ReplicationSession::SendStartCopyMessage(
         replicationStartSequenceNumber,
         replicationOperations_,
         message->MessageId.Guid,
-        static_cast<uint32>(message->MessageId.Index));
+        static_cast<std::uint32_t>(message->MessageId.Index));
 
     return SendTransportMessage(startCopyHeadersSPtr_, move(message), false);
 }
@@ -412,7 +412,7 @@ bool ReplicationSession::SendCopyOperation(
             operationPtr->SequenceNumber,
             copySender_.ToString(),
             message->MessageId.Guid,
-            static_cast<uint32>(message->MessageId.Index));
+            static_cast<std::uint32_t>(message->MessageId.Index));
     }
     else
     {
@@ -424,7 +424,7 @@ bool ReplicationSession::SendCopyOperation(
             operationPtr->SequenceNumber,
             copySender_.ToString(),
             message->MessageId.Guid,
-            static_cast<uint32>(message->MessageId.Index));
+            static_cast<std::uint32_t>(message->MessageId.Index));
     }
 
     return SendTransportMessage(copyOperationHeadersSPtr_, move(message), true);
@@ -449,7 +449,7 @@ bool ReplicationSession::SendReplicateOperation(
         operationPtr->SequenceNumber,
         replicationOperations_,
         message->MessageId.Guid,
-        static_cast<uint32>(message->MessageId.Index));
+        static_cast<std::uint32_t>(message->MessageId.Index));
 
     return SendTransportMessage(replicationOperationHeadersSPtr_, move(message), true);
 }
@@ -465,7 +465,7 @@ bool ReplicationSession::SendRequestAck()
         -1,
         replicationOperations_,
         message->MessageId.Guid,
-        static_cast<uint32>(message->MessageId.Index));
+        static_cast<std::uint32_t>(message->MessageId.Index));
 
     return SendTransportMessage(requestAckHeadersSPtr_, move(message), false);
 }
@@ -498,7 +498,7 @@ bool ReplicationSession::SendCopyContextAck(bool shouldTrace)
             lastCompletedLSN,
             errorCodeValue == 0 ? copySender_.ToString() : L"error",
             message->MessageId.Guid,
-            static_cast<uint32>(message->MessageId.Index));
+            static_cast<std::uint32_t>(message->MessageId.Index));
     }
     else
     {
@@ -510,7 +510,7 @@ bool ReplicationSession::SendCopyContextAck(bool shouldTrace)
             lastCompletedLSN,
             errorCodeValue == 0 ? copySender_.ToString() : L"error",
             message->MessageId.Guid,
-            static_cast<uint32>(message->MessageId.Index));
+            static_cast<std::uint32_t>(message->MessageId.Index));
     }
 
     return SendTransportMessage(copyContextAckOperationHeadersSPtr_, move(message), false);
@@ -562,7 +562,7 @@ void ReplicationSession::WriteTo(/* [in] */ Common::TextWriter & w, Common::Form
         isActiveFaultedDueToSlowProgress_.load());
 }
 
-void ReplicationSession::WriteToEtw(uint16 contextSequenceId) const
+void ReplicationSession::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReplicatorEventSource::Events->ReplicationSessionTrace(
         contextSequenceId,

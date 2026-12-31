@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "BalanceChecker.h"
 #include "ApplicationReservedLoads.h"
 #include "ServicePackagePlacement.h"
@@ -86,7 +88,7 @@ namespace Reliability
             PartitionClosureUPtr const& partitionClosure_;
 
             std::vector<ServicePackageEntry> servicePackageEntries_;
-            std::map<uint64, ServicePackageEntry const*> servicePackageDict_;
+            std::map<std::uint64_t, ServicePackageEntry const*> servicePackageDict_;
 
             std::vector<ServiceEntry> serviceEntries_;
             Uint64UnorderedMap<ServiceEntry *> serviceEntryDict_;
@@ -109,7 +111,7 @@ namespace Reliability
 
             // Makes temporary cache of services that use quorum based logic.
             // Takes into account only services that have a partition in closure.
-            std::set<uint64> quorumBasedServicesTempCache_;
+            std::set<std::uint64_t> quorumBasedServicesTempCache_;
 
             // Count of InBuild replicas per node
             InBuildCountPerNode inBuildCountPerNode_;

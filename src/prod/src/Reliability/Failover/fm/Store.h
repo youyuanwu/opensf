@@ -5,6 +5,8 @@
 
 
 #pragma once
+
+#include <cstdint>
 #include <memory>
 
 namespace Reliability
@@ -35,7 +37,7 @@ namespace Reliability
             Common::ErrorCode LoadAll(T & data) const;
 
             template <class T>
-            Common::ErrorCode UpdateData(T & data, /* [out] */ int64 & commitDuration) const;
+            Common::ErrorCode UpdateData(T & data, /* [out] */ std::int64_t & commitDuration) const;
 
             template <class T>
             Common::ErrorCode UpdateData(Store::IStoreBase::TransactionSPtr const& tx, T & data) const;
@@ -47,7 +49,7 @@ namespace Reliability
                 Common::AsyncOperationSPtr const& state) const;
 
             template <typename TData>
-            Common::ErrorCode EndUpdateData(TData & data, Common::AsyncOperationSPtr const& updateOperation, /* [out] */ int64 & commitDuration) const;
+            Common::ErrorCode EndUpdateData(TData & data, Common::AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const;
 
             Common::ErrorCode GetKeyValues(/* [out] */ std::map<std::wstring, std::wstring>& keyValues) const;
             Common::ErrorCode UpdateKeyValue(std::wstring const& key, std::wstring const& value) const;
@@ -68,7 +70,7 @@ namespace Reliability
                 ServiceTypeSPtr const& serviceType,
                 ServiceInfo & serviceInfo,
                 std::vector<FailoverUnitUPtr> const& failoverUnits,
-                /* [out] */ int64 & commitDuration) const;
+                /* [out] */ std::int64_t & commitDuration) const;
 
             Common::ErrorCode DeleteInBuildFailoverUnitAndUpdateFailoverUnit(
                 InBuildFailoverUnitUPtr const& inBuildFailoverUnit,
@@ -193,13 +195,13 @@ namespace Reliability
                 T const & data, 
                 std::wstring const & type, 
                 std::wstring const & key, 
-                int64 currentSequenceNumber) const;
+                std::int64_t currentSequenceNumber) const;
 
             Common::ErrorCode TryDeleteData(
                 Store::IStoreBase::TransactionSPtr const & txSPtr, 
                 std::wstring const & type, 
                 std::wstring const & key, 
-                int64 currentSequenceNumber) const;
+                std::int64_t currentSequenceNumber) const;
 
             Common::ErrorCode TryGetStore(/* [out] */ RootedStoreSPtr &) const;
 

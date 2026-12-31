@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 
 import std;
@@ -476,7 +475,7 @@ void ApplicationServiceTemplateDescription::PlacementPoliciesToPlacementConstrai
     {
         if (!Common::ServicePlacementPolicyHelper::IsValidPlacementPolicyType(itMap->first))
         {
-            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<uint32>(itMap->first));
+            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<std::uint32_t>(itMap->first));
         }
 
         if (!placementConstraints.empty())

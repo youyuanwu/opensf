@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -26,8 +25,8 @@ RolloutVersion::RolloutVersion()
 }
 
 RolloutVersion::RolloutVersion(
-    uint32 major,
-    uint32 minor)
+    std::uint32_t major,
+    std::uint32_t minor)
     : major_(major)
     , minor_(minor)
 {
@@ -145,7 +144,7 @@ ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, 
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(rolloutVersionString, tokens, L".");
 
-    uint32 majorVersion, minorVersion;
+    std::uint32_t majorVersion, minorVersion;
     if (tokens.size() == 2 &&
         StringUtility::TryFromWString(tokens[0], majorVersion) &&
         StringUtility::TryFromWString(tokens[1], minorVersion))
@@ -162,13 +161,13 @@ ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, 
 
 std::string RolloutVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<uint32>(name + ".major");
-    traceEvent.AddField<uint32>(name + ".minor");
+    traceEvent.AddField<std::uint32_t>(name + ".major");
+    traceEvent.AddField<std::uint32_t>(name + ".minor");
     return "{0}:{1}";
 }
 
 void RolloutVersion::FillEventData(Common::TraceEventContext & context) const
 {
-    context.WriteCopy<uint32>(static_cast<uint32>(major_));
-    context.WriteCopy<uint32>(static_cast<uint32>(minor_));
+    context.WriteCopy<std::uint32_t>(static_cast<std::uint32_t>(major_));
+    context.WriteCopy<std::uint32_t>(static_cast<std::uint32_t>(minor_));
 }

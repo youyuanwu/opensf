@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class CheckSequencePropertyBatchOperationDescription : public PropertyBatchOperationDescription
@@ -20,7 +22,7 @@ namespace Naming
 
         CheckSequencePropertyBatchOperationDescription(
             std::wstring const & propertyName,
-            int64 sequenceNumber)
+            std::int64_t sequenceNumber)
             : PropertyBatchOperationDescription(FABRIC_PROPERTY_BATCH_OPERATION_KIND_CHECK_SEQUENCE, propertyName)
             , sequenceNumber_(sequenceNumber)
         {
@@ -37,8 +39,8 @@ namespace Naming
             return Common::ErrorCodeValue::InvalidArgument;
         }
         
-        __declspec(property(get=get_SequenceNumber)) int64 SequenceNumber;
-        int64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec(property(get=get_SequenceNumber)) std::int64_t SequenceNumber;
+        std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY_CHAIN()
@@ -46,7 +48,7 @@ namespace Naming
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        int64 sequenceNumber_;
+        std::int64_t sequenceNumber_;
     };
 
     using CheckSequencePropertyBatchOperationDescriptionSPtr = std::shared_ptr<CheckSequencePropertyBatchOperationDescription>;

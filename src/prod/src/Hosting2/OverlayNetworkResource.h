@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 
 namespace Hosting2
@@ -22,12 +23,12 @@ namespace Hosting2
 
     public:
         OverlayNetworkResource(
-            uint ipAddress,
-            uint64 macAddress);
+            unsigned int ipAddress,
+            std::uint64_t macAddress);
 
         OverlayNetworkResource(
-            uint ipAddress,
-            uint64 macAddress,
+            unsigned int ipAddress,
+            std::uint64_t macAddress,
             std::wstring reservationId);
 
         OverlayNetworkResource(
@@ -36,11 +37,11 @@ namespace Hosting2
 
         virtual ~OverlayNetworkResource() {};
 
-        __declspec(property(get = get_IPV4Address)) uint IPV4Address;
-        uint get_IPV4Address() const { return this->IPV4Address_; }
+        __declspec(property(get = get_IPV4Address)) unsigned int IPV4Address;
+        unsigned int get_IPV4Address() const { return this->IPV4Address_; }
 
-        __declspec(property(get = get_MacAddress)) uint64 MacAddress;
-        uint64 get_MacAddress() const { return this->macAddress_; }
+        __declspec(property(get = get_MacAddress)) std::uint64_t MacAddress;
+        std::uint64_t get_MacAddress() const { return this->macAddress_; }
 
         __declspec(property(get = get_ReservationId, put = set_ReservationId)) const std::wstring &ReservationId;
         const std::wstring &get_ReservationId() const { return this->reservationId_; }
@@ -74,8 +75,8 @@ namespace Hosting2
         std::wstring FormatAsString();
 
     private:
-        uint IPV4Address_;
-        uint64 macAddress_;
+        unsigned int IPV4Address_;
+        std::uint64_t macAddress_;
         std::wstring reservationId_;
     };
 }

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ScenarioTypes.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.tracing;
@@ -116,12 +117,12 @@ protected:
         Test.ProcessRAPMessageAndDrain<MessageType::ReplicaCloseReply>(ft_, wformatString("000/411 [N/P RD U 1:{0}] {1} {2}", 1, errorCode.ReadValue(), flags));
     }
 
-    void ProcessReplicaCloseReply(ProxyMessageFlags::Enum flags, int64 instance)
+    void ProcessReplicaCloseReply(ProxyMessageFlags::Enum flags, std::int64_t instance)
     {
         ProcessReplicaCloseReply(flags, instance, 411);
     }
 
-    void ProcessReplicaCloseReply(ProxyMessageFlags::Enum flags, int64 instance, int epoch)
+    void ProcessReplicaCloseReply(ProxyMessageFlags::Enum flags, std::int64_t instance, int epoch)
     {
         Test.ProcessRAPMessageAndDrain<MessageType::ReplicaCloseReply>(ft_, wformatString("000/{2} [N/P RD U 1:{0}] Success {1}", instance, flags, epoch));
     }
@@ -181,7 +182,7 @@ protected:
         ValidateDeleteReplicaReply(1);
     }
 
-    void ValidateDeleteReplicaReply(int64 instance)
+    void ValidateDeleteReplicaReply(std::int64_t instance)
     {
         Test.ValidateFMMessage<MessageType::DeleteReplicaReply>(ft_, wformatString("000/411 [N/N DD D 1:{0} n] Success", instance));
     }
@@ -254,7 +255,7 @@ protected:
         ValidateReplicaDropped(1);
     }
 
-    void ValidateReplicaDropped(int64 instance)
+    void ValidateReplicaDropped(std::int64_t instance)
     {
         auto replica = wformatString("{0} 000/000/411 [N/N/N DD D 1:{1} n]", ft_, instance);
         Test.ValidateFMMessage<MessageType::ReplicaUp>(L"false false | {" + replica + L"}");

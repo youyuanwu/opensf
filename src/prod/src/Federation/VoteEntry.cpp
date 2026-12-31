@@ -85,7 +85,7 @@ void VoteEntry::WriteTo(TextWriter& w, FormatOptions const&) const
     w.Write("{0}@{1}", VoteId, siteNode_.Id);
 }
 
-void VoteEntry::WriteToEtw(uint16 contextSequenceId) const
+void VoteEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     VoteManagerEventSource::Events->VoteEntry(
         contextSequenceId,

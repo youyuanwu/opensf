@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TraceEvent.h"
 
 namespace Management
@@ -23,7 +24,7 @@ namespace Management
 
             TaskInstance(
                 std::wstring const & taskId,
-                uint64 instanceId)
+                std::uint64_t instanceId)
                 : taskId_(taskId)
                 , instanceId_(instanceId)
             {
@@ -40,10 +41,10 @@ namespace Management
             }
 
             __declspec(property(get=get_TaskId)) std::wstring const & Id;
-            __declspec(property(get=get_InstanceId)) uint64 Instance;
+            __declspec(property(get=get_InstanceId)) std::uint64_t Instance;
 
             std::wstring const & get_TaskId() const { return taskId_; }
-            uint64 const & get_InstanceId() const { return instanceId_; }
+            std::uint64_t const & get_InstanceId() const { return instanceId_; }
 
             bool operator == (TaskInstance const & other) const
             {
@@ -66,7 +67,7 @@ namespace Management
                 size_t index = 0;
 
                 traceEvent.AddEventField<std::wstring>(format, name + ".id", index);
-                traceEvent.AddEventField<uint64>(format, name + ".instance", index);
+                traceEvent.AddEventField<std::uint64_t>(format, name + ".instance", index);
 
                 return format;
             }
@@ -74,14 +75,14 @@ namespace Management
             void FillEventData(Common::TraceEventContext & context) const
             {
                 context.Write<std::wstring>(taskId_);
-                context.Write<uint64>(instanceId_);
+                context.Write<std::uint64_t>(instanceId_);
             }
 
             FABRIC_FIELDS_02(taskId_, instanceId_);
 
         private:
             std::wstring taskId_;
-            uint64 instanceId_;
+            std::uint64_t instanceId_;
         };
     }
 }

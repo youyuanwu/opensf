@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Timer.h"
 
 namespace Common { class ProcessInfo; }
@@ -36,16 +37,16 @@ namespace Transport
         public:
             SampleHistory();
             void Initialize(size_t samplesPerCycle);
-            int64 AddSample(int64 sample);
+            std::int64_t AddSample(std::int64_t sample);
 
         private:
-            std::vector<int64> data_;
+            std::vector<std::int64_t> data_;
             size_t samplePerEntry_;
             size_t boundaryIndex_;
             size_t index1_;
             size_t index2_;
-            int64 total1_;
-            int64 total2_;
+            std::int64_t total1_;
+            std::int64_t total2_;
         };
 
         friend Common::Global<Throttle> Common::make_global<Throttle>();
@@ -54,7 +55,7 @@ namespace Transport
         void TimerCallback();
         void QueryPerfData();
         void GetMemorySize();
-        void IncreaseMemoryThrottle(int64 baseValue, int64 upperLimit);
+        void IncreaseMemoryThrottle(std::int64_t baseValue, std::int64_t upperLimit);
 
         bool IsThreadThresholdExceeded(Common::Win32Long count);
         bool IsMemoryThresholdExceeded();
@@ -76,12 +77,12 @@ namespace Transport
         Common::TimeSpan memoryThrottleInterval_;
         bool throttleEnabled_;
         int threadCount_;
-        int64 memorySize_;
-        int64 memoryThrottle_;
-        int64 memoryThrottleUpperLimit_;
+        std::int64_t memorySize_;
+        std::int64_t memoryThrottle_;
+        std::int64_t memoryThrottleUpperLimit_;
         double memoryThrottleIncrementRatio_;
-        uint perMonitorTraceRatio_;
-        uint perfQueryCount_;
+        unsigned int perMonitorTraceRatio_;
+        unsigned int perfQueryCount_;
         std::shared_ptr<Common::Timer> monitorTimer_;
         std::shared_ptr<PerfCounters> perfCounters_;
         MUTABLE_RWLOCK(Transport.Throttle, lock_);

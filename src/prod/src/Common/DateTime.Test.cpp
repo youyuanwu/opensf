@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTime.h"
+#include <cstdint>
 #include <string>
-#include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
 
 #include "Common/Random.h"
@@ -21,8 +21,8 @@ namespace Common
     {
     };
 
-    static int64 const TicksPerMillisecond = 10000;
-    static int64 const TicksPerSecond = TicksPerMillisecond * 1000;
+    static std::int64_t const TicksPerMillisecond = 10000;
+    static std::int64_t const TicksPerSecond = TicksPerMillisecond * 1000;
 
     namespace TestDateTimeSuite
     {
@@ -51,9 +51,9 @@ namespace Common
         DateTime dateTime = DateTime::Now();
         TimeSpan timeSpan = TimeSpan::FromSeconds(seconds);
 
-        int64 dateTimeTicks = dateTime.Ticks;
+        std::int64_t dateTimeTicks = dateTime.Ticks;
         DateTime result = dateTime + timeSpan;
-        expect(result.Ticks == (dateTimeTicks + (static_cast<int64>(seconds) * TicksPerSecond))) << fatal;
+        expect(result.Ticks == (dateTimeTicks + (static_cast<std::int64_t>(seconds) * TicksPerSecond))) << fatal;
         
         //Testing checked add
         dateTime = DateTime::MaxValue;
@@ -73,9 +73,9 @@ namespace Common
         DateTime dateTime = DateTime::Now();
         TimeSpan timeSpan = TimeSpan::FromSeconds(seconds);
 
-        int64 dateTimeTicks = dateTime.Ticks;
+        std::int64_t dateTimeTicks = dateTime.Ticks;
         DateTime result = dateTime - timeSpan;
-        expect(result.Ticks == (dateTimeTicks - (static_cast<int64>(seconds) * TicksPerSecond))) << fatal;
+        expect(result.Ticks == (dateTimeTicks - (static_cast<std::int64_t>(seconds) * TicksPerSecond))) << fatal;
 
         //Testing checked subtract
         dateTime = DateTime::MaxValue;

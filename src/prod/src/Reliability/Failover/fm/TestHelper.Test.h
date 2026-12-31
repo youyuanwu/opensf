@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace FailoverManagerUnitTest
 {
     class TestHelper
@@ -20,7 +22,7 @@ namespace FailoverManagerUnitTest
         static void TrimExtraSpaces(std::wstring & s);
 
         static Federation::NodeId CreateNodeId(int id);
-        static Federation::NodeInstance CreateNodeInstance(int id, uint64 instance);
+        static Federation::NodeInstance CreateNodeInstance(int id, std::uint64_t instance);
         static Reliability::FailoverManagerComponent::NodeInfoSPtr CreateNodeInfo(Federation::NodeInstance nodeInstance);
 
         static Reliability::ReplicaStates::Enum ReplicaStateFromString(std::wstring const& value);

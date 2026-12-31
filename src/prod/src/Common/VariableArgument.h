@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <exception>
 #include <map>
 #include <memory>
@@ -19,7 +20,6 @@
 import opensf.fabrictypes;
 import opensf.win32types;
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/ITextWritable.h"
 
@@ -138,8 +138,8 @@ namespace Common
         union Value
         {
             bool valueBool_;
-            int64 valueInt64_;
-            uint64 valueUInt64_;
+            std::int64_t valueInt64_;
+            std::uint64_t valueUInt64_;
             LargeInteger const* valueLargeInteger_;
             Guid const* valueGuid_;
             double valueDouble_;
@@ -160,18 +160,18 @@ namespace Common
     public:
         VariableArgument();
         VariableArgument(bool value);
-        VariableArgument(int64 value);
-        VariableArgument(int32 value);
-        VariableArgument(int16 value);
+        VariableArgument(std::int64_t value);
+        VariableArgument(std::int32_t value);
+        VariableArgument(std::int16_t value);
 #ifndef PLATFORM_UNIX
         // Not needed on Linux since they are not considered a distinct type
         VariableArgument(long value);
         VariableArgument(unsigned long value);
 #endif
-        VariableArgument(uint64 value);
-        VariableArgument(uint16 value);
+        VariableArgument(std::uint64_t value);
+        VariableArgument(std::uint16_t value);
         VariableArgument(unsigned char value);
-        VariableArgument(uint32 value);
+        VariableArgument(std::uint32_t value);
         VariableArgument(LargeInteger const & value);
         VariableArgument(Guid const & value);
         VariableArgument(float value);

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class VoteManager : public Common::TextTraceComponent<Common::TraceTaskCodes::VoteManager>
@@ -48,15 +50,15 @@ namespace Federation
             LeaseWrapper::LeaseAgentInstance const & remote,
             Common::TimeSpan remoteTTL,
             Common::TimeSpan historyNeeded,
-            int64 monitorLeaseInstance,
-            int64 subjectLeaseInstance,
-            int64 extraData,
+            std::int64_t monitorLeaseInstance,
+            std::int64_t subjectLeaseInstance,
+            std::int64_t extraData,
             ArbitrationType::Enum type);
 
         void RemoveArbitrationOperation(ArbitrationOperationSPtr const & operation);
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         int GetSeedNodes(std::vector<NodeId> & seedNodes) const;
 
@@ -72,12 +74,12 @@ namespace Federation
 
         struct DeltaTableEntry
         {
-            DeltaTableEntry(int64 instance, Common::TimeSpan delta, Common::StopwatchTime now)
+            DeltaTableEntry(std::int64_t instance, Common::TimeSpan delta, Common::StopwatchTime now)
                 : Instance(instance), Delta(delta), LastUpdated(now)
             {
             }
 
-            uint64 Instance;
+            std::uint64_t Instance;
             Common::TimeSpan Delta;
             Common::StopwatchTime LastUpdated;
         };

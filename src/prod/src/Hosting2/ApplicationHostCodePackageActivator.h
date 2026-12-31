@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -41,11 +41,11 @@ namespace Hosting2
         virtual void AbortCodePackage(
             std::vector<std::wstring> const & codePackageNames);
 
-        uint64 RegisterCodePackageEventHandler(
+        std::uint64_t RegisterCodePackageEventHandler(
             Common::ComPointer<IFabricCodePackageEventHandler> const & eventHandlerCPtr,
             std::wstring const & sourceId);
 
-        virtual void UnregisterCodePackageEventHandler(uint64 handlerId);
+        virtual void UnregisterCodePackageEventHandler(std::uint64_t handlerId);
 
         void RegisterComCodePackageActivator(
             std::wstring const& sourceId,
@@ -89,7 +89,7 @@ namespace Hosting2
     private:
         Common::RwLock eventHandlersLock_;
         std::vector<std::shared_ptr<EventHandlerInfo>> eventHandlers_;
-        uint64 handlerIdTracker_;
+        std::uint64_t handlerIdTracker_;
         std::map<std::wstring, Common::ReferencePointer<ITentativeApplicationHostCodePackageActivator>> comSourcePointers_;
     };
 }

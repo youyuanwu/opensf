@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class EntityHealthBase
@@ -48,7 +50,7 @@ namespace ServiceModel
         Common::ErrorCode UpdateUnhealthyEvalautionsPerMaxAllowedSize(size_t maxAllowedSize);
 
         virtual void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
-        virtual void WriteToEtw(uint16 contextSequenceId) const;
+        virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
         std::wstring ToString() const;
         std::wstring GetUnhealthyEvaluationDescription() const;
 

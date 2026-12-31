@@ -359,10 +359,10 @@ ErrorCode PrimaryReplicator::UpdateCatchUpReplicaSetConfiguration(
     ReplicatorEventSource::Events->PrimaryUpdateCatchUpConfig(
         partitionId_,
         endpointUniqueId_, 
-        static_cast<uint64>(currentActiveSecondaryReplicas.size()),
-        static_cast<uint64>(currentWriteQuorum),
-        static_cast<uint64>(previousActiveSecondaryReplicas.size()),
-        static_cast<uint64>(previousWriteQuorum));
+        static_cast<std::uint64_t>(currentActiveSecondaryReplicas.size()),
+        static_cast<std::uint64_t>(currentWriteQuorum),
+        static_cast<std::uint64_t>(previousActiveSecondaryReplicas.size()),
+        static_cast<std::uint64_t>(previousWriteQuorum));
     ASSERT_IF(currentWriteQuorum == 1 && currentActiveSecondaryReplicas.size() > 0, "1 write quorum with non-empty current replica set");
 
     if (CheckReportedFault())
@@ -446,8 +446,8 @@ ErrorCode PrimaryReplicator::UpdateCurrentReplicaSetConfiguration(
     ReplicatorEventSource::Events->PrimaryUpdateCurrentConfig(
         partitionId_,
         endpointUniqueId_, 
-        static_cast<uint64>(currentActiveSecondaryReplicas.size()),
-        static_cast<uint64>(currentWriteQuorum));
+        static_cast<std::uint64_t>(currentActiveSecondaryReplicas.size()),
+        static_cast<std::uint64_t>(currentWriteQuorum));
     ASSERT_IF(currentWriteQuorum == 1 && currentActiveSecondaryReplicas.size() > 0, "1 write quorum with non-empty replica set");
 
     if (CheckReportedFault())

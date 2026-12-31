@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace RepairManager
@@ -23,7 +25,7 @@ namespace Management
             DeleteRepairTaskMessageBody(
                 RepairScopeIdentifierBaseSPtr const & scope,
                 std::wstring const & taskId,
-                int64 version)
+                std::int64_t version)
                 : taskId_(taskId)
                 , version_(version)
                 , scope_(scope)
@@ -32,11 +34,11 @@ namespace Management
             
             __declspec(property(get=get_Scope)) RepairScopeIdentifierBaseConstSPtr Scope;
             __declspec(property(get=get_TaskId)) std::wstring const & TaskId;
-            __declspec(property(get=get_Version)) int64 Version;
+            __declspec(property(get=get_Version)) std::int64_t Version;
 
             RepairScopeIdentifierBaseConstSPtr get_Scope() const { return scope_; }
             std::wstring const & get_TaskId() const { return taskId_; }
-            int64 get_Version() const { return version_; }
+            std::int64_t get_Version() const { return version_; }
 
             void ReplaceScope(RepairScopeIdentifierBaseSPtr const & newScope) { scope_ = newScope; }
 
@@ -52,7 +54,7 @@ namespace Management
                     taskId_);
                 if (hr < 0) { return Common::ErrorCode::FromHResult(hr); }
 
-                version_ = static_cast<uint64>(publicDescription.Version);
+                version_ = static_cast<std::uint64_t>(publicDescription.Version);
 
                 return Common::ErrorCode::Success();
             }
@@ -68,7 +70,7 @@ namespace Management
         private:
             RepairScopeIdentifierBaseSPtr scope_;
             std::wstring taskId_;
-            int64 version_;
+            std::int64_t version_;
         };
     }
 }

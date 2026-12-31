@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data
 {
     namespace Interop
@@ -37,7 +39,7 @@ namespace Data
             DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderGetChildren, Common::Guid, std::int64_t, std::int64_t, Common::WStringLiteral, Common::WStringLiteral);
 
             // ConfigurationPackageChangeHandler
-            DECLARE_RCR_STRUCTURED_TRACE(ConfigurationPackageChangeHandlerCtor, Common::Guid, std::int64_t, uintptr_t, std::wstring, std::wstring, std::wstring);
+            DECLARE_RCR_STRUCTURED_TRACE(ConfigurationPackageChangeHandlerCtor, Common::Guid, std::int64_t, std::uintptr_t, std::wstring, std::wstring, std::wstring);
             DECLARE_RCR_STRUCTURED_TRACE(ConfigurationPackageChangeHandlerEvent, Common::Guid, std::int64_t, std::wstring, std::wstring);
 
 

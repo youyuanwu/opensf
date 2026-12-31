@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -25,9 +27,9 @@ namespace Management
             __declspec(property(get=get_CanExecuteOnStoreThrottled)) bool CanExecuteOnStoreThrottled;
             bool get_CanExecuteOnStoreThrottled() const { return state_ == EntityJobItemState::AsyncPending; }
 
-            __declspec(property(get=get_SequenceNumber, put=set_SequenceNumber)) uint64 SequenceNumber;
-            uint64 get_SequenceNumber() const { return sequenceNumber_; }
-            void set_SequenceNumber(uint64 value) { sequenceNumber_ = value; }
+            __declspec(property(get=get_SequenceNumber, put=set_SequenceNumber)) std::uint64_t SequenceNumber;
+            std::uint64_t get_SequenceNumber() const { return sequenceNumber_; }
+            void set_SequenceNumber(std::uint64_t value) { sequenceNumber_ = value; }
             
             __declspec(property(get=get_EntityKind)) HealthEntityKind::Enum EntityKind;
             HealthEntityKind::Enum get_EntityKind() const { return entityKind_; }
@@ -77,7 +79,7 @@ namespace Management
             
             virtual void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
             virtual std::wstring ToString() const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         protected:
             __declspec(property(get=get_State)) EntityJobItemState::Enum State;
@@ -100,7 +102,7 @@ namespace Management
             EntityJobItemState::Enum state_;
             Common::AsyncOperationSPtr pendingAsyncOperation_;
             // Used by the scheduler
-            uint64 sequenceNumber_;
+            std::uint64_t sequenceNumber_;
         };
     }
 }

@@ -96,7 +96,7 @@ void PlacementReplica::ForEachBeneficialMetric(function<bool(size_t, bool forDef
     for (size_t metricIndex = 0; metricIndex < metricCount; metricIndex++)
     {
         size_t totalMetricIndexInGlobalDomain = partitionEntry_->Service->GlobalMetricIndices[metricIndex];
-        int64 load = ReplicaEntry->Values[metricIndex];
+        std::int64_t load = ReplicaEntry->Values[metricIndex];
 
         //we will consider these replicas to carry load of their service package
         //only for purpose of calculating beneficial replicas
@@ -118,7 +118,7 @@ void PlacementReplica::ForEachBeneficialMetric(function<bool(size_t, bool forDef
             size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
             auto& metric = lbDomain->Metrics[metricIndex];
             auto & loadStat = lbDomain->GetLoadStat(metricIndex);
-            int64 coefficient = metric.IsDefrag ? (metric.DefragmentationScopedAlgorithmEnabled ? 1 : -1) : 1;
+            std::int64_t coefficient = metric.IsDefrag ? (metric.DefragmentationScopedAlgorithmEnabled ? 1 : -1) : 1;
 
             bool scopedDefrag = false;
             double loadDiff;
@@ -167,7 +167,7 @@ void PlacementReplica::ForEachBeneficialMetric(function<bool(size_t, bool forDef
         size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
         auto& metric = globalDomain->Metrics[metricIndexInGlobalDomain];
         auto & loadStat = globalDomain->GetLoadStat(metricIndexInGlobalDomain);
-        int64 coefficient = metric.IsDefrag ? (metric.DefragmentationScopedAlgorithmEnabled ? 1 : -1) : 1;
+        std::int64_t coefficient = metric.IsDefrag ? (metric.DefragmentationScopedAlgorithmEnabled ? 1 : -1) : 1;
 
         bool scopedDefrag = false;
         double loadDiff;
@@ -278,7 +278,7 @@ std::wstring PlacementReplica::ReplicaHash(bool alreadyExists /* = false */) con
     }
 }
 
-void PlacementReplica::WriteToEtw(uint16 contextSequenceId) const
+void PlacementReplica::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -296,7 +296,7 @@ bool PlacementReplicaPointerCompare::operator() (PlacementReplica const * lhs, P
     }
 }
 
-int64 PlacementReplica::GetReplicaLoadValue(
+std::int64_t PlacementReplica::GetReplicaLoadValue(
     PartitionEntry const* partition,
     LoadEntry const& replicaLocalLoad,
     size_t globalMetricIndex,

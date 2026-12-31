@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -25,7 +24,7 @@ UploadSessionInfo::UploadSessionInfo()
 UploadSessionInfo::UploadSessionInfo(
     std::wstring storeRelativeLocation,
     Common::Guid sessionId,
-    uint64 fileSize,
+    std::uint64_t fileSize,
     Common::DateTime modifiedDate,
     std::vector<ChunkRangePair> && expectedRanges)
     : storeRelativeLocation_(storeRelativeLocation)

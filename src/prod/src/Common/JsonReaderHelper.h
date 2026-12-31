@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -16,7 +17,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/FabricConfigVersion.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/JsonReaderWriter.h"
 #include "Common/LargeInteger.h"
 #include "Common/NamingUri.h"
@@ -178,7 +178,7 @@ namespace Common
         }
 
         template<>
-        static SfResult SetInt64AsNumber<int64>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult SetInt64AsNumber<std::int64_t>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
             SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
@@ -187,13 +187,13 @@ namespace Common
             if (dblValue < LLONG_MIN) { return HResultValues::OperationFailed; }
             if (dblValue > LLONG_MAX) { return HResultValues::OperationFailed; }
 
-            int64* pnData = (int64*)pData;
-            *pnData = (int64)dblValue;
+            std::int64_t* pnData = (std::int64_t*)pData;
+            *pnData = (std::int64_t)dblValue;
             return hr;
         }
 
         template<>
-        static SfResult SetInt64AsNumber<uint64>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult SetInt64AsNumber<std::uint64_t>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
             SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
@@ -202,8 +202,8 @@ namespace Common
             if (dblValue < 0) { return HResultValues::OperationFailed; }
             if (dblValue > ULLONG_MAX) { return HResultValues::OperationFailed; }
 
-            uint64* pnData = (uint64*)pData;
-            *pnData = (uint64)dblValue;
+            std::uint64_t* pnData = (std::uint64_t*)pData;
+            *pnData = (std::uint64_t)dblValue;
             return hr;
         }
 
@@ -236,8 +236,8 @@ namespace Common
 
             if (!DateTime::TryParse(strValue, *pDateTime))
             {
-                int64 ticks = 0;
-                if (!StringUtility::TryFromWString<int64>(strValue, ticks)) return HResultValues::OperationFailed;
+                std::int64_t ticks = 0;
+                if (!StringUtility::TryFromWString<std::int64_t>(strValue, ticks)) return HResultValues::OperationFailed;
                 *pDateTime = DateTime(ticks);
             }
 
@@ -255,8 +255,8 @@ namespace Common
             if (strValue.empty()) { return HResultValues::Success; }
             if (!TimeSpan::TryFromIsoString(strValue, *pTimeSpan))
             {
-                int64 millis = 0;
-                if (!StringUtility::TryFromWString<int64>(strValue, millis)) return HResultValues::OperationFailed;
+                std::int64_t millis = 0;
+                if (!StringUtility::TryFromWString<std::int64_t>(strValue, millis)) return HResultValues::OperationFailed;
 
                 *pTimeSpan = TimeSpan::FromMilliseconds(static_cast<double>(millis));
             }
@@ -346,31 +346,31 @@ namespace Common
         }
 
         template<>
-        static SfResult Set<int64>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<std::int64_t>(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::wstring strValue;
             SfResult hr = Set<std::wstring>(pVisitor, &strValue);
             if (hr < 0) { return hr; }
 
-            int64 *nValue = (int64*) pData;
+            std::int64_t *nValue = (std::int64_t*) pData;
             *nValue = 0;
             if (strValue.empty()) { return HResultValues::Success; }
-            if (!StringUtility::TryFromWString<int64>(strValue, *nValue)) return HResultValues::OperationFailed;
+            if (!StringUtility::TryFromWString<std::int64_t>(strValue, *nValue)) return HResultValues::OperationFailed;
 
             return HResultValues::Success;
         }
 
         template<>
-        static SfResult Set<uint64>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<std::uint64_t>(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::wstring strValue;
             SfResult hr = Set<std::wstring>(pVisitor, &strValue);
             if (hr < 0) { return hr; }
 
-            uint64 *nValue = (uint64*) pData;
+            std::uint64_t *nValue = (std::uint64_t*) pData;
             *nValue = 0;
             if (strValue.empty()) { return HResultValues::Success; }
-            if (!StringUtility::TryFromWString<uint64>(strValue, *nValue)) return HResultValues::OperationFailed;
+            if (!StringUtility::TryFromWString<std::uint64_t>(strValue, *nValue)) return HResultValues::OperationFailed;
 
             return HResultValues::Success;
         }
@@ -1186,10 +1186,10 @@ namespace Common
         }
 
         INTRINSIC_SPECIALIZATION(unsigned char)
-        INTRINSIC_SPECIALIZATION(int64)
+        INTRINSIC_SPECIALIZATION(std::int64_t)
         INTRINSIC_SPECIALIZATION(unsigned int)
         INTRINSIC_SPECIALIZATION(bool)
-        INTRINSIC_SPECIALIZATION(uint64)
+        INTRINSIC_SPECIALIZATION(std::uint64_t)
         INTRINSIC_SPECIALIZATION(double)
         INTRINSIC_SPECIALIZATION(int)
 #undef INTRINSIC_SPECIALIZATION

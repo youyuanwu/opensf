@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -28,7 +27,7 @@ void DeactivateMessageBody::WriteTo(Common::TextWriter& w, Common::FormatOptions
     w.Write("{0} {1}", isForce_ ? L"1" : L"0", deactivationInfo_);
 }
 
-void DeactivateMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void DeactivateMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->DeactivateMessageBody(
         contextSequenceId, 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ApplicationMap :
@@ -21,7 +23,7 @@ namespace Hosting2
         Common::ErrorCode Add(Application2SPtr const & application);
         Common::ErrorCode Get(ServiceModel::ApplicationIdentifier const & applicationId, /* [out] */ Application2SPtr & application);
         Common::ErrorCode Contains(ServiceModel::ApplicationIdentifier const & applicationId, /* [out] */ bool & contains);
-        Common::ErrorCode Remove(ServiceModel::ApplicationIdentifier const & applicationId, int64 const instanceId, /* [out] */ Application2SPtr & application);
+        Common::ErrorCode Remove(ServiceModel::ApplicationIdentifier const & applicationId, std::int64_t const instanceId, /* [out] */ Application2SPtr & application);
         Common::ErrorCode VisitUnderLock(ApplicationMap::Visitor const & visitor);
         // Note: The continuation token is expected to be the application name
         Common::ErrorCode GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, std::wstring const & filterApplicationName = L"", std::wstring const & continuationToken = L"");

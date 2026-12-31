@@ -1471,7 +1471,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessUpgradeSingleInstanceAppli
         }
     }
 
-    uint64 upgradeInstance = ApplicationUpgradeContext::GetNextUpgradeInstance(applicationContext->PackageInstance);
+    std::uint64_t upgradeInstance = ApplicationUpgradeContext::GetNextUpgradeInstance(applicationContext->PackageInstance);
 
     bool readExistingApplicationUpgradeContext(false);
     auto applicationUpgradeContext = make_unique<ApplicationUpgradeContext>(
@@ -3034,7 +3034,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpgradeApplication(
     shared_ptr<ApplicationUpgradeContext> upgradeContext;
     bool readExistingUpgradeContext(false);
 
-    uint64 upgradeInstance = 0;
+    std::uint64_t upgradeInstance = 0;
 
     if (error.IsSuccess())
     {
@@ -3685,7 +3685,7 @@ ErrorCode ClusterManagerReplica::GetApplicationUpgradeStatus(
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportUpgradeHealth(
     NamingUri const & appName,
     vector<wstring> && verifiedDomains,
-    uint64 upgradeInstance,
+    std::uint64_t upgradeInstance,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -4402,8 +4402,8 @@ void ClusterManagerReplica::CreateApplicationHealthReport(
     std::wstring && applicationPolicyString,
     std::wstring const & applicationTypeName,
     ApplicationDefinitionKind::Enum const applicationDefinitionKind,
-    uint64 instanceId,
-    uint64 sequenceNumber,
+    std::uint64_t instanceId,
+    std::uint64_t sequenceNumber,
     /* [in][out] */ vector<HealthReport> & reports) const
 {
     AttributeList attributes;
@@ -4451,8 +4451,8 @@ void ClusterManagerReplica::CreateApplicationHealthReport(
 
 void ClusterManagerReplica::CreateDeleteApplicationHealthReport(
     std::wstring const & applicationName,
-    uint64 instanceId,
-    uint64 sequenceNumber,
+    std::uint64_t instanceId,
+    std::uint64_t sequenceNumber,
     /* [in][out] */ vector<HealthReport> & reports) const
 {
     auto appInfo = EntityHealthInformation::CreateApplicationEntityHealthInformation(applicationName, instanceId);
@@ -4792,7 +4792,7 @@ ErrorCode ClusterManagerReplica::GetFabricUpgradeStatus(
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptReportFabricUpgradeHealth(
     vector<wstring> && verifiedDomains,
-    uint64 upgradeInstance,
+    std::uint64_t upgradeInstance,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -6115,7 +6115,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
     }
 
     // sets the default value of maxResults
-    int64 maxResults = ServiceModel::QueryPagingDescription::MaxResultsDefaultValue;
+    std::int64_t maxResults = ServiceModel::QueryPagingDescription::MaxResultsDefaultValue;
     wstring maxResultsString;
 
     // See if maxResults exists at all in queryArgs. If it does this function puts the value in maxResultsString and returns true.
@@ -6126,7 +6126,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
     // Try to parse maxResults
     if (checkMaxResults)
     {
-        auto int64Parser = StringUtility::ParseIntegralString<int64, true>();
+        auto int64Parser = StringUtility::ParseIntegralString<std::int64_t, true>();
 
         if (!int64Parser.Try(maxResultsString, maxResults, 0) || maxResults <= 0)
         {
@@ -6745,11 +6745,11 @@ ServiceModel::QueryResult ClusterManagerReplica::GetComposeDeploymentStatus(Quer
     wstring continuationToken;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
-    int64 maxResults = ServiceModel::QueryPagingDescription::MaxResultsDefaultValue;
+    std::int64_t maxResults = ServiceModel::QueryPagingDescription::MaxResultsDefaultValue;
     wstring maxResultsString;
     if (queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::MaxResults, maxResultsString))
     {
-        auto int64Parser = StringUtility::ParseIntegralString<int64, true>();
+        auto int64Parser = StringUtility::ParseIntegralString<std::int64_t, true>();
         if (!int64Parser.Try(maxResultsString, maxResults, 0) || maxResults <= 0)
         {
             WriteInfo(
@@ -7033,7 +7033,7 @@ QueryResult ClusterManagerReplica::GetComposeDeploymentUpgradeProgress(QueryArgu
 
 ServiceModel::QueryResult ClusterManagerReplica::GetServices(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
-    int64 maxResults;
+    std::int64_t maxResults;
     auto error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, replicaActivityId.TraceId, L"ClusterManagerReplica::GetNodes");
     if (!error.IsSuccess())
     {
@@ -7744,7 +7744,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
     }
 
     // Get max results value
-    int64 maxResults;
+    std::int64_t maxResults;
     error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, replicaActivityId.TraceId, L"ClusterManagerReplica::GetNodes");
     if (!error.IsSuccess())
     {

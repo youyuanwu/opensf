@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace SystemServices
 {
     class SystemServiceFilterHeader;
@@ -24,27 +26,27 @@ namespace SystemServices
             Federation::NodeInstance const &, 
             Common::Guid const & partitionId, 
             ::FABRIC_REPLICA_ID,
-            int64 replicaInstance);
+            std::int64_t replicaInstance);
 
         static Common::ErrorCode Create(
             Federation::NodeInstance const &, 
             Common::Guid const & partitionId, 
             ::FABRIC_REPLICA_ID,
-            int64 replicaInstance,
+            std::int64_t replicaInstance,
             std::wstring const & hostAddress,
             /* [out] */ SystemServiceLocation &);
 
         __declspec(property(get=get_NodeInstance)) Federation::NodeInstance const & NodeInstance;
         __declspec(property(get=get_PartitionId)) Common::Guid PartitionId;
         __declspec(property(get=get_ReplicaId)) ::FABRIC_REPLICA_ID ReplicaId;
-        __declspec(property(get=get_ReplicaInstance)) int64 ReplicaInstance;
+        __declspec(property(get=get_ReplicaInstance)) std::int64_t ReplicaInstance;
         __declspec(property(get=get_HostAddress)) std::wstring const & HostAddress;
         __declspec(property(get=get_Location)) std::wstring const & Location;
 
         Federation::NodeInstance const & get_NodeInstance() const { return nodeInstance_; }
         Common::Guid get_PartitionId() const { return partitionId_; }
         ::FABRIC_REPLICA_ID get_ReplicaId() const { return replicaId_; }
-        int64 get_ReplicaInstance() const { return replicaInstance_; }
+        std::int64_t get_ReplicaInstance() const { return replicaInstance_; }
         std::wstring const & get_HostAddress() const { return hostAddress_; }
         std::wstring const & get_Location() const { return location_; }
 
@@ -70,14 +72,14 @@ namespace SystemServices
         void FillEventData(Common::TraceEventContext & context) const;
 
         const static FABRIC_REPLICA_ID ReplicaId_AnyReplica;
-        const static int64 ReplicaInstance_AnyReplica;
+        const static std::int64_t ReplicaInstance_AnyReplica;
 
     private:
         SystemServiceLocation(
             Federation::NodeInstance const &, 
             Common::Guid const & partitionId, 
             ::FABRIC_REPLICA_ID,
-            int64 replicaInstance,
+            std::int64_t replicaInstance,
             std::wstring const & hostAddress);
 
         void InitializeLocation();
@@ -85,7 +87,7 @@ namespace SystemServices
         Federation::NodeInstance nodeInstance_;
         Common::Guid partitionId_;
         ::FABRIC_REPLICA_ID replicaId_;
-        int64 replicaInstance_;
+        std::int64_t replicaInstance_;
         std::wstring hostAddress_;
 
         std::wstring location_;

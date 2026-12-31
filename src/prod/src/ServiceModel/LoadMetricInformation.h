@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class LoadMetricInformation 
@@ -48,49 +50,49 @@ namespace ServiceModel
         std::wstring const & get_Action() const { return action_; }
         void put_Action(std::wstring const& action) { action_ = action; }
 
-        __declspec(property(get=get_ActivityThreshold, put=put_ActivityThreshold)) uint ActivityThreshold;
-        uint get_ActivityThreshold() const { return activityThreshold_; }
-        void put_ActivityThreshold(uint activityThreshold) { activityThreshold_ = activityThreshold; }
+        __declspec(property(get=get_ActivityThreshold, put=put_ActivityThreshold)) unsigned int ActivityThreshold;
+        unsigned int get_ActivityThreshold() const { return activityThreshold_; }
+        void put_ActivityThreshold(unsigned int activityThreshold) { activityThreshold_ = activityThreshold; }
 
-        __declspec(property(get=get_ClusterCapacity, put=put_ClusterCapacity)) int64 ClusterCapacity;
-        int64 get_ClusterCapacity() const { return clusterCapacity_; }
-        void put_ClusterCapacity(int64 clusterCapacity) { clusterCapacity_ = clusterCapacity; }
+        __declspec(property(get=get_ClusterCapacity, put=put_ClusterCapacity)) std::int64_t ClusterCapacity;
+        std::int64_t get_ClusterCapacity() const { return clusterCapacity_; }
+        void put_ClusterCapacity(std::int64_t clusterCapacity) { clusterCapacity_ = clusterCapacity; }
 
-        __declspec(property(get=get_ClusterLoad, put=put_ClusterLoad)) int64 ClusterLoad;
-        int64 get_ClusterLoad() const { return clusterLoad_; }
-        void put_ClusterLoad(int64 clusterLoad) { clusterLoad_ = clusterLoad; }
+        __declspec(property(get=get_ClusterLoad, put=put_ClusterLoad)) std::int64_t ClusterLoad;
+        std::int64_t get_ClusterLoad() const { return clusterLoad_; }
+        void put_ClusterLoad(std::int64_t clusterLoad) { clusterLoad_ = clusterLoad; }
 
-        __declspec(property(get=get_RemainingUnbufferedCapacity, put=put_RemainingUnbufferedCapacity)) int64 RemainingUnbufferedCapacity;
-        int64 get_RemainingUnbufferedCapacity() const { return remainingUnbufferedCapacity_; }
-        void put_RemainingUnbufferedCapacity(int64 remainingUnbufferedCapacity) { remainingUnbufferedCapacity_ = remainingUnbufferedCapacity; }
+        __declspec(property(get=get_RemainingUnbufferedCapacity, put=put_RemainingUnbufferedCapacity)) std::int64_t RemainingUnbufferedCapacity;
+        std::int64_t get_RemainingUnbufferedCapacity() const { return remainingUnbufferedCapacity_; }
+        void put_RemainingUnbufferedCapacity(std::int64_t remainingUnbufferedCapacity) { remainingUnbufferedCapacity_ = remainingUnbufferedCapacity; }
 
         __declspec(property(get=get_NodeBufferPercentage, put=put_NodeBufferPercentage)) double NodeBufferPercentage;
         double get_NodeBufferPercentage() const { return nodeBufferPercentage_; }
         void put_NodeBufferPercentage(double nodeBufferPercentage) { nodeBufferPercentage_ = nodeBufferPercentage; }
 
-        __declspec(property(get=get_BufferedCapacity, put=put_BufferedCapacity)) int64 BufferedCapacity;
-        int64 get_BufferedCapacity() const { return bufferedCapacity_; }
-        void put_BufferedCapacity(int64 bufferedCapacity) { bufferedCapacity_ = bufferedCapacity; }
+        __declspec(property(get=get_BufferedCapacity, put=put_BufferedCapacity)) std::int64_t BufferedCapacity;
+        std::int64_t get_BufferedCapacity() const { return bufferedCapacity_; }
+        void put_BufferedCapacity(std::int64_t bufferedCapacity) { bufferedCapacity_ = bufferedCapacity; }
 
-        __declspec(property(get=get_RemainingBufferedCapacity, put=put_RemainingBufferedCapacity)) int64 RemainingBufferedCapacity;
-        int64 get_RemainingBufferedCapacity() const { return remainingBufferedCapacity_; }
-        void put_RemainingBufferedCapacity(int64 remainingBufferedCapacity) { remainingBufferedCapacity_ = remainingBufferedCapacity; }
+        __declspec(property(get=get_RemainingBufferedCapacity, put=put_RemainingBufferedCapacity)) std::int64_t RemainingBufferedCapacity;
+        std::int64_t get_RemainingBufferedCapacity() const { return remainingBufferedCapacity_; }
+        void put_RemainingBufferedCapacity(std::int64_t remainingBufferedCapacity) { remainingBufferedCapacity_ = remainingBufferedCapacity; }
 
         __declspec(property(get=get_IsClusterCapacityViolation, put=put_IsClusterCapacityViolation)) bool IsClusterCapacityViolation;
         bool get_IsClusterCapacityViolation() const { return isClusterCapacityViolation_; }
         void put_IsClusterCapacityViolation(bool isClusterCapacityViolation) { isClusterCapacityViolation_ = isClusterCapacityViolation; }
 
-        __declspec(property(get = get_MinNodeLoadValue, put = put_MinNodeLoadValue)) int64 MinNodeLoadValue;
-        int64 get_MinNodeLoadValue() const { return minNodeLoadValue_; }
-        void put_MinNodeLoadValue(int64 minNodeLoadValue) { minNodeLoadValue_ = minNodeLoadValue; }
+        __declspec(property(get = get_MinNodeLoadValue, put = put_MinNodeLoadValue)) std::int64_t MinNodeLoadValue;
+        std::int64_t get_MinNodeLoadValue() const { return minNodeLoadValue_; }
+        void put_MinNodeLoadValue(std::int64_t minNodeLoadValue) { minNodeLoadValue_ = minNodeLoadValue; }
 
         __declspec(property(get = get_MinNodeLoadNodeId, put = put_MinNodeLoadNodeId)) Federation::NodeId const & MinNodeLoadNodeId;
         Federation::NodeId const & get_MinNodeLoadNodeId() const { return minNodeLoadNodeId_; }
         void put_MinNodeLoadNodeId(Federation::NodeId  minNodeLoadNodeId) { minNodeLoadNodeId_ = minNodeLoadNodeId; }
 
-        __declspec(property(get = get_MaxNodeLoadValue, put = put_MaxNodeLoadValue)) int64 MaxNodeLoadValue;
-        int64 get_MaxNodeLoadValue() const { return maxNodeLoadValue_; }
-        void put_MaxNodeLoadValue(int64 maxNodeLoadValue) { maxNodeLoadValue_ = maxNodeLoadValue; }
+        __declspec(property(get = get_MaxNodeLoadValue, put = put_MaxNodeLoadValue)) std::int64_t MaxNodeLoadValue;
+        std::int64_t get_MaxNodeLoadValue() const { return maxNodeLoadValue_; }
+        void put_MaxNodeLoadValue(std::int64_t maxNodeLoadValue) { maxNodeLoadValue_ = maxNodeLoadValue; }
 
         __declspec(property(get = get_MaxNodeLoadNodeId, put = put_MaxNodeLoadNodeId)) Federation::NodeId const & MaxNodeLoadNodeId;
         Federation::NodeId const & get_MaxNodeLoadNodeId() const { return maxNodeLoadNodeId_; }
@@ -182,17 +184,17 @@ namespace ServiceModel
         double deviationAfter_;
         double balancingThreshold_;
         std::wstring action_;
-        uint activityThreshold_;
-        int64 clusterCapacity_;
-        int64 clusterLoad_;
+        unsigned int activityThreshold_;
+        std::int64_t clusterCapacity_;
+        std::int64_t clusterLoad_;
         bool isClusterCapacityViolation_;
-        int64 remainingUnbufferedCapacity_;
+        std::int64_t remainingUnbufferedCapacity_;
         double nodeBufferPercentage_;
-        int64 bufferedCapacity_;
-        int64 remainingBufferedCapacity_;
-        int64 minNodeLoadValue_;
+        std::int64_t bufferedCapacity_;
+        std::int64_t remainingBufferedCapacity_;
+        std::int64_t minNodeLoadValue_;
         Federation::NodeId minNodeLoadNodeId_;
-        int64 maxNodeLoadValue_;
+        std::int64_t maxNodeLoadValue_;
         Federation::NodeId maxNodeLoadNodeId_;
         double currentClusterLoad_;
         double bufferedClusterCapacityRemaining_;

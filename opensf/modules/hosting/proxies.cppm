@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/ApplicationHostProxyTypes.h"
 #include "Hosting2/FabricActivatorClientDeclarations.h"
@@ -90,7 +91,7 @@ namespace Common
     using ::Common::ProcessWait;
     using ::Common::ProcessWaitSPtr;
 
-    inline ErrorCode OpenHostProcess(uint32 processId, HandleUPtr & handle)
+    inline ErrorCode OpenHostProcess(std::uint32_t processId, HandleUPtr & handle)
     {
         return ProcessUtility::OpenProcess(opensf::abi::Synchronize | opensf::abi::ProcessQueryLimitedInformation, false, processId, handle);
     }

@@ -84,7 +84,7 @@ std::wstring SLInternalSettings::get_ContainerId() const
     return containerId_;
 }
 
-int64 SLInternalSettings::get_LogSize() const
+std::int64_t SLInternalSettings::get_LogSize() const
 {
     AcquireReadLock grab(lock_);
     return logSize_;
@@ -102,7 +102,7 @@ int SLInternalSettings::get_MaximumRecordSize() const
     return maximumRecordSize_;
 }
 
-uint SLInternalSettings::get_CreateFlags() const
+unsigned int SLInternalSettings::get_CreateFlags() const
 {
     AcquireReadLock grab(lock_);
     return createFlags_;

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -23,7 +22,7 @@ DeactivateProcessRequest::DeactivateProcessRequest()
 DeactivateProcessRequest::DeactivateProcessRequest(
     wstring const & parentId,
     wstring const & appServiceId,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : parentId_(parentId), 
     appServiceId_(appServiceId),
     ticks_(timeoutTicks)

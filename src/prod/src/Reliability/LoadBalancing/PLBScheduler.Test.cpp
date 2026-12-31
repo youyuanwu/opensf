@@ -211,7 +211,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeModify(GlobalMovementThrottleThresholdPercentageForPlacement, 0.0);
 
         // CreationWithMove can't be done if movements are throttled for placement based on percentage
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, uint, 10);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, unsigned int, 10);
         systemState_.SetPlacementMoveCount(11);
         now += PLBConfig::GetConfig().MinPlacementInterval;
         plbScheduler_->RefreshAction(systemState_, now);
@@ -273,9 +273,9 @@ namespace PlacementAndLoadBalancingUnitTest
         systemState_.SetBalancingMoveCount(500);
         systemState_.SetPlacementMoveCount(500);
 
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 1000);
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, uint, 1000);
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 1000);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 1000);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, unsigned int, 1000);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 1000);
 
         plbScheduler_->RefreshAction(systemState_, now);
         VerifyScheduler(PLBSchedulerActionType::NewReplicaPlacement);
@@ -524,7 +524,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // System state is changed, but number of movements is throttling the balancing based on percentage.
         plbScheduler_->OnServiceChanged(now);
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.1);
         systemState_.SetBalancingMoveCount(11);
         systemState_.SetExistingReplicaCount(100);
@@ -549,8 +549,8 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(MinConstraintCheckInterval, Common::TimeSpan, Common::TimeSpan::MaxValue);
 
         // Do not throttle on global movements, but on balancing movements only
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 0);
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 100);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 100);
 
         map<Guid, FailoverUnitMovement> movementList;
         for (size_t i = 0; i < config.GlobalMovementThrottleThresholdForBalancing; i++)
@@ -586,7 +586,7 @@ namespace PlacementAndLoadBalancingUnitTest
     void Cases::GetActionBalancingFUMovementThrottleTest()
     {
         Trace.WriteInfo(PLBSchedulerTestSource, "Starting GetActionBalancingFUMovementThrottleTest");
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 1000000);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 1000000);
         auto now = GetCurrentTime();
         plbScheduler_->OnLoadChanged(now);
         now = now + TimeSpan::FromSeconds(1);
@@ -599,12 +599,12 @@ namespace PlacementAndLoadBalancingUnitTest
 
         size_t fuBaseCount = 100;
         PLBConfig const& config = PLBConfig::GetConfig();
-        for (uint k = 0; k < config.MovementPerPartitionThrottleThreshold; k++)
+        for (unsigned int k = 0; k < config.MovementPerPartitionThrottleThreshold; k++)
         {
             map<Guid, FailoverUnitMovement> movementList;
             for (size_t i = 0; i < fuBaseCount * 3; i++)
             {
-                uint count;
+                unsigned int count;
                 if (i % 3 == 0 || i % 3 == 1) count = config.MovementPerPartitionThrottleThreshold / 2;
                 else count = config.MovementPerPartitionThrottleThreshold;
 
@@ -639,7 +639,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(expectedThrottled == throttled) << fatal;
 
         // add more moves so that movement throttled FUs become too many
-        for (uint k = 0; k < config.MovementPerPartitionThrottleThreshold / 2 + 1; k++)
+        for (unsigned int k = 0; k < config.MovementPerPartitionThrottleThreshold / 2 + 1; k++)
         {
             map<Guid, FailoverUnitMovement> movementList;
             for (size_t i = 0; i < fuBaseCount * 3; i++)

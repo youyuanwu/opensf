@@ -322,8 +322,8 @@ private:
     std::wstring stagingRelativePath_;
     TimerSPtr retryTimer_;
     ExclusiveLock timerLock_;
-    uint32 accessDeniedErrorRetryCount_;
-    uint32 stagingCopyRetryCount_;
+    std::uint32_t accessDeniedErrorRetryCount_;
+    std::uint32_t stagingCopyRetryCount_;
 };
 
 class InternalFileStoreClient::OpenAsyncOperation : public LinkableAsyncOperation
@@ -461,7 +461,7 @@ private:
             return;
         }
 
-        int64 timeoutTicks = min<int64>(
+        std::int64_t timeoutTicks = min<std::int64_t>(
             timeoutHelper_.GetRemainingTime().get_Ticks(),
             FileStoreServiceConfig::GetConfig().QueryOperationTimeout.get_Ticks());
         auto operation = queryClient_->BeginGetPartitionList(
@@ -656,7 +656,7 @@ protected:
 
     TimeSpan GetShortRequestTimeout(TimeSpan remainingTime)
     {
-        int64 timeoutTicks = min<int64>(
+        std::int64_t timeoutTicks = min<std::int64_t>(
             remainingTime.get_Ticks(),
             FileStoreServiceConfig::GetConfig().ShortRequestTimeout.get_Ticks());
         return TimeSpan::FromTicks(timeoutTicks);
@@ -771,7 +771,7 @@ protected:
     TimeoutHelper timeoutHelper_;
     TimerSPtr retryTimer_;
     ExclusiveLock timerLock_;
-    uint getPartitionRetryCount_;
+    unsigned int getPartitionRetryCount_;
 };
 
 class InternalFileStoreClient::UploadAsyncOperation : public ClientBaseAsyncOperation
@@ -1123,8 +1123,8 @@ private:
         }
 
         ErrorCode lastError = ErrorCodeValue::FileNotFound;
-        uint64 startIndex = GetRandomShareIndex(availableShares_.size());
-        uint64 index = startIndex;
+        std::uint64_t startIndex = GetRandomShareIndex(availableShares_.size());
+        std::uint64_t index = startIndex;
         do
         {
             if(timeoutHelper_.IsExpired)
@@ -1160,7 +1160,7 @@ private:
         TryComplete(thisSPtr, move(lastError));
     }
 
-    uint64 GetRandomShareIndex(uint64 size)
+    std::uint64_t GetRandomShareIndex(std::uint64_t size)
     {
         return ThreadRandom::Next(size);
     }
@@ -1580,7 +1580,7 @@ public:
         InternalFileStoreClient & owner,
         std::wstring const & storeRelativePath,
         Common::Guid const & sessionId,
-        uint64 fileSize,
+        std::uint64_t fileSize,
         Common::TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1650,7 +1650,7 @@ protected:
 private:
     wstring storeRelativePath_;
     Common::Guid sessionId_;
-    uint64 fileSize_;
+    std::uint64_t fileSize_;
 };
 
 class InternalFileStoreClient::DeleteUploadSessionAsyncOperation
@@ -1801,8 +1801,8 @@ public:
         InternalFileStoreClient & owner,
         std::wstring const & localSource,
         Common::Guid const & sessionId,
-        uint64 startPosition,
-        uint64 endPosition,
+        std::uint64_t startPosition,
+        std::uint64_t endPosition,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent)
@@ -1963,8 +1963,8 @@ private:
 
     std::wstring localSource_;
     Common::Guid sessionId_;
-    uint64 startPosition_;
-    uint64 endPosition_;
+    std::uint64_t startPosition_;
+    std::uint64_t endPosition_;
     StagingLocationInfo stagingLocationInfo_;
 };
 
@@ -2253,7 +2253,7 @@ ErrorCode InternalFileStoreClient::EndListUploadSession(
 AsyncOperationSPtr InternalFileStoreClient::BeginCreateUploadSession(
     std::wstring const & storeRelativePath,
     Common::Guid const & sessionId,
-    uint64 fileSize,
+    std::uint64_t fileSize,
     Common::TimeSpan const timeout,
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)
@@ -2277,8 +2277,8 @@ ErrorCode InternalFileStoreClient::EndCreateUploadSession(
 AsyncOperationSPtr InternalFileStoreClient::BeginUploadChunk(
     std::wstring const & localSource,
     Common::Guid const & sessionId,
-    uint64 startPosition,
-    uint64 endPosition,
+    std::uint64_t startPosition,
+    std::uint64_t endPosition,
     Common::TimeSpan const timeout,
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)

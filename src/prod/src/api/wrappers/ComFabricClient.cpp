@@ -3628,7 +3628,7 @@ public:
             break;
         case FABRIC_PARTITION_KEY_TYPE_INT64:
             if (partitionKey == NULL) { return E_POINTER; }
-            key_ = Naming::PartitionKey(*(reinterpret_cast<const int64*>(partitionKey)));
+            key_ = Naming::PartitionKey(*(reinterpret_cast<const std::int64_t*>(partitionKey)));
             break;
         case FABRIC_PARTITION_KEY_TYPE_STRING:
             {
@@ -3942,7 +3942,7 @@ private:
 
     wstring nodeName_;
     Guid partitionId_;
-    int64 replicaId_;
+    std::int64_t replicaId_;
     Reliability::FaultType::Enum faultType_;
     bool isForce_;
 };
@@ -5773,7 +5773,7 @@ private:
     }
 
     Management::RepairManager::RepairTask task_;
-    int64 commitVersion_;
+    std::int64_t commitVersion_;
 };
 
 // {548f8bec-f81a-4cb2-ba7d-cfcb4e3097e9}
@@ -5850,7 +5850,7 @@ private:
     }
 
     Management::RepairManager::CancelRepairTaskMessageBody requestBody_;
-    int64 commitVersion_;
+    std::int64_t commitVersion_;
 };
 
 // {361d44a5-46f0-4963-9375-4da8dd50b863}
@@ -5927,7 +5927,7 @@ private:
     }
 
     Management::RepairManager::ApproveRepairTaskMessageBody requestBody_;
-    int64 commitVersion_;
+    std::int64_t commitVersion_;
 };
 
 // {b5b2050f-3123-42ae-b1dd-791f3771fa20}
@@ -6076,7 +6076,7 @@ private:
     }
 
     Management::RepairManager::RepairTask task_;
-    int64 commitVersion_;
+    std::int64_t commitVersion_;
 };
 
 // {a1e70a8b-93bc-447f-90e8-d2c098915ffe}
@@ -6258,7 +6258,7 @@ private:
     }
 
     Management::RepairManager::UpdateRepairTaskHealthPolicyMessageBody requestBody_;
-    int64 commitVersion_;
+    std::int64_t commitVersion_;
 };
 
 // {27662f5f-9f04-44a4-adfa-f216d62d0bea}
@@ -10384,7 +10384,7 @@ private:
     }
 
     wstring nodeName_;
-    uint64 instanceId_;
+    std::uint64_t instanceId_;
     wstring ipAddressOrFQDN_;
     ULONG clusterConnectionPort_;
 };
@@ -12189,7 +12189,7 @@ private:
 
 private:
     Guid partitionId_;
-    int64 replicaIdOrInstanceIdFilter_;
+    std::int64_t replicaIdOrInstanceIdFilter_;
     DWORD replicaStatusFilter_;
     wstring continuationToken_;
     vector<ServiceReplicaQueryResult> replicaList_;
@@ -13302,7 +13302,7 @@ private:
 
 private:
     Guid partitionId_;
-    int64 replicaOrInstanceId_;
+    std::int64_t replicaOrInstanceId_;
 
     ReplicaLoadInformationQueryResult ReplicaLoadInformation_;
 };
@@ -13654,7 +13654,7 @@ private:
 
 private:
     Reliability::ServiceNotificationFilterSPtr filter_;
-    uint64 filterIdResult_;
+    std::uint64_t filterIdResult_;
 };
 
 // {cc222b17-f5d5-4041-ba5f-ffc783c18e03}
@@ -13747,7 +13747,7 @@ private:
     }
 
 private:
-    uint64 filterId_;
+    std::uint64_t filterId_;
 };
 
 // 3eda5d8f-aca4-4526-ad10-1fe8ceb2ebc6

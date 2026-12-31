@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/FabricSerialization.h"
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
@@ -31,7 +32,7 @@ namespace LeaseWrapper
         //      instanceId - the instance id.
         //        id - the node id.
         //
-        LeaseAgentInstance(std::wstring const& id, int64 instance)
+        LeaseAgentInstance(std::wstring const& id, std::int64_t instance)
             : id_(id), instanceId_(instance)
         {
         }
@@ -56,12 +57,12 @@ namespace LeaseWrapper
         FABRIC_FIELDS_02(id_, instanceId_);
 
         // Properties
-        __declspec (property(get=getInstanceId)) int64 InstanceId;
+        __declspec (property(get=getInstanceId)) std::int64_t InstanceId;
         __declspec (property(get=getId)) std::wstring const & Id;
 
         // Getter functions for properties.
         std::wstring const & getId() const { return id_; }
-        int64 getInstanceId() const { return instanceId_; }
+        std::int64_t getInstanceId() const { return instanceId_; }
 
         // Operators
         bool operator == (LeaseAgentInstance const& other ) const
@@ -86,6 +87,6 @@ namespace LeaseWrapper
         std::wstring id_;
 
         // Ths unique instance of the node.
-        int64 instanceId_;
+        std::int64_t instanceId_;
     };
 }

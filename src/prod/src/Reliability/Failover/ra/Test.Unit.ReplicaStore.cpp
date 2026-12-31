@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ReaderTypes.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.tracing;
@@ -43,14 +44,14 @@ protected:
         holder_.ReplicaStoreObj.AddReplica(d, pcRole, ccRole);
     }
 
-    void RemoveReplica(int64 replicaId)
+    void RemoveReplica(std::int64_t replicaId)
     {
         holder_.ReplicaStoreObj.RemoveReplica(replicaId);
     }
 
-    void Remove(initializer_list<int64> replicas)
+    void Remove(initializer_list<std::int64_t> replicas)
     {
-        vector<int64> v(replicas.begin(), replicas.end());
+        vector<std::int64_t> v(replicas.begin(), replicas.end());
 
         holder_.ReplicaStoreObj.Remove(v);
     }

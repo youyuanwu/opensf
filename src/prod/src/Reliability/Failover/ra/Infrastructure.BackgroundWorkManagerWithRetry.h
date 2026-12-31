@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -62,7 +64,7 @@ namespace Reliability
                 std::wstring lastActivityId_;
                 BackgroundWorkManager bgm_;
                 RetryTimer retryTimer_;
-                int64 sequenceNumberWhenCallbackStarted_;
+                std::int64_t sequenceNumberWhenCallbackStarted_;
                 WorkFunctionPointer workFunction_;
             };
         }

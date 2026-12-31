@@ -5,7 +5,6 @@
 
 #include "Hosting2/Constants.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
 
@@ -92,7 +91,7 @@ StringLiteral Constants::FabricUpgrade::ErrorMessageFormat = "{0}, ErrorCode:{1}
 GlobalWString Constants::FabricUpgrade::LinuxPackageInstallerScriptFileName = make_global<wstring>(L"startservicefabricupdater.sh");
 GlobalWString Constants::FabricUpgrade::LinuxUpgradeScriptFileName = make_global<wstring>(L"doupgrade.sh");
 GlobalWString Constants::FabricUpgrade::LinuxUpgradeScriptMetaFileNameFormat = make_global<wstring>(L"meta_doupgrade.v{0}.sh");
-const uint32 Constants::FabricUpgrade::LinuxUpgradeScript_RollbackCutoffVersion = 2;
+const std::uint32_t Constants::FabricUpgrade::LinuxUpgradeScript_RollbackCutoffVersion = 2;
 GlobalWString Constants::FabricUpgrade::LinuxUpgradeMetadataDirectoryName = make_global<wstring>(L"meta");
 GlobalString Constants::FabricUpgrade::MetaPayloadDefaultExtractPath = make_global<string>("/tmp/servicefabric.metapayloadout");
 
@@ -103,8 +102,8 @@ StringLiteral Constants::FabricDeployer::ConfigUpgradeArguments = "/operation:Up
 StringLiteral Constants::FabricDeployer::InstanceIdOnlyUpgradeArguments = "/operation:UpdateInstanceId /targetVersion:{0} /instanceId:{1} /nodeName:{2} /error:{3}";
 StringLiteral Constants::FabricDeployer::ValidateAndAnalyzeArguments = "/operation:Validate /cm:{0} /nodeName:{1} /nodeTypeName:{2} /output:\"{3}\" /error:{4}";
 
-const uint32 Constants::FabricDeployer::ExitCode_RestartRequired = 256;
-const uint32 Constants::FabricDeployer::ExitCode_RestartNotRequired = 512;
+const std::uint32_t Constants::FabricDeployer::ExitCode_RestartRequired = 256;
+const std::uint32_t Constants::FabricDeployer::ExitCode_RestartNotRequired = 512;
 #else
 
 #if !DotNetCoreClrIOT
@@ -117,8 +116,8 @@ StringLiteral Constants::FabricDeployer::ConfigUpgradeArguments = "/operation:Up
 StringLiteral Constants::FabricDeployer::InstanceIdOnlyUpgradeArguments = "/operation:UpdateInstanceId /targetVersion:{0} /instanceId:{1} /nodeName:{2} /error:\"{3}\"";
 StringLiteral Constants::FabricDeployer::ValidateAndAnalyzeArguments = "/operation:Validate /cm:\"{0}\" /nodeName:{1} /nodeTypeName:\"{2}\" /output:\"{3}\" /error:\"{4}\"";
 
-const uint32 Constants::FabricDeployer::ExitCode_RestartRequired = 1;
-const uint32 Constants::FabricDeployer::ExitCode_RestartNotRequired = 2;
+const std::uint32_t Constants::FabricDeployer::ExitCode_RestartRequired = 1;
+const std::uint32_t Constants::FabricDeployer::ExitCode_RestartNotRequired = 2;
 #endif
 
 
@@ -150,14 +149,14 @@ wstring const Constants::ContainerLabels::MrppQueryFilterLabelKeyName = L"Servic
 
 // In filtering engine we add block all filter with weight = 1, all the other filters which enable the port allocation have higher weight
 // This enables a service to open only specific ports.
-const uint64 Constants::EndpointConfiguration_FilteringEngineBlockAllFilterWeight = 1;
+const std::uint64_t Constants::EndpointConfiguration_FilteringEngineBlockAllFilterWeight = 1;
 // Default enum size for going thru the BFE rules
-const uint32 Constants::EndpointConfiguration_FilteringEngineEnumSize = 50;
+const std::uint32_t Constants::EndpointConfiguration_FilteringEngineEnumSize = 50;
 
 const size_t Constants::ApplicationHostTraceIdMaxLength = 1024;
 
 // When using docker we translate cores to nano cpus so that 10^9 of nano cpus = 1 core
-const int64 Constants::DockerNanoCpuMultiplier = 1000000000;
+const std::int64_t Constants::DockerNanoCpuMultiplier = 1000000000;
 
 wstring const Constants::ActivatorConfigFileName = L"FabricHostSettings.xml";
 
@@ -209,7 +208,7 @@ int const Constants::RestartManager::NodePollingIntervalForRepairTaskInSeconds =
 // as it depends on the density of apps being hosted and how long they
 // take to release all the allocations in ktl after all pending IO's
 // that are completed
-uint32 const Constants::Ktl::AbortTimeoutMilliseconds = 600000;
+std::uint32_t const Constants::Ktl::AbortTimeoutMilliseconds = 600000;
 
 wstring const Constants::Log = L"Log";
 
@@ -222,7 +221,7 @@ wstring const Constants::AppRunAsAccount      = L"sfappsuser";
 wstring const Constants::AppRunAsAccountGroup = L"sfuser";
 wstring const Constants::CgroupPrefix = L"fabric";
 // When using cgroups, we will use this value to set code package period
-const int32 Constants::CgroupsCpuPeriod = 100000;
+const std::int32_t Constants::CgroupsCpuPeriod = 100000;
 
 string const Constants::DockerInfo = "/v1.24/info";
 string const Constants::Containers = "/containers";
@@ -240,7 +239,7 @@ string const Constants::NetworkSetup::OverlayNetworkDetachContainer = "/sf/endpo
 wstring const Constants::CrioCgroupName = L"/crio-conmon-";
 #else
 // When using job objects, 10000 represents all available cores.
-const int32 Constants::JobObjectCpuCyclesNumber = 10000;
+const std::int32_t Constants::JobObjectCpuCyclesNumber = 10000;
 
 wstring const Constants::DockerInfo = L"{0}/v1.24/info";
 wstring const Constants::EventsSince = L"{0}/events?since={1}&filters={2}";

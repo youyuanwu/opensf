@@ -803,7 +803,7 @@ namespace Store
         /* [in] */ std::wstring const & type,
         /* [in] */ std::wstring const & key,
         /* [out] */ std::vector<byte> & value,
-        /* [out] */ int64 & operationLsn)
+        /* [out] */ std::int64_t & operationLsn)
     {
         EnumerationSPtr enumSPtr;
         auto error = this->InternalCreateEnumerationByTypeAndKey(tx, type, key, enumSPtr);
@@ -945,7 +945,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber,
+        std::int64_t checkSequenceNumber,
         std::wstring const & newKey,
         /* [in][optional] */ void const * newValue,
         size_t valueSizeInBytes)
@@ -961,7 +961,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber,
+        std::int64_t checkSequenceNumber,
         std::wstring const & newKey,
         /* [in][optional] */ void const * newValue,
         size_t valueSizeInBytes)
@@ -1031,7 +1031,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber)
+        std::int64_t checkSequenceNumber)
     {
         auto error = this->CheckWriteAccess(txSPtr, type);
 
@@ -1044,7 +1044,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber)
+        std::int64_t checkSequenceNumber)
     {
         ReplicatedStore::TransactionBase & castedTx = CastTransaction<ReplicatedStore::TransactionBase>(txSPtr);
 
@@ -6631,7 +6631,7 @@ namespace Store
         return error;
     }
     
-    ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ int64 & currentStoreTime)
+    ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ std::int64_t & currentStoreTime)
     {
         auto error = this->CheckReadAccess(nullptr, L"");
 

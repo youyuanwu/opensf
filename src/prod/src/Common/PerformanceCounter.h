@@ -5,16 +5,16 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
 #include <stddef.h>
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
-	using PerformanceCounterValue = int64;
-	using PerformanceCounterId = uint32;
+	using PerformanceCounterValue = std::int64_t;
+	using PerformanceCounterId = std::uint32_t;
 
 #define BEGIN_COUNTER_SET_DEFINITION(id, name, description, instanceType) \
 public: \

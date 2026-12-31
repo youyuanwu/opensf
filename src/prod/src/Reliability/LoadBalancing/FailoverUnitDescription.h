@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "ReplicaDescription.h"
 #include "PLBFailoverUnitDescriptionFlags.h"
 
@@ -21,7 +23,7 @@ namespace Reliability
             FailoverUnitDescription(
                 Common::Guid fuId,
                 std::wstring && serviceName,
-                int64 version,
+                std::int64_t version,
                 std::vector<ReplicaDescription> && replicas,
                 int replicaDifference,
                 Reliability::FailoverUnitFlags::Flags flags = FailoverUnitFlags::Flags::None,
@@ -30,7 +32,7 @@ namespace Reliability
                 int targetReplicaSetSize = 0);
 
             // Creates a FailoverUnitDescription which represents a failover unit is deleted
-            FailoverUnitDescription(Common::Guid fuId, std::wstring && serviceName, uint64 serviceId = 0);
+            FailoverUnitDescription(Common::Guid fuId, std::wstring && serviceName, std::uint64_t serviceId = 0);
 
             FailoverUnitDescription(FailoverUnitDescription const & other);
 
@@ -68,8 +70,8 @@ namespace Reliability
             __declspec (property(get=get_SwapPrimaryReplicaCount)) size_t SwapPrimaryReplicaCount;
             size_t get_SwapPrimaryReplicaCount() const { return flags_.IsSwappingPrimary() || plbFlags_.HasToBePromotedReplica() ? 1 : 0; }
 
-            __declspec (property(get=get_Version)) int64 Version;
-            int64 get_Version() const { return version_; }
+            __declspec (property(get=get_Version)) std::int64_t Version;
+            std::int64_t get_Version() const { return version_; }
 
             __declspec (property(get=get_Replicas)) std::vector<ReplicaDescription> const& Replicas;
             std::vector<ReplicaDescription> const& get_Replicas() const { return replicas_; }
@@ -91,9 +93,9 @@ namespace Reliability
             __declspec (property(get=get_IsDeleted)) bool IsDeleted;
             bool get_IsDeleted() const { return plbFlags_.IsDeleted(); }
 
-            __declspec (property(get = get_ServiceId, put = set_ServiceId)) uint64 ServiceId;
-            uint64 get_ServiceId() const { return serviceId_; }
-            void set_ServiceId(uint64 id) { serviceId_ = id; }
+            __declspec (property(get = get_ServiceId, put = set_ServiceId)) std::uint64_t ServiceId;
+            std::uint64_t get_ServiceId() const { return serviceId_; }
+            void set_ServiceId(std::uint64_t id) { serviceId_ = id; }
 
             bool HasAnyReplicaOnNode(Federation::NodeId nodeId) const;
 
@@ -105,18 +107,18 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             void Initialize();
 
             Common::Guid fuId_;
             std::wstring serviceName_;
-            int64 version_;
+            std::int64_t version_;
             std::vector<ReplicaDescription> replicas_;
             int primaryReplicaIndex_;
             int replicaDifference_;
-            uint64 serviceId_;
+            std::uint64_t serviceId_;
             int targetReplicaSetSize_;
 
             Reliability::FailoverUnitFlags::Flags flags_;

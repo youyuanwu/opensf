@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     struct IRouter
@@ -12,7 +14,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRoute(
             Transport::MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             bool useExactRouting,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
@@ -21,7 +23,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRoute(
             Transport::MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
             Common::TimeSpan timeout,
@@ -31,7 +33,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRoute(
             Transport::MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
@@ -44,7 +46,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRouteRequest(
             Transport::MessageUPtr && request,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             bool useExactRouting,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
@@ -53,7 +55,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRouteRequest(
             Transport::MessageUPtr && request,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
             Common::TimeSpan timeout,
@@ -63,7 +65,7 @@ namespace Federation
         Common::AsyncOperationSPtr BeginRouteRequest(
             Transport::MessageUPtr && request,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
@@ -77,7 +79,7 @@ namespace Federation
         virtual Common::AsyncOperationSPtr OnBeginRoute(
             Transport::MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
@@ -88,7 +90,7 @@ namespace Federation
         virtual Common::AsyncOperationSPtr OnBeginRouteRequest(
             Transport::MessageUPtr && request,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,

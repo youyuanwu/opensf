@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class RuntimeClosedEventArgs
@@ -12,7 +14,7 @@ namespace Hosting2
     public:
 
         RuntimeClosedEventArgs(
-            uint64 const sequenceNumber, 
+            std::uint64_t const sequenceNumber,
             std::wstring const & hostId, 
             std::wstring const & runtimeId, 
             std::vector<ServiceModel::ServiceTypeIdentifier> const & serviceTypes,
@@ -23,8 +25,8 @@ namespace Hosting2
         RuntimeClosedEventArgs(RuntimeClosedEventArgs const & other);
         RuntimeClosedEventArgs(RuntimeClosedEventArgs && other);
 
-        __declspec(property(get=get_SequenceNumber)) uint64 const SequenceNumber;
-        inline uint64 const get_SequenceNumber() const { return sequenceNumber_; };
+        __declspec(property(get=get_SequenceNumber)) std::uint64_t const SequenceNumber;
+        inline std::uint64_t const get_SequenceNumber() const { return sequenceNumber_; };
 
         __declspec(property(get=get_HostId)) std::wstring const & HostId;
         std::wstring const & get_HostId() const { return hostId_; }
@@ -50,7 +52,7 @@ namespace Hosting2
         std::wstring hostId_;
         std::wstring runtimeId_;
         std::vector<ServiceModel::ServiceTypeIdentifier> serviceTypes_;
-        uint64 sequenceNumber_;
+        std::uint64_t sequenceNumber_;
         ServiceModel::ServicePackageActivationContext activationContext_;
         std::wstring servicePackagePublicActivationId_;
     };

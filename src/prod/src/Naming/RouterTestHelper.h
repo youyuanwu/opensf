@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/MessageBodyTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/RwLock.h"
@@ -68,7 +69,7 @@ namespace Naming
             Common::AsyncOperationSPtr OnBeginRoute(
                 Transport::MessageUPtr &&,
                 Federation::NodeId,
-                uint64,
+                std::uint64_t,
                 std::wstring const &,
                 bool,
                 Common::TimeSpan,
@@ -79,7 +80,7 @@ namespace Naming
             Common::AsyncOperationSPtr OnBeginRouteRequest(
                 Transport::MessageUPtr &&,
                 Federation::NodeId,
-                uint64,
+                std::uint64_t,
                 std::wstring const &,
                 bool,
                 Common::TimeSpan,

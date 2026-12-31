@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Naming
 {
@@ -20,7 +20,7 @@ namespace Naming
 
         NameData(
             UserServiceState::Enum userServiceState,
-            int64 propertiesVersion)
+            std::int64_t propertiesVersion)
           : serviceState_(userServiceState)
           , propertiesVersion_(propertiesVersion)
         {
@@ -30,8 +30,8 @@ namespace Naming
         inline UserServiceState::Enum get_ServiceState() const { return serviceState_; }
         inline void put_ServiceState(UserServiceState::Enum value) { serviceState_ = value; }
 
-        __declspec(property(get=get_PropertiesVersion)) int64 PropertiesVersion;
-        inline int64 get_PropertiesVersion() const { return propertiesVersion_; }
+        __declspec(property(get=get_PropertiesVersion)) std::int64_t PropertiesVersion;
+        inline std::int64_t get_PropertiesVersion() const { return propertiesVersion_; }
 
         void IncrementPropertiesVersion() { ++propertiesVersion_; }
 
@@ -39,6 +39,6 @@ namespace Naming
 
     private:        
         UserServiceState::Enum serviceState_;
-        int64 propertiesVersion_;
+        std::int64_t propertiesVersion_;
     };
 }

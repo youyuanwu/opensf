@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <set>
@@ -32,20 +33,20 @@ namespace Reliability
             // 4th Bit Balancing
             // 9th Bit Constraint
             // 10th Bit Onwards, which Constraints
-            int32 reasonToken_;
+            std::int32_t reasonToken_;
 
         public:
             DecisionToken() : decisionId_(Common::Guid::NewGuid()), reasonToken_(0) {};
-            DecisionToken(Common::Guid id, int32 reason) : decisionId_(id), reasonToken_(reason) {};
+            DecisionToken(Common::Guid id, std::int32_t reason) : decisionId_(id), reasonToken_(reason) {};
             DecisionToken(DecisionToken && other) : decisionId_(std::move(other.decisionId_)), reasonToken_(std::move(other.reasonToken_)) {};
 
             __declspec (property(get=get_DecisionId)) Common::Guid DecisionId;
             Common::Guid get_DecisionId() const { return decisionId_; }
 
-            __declspec (property(get=get_ReasonToken)) int32 ReasonToken;
-            int32 get_ReasonToken() const { return reasonToken_; }
+            __declspec (property(get=get_ReasonToken)) std::int32_t ReasonToken;
+            std::int32_t get_ReasonToken() const { return reasonToken_; }
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             void SetToken(Common::Guid const & id, SchedulerStage::Stage stage, std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & data);
 

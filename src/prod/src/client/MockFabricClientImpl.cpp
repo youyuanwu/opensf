@@ -47,7 +47,7 @@ ErrorCode MockFabricClientImpl::EndCreateService(AsyncOperationSPtr const & oper
 AsyncOperationSPtr MockFabricClientImpl::BeginInternalCreateService(
     PartitionedServiceDescriptor const &,
     ServicePackageVersion const &,
-    uint64 ,
+    std::uint64_t ,
     TimeSpan const timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
@@ -251,13 +251,13 @@ ErrorCode MockFabricClientImpl::RegisterServicePartitionResolutionChangeHandler(
     NamingUri const&,
     PartitionKey const& ,
     Api::ServicePartitionResolutionChangeCallback const &,
-    /* [in][out] */ int64 * )
+    /* [in][out] */ std::int64_t * )
 {
     return ErrorCodeValue::NotImplemented;
 }
 
 ErrorCode MockFabricClientImpl::UnRegisterServicePartitionResolutionChangeHandler(
-    int64 )
+    std::int64_t )
 {
     return ErrorCodeValue::NotImplemented;
 }
@@ -283,7 +283,7 @@ ErrorCode MockFabricClientImpl::EndGetServiceManifest(
 Common::AsyncOperationSPtr MockFabricClientImpl::BeginReportFault(
     std::wstring const & ,
     Common::Guid const & ,
-    int64 ,
+    std::int64_t ,
     Reliability::FaultType::Enum ,
     bool,
     Common::TimeSpan const timeout,
@@ -310,13 +310,13 @@ Common::AsyncOperationSPtr MockFabricClientImpl::BeginRegisterServiceNotificatio
 
 Common::ErrorCode MockFabricClientImpl::EndRegisterServiceNotificationFilter(
     Common::AsyncOperationSPtr const & operation,
-    /* [out] */ uint64 &)
+    /* [out] */ std::uint64_t &)
 {
     return TimedAsyncOperation::End(operation);
 }
 
 Common::AsyncOperationSPtr MockFabricClientImpl::BeginUnregisterServiceNotificationFilter(
-    uint64,
+    std::uint64_t,
     Common::TimeSpan const timeout,
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)

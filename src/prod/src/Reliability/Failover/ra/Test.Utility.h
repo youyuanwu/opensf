@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cstdarg>
 #include <functional>
-#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/WaitHandle.h"
 #include "Test.Utility.Verify.h"
@@ -97,13 +97,13 @@ namespace Reliability
                 std::vector<T> steps_;
             };
 
-            const uint32 DefaultAsyncTestWaitTimeoutInMs = 10000;
-            const uint32 DefaultAsyncTestPollTimeoutInMs = 10;
+            const std::uint32_t DefaultAsyncTestWaitTimeoutInMs = 10000;
+            const std::uint32_t DefaultAsyncTestPollTimeoutInMs = 10;
 
             void BusyWaitUntil(
                 std::function<bool()> processor,
-                uint32 pollTimeoutInMs = DefaultAsyncTestPollTimeoutInMs,
-                uint32 waitTimeoutInMs = DefaultAsyncTestWaitTimeoutInMs
+                std::uint32_t pollTimeoutInMs = DefaultAsyncTestPollTimeoutInMs,
+                std::uint32_t waitTimeoutInMs = DefaultAsyncTestWaitTimeoutInMs
                 );
 
             const double DefaultConfidenceIntervalLowerBoundMultiplier = 0.5;

@@ -277,7 +277,7 @@ void EnsureDllModule()
 
 #if defined(PLATFORM_UNIX)
 /* [entry] */ HRESULT GetLinuxPackageManagerType(
-    /* [out] */ int32_t * packageManagerType)
+    /* [out] */ std::int32_t * packageManagerType)
 {
     Common::DllConfig::GetConfig();
 
@@ -286,7 +286,7 @@ void EnsureDllModule()
 
     if (error.IsSuccess())
     {
-        *packageManagerType = static_cast<int32_t>(type);
+        *packageManagerType = static_cast<std::int32_t>(type);
     }
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
@@ -784,7 +784,7 @@ void EnsureDllModule()
 
 /* [entry] */ HRESULT FabricFileGetSize(
     /* [in] */ LPCWSTR path,
-    /* [out,retval] */ int64 * size)
+    /* [out,retval] */ std::int64_t * size)
 {
     Common::DllConfig::GetConfig();
 

@@ -384,7 +384,7 @@ private:
 
         auto storeTx = this->CreateTransaction();
 
-        uint64 appVersion(appDescription_.Application.Version);
+        std::uint64_t appVersion(appDescription_.Application.Version);
         std::vector<StoreDataServicePackage> & servicePackages = appDescription_.ServicePackages;
         std::vector<StoreDataServiceTemplate> & serviceTemplates = appDescription_.ServiceTemplates;
 

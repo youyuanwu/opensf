@@ -39,9 +39,9 @@ public:
     {
     }
 
-    static int64 GetEpoch(SerializedVoterStoreEntryUPtr const & value)
+    static std::int64_t GetEpoch(SerializedVoterStoreEntryUPtr const & value)
     {
-        int64 result = 0;
+        std::int64_t result = 0;
         if (value)
         {
             VoterStoreSequenceEntry const* entry = VoterStoreSequenceEntry::Convert(*value);
@@ -57,7 +57,7 @@ public:
 protected:
     virtual SerializedVoterStoreEntryUPtr GenerateValue(SerializedVoterStoreEntryUPtr const & currentValue)
     {
-        int64 newEpoch = manager_.GenerateEpoch(GetEpoch(currentValue));
+        std::int64_t newEpoch = manager_.GenerateEpoch(GetEpoch(currentValue));
         if (newEpoch <= 0)
         {
             return nullptr;
@@ -162,7 +162,7 @@ void GlobalTimeManager::UpdateRange(GlobalTimeExchangeHeader const & header)
     VoteManager::WriteInfo(TraceGlobalTime, site_.IdString, "Updated to {0} with {1}, now={2}", *this, header, now.Ticks);
 }
 
-TimeSpan GlobalTimeManager::IncreaseEpoch(int64 epoch)
+TimeSpan GlobalTimeManager::IncreaseEpoch(std::int64_t epoch)
 {
     ASSERT_IFNOT(epoch > epoch_, "New epoch {0} not larger than old {1}", epoch, epoch_);
 
@@ -183,7 +183,7 @@ TimeSpan GlobalTimeManager::IncreaseEpoch(int64 epoch)
     return delta;
 }
 
-int64 GlobalTimeManager::GetUpperLimit(StopwatchTime time)
+std::int64_t GlobalTimeManager::GetUpperLimit(StopwatchTime time)
 {
     if (upperLimit_ == TimeSpan::MaxValue)
     {
@@ -193,7 +193,7 @@ int64 GlobalTimeManager::GetUpperLimit(StopwatchTime time)
     return time.Ticks + upperLimit_.get_Ticks();
 }
 
-int64 GlobalTimeManager::GetLowerLimit(StopwatchTime time)
+std::int64_t GlobalTimeManager::GetLowerLimit(StopwatchTime time)
 {
     if (lowerLimit_ == TimeSpan::MinValue)
     {
@@ -203,7 +203,7 @@ int64 GlobalTimeManager::GetLowerLimit(StopwatchTime time)
     return time.Ticks + lowerLimit_.get_Ticks();
 }
 
-int64 GlobalTimeManager::GetInfo(int64 & lowerLimit, int64 & upperLimit, bool isAuthority)
+std::int64_t GlobalTimeManager::GetInfo(std::int64_t & lowerLimit, std::int64_t & upperLimit, bool isAuthority)
 {
     AcquireWriteLock grab(lock_);
 
@@ -237,7 +237,7 @@ void GlobalTimeManager::Refresh()
             FederationConfig const & config = FederationConfig::GetConfig();
             TimeSpan elapsed = now - lastRefresh_;
 
-            int64 delta = elapsed.get_Ticks() / config.GlobalTimeClockDriftRatio;
+            std::int64_t delta = elapsed.get_Ticks() / config.GlobalTimeClockDriftRatio;
             if (delta > 0)
             {
                 if (upperLimit_ != TimeSpan::MaxValue)
@@ -298,7 +298,7 @@ void GlobalTimeManager::CheckHealth()
     }
 }
 
-int64 GlobalTimeManager::GenerateEpoch(int64 currentEpoch)
+std::int64_t GlobalTimeManager::GenerateEpoch(std::int64_t currentEpoch)
 {
     AcquireWriteLock grab(lock_);
 
@@ -306,7 +306,7 @@ int64 GlobalTimeManager::GenerateEpoch(int64 currentEpoch)
 
     if (currentEpoch > epoch_)
     {
-        int64 oldEpoch = epoch_;
+        std::int64_t oldEpoch = epoch_;
         TimeSpan delta = IncreaseEpoch(currentEpoch);
         site_.Table.IncreaseGlobalTimeUpperLimitForNodes(delta);
 
@@ -332,7 +332,7 @@ int64 GlobalTimeManager::GenerateEpoch(int64 currentEpoch)
 void GlobalTimeManager::OnUpdateCompleted(AsyncOperationSPtr const & operation)
 {
     auto thisPtr = AsyncOperation::End<UpdateEpochAsyncOperation>(operation);
-    int64 epoch = UpdateEpochAsyncOperation::GetEpoch(thisPtr->GetResult());
+    std::int64_t epoch = UpdateEpochAsyncOperation::GetEpoch(thisPtr->GetResult());
 
     AcquireWriteLock grab(lock_);
 

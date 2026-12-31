@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/StringUtility.h"
 
 namespace Management
@@ -27,7 +28,7 @@ namespace Management
             StoreFileInfo(
                 std::wstring const & storeRelativePath, 
                 StoreFileVersion const & version, 
-                uint64 size, 
+                std::uint64_t size,
                 Common::DateTime const & modifiedDate);
 
             StoreFileInfo const & operator = (StoreFileInfo const & other);
@@ -42,8 +43,8 @@ namespace Management
             __declspec(property(get = get_StoreFileVersion)) StoreFileVersion const & Version;
             StoreFileVersion const & get_StoreFileVersion() const { return version_; }
 
-            __declspec(property(get = get_StoreFileSize)) uint64 const & Size;
-            uint64 get_StoreFileSize() const { return size_; }
+            __declspec(property(get = get_StoreFileSize)) std::uint64_t const & Size;
+            std::uint64_t get_StoreFileSize() const { return size_; }
 
             __declspec(property(get = get_StoreFileModifiedDate)) Common::DateTime const & ModifiedDate;
             Common::DateTime const & get_StoreFileModifiedDate() const { return modifiedDate_; }
@@ -76,7 +77,7 @@ namespace Management
         private:
             std::wstring storeRelativePath_;
             StoreFileVersion version_;
-            uint64  size_;
+            std::uint64_t  size_;
             Common::DateTime modifiedDate_;
         };
     }

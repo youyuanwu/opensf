@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.hosting.activation;
@@ -30,7 +29,7 @@ ConfigureSecurityPrincipalRequest::ConfigureSecurityPrincipalRequest()
 ConfigureSecurityPrincipalRequest::ConfigureSecurityPrincipalRequest(
     wstring const & nodeId,
     wstring const & applicationId,
-    uint32 applicationPackageCounter,
+    std::uint32_t applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     int const allowedUserCreationFailureCount,
     bool const configureForNode,

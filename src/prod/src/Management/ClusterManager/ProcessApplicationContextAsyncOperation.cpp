@@ -419,7 +419,7 @@ AsyncOperationSPtr ProcessApplicationContextAsyncOperation::BeginCreateService(
     // if the service has a dns name, then try to create the dns name first, if that succeeds
     // create the service at FM.
     //
-    Common::ActivityId innerActivityId(context_.ActivityId, static_cast<uint64>(operationIndex));
+    Common::ActivityId innerActivityId(context_.ActivityId, static_cast<std::uint64_t>(operationIndex));
     auto const &defaultServiceContext = defaultServices_[operationIndex];
     return AsyncOperation::CreateAndStart<CreateDefaultServiceWithDnsNameIfNeededAsyncOperation>(
         defaultServiceContext,
@@ -492,7 +492,7 @@ void ProcessApplicationContextAsyncOperation::FinishCreateApplication(AsyncOpera
 
     auto storeTx = this->CreateTransaction();
 
-    uint64 appVersion(appDescription_.Application.Version);
+    std::uint64_t appVersion(appDescription_.Application.Version);
     std::vector<StoreDataServicePackage> & servicePackages = appDescription_.ServicePackages;
     std::vector<StoreDataServiceTemplate> & serviceTemplates = appDescription_.ServiceTemplates;
 

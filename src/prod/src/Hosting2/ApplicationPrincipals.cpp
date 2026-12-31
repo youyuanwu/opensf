@@ -8,7 +8,6 @@
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringCollection.h"
 #include "Common/StringUtility.h"
@@ -366,7 +365,7 @@ Common::ErrorCode ApplicationPrincipals::UpdateApplicationPrincipals(
 Common::ErrorCode ApplicationPrincipals::GetSecurityPrincipalInformation(
     /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
-    uint64 previousState;
+    std::uint64_t previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
     if (!error.IsSuccess())
     {
@@ -434,7 +433,7 @@ Common::ErrorCode ApplicationPrincipals::InternalGetSecurityPrincipalInformation
     return error;
 }
 
-Common::ErrorCode ApplicationPrincipals::TransitionToGettingPrincipalPreviousState(uint64 const previousState)
+Common::ErrorCode ApplicationPrincipals::TransitionToGettingPrincipalPreviousState(std::uint64_t const previousState)
 {
     ErrorCode transitionError;
     if (previousState == Opened)
@@ -540,7 +539,7 @@ ErrorCode ApplicationPrincipals::CreateOrLoadSecurityPrincipal(
     ISecurityPrincipalSPtr const& principal,
     bool isSecurityUser,
     std::wstring const& principalName,
-    uint32 applicationPackageCounter)
+    std::uint32_t applicationPackageCounter)
 {
     if(principal->NTLMAuthenticationPolicy.IsEnabled)
     {
@@ -1158,7 +1157,7 @@ bool ApplicationPrincipals::IsPrincipalOwned(
 
 ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, /* [out] */ SecurityUserSPtr & secUser)
 {
-    uint64 previousState;
+    std::uint64_t previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
     if (!error.IsSuccess())
     {
@@ -1192,7 +1191,7 @@ ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, /* [out] 
 
 ErrorCode ApplicationPrincipals::GetSecurityGroup(wstring const & name, /* [out] */ SecurityGroupSPtr & secUser)
 {
-    uint64 previousState;
+    std::uint64_t previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
     if (!error.IsSuccess())
     {
@@ -1299,11 +1298,11 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
     return error;
 }
 
-wstring ApplicationPrincipals::GetApplicationLocalGroupName(wstring const & nodeId, uint32 applicationCounter)
+wstring ApplicationPrincipals::GetApplicationLocalGroupName(wstring const & nodeId, std::uint32_t applicationCounter)
 {
     return wformatString("{0}{1}-{2}",
         ApplicationPrincipals::GroupNamePrefix,
-        StringUtility::ToWString<uint32>(applicationCounter),
+        StringUtility::ToWString<std::uint32_t>(applicationCounter),
         nodeId);
 }
 

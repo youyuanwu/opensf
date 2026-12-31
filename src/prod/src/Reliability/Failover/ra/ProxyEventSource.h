@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -18,7 +20,7 @@ namespace Reliability
                 DECLARE_RAP_STRUCTURED_TRACE(UpdateAccessStatus,
                     Common::Guid, // id - fuid
                     ReconfigurationAgentProxyId,
-                    int64, // replicaId
+                    std::int64_t, // replicaId
                     AccessStatus::Trace, // read status
                     AccessStatus::Trace // write status
                     );
@@ -96,7 +98,7 @@ namespace Reliability
                     std::wstring);
 
                 DECLARE_RAP_STRUCTURED_TRACE(ReplicaProxy,
-                    uint16, // context seq id
+                    std::uint16_t, // context seq id
                     ReplicaProxyStates::Trace, // failover unit proxy state
                     ReplicaProxyStates::Trace, // replicator state
                     char, 
@@ -168,8 +170,8 @@ namespace Reliability
                 DECLARE_RAP_STRUCTURED_TRACE(FailoverUnitProxyDestructor,
                     Common::Guid, // id - fuid
                     ReconfigurationAgentProxyId,
-                    int64, // replica description
-                    int64 // instance id
+                    std::int64_t, // replica description
+                    std::int64_t // instance id
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(FailoverUnitProxyAbort,
@@ -209,30 +211,30 @@ namespace Reliability
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(SFPartitionCreatingReplicator,
-                    int64
+                    std::int64_t
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(SFPartitionInvalidReplica,
-                    int64
+                    std::int64_t
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(SFPartitionReplicaAlreadyOpen,
-                    int64,
+                    std::int64_t,
                     bool,
                     bool
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(SFPartitionCouldNotGetFUP,
-                    int64
+                    std::int64_t
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(SFPartitionFailedToCreateReplicator,
-                    int64,
+                    std::int64_t,
                     int
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(LFUPM,
-                    uint16, // context seq id
+                    std::uint16_t, // context seq id
                     ReconfigurationAgentProxyId,
                     size_t, 
                     size_t,
@@ -270,7 +272,7 @@ namespace Reliability
                     Common::Guid, // fuid
                     ReplicaRole::Trace, // replicarole
                     std::wstring, // metricname
-                    uint          // metricvalue
+                    unsigned int          // metricvalue
                     );
 
                 DECLARE_RAP_STRUCTURED_TRACE(LoadReportingInvalidLoad,
@@ -339,8 +341,8 @@ namespace Reliability
                 DECLARE_RAP_STRUCTURED_TRACE(ApiReportFault,
                     Common::Guid, // fuid
                     std::wstring, // node id
-                    int64, // replica id
-                    int64, // replica instance
+                    std::int64_t, // replica id
+                    std::int64_t, // replica instance
                     FaultType::Trace,
                     Common::ActivityDescription);
 

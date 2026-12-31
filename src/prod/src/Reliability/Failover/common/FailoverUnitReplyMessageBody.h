@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // Contains reply information about the FailoverUnit message exchanged between FM-RA, RA-RA.
@@ -28,7 +30,7 @@ namespace Reliability
         Common::ErrorCode const get_ErrorCode() const { return errorCode_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_02(fudesc_, errorCode_);
 

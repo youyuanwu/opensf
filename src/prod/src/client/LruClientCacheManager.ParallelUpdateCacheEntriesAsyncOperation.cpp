@@ -62,7 +62,7 @@ void LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::UpdateCach
     }
     else
     {
-        pendingCount_.store(static_cast<int32>(rsps_.size()));
+        pendingCount_.store(static_cast<std::int32_t>(rsps_.size()));
 
         for (auto const & pair : rsps_)
         {

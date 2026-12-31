@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -30,7 +32,7 @@ namespace Management
             __declspec(property(get = get_MaxConcurrentFaults)) Common::Win32ULong const & MaxConcurrentFaults;
             __declspec(property(get = get_WaitTimeBetweenIterationsInSeconds)) Common::Win32ULong const & WaitTimeBetweenIterationsInSeconds;
             __declspec(property(get = get_WaitTimeBetweenFaultsInSeconds)) Common::Win32ULong const & WaitTimeBetweenFaultsInSeconds;
-            __declspec(property(get = get_TimeToRunInSeconds)) uint64 const & TimeToRunInSeconds;
+            __declspec(property(get = get_TimeToRunInSeconds)) std::uint64_t const & TimeToRunInSeconds;
             __declspec(property(get = get_EnableMoveReplicaFaults)) bool const & EnableMoveReplicaFaults;
             __declspec(property(get = get_HealthPolicy)) std::shared_ptr<ServiceModel::ClusterHealthPolicy> const & HealthPolicy;
             __declspec(property(get = get_EventContextMap)) EventContextMap const & Context;
@@ -40,7 +42,7 @@ namespace Management
             Common::Win32ULong const & get_MaxConcurrentFaults() const { return maxConcurrentFaults_; }
             Common::Win32ULong const & get_WaitTimeBetweenIterationsInSeconds() const { return waitTimeBetweenIterationsInSeconds_; }
             Common::Win32ULong const & get_WaitTimeBetweenFaultsInSeconds() const { return waitTimeBetweenFaultsInSeconds_; }
-            uint64 const & get_TimeToRunInSeconds() const { return timeToRunInSeconds_; }
+            std::uint64_t const & get_TimeToRunInSeconds() const { return timeToRunInSeconds_; }
             bool const & get_EnableMoveReplicaFaults() const { return enableMoveReplicaFaults_; }
             std::shared_ptr<ServiceModel::ClusterHealthPolicy> const & get_HealthPolicy() const { return healthPolicy_; }
             EventContextMap const & get_EventContextMap() const { return eventContextMap_; }
@@ -80,7 +82,7 @@ namespace Management
             Common::Win32ULong maxConcurrentFaults_;
             Common::Win32ULong waitTimeBetweenIterationsInSeconds_;
             Common::Win32ULong waitTimeBetweenFaultsInSeconds_;
-            uint64 timeToRunInSeconds_;
+            std::uint64_t timeToRunInSeconds_;
             bool enableMoveReplicaFaults_;
             std::shared_ptr<ServiceModel::ClusterHealthPolicy> healthPolicy_;
             EventContextMap eventContextMap_;

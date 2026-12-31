@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     namespace ArbitrationDecision
@@ -63,8 +65,8 @@ namespace Federation
                 NodeHistory & node,
                 LeaseWrapper::LeaseAgentInstance const & monitor,
                 LeaseWrapper::LeaseAgentInstance const & subject,
-                int64 monitorLeaseInstance,
-                int64 subjectLeaseInstance);
+                std::int64_t monitorLeaseInstance,
+                std::int64_t subjectLeaseInstance);
 
             __declspec(property(get = get_Decision, put = set_Decision)) ArbitrationDecision::Enum Decision;
             ArbitrationDecision::Enum get_Decision() const { return decision_; }
@@ -81,10 +83,10 @@ namespace Federation
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
             NodeHistory & node_;
-            int64 monitorInstance_;
+            std::int64_t monitorInstance_;
             LeaseWrapper::LeaseAgentInstance subject_;
-            int64 monitorLeaseInstance_;
-            int64 subjectLeaseInstance_;
+            std::int64_t monitorLeaseInstance_;
+            std::int64_t subjectLeaseInstance_;
             Common::StopwatchTime processTime_;
             Common::StopwatchTime subjectExpireTime_;
             int flags_;
@@ -108,8 +110,8 @@ namespace Federation
             __declspec(property(get = get_Id)) std::wstring const & Id;
             std::wstring const & get_Id() const { return id_; }
 
-            __declspec(property(get = get_Instance)) int64 Instance;
-            int64 get_Instance() const { return instance_; }
+            __declspec(property(get = get_Instance)) std::int64_t Instance;
+            std::int64_t get_Instance() const { return instance_; }
 
             __declspec(property(get = get_LastReceived)) Common::StopwatchTime LastReceived;
             Common::StopwatchTime get_LastReceived() const { return lastReceived_; }
@@ -120,7 +122,7 @@ namespace Federation
             __declspec(property(get = get_SuspicionLevel)) int SuspicionLevel;
             int get_SuspicionLevel() const { return suspicionLevel_; }
 
-            void UpdateInstance(int64 instance);
+            void UpdateInstance(std::int64_t instance);
             void ReceiveRequest(PartnerNodeSPtr const & from);
 
             int GetReportedCount() const { return reportedCount_; }
@@ -138,8 +140,8 @@ namespace Federation
             ArbitrationRecord* GetRecord(
                 LeaseWrapper::LeaseAgentInstance const & monitor,
                 LeaseWrapper::LeaseAgentInstance const & subject,
-                int64 monitorLeaseInstance,
-                int64 subjectLeaseInstance,
+                std::int64_t monitorLeaseInstance,
+                std::int64_t subjectLeaseInstance,
                 Common::StopwatchTime timeBound,
                 bool & foundHistory);
 
@@ -153,7 +155,7 @@ namespace Federation
 
         private:
             std::wstring id_;
-            int64 instance_;
+            std::int64_t instance_;
             Common::StopwatchTime lastReceived_;
             ArbitrationRecord* head_;
             ArbitrationRecord* tail_;

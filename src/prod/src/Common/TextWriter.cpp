@@ -9,7 +9,6 @@
 #include "Common/StdFormat.h"
 #include "Common/FormatHandler.h"
 #include "Common/Formatter.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/VariableArgument.h"
@@ -51,10 +50,10 @@ namespace Common
         if (!buffer.empty()) buffer_.append(buffer.data(), buffer.size());
     }
 
-    void TextWriter::WriteNumber(uint64 val, const FormatOptions& formatOpt, bool negative)
+    void TextWriter::WriteNumber(std::uint64_t val, const FormatOptions& formatOpt, bool negative)
     {
         constexpr int maxWidth = 32;
-        constexpr int maxDigits = std::numeric_limits<uint64>::digits;
+        constexpr int maxDigits = std::numeric_limits<std::uint64_t>::digits;
         ASSERT_IFNOT(formatOpt.width >= -1 && formatOpt.width <= maxWidth, "formatOpt width out of range", formatOpt.width);
 
         char const spec = formatOpt.formatString.empty() ? '\0' : formatOpt.formatString.front();

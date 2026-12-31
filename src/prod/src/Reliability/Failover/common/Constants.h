@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class Constants
@@ -34,14 +36,14 @@ namespace Reliability
 
         static Common::StringLiteral const NIMApiSource;
 
-        static int64 const InvalidConfigurationVersion;
-        static int64 const InvalidDataLossVersion;
-        static int64 const InvalidReplicaId;
+        static std::int64_t const InvalidConfigurationVersion;
+        static std::int64_t const InvalidDataLossVersion;
+        static std::int64_t const InvalidReplicaId;
 
         static size_t const FMStoreBufferSize;
         static size_t const RAStoreBufferSize;
 
-        static int64 const InvalidNodeActivationSequenceNumber;
+        static std::int64_t const InvalidNodeActivationSequenceNumber;
 
         static FABRIC_SEQUENCE_NUMBER const UnknownLSN;
 

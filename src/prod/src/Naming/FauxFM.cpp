@@ -317,11 +317,11 @@ namespace Naming
             std::wstring const & location)
         {
             ++fmVersion_;
-            partitionLocations_[cuid] = pair<wstring, int64>(location, fmVersion_);
+            partitionLocations_[cuid] = pair<wstring, std::int64_t>(location, fmVersion_);
             Trace.WriteInfo(Constants::TestSource, "FauxFM: Change CUID={0} location={1}, fmVersion={2}", cuid, location, fmVersion_);
         }
 
-        int64 FauxFM::GetCuidFMVersion(Reliability::ConsistencyUnitId const & cuid) const
+        std::int64_t FauxFM::GetCuidFMVersion(Reliability::ConsistencyUnitId const & cuid) const
         {
             auto it = partitionLocations_.find(cuid);
             if (it == partitionLocations_.end())
@@ -416,7 +416,7 @@ namespace Naming
             ++fmVersion_;
         }
 
-        int64 FauxFM::GetFMVersion()
+        std::int64_t FauxFM::GetFMVersion()
         {
             return fmVersion_;
         }

@@ -38,7 +38,7 @@ ErrorCode ProcessUtility::OpenProcess(
         osErrorCode = opensf::win32::InvalidParameter;
         return ErrorCodeValue::OperationFailed;
     }
-    processHandle = make_unique<Handle>(reinterpret_cast<NativeHandle>(static_cast<uintptr_t>(dwProcessId)));
+    processHandle = make_unique<Handle>(reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(dwProcessId)));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
@@ -110,7 +110,7 @@ ErrorCode ProcessUtility::CreateProcessW(
     posix_spawn_file_actions_destroy(&actions);
     if (error != 0) return ErrorCode::FromErrno(error);
 
-    auto handle = reinterpret_cast<NativeHandle>(static_cast<uintptr_t>(child));
+    auto handle = reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(child));
     try
     {
         processHandle = make_unique<Handle>(handle);
@@ -161,9 +161,9 @@ ErrorCode ProcessUtility::GetStatusOutput(string const & cmdline, vector<string>
     return ErrorCode(ErrorCodeValue::Enum(status));
 }
 
-ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, uint exitCode)
+ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, unsigned int exitCode)
 {
-    auto pid = reinterpret_cast<uintptr_t>(processHandle);
+    auto pid = reinterpret_cast<std::uintptr_t>(processHandle);
     // A Linux process handle is a PID, never a descriptor or a process group.
     if (pid == 0 || !std::in_range<pid_t>(pid)) return ErrorCode::FromWin32Error(opensf::win32::InvalidHandle);
     if (pid == opensf::os::process_id()) ProcessTerminationService::ExitWithCode(static_cast<int>(exitCode));

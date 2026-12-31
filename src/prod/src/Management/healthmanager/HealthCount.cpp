@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 
 import std;
@@ -119,18 +118,18 @@ void HealthCount::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptio
 
 std::string HealthCount::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<uint64>(name + ".ok");
-    traceEvent.AddField<uint64>(name + ".warning");
-    traceEvent.AddField<uint64>(name + ".error");
+    traceEvent.AddField<std::uint64_t>(name + ".ok");
+    traceEvent.AddField<std::uint64_t>(name + ".warning");
+    traceEvent.AddField<std::uint64_t>(name + ".error");
             
     return "ok:{0}/w:{1}/e:{2}";
 }
 
 void HealthCount::FillEventData(TraceEventContext & context) const
 {
-    context.Write<uint64>(okCount_);
-    context.Write<uint64>(warningCount_);
-    context.Write<uint64>(errorCount_);
+    context.Write<std::uint64_t>(okCount_);
+    context.Write<std::uint64_t>(warningCount_);
+    context.Write<std::uint64_t>(errorCount_);
 }
 
 std::vector<HealthEvaluation> HealthCount::FilterUnhealthy(

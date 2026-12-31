@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -28,7 +30,7 @@ namespace Management
                 Common::NamingUri const & applicationName,
                 ServiceModel::SingleInstanceDeploymentStatus::Enum const status,
                 ServiceModelApplicationId applicationId,
-                uint64 globalInstanceCount,
+                std::uint64_t globalInstanceCount,
                 ServiceModelTypeName appTypeName,
                 ServiceModelVersion appTypeVersion,
                 std::wstring statusDetails);
@@ -53,9 +55,9 @@ namespace Management
             ServiceModelApplicationId const & get_ApplicationId() const { return applicationId_; }
             void put_ApplicationId(ServiceModelApplicationId const & value) { applicationId_ = value; }
 
-            __declspec(property(get=get_GlobalInstanceCount, put=put_GlobalInstanceCount)) uint64 const & GlobalInstanceCount;
-            uint64 const & get_GlobalInstanceCount() const { return globalInstanceCount_; }
-            void put_GlobalInstanceCount(uint64 const value) { globalInstanceCount_ = value; }
+            __declspec(property(get=get_GlobalInstanceCount, put=put_GlobalInstanceCount)) std::uint64_t const & GlobalInstanceCount;
+            std::uint64_t const & get_GlobalInstanceCount() const { return globalInstanceCount_; }
+            void put_GlobalInstanceCount(std::uint64_t const value) { globalInstanceCount_ = value; }
 
             __declspec(property(get=get_TypeName)) ServiceModelTypeName const & TypeName;
             ServiceModelTypeName const & get_TypeName() const { return appTypeName_; }
@@ -122,7 +124,7 @@ namespace Management
             // Increments globally for each application instance created of any application type.
             // Used to generate application Id.
             //
-            uint64 globalInstanceCount_;
+            std::uint64_t globalInstanceCount_;
 
             ServiceModelTypeName appTypeName_;
             ServiceModelVersion appTypeVersion_;

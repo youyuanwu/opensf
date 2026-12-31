@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Application.h"
 #include "LoadEntry.h"
 
@@ -23,7 +24,7 @@ namespace Reliability
 
             ApplicationEntry(
                 std::wstring && name,
-                uint64 applicationId,
+                std::uint64_t applicationId,
                 int scaleoutCount,
                 LoadEntry && appCapacities,
                 LoadEntry && perNodeCapacities,
@@ -41,8 +42,8 @@ namespace Reliability
             __declspec (property(get = get_Name)) std::wstring const& Name;
             std::wstring const& get_Name() const { return name_; }
 
-            __declspec (property(get = get_ApplicationId)) uint64 const& ApplicationId;
-            uint64 const& get_ApplicationId() const { return applicationId_; }
+            __declspec (property(get = get_ApplicationId)) std::uint64_t const& ApplicationId;
+            std::uint64_t const& get_ApplicationId() const { return applicationId_; }
 
             __declspec (property(get = get_ScaleoutCount, put = set_ScaleoutCount)) int ScaleoutCount;
             int get_ScaleoutCount() const { return scaleoutCount_; }
@@ -97,19 +98,19 @@ namespace Reliability
             // return the actual reservation.
             // If actual node load is greater than reservation capacity, the effective reservation is 0;
             // If actual load is less, the load reservation is the diff
-            int64 GetReservationDiff(size_t capacityIndex, int64 actualNodeLoad) const;
+            std::int64_t GetReservationDiff(size_t capacityIndex, std::int64_t actualNodeLoad) const;
 
-            int64 GetMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const;
+            std::int64_t GetMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const;
 
-            int64 GetDisappearingMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const;
+            std::int64_t GetDisappearingMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             std::wstring name_;
-            uint64 applicationId_;
+            std::uint64_t applicationId_;
             int scaleoutCount_;
 
             // Dimension: global metric #

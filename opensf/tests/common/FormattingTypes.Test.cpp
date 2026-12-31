@@ -55,7 +55,7 @@ namespace
             expect(DateTimeInterop::ToSystemTime(value).wMilliseconds == 123);
             FILETIME allBits{0xffffffffu, 0xffffffffu};
             expect(DateTimeInterop::FromFileTime(allBits).Ticks == -1);
-            auto split = DateTimeInterop::ToFileTime(DateTime(std::numeric_limits<int64>::min()));
+            auto split = DateTimeInterop::ToFileTime(DateTime(std::numeric_limits<std::int64_t>::min()));
             expect(split.dwHighDateTime == 0x80000000u && split.dwLowDateTime == 0u);
         };
 
@@ -72,7 +72,7 @@ namespace
         {
             FABRIC_EPOCH epoch{42, 16, nullptr};
             expect(wformatString("{0} {1} {2} {3}", XmlNodeType_EndElement,
-                FABRIC_HEALTH_STATE_WARNING, epoch, std::numeric_limits<uint32>::max())
+                FABRIC_HEALTH_STATE_WARNING, epoch, std::numeric_limits<std::uint32_t>::max())
                 == L"XmlNodeType_EndElement Warning 42.10 4294967295");
         };
 

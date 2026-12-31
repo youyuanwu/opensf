@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTrace.h"
 #include "ProxyMessageFlags.h"
 
@@ -31,7 +30,7 @@ void ProxyReplyMessageBody::WriteTo(Common::TextWriter& w, Common::FormatOptions
     w.Write("State: {0} EC: {1}", flags_, proxyErrorCode_);
 }
 
-void ProxyReplyMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void ProxyReplyMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     RAEventSource::Events->ProxyReplyMessageBody(
         contextSequenceId,

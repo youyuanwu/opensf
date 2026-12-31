@@ -48,7 +48,7 @@ class ReplicatedStore::NotificationManager::StoreItemMetadata
 {
 public:
     StoreItemMetadata(
-        int64 lsn,
+        std::int64_t lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -63,7 +63,7 @@ public:
     {
     }
 
-    int64 GetOperationLSN() const { return lsn_; }
+    std::int64_t GetOperationLSN() const { return lsn_; }
     wstring const & GetType() const { return type_; }
     wstring const & GetKey() const { return key_; }
     DateTime GetLastModifiedUtc() const { return fileTime_; }
@@ -85,7 +85,7 @@ public:
     }
 
 private:
-    int64 lsn_;
+    std::int64_t lsn_;
     wstring type_;
     wstring key_;
     DateTime fileTime_;
@@ -99,7 +99,7 @@ class ReplicatedStore::NotificationManager::StoreItem
 {
 public:
     StoreItem(
-        int64 lsn,
+        std::int64_t lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -130,7 +130,7 @@ public:
 
     shared_ptr<StoreItemMetadata> const & GetMetadata() const { return metadata_; }
 
-    int64 GetOperationLSN() const { return metadata_->GetOperationLSN(); }
+    std::int64_t GetOperationLSN() const { return metadata_->GetOperationLSN(); }
     wstring const & GetType() const { return metadata_->GetType(); }
     wstring const & GetKey() const { return metadata_->GetKey(); }
     DateTime GetLastModifiedUtc() const { return metadata_->GetLastModifiedUtc(); }
@@ -235,7 +235,7 @@ public:
             return error; 
         }
 
-        int64 lsn = 0;
+        std::int64_t lsn = 0;
         error = enumSPtr_->CurrentOperationLSN(lsn);
         if (!error.IsSuccess()) 
         { 
@@ -435,7 +435,7 @@ public:
         return items_.size();
     }
 
-    int64 GetOperationLSN() const
+    std::int64_t GetOperationLSN() const
     {
         if (!items_.empty())
         {

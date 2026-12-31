@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data::Log { class LogManager; }
 
 namespace Hosting2
@@ -120,7 +122,7 @@ namespace Hosting2
             std::wstring const & serviceName,
             std::vector<byte> const & initializationData,
             Common::Guid const & partitionId,
-            int64 instanceId,
+            std::int64_t instanceId,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) override;
 
@@ -135,7 +137,7 @@ namespace Hosting2
             std::wstring const & serviceName,
             std::vector<byte> const & initializationData,
             Common::Guid const & partitionId,
-            int64 replicaId,
+            std::int64_t replicaId,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) override;
 
@@ -145,7 +147,7 @@ namespace Hosting2
 
         Common::ErrorCode GetHostInformation(
             std::wstring & nodeIdOut,
-            uint64 & nodeInstanceIdOut,
+            std::uint64_t & nodeInstanceIdOut,
             std::wstring & hostIdOut,
             std::wstring & nodeNameOut) override;
 
@@ -235,8 +237,8 @@ namespace Hosting2
 
         void RegisterIpcMessageHandler();
         void UnregisterIpcMessageHandler();
-        Common::ErrorCode InitializeNodeHostMonitoring(uint32 nodeHostProcessId);
-        Common::ErrorCode InitializeLeaseMonitoring(HANDLE leaseHandle, int64 initialExpirationInTicks, Common::TimeSpan const leaseDuration);
+        Common::ErrorCode InitializeNodeHostMonitoring(std::uint32_t nodeHostProcessId);
+        Common::ErrorCode InitializeLeaseMonitoring(HANDLE leaseHandle, std::int64_t initialExpirationInTicks, Common::TimeSpan const leaseDuration);
         void IpcMessageHandler(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
         void ProcessInvalidateLeaseRequest(Transport::Message &, Transport::IpcReceiverContextUPtr & context);
         void ProcessUpdateCodePackageContextRequest(Transport::Message &, Transport::IpcReceiverContextUPtr & context);

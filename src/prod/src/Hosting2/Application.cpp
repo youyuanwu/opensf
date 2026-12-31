@@ -1203,7 +1203,7 @@ ApplicationIdentifier const & Application2::get_Id() const
     return this->id_;
 }
 
-int64 const Application2::get_InstanceId() const
+std::int64_t const Application2::get_InstanceId() const
 {
     return this->instanceId_;
 }
@@ -1232,7 +1232,7 @@ bool Application2::IsActiveInVersion(ServiceModel::ApplicationVersion const & th
     }
 }
 
-uint64 Application2::GetActiveStatesMask() const
+std::uint64_t Application2::GetActiveStatesMask() const
 {
     // Application is considered active when it is in one of following states.
     return (Active | Modifying_PackageUpgrade | Modifying_PackageActivationDeactivation | Analyzing | Upgrading);
@@ -1287,7 +1287,7 @@ void Application2::OnServiceTypesUnregistered(
 }
 
 void Application2::OnServiceTypeRegistrationNotFound(
-    uint64 const registrationTableVersion,
+    std::uint64_t const registrationTableVersion,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId)
 {
@@ -1358,7 +1358,7 @@ DeployedApplicationQueryResult Application2::GetDeployedApplicationQueryResult()
 {
     DeploymentStatus::Enum status;
 
-    uint64 currentState = this->GetState();
+    std::uint64_t currentState = this->GetState();
     if(currentState & (Inactive|Activating))
     {
         status = DeploymentStatus::Activating;

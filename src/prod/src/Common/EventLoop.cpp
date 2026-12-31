@@ -13,7 +13,6 @@
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
@@ -36,7 +35,7 @@ namespace
     StringLiteral const TracePool("EventLoopPool");
 
     const int eventListCapacity = 64;
-    const uint defaultEventMask = EPOLLONESHOT;
+    const unsigned int defaultEventMask = EPOLLONESHOT;
 }
 
 EventLoopPool* EventLoopPool::GetDefault()
@@ -45,7 +44,7 @@ EventLoopPool* EventLoopPool::GetDefault()
     return defaultPool.get();
 }
 
-EventLoopPool::EventLoopPool(wstring const & tag, uint concurrency)
+EventLoopPool::EventLoopPool(wstring const & tag, unsigned int concurrency)
     : id_(tag.empty()? wformatString("{0}", TextTraceThis) : wformatString("{0}.{1}", tag, TextTraceThis))
     , assignmentIndex_(0)
 {
@@ -65,7 +64,7 @@ EventLoopPool::EventLoopPool(wstring const & tag, uint concurrency)
     EventLoopPool::WriteInfo(TracePool, id_, "create: concurrency = {0}", concurrency);
 
     pool_.reserve(concurrency);
-    for(uint i = 0; i < concurrency; ++i)
+    for(unsigned int i = 0; i < concurrency; ++i)
     {
         pool_.emplace_back(make_unique<EventLoop>());
     }
@@ -119,21 +118,21 @@ class EventLoop::FdContext
 public:
     typedef std::shared_ptr<FdContext> SPtr;
 
-    FdContext(int fd, uint events, Callback const & cb, bool dispatchEventAsync);
+    FdContext(int fd, unsigned int events, Callback const & cb, bool dispatchEventAsync);
 
     int Fd() const;
-    uint Events() const;
-    void FireEvent(uint event);
+    unsigned int Events() const;
+    void FireEvent(unsigned int event);
     void Close(bool waitForCallback);
 
     void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
 private:
-    void RunCallback(uint event);
+    void RunCallback(unsigned int event);
     int CallbackRunningDec();
 
     const int fd_;
-    const uint events_;
+    const unsigned int events_;
     const Callback cb_;
     const bool dispatchEventAsync_;
     std::atomic_int cbRunning_ {1};
@@ -213,7 +212,7 @@ void EventLoop::Loop()
 
         if (count == 0) break;
 
-        for(uint i = 0; i < count; ++i)
+        for(unsigned int i = 0; i < count; ++i)
         {
             FdContext* fdc = (FdContext*)(reportList_[i].data.ptr);
             auto evt = reportList_[i].events;
@@ -252,7 +251,7 @@ void EventLoop::Cleanup()
     fdMapSize_ = fdMap_.size();
 }
 
-EventLoop::FdContext* EventLoop::RegisterFd(int fd, uint events, bool dispatchEventAsync, Callback const & cb)
+EventLoop::FdContext* EventLoop::RegisterFd(int fd, unsigned int events, bool dispatchEventAsync, Callback const & cb)
 {
     auto ctx = make_shared<FdContext>(fd, events, cb, dispatchEventAsync);
     {
@@ -331,7 +330,7 @@ void EventLoop::UnregisterFd(FdContext* fdc, bool waitForCallback)
         CommonConfig::GetConfig().EventLoopCleanupDelay);
 }
 
-EventLoop::FdContext::FdContext(int fd, uint events, Callback const & cb, bool dispatchEventAsync)
+EventLoop::FdContext::FdContext(int fd, unsigned int events, Callback const & cb, bool dispatchEventAsync)
     : fd_(fd), events_(events | defaultEventMask), cb_(cb), dispatchEventAsync_(dispatchEventAsync)
 {
     WriteInfo(TraceLoop, "FdContext ctor: {0}", *this);
@@ -342,7 +341,7 @@ int EventLoop::FdContext::Fd() const
     return fd_;
 }
 
-uint EventLoop::FdContext::Events() const
+unsigned int EventLoop::FdContext::Events() const
 {
     return events_;
 }
@@ -358,7 +357,7 @@ int EventLoop::FdContext::CallbackRunningDec()
     return after;
 }
 
-void EventLoop::FdContext::FireEvent(uint events)
+void EventLoop::FdContext::FireEvent(unsigned int events)
 {
     auto cbRunning = ++cbRunning_;
     //there are no concurrent ++cbRunning_ calls, as FireEvent is called sequentially after epoll_wait return
@@ -379,7 +378,7 @@ void EventLoop::FdContext::FireEvent(uint events)
     RunCallback(events);
 }
 
-void EventLoop::FdContext::RunCallback(uint events)
+void EventLoop::FdContext::RunCallback(unsigned int events)
 {
     cb_(fd_, events);
     CallbackRunningDec();

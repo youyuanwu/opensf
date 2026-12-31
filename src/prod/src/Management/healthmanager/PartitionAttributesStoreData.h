@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -48,7 +50,7 @@ namespace Management
             void set_ServiceName(std::wstring const & value) { serviceName_ = value; attributeFlags_.SetServiceName(); }
 
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             FABRIC_FIELDS_04(partitionId_, serviceName_, stateFlags_, attributeFlags_);
 

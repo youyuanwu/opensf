@@ -149,7 +149,7 @@ protected:
             fabricDeployerProcessWait_ = ProcessWait::CreateAndStart(
                 Handle(fabricDeployerProcessHandle_->Value, Handle::DUPLICATE()),
                 pid,
-                [this, thisSPtr, tempOutputFile, tempErrorFile](pid_t, ErrorCode const & waitResult, uint32 exitCode) { OnFabricDeployerProcessTerminated(thisSPtr, waitResult, exitCode, tempOutputFile, tempErrorFile); });
+                [this, thisSPtr, tempOutputFile, tempErrorFile](pid_t, ErrorCode const & waitResult, std::uint32_t exitCode) { OnFabricDeployerProcessTerminated(thisSPtr, waitResult, exitCode, tempOutputFile, tempErrorFile); });
         }
         else
         {
@@ -161,7 +161,7 @@ protected:
     void OnFabricDeployerProcessTerminated(
         AsyncOperationSPtr const & thisSPtr,
         Common::ErrorCode const & waitResult,
-        uint32 fabricDeployerExitCode,
+        std::uint32_t fabricDeployerExitCode,
         wstring const & tempOutputFile, 
         wstring const & tempErrorFile)
     {
@@ -803,7 +803,7 @@ protected:
         ASSERT_IF(!error.IsSuccess(), "GetLinuxPackageManagerType failed. Type: {0}. Error: {1}", packageManagerType, error);
         CODING_ERROR_ASSERT(packageManagerType != Common::LinuxPackageManagerType::Enum::Unknown);
 
-        uint32 dwErr = 0;
+        std::uint32_t dwErr = 0;
         string command;
 
         // Extract doupgrade.sh to [DataRoot]/doupgrade.sh
@@ -949,7 +949,7 @@ protected:
             return ErrorCode::FromWin32Error(dwErr);
         }
 
-        int64 size;
+        std::int64_t size;
         error = File::GetSize(tmpServicePath, size);
         if (!error.IsSuccess())
         {

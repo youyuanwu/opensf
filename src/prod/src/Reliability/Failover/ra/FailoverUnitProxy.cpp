@@ -1123,7 +1123,7 @@ AsyncOperationSPtr FailoverUnitProxy::BeginReplicatorOnDataLoss(
     return AsyncOperation::CreateAndStart<ReplicatorOnDataLossAsyncOperation>(*this, callback, parent);
 }
 
-ProxyErrorCode FailoverUnitProxy::EndReplicatorOnDataLoss(AsyncOperationSPtr const & asyncOperation, int64 & lastLSN)
+ProxyErrorCode FailoverUnitProxy::EndReplicatorOnDataLoss(AsyncOperationSPtr const & asyncOperation, std::int64_t & lastLSN)
 {
     return ReplicatorOnDataLossAsyncOperation::End(asyncOperation, lastLSN);
 }
@@ -1768,20 +1768,20 @@ string FailoverUnitProxy::AddField(Common::TraceEvent & traceEvent, string const
 void FailoverUnitProxy::FillEventData(TraceEventContext & context) const
 {
     context.Write(failoverUnitDescription_);
-    context.WriteCopy(static_cast<uint>(state_.State));
-    context.WriteCopy(static_cast<uint>(replicatorState_));
-    context.WriteCopy(static_cast<uint>(replicaState_));
-    context.WriteCopy(static_cast<uint>(catchupResult_));
+    context.WriteCopy(static_cast<unsigned int>(state_.State));
+    context.WriteCopy(static_cast<unsigned int>(replicatorState_));
+    context.WriteCopy(static_cast<unsigned int>(replicaState_));
+    context.WriteCopy(static_cast<unsigned int>(catchupResult_));
     context.WriteCopy(static_cast<char>(isCatchupCancel_));
-    context.WriteCopy(static_cast<uint>(configurationStage_));
-    context.WriteCopy(static_cast<uint>(messageStage_));
+    context.WriteCopy(static_cast<unsigned int>(configurationStage_));
+    context.WriteCopy(static_cast<unsigned int>(messageStage_));
 
     context.WriteCopy(serviceOperationManager_ == nullptr ? string() : serviceOperationManager_->ToString());
     context.WriteCopy(replicatorOperationManager_ == nullptr ? string() : replicatorOperationManager_->ToString());
-    context.WriteCopy(static_cast<uint>(currentReplicatorRole_));
-    context.WriteCopy(static_cast<uint>(currentServiceRole_));
-    context.WriteCopy(static_cast<uint>(currentReplicaState_));
-    context.WriteCopy(static_cast<uint>(replicaOpenMode_));
+    context.WriteCopy(static_cast<unsigned int>(currentReplicatorRole_));
+    context.WriteCopy(static_cast<unsigned int>(currentServiceRole_));
+    context.WriteCopy(static_cast<unsigned int>(currentReplicaState_));
+    context.WriteCopy(static_cast<unsigned int>(replicaOpenMode_));
     context.Write(replicaDescription_);
 
     context.Write(configurationReplicas_);
@@ -2257,7 +2257,7 @@ vector<LoadMetricReport> FailoverUnitProxy::ReportedLoadStore::GetForQuery() con
     return rv;
 }
 
-FailoverUnitProxy::ReportedLoadStore::Data::Data(uint value, Common::DateTime timeStamp)
+FailoverUnitProxy::ReportedLoadStore::Data::Data(unsigned int value, Common::DateTime timeStamp)
 : value_(value),
   timeStamp_(timeStamp)
 {

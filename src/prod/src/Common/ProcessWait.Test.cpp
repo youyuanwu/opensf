@@ -19,7 +19,6 @@ import opensf.win32.errors;
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Handle.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ProcessUtility.h"
 #include "Common/StringLiteral.h"
 #include "Common/Threadpool.h"
@@ -57,7 +56,7 @@ namespace Common
             LR"("/bin/sh" -c "test \"$SF_SPAWN_TEST\" = \"two words\" && test \"$PWD\" = /tmp")",
             L"/tmp", environment, 0, process, thread, pid);
         expect(error.IsSuccess()) << fatal;
-        expect(pid > 0 && reinterpret_cast<uintptr_t>(process->Value) == static_cast<uintptr_t>(pid));
+        expect(pid > 0 && reinterpret_cast<std::uintptr_t>(process->Value) == static_cast<std::uintptr_t>(pid));
 
         auto done = make_shared<AutoResetEvent>(false);
         auto success = make_shared<bool>(false);
@@ -214,7 +213,7 @@ namespace Common
                 childExit->Set();
             });
 
-        auto handle = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(childPid));
+        auto handle = reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(childPid));
         expect(ProcessUtility::TryTerminateProcess(handle, 1).IsSuccess()) << fatal;
 
         expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
@@ -422,7 +421,7 @@ namespace Common
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<ProcessWaitSPtr> waiters;
-        for(uint i = 0; i < 3; ++i)
+        for(unsigned int i = 0; i < 3; ++i)
         {
             auto childPid = fork();
             if (childPid == 0)
@@ -458,8 +457,8 @@ namespace Common
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<pid_t> children;
-        const uint total = 3;
-        for(uint i = 0; i < total; ++i)
+        const unsigned int total = 3;
+        for(unsigned int i = 0; i < total; ++i)
         {
             auto childPid = fork();
             if (childPid == 0)
@@ -512,7 +511,7 @@ namespace Common
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         vector<pid_t> children;
-        for(uint i = 0; i < 3; ++i)
+        for(unsigned int i = 0; i < 3; ++i)
         {
             auto childPid = fork();
             if (childPid == 0)
@@ -595,12 +594,12 @@ namespace Common
 
         auto saved = CommonConfig::GetConfig().ProcessExitCacheSizeLimit;
         KFinally([=] { CommonConfig::GetConfig().ProcessExitCacheSizeLimit = saved; });
-        const uint sizeLimit = 3;
+        const unsigned int sizeLimit = 3;
         CommonConfig::GetConfig().ProcessExitCacheSizeLimit = sizeLimit;
 
         vector<pid_t> children;
         const int delta = 1;
-        for(uint i = 0; i < sizeLimit + delta; ++i) 
+        for(unsigned int i = 0; i < sizeLimit + delta; ++i)
         {
             auto childPid = fork();
             if (childPid == 0)
@@ -673,7 +672,7 @@ namespace Common
         CommonConfig::GetConfig().ProcessExitCacheAgeLimit = ageLimit;
 
         vector<pid_t> children;
-        for(uint i = 0; i < 5; ++i) 
+        for(unsigned int i = 0; i < 5; ++i)
         {
             auto childPid = fork();
             if (childPid == 0)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent 
@@ -23,7 +25,7 @@ namespace Reliability
 
             virtual ~ReplicatorOnDataLossAsyncOperation() {}
 
-            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, int64 & lastLSN);
+            static ProxyErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, std::int64_t & lastLSN);
 
         protected:
             void OnStart(Common::AsyncOperationSPtr const & thisSPtr) override;
@@ -33,7 +35,7 @@ namespace Reliability
             void FinishReplicatorOnDataLoss(Common::AsyncOperationSPtr const & onDataLossAsyncOperation);
             Common::ErrorCode HandleStateChangeOnDataLoss(bool isStateChanged);
 
-            int64 lastLSN_;
+            std::int64_t lastLSN_;
         }; 
     }
 }

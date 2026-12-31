@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "Common/Win32Types.h"
@@ -213,7 +212,7 @@ Common::Win32ULong RollingUpgradeMonitoringPolicy::ToPublicTimeInSeconds(TimeSpa
         return FABRIC_INFINITE_DURATION;
     }
 
-    return static_cast<uint32>(time.TotalSeconds());
+    return static_cast<std::uint32_t>(time.TotalSeconds());
 }
 
 TimeSpan RollingUpgradeMonitoringPolicy::FromPublicTimeInSeconds(Common::Win32ULong time)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -37,10 +39,10 @@ namespace Reliability
                 FailoverUnitFlags::Flags flags,
                 Reliability::Epoch previousConfigurationEpoch,
                 Reliability::Epoch currentConfigurationEpoch,
-                int64 lookupVersion,
+                std::int64_t lookupVersion,
                 Common::DateTime lastUpdated,
-                int64 updateVersion,
-                int64 operationLSN,
+                std::int64_t updateVersion,
+                std::int64_t operationLSN,
                 PersistenceState::Enum persistenceState);
 
             virtual ~FailoverUnit();
@@ -160,11 +162,11 @@ namespace Reliability
             Reliability::Epoch const & get_CurrentConfigurationEpoch() const { return failoverUnitDesc_.CurrentConfigurationEpoch; }
             void set_CurrentConfigurationEpoch(Reliability::Epoch const& value) { failoverUnitDesc_.CurrentConfigurationEpoch = value; }
 
-            __declspec (property(get=get_PreviousConfigurationVersion)) int64 PreviousConfigurationVersion;
-            int64 get_PreviousConfigurationVersion() const { return failoverUnitDesc_.PreviousConfigurationEpoch.ConfigurationVersion; }
+            __declspec (property(get=get_PreviousConfigurationVersion)) std::int64_t PreviousConfigurationVersion;
+            std::int64_t get_PreviousConfigurationVersion() const { return failoverUnitDesc_.PreviousConfigurationEpoch.ConfigurationVersion; }
 
-            __declspec (property(get=get_CurrentConfigurationVersion)) int64 CurrentConfigurationVersion;
-            int64 get_CurrentConfigurationVersion() const { return failoverUnitDesc_.CurrentConfigurationEpoch.ConfigurationVersion; }
+            __declspec (property(get=get_CurrentConfigurationVersion)) std::int64_t CurrentConfigurationVersion;
+            std::int64_t get_CurrentConfigurationVersion() const { return failoverUnitDesc_.CurrentConfigurationEpoch.ConfigurationVersion; }
 
             __declspec (property(get=get_PreviousConfiguration)) FailoverUnitConfiguration const& PreviousConfiguration;
             FailoverUnitConfiguration const& get_PreviousConfiguration() const;
@@ -216,12 +218,12 @@ namespace Reliability
             Common::DateTime get_LastUpdated() const { return lastUpdated_; }
             Common::StopwatchTime GetUpdateTime() const;
 
-            __declspec (property(get=get_LookupVersion, put=set_LookupVersion)) int64 LookupVersion;
-            int64 get_LookupVersion() const { return lookupVersion_; }
-            void set_LookupVersion(int64 value) { lookupVersion_ = value; }
+            __declspec (property(get=get_LookupVersion, put=set_LookupVersion)) std::int64_t LookupVersion;
+            std::int64_t get_LookupVersion() const { return lookupVersion_; }
+            void set_LookupVersion(std::int64_t value) { lookupVersion_ = value; }
 
-            __declspec (property(get=get_UpdateVersion)) int64 UpdateVersion;
-            int64 get_UpdateVersion() const { return updateVersion_; }
+            __declspec (property(get=get_UpdateVersion)) std::int64_t UpdateVersion;
+            std::int64_t get_UpdateVersion() const { return updateVersion_; }
 
             __declspec(property(get = get_IsPersistencePending, put=set_IsPersistencePending)) bool IsPersistencePending;
             bool get_IsPersistencePending() const { return isPersistencePending_; }
@@ -246,7 +248,7 @@ namespace Reliability
 
             __declspec (property(get=get_LastQuorumLossDuration)) Common::TimeSpan LastQuorumLossDuration;
             Common::TimeSpan get_LastQuorumLossDuration() const;
-            void SetQuorumLossTime(int64 ticks);
+            void SetQuorumLossTime(std::int64_t ticks);
 
             __declspec(property(get=get_StartProcessingTime, put=set_StartProcessingTime)) Common::StopwatchTime ProcessingStartTime;
             Common::StopwatchTime get_StartProcessingTime() const { return processingStartTime_; }
@@ -292,7 +294,7 @@ namespace Reliability
                 lastQuorumLossTime_);
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             // get a specific replica
             Replica const* GetReplica(Federation::NodeId id) const;
@@ -317,7 +319,7 @@ namespace Reliability
             // Add an existing replica obtained from rebuild.
             void AddReplica(
                 ReplicaDescription const& replicaDescription,
-                uint64 serviceUpdateVersion,
+                std::uint64_t serviceUpdateVersion,
                 ReplicaFlags::Enum flags,
                 PersistenceState::Enum persistenceState,
                 Common::DateTime lastUpdated);
@@ -325,14 +327,14 @@ namespace Reliability
             // add an existing replica, only used in a deseralization in unit test now
             ReplicaIterator AddReplica(
                 NodeInfoSPtr && nodeInfo,
-                int64 replicaId,
-                int64 instanceId,
+                std::int64_t replicaId,
+                std::int64_t instanceId,
                 ReplicaStates::Enum state,
                 ReplicaFlags::Enum flags,
                 ReplicaRole::Enum pcRole,
                 ReplicaRole::Enum ccRole,
                 bool isUp,
-                uint64 serviceUpdateVersion,
+                std::uint64_t serviceUpdateVersion,
                 ServiceModel::ServicePackageVersionInstance const& servicePackageVersionInstance,
                 PersistenceState::Enum persistenceState,
                 Common::DateTime lastUpdated);
@@ -347,7 +349,7 @@ namespace Reliability
 
             void PostUpdate(Common::DateTime updatedTime, bool isPersistenceDone = true);
 
-            void PostRead(int64 operationLSN);
+            void PostRead(std::int64_t operationLSN);
 
             ServiceReplicaSet CreateServiceReplicaSet() const;
 
@@ -438,7 +440,7 @@ namespace Reliability
 
             // The lookup version that is used for Service Lookup Table refresh and broadcast.
             // This changes whenever a reconfiguration starts and a reconfiguration ends.
-            int64 lookupVersion_;
+            std::int64_t lookupVersion_;
 
             Common::DateTime lastUpdated_;
             Common::DateTime reconfigurationStartTime_;
@@ -454,7 +456,7 @@ namespace Reliability
             // - FMM does not persist, so there is no commit sequence number
             // - Debug missed updates by identifying version gaps
             //
-            int64 updateVersion_;
+            std::int64_t updateVersion_;
 
             bool isPersistencePending_;
 
@@ -471,7 +473,7 @@ namespace Reliability
             // The time quorum loss is detected for this FailoverUnit.
             // If the FailoverUnit is currently in quorum loss, this is the quorum loss start time in ticks.
             // Otherwise, this is the last quorum loss duration in ticks.
-            int64 lastQuorumLossTime_;
+            std::int64_t lastQuorumLossTime_;
         };
     }
 }

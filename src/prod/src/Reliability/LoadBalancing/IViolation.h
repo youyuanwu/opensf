@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "LoadEntry.h"
 #include "PlacementReplicaSet.h"
 #include "LoadBalancingDomainEntry.h"
@@ -87,7 +88,7 @@ namespace Reliability
         class NodeLoadViolation: public IViolation
         {
         public:    
-            NodeLoadViolation(int64 totalLoadOverCapacity, 
+            NodeLoadViolation(std::int64_t totalLoadOverCapacity,
                 std::map<NodeEntry const*, LoadEntry> && nodeLoadOverCapacity,
                 LoadBalancingDomainEntry const* globalDomainEntryPointer)
                 : totalLoadOverCapacity_(totalLoadOverCapacity), 
@@ -107,7 +108,7 @@ namespace Reliability
 
         private:
             LoadBalancingDomainEntry const* globalDomainEntryPointer_;
-            int64 totalLoadOverCapacity_;
+            std::int64_t totalLoadOverCapacity_;
             std::map<NodeEntry const*, LoadEntry> nodeLoadOverCapacity_;
         };
 

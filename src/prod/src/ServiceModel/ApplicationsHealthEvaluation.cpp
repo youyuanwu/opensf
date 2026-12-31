@@ -6,7 +6,6 @@
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -34,7 +33,7 @@ ApplicationsHealthEvaluation::ApplicationsHealthEvaluation()
 ApplicationsHealthEvaluation::ApplicationsHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    uint32 totalCount,
+    std::uint32_t totalCount,
     unsigned char maxPercentUnhealthyApplications)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_APPLICATIONS, aggregatedHealthState, move(unhealthyEvaluations))
     , maxPercentUnhealthyApplications_(maxPercentUnhealthyApplications)

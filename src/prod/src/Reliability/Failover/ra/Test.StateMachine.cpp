@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ScenarioTypes.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.tracing;
@@ -319,11 +320,11 @@ protected:
 
 #pragma endregion
 
-    void FireCloseCompletionCheckTimer(uint64 instanceId);
-    void FireDropCompletionCheckTimer(uint64 instanceId);
-    void FireReplicaDownCompletionCheckTimer(uint64 instanceId);
-    void ValidateUpgradeIsComplete(uint64 instanceId);
-    UpgradeMessageProcessor::UpgradeElement const * GetElement(uint64 instanceId);
+    void FireCloseCompletionCheckTimer(std::uint64_t instanceId);
+    void FireDropCompletionCheckTimer(std::uint64_t instanceId);
+    void FireReplicaDownCompletionCheckTimer(std::uint64_t instanceId);
+    void ValidateUpgradeIsComplete(std::uint64_t instanceId);
+    UpgradeMessageProcessor::UpgradeElement const * GetElement(std::uint64_t instanceId);
 
     ScenarioTestUPtr scenarioTest_;
 };
@@ -365,27 +366,27 @@ bool TestStateMachine_Upgrade::TestCleanup()
     return scenarioTest_->Cleanup();
 }
 
-void TestStateMachine_Upgrade::FireCloseCompletionCheckTimer(uint64 instanceId)
+void TestStateMachine_Upgrade::FireCloseCompletionCheckTimer(std::uint64_t instanceId)
 {
     scenarioTest_->FireApplicationUpgradeCloseCompletionCheckTimer(instanceId);
 }
 
-void TestStateMachine_Upgrade::FireDropCompletionCheckTimer(uint64 instanceId)
+void TestStateMachine_Upgrade::FireDropCompletionCheckTimer(std::uint64_t instanceId)
 {
     scenarioTest_->FireApplicationUpgradeDropCompletionCheckTimer(instanceId);
 }
 
-void TestStateMachine_Upgrade::FireReplicaDownCompletionCheckTimer(uint64 instanceId)
+void TestStateMachine_Upgrade::FireReplicaDownCompletionCheckTimer(std::uint64_t instanceId)
 {
     scenarioTest_->FireApplicationUpgradeReplicaDownCompletionCheckTimer(instanceId);
 }
 
-UpgradeMessageProcessor::UpgradeElement const * TestStateMachine_Upgrade::GetElement(uint64 instanceId)
+UpgradeMessageProcessor::UpgradeElement const * TestStateMachine_Upgrade::GetElement(std::uint64_t instanceId)
 {
     return scenarioTest_->GetUpgradeElementForApplicationUpgrade(instanceId);
 }
 
-void TestStateMachine_Upgrade::ValidateUpgradeIsComplete(uint64 instanceId)
+void TestStateMachine_Upgrade::ValidateUpgradeIsComplete(std::uint64_t instanceId)
 {
     scenarioTest_->ValidateApplicationUpgradeIsCompleted(instanceId);
 }
@@ -1631,11 +1632,11 @@ namespace CreateReplicaTest
             __declspec(property(get = get_Name)) ScenarioName::Enum Name;
             ScenarioName::Enum get_Name() const { return name_; }
 
-            __declspec(property(get = get_ReplicaId)) int64 ReplicaId;
-            int64 get_ReplicaId() const { return 1; }
+            __declspec(property(get = get_ReplicaId)) std::int64_t ReplicaId;
+            std::int64_t get_ReplicaId() const { return 1; }
 
-            __declspec(property(get = get_ReplicaInstanceId)) int64 ReplicaInstanceId;
-            int64 get_ReplicaInstanceId() const { return 1; }
+            __declspec(property(get = get_ReplicaInstanceId)) std::int64_t ReplicaInstanceId;
+            std::int64_t get_ReplicaInstanceId() const { return 1; }
 
             void PerformExternalTrigger(ScenarioTest & test) const
             {
@@ -3580,7 +3581,7 @@ protected:
 
 #pragma region Member Variables And Functions
 
-    static const uint64 SenderNodeId = 2;
+    static const std::uint64_t SenderNodeId = 2;
 
     template<MessageType::Enum T>
     void RunStaleMessageTest(

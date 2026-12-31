@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -47,11 +46,11 @@ ServiceReplicaQueryResult::ServiceReplicaQueryResult(ServiceReplicaQueryResult &
 }
 
 ServiceReplicaQueryResult::ServiceReplicaQueryResult(
-    int64 instanceId, 
+    std::int64_t instanceId,
     FABRIC_QUERY_SERVICE_REPLICA_STATUS status,
     wstring const & address,
     wstring const & nodeName,
-    int64 lastInBuildDurationInSeconds)
+    std::int64_t lastInBuildDurationInSeconds)
     : serviceResultKind_(FABRIC_SERVICE_KIND_STATELESS)
     , replicaId_()
     , replicaRole_()
@@ -65,12 +64,12 @@ ServiceReplicaQueryResult::ServiceReplicaQueryResult(
 }
 
 ServiceReplicaQueryResult::ServiceReplicaQueryResult(
-    int64 replicaId, 
+    std::int64_t replicaId,
     FABRIC_REPLICA_ROLE replicaRole, 
     FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
     wstring const & address,
     wstring const & nodeName,
-    int64 lastInBuildDurationInSeconds)
+    std::int64_t lastInBuildDurationInSeconds)
     : serviceResultKind_(FABRIC_SERVICE_KIND_STATEFUL)
     , replicaId_(replicaId)
     , replicaRole_(replicaRole)
@@ -102,22 +101,22 @@ ServiceReplicaQueryResult const & ServiceReplicaQueryResult::operator = (Service
 }
 
 ServiceReplicaQueryResult ServiceReplicaQueryResult::CreateStatelessServiceInstanceQueryResult(
-    int64 instanceId, 
+    std::int64_t instanceId,
     FABRIC_QUERY_SERVICE_REPLICA_STATUS status,
     wstring const & address,
     wstring const & nodeName,
-    int64 lastInBuildDurationInSeconds)
+    std::int64_t lastInBuildDurationInSeconds)
 {
     return ServiceReplicaQueryResult(instanceId, status, address, nodeName, lastInBuildDurationInSeconds);
 }
 
 ServiceReplicaQueryResult ServiceReplicaQueryResult::CreateStatefulServiceReplicaQueryResult(
-    int64 replicaId, 
+    std::int64_t replicaId,
     FABRIC_REPLICA_ROLE replicaRole, 
     FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
     wstring const & address,
     wstring const & nodeName,
-    int64 lastInBuildDurationInSeconds)
+    std::int64_t lastInBuildDurationInSeconds)
 {
     return ServiceReplicaQueryResult(replicaId, replicaRole, replicaStatus, address, nodeName, lastInBuildDurationInSeconds);
 }

@@ -256,11 +256,11 @@ private:
             "End(DeactivateApplication): Id={0}.",
             application->Id);
 
-        uint64 currentAppCount = --appCount_;
+        std::uint64_t currentAppCount = --appCount_;
         CheckPendingDeactivations(operation->Parent, currentAppCount);
     }
 
-    void CheckPendingDeactivations(AsyncOperationSPtr const & thisSPtr, uint64 currentAppCount)
+    void CheckPendingDeactivations(AsyncOperationSPtr const & thisSPtr, std::uint64_t currentAppCount)
     {
         if (currentAppCount == 0)
         {
@@ -338,7 +338,7 @@ class ApplicationManager::DownloadAndActivateAsyncOperation
 public:
     DownloadAndActivateAsyncOperation(
         ApplicationManager & owner,
-        uint64 const sequenceNumber,
+        std::uint64_t const sequenceNumber,
         VersionedServiceTypeIdentifier const & versionedServiceTypeId,
         ServicePackageActivationContext const & activationContext,
         wstring const & servicePackagePublicActivationId,
@@ -426,7 +426,7 @@ private:
         auto error = owner_.hosting_.DownloadManagerObj->EndDownloadApplicationPackage(operation, downloadStatus, appPackageDescription);
         if (!error.IsSuccess())
         {
-            if (downloadStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
+            if (downloadStatus.FailureCount > static_cast<std::uint32_t>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
             {
                 WriteInfo(
                     TraceType,
@@ -472,7 +472,7 @@ private:
         if (!error.IsSuccess())
         {
             if ((!error.IsError(ErrorCodeValue::HostingApplicationVersionMismatch)) &&
-                (activationStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)))
+                (activationStatus.FailureCount > static_cast<std::uint32_t>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)))
             {
                 WriteInfo(
                     TraceType,
@@ -567,7 +567,7 @@ private:
             *servicePackageDescriptionPtr);
         if (!error.IsSuccess())
         {
-            if (downloadStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
+            if (downloadStatus.FailureCount > static_cast<std::uint32_t>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
             {
                 WriteInfo(
                     TraceType,
@@ -616,7 +616,7 @@ private:
         if (!error.IsSuccess())
         {
             if ((!error.IsError(ErrorCodeValue::HostingServicePackageVersionMismatch)) &&
-                (activationStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)))
+                (activationStatus.FailureCount > static_cast<std::uint32_t>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)))
             {
                 WriteInfo(
                     TraceType,
@@ -648,7 +648,7 @@ private:
 
 private:
     ApplicationManager & owner_;
-    uint64 const sequenceNumber_;
+    std::uint64_t const sequenceNumber_;
     VersionedServiceTypeIdentifier const versionedServiceTypeId_;
     ServicePackageInstanceIdentifier const servicePackageInstanceId_;
     ServiceTypeInstanceIdentifier const serviceTypeInstanceId_;
@@ -1025,7 +1025,7 @@ void ApplicationManager::OnRootContainerTerminated(
 }
 
 AsyncOperationSPtr ApplicationManager::BeginDownloadAndActivate(
-    uint64 const sequenceNumber,
+    std::uint64_t const sequenceNumber,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & servicePackagePublicActivationId,
@@ -1411,7 +1411,7 @@ bool ApplicationManager::ShouldReportHealth(ServicePackageInstanceIdentifier con
         return false;
     }
 
-    uint64 currentState = application->GetState();
+    std::uint64_t currentState = application->GetState();
     if ((currentState & (Application2::Deactivating | Application2::Deactivated | Application2::Aborted | Application2::Failed)) != 0)
     {
         return false;

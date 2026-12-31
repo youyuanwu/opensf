@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
 #include "Common/FileRecordsFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"
 
@@ -98,8 +98,8 @@ namespace Common
         static std::vector<std::string> GetFiles(std::string const & path, std::string const & pattern, bool fullPath, bool topDirectoryOnly);
         static std::vector<std::wstring> GetFiles(std::wstring const & path, std::wstring const & pattern, bool fullPath, bool topDirectoryOnly);
 
-        static std::vector<std::wstring> Find(std::wstring const & path, std::wstring const & filePattern, uint expectedFileCount, bool findRecursively);
-        static std::map<std::wstring, WIN32_FIND_DATA> FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, uint expectedFileCount, bool findRecursively);
+        static std::vector<std::wstring> Find(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively);
+        static std::map<std::wstring, WIN32_FIND_DATA> FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively);
 
         static ErrorCode GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime);
 
@@ -107,7 +107,7 @@ namespace Common
 
         static bool IsSymbolicLink(std::wstring const & path);
 
-        static int64 GetSize(std::wstring const & path);
+        static std::int64_t GetSize(std::wstring const & path);
 
         static ErrorCode CreateArchive(std::wstring const & src, std::wstring const & dest);
         static ErrorCode ExtractArchive(std::wstring const & src, std::wstring const & dest);

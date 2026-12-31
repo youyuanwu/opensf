@@ -12,6 +12,7 @@ Abstract:
 
 --*/
 
+#include <cstdint>
 #include <algorithm>
 #include <cstring>
 #include <ktl.h>
@@ -25,7 +26,7 @@ namespace
 {
     int Descriptor(KXMHandle handle)
     {
-        return static_cast<int>(reinterpret_cast<intptr_t>(handle));
+        return static_cast<int>(reinterpret_cast<std::intptr_t>(handle));
     }
 
     // A successful ioctl can still report a driver failure in the command.
@@ -82,7 +83,7 @@ std::expected<KXMHandle, std::error_code> CreateIoCompletionPortK(
         KXMCompletionPortOpen args{workers};
         KXMOpenCommand cmd{CompletionPort, 0, 0, &args};
         if (auto error = Check(device, KXM_CREATE_DESCRIPTOR, cmd)) { return std::unexpected(error); }
-        port = reinterpret_cast<KXMHandle>(static_cast<intptr_t>(cmd.Handle));
+        port = reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(cmd.Handle));
     }
     if (file != KXM_INVALID_HANDLE_VALUE)
     {
@@ -151,7 +152,7 @@ std::expected<KXMHandle, std::error_code> KXMCreateFileK(
     else if (cacheEntries) { std::copy_n(cacheEntries, NUM_CACHE_LIST_BUCKETS, args.NumCacheEntries); }
     KXMOpenCommand cmd{eventFile ? EventFile : BlockFile, -1, 0, &args};
     if (auto error = Check(device, KXM_CREATE_DESCRIPTOR, cmd)) { return std::unexpected(error); }
-    return reinterpret_cast<KXMHandle>(static_cast<intptr_t>(cmd.Handle));
+    return reinterpret_cast<KXMHandle>(static_cast<std::intptr_t>(cmd.Handle));
 }
 
 namespace
@@ -170,7 +171,7 @@ namespace
     {
         if (!request) { return ktl::status::invalid_parameter; }
         auto offset = (static_cast<std::uint64_t>(request->OffsetHigh) << 32) | request->Offset;
-        KXMFileOffset fragment{reinterpret_cast<uintptr_t>(address), offset, static_cast<std::uint64_t>(pages)};
+        KXMFileOffset fragment{reinterpret_cast<std::uintptr_t>(address), offset, static_cast<std::uint64_t>(pages)};
         return Transfer(device, file, command, &fragment, 1, request);
     }
 }

@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -16,18 +15,18 @@ namespace Hosting2
     public:
         PortCertRef(
             std::wstring const & principalSid,
-            uint port,
+            unsigned int port,
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
             Common::X509FindType::Enum x509FindType);
 
         ~PortCertRef();
 
-        __declspec(property(get=get_Port)) uint Port;
-        uint get_Port() const { return port_; }
+        __declspec(property(get=get_Port)) unsigned int Port;
+        unsigned int get_Port() const { return port_; }
 
-        __declspec(property(get = get_CurrentRefCount)) uint CurrentRefCount;
-        uint get_CurrentRefCount() const { return refCount_; }
+        __declspec(property(get = get_CurrentRefCount)) unsigned int CurrentRefCount;
+        unsigned int get_CurrentRefCount() const { return refCount_; }
 
         __declspec(property(get = get_IsClosed)) bool IsClosed;
         bool get_IsClosed() const { return closed_; }
@@ -62,8 +61,8 @@ namespace Hosting2
     private:
         std::wstring const principalSid_;
         std::map<std::wstring, std::set<std::wstring>, Common::IsLessCaseInsensitiveComparer<std::wstring>> ownerIds_;
-         uint port_;
-        uint refCount_;
+         unsigned int port_;
+        unsigned int refCount_;
         
         std::wstring const x509FindValue_;
         std::wstring const x509StoreName_;

@@ -5,7 +5,6 @@
 
 #include "Common/EnvironmentMap.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -33,8 +32,8 @@ CodePackageContext::CodePackageContext()
 
 CodePackageContext::CodePackageContext(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    int64 codePackageInstanceSeqNum,
-    int64 servicePackageInstanceSeqNum,
+    std::int64_t codePackageInstanceSeqNum,
+    std::int64_t servicePackageInstanceSeqNum,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
     wstring const & applicationName)
     : codePackageInstanceId_(codePackageInstanceId)
@@ -158,13 +157,13 @@ ErrorCode CodePackageContext::FromEnvironmentMap(EnvironmentMap const & envMap, 
        (packageVersionInstanceError.IsSuccess()))
     {
         // CodePackageInstanceSeqNum, ServicePackageInstanceSeqNum, CodePackageInstanceIdentifier and ServicePackageVersionInstance found
-        int64 codePackageInstanceSeqNum = 0;
-        int64 servicePackageInstanceSeqNum = 0;
-        if (!StringUtility::TryFromWString<int64>(codePackageInstanceSeqNumIter->second, codePackageInstanceSeqNum))
+        std::int64_t codePackageInstanceSeqNum = 0;
+        std::int64_t servicePackageInstanceSeqNum = 0;
+        if (!StringUtility::TryFromWString<std::int64_t>(codePackageInstanceSeqNumIter->second, codePackageInstanceSeqNum))
         {
             return ErrorCodeValue::InvalidArgument;
         }
-        if (!StringUtility::TryFromWString<int64>(servicePackageInstanceSeqNumIter->second, servicePackageInstanceSeqNum))
+        if (!StringUtility::TryFromWString<std::int64_t>(servicePackageInstanceSeqNumIter->second, servicePackageInstanceSeqNum))
         {
             return ErrorCodeValue::InvalidArgument;
         }

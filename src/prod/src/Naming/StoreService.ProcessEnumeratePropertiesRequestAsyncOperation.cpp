@@ -141,7 +141,7 @@ namespace Naming
         TransactionSPtr const & txSPtr,
         /* [out] */ EnumerationSPtr & enumSPtr)
     {
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
         EnumerationSPtr nameEnumSPtr;
 
         ErrorCode error = Store.CreateEnumeration(txSPtr, Constants::NonHierarchyNameEntryType, this->Name.Name, nameEnumSPtr);

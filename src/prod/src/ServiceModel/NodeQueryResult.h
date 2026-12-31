@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace ServiceModel
 {
@@ -27,18 +27,18 @@ namespace ServiceModel
             std::wstring const & codeVersion,
             std::wstring const & configVersion,
             FABRIC_QUERY_NODE_STATUS nodeStatus,
-            int64 nodeUpTimeInSeconds,
-            int64 nodeDownTimeInSeconds,
+            std::int64_t nodeUpTimeInSeconds,
+            std::int64_t nodeDownTimeInSeconds,
             Common::DateTime nodeUpAt,
             Common::DateTime nodeDownAt,
             bool isSeedNode,
             std::wstring const & upgradeDomain,
             std::wstring const & faultDomain,
             Federation::NodeId const & nodeId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             NodeDeactivationQueryResult && nodeDeactivationInfo,
             unsigned short httpGatewayPort,
-            uint32 clusterConnectionPort = 0,
+            std::uint32_t clusterConnectionPort = 0,
             bool isStopped = false);
 
         NodeQueryResult(
@@ -75,14 +75,14 @@ namespace ServiceModel
         __declspec(property(get=get_NodeId)) Federation::NodeId const & NodeId;
         Federation::NodeId const & get_NodeId() const { return nodeId_; }
 
-        __declspec(property(get=get_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return instanceId_; }
+        __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
 
         __declspec(property(get=get_IpAddressOrFQDN)) std::wstring const & IPAddressOrFQDN;
         std::wstring const & get_IpAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec(property(get=get_ClusterConnectionPort)) uint32 ClusterConnectionPort;
-        uint32 get_ClusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec(property(get=get_ClusterConnectionPort)) std::uint32_t ClusterConnectionPort;
+        std::uint32_t get_ClusterConnectionPort() const { return clusterConnectionPort_; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return httpGatewayPort_; }
@@ -176,15 +176,15 @@ namespace ServiceModel
         std::wstring codeVersion_;
         std::wstring configVersion_;
         FABRIC_QUERY_NODE_STATUS nodeStatus_;
-        int64 nodeUpTimeInSeconds_;
-        int64 nodeDownTimeInSeconds_;
+        std::int64_t nodeUpTimeInSeconds_;
+        std::int64_t nodeDownTimeInSeconds_;
         FABRIC_HEALTH_STATE healthState_;
         bool isSeedNode_;
         std::wstring upgradeDomain_;
         std::wstring faultDomain_;
         Federation::NodeId nodeId_;
-        uint64 instanceId_;
-        uint32 clusterConnectionPort_;
+        std::uint64_t instanceId_;
+        std::uint32_t clusterConnectionPort_;
         NodeDeactivationQueryResult nodeDeactivationInfo_;
         bool isStopped_;
         Common::DateTime nodeUpAt_;

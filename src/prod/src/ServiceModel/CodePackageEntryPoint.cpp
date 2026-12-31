@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -30,12 +29,12 @@ CodePackageEntryPoint::CodePackageEntryPoint()
 
 CodePackageEntryPoint::CodePackageEntryPoint(
     wstring const & entryPointLocation, 
-    int64 processId, 
+    std::int64_t processId,
     wstring const & runAsUserName, 
     DateTime const & nextActivationTime,        
     EntryPointStatus::Enum entryPointStatus,
     CodePackageEntryPointStatistics const & statistics,
-    int64 instanceId)
+    std::int64_t instanceId)
     : entryPointLocation_(entryPointLocation)
     , processId_(processId)
     , runAsUserName_(runAsUserName)

@@ -159,7 +159,7 @@ SfResult ComDummyReplicator::BeginOnDataLoss(
 
 SfResult ComDummyReplicator::EndOnDataLoss(
     /* [in] */ IFabricAsyncOperationContext *context,
-    /* [retval][out] */ uint8_t *isStateChanged)
+    /* [retval][out] */ std::uint8_t *isStateChanged)
 {
     WriteNoise(TraceType, traceId_, "EndOnDataLoss");
 

@@ -161,7 +161,7 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
     // If any of the requests are accepted, wait for them to be processed.
     // The context will keep track of this async operation and notify it with the result of the processing.
     vector<ReportRequestContext> contexts;
-    uint64 reportIndex = 0;
+    std::uint64_t reportIndex = 0;
     this->EntityManager.HealthManagerCounters->OnHealthReportsReceived(requests.size());
 
     for (auto & report : requests)
@@ -236,8 +236,8 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
         ++reportIndex;
     }
 
-    requestCount_ = static_cast<uint64>(contexts.size());
-    uint64 initialCount = requestCount_;
+    requestCount_ = static_cast<std::uint64_t>(contexts.size());
+    std::uint64_t initialCount = requestCount_;
     if (!ssContexts.empty())
     {
         // Increment number of requests that need to complete in order
@@ -270,7 +270,7 @@ void ProcessReportRequestAsyncOperation::OnReportProcessed(
     // Both reports and ss (sequence stream) are counted towards the max number of allowed reports
     this->EntityManager.OnContextCompleted(context);
 
-    uint64 remainingCount = numeric_limits<uint64>::max();
+    std::uint64_t remainingCount = numeric_limits<std::uint64_t>::max();
     if (error.IsSuccess())
     {
         HMEvents::Trace->Complete_ProcessReport(
@@ -373,7 +373,7 @@ void ProcessReportRequestAsyncOperation::OnSequenceStreamProcessed(
     // Both reports and ss are counted towards the max number of allowed reports
     this->EntityManager.OnContextCompleted(context);
 
-    uint64 remainingCount = numeric_limits<uint64>::max();
+    std::uint64_t remainingCount = numeric_limits<std::uint64_t>::max();
 
     { // lock
         // Add the ACK to reply message, so reporting component knows that the sequence stream has been updated
@@ -404,7 +404,7 @@ void ProcessReportRequestAsyncOperation::OnSequenceStreamProcessed(
 
 void ProcessReportRequestAsyncOperation::CheckIfAllRequestsProcessed(
     Common::AsyncOperationSPtr const & thisSPtr,
-    uint64 pendingRequests)
+    std::uint64_t pendingRequests)
 {
     if (pendingRequests == 0)
     {

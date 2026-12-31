@@ -5,10 +5,10 @@
 
 #pragma once 
 
+#include <cstdint>
 #include <utility>
 #include <vector>
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
 import opensf.fabrictypes.internal;
@@ -24,7 +24,7 @@ namespace ServiceModel
             std::vector<TServiceModel> const & list,
             /* [in][out] */ TPublicApiList & publicList)
         {
-            auto count = static_cast<uint32>(list.size());
+            auto count = static_cast<std::uint32_t>(list.size());
             auto publicArray = heap.AddArray<TPublicApi>(count);
             for (size_t i = 0; i < list.size(); ++i)
             {
@@ -51,10 +51,10 @@ namespace ServiceModel
             }
 
             auto publicItems = publicList->Items;
-            uint32 listCount = publicList->Count;
+            std::uint32_t listCount = publicList->Count;
             list.clear();
             list.reserve(listCount);
-            for (uint32 i = 0; i < listCount; ++i)
+            for (std::uint32_t i = 0; i < listCount; ++i)
             {
                 TServiceModel listEntry;
                 auto error = listEntry.FromPublicApi(publicItems[i]);
@@ -88,7 +88,7 @@ namespace ServiceModel
             /* [in] */ TStringMap const& stringMap,
             /* [out] */ TPublicApiList & fabricStringPairList)
         {
-            auto count = static_cast<uint32>(stringMap.size());
+            auto count = static_cast<std::uint32_t>(stringMap.size());
 
             fabricStringPairList.Count = count;
             fabricStringPairList.Items = nullptr;
@@ -127,7 +127,7 @@ namespace ServiceModel
             /* [in] */ TPublicApiList const & fabricStringPairList,
             /* [out] */ TStringMap & stringMap)
         {
-            for (uint32 i = 0; i < fabricStringPairList.Count; ++i)
+            for (std::uint32_t i = 0; i < fabricStringPairList.Count; ++i)
             {
                 auto stringPair = fabricStringPairList.Items[i];
 

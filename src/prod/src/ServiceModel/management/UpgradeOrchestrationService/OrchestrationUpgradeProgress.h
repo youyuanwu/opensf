@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace UpgradeOrchestrationService
@@ -18,13 +20,13 @@ namespace Management
 
             OrchestrationUpgradeProgress & operator=(OrchestrationUpgradeProgress &&);
 
-			OrchestrationUpgradeProgress(OrchestrationUpgradeState::Enum state, uint32 progressStatus, const std::wstring &configVersion, const std::wstring &details);
+			OrchestrationUpgradeProgress(OrchestrationUpgradeState::Enum state, std::uint32_t progressStatus, const std::wstring &configVersion, const std::wstring &details);
 
             __declspec(property(get = get_State)) UpgradeOrchestrationService::OrchestrationUpgradeState::Enum State;
             OrchestrationUpgradeState::Enum const & get_State() const { return state_; }
 
-            __declspec(property(get = get_ProgressStatus)) uint32 ProgressStatus;
-            uint32 const & get_ProgressStatus() const { return progressStatus_; }
+            __declspec(property(get = get_ProgressStatus)) std::uint32_t ProgressStatus;
+            std::uint32_t const & get_ProgressStatus() const { return progressStatus_; }
 
 			__declspec(property(get = get_ConfigVersion)) std::wstring ConfigVersion;
 			std::wstring const & get_ConfigVersion() const { return configVersion_; }
@@ -39,7 +41,7 @@ namespace Management
 
         private:
             OrchestrationUpgradeState::Enum state_;
-            uint32 progressStatus_;
+            std::uint32_t progressStatus_;
 			std::wstring configVersion_;
             std::wstring details_;
         };

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class NodeActivateReplyMessageBody  : public Serialization::FabricSerializable
@@ -14,21 +16,21 @@ namespace Reliability
         {
         }
 
-        NodeActivateReplyMessageBody(int64 sequenceNumber)
+        NodeActivateReplyMessageBody(std::int64_t sequenceNumber)
         : sequenceNumber_(sequenceNumber)
         {
         }
 
-        __declspec(property(get=get_SequenceNumber)) int64 SequenceNumber;
-        int64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec(property(get=get_SequenceNumber)) std::int64_t SequenceNumber;
+        std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_01(sequenceNumber_);
 
     private:
-        int64 sequenceNumber_;
+        std::int64_t sequenceNumber_;
     };
 }
 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringUtility.h"
 #include "Common/TryParse.h"
@@ -30,9 +29,9 @@ StoreFileVersion::StoreFileVersion()
 }
 
 StoreFileVersion::StoreFileVersion(
-    int64 const epochDataLossNumber, 
-    int64 const epochConfigurationNumber,
-    uint64 const versionNumber)
+    std::int64_t const epochDataLossNumber,
+    std::int64_t const epochConfigurationNumber,
+    std::uint64_t const versionNumber)
     : epochDataLossNumber_(epochDataLossNumber)
     , epochConfigurationNumber_(epochConfigurationNumber)
     , versionNumber_(versionNumber)
@@ -106,8 +105,8 @@ bool StoreFileVersion::IsStoreFileVersion(std::wstring const & stringValue)
     vector<wstring> tokens;
     StringUtility::Split<wstring>(stringValue, tokens, L"_", true);
 
-    int64 value;
-    uint64 unsignedValue;
+    std::int64_t value;
+    std::uint64_t unsignedValue;
     if(tokens.size() == 2)
     {        
         if(!TryParseInt64(tokens[0], value)) { return false; }

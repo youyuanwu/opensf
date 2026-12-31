@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include <memory>
 #include <KtlAbi.h>
 #include <ktlcommon.h>
@@ -35,9 +36,9 @@ import opensf.fabrictypes.internal;
 
 export module opensf.servicemodel.security;
 
-template void Common::TraceEventWriter<uint16, Common::StringLiteral>::operator()(
-    uint16 const &, Common::StringLiteral const &) const;
-template void Common::TraceEvent::AddField<uint32>(std::string const &);
+template void Common::TraceEventWriter<std::uint16_t, Common::StringLiteral>::operator()(
+    std::uint16_t const &, Common::StringLiteral const &) const;
+template void Common::TraceEvent::AddField<std::uint32_t>(std::string const &);
 template std::multimap<std::wstring, std::wstring, Common::IsLessCaseInsensitiveComparer<std::wstring>>::~multimap();
 template bool std::function<bool(bool)>::operator()(bool) const;
 template std::function<bool(bool)> & std::function<bool(bool)>::operator=(std::function<bool(bool)> const &);

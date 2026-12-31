@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -32,7 +31,7 @@ OverlayNetworkRoutingInformation::OverlayNetworkRoutingInformation(
     std::wstring networkName,
     std::wstring nodeIpAddress,
     std::wstring instanceID,
-    int64 sequenceNumber,
+    std::int64_t sequenceNumber,
     bool isDelta,
     std::vector<OverlayNetworkRouteSPtr> overlayNetworkRoutes) :
     networkName_(networkName),

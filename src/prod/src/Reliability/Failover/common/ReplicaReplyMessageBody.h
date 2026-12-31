@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // Contains reply information about the replica that is being affected by the message.
@@ -32,7 +34,7 @@ namespace Reliability
         Common::ErrorCode const get_ErrorCode() const { return errorCode_; }
 
         virtual void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        virtual void WriteToEtw(uint16 contextSequenceId) const;
+        virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_03(fudesc_, replica_, errorCode_);
 

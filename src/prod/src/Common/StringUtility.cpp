@@ -8,7 +8,6 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ParameterValidator.h"
 #include "Common/ThreadRandom.h"
 #include "Common/StringLiteral.h"
@@ -375,7 +374,7 @@ namespace Common
     {
         // Code copied from <cxcache>Microsoft.WindowsAzure.EngSys.External.Windows.sdk.9.1.0\inc\crt\stl100\locale
         // This is to make hash computation same for both windows and linux
-        uint val = 0;
+        unsigned int val = 0;
         for (int i = 0 ; i < value.size() - 1; ++i)
         {
            val = (val << 8 | val >> 24) + value[i];

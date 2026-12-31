@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
@@ -148,7 +147,7 @@ void EventHealthEvaluation::WriteTo(/* [in] */ TextWriter& writer, FormatOptions
     }
 }
 
-void EventHealthEvaluation::WriteToEtw(uint16 contextSequenceId) const
+void EventHealthEvaluation::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (unhealthyEvent_.get_State() == FABRIC_HEALTH_STATE_ERROR)
     {

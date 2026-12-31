@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class DeployedServiceReplicaDetailQueryResult
@@ -20,7 +22,7 @@ namespace ServiceModel
         DeployedServiceReplicaDetailQueryResult(
             std::wstring const & serviceName,
             Common::Guid const & partitionId,
-            int64 instanceId,
+            std::int64_t instanceId,
             FABRIC_QUERY_SERVICE_OPERATION_NAME currentServiceOperation,
             Common::DateTime currentServiceOperationStartTime,
             std::vector<ServiceModel::LoadMetricReport> && reportedLoad);
@@ -29,7 +31,7 @@ namespace ServiceModel
         DeployedServiceReplicaDetailQueryResult(
             std::wstring const & serviceName,
             Common::Guid const & partitionId,
-            int64 replicaId,
+            std::int64_t replicaId,
             FABRIC_QUERY_SERVICE_OPERATION_NAME currentServiceOperation,
             Common::DateTime currentServiceOperationStartTime,
             FABRIC_QUERY_REPLICATOR_OPERATION_NAME currentReplicatorOperation,
@@ -106,9 +108,9 @@ namespace ServiceModel
 
         std::vector<ServiceModel::LoadMetricReport> reportedLoad_;
 
-        int64 instanceId_;
+        std::int64_t instanceId_;
 
-        int64 replicaId_;
+        std::int64_t replicaId_;
 
         FABRIC_QUERY_REPLICATOR_OPERATION_NAME currentReplicatorOperation_;
 

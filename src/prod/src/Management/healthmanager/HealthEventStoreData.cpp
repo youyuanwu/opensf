@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/Utility.h"
@@ -183,7 +182,7 @@ bool HealthEventStoreData::get_IsStatePropertyError() const
     return state_ == FABRIC_HEALTH_STATE_ERROR && property_ == ServiceModel::Constants::HealthStateProperty; 
 }
 
-int64 HealthEventStoreData::get_ReportSequenceNumber() const
+std::int64_t HealthEventStoreData::get_ReportSequenceNumber() const
 {
     return diff_ ? diff_->ReportSequenceNumber : reportSequenceNumber_;
 }
@@ -362,7 +361,7 @@ void HealthEventStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::Fo
         GetTransitionHistory());
 }
 
-void HealthEventStoreData::WriteToEtw(uint16 contextSequenceId) const
+void HealthEventStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->HealthEventStoreDataTrace(
         contextSequenceId,

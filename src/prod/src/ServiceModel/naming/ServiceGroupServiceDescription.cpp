@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Throw.h"
 #include "Common/Win32Types.h"
@@ -54,7 +53,7 @@ namespace Naming
 
     Common::SfResult ServiceGroupServiceDescription::ProcessServiceDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
-        uint32 initializationDataSize = 0;
+        std::uint32_t initializationDataSize = 0;
         byte* initializationData = nullptr;
 
         std::set<NamingUri> serviceInstanceNames;
@@ -229,7 +228,7 @@ namespace Naming
         //
         // Add LoadMetrics
         //
-        for (uint32 metricIndex = 0; metricIndex < memberDescription.MetricCount; ++metricIndex)
+        for (std::uint32_t metricIndex = 0; metricIndex < memberDescription.MetricCount; ++metricIndex)
         {
             // aggregate in group description
             hr = AddLoadMetric(memberDescription.Metrics[metricIndex]);
@@ -295,11 +294,11 @@ namespace Naming
     Common::SfResult ServiceGroupServiceDescription::UpdateInitializationData()
     {
         FabricSerializer::Serialize(&serviceGroupDescription_, serializedServiceGroupDescription_);
-        if (!std::in_range<uint32>(serializedServiceGroupDescription_.size()))
+        if (!std::in_range<std::uint32_t>(serializedServiceGroupDescription_.size()))
         {
             return ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value()).ToHResult();
         }
-        auto newInitializationDataSize = static_cast<uint32>(serializedServiceGroupDescription_.size());
+        auto newInitializationDataSize = static_cast<std::uint32_t>(serializedServiceGroupDescription_.size());
 
         switch (serviceDescription_->Kind)
         {
@@ -332,7 +331,7 @@ namespace Naming
 
         auto metrics = heap_.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(loadMetrics_.size());
 
-        uint32 index = 0;
+        std::uint32_t index = 0;
         for (auto it = begin(loadMetrics_); it != end(loadMetrics_); ++it, ++index)
         {
             metrics[index].PrimaryDefaultLoad = it->second.PrimaryDefaultLoad;
@@ -349,7 +348,7 @@ namespace Naming
                 FABRIC_STATELESS_SERVICE_DESCRIPTION * statelessServiceDescription = (FABRIC_STATELESS_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 if (statelessServiceDescription->MetricCount == 0)
                 {
-                    statelessServiceDescription->MetricCount = static_cast<uint32>(loadMetrics_.size());
+                    statelessServiceDescription->MetricCount = static_cast<std::uint32_t>(loadMetrics_.size());
                     statelessServiceDescription->Metrics = metrics.GetRawArray();
                 }
             }
@@ -360,7 +359,7 @@ namespace Naming
                 FABRIC_STATEFUL_SERVICE_DESCRIPTION * statefulServiceDescription = (FABRIC_STATEFUL_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 if (statefulServiceDescription->MetricCount == 0)
                 {
-                    statefulServiceDescription->MetricCount = static_cast<uint32>(loadMetrics_.size());
+                    statefulServiceDescription->MetricCount = static_cast<std::uint32_t>(loadMetrics_.size());
                     statefulServiceDescription->Metrics = metrics.GetRawArray();
                 }
             }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ApplicationDescription.h"
 
 namespace Reliability
@@ -45,7 +46,7 @@ namespace Reliability
 
             size_t RemoveService(std::wstring const& serviceName);
 
-            int64 GetReservedCapacity(std::wstring const& metricName) const;
+            std::int64_t GetReservedCapacity(std::wstring const& metricName) const;
 
             void GetChangedServicePackages(ApplicationDescription const& newDescription,
                 std::set<ServiceModel::ServicePackageIdentifier> & deletedSPs,

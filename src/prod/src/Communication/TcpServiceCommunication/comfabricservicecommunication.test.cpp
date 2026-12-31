@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
+#include <cstdint>
 #include "Common/ComImports.h"
 #include "ComDummyservice.h"
 #if !defined(PLATFORM_UNIX)
@@ -457,7 +458,7 @@ namespace Communication
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
             wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
-            uint16 port;
+            std::uint16_t port;
             TestPortHelper::GetPorts(1, port);
 
             //Message to be send

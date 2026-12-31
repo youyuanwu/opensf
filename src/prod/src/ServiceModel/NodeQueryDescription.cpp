@@ -4,7 +4,6 @@
 
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
@@ -87,11 +86,11 @@ void NodeQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & ar
             nodeNameFilter_);
     }
 
-    if (nodeStatusFilter_ != (uint32)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT)
+    if (nodeStatusFilter_ != (std::uint32_t)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT)
     {
         argMap.Insert(
             Query::QueryResourceProperties::Node::NodeStatusFilter,
-            StringUtility::ToWString<uint32>(nodeStatusFilter_));
+            StringUtility::ToWString<std::uint32_t>(nodeStatusFilter_));
     }
 
     if (queryPagingDescription_ != nullptr)

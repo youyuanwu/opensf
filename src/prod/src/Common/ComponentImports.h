@@ -21,7 +21,6 @@
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
 #include "Common/FabricSerializationMacros.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/Win32Types.h"
 

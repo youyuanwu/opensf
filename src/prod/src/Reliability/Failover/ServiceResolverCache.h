@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceResolverCache 
@@ -28,7 +30,7 @@ namespace Reliability
             std::vector<ServiceTableEntry> const & newEntries, 
             GenerationNumber const & generationNumber, 
             Common::VersionRangeCollection const & coveredRanges, 
-            int64 endVersion,
+            std::int64_t endVersion,
             /* [in][out] */ ServiceCuidMap & updatedCuids,
             /* [in][out] */ ServiceCuidMap & removedCuids);
 
@@ -58,17 +60,17 @@ namespace Reliability
             Common::VersionRangeCollectionSPtr const &,
             /* [out] */ GenerationNumber &,
             /* [out] */ Common::VersionRangeCollectionSPtr &,
-            /* [out] */ int64 &);
+            /* [out] */ std::int64_t &);
 
         virtual void GetUpdateMetadata(
             /* [out] */ GenerationNumber &,
-            /* [out] */ int64 &);
+            /* [out] */ std::int64_t &);
 
         virtual void GetDeletedVersions(
             GenerationNumber const &,
             std::vector<VersionedConsistencyUnitId> const &,
             /* [out] */ GenerationNumber &,
-            /* [out] */ std::vector<int64> &);
+            /* [out] */ std::vector<std::int64_t> &);
 
         virtual void GetCurrentVersions(
             /* [out] */ GenerationNumber &,

@@ -208,7 +208,7 @@ ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /
     ErrorCode error(ErrorCodeValue::Success);
     if (newRole == ::FABRIC_REPLICA_ROLE_PRIMARY)
     {   
-        int64 sequenceNumber;
+        std::int64_t sequenceNumber;
         error = Utility::RetriableOperation([this, &sequenceNumber]() { return this->GetServiceLocationSequenceNumber(sequenceNumber); }, 3);  
         if(!error.IsSuccess())
         {
@@ -243,8 +243,8 @@ ErrorCode FileStoreServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /
             return error;
         }
 
-        int64 epochDataLossNumber = currentEpoch.DataLossNumber;
-        int64 epochConfigurationNumber = currentEpoch.ConfigurationNumber;
+        std::int64_t epochDataLossNumber = currentEpoch.DataLossNumber;
+        std::int64_t epochConfigurationNumber = currentEpoch.ConfigurationNumber;
         {
             AcquireWriteLock lock(lock_);
             ASSERT_IF(requestManager_, "RequestManager should not exist");
@@ -540,7 +540,7 @@ void FileStoreServiceReplica::RequestMessageHandler(
     }
 }
 
-ErrorCode FileStoreServiceReplica::GetServiceLocationSequenceNumber(/* [out] */ int64 & sequenceNumber)
+ErrorCode FileStoreServiceReplica::GetServiceLocationSequenceNumber(/* [out] */ std::int64_t & sequenceNumber)
 {
     ErrorCode error;
     ManualResetEvent operationDone;
@@ -584,7 +584,7 @@ ErrorCode FileStoreServiceReplica::GetServiceLocationSequenceNumber(/* [out] */ 
     return error;
 }
 
-ErrorCode FileStoreServiceReplica::RegisterServiceLocation(int64 const sequenceNumber)
+ErrorCode FileStoreServiceReplica::RegisterServiceLocation(std::int64_t const sequenceNumber)
 {
     ErrorCode error;
     ManualResetEvent operationDone;

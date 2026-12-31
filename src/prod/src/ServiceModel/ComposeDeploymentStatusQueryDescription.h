@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ComposeDeploymentStatusQueryDescription : public Serialization::FabricSerializable
@@ -16,7 +18,7 @@ namespace ServiceModel
 
         ComposeDeploymentStatusQueryDescription(
             std::wstring && continuationToken,
-            int64 maxResults);
+            std::int64_t maxResults);
 
         ComposeDeploymentStatusQueryDescription(
             std::wstring && deploymentNameFilter_,
@@ -30,12 +32,12 @@ namespace ServiceModel
         __declspec(property(get=get_ContinuationToken)) std::wstring ContinuationToken;
         std::wstring const & get_ContinuationToken() const { return continuationToken_; }
 
-        __declspec(property(get=get_MaxResults)) int64 MaxResults;
-        int64 get_MaxResults() const { return maxResults_; }
+        __declspec(property(get=get_MaxResults)) std::int64_t MaxResults;
+        std::int64_t get_MaxResults() const { return maxResults_; }
 
     private:
         std::wstring deploymentNameFilter_;
         std::wstring continuationToken_;
-        int64 maxResults_;
+        std::int64_t maxResults_;
     };
 }

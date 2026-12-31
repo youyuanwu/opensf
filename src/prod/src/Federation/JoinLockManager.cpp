@@ -45,7 +45,7 @@ void JoinLockManager::LockRequestHandler(/* [in] */ Message &, OneWayReceiverCon
 
     NodeInstance owner;
     FederationPartnerNodeHeader ownerHeader;
-    int64 lockId;
+    std::int64_t lockId;
     NodeIdRange hoodRange;
 
     bool result;
@@ -100,7 +100,7 @@ void JoinLockManager::LockRenewHandler(/* [in] */ Message & message, OneWayRecei
         return;
     }
 
-    int64 lockId = body.get_Id();
+    std::int64_t lockId = body.get_Id();
     NodeIdRange hoodRange;
 
     {
@@ -152,7 +152,7 @@ void JoinLockManager::LockReleaseHandler(/* [in] */ Message & message, OneWayRec
         return;
     }
 
-    int64 lockId = body.get_Id();
+    std::int64_t lockId = body.get_Id();
 
     ReleaseLock(lockId, oneWayReceiverContext.From->Instance);
 }
@@ -167,7 +167,7 @@ void JoinLockManager::UnlockHandler(/* [in] */ Message & message, OneWayReceiver
         return;
     }
 
-    int64 lockId = body.get_Id();
+    std::int64_t lockId = body.get_Id();
 
     bool result = ReleaseLock(lockId, oneWayReceiverContext.From->Instance);
 
@@ -175,7 +175,7 @@ void JoinLockManager::UnlockHandler(/* [in] */ Message & message, OneWayReceiver
     site_.Send(move(reply), oneWayReceiverContext.From);
 }
 
-bool JoinLockManager::ReleaseLock(int64 lockId, NodeInstance const & from)
+bool JoinLockManager::ReleaseLock(std::int64_t lockId, NodeInstance const & from)
 {
     AcquireExclusiveLock grab(lock_);    
 

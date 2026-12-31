@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -30,7 +29,7 @@ void PartitionKind::WriteToTextWriter(TextWriter & w, Enum const& value)
         w << L"Named";
         return;
     default:
-        w << "PartitionKind(" << static_cast<uint>(value) << ')';
+        w << "PartitionKind(" << static_cast<unsigned int>(value) << ')';
         return;
     }
 }

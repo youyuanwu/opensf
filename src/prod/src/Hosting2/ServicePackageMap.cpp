@@ -97,7 +97,7 @@ ErrorCode ServicePackage2Map::Add(ServicePackage2SPtr const & servicePackage)
 ErrorCode ServicePackage2Map::Remove(
     wstring const & servicePackageName,
     ServicePackageActivationContext const & activationContext,
-    int64 const instanceId,
+    std::int64_t const instanceId,
     /* [out] */ ServicePackage2SPtr & servicePackage)
 {
     {

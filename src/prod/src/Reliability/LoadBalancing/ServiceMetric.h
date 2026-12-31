@@ -31,7 +31,7 @@ namespace Reliability
                 Count
             };
 
-            ServiceMetric(std::wstring && name, double weight, uint primaryDefaultLoad, uint secondaryDefaultLoad, bool isRGMetric = false);
+            ServiceMetric(std::wstring && name, double weight, unsigned int primaryDefaultLoad, unsigned int secondaryDefaultLoad, bool isRGMetric = false);
 
             ServiceMetric(ServiceMetric const & other);
                 
@@ -69,16 +69,16 @@ namespace Reliability
             __declspec (property(get=get_Weight)) double Weight;
             double get_Weight() const { return weight_; }
 
-            __declspec (property(get=get_PrimaryDefaultLoad, put=put_PrimaryDefaultLoad)) uint PrimaryDefaultLoad;
-            uint get_PrimaryDefaultLoad() const { return primaryDefaultLoad_; }
-            void put_PrimaryDefaultLoad(uint primaryDefaultLoad) { primaryDefaultLoad_ = primaryDefaultLoad; }
+            __declspec (property(get=get_PrimaryDefaultLoad, put=put_PrimaryDefaultLoad)) unsigned int PrimaryDefaultLoad;
+            unsigned int get_PrimaryDefaultLoad() const { return primaryDefaultLoad_; }
+            void put_PrimaryDefaultLoad(unsigned int primaryDefaultLoad) { primaryDefaultLoad_ = primaryDefaultLoad; }
 
-            __declspec (property(get=get_SecondaryDefaultLoad, put = put_SecondaryDefaultLoad)) uint SecondaryDefaultLoad;
-            uint get_SecondaryDefaultLoad() const { return secondaryDefaultLoad_; }
-            void put_SecondaryDefaultLoad(uint secondaryDefaultLoad) { secondaryDefaultLoad_ = secondaryDefaultLoad; }
+            __declspec (property(get=get_SecondaryDefaultLoad, put = put_SecondaryDefaultLoad)) unsigned int SecondaryDefaultLoad;
+            unsigned int get_SecondaryDefaultLoad() const { return secondaryDefaultLoad_; }
+            void put_SecondaryDefaultLoad(unsigned int secondaryDefaultLoad) { secondaryDefaultLoad_ = secondaryDefaultLoad; }
 
-            __declspec (property(get=get_InstanceDefaultLoad)) uint InstanceDefaultLoad;
-            uint get_InstanceDefaultLoad() const { return primaryDefaultLoad_; }
+            __declspec (property(get=get_InstanceDefaultLoad)) unsigned int InstanceDefaultLoad;
+            unsigned int get_InstanceDefaultLoad() const { return primaryDefaultLoad_; }
 
             // Check if the metric name contains the name of one of the default services
             // Does not guarantee absolute accuracy since users can specify their metric name similar to default service name
@@ -93,8 +93,8 @@ namespace Reliability
             std::wstring name_;
             BuiltInType builtInType_;
             double weight_;
-            uint primaryDefaultLoad_;
-            uint secondaryDefaultLoad_;
+            unsigned int primaryDefaultLoad_;
+            unsigned int secondaryDefaultLoad_;
             bool isRGMetric_;
         };
     }

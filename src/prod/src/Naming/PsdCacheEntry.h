@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class PsdCacheEntryBase : public Common::LruCacheEntryBase<std::wstring>
@@ -73,14 +75,14 @@ namespace Naming
 
         explicit GatewayPsdCacheEntry(
             std::wstring const & name,
-            int64 version)
+            std::int64_t version)
             : PsdCacheEntryBase(name)
             , serviceNotFoundVersion_(version)
         { 
         }
 
-        __declspec(property(get=get_Version)) int64 ServiceNotFoundVersion;
-        int64 get_Version() const { return serviceNotFoundVersion_; }
+        __declspec(property(get=get_Version)) std::int64_t ServiceNotFoundVersion;
+        std::int64_t get_Version() const { return serviceNotFoundVersion_; }
 
         static bool ShouldUpdateUnderLock(
             GatewayPsdCacheEntry const & existing, 
@@ -90,7 +92,7 @@ namespace Naming
             return incoming.HasPsd ? (incoming.Psd->Version >= existing.Psd->Version) : false;
         }
 
-        int64 serviceNotFoundVersion_;
+        std::int64_t serviceNotFoundVersion_;
     };
 
     typedef std::shared_ptr<StoreServicePsdCacheEntry> StoreServicePsdCacheEntrySPtr;

@@ -89,7 +89,7 @@ namespace Naming
     ErrorCode EntreeService::GetServiceDescriptionAsyncOperation::End(
         AsyncOperationSPtr const & operation, 
         /* [out] */ PartitionedServiceDescriptorSPtr & psd,
-        /* [out] */ int64 & storeVersion)
+        /* [out] */ std::int64_t & storeVersion)
     {
         auto casted = AsyncOperation::End<GetServiceDescriptionAsyncOperation>(operation);
 
@@ -140,7 +140,7 @@ namespace Naming
     ErrorCode EntreeService::GetServiceDescriptionAsyncOperation::EndGetCached(
         AsyncOperationSPtr const & operation, 
         /* [out] */ PartitionedServiceDescriptorSPtr & psd,
-        /* [out] */ int64 & storeVersion)
+        /* [out] */ std::int64_t & storeVersion)
     {
         return GetServiceDescriptionAsyncOperation::End(operation, psd, storeVersion);
     }
@@ -367,8 +367,8 @@ namespace Naming
             {
                 error = PartitionedServiceDescriptor::Create(
                     svcDescription, 
-                    numeric_limits<int64>::min(), // low range
-                    numeric_limits<int64>::max(), // high range
+                    numeric_limits<std::int64_t>::min(), // low range
+                    numeric_limits<std::int64_t>::max(), // high range
                     psd);
             }
             else

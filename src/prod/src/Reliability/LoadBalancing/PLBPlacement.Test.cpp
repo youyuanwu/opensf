@@ -460,11 +460,11 @@ namespace PlacementAndLoadBalancingUnitTest
 
         for (int i = 0; i < 16; i++)
         {
-            map<wstring, uint> capacityRatios;
+            map<wstring, unsigned int> capacityRatios;
             capacityRatios.insert(make_pair(ServiceMetric::PrimaryCountName, i == 0 ? 5 : 1));
             capacityRatios.insert(make_pair(ServiceMetric::ReplicaCountName, 1));
             plb.UpdateNode(NodeDescription(CreateNodeInstance(i, 0), true, Reliability::NodeDeactivationIntent::Enum::None, Reliability::NodeDeactivationStatus::Enum::None,
-                map<wstring, wstring>(), NodeDescription::DomainId(), wstring(), move(capacityRatios), map<wstring, uint>()));
+                map<wstring, wstring>(), NodeDescription::DomainId(), wstring(), move(capacityRatios), map<wstring, unsigned int>()));
         }
 
         set<NodeId> blockList;
@@ -1208,7 +1208,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"MyMetric/10")));
 
         plb.UpdateNode(NodeDescription(
@@ -1219,7 +1219,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"MyMetric/10")));
 
         plb.UpdateNode(NodeDescription(
@@ -1230,7 +1230,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"MyMetric/10")));
 
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -1875,7 +1875,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 1, CreateReplicas(L"I/0, I/1"), -1));
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         newLoads.insert(make_pair(CreateNodeId(0), 25));
         newLoads.insert(make_pair(CreateNodeId(1), 20));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"CPU", 0, newLoads, false));
@@ -3862,9 +3862,9 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(1));
         plb.UpdateNode(CreateNodeDescription(2));
         plb.UpdateNode(NodeDescription(CreateNodeInstance(3, 0), false, Reliability::NodeDeactivationIntent::Enum::None, Reliability::NodeDeactivationStatus::Enum::None,
-            map<wstring, wstring>(), NodeDescription::DomainId(), wstring(), map<wstring, uint>(), map<wstring, uint>()));
+            map<wstring, wstring>(), NodeDescription::DomainId(), wstring(), map<wstring, unsigned int>(), map<wstring, unsigned int>()));
         plb.UpdateNode(NodeDescription(CreateNodeInstance(4, 0), false, Reliability::NodeDeactivationIntent::Enum::None, Reliability::NodeDeactivationStatus::Enum::None,
-            map<wstring, wstring>(), NodeDescription::DomainId(), wstring(), map<wstring, uint>(), map<wstring, uint>()));
+            map<wstring, wstring>(), NodeDescription::DomainId(), wstring(), map<wstring, unsigned int>(), map<wstring, unsigned int>()));
 
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
         plb.UpdateService(CreateServiceDescription(L"TestService1", L"TestType", true));
@@ -3915,7 +3915,7 @@ namespace PlacementAndLoadBalancingUnitTest
                 move(nodeProperties),
                 move(NodeDescription::DomainId()),
                 wstring(L""),
-                map<wstring, uint>(),
+                map<wstring, unsigned int>(),
                 CreateCapacities(L"MyMetric/1000000")));
         }
 
@@ -3981,7 +3981,7 @@ namespace PlacementAndLoadBalancingUnitTest
        Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithCapacityTest2");
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
-        map<wstring, uint> capacities;
+        map<wstring, unsigned int> capacities;
         capacities.insert(make_pair(L"MyMetric", 50));
 
         int nodeCount = 4;
@@ -4171,7 +4171,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"")));
 
         plb.UpdateNode(NodeDescription(
@@ -4182,7 +4182,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"")));
 
         wstring testType0 = wformatString("{0}{1}Type", testName, 0);
@@ -4237,7 +4237,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"")));
 
         plb.UpdateNode(NodeDescription(
@@ -4248,7 +4248,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"")));
 
         for (int i = 2; i < 50; ++i)
@@ -4591,7 +4591,7 @@ namespace PlacementAndLoadBalancingUnitTest
             move(nodeProperties5),
             move(fdId70),
             L"4",
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"")));
 
         map<wstring, wstring> nodeProperties6;
@@ -4605,7 +4605,7 @@ namespace PlacementAndLoadBalancingUnitTest
             move(nodeProperties6),
             move(fdId80),
             L"4",
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"")));
 
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -5423,7 +5423,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMoveThrottleTestNegative");
         // Throttle on 1 action based on absolute placement movement throttle threshold.
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, uint, 1);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, unsigned int, 1);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForPlacement, double , 0.0);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(false);
@@ -5434,7 +5434,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Test case: Placement with move cannot be execute because of absolute threshold
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMoveThrottleTestPositive");
         // 2 replicas can be moved - enough for placement
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, uint, 2);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, unsigned int, 2);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForPlacement, double, 0.0);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(true);
@@ -5445,7 +5445,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMovePercentageThrottleTest");
         // Throttle on 1 action based on global movement percentage throttle threshold (10% of 10 replicas).
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, uint, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForPlacement, double, 0.1);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(false);
@@ -5455,7 +5455,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMovePercentageThrottleTest");
         // 20% of replicas (2) can be moved - enough to execute placement with move
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, uint, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForPlacement, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForPlacement, double, 0.2);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(true);
@@ -5465,7 +5465,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMoveGlobalThrottleTestNegative");
         // Throttle on 1 action based on absolute placement movement throttle threshold.
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 1);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 1);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.0);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(false);
@@ -5476,7 +5476,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Test case: Placement with move cannot be execute because of absolute threshold
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMoveGlobalThrottleTestPositive");
         // 2 replicas can be moved - enough for placement
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 2);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 2);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.0);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(true);
@@ -5487,7 +5487,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMovePercentageGlobalThrottleTestNegative");
         // Throttle on 1 action based on global movement percentage throttle threshold (10% of 10 replicas).
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.1);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(false);
@@ -5497,7 +5497,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBPlacementTestSource", "PlacementWithExistingReplicaMovePercentageGlobalThrottleTestPositive");
         // 20% of replicas (2) can be moved - enough to execute placement with move
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.2);
 
         PlacementWithExistingReplicaMoveThrottleTestHelper(true);
@@ -5509,7 +5509,7 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(MaxPercentageToMoveForPlacement, double, 0.5);
         PLBConfigScopeChange(PLBActionRetryTimes, int, 1);
         PLBConfigScopeChange(PreventTransientOvercommit, bool, false);
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 1);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 1);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -5868,7 +5868,7 @@ namespace PlacementAndLoadBalancingUnitTest
         nodeProperties[L"bar"] = L"b";
         // intial node has property foo == a
         plb.UpdateNode(NodeDescription(CreateNodeInstance(0, 0), true, Reliability::NodeDeactivationIntent::Enum::None, Reliability::NodeDeactivationStatus::Enum::None,
-            map<wstring, wstring>(nodeProperties), NodeDescription::DomainId(), wstring(), map<wstring, uint>(), map<wstring, uint>()));
+            map<wstring, wstring>(nodeProperties), NodeDescription::DomainId(), wstring(), map<wstring, unsigned int>(), map<wstring, unsigned int>()));
 
         plb.UpdateServiceType(ServiceTypeDescription(wstring(L"TestType"), set<NodeId>()));
         fm_->RefreshPLB(Stopwatch::Now());
@@ -5884,7 +5884,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // change node property to foo == c
         nodeProperties[L"foo"] = L"c";
         plb.UpdateNode(NodeDescription(CreateNodeInstance(0, 1), true, Reliability::NodeDeactivationIntent::Enum::None, Reliability::NodeDeactivationStatus::Enum::None,
-            map<wstring, wstring>(nodeProperties), NodeDescription::DomainId(), wstring(), map<wstring, uint>(), map<wstring, uint>()));
+            map<wstring, wstring>(nodeProperties), NodeDescription::DomainId(), wstring(), map<wstring, unsigned int>(), map<wstring, unsigned int>()));
         fm_->RefreshPLB(Stopwatch::Now());
         actionList = GetActionListString(fm_->MoveActions);
         // one replica is placed
@@ -6723,7 +6723,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Loads initially is
         // 20, 1, 1
         // 1, 10
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(2), 21));
         // Loads after upddate is:
         // 20, 1, 21
@@ -8585,7 +8585,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(error.ReadValue() == ErrorCodeValue::InsufficientClusterCapacity) << fatal;
 
         // Now, report load of 0 for the application
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, wstring(serviceName), L"CPU", 0, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, wstring(serviceName), L"CPU", 0, std::map<Federation::NodeId, unsigned int>()));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -8694,8 +8694,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.ProcessPendingUpdatesPeriodicTask();
 
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, uint>()));
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, unsigned int>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, unsigned int>()));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -9043,8 +9043,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
 
         wstring testType = wformatString("{0}Type", testName);
         plb.UpdateServiceType(ServiceTypeDescription(wstring(testType), set<NodeId>()));
@@ -9160,8 +9160,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             vector<wstring>(Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", L"10_fd").Segments),
             wstring(L"UD1"),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
         plb.UpdateNode(NodeDescription(CreateNodeInstance(64, 0),        // 40
             false,
             Reliability::NodeDeactivationIntent::Enum::None,
@@ -9169,8 +9169,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             vector<wstring>(Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", L"40_fd").Segments),
             wstring(L"UD1"),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"fabric:/stateless"), 0, CreateReplicas(L"I/80,I/96"), 1));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"fabric:/volatile2"), 0, CreateReplicas(L"P/80,S/96"), 1));
@@ -9202,8 +9202,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             vector<wstring>(Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", L"fd:/rack1").Segments),
             wstring(L"UD1"),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
         plb.UpdateNode(CreateNodeDescription(32, L"fd:/rack2", L"UD2"));     // 20
         plb.UpdateNode(CreateNodeDescription(48, L"fd:/rack3", L"UD3"));     // 30
         plb.UpdateNode(NodeDescription(CreateNodeInstance(64, 0),        // 40
@@ -9213,8 +9213,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             vector<wstring>(Uri(*Reliability::LoadBalancingComponent::Constants::FaultDomainIdScheme, L"", L"fd:/rack1").Segments),
             wstring(L"UD4"),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
         plb.UpdateNode(CreateNodeDescription(80, L"fd:/rack2", L"UD5"));     // 50
         plb.UpdateNode(CreateNodeDescription(96, L"fd:/rack3", L"UD6"));     // 60
 
@@ -14286,9 +14286,9 @@ namespace PlacementAndLoadBalancingUnitTest
         wstring testName = L"UseHeuristicDuringPlacementOfHugeBatchTest";
         Trace.WriteInfo("PLBPlacementTestSource", "{0}", testName);
 
-        uint nodeCapacity = 200;
-        uint replicaLoad = 1;
-        uint loadWeight = 1;
+        unsigned int nodeCapacity = 200;
+        unsigned int replicaLoad = 1;
+        unsigned int loadWeight = 1;
         int numOfNodes = 100;
 
         double percentOfFullNodes = 0.6;
@@ -14321,7 +14321,7 @@ namespace PlacementAndLoadBalancingUnitTest
                 wformatString("dc0/r{0}", i%10),
                 wformatString("{0}/{1}",
                 defragMetric,
-                StringUtility::ToWString<uint>(nodeCapacity))));
+                StringUtility::ToWString<unsigned int>(nodeCapacity))));
         }
 
         plb.ProcessPendingUpdatesPeriodicTask();
@@ -14337,8 +14337,8 @@ namespace PlacementAndLoadBalancingUnitTest
                     true,
                     CreateMetrics(wformatString("{0}/{1}/{2}/{2}",
                     defragMetric,
-                    StringUtility::ToWString<uint>(loadWeight),
-                    StringUtility::ToWString<uint>(replicaLoad)))));
+                    StringUtility::ToWString<unsigned int>(loadWeight),
+                    StringUtility::ToWString<unsigned int>(replicaLoad)))));
                 plb.UpdateFailoverUnit(FailoverUnitDescription(
                     CreateGuid(i * nodeCapacity + j + 1),
                     wformatString("I_AM_SERVICE_ON_NODE_{0}_RB_{1}", i + 1, j + 1),
@@ -14365,8 +14365,8 @@ namespace PlacementAndLoadBalancingUnitTest
                 true,
                 CreateMetrics(wformatString("{0}/{1}/{2}/{2}",
                 defragMetric,
-                StringUtility::ToWString<uint>(loadWeight),
-                StringUtility::ToWString<uint>(replicaLoad)))));
+                StringUtility::ToWString<unsigned int>(loadWeight),
+                StringUtility::ToWString<unsigned int>(replicaLoad)))));
             plb.UpdateFailoverUnit(FailoverUnitDescription(
                 CreateGuid(i + numOfNodes*nodeCapacity),
                 wformatString("I_AM_PLACEMENT_SERVICE_{0}", i),

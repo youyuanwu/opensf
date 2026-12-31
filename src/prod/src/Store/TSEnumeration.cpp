@@ -76,7 +76,7 @@ KString::SPtr TSEnumeration::OnGetCurrentKey()
     return innerEnum_->Current();
 }
 
-ErrorCode TSEnumeration::CurrentOperationLSN(/* [in][out] */ int64 & lsn)
+ErrorCode TSEnumeration::CurrentOperationLSN(/* [in][out] */ std::int64_t & lsn)
 {
     IKvsGetEntry currentEntry;
     auto error = this->InnerGetCurrentEntry(currentEntry);

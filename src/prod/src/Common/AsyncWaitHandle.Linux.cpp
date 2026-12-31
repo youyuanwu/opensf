@@ -9,7 +9,6 @@
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/Threadpool.h"
@@ -160,7 +159,7 @@ ErrorCode AsyncWaitHandle<ManualReset>::TryAddWaitOperation(AsyncOperationSPtr c
                             eventFd_,
                             EPOLLIN,
                             true, 
-                            [this] (int fd, uint evts) { EventFdReadCallback(fd, evts); });
+                            [this] (int fd, unsigned int evts) { EventFdReadCallback(fd, evts); });
             }
 
             err = evtLoop_->Activate(fdCtx_);
@@ -173,7 +172,7 @@ ErrorCode AsyncWaitHandle<ManualReset>::TryAddWaitOperation(AsyncOperationSPtr c
 }
  
 template <bool ManualReset> 
-void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, uint evts)
+void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, unsigned int evts)
 {
     __super::WriteNoise(TraceType, "{0}: enter EventFdReadCallback, fd = {1:x}, evts = {2:x}", TextTracePtrAs(this, WaitHandle<ManualReset>), fd, evts);
 
@@ -196,7 +195,7 @@ void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, uint evts)
                     bool(evts & EPOLLERR));
             }
 
-            uint64 v = 0;
+            std::uint64_t v = 0;
             auto retval = read(eventFd_, &v, sizeof(v));
             if (retval < 0)
             {
@@ -289,7 +288,7 @@ void AsyncWaitHandle<ManualReset>::OnSetEvent()
     __super::WriteNoise(TraceType, "{0}: OnSetEvent, eventFd_ = {1:x}", TextTracePtrAs(this, WaitHandle<ManualReset>), eventFd_);
 
     //closed_ is checked in base class Set
-    const uint64 v = 1;
+    const std::uint64_t v = 1;
     auto retval = write(eventFd_, &v, sizeof(v)); 
     if (retval < 0)
     {

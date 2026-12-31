@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace LeaseWrapper
 {
     class LeaseAgent;
@@ -107,7 +109,7 @@ namespace Federation
 
         bool IsSeedNode(NodeId nodeId) const;
 
-        int64 GetGlobalTimeInfo(int64 & lowerBound, int64 & upperBound, bool isAuthority);
+        std::int64_t GetGlobalTimeInfo(std::int64_t & lowerBound, std::int64_t & upperBound, bool isAuthority);
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
@@ -129,7 +131,7 @@ namespace Federation
         Common::AsyncOperationSPtr OnBeginRoute(
             Transport::MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,
@@ -140,7 +142,7 @@ namespace Federation
         Common::AsyncOperationSPtr OnBeginRouteRequest(
             Transport::MessageUPtr && request,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & toRing,
             bool useExactRouting,
             Common::TimeSpan retryTimeout,

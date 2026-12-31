@@ -16,7 +16,7 @@ using namespace std;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-SaveLookupVersionAction::SaveLookupVersionAction(int64 lookupVersion)
+SaveLookupVersionAction::SaveLookupVersionAction(std::int64_t lookupVersion)
     : lookupVersion_(lookupVersion)
 {
 }
@@ -33,7 +33,7 @@ void SaveLookupVersionAction::WriteTo(TextWriter& w, FormatOptions const&) const
     w.Write("SaveLookupVersionAction");
 }
 
-void SaveLookupVersionAction::WriteToEtw(uint16 contextSequenceId) const
+void SaveLookupVersionAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, L"SaveLookupVersionAction");
 }

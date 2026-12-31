@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class NodeFabricUpgradeReplyMessageBody : public Serialization::FabricSerializable
@@ -29,7 +31,7 @@ namespace Reliability
         __declspec(property(get=get_VersionInstance)) Common::FabricVersionInstance const& VersionInstance;
         Common::FabricVersionInstance const& get_VersionInstance() const { return versionInstance_; }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
         {

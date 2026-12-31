@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -48,7 +47,7 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(/* [in] */
     if (publicDesc.ApplicationParameters != nullptr)
     {
         size_t maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
-        for (uint32 i = 0; i < publicDesc.ApplicationParameters->Count; i++)
+        for (std::uint32_t i = 0; i < publicDesc.ApplicationParameters->Count; i++)
         {
             FABRIC_APPLICATION_PARAMETER parameter = publicDesc.ApplicationParameters->Items[i];
             wstring name;
@@ -120,7 +119,7 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ Common::Scoped
     {
         auto parameterCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
         publicDescription.ApplicationParameters = parameterCollection.GetRawPointer();
-        parameterCollection->Count = static_cast<uint32>(parameterList_.size());
+        parameterCollection->Count = static_cast<std::uint32_t>(parameterList_.size());
 
         auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterCollection->Count);
         parameterCollection->Items = &parameters[0];

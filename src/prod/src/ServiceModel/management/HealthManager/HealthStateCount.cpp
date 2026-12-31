@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -29,7 +28,7 @@ HealthStateCount::HealthStateCount()
 {
 }
 
-HealthStateCount::HealthStateCount(uint32 okCount, uint32 warningCount, uint32 errorCount)
+HealthStateCount::HealthStateCount(std::uint32_t okCount, std::uint32_t warningCount, std::uint32_t errorCount)
     : okCount_(okCount)
     , warningCount_(warningCount)
     , errorCount_(errorCount)
@@ -129,16 +128,16 @@ void HealthStateCount::WriteTo(/* [in] */ Common::TextWriter & w, Common::Format
 
 std::string HealthStateCount::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<uint64>(name + ".ok");
-    traceEvent.AddField<uint64>(name + ".warning");
-    traceEvent.AddField<uint64>(name + ".error");
+    traceEvent.AddField<std::uint64_t>(name + ".ok");
+    traceEvent.AddField<std::uint64_t>(name + ".warning");
+    traceEvent.AddField<std::uint64_t>(name + ".error");
             
     return "ok:{0}/w:{1}/e:{2}";
 }
 
 void HealthStateCount::FillEventData(TraceEventContext & context) const
 {
-    context.Write<uint64>(okCount_);
-    context.Write<uint64>(warningCount_);
-    context.Write<uint64>(errorCount_);
+    context.Write<std::uint64_t>(okCount_);
+    context.Write<std::uint64_t>(warningCount_);
+    context.Write<std::uint64_t>(errorCount_);
 }

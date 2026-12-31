@@ -49,7 +49,7 @@ public:
     ErrorCode IncrementUsageCount(Deactivator & deactivator)
     {
         bool shouldCancelDeactivation = false;
-        uint64 sequenceNumber = 0;
+        std::uint64_t sequenceNumber = 0;
 
         {
             AcquireWriteLock writeLock(entryLock_);
@@ -82,7 +82,7 @@ public:
     void DecrementUsageCount(Deactivator & deactivator)
     {
         bool shouldScheduleDeactivation = false;
-        uint64 sequenceNumber = 0;
+        std::uint64_t sequenceNumber = 0;
 
         {
             AcquireWriteLock writeLock(entryLock_);
@@ -114,7 +114,7 @@ public:
         }        
     }
 
-    int32 GetUsageCount()
+    std::int32_t GetUsageCount()
     {
         {
             AcquireReadLock readLock(entryLock_);
@@ -124,7 +124,7 @@ public:
 
     ErrorCode ScheduleDeactivationIfNotUsed(Deactivator & deactivator, bool & isDeactivationScheduled)
     {        
-        uint64 sequenceNumber = 0;
+        std::uint64_t sequenceNumber = 0;
 
         {
             AcquireReadLock readLock(entryLock_);
@@ -157,7 +157,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    bool OnDeactivateIfNotUsed(uint64 const sequenceNumber)
+    bool OnDeactivateIfNotUsed(std::uint64_t const sequenceNumber)
     {
         AcquireWriteLock writeLock(entryLock_);
         if(closing_) { return false; }        
@@ -181,7 +181,7 @@ public:
     void ScheduleDeactivationIfNotUsedSince(DateTime lowerBound, Deactivator & deactivator)
     {
         bool shouldScheduleDeactivation = false;
-        uint64 sequenceNumber = 0;
+        std::uint64_t sequenceNumber = 0;
         
         {
             AcquireReadLock readLock(entryLock_);
@@ -211,7 +211,7 @@ public:
 
     void ScheduleServicePackageInstanceDeactivation(
         Deactivator & deactivator,
-        uint64 sequenceNumber)
+        std::uint64_t sequenceNumber)
     {
         auto dueTime = GetDeactivationGraceInterval();
 
@@ -223,8 +223,8 @@ public:
 
     void OnDeactivationFailed(Deactivator & deactivator)
     {
-        uint64 sequenceNumber = 0;
-        int64 failureCount = 0;
+        std::uint64_t sequenceNumber = 0;
+        std::int64_t failureCount = 0;
         {
             AcquireWriteLock writeLock(entryLock_);
             ASSERT_IFNOT(closing_, "Attempted to deactivate a ServicePackage without marking it for closing");
@@ -290,10 +290,10 @@ private:
 
     /* These members should always be accessed under lock */
     bool closing_;
-    int32 servicePackageUsageCount_;
+    std::int32_t servicePackageUsageCount_;
     DateTime servicePackageInstanceUnusedSince_;
-    uint64  servicePackageSequenceNumber_;
-    int64 continuousDeactivationFailureCount_;
+    std::uint64_t  servicePackageSequenceNumber_;
+    std::int64_t continuousDeactivationFailureCount_;
 };
 
 // ********************************************************************************************************************
@@ -351,7 +351,7 @@ public:
             {
                 // If increment on ServicePackage is successful, increment application UsageCount
                 bool shouldCancelDeactivation = false;
-                uint64 sequenceNumber = 0;
+                std::uint64_t sequenceNumber = 0;
 
                 {
                     // If ServicePackage increment passes and if application is in closing state,
@@ -420,7 +420,7 @@ public:
 
     ErrorCode ScheduleDeactivationIfNotUsed(Deactivator & deactivator, bool & isDeactivationScheduled)
     {
-        uint64 sequenceNumber = 0;
+        std::uint64_t sequenceNumber = 0;
 
         {
             AcquireReadLock readLock(entryLock_);
@@ -457,7 +457,7 @@ public:
     ErrorCode ScheduleDeactivationIfNotUsedSince(DateTime lowerBound, Deactivator & deactivator)
     {
         bool shouldScheduleApplicationDeactivation = false;
-        uint64 sequenceNumber = 0;
+        std::uint64_t sequenceNumber = 0;
 
         map<ServicePackageInstanceIdentifier, Deactivator::ServicePackageInstanceReplicaCountEntrySPtr> map;    
         {
@@ -500,7 +500,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    bool OnDeactivateIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, uint64 const servicePackageSequenceNumber)
+    bool OnDeactivateIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, std::uint64_t const servicePackageSequenceNumber)
     {        
         Deactivator::ServicePackageInstanceReplicaCountEntrySPtr servicePackageReplicaCountEntry;
         ErrorCode error = GetServicePackageEntry(servicePackageInstanceId, servicePackageReplicaCountEntry);
@@ -513,7 +513,7 @@ public:
         return false;
     }
 
-    bool OnDeactivateIfNotUsed(uint64 const applicationSequenceNumber)
+    bool OnDeactivateIfNotUsed(std::uint64_t const applicationSequenceNumber)
     {
         bool isNotUsed = false;
 
@@ -554,7 +554,7 @@ public:
     void OnDeactivationSuccess(ServicePackageInstanceIdentifier const & servicePackageInstanceId, Deactivator & deactivator)
     {
         bool shouldScheduleApplicationDeactivation = false;
-        uint64 sequenceNumber = 0;
+        std::uint64_t sequenceNumber = 0;
 
         {
             AcquireWriteLock writeLock(entryLock_);
@@ -591,7 +591,7 @@ public:
         }
     }
 
-    bool DoesServicePackageInstanceEntryExists(ServicePackageInstanceIdentifier const & servicePackageInstanceId, /* [out] */ int32 & servicePackageReplicaCount)
+    bool DoesServicePackageInstanceEntryExists(ServicePackageInstanceIdentifier const & servicePackageInstanceId, /* [out] */ std::int32_t & servicePackageReplicaCount)
     {
         Deactivator::ServicePackageInstanceReplicaCountEntrySPtr servicePackageReplicaCountEntry;
         ErrorCode error = GetServicePackageEntry(servicePackageInstanceId, servicePackageReplicaCountEntry);
@@ -637,7 +637,7 @@ public:
             servicePackageInstances.size());
     }
 
-    int32 GetUsageCount()
+    std::int32_t GetUsageCount()
     {
         AcquireReadLock readLock(entryLock_);
         return applicationUsageCount_;
@@ -683,9 +683,9 @@ private:
 
     /* These members should always be accessed under lock */
     bool closing_;  
-    int32 applicationUsageCount_;
+    std::int32_t applicationUsageCount_;
     DateTime applicationUnusedSince_;
-    uint64 applicationSequenceNumber_;        
+    std::uint64_t applicationSequenceNumber_;
 
     map<ServicePackageInstanceIdentifier, Deactivator::ServicePackageInstanceReplicaCountEntrySPtr> servicePackageInstancesMap_;    
 };
@@ -699,7 +699,7 @@ class Deactivator::DeactivationEntry
     DENY_COPY(DeactivationEntry)
 
 public:
-    DeactivationEntry(TIdentifier const & id, uint64 const sequenceNumber, TimerSPtr const & timer)
+    DeactivationEntry(TIdentifier const & id, std::uint64_t const sequenceNumber, TimerSPtr const & timer)
         : Id(id), SequenceNumber(sequenceNumber), DeactivationTimer(timer) 
     {
     }
@@ -714,7 +714,7 @@ public:
 
 public:
     TIdentifier const Id;    
-    uint64 const SequenceNumber;
+    std::uint64_t const SequenceNumber;
     TimerSPtr const DeactivationTimer;
 };
 
@@ -787,7 +787,7 @@ public:
     // remove the deactivation entry from the queue, if the instance id is same or lower
     ErrorCode Remove(
         TIdentifier const & id,    
-        uint64 const sequenceNumber,
+        std::uint64_t const sequenceNumber,
         /* [out] */ shared_ptr<Deactivator::DeactivationEntry<TIdentifier>> & entry)
     {
         {
@@ -923,7 +923,7 @@ void Deactivator::OnAbort()
 
 void Deactivator::ScheduleServicePackageInstanceDeactivation(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId, 
-    uint64 const sequenceNumber,
+    std::uint64_t const sequenceNumber,
     TimeSpan deactivationGraceInterval)
 {    
     if(deactivationGraceInterval == TimeSpan::MaxValue)
@@ -982,7 +982,7 @@ void Deactivator::ScheduleServicePackageInstanceDeactivation(
     }
 }
 
-void Deactivator::CancelServicePackageInstanceDeactivation(ServicePackageInstanceIdentifier const & servicePackageInstanceId, uint64 const sequenceNumber)
+void Deactivator::CancelServicePackageInstanceDeactivation(ServicePackageInstanceIdentifier const & servicePackageInstanceId, std::uint64_t const sequenceNumber)
 {
     ServicePackageInstanceDeactivationEntrySPtr entry;
     auto error = pendingServicePackageDeactivations_->Remove(servicePackageInstanceId, sequenceNumber, entry);
@@ -1051,7 +1051,7 @@ ErrorCode Deactivator::ScheduleDeactivationIfNotUsed(ServicePackageInstanceIdent
     return error;
 }
 
-bool Deactivator::OnDeactivateIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, uint64 const sequenceNumber)
+bool Deactivator::OnDeactivateIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, std::uint64_t const sequenceNumber)
 {
     ApplicationReplicaCountEntrySPtr applicationReplicaCountEntry;
     ErrorCode error = this->GetApplicationEntry(servicePackageInstanceId.ApplicationId, applicationReplicaCountEntry);
@@ -1090,7 +1090,7 @@ void Deactivator::OnDeactivationFailed(ServicePackageInstanceIdentifier const & 
 void Deactivator::OnServicePackageInstanceDeactivationCallback(
     TimerSPtr const & timer,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    uint64 const sequenceNumber)
+    std::uint64_t const sequenceNumber)
 {
     ASSERT_IF(timer == nullptr, "OnServicePackageDeactivationCallback: Timer cannot be null");
      
@@ -1118,7 +1118,7 @@ bool Deactivator::IsUsed(ServicePackageInstanceIdentifier const & servicePackage
 
     if(error.IsSuccess())
     {
-        int32 servicePackageReplicaCount;
+        std::int32_t servicePackageReplicaCount;
         if(applicationReplicaCountEntry->DoesServicePackageInstanceEntryExists(servicePackageInstanceId, servicePackageReplicaCount) && servicePackageReplicaCount > 0)
         {
             return true;
@@ -1275,7 +1275,7 @@ ErrorCode Deactivator::GetApplicationEntry(ServiceModel::ApplicationIdentifier c
 
 void Deactivator::ScheduleApplicationDeactivation(
     ApplicationIdentifier const & applicationId, 
-    uint64 const applicationSequenceNumber)
+    std::uint64_t const applicationSequenceNumber)
 {
     auto deactivationGraceInterval = HostingConfig::GetConfig().DeactivationGraceInterval;
 
@@ -1325,7 +1325,7 @@ void Deactivator::ScheduleApplicationDeactivation(
     }
 }
 
-void Deactivator::CancelApplicationDeactivation(ApplicationIdentifier const & applicationId, uint64 const applicationSequenceNumber)
+void Deactivator::CancelApplicationDeactivation(ApplicationIdentifier const & applicationId, std::uint64_t const applicationSequenceNumber)
 {
     ApplicationDeactivationEntrySPtr entry;
     auto error = pendingApplicationDeactivations_->Remove(applicationId, applicationSequenceNumber, entry);
@@ -1342,7 +1342,7 @@ void Deactivator::CancelApplicationDeactivation(ApplicationIdentifier const & ap
     }
 }
 
-bool Deactivator::OnDeactivateIfNotUsed(ApplicationIdentifier const & applicationId, uint64 const applicationSequenceNumber)
+bool Deactivator::OnDeactivateIfNotUsed(ApplicationIdentifier const & applicationId, std::uint64_t const applicationSequenceNumber)
 {
     ApplicationReplicaCountEntrySPtr applicationReplicaCountEntry;
     ErrorCode error = this->GetApplicationEntry(applicationId, applicationReplicaCountEntry);
@@ -1384,7 +1384,7 @@ void Deactivator::OnDeactivationSuccess(ServiceModel::ApplicationIdentifier cons
 void Deactivator::OnApplicationDeactivationCallback(
     TimerSPtr const & timer,
     ApplicationIdentifier const & applicationId, 
-    uint64 const applicationSequenceNumber)
+    std::uint64_t const applicationSequenceNumber)
 {
     ASSERT_IF(timer == nullptr, "OnApplicationDeactivationCallback: Timer cannot be null");
 

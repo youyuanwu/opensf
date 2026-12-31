@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include "Common/ApiMonitoring.ApiNameDescription.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StopwatchTime.h"
 
@@ -25,8 +25,8 @@ namespace Common
         public:
             MonitoringData(
                 Common::Guid const & partitionId,
-                int64 replicaId,
-                int64 replicaInstanceId,
+                std::int64_t replicaId,
+                std::int64_t replicaInstanceId,
                 ApiNameDescription apiName,
                 Common::StopwatchTime startTime) :
                 partitionId_(partitionId),
@@ -65,11 +65,11 @@ namespace Common
             __declspec(property(get = get_PartitionId)) Common::Guid const & PartitionId;
             Common::Guid const & get_PartitionId() const { return partitionId_; }
 
-            __declspec(property(get = get_ReplicaId)) int64 ReplicaId;
-            int64 get_ReplicaId() const { return replicaId_; }
+            __declspec(property(get = get_ReplicaId)) std::int64_t ReplicaId;
+            std::int64_t get_ReplicaId() const { return replicaId_; }
 
-            __declspec(property(get = get_ReplicaInstanceId)) int64 ReplicaInstanceId;
-            int64 get_ReplicaInstanceId() const { return replicaInstanceId_; }
+            __declspec(property(get = get_ReplicaInstanceId)) std::int64_t ReplicaInstanceId;
+            std::int64_t get_ReplicaInstanceId() const { return replicaInstanceId_; }
 
             __declspec(property(get = get_Api)) ApiNameDescription const & Api;
             ApiNameDescription const & get_Api() const { return apiName_; }
@@ -84,8 +84,8 @@ namespace Common
 
         private:
             Common::Guid partitionId_;
-            int64 replicaId_;
-            int64 replicaInstanceId_;
+            std::int64_t replicaId_;
+            std::int64_t replicaInstanceId_;
             Common::StopwatchTime startTime_;
             ApiNameDescription apiName_;
 

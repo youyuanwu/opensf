@@ -62,7 +62,7 @@ class MockTransportRoot : public ComponentRoot
 public:
 
     MockTransportRoot(
-        uint64 nodeId,
+        std::uint64_t nodeId,
         USHORT entreeServiceProxyListenAddress)
         : entreeServiceProxyListenAddress_(entreeServiceProxyListenAddress)
         , entreeServiceListenAddress_(entreeServiceProxyListenAddress + 1)
@@ -190,7 +190,7 @@ private:
     static GlobalWString DelayNotificationsSpecName;
 
 public:
-    MockGatewayBase(uint64 nodeId)
+    MockGatewayBase(std::uint64_t nodeId)
         : transportRoot_()
     {
         USHORT port = 0;
@@ -628,14 +628,14 @@ private:
 class MockNotificationGateway : public MockGatewayBase
 {
 public:
-    MockNotificationGateway(uint64 nodeId)
+    MockNotificationGateway(std::uint64_t nodeId)
         : MockGatewayBase(nodeId) 
         , cache_(make_shared<MockServiceTableEntryCache>())
         , notificationManagerRoot_()
     {
     }
 
-    MockNotificationGateway(uint64 nodeId, uint64 generation)
+    MockNotificationGateway(std::uint64_t nodeId, std::uint64_t generation)
         : MockGatewayBase(nodeId) 
         , cache_(make_shared<MockServiceTableEntryCache>(generation))
         , notificationManagerRoot_()
@@ -1088,7 +1088,7 @@ public: // Test Functions
         auto result = event.WaitOne(static_cast<int>(timeout.TotalMilliseconds()));
         VERIFY(result, "RegisterFilter timeout: {0}", timeout);
 
-        uint64 filterId;
+        std::uint64_t filterId;
         auto error = innerClient_->EndRegisterFilter(operation, filterId);
 
         VERIFY(error.IsSuccess(), "{0}: End-RegisterFilter: filterId={1} error={2}", clientId_, filterId, error);
@@ -1097,7 +1097,7 @@ public: // Test Functions
     void UnregisterFilter(wstring const & name)
     {
         bool filterFound = false;
-        uint64 filterId = 0;
+        std::uint64_t filterId = 0;
 
         for (auto const & it : innerClient_->RegisteredFilters)
         {
@@ -1155,13 +1155,13 @@ public: // Test Functions
             std::this_thread::sleep_for(std::chrono::seconds(1));
         }
 
-        map<int64, ServiceTableEntrySPtr> expectedNotifications;
+        map<std::int64_t, ServiceTableEntrySPtr> expectedNotifications;
         for (auto const & it : stesToVerify)
         {
             expectedNotifications[it->Version] = it;
         }
 
-        map<int64, ServiceTableEntrySPtr> actualNotifications;
+        map<std::int64_t, ServiceTableEntrySPtr> actualNotifications;
         {
             AcquireReadLock lock(lastNotificationsLock_);
 
@@ -1339,14 +1339,14 @@ public:
         secondaryLocationPrefixesByName_[name] = location;
     }
 
-    int64 AddUpdateMatch(wstring const & name, shared_ptr<MockNotificationClient> const & client)
+    std::int64_t AddUpdateMatch(wstring const & name, shared_ptr<MockNotificationClient> const & client)
     {
         vector<shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
         return this->AddUpdateMatch(name, clients);
     }
 
-    int64 AddUpdateMatch(wstring const & name, vector<shared_ptr<MockNotificationClient>> const & clients)
+    std::int64_t AddUpdateMatch(wstring const & name, vector<shared_ptr<MockNotificationClient>> const & clients)
     {
         auto nextVersion = nextVersion_;
         
@@ -1360,7 +1360,7 @@ public:
     void AddUpdateMatch(
         wstring const & name, 
         shared_ptr<MockNotificationClient> const & client,
-        int64 version)
+        std::int64_t version)
     {
         vector<shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
@@ -1370,7 +1370,7 @@ public:
     void AddUpdateMatchForMissedDelete(
         wstring const & name, 
         shared_ptr<MockNotificationClient> const & client,
-        int64 versionToMatch)
+        std::int64_t versionToMatch)
     {
         vector<shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
@@ -1383,7 +1383,7 @@ public:
     void AddUpdateMatchForMissedDelete(
         wstring const & name, 
         vector<shared_ptr<MockNotificationClient>> const & clients,
-        int64 versionToMatch)
+        std::int64_t versionToMatch)
     {
         this->AddUpdateMatch(
             this->CreateServiceTableEntry(wformatString("fabric:/{0}", name)),
@@ -1396,7 +1396,7 @@ public:
         this->AddUpdateNoMatch(name, -1);
     }
     
-    void AddUpdateNoMatch(wstring const & name, int64 version)
+    void AddUpdateNoMatch(wstring const & name, std::int64_t version)
     {
         this->AddUpdateNoMatch(this->CreateServiceTableEntry(wformatString("fabric:/{0}", name), version));
     }
@@ -1630,7 +1630,7 @@ private:
     void AddUpdateMatch(
         ServiceTableEntrySPtr const & ste, 
         vector<shared_ptr<MockNotificationClient>> const & clients,
-        int64 versionToMatch = -1)
+        std::int64_t versionToMatch = -1)
     {
         updates_.push_back(ste);
 
@@ -1679,7 +1679,7 @@ private:
         updates_.push_back(ste);
     }
 
-    ServiceTableEntrySPtr CreateServiceTableEntry(wstring const & uri, int64 version = -1)
+    ServiceTableEntrySPtr CreateServiceTableEntry(wstring const & uri, std::int64_t version = -1)
     {
         if (version < 0)
         {
@@ -1757,7 +1757,7 @@ private:
 
     vector<ServiceTableEntrySPtr> updates_;
     map<wstring, shared_ptr<vector<ServiceTableEntrySPtr>>> matchesByClientName_;
-    int64 nextVersion_;
+    std::int64_t nextVersion_;
     int iteration_;
     VersionRangeCollection versions_;
 

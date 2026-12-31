@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -106,8 +107,8 @@ namespace Common
         VALUE_TYPE_EVALUATE_SIZE(unsigned char)
             
         COMPRESSED_TYPE_EVALUATE_SIZE(double)
-        COMPRESSED_TYPE_EVALUATE_SIZE(int64)
-        COMPRESSED_TYPE_EVALUATE_SIZE(uint64)
+        COMPRESSED_TYPE_EVALUATE_SIZE(std::int64_t)
+        COMPRESSED_TYPE_EVALUATE_SIZE(std::uint64_t)
 
 #if !defined(PLATFORM_UNIX)
         COMPRESSED_TYPE_EVALUATE_SIZE(Win32Long)

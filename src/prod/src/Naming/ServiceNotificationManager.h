@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class ServiceNotificationManager 
@@ -75,7 +77,7 @@ namespace Naming
             Common::ActivityId const &,
             ClientIdentityHeader const &,
             std::wstring const & clientId,
-            uint64);
+            std::uint64_t);
 
         Common::ErrorCode ConnectClient(
             Common::ActivityId const &,
@@ -85,7 +87,7 @@ namespace Naming
             Common::VersionRangeCollectionSPtr && clientVersions,
             std::vector<Reliability::ServiceNotificationFilterSPtr> &&,
             /* [out] */ Reliability::GenerationNumber & cacheGeneration,
-            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion);
 
         Common::ErrorCode SynchronizeClient(
             Common::ActivityId const &,
@@ -94,7 +96,7 @@ namespace Naming
             Reliability::GenerationNumber const & clientGeneration,
             std::vector<Reliability::VersionedConsistencyUnitId> && partitionsToCheck,
             /* [out] */ Reliability::GenerationNumber & cacheGeneration,
-            /* [out] */ std::vector<int64> & deletedVersions);
+            /* [out] */ std::vector<std::int64_t> & deletedVersions);
 
         void RemoveClientRegistrations();
         void RemoveClientRegistration(ClientIdentityHeader const &);
@@ -121,7 +123,7 @@ namespace Naming
             Common::VersionRangeCollectionSPtr const & clientVersions,
             std::vector<Reliability::ServiceNotificationFilterSPtr> const & filters,
             /* [out] */ Reliability::GenerationNumber & cacheGeneration,
-            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion);
 
         MatchResultList GetExactMatches(
             Common::NamingUri const & uri,

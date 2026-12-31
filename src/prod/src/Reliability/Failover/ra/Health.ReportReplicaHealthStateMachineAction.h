@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -19,8 +21,8 @@ namespace Reliability
                     ReplicaHealthEvent::Enum type,
                     FailoverUnitId ftId,
                     bool isStateful,
-                    uint64 replicaId,
-                    uint64 instanceId,
+                    std::uint64_t replicaId,
+                    std::uint64_t instanceId,
                     IHealthDescriptorSPtr const & reportDescriptor);
 
                 void OnPerformAction(
@@ -33,8 +35,8 @@ namespace Reliability
             private:
                 ReplicaHealthEvent::Enum const type_;
                 bool const isStateful_;
-                uint64 const replicaId_;
-                uint64 const instanceId_;
+                std::uint64_t const replicaId_;
+                std::uint64_t const instanceId_;
                 FailoverUnitId const ftId_;
                 IHealthDescriptorSPtr const reportDescriptor_;
             };

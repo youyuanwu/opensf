@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceLoadMetricDescription 
@@ -17,8 +19,8 @@ namespace Reliability
         ServiceLoadMetricDescription(
             std::wstring const& name, 
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT weight, 
-            uint primaryDefaultLoad,
-            uint secondaryDefaultLoad);
+            unsigned int primaryDefaultLoad,
+            unsigned int secondaryDefaultLoad);
 
         ServiceLoadMetricDescription(ServiceLoadMetricDescription const& other);
 
@@ -37,13 +39,13 @@ namespace Reliability
         __declspec (property(get=get_Weight)) FABRIC_SERVICE_LOAD_METRIC_WEIGHT Weight;
         FABRIC_SERVICE_LOAD_METRIC_WEIGHT get_Weight() const { return weight_; }
 
-        __declspec (property(get=get_PrimaryDefaultLoad)) uint PrimaryDefaultLoad;
-        uint get_PrimaryDefaultLoad() const { return primaryDefaultLoad_; }
+        __declspec (property(get=get_PrimaryDefaultLoad)) unsigned int PrimaryDefaultLoad;
+        unsigned int get_PrimaryDefaultLoad() const { return primaryDefaultLoad_; }
 
-        __declspec (property(get=get_SecondaryDefaultLoad)) uint SecondaryDefaultLoad;
-        uint get_SecondaryDefaultLoad() const { return secondaryDefaultLoad_; }
+        __declspec (property(get=get_SecondaryDefaultLoad)) unsigned int SecondaryDefaultLoad;
+        unsigned int get_SecondaryDefaultLoad() const { return secondaryDefaultLoad_; }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_04(name_, weight_, primaryDefaultLoad_, secondaryDefaultLoad_);
@@ -64,8 +66,8 @@ namespace Reliability
 
         std::wstring name_;
         FABRIC_SERVICE_LOAD_METRIC_WEIGHT weight_;
-        uint primaryDefaultLoad_;
-        uint secondaryDefaultLoad_;
+        unsigned int primaryDefaultLoad_;
+        unsigned int secondaryDefaultLoad_;
     };
 }
 

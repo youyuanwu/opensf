@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "LazyMap.h"
 #include "ReplicaSet.h"
 #include "PartitionPlacement.h"
@@ -155,7 +157,7 @@ namespace Reliability
             bool HasSearchInsight() const { return solutionSearchInsight_.HasInsight; }
 
             // Get reserved load on a node from this object.
-            int64 GetApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
+            std::int64_t GetApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
             {
                 return ((LoadEntry const&)applicationReservedLoads_[node]).Values[capacityIndex];
             }

@@ -32,7 +32,7 @@ namespace Store
                 case SecondaryClosePending: w << "SecondaryClosePending"; return;
                 case Closed: w << "Closed"; return;
             }
-            w << "ReplicatedStoreState(" << static_cast<uint>(e) << ')';
+            w << "ReplicatedStoreState(" << static_cast<unsigned int>(e) << ')';
         }
 
         ENUM_STRUCTURED_TRACE( ReplicatedStoreState, FirstValidEnum, LastValidEnum )

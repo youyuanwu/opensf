@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <memory>
 
 namespace Transport
@@ -82,8 +84,8 @@ namespace Transport
 
         void DisableSecureSessionExpiration() override;
 
-        uint32 PerTargetSendQueueLimit() const; // limit in bytes
-        Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) override;
+        std::uint32_t PerTargetSendQueueLimit() const; // limit in bytes
+        Common::ErrorCode SetPerTargetSendQueueLimit(std::uint32_t limitInBytes) override;
 
         Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) override;
 
@@ -94,8 +96,8 @@ namespace Transport
         void SetClaimsHandler(ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
-        void SetMaxIncomingFrameSize(uint32 value) override;
-        void SetMaxOutgoingFrameSize(uint32 value) override;
+        void SetMaxIncomingFrameSize(std::uint32_t value) override;
+        void SetMaxOutgoingFrameSize(std::uint32_t value) override;
 
         Common::TimeSpan ConnectionOpenTimeout() const override;
         void SetConnectionOpenTimeout(Common::TimeSpan timeout) override;
@@ -121,15 +123,15 @@ namespace Transport
 
         void SetBufferFactory(std::unique_ptr<IBufferFactory> && bufferFactory) override;
 
-        uint64 Instance() const;
-        virtual void SetInstance(uint64 instance);
+        std::uint64_t Instance() const;
+        virtual void SetInstance(std::uint64_t instance);
 
         std::wstring const & Owner() const;
 
         bool IsClientOnly() const;
 
-        uint RecvBufferSize() const;
-        void SetRecvBufferSize(uint size);
+        unsigned int RecvBufferSize() const;
+        void SetRecvBufferSize(unsigned int size);
 
         void DisableThrottle();
         void AllowThrottleReplyMessage();
@@ -141,7 +143,7 @@ namespace Transport
 
         PerfCountersSPtr const & PerfCounters() const;
 
-        static uint64 GetObjCount();
+        static std::uint64_t GetObjCount();
 
         // For testing only
         std::vector<Common::Endpoint> const & Test_ListenEndpoints() const { return listenEndpoints_; }
@@ -158,7 +160,7 @@ namespace Transport
             std::wstring const & address,
             std::wstring const & targetId,
             std::wstring const & sspiTarget,
-            uint64 instance) override;
+            std::uint64_t instance) override;
 
     private:
         void Initialize();
@@ -189,7 +191,7 @@ namespace Transport
             std::wstring const & targetId,
             std::wstring const & sspiTarget,
             bool ensureSspiTarget,
-            uint64 instance);
+            std::uint64_t instance);
 
         void SubmitAccept(IListenSocket & listenSocket);
         void SubmitAcceptWithDelay(IListenSocket & listenSocket, Common::TimeSpan delay);
@@ -222,8 +224,8 @@ namespace Transport
 
         Common::ErrorCode CheckConfig();
         void EnsureSendQueueCapacity();
-        void SetSendLimits(std::vector<TcpSendTargetSPtr> const & sendTargets, uint maxFrameSize, uint sendQueueLimit);
-        void SetRecvLimit(std::vector<TcpSendTargetSPtr> const & sendTargets, uint maxFrameSize);
+        void SetSendLimits(std::vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize, unsigned int sendQueueLimit);
+        void SetRecvLimit(std::vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize);
 
         void StartListenerStateTraceTimer_CallerHoldingWLock();
         void ListenerStateTraceCallback();
@@ -245,7 +247,7 @@ namespace Transport
         std::wstring const traceId_;
         std::wstring const owner_;
         std::wstring listenAddress_;
-        uint64 instance_ = 0;
+        std::uint64_t instance_ = 0;
         ResolveOptions::Enum hostnameResolveOption_;
         std::vector<Common::Endpoint> listenEndpoints_;
         std::vector<IListenSocket::SPtr> listenSockets_;
@@ -277,8 +279,8 @@ namespace Transport
         bool eventLoopDispatchWriteAsync_ = false; 
 #endif
 
-        uint recvBufferSize_;
-        uint perTargetSendQueueSizeLimitInBytes_;
+        unsigned int recvBufferSize_;
+        unsigned int perTargetSendQueueSizeLimitInBytes_;
 
         Common::TimeSpan outgoingMessageExpiration_;
         Common::TimerSPtr sendQueueCheckTimer_;

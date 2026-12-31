@@ -34,7 +34,7 @@ namespace opensf
             while (*text) { input.push_back(*text++); }
             if (input.size() > INT32_MAX / 3) { throw hresult_error(Common::HResultValues::InvalidArgument); }
             std::string result(3 * input.size(), '\0');
-            int32_t length = 0;
+            std::int32_t length = 0;
             UErrorCode error = U_ZERO_ERROR;
             u_strToUTF8(result.data(), result.size(), &length, input.data(), input.size(), &error);
             if (U_FAILURE(error)) { throw hresult_error(Common::HResultValues::InvalidArgument); }
@@ -52,7 +52,7 @@ namespace opensf
                     throw hresult_error(Common::HResultValues::InvalidArgument);
                 }
                 std::u16string buffer(text.size(), u'\0');
-                int32_t length = 0;
+                std::int32_t length = 0;
                 UErrorCode error = U_ZERO_ERROR;
                 u_strFromUTF8(buffer.data(), buffer.size(), &length, text.data(), text.size(), &error);
                 if (U_FAILURE(error)) { throw hresult_error(Common::HResultValues::InvalidArgument); }

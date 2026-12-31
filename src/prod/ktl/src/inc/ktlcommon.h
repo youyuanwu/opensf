@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <atomic>
 #include <mutex>
 
@@ -167,8 +168,8 @@ extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 #pragma intrinsic(memcpy)
 #define KMemCpySafe(destPtr, destSize, srcPtr, srcSize) \
 {\
-    KAssert((reinterpret_cast<uintptr_t>((void*)(destPtr)) >= reinterpret_cast<uintptr_t>((void*)(srcPtr)) + srcSize) \
-        ||  (reinterpret_cast<uintptr_t>((void*)(destPtr)) + srcSize <= reinterpret_cast<uintptr_t>((void*)(srcPtr)))); \
+    KAssert((reinterpret_cast<std::uintptr_t>((void*)(destPtr)) >= reinterpret_cast<std::uintptr_t>((void*)(srcPtr)) + srcSize) \
+        ||  (reinterpret_cast<std::uintptr_t>((void*)(destPtr)) + srcSize <= reinterpret_cast<std::uintptr_t>((void*)(srcPtr)))); \
     KAssert((destSize) >= (srcSize)); \
     (destSize); \
     memcpy((destPtr), (srcPtr), (srcSize)); \

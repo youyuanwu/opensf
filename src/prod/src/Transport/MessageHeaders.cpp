@@ -35,10 +35,10 @@ MessageHeaders::MessageHeaders(ByteBiqueRange && shared, StopwatchTime recvTime)
     UpdateCommonHeaders();
 }
 
-uint MessageHeaders::SerializedSize()
+unsigned int MessageHeaders::SerializedSize()
 {
     // size overflow checking is done at other places, no need to repeat here
-    return (uint)(sharedHeaders_.End - sharedHeaders_.Begin + nonSharedHeaders_.size());
+    return (unsigned int)(sharedHeaders_.End - sharedHeaders_.Begin + nonSharedHeaders_.size());
 }
 
 void MessageHeaders::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
@@ -156,7 +156,7 @@ Common::SfStatus MessageHeaders::Add(
     }
 
     bws.SeekToEnd();
-    for (uint i = 0; i < count; ++i)
+    for (unsigned int i = 0; i < count; ++i)
     {
         bws.WriteBytes(bufferList[i].buffer, bufferList[i].length);
     }

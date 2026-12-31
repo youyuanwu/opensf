@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <stddef.h>
 #include <string>
-#include "Common/IntegerTypes.h"
 
 struct FabricSerializationHelper;
 
@@ -38,7 +38,7 @@ namespace Common
         //          high - the high bits of the large integer.
         //          low - the low bits of the large integer.
         //
-        LargeInteger(uint64 high, uint64 low);
+        LargeInteger(std::uint64_t high, std::uint64_t low);
 
         //---------------------------------------------------------------------
         // Constructor.
@@ -163,11 +163,11 @@ namespace Common
         // Used to initialize for other compilation units
         static LargeInteger const & StaticInit_Zero();
 
-        __declspec (property(get=get_High)) uint64 High;
-        uint64 get_High() const { return high_; }
+        __declspec (property(get=get_High)) std::uint64_t High;
+        std::uint64_t get_High() const { return high_; }
 
-        __declspec (property(get=get_Low)) uint64 Low;
-        uint64 get_Low() const { return low_; }
+        __declspec (property(get=get_Low)) std::uint64_t Low;
+        std::uint64_t get_Low() const { return low_; }
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
@@ -190,10 +190,10 @@ namespace Common
 
     private:
         // Higher order bits of LargeInteger_
-        uint64 high_;
+        std::uint64_t high_;
 
         // Lower order bits of LargeInteger_
-        uint64 low_;
+        std::uint64_t low_;
 
         // Size of a large integer.
         static size_t const SizeOfLargeInteger;
@@ -205,6 +205,6 @@ namespace Common
         static int const NumHalfBits;   
 
         // A constant representing the most significant bit
-        static uint64 const MostSignificantBit;
+        static std::uint64_t const MostSignificantBit;
     };
 }

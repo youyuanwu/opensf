@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class PartitionNotificationMessageBody : public Serialization::FabricSerializable
@@ -14,7 +16,7 @@ namespace Reliability
         {
         }
 
-        PartitionNotificationMessageBody(std::vector<PartitionId> && disabledPartitions, uint64 sequenceNumber)
+        PartitionNotificationMessageBody(std::vector<PartitionId> && disabledPartitions, std::uint64_t sequenceNumber)
             : disabledPartitions_(std::move(disabledPartitions)), sequenceNumber_(sequenceNumber)
         {
         }
@@ -22,8 +24,8 @@ namespace Reliability
         __declspec(property(get=get_DisabledPartitions)) std::vector<PartitionId> const& DisabledPartitions;
         std::vector<PartitionId> const& get_DisabledPartitions() const { return disabledPartitions_; }
 
-        __declspec(property(get=get_SequenceNumber)) uint64 SequenceNumber;
-        uint64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec(property(get=get_SequenceNumber)) std::uint64_t SequenceNumber;
+        std::uint64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
         {
@@ -39,6 +41,6 @@ namespace Reliability
 
     private:
         std::vector<PartitionId> disabledPartitions_;
-        uint64 sequenceNumber_;
+        std::uint64_t sequenceNumber_;
     };
 }

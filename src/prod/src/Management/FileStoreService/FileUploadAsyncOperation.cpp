@@ -142,7 +142,7 @@ private:
 
 private:
     FileUploadAsyncOperation & owner_;
-    uint retryCount_;
+    unsigned int retryCount_;
 
     wstring const stagingFullPath_;
     wstring const storeFullPath_;

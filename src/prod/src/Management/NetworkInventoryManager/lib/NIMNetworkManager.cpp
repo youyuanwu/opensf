@@ -105,9 +105,9 @@ Common::ErrorCode NetworkManager::Initialize(NIMNetworkDefinitionStoreDataSPtr n
     return error;
 }
 
-int64 NetworkManager::GetSequenceNumber() const
+std::int64_t NetworkManager::GetSequenceNumber() const
 {
-    int64 sequenceNumber = 0;
+    std::int64_t sequenceNumber = 0;
     if(this->network_)
     {
         sequenceNumber = this->network_->SequenceNumber;
@@ -257,7 +257,7 @@ ErrorCode NetworkManager::AcquireIPBlockAsync(
 
     //--------
     // Get IP addresses.
-    std::vector<uint> ipList;
+    std::vector<unsigned int> ipList;
     error = this->ipPool_->IpPool->ReserveElements(batchLen, ipList);
     this->ipPool_->PersistenceState = PersistenceState::ToBeUpdated;
 
@@ -271,7 +271,7 @@ ErrorCode NetworkManager::AcquireIPBlockAsync(
 
     //--------
     // Get MAC addresses.
-    std::vector<uint64> macList;
+    std::vector<std::uint64_t> macList;
     error = this->macPool_->MacPool->ReserveElements(batchLen, macList);
 
     if(this->macPool_->PersistenceState != PersistenceState::ToBeInserted)
@@ -355,16 +355,16 @@ void NetworkManager::ReleaseEntryAllocations(
     NIMNetworkNodeAllocationStoreDataSPtr & nodeEntry,
     const std::map<std::wstring, std::wstring> & ipMacMap)
 {
-    std::vector<uint64> macListToReturn;
-    std::vector<uint> ipListToReturn;
+    std::vector<std::uint64_t> macListToReturn;
+    std::vector<unsigned int> ipListToReturn;
 
     for (const auto & i : ipMacMap)
     {
-        uint64 macScalar;
+        std::uint64_t macScalar;
         this->macPool_->MacPool->GetScalarFromMacAddress(i.second, macScalar);
         macListToReturn.emplace_back(macScalar);
 
-        uint ipScalar;
+        unsigned int ipScalar;
         this->ipPool_->IpPool->GetScalarFromIpAddress(i.first, ipScalar);
         ipListToReturn.emplace_back(ipScalar);
 
@@ -468,7 +468,7 @@ ErrorCode NetworkManager::NetworkRemoveAsync(
 
     //--------
     // Release the VSID.
-    std::vector<uint> vsids;
+    std::vector<unsigned int> vsids;
     vsids.push_back(this->NetworkDefinition->OverlayId);
     this->macPool_->VSIDPool->ReturnElements(vsids);
     this->macPool_->PersistenceState = PersistenceState::ToBeUpdated;
@@ -549,8 +549,8 @@ ErrorCode NetworkManager::ReleaseAllIpsForNodeAsync(
         }
 
         std::vector<NIMNetworkNodeAllocationStoreDataSPtr> nodeEntries;
-        std::vector<uint64> macListToReturn;
-        std::vector<uint> ipListToReturn;
+        std::vector<std::uint64_t> macListToReturn;
+        std::vector<unsigned int> ipListToReturn;
         std::vector<std::wstring> elementsToDelete;
 
         for (const auto & i : this->nodeAllocationMap_)
@@ -568,11 +568,11 @@ ErrorCode NetworkManager::ReleaseAllIpsForNodeAsync(
                 {
                     auto entry = j->second;
 
-                    uint64 macScalar;
+                    std::uint64_t macScalar;
                     this->macPool_->MacPool->GetScalarFromMacAddress(entry->MacAddress, macScalar);
                     macListToReturn.emplace_back(macScalar);
 
-                    uint ipScalar;
+                    unsigned int ipScalar;
                     this->ipPool_->IpPool->GetScalarFromIpAddress(entry->IpAddress, ipScalar);
                     ipListToReturn.emplace_back(ipScalar);
                 }
@@ -737,7 +737,7 @@ ErrorCode NetworkManager::UpdatePersistentDataAsync(const std::vector<NIMNetwork
         TimeSpan::MaxValue,
         [network, lockedMacPool, ipPool, nodeEntries, operation, transactionSPtr, completed](AsyncOperationSPtr const & contextSPtr) mutable
         {
-            int64 operationLSN = 0;
+            std::int64_t operationLSN = 0;
             ErrorCode result = transactionSPtr->EndCommit(contextSPtr, operationLSN);
             operationLSN = 0;
 

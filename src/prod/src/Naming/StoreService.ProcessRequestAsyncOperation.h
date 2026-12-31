@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
 #define DEFINE_PERF_COUNTERS( CounterName ) \
@@ -88,7 +90,7 @@ namespace Naming
         __declspec(property(get=get_PerfCounters)) NamingPerformanceCounters & PerfCounters;
         __declspec(property(get=get_PsdCache)) Naming::PsdCache & PsdCache;
         __declspec(property(get=get_Name)) Common::NamingUri const & Name;
-        __declspec(property(get=get_RequestInstance)) int64 RequestInstance;
+        __declspec(property(get=get_RequestInstance)) std::int64_t RequestInstance;
         __declspec(property(get=get_IsPrimaryRecovery)) bool IsPrimaryRecovery;
         __declspec(property(put=put_Reply)) Transport::MessageUPtr const & Reply;
         __declspec(property(get=get_NameString)) std::wstring const & NameString;
@@ -102,7 +104,7 @@ namespace Naming
         NamingPerformanceCounters & get_PerfCounters() { return *properties_.PerfCounters; }
         Naming::PsdCache & get_PsdCache() { return properties_.PsdCache; }
         Common::NamingUri const & get_Name() const { return name_; }     
-        int64 get_RequestInstance() const { return requestInstance_; }
+        std::int64_t get_RequestInstance() const { return requestInstance_; }
         bool get_IsPrimaryRecovery() const { return isPrimaryRecovery_; }
         void SetIsPrimaryRecovery() { isPrimaryRecovery_ = true; }
         void put_Reply(Transport::MessageUPtr && value) { replyResult_ = std::move(value); }
@@ -129,7 +131,7 @@ namespace Naming
         // Harvested from message body or headers
         //
         Common::NamingUri name_;
-        int64 requestInstance_;
+        std::int64_t requestInstance_;
         bool isPrimaryRecovery_;    // Indicates this request is being processed in the context of a primary recovery operation
         Common::Stopwatch stopwatch_;
 

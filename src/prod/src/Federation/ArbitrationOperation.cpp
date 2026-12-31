@@ -57,9 +57,9 @@ ArbitrationOperation::ArbitrationOperation(
     LeaseAgentInstance const & remote,
     TimeSpan remoteTTL,
     TimeSpan historyNeeded,
-    int64 monitorLeaseInstance,
-    int64 subjectLeaseInstance,
-    int64 extraData,
+    std::int64_t monitorLeaseInstance,
+    std::int64_t subjectLeaseInstance,
+    std::int64_t extraData,
     ArbitrationType::Enum type)
     :   siteNode_(siteNode),
         local_(local),

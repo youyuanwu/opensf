@@ -362,7 +362,7 @@ void ServiceEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
     writer.Write(" {0} {1} {2} {3} {4} {5}", onEveryNode_, FDDistribution_, isBalanced_, partiallyPlace_, hasInUpgradePartition_, autoSwitchToQuorumBasedLogic_);
 }
 
-void ServiceEntry::WriteToEtw(uint16 contextSequenceId) const
+void ServiceEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

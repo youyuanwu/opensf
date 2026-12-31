@@ -5,7 +5,6 @@
 
 #include "Common/DateTimeInterop.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/PublicApiHelper.h"
@@ -113,7 +112,7 @@ ErrorCode ChaosSchedule::ToPublicApi(
             ++i;
         }
 
-        publicChaosParametersMap->Count = static_cast<uint32>(chaosParametersMap_.size());
+        publicChaosParametersMap->Count = static_cast<std::uint32_t>(chaosParametersMap_.size());
         publicChaosParametersMap->Items = publicParametersArray.GetRawArray();
     }
 

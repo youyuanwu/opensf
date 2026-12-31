@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -31,11 +33,11 @@ namespace Management
             __declspec(property(get = get_UploadChunkContentRequest)) Management::FileStoreService::UploadChunkContentRequest const & UploadChunkContentRequest;
             inline Management::FileStoreService::UploadChunkContentRequest const & get_UploadChunkContentRequest() const { return uploadChunkContentRequest_; }
 
-            __declspec(property(get = get_StartPosition)) uint64 StartPosition;
-            uint64 const get_StartPosition() const { return startPosition_; }
+            __declspec(property(get = get_StartPosition)) std::uint64_t StartPosition;
+            std::uint64_t const get_StartPosition() const { return startPosition_; }
 
-            __declspec(property(get = get_EndPosition)) uint64 EndPosition;
-            uint64 const get_EndPosition() const { return endPosition_; }
+            __declspec(property(get = get_EndPosition)) std::uint64_t EndPosition;
+            std::uint64_t const get_EndPosition() const { return endPosition_; }
 
             __declspec(property(get = get_SessionId)) Common::Guid const & SessionId;
             Common::Guid const & get_SessionId() const { return sessionId_; }
@@ -60,8 +62,8 @@ namespace Management
 
             class UploadChunkContentAsyncOperation;
             Common::Guid sessionId_;
-            uint64 startPosition_;
-            uint64 endPosition_;
+            std::uint64_t startPosition_;
+            std::uint64_t endPosition_;
             Management::FileStoreService::UploadChunkContentRequest uploadChunkContentRequest_;
             std::wstring stagingFullPath_;
         };

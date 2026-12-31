@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Hosting2/ProcessPointers.h"
@@ -21,7 +20,7 @@ using namespace Hosting2;
 
 StringLiteral const Trace_ProcessActivationContext("ProcessActivationContext");
 
-ProcessActivationContext::ProcessActivationContext(uint32 processId, wstring cgroupName):
+ProcessActivationContext::ProcessActivationContext(std::uint32_t processId, wstring cgroupName):
     processMonitor_(nullptr),
     debugprocessMonitor_(nullptr),
     jobHandle_(nullptr),
@@ -40,7 +39,7 @@ ProcessActivationContext::ProcessActivationContext(uint32 processId, wstring cgr
 
 }
 
-void ProcessActivationContext::CreateProcessActivationContext(uint32 processId, wstring cgroupName, ProcessActivationContextSPtr& activationContext)
+void ProcessActivationContext::CreateProcessActivationContext(std::uint32_t processId, wstring cgroupName, ProcessActivationContextSPtr& activationContext)
 {
     activationContext = ProcessActivationContextSPtr(new ProcessActivationContext(processId, cgroupName));
 }
@@ -60,7 +59,7 @@ ProcessActivationContext::~ProcessActivationContext()
 
 }
 
-ErrorCode ProcessActivationContext::TerminateAndCleanup(bool processGracefulExited, uint uExitCode)
+ErrorCode ProcessActivationContext::TerminateAndCleanup(bool processGracefulExited, unsigned int uExitCode)
 {
     if (processStdoutRedirector_ != nullptr)
     {

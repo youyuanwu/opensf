@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "Reliability/Failover/common/GenerationProposalReplyMessageBody.h"
 
 namespace Reliability
@@ -34,12 +36,12 @@ namespace Reliability
 
             virtual void ProcessServiceTypeDisabled(
                 ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 ServiceModel::ServicePackageActivationContext const& activationContext) = 0;
 
             virtual void ProcessServiceTypeEnabled(
                 ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 ServiceModel::ServicePackageActivationContext const& activationContext) = 0;
 
             virtual void ProcessServiceTypeRegistered(

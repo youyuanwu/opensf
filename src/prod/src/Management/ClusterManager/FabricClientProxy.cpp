@@ -105,7 +105,7 @@ public:
         /* [in] */ FabricClientProxy const & owner,
         PartitionedServiceDescriptor const & psd,
         ServiceModelVersion const & packageVersion,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         Common::ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -180,7 +180,7 @@ private:
 
     PartitionedServiceDescriptor psd_;
     ServiceModelVersion packageVersion_;
-    uint64 instanceId_;
+    std::uint64_t instanceId_;
 };
 
 // *********************************************************************
@@ -397,7 +397,7 @@ Common::ErrorCode FabricClientProxy::EndSubmitPropertyBatch(
 AsyncOperationSPtr FabricClientProxy::BeginCreateService(
     PartitionedServiceDescriptor const & psd,
     ServiceModelVersion const & packageVersion,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,

@@ -357,7 +357,7 @@ string RepairTask::AddField(Common::TraceEvent & traceEvent, string const & name
     size_t index = 0;
 
     traceEvent.AddEventField<wstring>(format, name + ".taskId", index);
-    traceEvent.AddEventField<int64>(format, name + ".version", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".version", index);
     traceEvent.AddEventField<RepairTaskState::Trace>(format, name + ".state", index);
 
     return format;
@@ -366,7 +366,7 @@ string RepairTask::AddField(Common::TraceEvent & traceEvent, string const & name
 void RepairTask::FillEventData(Common::TraceEventContext & context) const
 {
     context.Write<wstring>(taskId_);
-    context.Write<int64>(version_);
+    context.Write<std::int64_t>(version_);
     context.Write<RepairTaskState::Trace>(state_);
 }
 
@@ -1136,7 +1136,7 @@ void RepairTask::PrepareForUpdateHealthPolicy(
     WriteTaskInfo(L"PrepareForUpdateHealthPolicy complete");
 }
 
-bool RepairTask::CheckExpectedVersion(int64 expectedVersion) const
+bool RepairTask::CheckExpectedVersion(std::int64_t expectedVersion) const
 {
     return ((expectedVersion == 0) || (expectedVersion == version_));
 }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include "Common/ByteBufferTypes.h"
 #include "Common/ComPointerFwd.h"
@@ -102,7 +103,7 @@ namespace ServiceModel
             /* [in] */ Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
             /* [in] */ std::wstring const & sectionName,
             /* [in] */ std::wstring const & paramName,
-            /* [out] */ int64 & value,
+            /* [out] */ std::int64_t & value,
             /* [out] */ bool & hasValue);
 
         static Common::ErrorCode ReadSettingsValue(

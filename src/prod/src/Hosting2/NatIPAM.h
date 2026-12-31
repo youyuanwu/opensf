@@ -30,7 +30,7 @@ namespace Hosting2
 
         Common::ErrorCode EndInitialize(Common::AsyncOperationSPtr const & operation);
 
-        Common::ErrorCode Reserve(std::wstring const &reservationId, uint &ip);
+        Common::ErrorCode Reserve(std::wstring const &reservationId, unsigned int &ip);
 
         Common::ErrorCode Release(std::wstring const &reservationId);
 
@@ -46,7 +46,7 @@ namespace Hosting2
         // The arguments are:
         //  config: The configuration data to apply.
         //
-        void OnNewIpamData(std::list<uint> ipAddresses);
+        void OnNewIpamData(std::list<unsigned int> ipAddresses);
 
         // Get the number of ips that are currently managed, and not
         // reserved.

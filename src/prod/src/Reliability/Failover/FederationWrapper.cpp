@@ -82,7 +82,7 @@ void FederationWrapper::SendToFM(MessageUPtr && message)
 
 bool FederationWrapper::TryGetFMPrimary(Federation::NodeInstance & fmInstance)
 {
-    int64 fmLookupVersion;
+    std::int64_t fmLookupVersion;
     GenerationNumber fmGeneration;
     {
         AcquireReadLock grab(lock_);
@@ -263,7 +263,7 @@ void FederationWrapper::InvalidateFMLocationIfNeeded(ErrorCode const & error, No
         return;
     }
 
-    int64 fmLookupVersion;
+    std::int64_t fmLookupVersion;
     GenerationNumber fmGeneration;
     {
         AcquireWriteLock grab(lock_);

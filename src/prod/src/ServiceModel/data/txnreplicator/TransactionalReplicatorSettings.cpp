@@ -7,7 +7,6 @@
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Win32Types.h"
 
@@ -23,9 +22,9 @@ using namespace Common;
 using namespace TxnReplicator;
 using namespace ServiceModel;
 
-int64 const TransactionalReplicatorSettings::DefaultMinLogSizeInMBDivider = 2;
-int64 const TransactionalReplicatorSettings::SmallestMinLogSizeInMB = 1;
-int64 const TransactionalReplicatorSettings::SpareMaxStreamSizeInMB = 200 * 1024;
+std::int64_t const TransactionalReplicatorSettings::DefaultMinLogSizeInMBDivider = 2;
+std::int64_t const TransactionalReplicatorSettings::SmallestMinLogSizeInMB = 1;
+std::int64_t const TransactionalReplicatorSettings::SpareMaxStreamSizeInMB = 200 * 1024;
 
 TransactionalReplicatorSettings::TransactionalReplicatorSettings()
     : flags_(FABRIC_TRANSACTIONAL_REPLICATOR_SETTINGS_NONE)
@@ -273,43 +272,43 @@ void TransactionalReplicatorSettings::ToPublicApi(/* [out] */ TRANSACTIONAL_REPL
 
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_CHECKPOINT_THRESHOLD_MB) 
     {
-        transactionalReplicatorSettings.CheckpointThresholdInMB = static_cast<uint32>(checkpointThresholdInMB_);
+        transactionalReplicatorSettings.CheckpointThresholdInMB = static_cast<std::uint32_t>(checkpointThresholdInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_API_MONITORING_DURATION_SECONDS)
     {
-        transactionalReplicatorSettings.SlowApiMonitoringDurationSeconds = static_cast<uint32>(slowApiMonitoringDuration_.TotalSeconds());
+        transactionalReplicatorSettings.SlowApiMonitoringDurationSeconds = static_cast<std::uint32_t>(slowApiMonitoringDuration_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_ACCUMULATED_BACKUP_LOG_SIZE_MB)
     {
-        transactionalReplicatorSettings.MaxAccumulatedBackupLogSizeInMB = static_cast<uint32>(maxAccumulatedBackupLogSizeInMB_);
+        transactionalReplicatorSettings.MaxAccumulatedBackupLogSizeInMB = static_cast<std::uint32_t>(maxAccumulatedBackupLogSizeInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MIN_LOG_SIZE_MB)
     {
-        transactionalReplicatorSettings.MinLogSizeInMB = static_cast<uint32>(minLogSizeInMB_);
+        transactionalReplicatorSettings.MinLogSizeInMB = static_cast<std::uint32_t>(minLogSizeInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_TRUNCATION_THRESHOLD_FACTOR)
     {
-        transactionalReplicatorSettings.TruncationThresholdFactor = static_cast<uint32>(truncationThresholdFactor_);
+        transactionalReplicatorSettings.TruncationThresholdFactor = static_cast<std::uint32_t>(truncationThresholdFactor_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_THROTTLING_THRESHOLD_FACTOR)
     {
-        transactionalReplicatorSettings.ThrottlingThresholdFactor = static_cast<uint32>(throttlingThresholdFactor_);
+        transactionalReplicatorSettings.ThrottlingThresholdFactor = static_cast<std::uint32_t>(throttlingThresholdFactor_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_RECORD_SIZE_KB)
     {
-        transactionalReplicatorSettings.MaxRecordSizeInKB = static_cast<uint32>(maxRecordSizeInKB_);
+        transactionalReplicatorSettings.MaxRecordSizeInKB = static_cast<std::uint32_t>(maxRecordSizeInKB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_STREAM_SIZE_MB)
     {
-        transactionalReplicatorSettings.MaxStreamSizeInMB = static_cast<uint32>(maxStreamSizeInMB_);
+        transactionalReplicatorSettings.MaxStreamSizeInMB = static_cast<std::uint32_t>(maxStreamSizeInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_METADATA_SIZE_KB)
     {
-        transactionalReplicatorSettings.MaxMetadataSizeInKB = static_cast<uint32>(maxMetadataSizeInKB_);
+        transactionalReplicatorSettings.MaxMetadataSizeInKB = static_cast<std::uint32_t>(maxMetadataSizeInKB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_WRITE_QUEUE_DEPTH_KB)
     {
-        transactionalReplicatorSettings.MaxWriteQueueDepthInKB = static_cast<uint32>(maxWriteQueueDepthInKB_);
+        transactionalReplicatorSettings.MaxWriteQueueDepthInKB = static_cast<std::uint32_t>(maxWriteQueueDepthInKB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_OPTIMIZE_FOR_LOCAL_SSD) 
     {
@@ -325,27 +324,27 @@ void TransactionalReplicatorSettings::ToPublicApi(/* [out] */ TRANSACTIONAL_REPL
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_DURATION_SECONDS)
     {
-        transactionalReplicatorSettings.SlowLogIODurationSeconds = static_cast<uint32>(slowLogIODuration_.TotalSeconds());
+        transactionalReplicatorSettings.SlowLogIODurationSeconds = static_cast<std::uint32_t>(slowLogIODuration_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_COUNT_THRESHOLD)
     {
-        transactionalReplicatorSettings.SlowLogIOCountThreshold = static_cast<uint32>(slowLogIOCountThreshold_);
+        transactionalReplicatorSettings.SlowLogIOCountThreshold = static_cast<std::uint32_t>(slowLogIOCountThreshold_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_TIME_THRESHOLD_SECONDS)
     {
-        transactionalReplicatorSettings.SlowLogIOTimeThresholdSeconds = static_cast<uint32>(slowLogIOTimeThreshold_.TotalSeconds());
+        transactionalReplicatorSettings.SlowLogIOTimeThresholdSeconds = static_cast<std::uint32_t>(slowLogIOTimeThreshold_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_HEALTH_REPORT_TTL_SECONDS)
     {
-        transactionalReplicatorSettings.SlowLogIOHealthReportTTLSeconds = static_cast<uint32>(slowLogIOHealthReportTTL_.TotalSeconds());
+        transactionalReplicatorSettings.SlowLogIOHealthReportTTLSeconds = static_cast<std::uint32_t>(slowLogIOHealthReportTTL_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SERIALIZATION_VERSION)
     {
-        transactionalReplicatorSettings.SerializationVersion = static_cast<uint32>(serializationVersion_);
+        transactionalReplicatorSettings.SerializationVersion = static_cast<std::uint32_t>(serializationVersion_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_LOG_TRUNCATION_INTERVAL_SECONDS)
     {
-        transactionalReplicatorSettings.LogTruncationIntervalSeconds = static_cast<uint32>(truncationInterval_.TotalSeconds());
+        transactionalReplicatorSettings.LogTruncationIntervalSeconds = static_cast<std::uint32_t>(truncationInterval_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_INCREMENTAL_BACKUPS_ACROSS_REPLICAS)
     {
@@ -591,7 +590,7 @@ Common::ErrorCode TxnReplicator::TransactionalReplicatorSettings::ReadFromConfig
         output);
 }
 
-int64 TransactionalReplicatorSettings::get_CheckpointThresholdInMB() const
+std::int64_t TransactionalReplicatorSettings::get_CheckpointThresholdInMB() const
 {
     return checkpointThresholdInMB_;
 }
@@ -601,47 +600,47 @@ Common::TimeSpan TransactionalReplicatorSettings::get_SlowApiMonitoringDuration(
     return slowApiMonitoringDuration_;
 }
 
-int64 TransactionalReplicatorSettings::get_MaxAccumulatedBackupLogSizeInMB() const
+std::int64_t TransactionalReplicatorSettings::get_MaxAccumulatedBackupLogSizeInMB() const
 {
     return maxAccumulatedBackupLogSizeInMB_;
 }
 
-int64 TransactionalReplicatorSettings::get_MinLogSizeInMB() const
+std::int64_t TransactionalReplicatorSettings::get_MinLogSizeInMB() const
 {
     return minLogSizeInMB_;
 }
 
-int64 TransactionalReplicatorSettings::get_TruncationThresholdFactor() const
+std::int64_t TransactionalReplicatorSettings::get_TruncationThresholdFactor() const
 {
     return truncationThresholdFactor_;
 }
 
-int64 TransactionalReplicatorSettings::get_ThrottlingThresholdFactor() const
+std::int64_t TransactionalReplicatorSettings::get_ThrottlingThresholdFactor() const
 {
     return throttlingThresholdFactor_;
 }
 
-int64 TransactionalReplicatorSettings::get_MaxRecordSizeInKB() const
+std::int64_t TransactionalReplicatorSettings::get_MaxRecordSizeInKB() const
 {
     return maxRecordSizeInKB_;
 }
 
-int64 TransactionalReplicatorSettings::get_MaxStreamSizeInMB() const
+std::int64_t TransactionalReplicatorSettings::get_MaxStreamSizeInMB() const
 {
     return maxStreamSizeInMB_;
 }
 
-int64 TransactionalReplicatorSettings::get_MaxWriteQueueDepthInKB() const
+std::int64_t TransactionalReplicatorSettings::get_MaxWriteQueueDepthInKB() const
 {
     return maxWriteQueueDepthInKB_;
 }
 
-int64 TransactionalReplicatorSettings::get_SerializationVersion() const
+std::int64_t TransactionalReplicatorSettings::get_SerializationVersion() const
 {
     return serializationVersion_;
 }
 
-int64 TransactionalReplicatorSettings::get_MaxMetadataSizeInKB() const
+std::int64_t TransactionalReplicatorSettings::get_MaxMetadataSizeInKB() const
 {
     return maxMetadataSizeInKB_;
 }
@@ -671,7 +670,7 @@ Common::TimeSpan TransactionalReplicatorSettings::get_SlowLogIODuration() const
     return slowLogIODuration_;
 }
 
-int64 TransactionalReplicatorSettings::get_SlowLogIOCountThreshold() const
+std::int64_t TransactionalReplicatorSettings::get_SlowLogIOCountThreshold() const
 {
     return slowLogIOCountThreshold_;
 }
@@ -790,13 +789,13 @@ ErrorCode TransactionalReplicatorSettings::MoveIfValid(
     return ErrorCode();
 }
 
-int64 TransactionalReplicatorSettings::GetThrottleThresholdInMB(
-    /* [in] */ int64 throttleThresholdFactor,
-    /* [in] */ int64 checkpointThresholdInMB,
-    /* [in] */ int64 minLogSizeInMb)
+std::int64_t TransactionalReplicatorSettings::GetThrottleThresholdInMB(
+    /* [in] */ std::int64_t throttleThresholdFactor,
+    /* [in] */ std::int64_t checkpointThresholdInMB,
+    /* [in] */ std::int64_t minLogSizeInMb)
 {
-    int64 throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInMB * throttleThresholdFactor;
-    int64 throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInMb * throttleThresholdFactor;
+    std::int64_t throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInMB * throttleThresholdFactor;
+    std::int64_t throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInMb * throttleThresholdFactor;
     return std::max(throttleThresholdInMBFromCheckpointInMB, throttleThresholdInMBFromMinLogSizeInMB);
 }
 
@@ -807,12 +806,12 @@ ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
 {
     ErrorCode e;
 
-    int64 checkpointThresholdInMB =
+    std::int64_t checkpointThresholdInMB =
         toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_CHECKPOINT_THRESHOLD_MB ?
         toBeValidated->CheckpointThresholdInMB :
         defaultValues->CheckpointThresholdInMB;
 
-    int64 minLogSizeInMB =
+    std::int64_t minLogSizeInMB =
         toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MIN_LOG_SIZE_MB ?
         toBeValidated->MinLogSizeInMB :
         defaultValues->MinLogSizeInMB;
@@ -823,17 +822,17 @@ ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
         return e;
     }
 
-    int64 truncationThresholdFactor =
+    std::int64_t truncationThresholdFactor =
         toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_TRUNCATION_THRESHOLD_FACTOR ?
         toBeValidated->TruncationThresholdFactor :
         defaultValues->TruncationThresholdFactor;
 
-    int64 throttlingThresholdFactor =
+    std::int64_t throttlingThresholdFactor =
         toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_THROTTLING_THRESHOLD_FACTOR ?
         toBeValidated->ThrottlingThresholdFactor :
         defaultValues->ThrottlingThresholdFactor;
 
-    int64 maxStreamSizeInMB =
+    std::int64_t maxStreamSizeInMB =
         toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_STREAM_SIZE_MB ?
         toBeValidated->MaxStreamSizeInMB :
         defaultValues->MaxStreamSizeInMB;
@@ -874,7 +873,7 @@ ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    int64 truncationThresholdInMB = minLogSizeInMB * truncationThresholdFactor;
+    std::int64_t truncationThresholdInMB = minLogSizeInMB * truncationThresholdFactor;
     if (truncationThresholdInMB >= maxStreamSizeInMB)
     {
         messageWriter.WriteLine(
@@ -907,7 +906,7 @@ ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
         return ErrorCodeValue::InvalidArgument;
     }
 
-    int64 throttlingThresholdInMB = GetThrottleThresholdInMB(
+    std::int64_t throttlingThresholdInMB = GetThrottleThresholdInMB(
         throttlingThresholdFactor,
         checkpointThresholdInMB,
         minLogSizeInMB);
@@ -1076,8 +1075,8 @@ Common::ErrorCode TransactionalReplicatorSettings::ValidateLogIOHealthReportSett
 
 Common::ErrorCode TransactionalReplicatorSettings::GetMinLogSizeInMB(
     /* [in] */ Common::StringWriter & messageWriter,
-    /* [in] */ int64 checkpointThresholdInMB,
-    /* [out] */ int64 & minLogSizeInMB)
+    /* [in] */ std::int64_t checkpointThresholdInMB,
+    /* [out] */ std::int64_t & minLogSizeInMB)
 {
     if(minLogSizeInMB < 0)
     {
@@ -1093,7 +1092,7 @@ Common::ErrorCode TransactionalReplicatorSettings::GetMinLogSizeInMB(
 
     if(minLogSizeInMB == 0)
     {
-        int64 defaultSize = checkpointThresholdInMB / DefaultMinLogSizeInMBDivider;
+        std::int64_t defaultSize = checkpointThresholdInMB / DefaultMinLogSizeInMBDivider;
 
         if (defaultSize < SmallestMinLogSizeInMB)
         {
@@ -1108,12 +1107,12 @@ Common::ErrorCode TransactionalReplicatorSettings::GetMinLogSizeInMB(
     return ErrorCodeValue::Success;
 }
 
-bool TransactionalReplicatorSettings::IsMultipleOf4(int64 value)
+bool TransactionalReplicatorSettings::IsMultipleOf4(std::int64_t value)
 {
     return ((value % 4) == 0);
 }
 
-bool TransactionalReplicatorSettings::IsTRSettingsEx1FlagsUsed(uint64 const & flags)
+bool TransactionalReplicatorSettings::IsTRSettingsEx1FlagsUsed(std::uint64_t const & flags)
 {
     return flags & FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_INCREMENTAL_BACKUPS_ACROSS_REPLICAS;
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceTableUpdateMessageBody : public Serialization::FabricSerializable
@@ -18,7 +20,7 @@ namespace Reliability
             std::vector<ServiceTableEntry> && serviceTableEntries,
             GenerationNumber const & generation,
             Common::VersionRangeCollection && versionRangeCollection,
-            int64 endVersion,
+            std::int64_t endVersion,
             bool isFromFMM)
             :serviceTableEntries_(std::move(serviceTableEntries)),
             generation_(generation),
@@ -37,8 +39,8 @@ namespace Reliability
         __declspec (property(get=get_VersionRangeCollection)) Common::VersionRangeCollection const& VersionRangeCollection;
         Common::VersionRangeCollection const& get_VersionRangeCollection() const { return versionRangeCollection_; }
 
-        __declspec (property(get=get_EndVersion)) int64 EndVersion;
-        int64 get_EndVersion() const { return endVersion_; }
+        __declspec (property(get=get_EndVersion)) std::int64_t EndVersion;
+        std::int64_t get_EndVersion() const { return endVersion_; }
 
         __declspec (property(get=get_IsFromFMM)) bool IsFromFMM;
         bool get_IsFromFMM() const { return isFromFMM_; }
@@ -50,7 +52,7 @@ namespace Reliability
                 generation_, serviceTableEntries_.size(), versionRangeCollection_, endVersion_, isFromFMM_);
         }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_05(serviceTableEntries_, generation_, versionRangeCollection_, endVersion_, isFromFMM_);
 
@@ -58,7 +60,7 @@ namespace Reliability
         std::vector<ServiceTableEntry> serviceTableEntries_;
         GenerationNumber generation_;
         Common::VersionRangeCollection versionRangeCollection_;
-        int64 endVersion_;
+        std::int64_t endVersion_;
         bool isFromFMM_;
     };
 }

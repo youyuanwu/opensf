@@ -23,7 +23,6 @@ import opensf.win32.certificates;
 #include "Common/FabricSerializer.h"
 #include "Common/File.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
 #include "Common/SecureString.h"
@@ -595,7 +594,7 @@ namespace Common
         InstallTestCertInScope c2;
 
         Trace.WriteInfo(TraceType, "test before AddError");
-        uint testFlag = opensf::win32::CheckChainExcludeRoot;
+        unsigned int testFlag = opensf::win32::CheckChainExcludeRoot;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true) == testFlag) << fatal;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
 
@@ -688,7 +687,7 @@ namespace Common
         InstallTestCertInScope c4;
         InstallTestCertInScope c5;
 
-        uint testFlag = opensf::win32::CheckChainExcludeRoot;
+        unsigned int testFlag = opensf::win32::CheckChainExcludeRoot;
         cache.AddError(*(c1.Thumbprint()), c1.CertContext(), testFlag); 
         AutoResetEvent().WaitOne(TimeSpan::FromMilliseconds(1));
         cache.AddError(*(c2.Thumbprint()), c2.CertContext(), testFlag); 
@@ -739,7 +738,7 @@ namespace Common
         InstallTestCertInScope c3;
 
         Trace.WriteInfo(TraceType, "test before AddError");
-        uint testFlag = opensf::win32::CheckChain;
+        unsigned int testFlag = opensf::win32::CheckChain;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, true) == testFlag) << fatal;
         expect(cache.MaskX509CertChainFlags(*(c1.Thumbprint()), testFlag, false) == testFlag) << fatal;
         expect(cache.MaskX509CertChainFlags(*(c2.Thumbprint()), testFlag, true) == testFlag) << fatal;
@@ -933,7 +932,7 @@ namespace Common
         InstallTestCertInScope c5;
 
         Trace.WriteInfo(TraceType, "add in parallel"); 
-        const uint testFlag = opensf::win32::CheckEndCert;
+        const unsigned int testFlag = opensf::win32::CheckEndCert;
         const size_t thrCount = 12;
         atomic_uint64 completedThreads(0);
         AutoResetEvent allThreadsCompleted(false);

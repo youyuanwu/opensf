@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include "Common/Atomics.h"
 #include "Common/macro.h"
-#include "Common/IntegerTypes.h"
 
 namespace Common { class TextWriter; }
 
@@ -16,7 +16,7 @@ namespace Store
 {
     namespace StoreBackupRequester
     {
-        enum Enum : uint32
+        enum Enum : std::uint32_t
         {
             User = 0,
             LogTruncation = 1,

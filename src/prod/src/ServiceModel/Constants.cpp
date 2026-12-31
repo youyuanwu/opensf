@@ -7,7 +7,6 @@
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -18,7 +17,7 @@ using namespace std;
 
 namespace ServiceModel
 {
-    int64 const Constants::UninitializedVersion(-1);
+    std::int64_t const Constants::UninitializedVersion(-1);
 
     Common::WStringLiteral const Constants::Name(L"Name");
     Common::WStringLiteral const Constants::DeploymentName(L"DeploymentName");
@@ -810,7 +809,7 @@ namespace ServiceModel
 
     Common::GlobalWString const Constants::SystemMetricNameCpuCores = make_global<std::wstring>(L"servicefabric:/_CpuCores");
     Common::GlobalWString const Constants::SystemMetricNameMemoryInMB = make_global<std::wstring>(L"servicefabric:/_MemoryInMB");
-    uint const Constants::ResourceGovernanceCpuCorrectionFactor(1000000);
+    unsigned int const Constants::ResourceGovernanceCpuCorrectionFactor(1000000);
 
     Common::Global<vector<wstring>> const Constants::ValidNodeIdGeneratorVersionList = [] {
         Global<vector<wstring>> v = make_global<vector<wstring>>();

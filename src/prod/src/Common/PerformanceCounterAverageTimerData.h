@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/macro.h"
 #include "Common/PerformanceCounter.h"
 #include "Common/PerformanceCounterData.h"
@@ -21,9 +21,9 @@ namespace Common
         explicit PerformanceCounterAverageTimerData(PerformanceCounterData & counter);
         ~PerformanceCounterAverageTimerData();
 
-        void Update(int64 operationStartTime);
+        void Update(std::int64_t operationStartTime);
 
-        void UpdateWithNormalizedTime(int64 elapsedTicks);
+        void UpdateWithNormalizedTime(std::int64_t elapsedTicks);
 
         __declspec(property(get=get_Value, put=set_Value)) PerformanceCounterValue Value;
         inline PerformanceCounterValue get_Value(void) const { return counter_.Value; }
@@ -31,8 +31,8 @@ namespace Common
 
     private:
         PerformanceCounterData & counter_;
-        int64 operationCount_;
-        int64 averageTicks_;
+        std::int64_t operationCount_;
+        std::int64_t averageTicks_;
     };
 }
 

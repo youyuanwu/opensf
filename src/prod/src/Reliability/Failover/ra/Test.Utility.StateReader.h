@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Test.Utility.ReadContext.h"
 #include "Common/ProcessInfo.h"
 /* 
@@ -268,7 +269,7 @@ namespace Reliability
                     std::wstring HostId;
                     std::wstring RuntimeId;
                     std::wstring CodePackageName;
-                    int64 ServicePackageInstanceId;
+                    std::int64_t ServicePackageInstanceId;
                     bool IsHostedInFabricExe;
 
                     ServiceModel::CodePackageIdentifier GetCodePackageId() const

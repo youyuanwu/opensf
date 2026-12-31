@@ -183,7 +183,7 @@ void ApplicationDescription::WriteTo(TextWriter& writer, FormatOptions const&) c
         applicationIdentifer_);
 }
 
-void ApplicationDescription::WriteToEtw(uint16 contextSequenceId) const
+void ApplicationDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

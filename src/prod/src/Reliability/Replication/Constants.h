@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 namespace Reliability
@@ -37,8 +37,8 @@ namespace Reliability
             static FABRIC_SEQUENCE_NUMBER const NonInitializedLSN;
             static FABRIC_EPOCH const InvalidEpoch;
 
-            static uint64 const InvalidRequestId;
-            static uint64 const InvalidSessionId;
+            static std::uint64_t const InvalidRequestId;
+            static std::uint64_t const InvalidSessionId;
 
             static Common::GlobalWString HostName;
 

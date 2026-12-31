@@ -19,7 +19,7 @@ namespace Naming
     using namespace Federation;
     using namespace ClientServerTransport;
 
-    int64 FauxStore::OperationSequenceNumber(0);
+    std::int64_t FauxStore::OperationSequenceNumber(0);
     // Async Operations
 
     class FauxStoreAsyncOperation : public AsyncOperation
@@ -456,7 +456,7 @@ namespace Naming
         return services_[name];
     }
 
-    int64 FauxStore::GetStoreVersion()
+    std::int64_t FauxStore::GetStoreVersion()
     {
         AcquireReadLock lock(lock_);
         return storeVersion_;

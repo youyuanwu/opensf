@@ -48,7 +48,7 @@ TcpSendTarget::TcpSendTarget(
     std::wstring const & address,
     std::wstring const & targetId,
     std::wstring const & sspiTarget,
-    uint64 instance,
+    std::uint64_t instance,
     bool anonymous,
     TransportSecuritySPtr const & security)
     : owner_(owner)
@@ -131,7 +131,7 @@ Common::ErrorCode TcpSendTarget::SendOneWay(MessageUPtr && message, TimeSpan exp
     return connection->SendOneWay(std::move(messageLocal), expiration);
 }
 
-void TcpSendTarget::TargetDown(uint64 instance)
+void TcpSendTarget::TargetDown(std::uint64_t instance)
 {
     AcquireWriteLock grab(lock_);
 
@@ -841,12 +841,12 @@ ErrorCode TcpSendTarget::AddConnection_CallerHoldingLock(
     return error;
 }
 
-uint64 TcpSendTarget::Instance() const
+std::uint64_t TcpSendTarget::Instance() const
 {
     return instance_;
 }
 
-void TcpSendTarget::UpdateInstanceIfNeeded(uint64 instance)
+void TcpSendTarget::UpdateInstanceIfNeeded(std::uint64_t instance)
 {
     vector<IConnectionSPtr> connectionsInvalidated;
     {
@@ -871,9 +871,9 @@ void TcpSendTarget::UpdateInstanceIfNeeded(uint64 instance)
     }
 }
 
-void TcpSendTarget::ValidateConnectionsChl(uint64 targetInstance, StopwatchTime now)
+void TcpSendTarget::ValidateConnectionsChl(std::uint64_t targetInstance, StopwatchTime now)
 {
-    uint64 instanceLowerBound = targetInstance;
+    std::uint64_t instanceLowerBound = targetInstance;
     if (isDown_)
     {
         // When target is down, current target instance is also obsolete
@@ -975,7 +975,7 @@ void TcpSendTarget::UpdateConnectionInstance(
         localAddress_, address_, connection.TraceId());
 }
 
-void TcpSendTarget::SetRecvLimit(uint32 messageSizeLimit)
+void TcpSendTarget::SetRecvLimit(std::uint32_t messageSizeLimit)
 {
     AcquireWriteLock lockInScope(lock_);
 
@@ -985,7 +985,7 @@ void TcpSendTarget::SetRecvLimit(uint32 messageSizeLimit)
     }
 }
 
-void TcpSendTarget::SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit)
+void TcpSendTarget::SetSendLimits(std::uint32_t messageSizeLimit, std::uint32_t sendQueueLimit)
 {
     AcquireWriteLock lockInScope(lock_);
 
@@ -1271,7 +1271,7 @@ bool TcpSendTarget::HasId() const
     return hasId_;
 }
 
-uint64 TcpSendTarget::GetObjCount()
+std::uint64_t TcpSendTarget::GetObjCount()
 {
     return objCount_.load();
 }

@@ -3,7 +3,6 @@
 //------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -28,7 +27,7 @@ namespace Store
             case TargetDatabaseActive: w << "TargetDatabaseActive"; return;
             case RestoreSourceBackup: w << "RestoreSourceBackup"; return;
             }
-            w << "MigrationPhase(" << static_cast<uint>(e) << ')';
+            w << "MigrationPhase(" << static_cast<unsigned int>(e) << ')';
         }
 
         FABRIC_KEY_VALUE_STORE_MIGRATION_PHASE ToPublic(Enum const & e)

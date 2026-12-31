@@ -510,7 +510,7 @@ namespace Naming
     ErrorCode EntreeService::StartNodeAsyncOperation::IncomingInstanceIdMatchesFile(StartNodeRequestMessageBody const & body)
     {
         wstring lockFile = wformatString("{0}.lock", Properties.AbsolutePathToStartStopFile);        
-        uint64 instanceIdFromFile = 0;
+        std::uint64_t instanceIdFromFile = 0;
         {
             ExclusiveFile fileLock(lockFile);
             auto err = fileLock.Acquire(TimeSpan::FromSeconds(10));

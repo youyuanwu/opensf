@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -46,8 +48,8 @@ namespace Reliability
                     UpgradeStateName::Enum state,
                     Common::AsyncOperationSPtr const & asyncOp) = 0;
 
-                __declspec(property(get=get_InstanceId)) uint64 InstanceId;
-                uint64 get_InstanceId() const { return instanceId_; }
+                __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
+                std::uint64_t get_InstanceId() const { return instanceId_; }
 
                 virtual UpgradeStateName::Enum GetStartState(RollbackSnapshotUPtr && rollbackSnapshot) = 0;
 
@@ -55,7 +57,7 @@ namespace Reliability
 
                 virtual std::wstring const & GetActivityId() const = 0;
 
-                virtual void WriteToEtw(uint16 contextSequenceId) const = 0;
+                virtual void WriteToEtw(std::uint16_t contextSequenceId) const = 0;
                 virtual void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const = 0;
                 void TraceLifeCycle(Common::StringLiteral const & tag);
                 void TraceAsyncOperationCancel(UpgradeStateName::Enum state, Common::AsyncOperation& op);
@@ -63,7 +65,7 @@ namespace Reliability
                 void TraceAsyncOperationEnd(UpgradeStateName::Enum state, Common::AsyncOperation& op, Common::ErrorCode const & error);
 
             protected:
-                IUpgrade(ReconfigurationAgent & ra, uint64 instanceId)
+                IUpgrade(ReconfigurationAgent & ra, std::uint64_t instanceId)
                 : ra_(ra),
                   instanceId_(instanceId)
                 {
@@ -72,7 +74,7 @@ namespace Reliability
                 ReconfigurationAgent & ra_;
 
             private:
-                uint64 const instanceId_;
+                std::uint64_t const instanceId_;
             };
         }
     }

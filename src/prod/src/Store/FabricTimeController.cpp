@@ -194,7 +194,7 @@ namespace Store
         }
     }
 
-    Common::ErrorCode FabricTimeController::GetCurrentStoreTime(/* [out] */ int64 & currentStoreTime)
+    Common::ErrorCode FabricTimeController::GetCurrentStoreTime(/* [out] */ std::int64_t & currentStoreTime)
     {
         ErrorCode error(ErrorCodeValue::Success);
 

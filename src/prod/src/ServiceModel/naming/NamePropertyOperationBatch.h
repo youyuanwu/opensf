@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Naming
 {
     class NamePropertyOperationBatch : public ServiceModel::ClientServerMessageBody
@@ -44,7 +46,7 @@ namespace Naming
 
         void AddDeletePropertyOperation(std::wstring const &);
         void AddCheckExistenceOperation(std::wstring const &, bool exists);
-        void AddCheckSequenceOperation(std::wstring const &, int64);
+        void AddCheckSequenceOperation(std::wstring const &, std::int64_t);
         void AddGetPropertyOperation(std::wstring const &, bool includeValue = true);
 
         void AddCheckValuePropertyOperation(
@@ -55,7 +57,7 @@ namespace Naming
         bool IsReadonly() const;
         bool IsValid() const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 

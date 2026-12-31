@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ServicesHealthEvaluation
@@ -19,7 +21,7 @@ namespace ServiceModel
             FABRIC_HEALTH_STATE aggregatedHealthState,
             std::wstring const & serviceTypeName,
             HealthEvaluationList && unhealthyEvaluations,
-            uint32 totalCount,
+            std::uint32_t totalCount,
             unsigned char maxPercentUnhealthyServices);
 
         ServicesHealthEvaluation(ServicesHealthEvaluation && other) = default;
@@ -33,8 +35,8 @@ namespace ServiceModel
          __declspec(property(get=get_ServiceTypeName)) std::wstring const & ServiceTypeName;
         std::wstring const & get_ServiceTypeName() const { return serviceTypeName_; }
         
-        __declspec(property(get=get_TotalCount)) uint32 TotalCount;
-        uint32 get_TotalCount() const { return totalCount_; }
+        __declspec(property(get=get_TotalCount)) std::uint32_t TotalCount;
+        std::uint32_t get_TotalCount() const { return totalCount_; }
 
         virtual void SetDescription() override;
 
@@ -64,7 +66,7 @@ namespace ServiceModel
     private:
         std::wstring serviceTypeName_;
         unsigned char maxPercentUnhealthyServices_;
-        uint32 totalCount_;
+        std::uint32_t totalCount_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( ServicesHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_SERVICES )

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -80,12 +80,12 @@ namespace Hosting2
             ServiceModel::ServicePackageDescription const & toPackageDescription,
             /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
         
-        uint32 GetFailureCount() const;
+        std::uint32_t GetFailureCount() const;
 
         std::vector<CodePackageSPtr> GetCodePackages(std::wstring const & filterCodePackageName = L"");
 
         void OnServiceTypeRegistrationNotFound(
-            uint64 const registrationTableVersion,
+            std::uint64_t const registrationTableVersion,
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId);
 
@@ -93,7 +93,7 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginRestartCodePackageInstance(
             std::wstring const & codePackageName,
-            int64 instanceId,
+            std::int64_t instanceId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
@@ -103,7 +103,7 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & request,
-            int64 requestorInstanceId,
+            std::int64_t requestorInstanceId,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
@@ -111,7 +111,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginProcessActivatorCodePackageTerminated(
-            int64 activatorCodePackageInstanceId,
+            std::int64_t activatorCodePackageInstanceId,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
@@ -121,22 +121,22 @@ namespace Hosting2
         Common::AsyncOperationSPtr BeginTerminateFabricTypeHostCodePackage(
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent,
-            int64 instanceId);
+            std::int64_t instanceId);
 
         Common::ErrorCode EndTerminateFabricTypeHostCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & instanceId);
+            /* [out] */ std::int64_t & instanceId);
 
         void OnServiceTypesUnregistered(
             std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds);
 
-        void OnDockerHealthCheckUnhealthy(std::wstring const & codePackageName, int64 instanceId);
+        void OnDockerHealthCheckUnhealthy(std::wstring const & codePackageName, std::int64_t instanceId);
 
-        void OnActivatorCodePackageInitialized(int64 activatorCodePackageInstanceId);
+        void OnActivatorCodePackageInitialized(std::int64_t activatorCodePackageInstanceId);
 
         void ProcessDependentCodePackageEvent(
             CodePackageEventDescription && eventDesc,
-            int64 targetActivatorCodePackageInstanceId);
+            std::int64_t targetActivatorCodePackageInstanceId);
 
     public:
         __declspec(property(get=get_CurrentVersionInstance)) ServiceModel::ServicePackageVersionInstance const CurrentVersionInstance;
@@ -241,9 +241,9 @@ namespace Hosting2
 
         Common::ErrorCode GetActivatorCodePackageInstanceId(
             std::wstring const & codePackageName,
-            /* [out] */ int64 & instanceId);
+            /* [out] */ std::int64_t & instanceId);
 
-        int64 GetActivatorCodePackageInstanceId();
+        std::int64_t GetActivatorCodePackageInstanceId();
         Common::ErrorCode GetActivatorCodePackage(CodePackageSPtr & activatorCodePackage);
 
         Common::ErrorCode CreateImplicitTypeHostCodePackage(
@@ -348,7 +348,7 @@ namespace Hosting2
         // during switch operation if update context to it fails and
         // activator CP is aborted as a result).
         //
-        int64 activatorCodePackageInstanceId_;
+        std::int64_t activatorCodePackageInstanceId_;
 
         //
         // Tracks the inflight operations requested by activator CP.

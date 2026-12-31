@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class UnregisterServiceNotificationFilterRequestBody : public ServiceModel::ClientServerMessageBody
@@ -19,18 +21,18 @@ namespace Naming
 
         UnregisterServiceNotificationFilterRequestBody(
             std::wstring const & clientId, 
-            uint64 filterId) 
+            std::uint64_t filterId)
             : clientId_(clientId)
             , filterId_(filterId) 
         { }
 
         std::wstring && TakeClientId() { return std::move(clientId_); }
-        uint64 GetFilterId() { return filterId_; }
+        std::uint64_t GetFilterId() { return filterId_; }
 
         FABRIC_FIELDS_02(clientId_, filterId_);
 
     private:
         std::wstring clientId_;
-        uint64 filterId_;
+        std::uint64_t filterId_;
     };
 }

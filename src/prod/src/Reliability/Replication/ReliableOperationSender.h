@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <list>
 #include "Common/DateTime.h"
 
@@ -19,8 +20,8 @@ namespace Reliability
         public:
             ReliableOperationSender(
                 REInternalSettingsSPtr const & config,
-                uint64 startSendWindowSize,
-                uint64 maxSendWindowSize,
+                std::uint64_t startSendWindowSize,
+                std::uint64_t maxSendWindowSize,
                 Common::Guid const & partitionId,
                 std::wstring const & purpose,
                 ReplicationEndpointId const & endpointUniqueId,
@@ -31,7 +32,7 @@ namespace Reliability
 
             ~ReliableOperationSender();
 
-            static uint64 const DEFAULT_MAX_SWS_WHEN_0;
+            static std::uint64_t const DEFAULT_MAX_SWS_WHEN_0;
             static int const DEFAULT_MAX_SWS_FACTOR_WHEN_0;
 
             __declspec (property(get=get_LastAckedSequenceNumber)) FABRIC_SEQUENCE_NUMBER LastAckedSequenceNumber;
@@ -159,7 +160,7 @@ namespace Reliability
             REInternalSettingsSPtr const config_;
             ReplicationEndpointId const endpointUniqueId_;
             FABRIC_REPLICA_ID const replicaId_;
-            uint64 maxSendWindowSize_;
+            std::uint64_t maxSendWindowSize_;
             Common::Guid const partitionId_;
             std::wstring const & purpose_;
 

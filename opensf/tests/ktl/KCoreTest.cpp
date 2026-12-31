@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <algorithm>
 #include <barrier>
 #include <chrono>
@@ -31,8 +32,8 @@ extern "C" const IID IID_IUnknown;
 static void CheckClocks()
 {
     using namespace std::chrono;
-    using ticks = duration<int64_t, std::ratio<1, 10'000'000>>;
-    constexpr int64_t unixEpoch = 116444736000000000LL;
+    using ticks = duration<std::int64_t, std::ratio<1, 10'000'000>>;
+    constexpr std::int64_t unixEpoch = 116444736000000000LL;
     KLocalStringA<32> text;
     KInvariant(text.FromSystemTimeToIso8601(0));
     KInvariant(text.Compare(KStringViewA("1601-01-01T00:00:00Z")) == 0);
@@ -43,7 +44,7 @@ static void CheckClocks()
 
     auto utc = [] { return duration_cast<ticks>(system_clock::now().time_since_epoch()).count(); };
     auto start = utc();
-    auto now = static_cast<int64_t>(KDateTime::Now()) - unixEpoch;
+    auto now = static_cast<std::int64_t>(KDateTime::Now()) - unixEpoch;
     KInvariant(start <= now && now <= utc());
 
     KDuration interval;
@@ -535,7 +536,7 @@ static void CheckAllocators(KtlSystem& system)
     auto pagedBefore = paged.GetAllocsRemaining();
     auto nonPagedBefore = nonPaged.GetAllocsRemaining();
     auto block = KAllocatorSupport::Allocate(&paged, 37, KTL_TAG_TEST);
-    KInvariant(block && reinterpret_cast<uintptr_t>(block) % 16 == 0);
+    KInvariant(block && reinterpret_cast<std::uintptr_t>(block) % 16 == 0);
     KInvariant(KAllocatorSupport::GetAllocationTag(block) == KTL_TAG_TEST);
     KInvariant(KAllocatorSupport::GetAllocatedSize(block) == 37);
     KInvariant(&KAllocatorSupport::GetAllocator(block) == &paged);
@@ -552,7 +553,7 @@ static void CheckAllocators(KtlSystem& system)
     auto size = ::sysconf(_SC_PAGESIZE);
     KInvariant(size > 0);
     KInvariant(ktl::status::succeeded(KIoBufferElement::CreateNew(size, element, buffer, nonPaged)));
-    KInvariant(reinterpret_cast<uintptr_t>(buffer) % size == 0);
+    KInvariant(reinterpret_cast<std::uintptr_t>(buffer) % size == 0);
     auto bytes = static_cast<unsigned char*>(buffer);
     KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == 0; }));
     KInvariant(element->SetPageAccess(0) == STATUS_INVALID_PARAMETER);

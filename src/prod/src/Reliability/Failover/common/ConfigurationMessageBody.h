@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // Contains information about the configuration of the FailoverUnit
@@ -57,7 +59,7 @@ namespace Reliability
         }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_03(fudesc_, replicas_, serviceDesc_);
 

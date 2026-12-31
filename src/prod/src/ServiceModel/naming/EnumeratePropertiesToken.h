@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Naming
 {
@@ -18,15 +18,15 @@ namespace Naming
 
         EnumeratePropertiesToken(
             std::wstring const & lastEnumeratedPropertyName,
-            int64 propertiesVersion);
+            std::int64_t propertiesVersion);
 
         static Common::ErrorCode Create(std::wstring const & escapedToken, /* [out] */ EnumeratePropertiesToken & token);
 
         __declspec(property(get=get_PropertyName)) std::wstring const & LastEnumeratedPropertyName;
         std::wstring const & get_PropertyName() const { return lastEnumeratedPropertyName_; }
 
-        __declspec(property(get=get_PropertiesVersion)) int64 PropertiesVersion;
-        int64 get_PropertiesVersion() const { return propertiesVersion_; }
+        __declspec(property(get=get_PropertiesVersion)) std::int64_t PropertiesVersion;
+        std::int64_t get_PropertiesVersion() const { return propertiesVersion_; }
 
         __declspec(property(get=get_IsValid)) bool IsValid;
         bool get_IsValid() const { return isValid_; }
@@ -45,7 +45,7 @@ namespace Naming
         static std::wstring const Delimiter;
 
         std::wstring lastEnumeratedPropertyName_;
-        int64 propertiesVersion_;
+        std::int64_t propertiesVersion_;
         bool isValid_;
     };
 }

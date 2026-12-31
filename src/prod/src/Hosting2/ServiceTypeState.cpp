@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -25,7 +24,7 @@ ServiceTypeState::ServiceTypeState()
 
 ServiceTypeState::ServiceTypeState(
     ServiceTypeStatus::Enum status, 
-    uint64 lastSequenceNumber)
+    std::uint64_t lastSequenceNumber)
     : Status(status),
     RuntimeId(),
     CodePackageName(),

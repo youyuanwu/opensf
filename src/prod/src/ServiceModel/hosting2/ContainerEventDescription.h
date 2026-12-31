@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     namespace ContainerEventType
@@ -40,8 +42,8 @@ namespace Hosting2
         __declspec(property(get = get_ContainerName)) std::wstring const & ContainerName;
         std::wstring const & get_ContainerName() const { return containerName_; }
 
-        __declspec(property(get = get_TimeStampInSeconds)) int64 TimeStampInSeconds;
-        int64 get_TimeStampInSeconds() const { return timeStampInSeconds_; }
+        __declspec(property(get = get_TimeStampInSeconds)) std::int64_t TimeStampInSeconds;
+        std::int64_t get_TimeStampInSeconds() const { return timeStampInSeconds_; }
 
         __declspec(property(get = get_IsHealthy)) bool IsHealthy;
         bool get_IsHealthy() const { return isHealthy_; }
@@ -62,7 +64,7 @@ namespace Hosting2
         ContainerEventType::Enum eventType_;
         std::wstring containerId_;
         std::wstring containerName_;
-        int64 timeStampInSeconds_;
+        std::int64_t timeStampInSeconds_;
         
         bool isHealthy_; // Applies to health event.
         Common::Win32ULong exitCode_; // Applies for die event.

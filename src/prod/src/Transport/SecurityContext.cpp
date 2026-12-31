@@ -282,7 +282,7 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
         WriteWarning(
             TraceType, id_,
             "unexpected security negotiation state 0x{0:x}",
-            (uint)state);
+            (unsigned int)state);
 
         return state;
     }
@@ -304,14 +304,14 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
     negotiationState_ = OnNegotiateSecurityContext(input, &outputBufferDesc, output);
     if (FAILED(negotiationState_))
     {
-        trace.SecurityNegotiationFailed(id_, transportSecurity_->SecurityProvider, targetName_, (uint32)negotiationState_);
+        trace.SecurityNegotiationFailed(id_, transportSecurity_->SecurityProvider, targetName_, (std::uint32_t)negotiationState_);
         return negotiationState_;
     }
 
     SetNegotiationStartIfNeeded();
     if (output) AddServerAuthHeaderIfNeeded(*output);
 
-    trace.SecurityNegotiationStatus(id_, transportSecurity_->SecurityProvider, targetName_, (uint32)negotiationState_);
+    trace.SecurityNegotiationStatus(id_, transportSecurity_->SecurityProvider, targetName_, (std::uint32_t)negotiationState_);
     if (negotiationState_ == SEC_I_CONTINUE_NEEDED)
     {
         return negotiationState_;
@@ -333,7 +333,7 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
         SecurityStatus status = QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO, &negotiationInfo);
         if (FAILED(status) && (status != SEC_E_UNSUPPORTED_FUNCTION))
         {
-            WriteError(TraceType, id_, "QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO) failed: 0x{0:x}", (uint)status);
+            WriteError(TraceType, id_, "QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO) failed: 0x{0:x}", (unsigned int)status);
             return status;
         }
 
@@ -367,7 +367,7 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
         return connectionAuthorizationState_;
     }
 
-    TRACE_AND_TESTASSERT(WriteError, TraceType, id_, "unexpected state=0x{0:x}, ending negotiation...", (uint)state);
+    TRACE_AND_TESTASSERT(WriteError, TraceType, id_, "unexpected state=0x{0:x}, ending negotiation...", (unsigned int)state);
     return Common::HResultValues::OperationFailed;
 }
 

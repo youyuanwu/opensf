@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -24,7 +23,7 @@ void DeleteReplicaMessageBody::WriteTo(Common::TextWriter& w, Common::FormatOpti
     w.Write(" {0} ", isForce_);
 }
 
-void DeleteReplicaMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void DeleteReplicaMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->DeleteReplicaMessageBody(contextSequenceId, fudesc_, service_.UpdateVersion, replica_, service_, isForce_);
 }

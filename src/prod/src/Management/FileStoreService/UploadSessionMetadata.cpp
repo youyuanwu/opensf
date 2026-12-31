@@ -15,7 +15,7 @@ using namespace Management::FileStoreService;
 UploadSessionMetadata::UploadSessionMetadata(
     std::wstring const & storeRelativePath,
     Common::Guid const & sessionId,
-    uint64 fileSize)
+    std::uint64_t fileSize)
     : storeRelativePath_(storeRelativePath)
     , sessionId_(sessionId)
     , fileSize_(fileSize)
@@ -29,7 +29,7 @@ UploadSessionMetadata::~UploadSessionMetadata()
 
 void UploadSessionMetadata::GetNextExpectedRanges(/* [out] */ std::vector<UploadSessionInfo::ChunkRangePair> & nextExpectedRanges)
 {
-    uint64 startPosition = 0;
+    std::uint64_t startPosition = 0;
     if (fileSize_ == 0)
     {
         nextExpectedRanges.push_back(UploadSessionInfo::ChunkRangePair(startPosition, startPosition));
@@ -86,7 +86,7 @@ void UploadSessionMetadata::GetStagingLocation(/* [out] */ std::vector<std::wstr
 }
 
 
-ErrorCode UploadSessionMetadata::CheckRange(uint64 startPosition, uint64 endPosition)
+ErrorCode UploadSessionMetadata::CheckRange(std::uint64_t startPosition, std::uint64_t endPosition)
 {
     for (auto const &entry : this->edges_)
     {
@@ -98,7 +98,7 @@ ErrorCode UploadSessionMetadata::CheckRange(uint64 startPosition, uint64 endPosi
     return ErrorCodeValue::UploadSessionRangeNotSatisfiable;
 }
 
-ErrorCode UploadSessionMetadata::AddRange(uint64 startPosition, uint64 endPosition, std::wstring const & stagingLocation)
+ErrorCode UploadSessionMetadata::AddRange(std::uint64_t startPosition, std::uint64_t endPosition, std::wstring const & stagingLocation)
 {
     if (fileSize_ == 0)
     {
@@ -112,7 +112,7 @@ ErrorCode UploadSessionMetadata::AddRange(uint64 startPosition, uint64 endPositi
         return ErrorCodeValue::InvalidArgument;
     }
 
-    auto positions = std::pair<uint64, uint64>(startPosition, endPosition);
+    auto positions = std::pair<std::uint64_t, std::uint64_t>(startPosition, endPosition);
     if (this->edges_.empty())
     {
         this->edges_.push_front(positions);
@@ -128,7 +128,7 @@ ErrorCode UploadSessionMetadata::AddRange(uint64 startPosition, uint64 endPositi
 
         bool updated = false;
         RangeRelativePosition previousRelateivePosition = RangeRelativePosition::Undefined;
-        for (std::list<std::pair<uint64, uint64>>::iterator it = this->edges_.begin(); it != this->edges_.end(); ++it)
+        for (std::list<std::pair<std::uint64_t, std::uint64_t>>::iterator it = this->edges_.begin(); it != this->edges_.end(); ++it)
         {
             auto relativePosition = this->GetRangeRelativePosition(*it, positions);
             switch (relativePosition)
@@ -136,7 +136,7 @@ ErrorCode UploadSessionMetadata::AddRange(uint64 startPosition, uint64 endPositi
             case RangeRelativePosition::AdjacentAhead:
                 if (previousRelateivePosition == RangeRelativePosition::AdjacentBehind)
                 {
-                    uint64 currentEndPosition = it->second;
+                    std::uint64_t currentEndPosition = it->second;
                     --it;
                     it->second = currentEndPosition;
                     this->edges_.erase(++it);
@@ -151,11 +151,11 @@ ErrorCode UploadSessionMetadata::AddRange(uint64 startPosition, uint64 endPositi
             case RangeRelativePosition::Ahead:
                 if (previousRelateivePosition == RangeRelativePosition::Undefined)
                 {
-                    this->edges_.push_front(std::pair<uint64, uint64>(startPosition, endPosition));
+                    this->edges_.push_front(std::pair<std::uint64_t, std::uint64_t>(startPosition, endPosition));
                 }
                 else if (previousRelateivePosition == RangeRelativePosition::Behind)
                 {
-                    edges_.insert(it, std::pair<int64, int64>(startPosition, endPosition));
+                    edges_.insert(it, std::pair<std::int64_t, std::int64_t>(startPosition, endPosition));
                 }
                
                 updated = true;
@@ -182,7 +182,7 @@ ErrorCode UploadSessionMetadata::AddRange(uint64 startPosition, uint64 endPositi
 
         if (previousRelateivePosition == RangeRelativePosition::Behind && !updated)
         {
-            edges_.push_back(std::pair<uint64, uint64>(startPosition, endPosition));
+            edges_.push_back(std::pair<std::uint64_t, std::uint64_t>(startPosition, endPosition));
         }
     }
 
@@ -203,7 +203,7 @@ void UploadSessionMetadata::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write("UploadSessionMetadata[{0}, {1}, {2}, {3}, {4}, {5}]", storeRelativePath_, fileSize_, builder, lastModifiedTime_, edges_.size(), receivedChunks_.size());
 }
 
-UploadSessionMetadata::RangeRelativePosition UploadSessionMetadata::GetRangeRelativePosition(std::pair<uint64, uint64> const & existingRange, std::pair<uint64, uint64> const & newRange)
+UploadSessionMetadata::RangeRelativePosition UploadSessionMetadata::GetRangeRelativePosition(std::pair<std::uint64_t, std::uint64_t> const & existingRange, std::pair<std::uint64_t, std::uint64_t> const & newRange)
 { 
     if (existingRange.first == newRange.second + 1)
     {

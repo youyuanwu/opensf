@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 
@@ -25,7 +24,7 @@ using Common::StringWriter;
 using Common::TimeSpan;
 
 double const MinCoefficient = 0.001;
-uint const MAX_VALUE = std::numeric_limits<uint>::max();
+unsigned int const MAX_VALUE = std::numeric_limits<unsigned int>::max();
 double const MAX_DOUBLE = std::numeric_limits<double>::max();
 
 DecayAverage::DecayAverage(
@@ -87,7 +86,7 @@ void DecayAverage::UpdateDecayFactor(
 
 void DecayAverage::Update(TimeSpan const & value)
 {
-    uint millisecondsValue;
+    unsigned int millisecondsValue;
     StopwatchTime now = Stopwatch::Now();
 
     if (value.TotalMilliseconds() > MAX_VALUE)
@@ -96,7 +95,7 @@ void DecayAverage::Update(TimeSpan const & value)
     }
     else
     {
-        millisecondsValue = static_cast<uint>(value.TotalMilliseconds());
+        millisecondsValue = static_cast<unsigned int>(value.TotalMilliseconds());
     }
 
     if (decayFactor_ == 0.0)

@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Api
 {
-    typedef std::function<void(int64 handlerId, IResolvedServicePartitionResultPtr const& result, Common::ErrorCode error)> ServicePartitionResolutionChangeCallback;
+    typedef std::function<void(std::int64_t handlerId, IResolvedServicePartitionResultPtr const& result, Common::ErrorCode error)> ServicePartitionResolutionChangeCallback;
 
     class IServiceManagementClient
     {
@@ -24,7 +26,7 @@ namespace Api
         virtual Common::AsyncOperationSPtr BeginInternalCreateService(
             Naming::PartitionedServiceDescriptor const &,
             ServiceModel::ServicePackageVersion const&,
-            uint64 packageInstance,
+            std::uint64_t packageInstance,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent) = 0;
@@ -141,9 +143,9 @@ namespace Api
             Common::NamingUri const& name,
             Naming::PartitionKey const& key,
             ServicePartitionResolutionChangeCallback const &handler,
-            /* [in][out] */ int64 * callbackHandle) = 0;
+            /* [in][out] */ std::int64_t * callbackHandle) = 0;
         virtual Common::ErrorCode UnRegisterServicePartitionResolutionChangeHandler(
-            int64 callbackHandle) = 0;
+            std::int64_t callbackHandle) = 0;
 
          virtual Common::AsyncOperationSPtr BeginGetServiceManifest(
             std::wstring const& applicationTypeName,
@@ -159,7 +161,7 @@ namespace Api
         virtual Common::AsyncOperationSPtr BeginReportFault(
             std::wstring const & nodeName,
             Common::Guid const & partitionId,
-            int64 replicaId,
+            std::int64_t replicaId,
             Reliability::FaultType::Enum faultType,
             bool isForce,
             Common::TimeSpan const timeout,
@@ -175,10 +177,10 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndRegisterServiceNotificationFilter(
             Common::AsyncOperationSPtr const &,
-            /* [out] */ uint64 & filterId) = 0;
+            /* [out] */ std::uint64_t & filterId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUnregisterServiceNotificationFilter(
-            uint64 filterId,
+            std::uint64_t filterId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const &) = 0;

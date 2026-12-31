@@ -202,7 +202,7 @@ public:
     {
     }
 
-    bool TryTrack(AsyncOperationSPtr const & operation, /* [out] */ uint64 & operationId)
+    bool TryTrack(AsyncOperationSPtr const & operation, /* [out] */ std::uint64_t & operationId)
     {
         //
         // If there is a drain operation waiting for pending operations
@@ -234,7 +234,7 @@ public:
         return true;
     }
 
-    void Untrack(uint64 operationId)
+    void Untrack(std::uint64_t operationId)
     {
         AcquireWriteLock writeLock(lock_);
 
@@ -266,7 +266,7 @@ public:
 private:
     VersionedServicePackage & owner_;
     mutable RwLock lock_;
-    map<uint64, AsyncOperationSPtr> map_;
+    map<std::uint64_t, AsyncOperationSPtr> map_;
     AsyncOperationSPtr drainWaiter_;
 };
 
@@ -438,7 +438,7 @@ private:
 
     ErrorCode CreateCodePackage()
     {
-        int64 activatorInstanceId;
+        std::int64_t activatorInstanceId;
         auto error = owner_.GetActivatorCodePackageInstanceId(codePackageName_, activatorInstanceId);
         if (!error.IsSuccess())
         {
@@ -521,7 +521,7 @@ private:
     CodePackageContext codePackageContext_;
     TimeSpan timeout_;
     CodePackageSPtr codePackage_;
-    uint64 operationId_;
+    std::uint64_t operationId_;
 };
 
 class VersionedServicePackage::ApplicationHostDeactivateCodePackageAsyncOperation
@@ -675,7 +675,7 @@ private:
     CodePackageContext codePackageContext_;
     TimeSpan timeout_;
     CodePackageSPtr codePackage_;
-    uint64 operationId_;
+    std::uint64_t operationId_;
 };
 
 class VersionedServicePackage::ApplicationHostAbortCodePackageAsyncOperation
@@ -812,7 +812,7 @@ private:
     CodePackageContext codePackageContext_;
     TimeSpan timeout_;
     CodePackageSPtr codePackage_;
-    uint64 operationId_;
+    std::uint64_t operationId_;
 };
 
 class VersionedServicePackage::ApplicationHostCodePackagesAsyncOperation
@@ -825,7 +825,7 @@ public:
     ApplicationHostCodePackagesAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
         ApplicationHostCodePackageOperationRequest const & request,
-        int64 requestorInstanceId,
+        std::int64_t requestorInstanceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -1007,7 +1007,7 @@ private:
 
     void CheckPendingOperations(
         AsyncOperationSPtr const & thisSPtr,
-        uint64 pendingOperationCount)
+        std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -1129,14 +1129,14 @@ private:
 private:
     VersionedServicePackage & owner_;
     ApplicationHostCodePackageOperationRequest request_;
-    int64 requestorInstanceId_;
+    std::int64_t requestorInstanceId_;
     vector<wstring> codePackageNames_;
     TimeoutHelper timeoutHelper_;
     RwLock lock_;
     ErrorCode lastError_;
     atomic_uint64 pendingOperationCount_;
     TimeSpan retryDelay_;
-    uint64 retryCount_;
+    std::uint64_t retryCount_;
     TimeSpan maxRetryDelay_;
 };
 
@@ -1253,11 +1253,11 @@ protected:
             }
         }
 
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         CheckPendingOperations(operation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -1582,7 +1582,7 @@ class VersionedServicePackage::ActivatorCodePackageTerminatedAsyncOperation
 public:
     ActivatorCodePackageTerminatedAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
-        int64 terminatedInstanceId,
+        std::int64_t terminatedInstanceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -1810,10 +1810,10 @@ private:
 
 private:
     VersionedServicePackage & owner_;
-    int64 terminatedInstanceId_;
+    std::int64_t terminatedInstanceId_;
     CodePackageMap depdendentCodePackages_;
     TimeSpan retryDelay_;
-    uint64 retryCount_;
+    std::uint64_t retryCount_;
     TimeSpan maxRetryDelay_;
 };
 
@@ -3306,7 +3306,7 @@ class VersionedServicePackage::TerminateFabricTypeHostAsyncOperation
 public:
     TerminateFabricTypeHostAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
-        int64 instanceId,
+        std::int64_t instanceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -3320,7 +3320,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ int64 & instanceId)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::int64_t & instanceId)
     {
         auto thisPtr = AsyncOperation::End<TerminateFabricTypeHostAsyncOperation>(operation);
         instanceId = move(thisPtr->instanceId_);
@@ -3351,7 +3351,7 @@ private:
         //
         // Trigger failover only if failure threshold is exceeded.
         //
-        auto failureCountThreshold = static_cast<uint32>(HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold);
+        auto failureCountThreshold = static_cast<std::uint32_t>(HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold);
         if (owner_.GetFailureCount() < failureCountThreshold)
         {
             thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::Success);
@@ -3425,7 +3425,7 @@ private:
 private:
     VersionedServicePackage & owner_;
     TimerSPtr timer_;
-    int64 instanceId_;
+    std::int64_t instanceId_;
 };
 
 // ********************************************************************************************************************
@@ -3441,7 +3441,7 @@ public:
     RestartCodePackageInstanceAsyncOperation(
         /* [in] */ VersionedServicePackage & owner,
         wstring const & codePackageName,
-        int64 instanceId,
+        std::int64_t instanceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3467,7 +3467,7 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        uint64 currentState;
+        std::uint64_t currentState;
         auto shouldRestart = this->IsCurrentStateValidForRestart(currentState);
 
         if (!shouldRestart)
@@ -3536,7 +3536,7 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    bool IsCurrentStateValidForRestart(uint64 & currState) // TODO: Should we include Analyzing state as valid state.
+    bool IsCurrentStateValidForRestart(std::uint64_t & currState) // TODO: Should we include Analyzing state as valid state.
     {
         currState = owner_.GetState();
 
@@ -3546,7 +3546,7 @@ private:
 private:
     VersionedServicePackage & owner_;
     wstring codePackageName_;
-    int64 instanceId_;
+    std::int64_t instanceId_;
     TimeSpan timeout_;
 };
 
@@ -3774,10 +3774,10 @@ ServicePackageVersionInstance const VersionedServicePackage::get_CurrentVersionI
     }
 }
 
-uint32 VersionedServicePackage::GetFailureCount() const
+std::uint32_t VersionedServicePackage::GetFailureCount() const
 {
-    uint32 maxFailureCount = 0;
-    uint32 failureCount;
+    std::uint32_t maxFailureCount = 0;
+    std::uint32_t failureCount;
     {
         AcquireReadLock lock(this->Lock);
         for (auto const & kvPair : activeCodePackages_)
@@ -3979,7 +3979,7 @@ ErrorCode VersionedServicePackage::LoadCodePackages(
             continue;
         }
 
-        int64 activatorInstanceId;
+        std::int64_t activatorInstanceId;
         auto error = this->GetActivatorCodePackageInstanceId(dcpDesc.CodePackage.Name, activatorInstanceId);
         if (!error.IsSuccess())
         {
@@ -4110,7 +4110,7 @@ ErrorCode VersionedServicePackage::CreateImplicitTypeHostCodePackage(
         codePackageDescription.CodePackage.Name = (wstring)Constants::ImplicitTypeHostCodePackageName;
     }
 
-    int64 activatorInstanceId;
+    std::int64_t activatorInstanceId;
     auto error = this->GetActivatorCodePackageInstanceId(codePackageDescription.CodePackage.Name, activatorInstanceId);
     if (!error.IsSuccess())
     {
@@ -4367,7 +4367,7 @@ void VersionedServicePackage::FinishAbortCodePackages(
 
 AsyncOperationSPtr VersionedServicePackage::BeginApplicationHostCodePackageOperation(
     ApplicationHostCodePackageOperationRequest const & request,
-    int64 requestorInstanceId,
+    std::int64_t requestorInstanceId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4386,7 +4386,7 @@ ErrorCode VersionedServicePackage::EndApplicationHostCodePackageOperation(
 }
 
 AsyncOperationSPtr VersionedServicePackage::BeginProcessActivatorCodePackageTerminated(
-    int64 activatorCodePackageInstanceId,
+    std::int64_t activatorCodePackageInstanceId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4405,7 +4405,7 @@ void VersionedServicePackage::EndProcessActivatorCodePackageTerminated(
 
 void VersionedServicePackage::ProcessDependentCodePackageEvent(
     CodePackageEventDescription && eventDesc,
-    int64 targetActivatorCodePackageInstanceId)
+    std::int64_t targetActivatorCodePackageInstanceId)
 {
     CodePackageSPtr activatorCodePackage;
 
@@ -4483,7 +4483,7 @@ void VersionedServicePackage::OnServiceTypesUnregistered(
 }
 
 void VersionedServicePackage::OnServiceTypeRegistrationNotFound(
-    uint64 const registrationTableVersion,
+    std::uint64_t const registrationTableVersion,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId)
 {
@@ -4500,7 +4500,7 @@ void VersionedServicePackage::OnServiceTypeRegistrationNotFound(
         registrationTableVersion,
         failureCount);
 
-    if (failureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
+    if (failureCount > static_cast<std::uint32_t>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
     {
         bool disable = false;
         {
@@ -4588,7 +4588,7 @@ ErrorCode VersionedServicePackage::IsCodePackageLockFilePresent(
 AsyncOperationSPtr VersionedServicePackage::BeginTerminateFabricTypeHostCodePackage(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
-    int64 instanceId)
+    std::int64_t instanceId)
 {
     return AsyncOperation::CreateAndStart<TerminateFabricTypeHostAsyncOperation>(
         *this,
@@ -4599,14 +4599,14 @@ AsyncOperationSPtr VersionedServicePackage::BeginTerminateFabricTypeHostCodePack
 
 ErrorCode VersionedServicePackage::EndTerminateFabricTypeHostCodePackage(
     AsyncOperationSPtr const & operation,
-    /* [out] */ int64 & instanceId)
+    /* [out] */ std::int64_t & instanceId)
 {
     return TerminateFabricTypeHostAsyncOperation::End(operation, instanceId);
 }
 
 AsyncOperationSPtr VersionedServicePackage::BeginRestartCodePackageInstance(
     wstring const & codePackageName,
-    int64 instanceId,
+    std::int64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4625,7 +4625,7 @@ ErrorCode VersionedServicePackage::EndRestartCodePackageInstance(AsyncOperationS
     return RestartCodePackageInstanceAsyncOperation::End(operation);
 }
 
-void VersionedServicePackage::OnDockerHealthCheckUnhealthy(wstring const & codePackageName, int64 instanceId)
+void VersionedServicePackage::OnDockerHealthCheckUnhealthy(wstring const & codePackageName, std::int64_t instanceId)
 {
     auto operation = this->BeginRestartCodePackageInstance(
         codePackageName,
@@ -4742,7 +4742,7 @@ void VersionedServicePackage::InitializeOnDemandActivationInfo()
 
 ErrorCode VersionedServicePackage::GetActivatorCodePackageInstanceId(
     wstring const & codePackageName,
-    /* [out] */ int64 & instanceId)
+    /* [out] */ std::int64_t & instanceId)
 {
     if (!isOnDemandActivationEnabled_ || codePackageName == activatorCodePackageName_)
     {
@@ -4762,7 +4762,7 @@ ErrorCode VersionedServicePackage::GetActivatorCodePackageInstanceId(
     return ErrorCode::Success();
 }
 
-int64 VersionedServicePackage::GetActivatorCodePackageInstanceId()
+std::int64_t VersionedServicePackage::GetActivatorCodePackageInstanceId()
 {
     AcquireReadLock readerLock(this->Lock);
     return activatorCodePackageInstanceId_;
@@ -4835,7 +4835,7 @@ void VersionedServicePackage::GetCurrentVersionInstanceAndPackageDescription(
 }
 
 void VersionedServicePackage::OnActivatorCodePackageInitialized(
-    int64 activatorCodePackageInstanceId)
+    std::int64_t activatorCodePackageInstanceId)
 {
     AcquireWriteLock writeLock(this->Lock);
     activatorCodePackageInstanceId_ = activatorCodePackageInstanceId;

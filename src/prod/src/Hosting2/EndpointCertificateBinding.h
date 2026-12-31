@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -14,7 +13,7 @@ namespace Hosting2
     public:
         EndpointCertificateBinding();
         EndpointCertificateBinding(
-            uint port,
+            unsigned int port,
             bool explicitPort,
             std::wstring const & principalSid,
             std::wstring const & x509CertFindValue,
@@ -39,7 +38,7 @@ namespace Hosting2
 
     public:
         std::wstring PrincipalSid;
-        uint Port;
+        unsigned int Port;
         bool IsExplicitPort;
         std::wstring X509FindValue;
         std::wstring X509StoreName;

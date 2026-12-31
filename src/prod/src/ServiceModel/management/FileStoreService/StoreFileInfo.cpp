@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -31,7 +30,7 @@ StoreFileInfo::StoreFileInfo()
 StoreFileInfo::StoreFileInfo(
     std::wstring const & storeRelativePath, 
     StoreFileVersion const & version, 
-    uint64 size, 
+    std::uint64_t size,
     DateTime const & modifiedDate)
 : storeRelativePath_(storeRelativePath)
 , version_(version)

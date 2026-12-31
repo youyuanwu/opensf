@@ -362,7 +362,7 @@ void NodeMetrics::AddLoad(NodeEntry const* node, ServiceEntry const& service, Lo
 
     for (size_t i = 0; i < service.MetricCount; i++)
     {
-        int64 metricValue = loadChange.Values[i];
+        std::int64_t metricValue = loadChange.Values[i];
         if (metricValue != 0)
         {
             // update local load balancing domain metric value
@@ -394,7 +394,7 @@ void NodeMetrics::ApplyPositiveDifference(
 
     for (size_t i = 0; i < service.MetricCount; i++)
     {
-        int64 difference = loadChange1.Values[i] - loadChange2.Values[i];
+        std::int64_t difference = loadChange1.Values[i] - loadChange2.Values[i];
         if (difference > 0)
         {
             // update local load balancing domain metric value
@@ -419,7 +419,7 @@ void NodeMetrics::DeleteLoad(NodeEntry const* node, ServiceEntry const& service,
 
     for (size_t i = 0; i < service.MetricCount; i++)
     {
-        int64 metricValue = loadChange.Values[i];
+        std::int64_t metricValue = loadChange.Values[i];
         if (metricValue != 0)
         {
             // update local load balancing domain metric value
@@ -444,7 +444,7 @@ void NodeMetrics::MoveLoad(NodeEntry const* sourceNode, NodeEntry const* targetN
     LoadEntry & targetChange = this->operator[](targetNode);
     for (size_t i = 0; i < service.MetricCount; i++)
     {
-        int64 metricValue = loadChange.Values[i];
+        std::int64_t metricValue = loadChange.Values[i];
         if (metricValue != 0)
         {
             // update local load balancing domain metric value

@@ -35,14 +35,14 @@ int main()
         // GenericEventDescriptor.cs uses explicit field offsets, not the C++ declaration.
         std::array<unsigned char, 16> managed{17, 0, 2, 3, 4, 5, 6, 0, 1, 0, 0, 0, 1, 0, 0, 0x80};
         auto event = std::bit_cast<TraceEventDescriptor>(managed);
-        constexpr uint32 maxPayload = 64 * 1024;
+        constexpr std::uint32_t maxPayload = 64 * 1024;
         std::vector<unsigned char> bytes(maxPayload, 0x5a);
         bytes.front() = 0;
         bytes.back() = 0xff;
         TraceDataDescriptor fields[] = {
-            {reinterpret_cast<uintptr_t>(bytes.data()), 1, 0},
+            {reinterpret_cast<std::uintptr_t>(bytes.data()), 1, 0},
             {},
-            {reinterpret_cast<uintptr_t>(bytes.data() + 1), maxPayload - 1, 0}};
+            {reinterpret_cast<std::uintptr_t>(bytes.data() + 1), maxPayload - 1, 0}};
         FABRIC_ETW_TRACE_EVENT_PAYLOAD payload{&event, {3, fields}, nullptr};
         records.clear();
         expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::Success) << fatal;
@@ -78,7 +78,7 @@ int main()
             TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), "{0}", 0, filter};
         event.AddField<std::string>("value");
         unsigned char text[]{'a', 0};
-        TraceDataDescriptor field{reinterpret_cast<uintptr_t>(text), sizeof(text), 0};
+        TraceDataDescriptor field{reinterpret_cast<std::uintptr_t>(text), sizeof(text), 0};
         records.clear();
         event.Write(&field);
         expect(records.size() == 2u) << fatal;

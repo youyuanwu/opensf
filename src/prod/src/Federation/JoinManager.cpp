@@ -214,7 +214,7 @@ void JoinManager::Stop()
     WriteInfo("Stop", site_.IdString, "Join Manager stopped");
 }
 
-void JoinManager::OnThrottleTimeout(int64 throttleSequence)
+void JoinManager::OnThrottleTimeout(std::int64_t throttleSequence)
 {
     {
         AcquireExclusiveLock grab(stateLock_);
@@ -323,7 +323,7 @@ void JoinManager::OnNeighborhoodQueryRequestCompleted(AsyncOperationSPtr const& 
 
     WriteInfo(TraceNeighborhoodQuery, site_.IdString, "NeighborhoodQueryRequest completed {0}", error);
 
-    int64 throttleSequence = 0;
+    std::int64_t throttleSequence = 0;
     bool complete = false;
     bool sendQuery = false;
     NodeInstance fromInstance;
@@ -592,7 +592,7 @@ void JoinManager::UnLockGrantHandler(/* [in] */ Message & message, OneWayReceive
         return;
     }
 
-    int64 lockId = body.get_Id();
+    std::int64_t lockId = body.get_Id();
 
     bool completed = false;
     {
@@ -624,7 +624,7 @@ void JoinManager::UnLockDenyHandler(/* [in] */ Message & message, OneWayReceiver
         return;
     }
 
-    int64 lockId = body.get_Id();
+    std::int64_t lockId = body.get_Id();
 
     bool restart;
     {

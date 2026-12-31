@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTrace.h"
 #include "ReplicaProxyStates.h"
 
@@ -27,7 +26,7 @@ void ReplicaProxy::WriteTo(TextWriter& writer, FormatOptions const &) const
         replicaDescription_);
 }
 
-void ReplicaProxy::WriteToEtw(uint16 contextSequenceId) const
+void ReplicaProxy::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     RAPEventSource::Events->ReplicaProxy(
         contextSequenceId,

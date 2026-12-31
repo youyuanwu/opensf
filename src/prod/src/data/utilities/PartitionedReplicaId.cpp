@@ -71,9 +71,9 @@ void PartitionedReplicaId::WriteTo(Common::TextWriter & w, Common::FormatOptions
 
 std::string PartitionedReplicaId::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
-    traceEvent.AddField<int32>(name + ".data1");
-    traceEvent.AddField<int16>(name + ".data2");
-    traceEvent.AddField<int16>(name + ".data3");
+    traceEvent.AddField<std::int32_t>(name + ".data1");
+    traceEvent.AddField<std::int16_t>(name + ".data2");
+    traceEvent.AddField<std::int16_t>(name + ".data3");
     traceEvent.AddField<char>(name + ".data40");
     traceEvent.AddField<char>(name + ".data41");
     traceEvent.AddField<char>(name + ".data42");
@@ -82,16 +82,16 @@ std::string PartitionedReplicaId::AddField(Common::TraceEvent & traceEvent, std:
     traceEvent.AddField<char>(name + ".data45");
     traceEvent.AddField<char>(name + ".data46");
     traceEvent.AddField<char>(name + ".data47");
-    traceEvent.AddField<int64>(name + ".replicaId");    
+    traceEvent.AddField<std::int64_t>(name + ".replicaId");
 
     return "({0,08:x}-{1,04:x}-{2,04:x}-{3,02:x}{4,02:x}-{5,02:x}{6,02x}{7:02x}{8:02x}{9:02x}{10:02x}:{11})";
 }
 
 void PartitionedReplicaId::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<int32>(static_cast<int32>(partitionId_.Data1));
-    context.Write<int16>(static_cast<int16>(partitionId_.Data2));
-    context.Write<int16>(static_cast<int16>(partitionId_.Data3));
+    context.Write<std::int32_t>(static_cast<std::int32_t>(partitionId_.Data1));
+    context.Write<std::int16_t>(static_cast<std::int16_t>(partitionId_.Data2));
+    context.Write<std::int16_t>(static_cast<std::int16_t>(partitionId_.Data3));
     context.Write<char>(partitionId_.Data4[0]);
     context.Write<char>(partitionId_.Data4[1]);
     context.Write<char>(partitionId_.Data4[2]);
@@ -100,5 +100,5 @@ void PartitionedReplicaId::FillEventData(Common::TraceEventContext & context) co
     context.Write<char>(partitionId_.Data4[5]);
     context.Write<char>(partitionId_.Data4[6]);
     context.Write<char>(partitionId_.Data4[7]);
-    context.Write<int64>(static_cast<int64>(replicaId_));
+    context.Write<std::int64_t>(static_cast<std::int64_t>(replicaId_));
 }

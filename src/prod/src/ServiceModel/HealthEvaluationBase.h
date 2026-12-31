@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace ServiceModel
 {
@@ -52,7 +52,7 @@ namespace ServiceModel
             /* [in][out] */ size_t & currentSize);
 
         virtual void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
-        virtual void WriteToEtw(uint16 contextSequenceId) const;
+        virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
         std::wstring ToString() const;
 
         virtual Common::ErrorCode ToPublicApi(
@@ -62,7 +62,7 @@ namespace ServiceModel
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
 
-        static int GetUnhealthyPercent(size_t unhealthyCount, uint32 totalCount);
+        static int GetUnhealthyPercent(size_t unhealthyCount, std::uint32_t totalCount);
 
         // Needed for serialization activation feature
         static Serialization::IFabricSerializable * FabricSerializerActivator(

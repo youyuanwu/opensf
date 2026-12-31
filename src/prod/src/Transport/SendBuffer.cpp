@@ -48,7 +48,7 @@ void SendBuffer::EnableEncryptEnqueue()
     canEnqueueEncrypt_ = true;
 }
 
-void SendBuffer::SetLimit(uint32 limitInBytes)
+void SendBuffer::SetLimit(std::uint32_t limitInBytes)
 {
     limitInBytes_ = limitInBytes ? limitInBytes : std::numeric_limits<decltype(limitInBytes_)>::max();
 }
@@ -61,12 +61,12 @@ void SendBuffer::SetSecurityProviderMask(SecurityProvider::Enum securityProvider
 
 #ifdef PLATFORM_UNIX
 
-uint SendBuffer::TotalPreparedBytes() const
+unsigned int SendBuffer::TotalPreparedBytes() const
 {
     return sendingLength_;
 }
 
-uint SendBuffer::FirstBufferToSend() const
+unsigned int SendBuffer::FirstBufferToSend() const
 {
     return firstBufferToSend_;
 }
@@ -76,7 +76,7 @@ bool SendBuffer::ConsumePreparedBuffers(ssize_t sent)
     Invariant(sent > 0);
     auto pending = std::span(preparedBuffers_).subspan(firstBufferToSend_);
     auto remaining = ConsumeSentBytes(pending, static_cast<size_t>(sent));
-    firstBufferToSend_ += static_cast<uint>(pending.size() - remaining.size());
+    firstBufferToSend_ += static_cast<unsigned int>(pending.size() - remaining.size());
     return remaining.empty();
 }
 
@@ -87,9 +87,9 @@ SendBuffer::Buffers const & SendBuffer::PreparedBuffers() const
     return preparedBuffers_;
 }
 
-uint32 SendBuffer::BytesPendingForSend() const
+std::uint32_t SendBuffer::BytesPendingForSend() const
 {
-    return (uint32)totalBufferedBytes_;
+    return (std::uint32_t)totalBufferedBytes_;
 }
 
 ErrorCode SendBuffer::TrackMessageIdIfNeeded(MessageId const & messageId)
@@ -262,7 +262,7 @@ ErrorCode SendBuffer::Enqueue(MessageUPtr && message, TimeSpan expiration, bool 
 
     EnqueueImpl(move(message), expiration, shouldEncrypt);
 
-    if ((uint64)totalBufferedBytes_ > queuedBytesMax_)
+    if ((std::uint64_t)totalBufferedBytes_ > queuedBytesMax_)
     {
         // NOTE: frame header size is not counted in queuedBytesMax_, which is fine for tracing purpose
         queuedBytesMax_ = totalBufferedBytes_;

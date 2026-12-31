@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ReplicaDescription : public Serialization::FabricSerializable
@@ -17,8 +19,8 @@ namespace Reliability
 
         ReplicaDescription(
             Federation::NodeInstance federationNodeInstance,
-            int64 replicaId,
-            int64 instanceId,
+            std::int64_t replicaId,
+            std::int64_t instanceId,
             ReplicaRole::Enum previousConfigurationRole = ReplicaRole::None,
             ReplicaRole::Enum currentConfigurationRole = ReplicaRole::None,
             ReplicaStates::Enum state = ReplicaStates::Ready,
@@ -36,13 +38,13 @@ namespace Reliability
         __declspec(property(get=get_FederationNodeId)) Federation::NodeId FederationNodeId;
         Federation::NodeId get_FederationNodeId() const { return federationNodeInstance_.Id; }
 
-        __declspec(property(get=get_ReplicaId, put=set_ReplicaId)) int64 ReplicaId;
-        int64 get_ReplicaId() const { return replicaId_; }
-        void set_ReplicaId(int64 value) { replicaId_ = value; }
+        __declspec(property(get=get_ReplicaId, put=set_ReplicaId)) std::int64_t ReplicaId;
+        std::int64_t get_ReplicaId() const { return replicaId_; }
+        void set_ReplicaId(std::int64_t value) { replicaId_ = value; }
 
-        __declspec(property(get=get_InstanceId, put=set_InstanceId)) int64 InstanceId;
-        int64 get_InstanceId() const { return instanceId_; }
-        void set_InstanceId(int64 value) { instanceId_ = value; }
+        __declspec(property(get=get_InstanceId, put=set_InstanceId)) std::int64_t InstanceId;
+        std::int64_t get_InstanceId() const { return instanceId_; }
+        void set_InstanceId(std::int64_t value) { instanceId_ = value; }
 
         __declspec(property(get=get_CurrentConfigurationRole, put=set_CurrentConfigurationRole)) ReplicaRole::Enum CurrentConfigurationRole;
         ReplicaRole::Enum get_CurrentConfigurationRole() const { return currentConfigurationRole_; }
@@ -114,7 +116,7 @@ namespace Reliability
         ReplicaDescription(ReplicaDescription && other);
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_12(
             federationNodeInstance_,
@@ -132,8 +134,8 @@ namespace Reliability
 
         static ReplicaDescription CreateDroppedReplicaDescription(
             Federation::NodeInstance const & nodeInstance,
-            int64 replicaId,
-            int64 instanceId);
+            std::int64_t replicaId,
+            std::int64_t instanceId);
 
         void AssertLastAckLSNIsValid() const;
         void AssertFirstAckLSNIsValid() const;
@@ -145,8 +147,8 @@ namespace Reliability
         
     private:
         Federation::NodeInstance federationNodeInstance_;
-        int64 replicaId_;
-        int64 instanceId_;
+        std::int64_t replicaId_;
+        std::int64_t instanceId_;
 
         ReplicaRole::Enum currentConfigurationRole_;
         ReplicaRole::Enum previousConfigurationRole_;

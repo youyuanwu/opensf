@@ -106,7 +106,7 @@ ComposeDeploymentContext::ComposeDeploymentContext(
     wstring const & deploymentName,
     Common::NamingUri const & appName,
     ServiceModelApplicationId const & appId,
-    uint64 globalInstanceCount,
+    std::uint64_t globalInstanceCount,
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion)
     : DeletableRolloutContext(ComposeDeploymentContextType, replica,clientRequest)

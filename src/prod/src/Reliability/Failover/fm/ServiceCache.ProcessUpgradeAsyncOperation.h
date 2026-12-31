@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -41,7 +43,7 @@ namespace Reliability
             ServiceCache & serviceCache_;
 
             ServiceModel::ApplicationIdentifier applicationId_;
-            uint64 instanceId_;
+            std::uint64_t instanceId_;
             
             UpgradeApplicationRequestMessageBody requestBody_;
             UpgradeApplicationReplyMessageBody replyBody_;

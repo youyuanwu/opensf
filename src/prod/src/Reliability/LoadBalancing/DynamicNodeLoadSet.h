@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <set>
 #include "Common/Tree.h"
@@ -37,20 +38,20 @@ namespace Reliability
 
             void ResetLoads();
 
-            void UpdateNodeLoad(int nodeIndex, int64 newNodeLoad, size_t metricIndex);
+            void UpdateNodeLoad(int nodeIndex, std::int64_t newNodeLoad, size_t metricIndex);
 
-            void UpdateMoveCost(int nodeIndex, int64 moveCost);
+            void UpdateMoveCost(int nodeIndex, std::int64_t moveCost);
 
             void ForEachCandidateNode(
                 size_t metricIndex,
-                int32 emptyNodesTarget,
+                std::int32_t emptyNodesTarget,
                 Metric::DefragDistributionType const& defragDistributionType,
                 size_t reservationLoad,
                 std::function<void(double nodeLoadPercentage)> processor);
 
             void ForEachCandidateNode(
                 size_t metricIndex,
-                int32 emptyNodesTarget,
+                std::int32_t emptyNodesTarget,
                 Metric::DefragDistributionType const& defragDistributionType,
                 size_t reservationLoad,
                 std::function<void(double nodeLoadPercentage)> processor,
@@ -58,12 +59,12 @@ namespace Reliability
 
             void PrepareBeneficialNodes(
                 size_t metricIndex,
-                int32 emptyNodesTarget,
+                std::int32_t emptyNodesTarget,
                 Metric::DefragDistributionType const& defragDistributionType,
                 size_t reservationLoad);
 
             void PrepareMoveCostBeneficialNodes(
-                int32 emptyNodesTarget,
+                std::int32_t emptyNodesTarget,
                 Metric::DefragDistributionType const& defragDistributionType);
 
             void ForEachNodeOrdered(
@@ -77,7 +78,7 @@ namespace Reliability
 
             bool IsEnoughLoadReserved(
                 size_t totalMetricIndex,
-                int32 numberOfNodesWithReservation,
+                std::int32_t numberOfNodesWithReservation,
                 Metric::DefragDistributionType const& defragDistributionType,
                 size_t reservedLoad);
 
@@ -94,7 +95,7 @@ namespace Reliability
                     bool isUp,
                     int nodeIndex,
                     double& overlappingLoad,
-                    int64& moveCost);
+                    std::int64_t& moveCost);
 
                 DynamicNodeLoad(DynamicNodeLoad const& other);
                 DynamicNodeLoad(DynamicNodeLoad && other);
@@ -120,8 +121,8 @@ namespace Reliability
                 __declspec (property(get = get_OverlappingLoad)) double OverlappingLoad;
                 double get_OverlappingLoad() const { return overlappingLoad_; }
 
-                __declspec (property(get = get_MoveCost)) int64 MoveCost;
-                int64 get_MoveCost() const { return moveCost_; }
+                __declspec (property(get = get_MoveCost)) std::int64_t MoveCost;
+                std::int64_t get_MoveCost() const { return moveCost_; }
 
                 double Load(size_t totalMetricIndex, size_t globalMetricIndex) const;
                 double Load(size_t totalMetricIndex, size_t globalMetricIndex, size_t reservationLoad) const;
@@ -134,7 +135,7 @@ namespace Reliability
                 bool isUp_;
                 int nodeIndex_;
                 double& overlappingLoad_;
-                int64& moveCost_;
+                std::int64_t& moveCost_;
             };
 
             class NodeLoadComparator
@@ -162,7 +163,7 @@ namespace Reliability
             static const size_t MoveCostIndex = SIZE_MAX;
             static const size_t OverlappingIndex;
 
-            void UpdateLoadOnNode(int nodeIndex, int64 newNodeLoad, size_t metricIndex);
+            void UpdateLoadOnNode(int nodeIndex, std::int64_t newNodeLoad, size_t metricIndex);
 
             void CalculateOverlappingLoadOnNode(int nodeIndex, double newLoadPercentage, double oldLoadPercentage);
             bool IsNodeBeneficial(size_t nodeIndex, size_t metricIndex) const;
@@ -180,7 +181,7 @@ namespace Reliability
             // Artificial metric calculated based on all defrag metrics in order to know are empty defrag nodes overlapped
             std::vector<double> overlappingLoads_;
             bool overlapping_;
-            std::vector<int64> moveCosts_;
+            std::vector<std::int64_t> moveCosts_;
 
             int version_;
             std::map<size_t, std::vector<int>> lastBeneficialVersions_;

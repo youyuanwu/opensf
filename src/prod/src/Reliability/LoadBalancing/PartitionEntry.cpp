@@ -15,15 +15,15 @@ using namespace Reliability::LoadBalancingComponent;
 
 PartitionEntry::PartitionEntry(
     Guid partitionId,
-    int64 version,
+    std::int64_t version,
     bool isInTransition,
     bool movable,
     ServiceEntry const* service,
     vector<PlacementReplica *> && replicas,
     LoadEntry && primary,
     LoadEntry && secondary,
-    uint primaryMoveCost,
-    uint secondaryMoveCost,
+    unsigned int primaryMoveCost,
+    unsigned int secondaryMoveCost,
     vector<NodeEntry const*> && standByLocations,
     NodeEntry const* primarySwapOutLocation,
     NodeEntry const* primaryUpgradeLocation,
@@ -34,7 +34,7 @@ PartitionEntry::PartitionEntry(
     SingletonReplicaUpgradeOptimizationType upgradeOptimization,
     int order,
     int extraReplicas,
-    map<Federation::NodeId, std::vector<uint>> const& ftSecondaryMap,
+    map<Federation::NodeId, std::vector<unsigned int>> const& ftSecondaryMap,
     std::vector<PlacementReplica *> && standbyReplicas,
     SearcherSettings const & settings,
     int targetReplicaSetSize)
@@ -109,7 +109,7 @@ PartitionEntry::PartitionEntry(
         // Calculate average load entry
 
         size_t numMetrics = secondary_.Length;
-        vector<uint64> loadSum(numMetrics, 0);
+        vector<std::uint64_t> loadSum(numMetrics, 0);
         for (auto itMap = secondaryMap_.begin(); itMap != secondaryMap_.end(); ++itMap)
         {
             for (int i = 0; i < numMetrics; ++i)
@@ -121,7 +121,7 @@ PartitionEntry::PartitionEntry(
         LoadEntry averageLoads(numMetrics, 0);
         for (int i = 0; i < numMetrics; ++i)
         {
-            averageLoads.Set(i, static_cast<int64>(floor(static_cast<double>(loadSum[i]) / ftSecondaryMap.size() + 0.5)));
+            averageLoads.Set(i, static_cast<std::int64_t>(floor(static_cast<double>(loadSum[i]) / ftSecondaryMap.size() + 0.5)));
         }
 
         secondaryAverage_ = move(averageLoads);
@@ -419,7 +419,7 @@ LoadEntry const& PartitionEntry::GetReplicaEntry(ReplicaRole::Enum role, bool us
     }
 }
 
-uint PartitionEntry::GetMoveCost(ReplicaRole::Enum role) const
+unsigned int PartitionEntry::GetMoveCost(ReplicaRole::Enum role) const
 {
     if (role == ReplicaRole::Primary)
     {
@@ -557,12 +557,12 @@ size_t PartitionEntry::GetExistingSecondaryCount() const
     return count;
 }
 
-void PartitionEntry::SetSecondaryLoadMap(map<Federation::NodeId, std::vector<uint>> const& inputMap, Federation::NodeId const& node)
+void PartitionEntry::SetSecondaryLoadMap(map<Federation::NodeId, std::vector<unsigned int>> const& inputMap, Federation::NodeId const& node)
 {
     auto secondary = inputMap.find(node);
     if (secondary != inputMap.end())
     {
-        vector<int64> secondaryEntry(secondary->second.begin(), secondary->second.end());
+        vector<std::int64_t> secondaryEntry(secondary->second.begin(), secondary->second.end());
         secondaryMap_.insert(make_pair(node, LoadEntry(move(secondaryEntry))));
     }
 }
@@ -646,7 +646,7 @@ void PartitionEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
     }
 }
 
-void PartitionEntry::WriteToEtw(uint16 contextSequenceId) const
+void PartitionEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

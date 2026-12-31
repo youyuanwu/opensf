@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Random.h"
 
 namespace Hosting2
@@ -71,39 +72,39 @@ namespace Hosting2
         /******************** ServicePackage Deactivation ******************************/                
         void ScheduleServicePackageInstanceDeactivation(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            uint64 const sequenceNumber,
+            std::uint64_t const sequenceNumber,
             Common::TimeSpan deactivationGraceInterval);
 
         void CancelServicePackageInstanceDeactivation(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            uint64 const sequenceNumber);
+            std::uint64_t const sequenceNumber);
 
         bool OnDeactivateIfNotUsed(
             ServicePackageInstanceIdentifier const & servicePackageId, 
-            uint64 const sequenceNumber);
+            std::uint64_t const sequenceNumber);
 
         void OnServicePackageInstanceDeactivationCallback(
             Common::TimerSPtr const & timer, 
             ServicePackageInstanceIdentifier const & servicePackageId, 
-            uint64 const sequenceNumber); 
+            std::uint64_t const sequenceNumber);
 
         /******************** Application Deactivation ******************************/                
         void ScheduleApplicationDeactivation(
             ServiceModel::ApplicationIdentifier const & applicationId, 
-            uint64 const applicationSequenceNumber);
+            std::uint64_t const applicationSequenceNumber);
 
         void CancelApplicationDeactivation(
             ServiceModel::ApplicationIdentifier const & applicationId, 
-            uint64 const applicationSequenceNumber);
+            std::uint64_t const applicationSequenceNumber);
 
         bool OnDeactivateIfNotUsed(
             ServiceModel::ApplicationIdentifier const & applicationId, 
-            uint64 const sequenceNumber);
+            std::uint64_t const sequenceNumber);
 
         void OnApplicationDeactivationCallback(
             Common::TimerSPtr const & timer, 
             ServiceModel::ApplicationIdentifier const & applicationId, 
-            uint64 const sequenceNumber); 
+            std::uint64_t const sequenceNumber);
 
         void ScanForUnusedApplications();
 

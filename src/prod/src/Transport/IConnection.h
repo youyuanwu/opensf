@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 // This macro is to make sure that session expiration code generates a fault
 // that will be ignored by RequestReply, since the connection will be kept
 // alive to receive pending reply. The alternative is not reporting session
@@ -68,12 +70,12 @@ namespace Transport
 
         virtual bool IsConfirmed() const = 0;
 
-        virtual bool Validate(uint64 instanceLowerBound, Common::StopwatchTime now) = 0;
+        virtual bool Validate(std::uint64_t instanceLowerBound, Common::StopwatchTime now) = 0;
 
-        virtual void SetRecvLimit(uint32 messageSizeLimit) = 0;
-        virtual void SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit) = 0;
+        virtual void SetRecvLimit(std::uint32_t messageSizeLimit) = 0;
+        virtual void SetSendLimits(std::uint32_t messageSizeLimit, std::uint32_t sendQueueLimit) = 0;
 
-        virtual uint32 BytesPendingForSend() const = 0;
+        virtual std::uint32_t BytesPendingForSend() const = 0;
         virtual size_t MessagesPendingForSend() const = 0;
 
         virtual size_t IncomingFrameSizeLimit() const = 0;

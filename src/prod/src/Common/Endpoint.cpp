@@ -17,7 +17,6 @@ import opensf.win32.records;
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Socket.h"
 #include "Common/Throw.h"
 
@@ -46,9 +45,9 @@ namespace Common
     // 
     // Returns a 32 bit mask to be used with adresses in network byte order
     //
-    int32 CreateMask(int bitsToSet)
+    std::int32_t CreateMask(int bitsToSet)
     {
-        int32 result = ((bitsToSet != 0) ? ~((1 << (32-bitsToSet)) - 1) : 0);
+        std::int32_t result = ((bitsToSet != 0) ? ~((1 << (32-bitsToSet)) - 1) : 0);
         return htonl(result);
     }
 
@@ -74,9 +73,9 @@ namespace Common
         }
 
         UINT64 const * asULonglongPtr = (UINT64 const *)sockAddrStorage;
-        uint count = sizeof(sockaddr_storage) / sizeof(UINT64);
+        unsigned int count = sizeof(sockaddr_storage) / sizeof(UINT64);
         size_t result = 0;
-        for (uint i = 0; i < count; ++i)
+        for (unsigned int i = 0; i < count; ++i)
         {
             result ^= std::hash<UINT64>()(asULonglongPtr[i]);
         }
@@ -157,7 +156,7 @@ namespace Common
         // Set the port
         //
         argument_in_range(port, 0, 0xFFFF);
-        Port = static_cast<uint16>(port);
+        Port = static_cast<std::uint16_t>(port);
     }
 
     Endpoint::Endpoint(AddressInfo const & addrInfo)
@@ -199,10 +198,10 @@ namespace Common
         memcpy(&address, addr.lpSockaddr, size);
     }
 
-    Endpoint::Endpoint ( int32 networkByteOrderAddress )
+    Endpoint::Endpoint ( std::int32_t networkByteOrderAddress )
     {
         address.ss_family = AF_INET;
-        as_sockaddr_in()->sin_addr.s_addr = static_cast<uint32_t>(networkByteOrderAddress);
+        as_sockaddr_in()->sin_addr.s_addr = static_cast<std::uint32_t>(networkByteOrderAddress);
     }
 
     Endpoint::Endpoint(Socket const & socket)

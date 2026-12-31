@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <atomic>
 
 namespace Reliability
@@ -43,7 +45,7 @@ namespace Reliability
             private:
                 FailoverUnitCache const& cache_;
                 std::vector<FailoverUnitId> shuffleTable_;
-                std::atomic<int32> index_;
+                std::atomic<std::int32_t> index_;
                 Common::TimeSpan timeout_;
                 bool executeStateMachine_;
             };
@@ -53,7 +55,7 @@ namespace Reliability
             FailoverUnitCache(
                 FailoverManager& fm,
                 std::vector<FailoverUnitUPtr> & failoverUnits,
-                int64 savedLookupVersion,
+                std::int64_t savedLookupVersion,
                 Common::ComponentRoot const & root);
         
             __declspec(property(get=get_Count)) size_t Count;
@@ -62,8 +64,8 @@ namespace Reliability
             __declspec(property(get=get_ServiceLookupTable)) FMServiceLookupTable& ServiceLookupTable;
             FMServiceLookupTable& get_ServiceLookupTable() { return serviceLookupTable_; }
 
-            __declspec(property(get = get_SavedLookupVersion)) int64 SavedLookupVersion;
-            int64 get_SavedLookupVersion() const { return savedLookupVersion_; }
+            __declspec(property(get = get_SavedLookupVersion)) std::int64_t SavedLookupVersion;
+            std::int64_t get_SavedLookupVersion() const { return savedLookupVersion_; }
 
             __declspec(property(get=get_AckedHealthSequence)) FABRIC_SEQUENCE_NUMBER AckedHealthSequence;
             FABRIC_SEQUENCE_NUMBER get_AckedHealthSequence() const { return ackedSequence_; }
@@ -102,7 +104,7 @@ namespace Reliability
             bool FailoverUnitExists(FailoverUnitId const& failoverUnitId) const;
 
             bool IsSafeToRemove(FailoverUnit const& failoverUnit) const;
-            void SaveLookupVersion(int64 lookupVersion);
+            void SaveLookupVersion(std::int64_t lookupVersion);
 
             Common::ErrorCode GetConsistencyUnitDescriptions(std::wstring const& serviceName, /* [out] */ std::vector<ConsistencyUnitDescription> & consistencyUnitDescriptions) const;
 
@@ -120,7 +122,7 @@ namespace Reliability
                 bool shouldUpdateLookupVersion,
                 bool shouldReportHealth,
                 Common::ErrorCode error,
-                /* [out] */ int64 & plbDuration);
+                /* [out] */ std::int64_t & plbDuration);
 
         private:
 
@@ -130,7 +132,7 @@ namespace Reliability
                 /* [out] */ bool & shouldUpdateLookupVersion,
                 /* [out] */ bool & shouldReportHealth);
 
-            void UpdatePlacementAndLoadBalancer(LockedFailoverUnitPtr & failoverUnit, PersistenceState::Enum pstate, /* [out] */ int64 & plbDuration) const;
+            void UpdatePlacementAndLoadBalancer(LockedFailoverUnitPtr & failoverUnit, PersistenceState::Enum pstate, /* [out] */ std::int64_t & plbDuration) const;
 
             FailoverManager& fm_;
             FailoverManagerStore& fmStore_;
@@ -143,7 +145,7 @@ namespace Reliability
             std::map<FailoverUnitId, FailoverUnitCacheEntrySPtr> failoverUnits_;
 
             FMServiceLookupTable serviceLookupTable_;
-            int64 savedLookupVersion_;
+            std::int64_t savedLookupVersion_;
 
             std::atomic<FABRIC_SEQUENCE_NUMBER> healthSequence_;
             FABRIC_SEQUENCE_NUMBER initialSequence_;

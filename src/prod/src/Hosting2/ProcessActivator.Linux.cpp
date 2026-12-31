@@ -32,8 +32,8 @@ StringLiteral const TraceType_Activator("ProcessActivator");
 
 // The HRESULT values of the fabric error codes are of 0x8007XXXX format. The win32 error values of these
 // error codes can be got by dropping the 0x8007 part of the HRESULT.
-uint ProcessActivator::ProcessDeactivateExitCode = ErrorCodeValue::ProcessDeactivated & 0x0000FFFF;
-uint ProcessActivator::ProcessAbortExitCode = ErrorCodeValue::ProcessAborted & 0x0000FFFF;
+unsigned int ProcessActivator::ProcessDeactivateExitCode = ErrorCodeValue::ProcessDeactivated & 0x0000FFFF;
+unsigned int ProcessActivator::ProcessAbortExitCode = ErrorCodeValue::ProcessAborted & 0x0000FFFF;
 
 // ********************************************************************************************************************
 // ProcessActivator::ActivateAsyncOperation Implementation
@@ -308,7 +308,7 @@ protected:
 
         pwait_ = ProcessWait::CreateAndStart(
             pid,
-            [this, thisSPtr] (pid_t, ErrorCode const& waitResult, uint32)
+            [this, thisSPtr] (pid_t, ErrorCode const& waitResult, std::uint32_t)
             {
                 OnProcessTerminated(thisSPtr, waitResult);
             },
@@ -429,12 +429,12 @@ ErrorCode ProcessActivator::UpdateRGPolicy(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ProcessActivator::Terminate(IProcessActivationContextSPtr const & activationContext, uint uExitCode)
+ErrorCode ProcessActivator::Terminate(IProcessActivationContextSPtr const & activationContext, unsigned int uExitCode)
 {
     return Cleanup(activationContext, false, uExitCode);
 }
 
-ErrorCode ProcessActivator::Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, uint uExitCode)
+ErrorCode ProcessActivator::Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, unsigned int uExitCode)
 {
     int result = 0;
     if (!processClosedUsingCtrlC)
@@ -554,7 +554,7 @@ int ProcessActivator::CreateCgroup(std::string const & cgroupName, const Resourc
                 auto cpuController = cgroup_add_controller(cgroupSP, "cpu");
                 if (cpuController)
                 {
-                    string cpuLimit = to_string((uint)(servicePackageResourceDescription->CpuCores * Constants::CgroupsCpuPeriod));
+                    string cpuLimit = to_string((unsigned int)(servicePackageResourceDescription->CpuCores * Constants::CgroupsCpuPeriod));
                     cgroup_add_value_string(cpuController, "cpu.cfs_quota_us", cpuLimit.c_str());
                     string cpuPeriod = to_string(Constants::CgroupsCpuPeriod);
                     cgroup_add_value_string(cpuController, "cpu.cfs_period_us", cpuPeriod.c_str());
@@ -683,7 +683,7 @@ CgroupRemoveCleanup:
      return error;
 }
 
-int ProcessActivator::Test_QueryCgroupInfo(std::string const & cgroupName, uint64 & cpuLimit, uint64 & memoryLimit)
+int ProcessActivator::Test_QueryCgroupInfo(std::string const & cgroupName, std::uint64_t & cpuLimit, std::uint64_t & memoryLimit)
 {
     AcquireExclusiveLock grab(cgroupLock_);
     struct cgroup * cgroupCP = nullptr;
@@ -736,7 +736,7 @@ CgroupQueryCleanup:
 }
 
 
-int ProcessActivator::GetCgroupUsage(std::string const & cgroupName, uint64 & cpuUsage, uint64 & memoryUsage)
+int ProcessActivator::GetCgroupUsage(std::string const & cgroupName, std::uint64_t & cpuUsage, std::uint64_t & memoryUsage)
 {
     AcquireExclusiveLock grab(cgroupLock_);
     struct cgroup * cgroupCP = nullptr;

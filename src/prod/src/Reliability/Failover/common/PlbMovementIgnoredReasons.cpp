@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -73,7 +72,7 @@ std::wstring Reliability::PlbMovementIgnoredReasons::ToString(Enum const & val) 
     case PrimaryNotFound:
         return L"Primary not found";
     default:
-        return L"PlbMovementIgnoredReasons(" + static_cast<uint>(val) + ')';
+        return L"PlbMovementIgnoredReasons(" + static_cast<unsigned int>(val) + ')';
     }
 }
 
@@ -85,7 +84,7 @@ std::string Reliability::PlbMovementIgnoredReasons::AddField(Common::TraceEvent 
 
 void Reliability::PlbMovementIgnoredReasons::FillEventData(Common::TraceEventContext & context) const
 {
-    context.WriteCopy<uint>(static_cast<uint>(reason_));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(reason_));
 }
 
 void Reliability::PlbMovementIgnoredReasons::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const

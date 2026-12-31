@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "ServiceModel/SchemaNames.h"
@@ -140,23 +139,23 @@ void AddRemoveIncrementalNamedPartitionScalingMechanism::ReadFromXml(XmlReaderUP
             *SchemaNames::Namespace,
             true);
 
-        int64 minPartitionCount;
+        std::int64_t minPartitionCount;
         wstring attrValueMinCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMinPartitionCount);
-        if (StringUtility::TryFromWString<int64>(attrValueMinCount, minPartitionCount))
+        if (StringUtility::TryFromWString<std::int64_t>(attrValueMinCount, minPartitionCount))
         {
             this->minimumPartitionCount_ = (int)minPartitionCount;
         }
 
-        int64 maxPartitionCount;
+        std::int64_t maxPartitionCount;
         wstring attrValueMaxCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMaxPartitionCount);
-        if (StringUtility::TryFromWString<int64>(attrValueMaxCount, maxPartitionCount))
+        if (StringUtility::TryFromWString<std::int64_t>(attrValueMaxCount, maxPartitionCount))
         {
             this->maximumPartitionCount_ = (int)maxPartitionCount;
         }
 
-        int64 scaleIncrement;
+        std::int64_t scaleIncrement;
         wstring attrValueScaleIncrement = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleIncrement);
-        if (StringUtility::TryFromWString<int64>(attrValueScaleIncrement, scaleIncrement))
+        if (StringUtility::TryFromWString<std::int64_t>(attrValueScaleIncrement, scaleIncrement))
         {
             this->scaleIncrement_ = (int)scaleIncrement;
         }

@@ -51,7 +51,7 @@ HRESULT MOCK_TxnReplicator_GetOrAddStateProviderAsync(
     /* [in] */ LPCWSTR name,
     /* [in] */ LPCWSTR lang,
     /* [in] */ StateProvider_Info* stateProviderInfo,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [out] */ StateProviderHandle* stateProvider,
     /* [out] */ BOOL* alreadyExist,
@@ -83,7 +83,7 @@ HRESULT MOCK_TxnReplicator_BackupAsync(
     /* [in] */ TxnReplicatorHandle txnReplicator,
     /* [in] */ fnUploadAsync uploadAsyncCallback,
     /* [in] */ Backup_Option backupOption,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -103,7 +103,7 @@ HRESULT MOCK_TxnReplicator_BackupAsync2(
     /* [in] */ TxnReplicatorHandle txnReplicator,
     /* [in] */ fnUploadAsync2 uploadAsyncCallback,
     /* [in] */ Backup_Option backupOption,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -123,7 +123,7 @@ HRESULT MOCK_TxnReplicator_RestoreAsync(
     /* [in] */ TxnReplicatorHandle txnReplicator,
     /* [in] */ LPCWSTR backupFolder,
     /* [in] */ Restore_Policy restorePolicy,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle*  cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -160,7 +160,7 @@ map<u16string, vector<char>> g_dict;
 
 HRESULT MOCK_Store_GetCount(
     /* [in] */ StateProviderHandle stateProvider,
-    /* [out] */ int64_t* count)
+    /* [out] */ std::int64_t* count)
 {
     *count = g_dict.size();
     return S_OK;
@@ -172,8 +172,8 @@ HRESULT MOCK_Store_AddAsync(
     /* [in] */ LPCWSTR key,
     /* [in] */ size_t objectHandle,
     /* [in] */ void* bytes,                    // serailized byte array of object
-    /* [in] */ uint32_t bytesLength,             // byte array length
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::uint32_t bytesLength,             // byte array length
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -196,10 +196,10 @@ HRESULT MOCK_Store_ConditionalUpdateAsync(
     /* [in] */ LPCWSTR key,
     /* [in] */ size_t objectHandle,
     /* [in] */ void* bytes,
-    /* [in] */ uint32_t bytesLength,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::uint32_t bytesLength,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
-    /* [in] */ int64_t conditionalVersion,
+    /* [in] */ std::int64_t conditionalVersion,
     /* [out] */ BOOL* updated,
     /* [in] */ fnNotifyUpdateAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -228,9 +228,9 @@ HRESULT MOCK_Store_ConditionalRemoveAsync(
     /* [in] */ StateProviderHandle stateProvider,
     /* [in] */ TransactionHandle txn,
     /* [in] */ LPCWSTR key,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
-    /* [in] */ int64_t conditionalVersion,
+    /* [in] */ std::int64_t conditionalVersion,
     /* [out] */ BOOL* removed,
     /* [in] */ fnNotifyRemoveAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -258,11 +258,11 @@ HRESULT MOCK_Store_ConditionalGetAsync(
     /* [in] */ StateProviderHandle stateProvider,
     /* [in] */ TransactionHandle txn,
     /* [in] */ LPCWSTR key,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [in] */ Store_LockMode lockMode,
     /* [out] */ size_t* objectHandle,
     /* [out] */ Buffer* value,
-    /* [out] */ int64_t* versionSequenceNumber,
+    /* [out] */ std::int64_t* versionSequenceNumber,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [out] */ BOOL* found,
     /* [in] */ fnNotifyGetAsyncCompletion callback,
@@ -277,7 +277,7 @@ HRESULT MOCK_Store_ConditionalGetAsync(
         
         *found = true;
         value->Bytes = allBytes.data();
-        value->Length = (uint32_t)allBytes.size();
+        value->Length = (std::uint32_t)allBytes.size();
     }
     else
     {
@@ -301,7 +301,7 @@ HRESULT MOCK_Store_ContainsKeyAsync(
     /* [in] */ StateProviderHandle stateProvider,
     /* [in] */ TransactionHandle txn,
     /* [in] */ LPCWSTR key,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [in] */ Store_LockMode lockMode,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [out] */ BOOL* found,
@@ -467,7 +467,7 @@ HRESULT MOCK_StoreKeyValueEnumerator_MoveNextAsync(
     /* [out] */ LPCWSTR* key,
     /* [out] */ size_t* objectHandle,
     /* [out] */ Buffer* value,
-    /* [out] */ int64_t* versionSequenceNumber,
+    /* [out] */ std::int64_t* versionSequenceNumber,
     /* [in] */ fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
     /* [in] */ void* ctx,
     /* [out] */ BOOL* synchronousComplete)
@@ -480,7 +480,7 @@ HRESULT MOCK_StoreKeyValueEnumerator_MoveNextAsync(
         vector<char> &allBytes = g_dict[pEnumerator->Current()];
 
         value->Bytes = allBytes.data();
-        value->Length = (uint32_t)allBytes.size();
+        value->Length = (std::uint32_t)allBytes.size();
         *versionSequenceNumber = 1;
         *objectHandle = 0;
     }

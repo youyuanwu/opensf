@@ -5,7 +5,6 @@
 
 #include <memory>
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
@@ -112,7 +111,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATELESS_SERVICE_CORRELATIONS) != 0)
         {
             updateFlags_ |= Flags::Correlations;
-            for (uint32 i = 0; i < statelessEx1->CorrelationCount; i++)
+            for (std::uint32_t i = 0; i < statelessEx1->CorrelationCount; i++)
             {
                 wstring correlationServiceName;
                 auto hr = StringUtility::LpcwstrToWstring(statelessEx1->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
@@ -127,7 +126,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATELESS_SERVICE_METRICS) != 0)
         {
             updateFlags_ |= Flags::Metrics;
-            for (uint32 i = 0; i < statelessEx1->MetricCount; i++)
+            for (std::uint32_t i = 0; i < statelessEx1->MetricCount; i++)
             {
                 wstring metricsName;
                 auto hr = StringUtility::LpcwstrToWstring(statelessEx1->Metrics[i].Name, true /*acceptNull*/, metricsName);
@@ -145,7 +144,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::PlacementPolicyList;
             auto pList = reinterpret_cast<FABRIC_SERVICE_PLACEMENT_POLICY_LIST*>(statelessEx1->PolicyList);
 
-            for (uint32 i = 0; i < pList->PolicyCount; i++)
+            for (std::uint32_t i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -183,7 +182,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             }
             if (statelessEx3->ScalingPolicyCount > 0)
             {
-                for (uint32 i = 0; i < statelessEx3->ScalingPolicyCount; i++)
+                for (std::uint32_t i = 0; i < statelessEx3->ScalingPolicyCount; i++)
                 {
                     Reliability::ServiceScalingPolicyDescription scalingDescription;
                     auto scalingError = scalingDescription.FromPublicApi(statelessEx3->ServiceScalingPolicies[i]);
@@ -279,7 +278,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATEFUL_SERVICE_CORRELATIONS) != 0)
         {
             updateFlags_ |= Flags::Correlations;
-            for (uint32 i = 0; i < statefulEx3->CorrelationCount; i++)
+            for (std::uint32_t i = 0; i < statefulEx3->CorrelationCount; i++)
             {
                 wstring correlationServiceName;
                 auto hr = StringUtility::LpcwstrToWstring(statefulEx3->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
@@ -294,7 +293,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATEFUL_SERVICE_METRICS) != 0)
         {
             updateFlags_ |= Flags::Metrics;
-            for (uint32 i = 0; i < statefulEx3->MetricCount; i++)
+            for (std::uint32_t i = 0; i < statefulEx3->MetricCount; i++)
             {
                 wstring metricsName;
                 auto hr = StringUtility::LpcwstrToWstring(statefulEx3->Metrics[i].Name, true /*acceptNull*/, metricsName);
@@ -312,7 +311,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::PlacementPolicyList;
             auto pList = reinterpret_cast<FABRIC_SERVICE_PLACEMENT_POLICY_LIST*>(statefulEx3->PolicyList);
 
-            for (uint32 i = 0; i < pList->PolicyCount; i++)
+            for (std::uint32_t i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -351,7 +350,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             }
             if (statefulEx5->ScalingPolicyCount > 0)
             {
-                for (uint32 i = 0; i < statefulEx5->ScalingPolicyCount; i++)
+                for (std::uint32_t i = 0; i < statefulEx5->ScalingPolicyCount; i++)
                 {
                     Reliability::ServiceScalingPolicyDescription scalingDescription;
                     auto scalingError = scalingDescription.FromPublicApi(statefulEx5->ServiceScalingPolicies[i]);
@@ -779,7 +778,7 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
     return ErrorCodeValue::Success;
 }
 
-void ServiceUpdateDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServiceUpdateDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->ServiceUpdateDescription(
         contextSequenceId,

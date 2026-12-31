@@ -49,7 +49,7 @@ namespace Naming
         //
         if (NamingConfig::GetConfig().EnableTStore || StoreConfig::GetConfig().EnableTStore)
         {
-            sequenceNumberCache_ = make_unique<unordered_map<wstring, int64>>();
+            sequenceNumberCache_ = make_unique<unordered_map<wstring, std::int64_t>>();
         }
     }
 
@@ -225,7 +225,7 @@ namespace Naming
         // This has the effect of serializing write property batches on a per name basis
         // but is necessary to be consistent with name deletion.
         //
-        int64 currentSequenceNumber = -1;
+        std::int64_t currentSequenceNumber = -1;
         EnumerationSPtr nameEnumSPtr;
 
         if (error.IsSuccess())
@@ -444,7 +444,7 @@ namespace Naming
             propertyName, propertyTypeId, static_cast<Common::Win32ULong>(valueSize), operation.CustomTypeId);
         NamePropertyStoreData property(std::move(metadata), std::move(propertyValue));
 
-        int64 sequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
+        std::int64_t sequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
         ErrorCode error = Store.TryWriteDataAndGetCurrentSequenceNumber<NamePropertyStoreData>(
             txSPtr, 
             property, 
@@ -494,7 +494,7 @@ namespace Naming
         wstring const & storeType = Constants::NamedPropertyType;
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
-        int64 currentSequenceNumber = -1;
+        std::int64_t currentSequenceNumber = -1;
         ErrorCode error = Store.TryGetCurrentSequenceNumber(txSPtr, storeType, storeKey, currentSequenceNumber);
 
         if (!error.IsSuccess())
@@ -536,7 +536,7 @@ namespace Naming
         wstring const & storeType = Constants::NamedPropertyType;
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
-        int64 unusedLsn;
+        std::int64_t unusedLsn;
         auto error = Store.TryGetCurrentSequenceNumber(txSPtr, storeType, storeKey, unusedLsn);
 
         if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NotFound))
@@ -571,13 +571,13 @@ namespace Naming
         size_t operationIndex)
     {
         wstring const & propertyName = operation.PropertyName;
-        int64 expected = operation.Int64Param;
+        std::int64_t expected = operation.Int64Param;
 
         wstring const & storeType = Constants::NamedPropertyType;
         wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         ErrorCode error = ErrorCodeValue::Success;
-        int64 currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
+        std::int64_t currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
 
         if (sequenceNumberCache_.get() != nullptr)
         {

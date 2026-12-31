@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ComponentImports.h"
+#include <cstdint>
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Common/XmlException.h"
 
@@ -177,16 +178,16 @@ void Cases::NatNetworkJson()
 
 void Cases::NetworkAddressRoundTrip()
 {
-    uint ip = 0;
+    unsigned int ip = 0;
     expect(IPHelper::TryParse(L"192.168.1.255", ip)) << fatal;
     expect(ip == 0xc0a801ffu);
     expect(IPHelper::Format(ip) == L"192.168.1.255") << fatal;
     expect(!IPHelper::TryParse(L"192.168.1.256", ip));
 
-    uint64 mac = 0;
+    std::uint64_t mac = 0;
     expect(MACHelper::TryParse(L"FE-01-00-03-04-05", mac)) << fatal;
     expect(mac == 0xfe0100030405ULL);
-    uint64 parsed = 0;
+    std::uint64_t parsed = 0;
     expect(MACHelper::TryParse(MACHelper::Format(mac), parsed)) << fatal;
     expect(parsed == mac);
     expect(!MACHelper::TryParse(L"FF-01-00-03-04-100", parsed));
@@ -194,7 +195,7 @@ void Cases::NetworkAddressRoundTrip()
 
 void Cases::CIDRParseTest()
 {
-    uint baseIp;
+    unsigned int baseIp;
     int maskNum;
 
     expect(IPHelper::TryParseCIDR(L"10.0.0.0/24", baseIp, maskNum)) << fatal;

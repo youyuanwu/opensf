@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/Win32Types.h"
@@ -44,7 +43,7 @@ void ServiceEndpointsUtility::SetEndpoints(
         ? (replicaSet.SecondaryLocations.size() + (replicaSet.IsPrimaryLocationValid ? 1 : 0))
         : (replicaSet.ReplicaLocations.size());
 
-    countResult = static_cast<uint32>(endpointsCount);
+    countResult = static_cast<std::uint32_t>(endpointsCount);
 
     if (endpointsCount > 0)
     {

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ContextTypes.h"
+#include <cstdint>
 #include "Test.Utility.h"
 
 import boost.ut;
@@ -48,8 +49,8 @@ private:
     unique_ptr<RetryTimer> timer_;
 };
 
-uint32 ShortTimerDurationInMs = 10;
-uint32 MiddleTimerDurationInMs = 100;
+std::uint32_t ShortTimerDurationInMs = 10;
+std::uint32_t MiddleTimerDurationInMs = 100;
 
 class TestRetryTimer
 {
@@ -59,7 +60,7 @@ protected:
     ~TestRetryTimer() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    unique_ptr<TimerHolder> CreateTimerHolderEx(uint32 intervalInMs, RetryTimer::RetryTimerCallback const & callback)
+    unique_ptr<TimerHolder> CreateTimerHolderEx(std::uint32_t intervalInMs, RetryTimer::RetryTimerCallback const & callback)
     {
         testContext_->Config.FMMessageRetryInterval = TimeSpan::FromMilliseconds(intervalInMs);
         auto timer = make_unique<RetryTimer>(
@@ -72,7 +73,7 @@ protected:
         return make_unique<TimerHolder>(move(timer));
     }
 
-    unique_ptr<TimerHolder> CreateTimerHolder(uint32 intervalInMs, std::function<void ()> const & callback)
+    unique_ptr<TimerHolder> CreateTimerHolder(std::uint32_t intervalInMs, std::function<void ()> const & callback)
     {
         return CreateTimerHolderEx(intervalInMs, [=] (wstring const&, ReconfigurationAgent&) { callback(); });
     }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -47,7 +49,7 @@ namespace Reliability
                     return activityId_;
                 }
 
-                void WriteToEtw(uint16 contextSequenceId) const;
+                void WriteToEtw(std::uint16_t contextSequenceId) const;
                 void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
 
                 RollbackSnapshotUPtr CreateRollbackSnapshot(UpgradeStateName::Enum state) const;

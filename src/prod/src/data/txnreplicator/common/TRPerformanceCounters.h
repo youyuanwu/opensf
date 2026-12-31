@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace TxnReplicator
 {
     // Internal representation of Transactional Replicator Counters
@@ -12,9 +14,9 @@ namespace TxnReplicator
     typedef std::shared_ptr<TRPerformanceCounters> TRPerformanceCountersSPtr;
 
     static void inline UpdateAverageTime(
-        /* [in] */ int64 elapsedTicks,
+        /* [in] */ std::int64_t elapsedTicks,
         /* [in][out] */ Common::TimeSpan & currentAverage,
-        /* [in][out] */ int64 & currentOperationCount)
+        /* [in][out] */ std::int64_t & currentOperationCount)
     {
         currentAverage = Common::TimeSpan::FromTicks(
             currentAverage.Ticks +

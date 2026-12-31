@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
-#include "Common/IntegerTypes.h"
 import opensf.fabrictypes;
 #include "ReplicaRole.h"
 #include "ReplicaStates.h"
@@ -99,7 +98,7 @@ void FailoverUnitInfo::WriteTo(TextWriter & w, FormatOptions const &) const
     }
 }
 
-void FailoverUnitInfo::WriteToEtw(uint16 contextSequenceId) const
+void FailoverUnitInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->FailoverUnitInfo(
         contextSequenceId,

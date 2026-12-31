@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TraceEventWriter.h"
 #include "Common/Utility.h"
 
@@ -22,21 +23,21 @@ namespace ServiceGroup
     class ServiceGroupStatelessMemberEventSource
     {
     public:
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_0_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_0_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Warning_0_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_1_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_2_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_1_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_3_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_4_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_2_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_5_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_6_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_3_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_7_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_8_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_4_StatelessServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_0_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_0_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Warning_0_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_1_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_2_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_1_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_3_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_4_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_2_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_5_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_6_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_3_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_7_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_8_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Error_4_StatelessServiceGroupMember, std::wstring, std::uintptr_t, Common::Guid, std::int64_t);
 
         ServiceGroupStatelessMemberEventSource() :
             SERVICEGROUPSTATELESSMEMBER_STRUCTURED_TRACE(Info_0_StatelessServiceGroupMember, 4, Info, "this={1} partitionId={2} instanceId={3} - Starting IFabricStatelessServiceInstance::BeginOpen call", "id", "object", "partitionId", "instanceId"),

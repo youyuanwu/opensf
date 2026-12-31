@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -30,7 +29,7 @@ namespace Hosting2
             case Stop: w << "Stop"; return;
             case Die: w << "Die"; return;
             case Health: w << "Health"; return;
-            default: w << "ContainerEventType(" << static_cast<uint32>(e) << ')'; return;
+            default: w << "ContainerEventType(" << static_cast<std::uint32_t>(e) << ')'; return;
             }
         }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
 
@@ -14,13 +16,13 @@ namespace Hosting2
         DownloadContainerImagesRequest();
         DownloadContainerImagesRequest(
             std::vector<ContainerImageDescription> const & containerImages,
-            int64 timeoutTicks);
+            std::int64_t timeoutTicks);
             
         __declspec(property(get = get_ContainerImages)) std::vector<ContainerImageDescription> const & Images;
         std::vector<ContainerImageDescription> const & get_ContainerImages() const { return containerImages_; }
 
-        __declspec(property(get = get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return timeoutTicks_; }
+        __declspec(property(get = get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return timeoutTicks_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         
@@ -28,7 +30,7 @@ namespace Hosting2
 
     private:
         std::vector<ContainerImageDescription> containerImages_;
-        int64 timeoutTicks_;
+        std::int64_t timeoutTicks_;
     };
 }
 DEFINE_USER_ARRAY_UTILITY(Hosting2::DownloadContainerImagesRequest);

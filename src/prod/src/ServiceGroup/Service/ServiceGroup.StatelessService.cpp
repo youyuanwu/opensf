@@ -70,7 +70,7 @@ STDMETHODIMP CStatelessServiceGroupFactory::CreateInstance(
     CStatelessServiceGroup* statelessServiceGroupInstance = new (std::nothrow) CStatelessServiceGroup(instanceId);
     if (NULL == statelessServiceGroupInstance)
     {
-        ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroupFactory(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroupFactory(reinterpret_cast<std::uintptr_t>(this));
         return E_OUTOFMEMORY;
     }
 
@@ -88,7 +88,7 @@ STDMETHODIMP CStatelessServiceGroupFactory::CreateInstance(
     if (FAILED(hr))
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_1_StatelessServiceGroupFactory(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId,
             hr
             );
@@ -101,7 +101,7 @@ STDMETHODIMP CStatelessServiceGroupFactory::CreateInstance(
     if (FAILED(hr))
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_2_StatelessServiceGroupFactory(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId,
             hr
             );
@@ -111,7 +111,7 @@ STDMETHODIMP CStatelessServiceGroupFactory::CreateInstance(
     else 
     {
         ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessServiceGroupFactory(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId
             );
 
@@ -127,7 +127,7 @@ HRESULT CStatelessServiceGroupFactory::FinalConstruct(/* [in] */ const std::map<
 {
     if (statelessServiceFactories.empty())
     {
-        ServiceGroupStatelessEventSource::GetEvents().Error_3_StatelessServiceGroupFactory(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupStatelessEventSource::GetEvents().Error_3_StatelessServiceGroupFactory(reinterpret_cast<std::uintptr_t>(this));
 
         return E_INVALIDARG;
     }
@@ -139,7 +139,7 @@ HRESULT CStatelessServiceGroupFactory::FinalConstruct(/* [in] */ const std::map<
     catch (...) { hr = E_FAIL; }
     if (FAILED(hr))
     {
-        ServiceGroupStatelessEventSource::GetEvents().Error_4_StatelessServiceGroupFactory(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupStatelessEventSource::GetEvents().Error_4_StatelessServiceGroupFactory(reinterpret_cast<std::uintptr_t>(this));
 
         return hr;
     }
@@ -186,7 +186,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
     HRESULT hr = S_OK;
 
     ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessServiceGroup(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -203,7 +203,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
         if (NULL == statelessServiceUnit)
         {
             ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroup(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 instanceId_,
                 serviceActivationInfo->ServiceType.c_str()
                 );
@@ -216,7 +216,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
         if (statelessServiceFactories.end() == factoryIterator)
         {
             ServiceGroupStatelessEventSource::GetEvents().Error_1_StatelessServiceGroup(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 instanceId_,
                 serviceActivationInfo->ServiceType.c_str()
                 );
@@ -229,7 +229,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
         if (FAILED(hr))
         {
             ServiceGroupStatelessEventSource::GetEvents().Error_2_StatelessServiceGroup(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 instanceId_,
                 partitionId,
                 hr
@@ -240,7 +240,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
         }
 
         ServiceGroupStatelessEventSource::GetEvents().Info_1_StatelessServiceGroup(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             partitionId
             );
@@ -256,7 +256,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
         if (FAILED(hr))
         {
             ServiceGroupStatelessEventSource::GetEvents().Error_3_StatelessServiceGroup(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 instanceId_,
                 partitionId
                 );
@@ -266,7 +266,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
         }
 
         ServiceGroupStatelessEventSource::GetEvents().Info_2_StatelessServiceGroup(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             partitionId
             );
@@ -274,7 +274,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
     if (FAILED(hr))
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_4_StatelessServiceGroup(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -284,7 +284,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
     }
 
     ServiceGroupStatelessEventSource::GetEvents().Info_3_StatelessServiceGroup(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
     return S_OK;
@@ -296,7 +296,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalDestruct(void)
 
     ServiceGroupStatelessEventSource::GetEvents().Info_4_StatelessServiceGroup(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -343,7 +343,7 @@ STDMETHODIMP CStatelessServiceGroup::GetPartitionInfo(/* [out] */ const FABRIC_S
     
     ServiceGroupStatelessEventSource::GetEvents().Error_5_StatelessServiceGroup(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -378,7 +378,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportLoad(/* [in] */ ULONG metricCount, /*
     
     ServiceGroupStatelessEventSource::GetEvents().Error_5_StatelessServiceGroup(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -404,7 +404,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportFault(/* [in] */ FABRIC_FAULT_TYPE fa
     
     ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessReportFault(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -433,7 +433,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(/* [in] */ FABRIC_MOVE_COST 
 
     ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessReportMoveCost(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -478,7 +478,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportInstanceHealth2(
 
     ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessReportInstanceHealth(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
     );
 
@@ -506,7 +506,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportPartitionHealth2(
 
     ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessReportPartitionHealth(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
     );
 
@@ -544,7 +544,7 @@ STDMETHODIMP CStatelessServiceGroup::ResolveMember(
         {
             ServiceGroupStatelessEventSource::GetEvents().Error_6_StatelessServiceGroup(
                 partitionIdString_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_
                 );
 
@@ -559,7 +559,7 @@ STDMETHODIMP CStatelessServiceGroup::ResolveMember(
             {
                 ServiceGroupStatelessEventSource::GetEvents().Error_7_StatelessServiceGroup(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     key.c_str()
                     );
@@ -572,7 +572,7 @@ STDMETHODIMP CStatelessServiceGroup::ResolveMember(
             {
                 ServiceGroupStatelessEventSource::GetEvents().Error_8_StatelessServiceGroup(
                     partitionIdString_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     uri.get_Name().c_str()
                     );
@@ -590,7 +590,7 @@ STDMETHODIMP CStatelessServiceGroup::ResolveMember(
         {
             ServiceGroupStatelessEventSource::GetEvents().Error_9_StatelessServiceGroup(
                 partitionIdString_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_
                 );
 
@@ -601,7 +601,7 @@ STDMETHODIMP CStatelessServiceGroup::ResolveMember(
     
     ServiceGroupStatelessEventSource::GetEvents().Error_10_StatelessServiceGroup(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_
         );
 
@@ -668,7 +668,7 @@ STDMETHODIMP CStatelessServiceGroup::BeginOpen(
     if (FAILED(hr))
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroupOpen(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -683,7 +683,7 @@ STDMETHODIMP CStatelessServiceGroup::BeginOpen(
     if (FAILED(hr))
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_1_StatelessServiceGroupOpen(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_
             );
 
@@ -710,7 +710,7 @@ void CStatelessServiceGroup::FixUpFailedOpen(void)
 {
     ServiceGroupStatelessEventSource::GetEvents().Warning_0_StatelessServiceGroupOpen(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
     //
@@ -733,7 +733,7 @@ STDMETHODIMP CStatelessServiceGroup::EndOpen(
 
     ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessServiceGroupOpen(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -743,7 +743,7 @@ STDMETHODIMP CStatelessServiceGroup::EndOpen(
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_2_StatelessServiceGroupOpen(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -774,7 +774,7 @@ STDMETHODIMP CStatelessServiceGroup::EndOpen(
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_3_StatelessServiceGroupOpen(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -787,12 +787,12 @@ STDMETHODIMP CStatelessServiceGroup::EndOpen(
     
     ServiceGroupStatelessEventSource::GetEvents().Info_1_StatelessServiceGroupOpen(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
     ServiceGroupStatelessEventSource::GetEvents().Info_2_StatelessServiceGroupOpen(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -817,7 +817,7 @@ STDMETHODIMP CStatelessServiceGroup::EndClose(/* [in] */ IFabricAsyncOperationCo
 
     ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessServiceGroupClose(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -828,7 +828,7 @@ STDMETHODIMP CStatelessServiceGroup::EndClose(/* [in] */ IFabricAsyncOperationCo
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroupClose(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -839,7 +839,7 @@ STDMETHODIMP CStatelessServiceGroup::EndClose(/* [in] */ IFabricAsyncOperationCo
 
     ServiceGroupStatelessEventSource::GetEvents().Info_1_StatelessServiceGroupClose(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -852,7 +852,7 @@ STDMETHODIMP_(void) CStatelessServiceGroup::Abort()
 {
     ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessServiceGroupAbort(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -877,7 +877,7 @@ STDMETHODIMP CStatelessServiceGroup::DoOpen(
 {
     ServiceGroupStatelessEventSource::GetEvents().Info_3_StatelessServiceGroupOpen(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -1013,7 +1013,7 @@ STDMETHODIMP CStatelessServiceGroup::DoOpen(
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_4_StatelessServiceGroupOpen(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -1022,7 +1022,7 @@ STDMETHODIMP CStatelessServiceGroup::DoOpen(
     {
         ServiceGroupStatelessEventSource::GetEvents().Info_4_StatelessServiceGroupOpen(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_
             );
     }
@@ -1042,7 +1042,7 @@ STDMETHODIMP CStatelessServiceGroup::DoClose(
 {
     ServiceGroupStatelessEventSource::GetEvents().Info_2_StatelessServiceGroupClose(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 
@@ -1090,7 +1090,7 @@ STDMETHODIMP CStatelessServiceGroup::DoClose(
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroupClose(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -1115,7 +1115,7 @@ STDMETHODIMP CStatelessServiceGroup::DoClose(
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroupClose(
             partitionIdString_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             instanceId_,
             hr
             );
@@ -1131,7 +1131,7 @@ STDMETHODIMP CStatelessServiceGroup::DoClose(
 
     ServiceGroupStatelessEventSource::GetEvents().Info_3_StatelessServiceGroupClose(
         partitionIdString_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         instanceId_
         );
 

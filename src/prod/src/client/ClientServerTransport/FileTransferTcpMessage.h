@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <memory>
 
 namespace ClientServerTransport
@@ -48,7 +50,7 @@ namespace ClientServerTransport
         FileTransferTcpMessage(
             std::wstring const & action,
             std::shared_ptr<Common::ByteBuffer> const & buffer,
-            uint64 const sequenceNumber,
+            std::uint64_t const sequenceNumber,
             bool const isLast,
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
@@ -92,7 +94,7 @@ namespace ClientServerTransport
         // Requests
         static Client::ClientServerRequestMessageUPtr GetFileContentMessage(
             std::shared_ptr<Common::ByteBuffer> const & buffer,
-            uint64 const sequenceNumber,
+            std::uint64_t const sequenceNumber,
             bool const isLast,             
             Common::Guid const & operationId, 
             Transport::Actor::Enum actor)
@@ -174,7 +176,7 @@ namespace ClientServerTransport
     private:
 
         std::shared_ptr<Common::ByteBuffer> const buffer_;
-        uint64 const sequenceNumber_;
+        std::uint64_t const sequenceNumber_;
         bool const isLast_;
     };
 }

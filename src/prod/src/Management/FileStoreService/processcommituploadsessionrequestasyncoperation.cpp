@@ -85,7 +85,7 @@ protected:
 
         // Gather staged chunk files in order to assemble them
         std::vector<std::wstring> sortedStagingLocation;
-        uint64 fileSize;
+        std::uint64_t fileSize;
         error = this->GetSortedStagingLocation(sortedStagingLocation, fileSize);
         if (!error.IsSuccess())
         {
@@ -135,7 +135,7 @@ private:
         return error;
     }
 
-    ErrorCode GetSortedStagingLocation(/* [out] */ std::vector<std::wstring> & sortedStagingLocation, /* [out] */ uint64 & fileSize)
+    ErrorCode GetSortedStagingLocation(/* [out] */ std::vector<std::wstring> & sortedStagingLocation, /* [out] */ std::uint64_t & fileSize)
     {
         fileSize = 0;
         UploadSessionMetadataSPtr metadata;
@@ -163,7 +163,7 @@ private:
 
     AsyncOperationSPtr BeginJoinChunksAsyncOperation(
         std::vector<std::wstring> const & sortedStagingLocation,
-        uint64 const& fileSize,
+        std::uint64_t const& fileSize,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
@@ -197,7 +197,7 @@ private:
                 if (chunkStream.is_open())
                 {
                     chunkStream.seekg(0, ios::end);
-                    uint64 size = chunkStream.tellg();
+                    std::uint64_t size = chunkStream.tellg();
                     chunkStream.seekg(ios::beg);
                     auto chunkBuffer = std::make_unique<char[]>(size);
                     chunkStream.read(chunkBuffer.get(), size);
@@ -270,7 +270,7 @@ private:
         }
         else
         {
-            uint64 mergedFileSize = static_cast<uint64>(mergedFile->size());
+            std::uint64_t mergedFileSize = static_cast<std::uint64_t>(mergedFile->size());
             mergedFile->Close2();
 
             if (mergedFileSize != fileSize)

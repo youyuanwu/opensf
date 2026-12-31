@@ -32,7 +32,7 @@ ReservationManager::~ReservationManager()
     this->freeIPs_.clear();
 }
 
-void ReservationManager::AddIPs(list<uint> &newIPs, unordered_set<wstring> &conflicts, int &added, int &removed)
+void ReservationManager::AddIPs(list<unsigned int> &newIPs, unordered_set<wstring> &conflicts, int &added, int &removed)
 {
     added = 0;
     removed = 0;
@@ -68,7 +68,7 @@ void ReservationManager::AddIPs(list<uint> &newIPs, unordered_set<wstring> &conf
         // the new IP list.  Record them for deletion, and remove any active
         // reservations.
         //
-        list<uint> toBeRemoved;
+        list<unsigned int> toBeRemoved;
         for (auto entry : this->knownIPs_)
         {
             if (!entry.second->Marked)
@@ -126,7 +126,7 @@ bool ReservationManager::Release(const wstring &reservationId)
     return false;
 }
 
-bool ReservationManager::Reserve(const wstring &reservationId, uint &ip)
+bool ReservationManager::Reserve(const wstring &reservationId, unsigned int &ip)
 {
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -161,7 +161,7 @@ bool ReservationManager::Reserve(const wstring &reservationId, uint &ip)
     return false;
 }
 
-bool ReservationManager::ReserveSpecific(const wstring &reservationId, uint ip)
+bool ReservationManager::ReserveSpecific(const wstring &reservationId, unsigned int ip)
 {
     AcquireExclusiveLock lock(this->lock_);
     {
@@ -258,7 +258,7 @@ void ReservationManager::FilterFreeIPs(function<bool(IPEntry *)> retain)
 
         do
         {
-            uint ip = this->freeIPs_.front();
+            unsigned int ip = this->freeIPs_.front();
             this->freeIPs_.pop_front();
 
             auto entry = this->knownIPs_[ip];

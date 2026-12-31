@@ -6,7 +6,6 @@
 #include <map>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -31,7 +30,7 @@ ServicePackageVersionInstance::ServicePackageVersionInstance()
 
 ServicePackageVersionInstance::ServicePackageVersionInstance(
     ServicePackageVersion const & version,
-    uint64 instanceId)
+    std::uint64_t instanceId)
     : version_(version),
     instanceId_(instanceId)
 {
@@ -156,8 +155,8 @@ ErrorCode ServicePackageVersionInstance::FromString(
     error = RolloutVersion::FromString(tokens[1], packageVersion);
     if (!error.IsSuccess()) { return error; }
 
-    uint64 instanceId;
-    if (!StringUtility::TryFromWString<uint64>(tokens[2], instanceId))
+    std::uint64_t instanceId;
+    if (!StringUtility::TryFromWString<std::uint64_t>(tokens[2], instanceId))
     {
         return ErrorCodeValue::InvalidArgument;
     }
@@ -191,12 +190,12 @@ std::string ServicePackageVersionInstance::AddField(Common::TraceEvent & traceEv
     size_t index = 0;
 
     traceEvent.AddEventField<ServiceModel::ServicePackageVersion>(format, name + ".servicePackageVersion", index);
-    traceEvent.AddEventField<uint64>(format, name + ".instanceId", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".instanceId", index);
     return format;
 }
 
 void ServicePackageVersionInstance::FillEventData(Common::TraceEventContext & context) const
 {
     context.Write<ServiceModel::ServicePackageVersion>(version_);
-    context.Write<uint64>(instanceId_);
+    context.Write<std::uint64_t>(instanceId_);
 }

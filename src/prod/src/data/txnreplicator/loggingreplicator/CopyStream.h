@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data
 {
     namespace LoggingReplicator
@@ -74,7 +76,7 @@ namespace Data
 
             // Returns the copy batch size
             // Returns 1 if the configured CopyBatchSizeInKB is greater than MaxReplicationMessageSize
-            int64 GetCopyBatchSizeInBytes();
+            std::int64_t GetCopyBatchSizeInBytes();
 
             std::uint32_t const copyMetadataVersion_ = 1;
             std::uint32_t const copyStateMetadataVersion_ = 1;

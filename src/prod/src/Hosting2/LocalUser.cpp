@@ -7,7 +7,6 @@ module;
 
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
@@ -31,7 +30,7 @@ GlobalWString LocalUser::PasswordPrefix = make_global<wstring>(L"ABCD!abcd@#$");
 GlobalWString LocalUser::AccountNamePrefix = make_global<wstring>(L"WF-");
 
 int const LocalUser::RandomAccountNameLength = 15;
-uint32 const LocalUser::RandomDigitsInPassword = 10;
+std::uint32_t const LocalUser::RandomDigitsInPassword = 10;
 
 LocalUser::LocalUser(
     wstring const& applicationId, 

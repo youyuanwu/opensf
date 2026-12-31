@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Common/ComponentImports.h"
 #include <iterator>
 #include <sstream>
@@ -34,11 +35,11 @@ export namespace Hosting2
     using ::Hosting2::ProcessActivator;
     using ::Hosting2::ProcessConsoleRedirector;
 
-    inline constexpr uint32 ControlCExitCode = opensf::abi::ControlCStatus;
-    inline constexpr uint32 ControlCErrorCode = opensf::abi::ControlCError;
+    inline constexpr std::uint32_t ControlCExitCode = opensf::abi::ControlCStatus;
+    inline constexpr std::uint32_t ControlCErrorCode = opensf::abi::ControlCError;
 
     inline Common::ErrorCode OpenProcessForWait(
-        uint32 processId, Common::HandleUPtr & process, bool queryInformation = false)
+        std::uint32_t processId, Common::HandleUPtr & process, bool queryInformation = false)
     {
         auto const access = opensf::abi::Synchronize | (queryInformation ? opensf::abi::ProcessQueryInformation : 0);
         return Common::ProcessUtility::OpenProcess(access, false, processId, process);

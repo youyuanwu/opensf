@@ -86,7 +86,7 @@ wstring const& ApplicationUpgradeProgressResult::GetNextUpgradeDomain()
     return upgradeDescription_.GetNextUpgradeDomain();
 }
 
-uint64 ApplicationUpgradeProgressResult::GetUpgradeInstance()
+std::uint64_t ApplicationUpgradeProgressResult::GetUpgradeInstance()
 {
     return upgradeDescription_.GetUpgradeInstance();
 }

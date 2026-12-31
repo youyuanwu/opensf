@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -22,7 +21,7 @@ DownloadContainerImagesRequest::DownloadContainerImagesRequest()
 
 DownloadContainerImagesRequest::DownloadContainerImagesRequest(
     std::vector<ContainerImageDescription> const & containerImages,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : containerImages_(containerImages)
     , timeoutTicks_(timeoutTicks)
 {

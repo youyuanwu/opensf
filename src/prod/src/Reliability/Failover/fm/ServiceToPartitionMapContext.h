@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -15,7 +17,7 @@ namespace Reliability
 
         public:
 
-            ServiceToPartitionMapContext(std::wstring const& serviceName, uint64 serviceInstance);
+            ServiceToPartitionMapContext(std::wstring const& serviceName, std::uint64_t serviceInstance);
 
             virtual BackgroundThreadContextUPtr CreateNewContext() const;
 
@@ -30,7 +32,7 @@ namespace Reliability
         private:
 
             std::wstring serviceName_;
-            uint64 serviceInstance_;
+            std::uint64_t serviceInstance_;
 
             std::set<FailoverUnitId> failoverUnitIds_;
         };

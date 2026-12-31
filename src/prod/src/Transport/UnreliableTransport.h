@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class UnreliableTransportConfig;
@@ -56,7 +58,7 @@ namespace Transport
         void RemoveConnectionFaultHandler() override;
 
         Common::ErrorCode SetSecurity(SecuritySettings const &) override;
-        void SetInstance(uint64 instance) override;
+        void SetInstance(std::uint64_t instance) override;
 
         void DisableSecureSessionExpiration() override;
 
@@ -65,7 +67,7 @@ namespace Transport
 
         void DisableListenInstanceMessage() override { innerTransport_->DisableListenInstanceMessage(); }
 
-        Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) override;
+        Common::ErrorCode SetPerTargetSendQueueLimit(std::uint32_t limitInBytes) override;
         Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) override;
 
         void SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata &&) override;
@@ -75,8 +77,8 @@ namespace Transport
         void SetClaimsHandler(ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
-        void SetMaxIncomingFrameSize(uint32) override;
-        void SetMaxOutgoingFrameSize(uint32) override;
+        void SetMaxIncomingFrameSize(std::uint32_t) override;
+        void SetMaxOutgoingFrameSize(std::uint32_t) override;
 
         Common::TimeSpan ConnectionOpenTimeout() const override;
         void SetConnectionOpenTimeout(Common::TimeSpan timeout) override;
@@ -109,7 +111,7 @@ namespace Transport
             std::wstring const & address,
             std::wstring const & targetId,
             std::wstring const & sspiTarget,
-            uint64 instance) override;
+            std::uint64_t instance) override;
 
         std::shared_ptr<IDatagramTransport> innerTransport_;
 

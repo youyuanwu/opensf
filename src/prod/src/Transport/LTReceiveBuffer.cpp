@@ -128,7 +128,7 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
 
         if (totalBufferUsed < static_cast<size_t>(currentFrame_.FrameSize))
         {
-            currentFrameMissing_ = currentFrame_.FrameSize - static_cast<uint32>(totalBufferUsed);
+            currentFrameMissing_ = currentFrame_.FrameSize - static_cast<std::uint32_t>(totalBufferUsed);
             return opensf::abi::Pending; //incomplete message
         }
 

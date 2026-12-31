@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -52,7 +54,7 @@ namespace Management
             void set_HighestLsn(FABRIC_SEQUENCE_NUMBER value) { highestLsn_ = value; }
 
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             FABRIC_FIELDS_05(sourceId_, instance_, upToLsn_, invalidateLsn_, invalidateTime_);
 

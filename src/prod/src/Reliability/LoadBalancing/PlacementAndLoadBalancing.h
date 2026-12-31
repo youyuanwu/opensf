@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <queue>
 #include "Constants.h"
 #include "IPlacementAndLoadBalancing.h"
@@ -132,10 +133,10 @@ namespace Reliability
             Common::ErrorCode TriggerMoveSecondary(std::wstring const& serviceName, Common::Guid const& fuId, Federation::NodeId currentSecondary, Federation::NodeId & newSecondary, bool force = false, bool chooseRandom = false );
 
             // Get total capacity of the cluster for a given metric (load is not considered)
-            int64 GetTotalClusterCapacity(std::wstring const& metricName) const;
+            std::int64_t GetTotalClusterCapacity(std::wstring const& metricName) const;
 
             // load is not considered here, SD do the load calculation
-            int64 GetTotalApplicationReservedCapacity(std::wstring const& metricName, uint64 appId) const;
+            std::int64_t GetTotalApplicationReservedCapacity(std::wstring const& metricName, std::uint64_t appId) const;
             void UpdateTotalApplicationReservedCapacity(std::wstring const& metricName, int capacity);
 
             virtual Common::ErrorCode ToggleVerboseServicePlacementHealthReporting(bool enabled);
@@ -171,11 +172,11 @@ namespace Reliability
             __declspec (property(get = get_GlobalPlacementMovementCounter)) IntervalCounter const& GlobalPlacementMovementCounter;
             IntervalCounter const& get_GlobalPlacementMovementCounter() const { return globalPlacementMovementCounter_; }
 
-            __declspec (property(get = getServiceIdMap)) std::map<std::wstring, uint64> const& ServiceIdMap;
-            std::map<std::wstring, uint64> const& getServiceIdMap() const { return serviceToIdMap_; }
+            __declspec (property(get = getServiceIdMap)) std::map<std::wstring, std::uint64_t> const& ServiceIdMap;
+            std::map<std::wstring, std::uint64_t> const& getServiceIdMap() const { return serviceToIdMap_; }
 
-            __declspec(property(get = getApplicationMap)) std::map<std::wstring, uint64> const& ApplicationIdMap;
-            std::map<std::wstring, uint64> const& getApplicationMap() const { return applicationToIdMap_; }
+            __declspec(property(get = getApplicationMap)) std::map<std::wstring, std::uint64_t> const& ApplicationIdMap;
+            std::map<std::wstring, std::uint64_t> const& getApplicationMap() const { return applicationToIdMap_; }
 
             //test plb interrupt search by thread
             __declspec(property(get = get_InterruptSearcherRunThread, put = set_InterruptSearcherRunThread)) Common::TimerSPtr & InterruptSearcherRunThread;
@@ -190,8 +191,8 @@ namespace Reliability
             __declspec (property(get = getSearcherSettings)) SearcherSettings const& Settings;
             SearcherSettings const& getSearcherSettings() const { return settings_; }
 
-            _declspec (property(get = getQuorumBasedServicesCache)) std::set<uint64> const& QuorumBasedServicesCache;
-            std::set<uint64> const& getQuorumBasedServicesCache() const { return quorumBasedServicesCache_; }
+            _declspec (property(get = getQuorumBasedServicesCache)) std::set<std::uint64_t> const& QuorumBasedServicesCache;
+            std::set<std::uint64_t> const& getQuorumBasedServicesCache() const { return quorumBasedServicesCache_; }
 
             void Refresh(Common::StopwatchTime now);
 
@@ -217,14 +218,14 @@ namespace Reliability
             // Timers that gives insight into PLB refresh duration
             struct PLBRefreshTimers
             {
-                uint64 msPendingUpdatesTime = 0; // Time for processing pending updates
-                uint64 msBeginRefreshTime = 0;   // Time for refreshing states
-                uint64 msEndRefreshTime = 0;     // Time spent in EndRefresh()
-                uint64 msSnapshotTime = 0;       // Time needed to take snapshots
-                uint64 msTimeCountForEngine = 0; // Time needed for engine run
-                uint64 msAutoScalingTime = 0;    // Time needed for auto scaling operations
-                uint64 msRemainderTime = 0;      // Everything else
-                uint64 msRefreshTime = 0;        // Total time spent in Refresh() 
+                std::uint64_t msPendingUpdatesTime = 0; // Time for processing pending updates
+                std::uint64_t msBeginRefreshTime = 0;   // Time for refreshing states
+                std::uint64_t msEndRefreshTime = 0;     // Time spent in EndRefresh()
+                std::uint64_t msSnapshotTime = 0;       // Time needed to take snapshots
+                std::uint64_t msTimeCountForEngine = 0; // Time needed for engine run
+                std::uint64_t msAutoScalingTime = 0;    // Time needed for auto scaling operations
+                std::uint64_t msRemainderTime = 0;      // Everything else
+                std::uint64_t msRefreshTime = 0;        // Total time spent in Refresh()
 
                 void Reset();
                 void CalculateRemainderTime();
@@ -248,19 +249,19 @@ namespace Reliability
             void OnExecutePLBMovement(Common::Guid const & partitionId);
             void OnFMBusy();
 
-            inline uint64 GetNodeIndex(Federation::NodeId const& nodeId) const
+            inline std::uint64_t GetNodeIndex(Federation::NodeId const& nodeId) const
             {
                 auto itNodeIndex = nodeToIndexMap_.find(nodeId);
                 return itNodeIndex == nodeToIndexMap_.end() ? UINT64_MAX : itNodeIndex->second;
             }
-            uint64 GetServiceId(std::wstring const& serviceName) const;
+            std::uint64_t GetServiceId(std::wstring const& serviceName) const;
 
             static std::wstring UDsToString(std::set<std::wstring> UDs);
 
             bool IsClusterUpgradeInProgress();
 
             //returns nullptr in case the application is not present!
-            Application const * GetApplicationPtrCallerHoldsLock(uint64 applicationId) const;
+            Application const * GetApplicationPtrCallerHoldsLock(std::uint64_t applicationId) const;
 
             Common::TextTraceWriter const WriteWarning;
 
@@ -318,7 +319,7 @@ namespace Reliability
             void AddMetricToDomain(std::wstring const& metricName, ServiceDomainTable::iterator const& itDomain, bool incrementAppCount = false);
             void QueueDomainChange(ServiceDomain::DomainId const& domains, bool merge = true);
             void ExecuteDomainChange(bool mergeOnly = false);
-            void ChangeServiceMetricsForApplication(uint64 ApplicationId, std::wstring ServiceName, std::vector<ServiceMetric> const& metrics, std::vector<ServiceMetric> const& originalMetrics = std::vector<ServiceMetric>());
+            void ChangeServiceMetricsForApplication(std::uint64_t ApplicationId, std::wstring ServiceName, std::vector<ServiceMetric> const& metrics, std::vector<ServiceMetric> const& originalMetrics = std::vector<ServiceMetric>());
             std::pair<Common::ErrorCode, bool> InternalUpdateService(ServiceDescription && serviceDescription, bool forceUpdate, bool traceDetail = true, bool updateMetricConnections=true, bool skipServicePackageUpdate = false);
             ServiceDomain::DomainId GenerateUniqueDomainId(ServiceDescription const& serviceName);
             ServiceDomain::DomainId GenerateDefaultDomainId(std::wstring const & metricName);
@@ -376,7 +377,7 @@ namespace Reliability
 
             ServiceType const& GetServiceType(ServiceDescription const& desc) const;
 
-            Application const& GetApplication(uint64 applicationId) const;
+            Application const& GetApplication(std::uint64_t applicationId) const;
 
             void ForEachDomain(std::function<void(ServiceDomain &)> processor);
             void ForEachDomain(std::function<void(ServiceDomain const&)> processor) const;
@@ -457,14 +458,14 @@ namespace Reliability
 
 
             // Recompute total capacity of the cluster for a given metric based on information from nodes
-            int64 RecomputeTotalClusterCapacity(std::wstring metricName, Federation::NodeId excludedNode) const;
+            std::int64_t RecomputeTotalClusterCapacity(std::wstring metricName, Federation::NodeId excludedNode) const;
 
             // Update cluster capacity when node is updated
             void UpdateTotalClusterCapacity(const NodeDescription &oldDescription, const NodeDescription &newDescription, bool isAdded);
 
             void UpdateAppReservedCapacity(ApplicationDescription const& desc, bool isAdd);
-            void AddAppReservedMetricCapacity(std::wstring const& metricName, uint capacity);
-            void DeleteAppReservedMetricCapacity(std::wstring const& metricName, uint capacity);
+            void AddAppReservedMetricCapacity(std::wstring const& metricName, unsigned int capacity);
+            void DeleteAppReservedMetricCapacity(std::wstring const& metricName, unsigned int capacity);
 
             void TrackDroppedPLBMovements();
 
@@ -516,14 +517,14 @@ namespace Reliability
 
             int randomSeed_;
 
-            std::map<Federation::NodeId, uint64> nodeToIndexMap_;
+            std::map<Federation::NodeId, std::uint64_t> nodeToIndexMap_;
             std::vector<Node> nodes_;
             size_t upNodeCount_;
 
-            std::map<uint64, ServicePackage> servicePackageTable_;
-            std::map<ServiceModel::ServicePackageIdentifier, uint64> servicePackageToIdMap_;
+            std::map<std::uint64_t, ServicePackage> servicePackageTable_;
+            std::map<ServiceModel::ServicePackageIdentifier, std::uint64_t> servicePackageToIdMap_;
 
-            uint64 nextServicePackageIndex_;
+            std::uint64_t nextServicePackageIndex_;
 
             ServiceDomain::DomainId rgDomainId_;
 
@@ -531,11 +532,11 @@ namespace Reliability
 
             Uint64UnorderedMap<Application> applicationTable_;
 
-            uint64 nextServiceId_;
-            std::map<std::wstring, uint64> serviceToIdMap_;
+            std::uint64_t nextServiceId_;
+            std::map<std::wstring, std::uint64_t> serviceToIdMap_;
 
-            uint64 nextApplicationId_;
-            std::map<std::wstring, uint64> applicationToIdMap_;
+            std::uint64_t nextApplicationId_;
+            std::map<std::wstring, std::uint64_t> applicationToIdMap_;
 
             // mapping from service name to service domain, it contains all services in the system
             Uint64UnorderedMap<ServiceDomainTable::iterator> serviceToDomainTable_;
@@ -550,7 +551,7 @@ namespace Reliability
             Uint64UnorderedMap<ServiceDomainTable::iterator> applicationToDomainTable_;
 
             // cache for cluster capacity per metric
-            std::map<std::wstring, uint64> clusterMetricCapacity_;
+            std::map<std::wstring, std::uint64_t> clusterMetricCapacity_;
 
             // mapping from service name to service domains, which contain services that don't exist but are depended by existing services
             DependedServiceToDomainType dependedServiceToDomainTable_;
@@ -579,8 +580,8 @@ namespace Reliability
             bool verbosePlacementHealthReportingEnabled_;
 
             Common::StopwatchTime lastPeriodicTrace_;
-            uint64 nextApplicationToBeTraced_;
-            uint64 nextNodeToBeTraced_;
+            std::uint64_t nextApplicationToBeTraced_;
+            std::uint64_t nextNodeToBeTraced_;
             int nextServiceToBeTraced_;
 
             LoadBalancingCountersSPtr plbCounterSPtr_;
@@ -602,7 +603,7 @@ namespace Reliability
             
             // metric to total reserved load map for all applications
             // This is used before application added to service domain
-            std::map<std::wstring, int64> totalReservedCapacity_;
+            std::map<std::wstring, std::int64_t> totalReservedCapacity_;
 
             // Dummy service type used when actual service type cannot be found so that search can proceed
             ServiceType dummyServiceType_;
@@ -622,7 +623,7 @@ namespace Reliability
             SearcherSettings settings_;
 
             //for these apps we need to do safety checks for RG
-            std::set<uint64> applicationsInUpgradeCheckRg_;
+            std::set<std::uint64_t> applicationsInUpgradeCheckRg_;
 
             //for these apps the safety checks for RG are fine
             std::set<ServiceModel::ApplicationIdentifier> applicationsSafeToUpgrade_;
@@ -641,7 +642,7 @@ namespace Reliability
             //      + PLB config QuorumBasedReplicaDistributionPerFaultDomains is false
             //      + PLB config QuorumBasedLogicAutoSwitch is true
             // In other scenarios, there is no need to cache services.
-            std::set<uint64> quorumBasedServicesCache_;
+            std::set<std::uint64_t> quorumBasedServicesCache_;
 
             Common::Mutex testTracingLock_;
             Common::ConditionVariable testTracingBarrier_;
@@ -657,7 +658,7 @@ namespace Reliability
             // Called when client call is done.
             void OnAutoScalingRepartitioningComplete(
                 Common::AsyncOperationSPtr const& operation,
-                uint64_t serviceId);
+                std::uint64_t serviceId);
 
             void ProcessFailedAutoScalingRepartitionsCallerHoldsLock();
 
@@ -668,14 +669,14 @@ namespace Reliability
             std::vector<AutoScalingRepartitionInfo> pendingAutoScalingRepartitions_;
 
             // Pending auto scale errors (repartitioning failed)
-            std::vector<std::pair<uint64_t, Common::ErrorCode>> pendingAutoScalingFailedRepartitions_;
+            std::vector<std::pair<std::uint64_t, Common::ErrorCode>> pendingAutoScalingFailedRepartitions_;
 
             // Protecting access to pendingAutoScalingFailedRepartitions_
             Common::RwLock autoScalingFailedOperationsVectorsLock_;
 
             // Failed operations for processing during current referesh.
             // We don't want to take autoScalingFailedOperationsVectorsLock_ during BeginRefresh.
-            std::vector<std::pair<uint64_t, Common::ErrorCode>> pendingAutoScalingFailedRepartitionsForRefresh_;
+            std::vector<std::pair<std::uint64_t, Common::ErrorCode>> pendingAutoScalingFailedRepartitionsForRefresh_;
 
             // Available images on nodes
             std::map<Federation::NodeId, std::vector<std::wstring>> pendingNodeImagesUpdate_;

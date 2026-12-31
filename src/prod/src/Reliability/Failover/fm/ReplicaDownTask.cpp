@@ -67,7 +67,7 @@ void ReplicaDownTask::ReplicaDownAction::WriteTo(TextWriter & w, FormatOptions c
     w.Write("ReplicaDown:{0}", task_.from_.Id);
 }
 
-void ReplicaDownTask::ReplicaDownAction::WriteToEtw(uint16 contextSequenceId) const
+void ReplicaDownTask::ReplicaDownAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, wformatString(*this));
 }

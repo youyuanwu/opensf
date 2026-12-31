@@ -26,7 +26,7 @@ ReportFaultRequestMessageBody::ReportFaultRequestMessageBody()
 ReportFaultRequestMessageBody::ReportFaultRequestMessageBody(
     wstring const & nodeName,
     FaultType::Enum faultType,
-    int64 replicaId,
+    std::int64_t replicaId,
     Guid const & partitionId,
     bool isForce,
     Common::ActivityDescription const & activityDescription)
@@ -72,7 +72,7 @@ string ReportFaultRequestMessageBody::AddField(Common::TraceEvent & traceEvent, 
 
     traceEvent.AddEventField<wstring>(format, name + ".node", index);
     traceEvent.AddEventField<Guid>(format, name + ".guid", index);
-    traceEvent.AddEventField<int64>(format, name + ".replica", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".replica", index);
     traceEvent.AddEventField<FaultType::Trace>(format, name + ".faultType", index);
     traceEvent.AddEventField<bool>(format, name + ".isForce", index);
     traceEvent.AddEventField<Common::ActivityDescription>(format, name + ".activityDescription", index);
@@ -85,7 +85,7 @@ void ReportFaultRequestMessageBody::FillEventData(TraceEventContext & context) c
     context.Write(nodeName_);
     context.Write(partitionId_);
     context.Write(replicaId_);
-    context.WriteCopy<uint>(static_cast<uint>(faultType_));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(faultType_));
     context.Write(isForce_);
     context.Write(activityDescription_);
 }

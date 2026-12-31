@@ -1,30 +1,31 @@
 #pragma once
 
+#include <cstdint>
+
 #if defined(PLATFORM_UNIX)
 #include <stddef.h>
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
-    using TraceProviderHandle = uint64;
+    using TraceProviderHandle = std::uint64_t;
 
     // WriteManagedStructuredTrace receives these records directly from managed code.
     struct TraceEventDescriptor
     {
-        uint16 Id;
-        uint8_t Version;
-        uint8_t Channel;
-        uint8_t Level;
-        uint8_t Opcode;
-        uint16 Task;
-        uint64 Keyword;
+        std::uint16_t Id;
+        std::uint8_t Version;
+        std::uint8_t Channel;
+        std::uint8_t Level;
+        std::uint8_t Opcode;
+        std::uint16_t Task;
+        std::uint64_t Keyword;
     };
 
     struct TraceDataDescriptor
     {
-        uint64 Ptr;
-        uint32 Size;
-        uint32 Reserved;
+        std::uint64_t Ptr;
+        std::uint32_t Size;
+        std::uint32_t Reserved;
     };
 
     static_assert(sizeof(TraceEventDescriptor) == 16 && offsetof(TraceEventDescriptor, Keyword) == 8);

@@ -25,7 +25,7 @@ ReplicaDeactivationInfo::ReplicaDeactivationInfo()
 
 ReplicaDeactivationInfo::ReplicaDeactivationInfo(
     Reliability::Epoch const & deactivationEpoch,
-    int64 catchupLSN)
+    std::int64_t catchupLSN)
     : deactivationEpoch_(deactivationEpoch),
     catchupLSN_(catchupLSN)
 {
@@ -151,7 +151,7 @@ string ReplicaDeactivationInfo::AddField(Common::TraceEvent & traceEvent, string
     size_t index = 0;
 
     traceEvent.AddEventField<Reliability::Epoch>(format, name + ".deactivationEpoch", index);
-    traceEvent.AddEventField<int64>(format, name + ".catchupLSN", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".catchupLSN", index);
 
     return format;
 }
@@ -167,7 +167,7 @@ void ReplicaDeactivationInfo::WriteTo(Common::TextWriter& writer, Common::Format
     writer << deactivationEpoch_ << ":" << catchupLSN_;
 }
 
-void ReplicaDeactivationInfo::AssertCatchupLSNMustMatch(int64 otherCatchupLSN) const
+void ReplicaDeactivationInfo::AssertCatchupLSNMustMatch(std::int64_t otherCatchupLSN) const
 {
     TESTASSERT_IF(catchupLSN_ != otherCatchupLSN && deactivationEpoch_.IsValid(), "Catchup LSN must match for same deactivation epoch");
 }

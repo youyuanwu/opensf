@@ -133,7 +133,7 @@ namespace ServiceModel
         INTERNAL_CONFIG_ENTRY(int, L"KtlLogger", SharedLogMaximumRecordSizeInKB, 0, Common::ConfigEntryUpgradePolicy::Static);
         
         //Shared Log creation flags. Use 0 for non sparse log.
-        INTERNAL_CONFIG_ENTRY(uint, L"KtlLogger", SharedLogCreateFlags, 0, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"KtlLogger", SharedLogCreateFlags, 0, Common::ConfigEntryUpgradePolicy::Static);
         
         //Default application shared log sub-directory to use when SharedLogPath is L"".
         INTERNAL_CONFIG_ENTRY(std::wstring, L"KtlLogger", DefaultApplicationSharedLogSubdirectory, L"ReplicatorLog", Common::ConfigEntryUpgradePolicy::Static);

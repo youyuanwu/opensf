@@ -52,7 +52,7 @@ namespace Reliability
         vector<ServiceTableEntry> const & newEntries,
         GenerationNumber const & generationNumber,
         VersionRangeCollection const & coveredRanges,
-        int64 endVersion,
+        std::int64_t endVersion,
         /* [in][out] */ ServiceCuidMap & updatedCuids,
         /* [in][out] */ ServiceCuidMap & removedCuids)
     {
@@ -149,7 +149,7 @@ namespace Reliability
                     // EndVersion is exclusive, which means that the next update
                     // could be equal to EndVersion
                     //
-                    int64 highRange = coveredRanges.VersionRanges.back().EndVersion - 1;
+                    std::int64_t highRange = coveredRanges.VersionRanges.back().EndVersion - 1;
                     if (TryRemoveEntryCallerHoldingLock(tableEntry->ConsistencyUnitId, highRange))
                     {
                         WriteInfo(
@@ -328,7 +328,7 @@ namespace Reliability
         Common::VersionRangeCollectionSPtr const & clientVersions,
         /* [out] */ GenerationNumber & cacheGeneration,
         /* [out] */ Common::VersionRangeCollectionSPtr & cacheVersions,
-        /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
+        /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
     { 
         auto results = cacheIndex_->GetMatches(
             activityId,
@@ -346,7 +346,7 @@ namespace Reliability
 
     void ServiceResolverCache::GetUpdateMetadata(
         /* [out] */ GenerationNumber & cacheGeneration,
-        /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
+        /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
     { 
         AcquireReadLock lock(this->ServiceLookupTableLock);
 
@@ -358,7 +358,7 @@ namespace Reliability
         GenerationNumber const & clientGeneration,
         std::vector<VersionedConsistencyUnitId> const & partitionsTocheck,
         /* [out] */ GenerationNumber & cacheGeneration,
-        /* [out] */ std::vector<int64> & deletedVersions)
+        /* [out] */ std::vector<std::int64_t> & deletedVersions)
     {
         AcquireReadLock lock(this->ServiceLookupTableLock);
 
@@ -370,7 +370,7 @@ namespace Reliability
         }
         else
         {
-            deletedVersions = vector<int64>();
+            deletedVersions = vector<std::int64_t>();
         }
     }
 

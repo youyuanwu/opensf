@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class GlobalTimeExchangeHeader : public Transport::MessageHeader<Transport::MessageHeaderId::GlobalTimeExchange>, public Serialization::FabricSerializable
@@ -14,13 +16,13 @@ namespace Federation
         {
         }
 
-        GlobalTimeExchangeHeader(int64 epoch, Common::StopwatchTime sendTime, Common::TimeSpan senderLowerLimit, Common::TimeSpan receiverUpperLimit)
+        GlobalTimeExchangeHeader(std::int64_t epoch, Common::StopwatchTime sendTime, Common::TimeSpan senderLowerLimit, Common::TimeSpan receiverUpperLimit)
             : epoch_(epoch), sendTime_(sendTime), senderLowerLimit_(senderLowerLimit), receiverUpperLimit_(receiverUpperLimit)
         {
         }
 
-        __declspec(property(get = get_Epoch)) int64 Epoch;
-        int64 get_Epoch() const { return epoch_; }
+        __declspec(property(get = get_Epoch)) std::int64_t Epoch;
+        std::int64_t get_Epoch() const { return epoch_; }
 
         __declspec(property(get = get_SendTime)) Common::StopwatchTime SendTime;
         Common::StopwatchTime get_SendTime() const { return sendTime_; }
@@ -39,7 +41,7 @@ namespace Federation
         FABRIC_FIELDS_04(epoch_, sendTime_, senderLowerLimit_, receiverUpperLimit_);
 
     private:
-        int64 epoch_;
+        std::int64_t epoch_;
         Common::StopwatchTime sendTime_;
         Common::TimeSpan senderLowerLimit_;
         Common::TimeSpan receiverUpperLimit_;

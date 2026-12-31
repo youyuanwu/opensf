@@ -31,7 +31,7 @@ namespace Management
                 case UpdateEntityEvents: w << "UpdateEntityEvents"; return;
                 case ProcessSequenceStream: w << "ProcessSequenceStream"; return;
                 case CheckInMemoryEntityData: w << "CheckInMemoryEntityData"; return;
-                default: w << "HealthJobItemKind(" << static_cast<uint>(e) << ')'; return;
+                default: w << "HealthJobItemKind(" << static_cast<unsigned int>(e) << ')'; return;
                 }
             }
 

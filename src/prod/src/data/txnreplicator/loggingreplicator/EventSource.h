@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data
 {
     namespace LoggingReplicator
@@ -24,8 +26,8 @@ namespace Data
             DECLARE_LR_STRUCTURED_TRACE(Exception, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, int);
             DECLARE_LR_STRUCTURED_TRACE(ExceptionInfo, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, int);
             DECLARE_LR_STRUCTURED_TRACE(ExceptionError, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, int);
-            DECLARE_LR_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
-            DECLARE_LR_STRUCTURED_TRACE(Dtor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
+            DECLARE_LR_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, std::wstring, std::uintptr_t);
+            DECLARE_LR_STRUCTURED_TRACE(Dtor, Common::Guid, std::int64_t, std::wstring, std::uintptr_t);
 
             // CheckpointManager
             DECLARE_LR_STRUCTURED_TRACE(CheckpointManagerAcquireLock, Common::Guid, std::int64_t, Common::WStringLiteral, Common::TimeSpan);
@@ -178,14 +180,14 @@ namespace Data
 
             // BackupManager : Backup
             DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncStart, Common::Guid, std::int64_t, Common::Guid, Common::Guid, int, bool, std::int64_t, std::int64_t, std::int64_t, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsync, Common::Guid, std::int64_t, Common::Guid, Common::Guid, std::int64_t, std::int64_t, std::int64_t, int64, int64, int64, int64, int64, int64, int64);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncFinish, Common::Guid, std::int64_t, Common::Guid, Common::Guid, std::int64_t, std::int64_t, std::int64_t, int64, int64, int64, int64, int64, int64, int64);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsync, Common::Guid, std::int64_t, Common::Guid, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncFinish, Common::Guid, std::int64_t, Common::Guid, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
             DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncFinishError, Common::Guid, std::int64_t, Common::Guid, std::wstring, int, std::wstring);
 
             // Backup Manager : Restore
             DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncStart, Common::Guid, std::int64_t, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsync, Common::Guid, std::int64_t, Common::Guid, int64, int64, int64, int64);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncFinish, Common::Guid, std::int64_t, Common::Guid, int64, int64, int64, int64);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsync, Common::Guid, std::int64_t, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncFinish, Common::Guid, std::int64_t, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
             DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncFinishError, Common::Guid, std::int64_t, Common::Guid, int, std::wstring);
             DECLARE_LR_STRUCTURED_TRACE(RestoreTokenCreated, Common::Guid, std::int64_t, Common::Guid, Common::WStringLiteral);
             DECLARE_LR_STRUCTURED_TRACE(RestoreTokenDeleted, Common::Guid, std::int64_t, Common::Guid, Common::WStringLiteral);
@@ -202,7 +204,7 @@ namespace Data
             DECLARE_LR_STRUCTURED_TRACE(NullCallbackProcessor, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
 
             // FlushedRecordInfo. Note: Accepts contextSequenceId
-            DECLARE_LR_STRUCTURED_TRACE(FlushedRecordInfo, uint16, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(FlushedRecordInfo, std::uint16_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
 
             EventSource() :
                 // Structured trace reserved areas.

@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "ServiceModel/ServicePackageVersion.h"
 
 namespace Common
@@ -27,7 +27,7 @@ namespace ServiceModel
     {
     public:
         ServicePackageVersionInstance();
-        ServicePackageVersionInstance(ServicePackageVersion const & version, uint64 instanceId);
+        ServicePackageVersionInstance(ServicePackageVersion const & version, std::uint64_t instanceId);
         ServicePackageVersionInstance(ServicePackageVersionInstance const &);
         ServicePackageVersionInstance(ServicePackageVersionInstance &&);
         virtual ~ServicePackageVersionInstance();
@@ -35,8 +35,8 @@ namespace ServiceModel
         __declspec(property(get=get_Version)) ServiceModel::ServicePackageVersion const & Version;
         ServiceModel::ServicePackageVersion const & get_Version() const { return version_; }
 
-        uint64 get_InstanceId() const { return instanceId_; }
-        __declspec(property(get=get_InstanceId)) uint64 InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
+        __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
 
         ServicePackageVersionInstance const & operator = (ServicePackageVersionInstance const & other);
         ServicePackageVersionInstance const & operator = (ServicePackageVersionInstance && other);
@@ -69,7 +69,7 @@ namespace ServiceModel
 
     private:
         ServiceModel::ServicePackageVersion version_;
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
 
         static Common::GlobalWString Delimiter;
         static Common::GlobalWString EnvVarName_ServicePackageVersionInstance;

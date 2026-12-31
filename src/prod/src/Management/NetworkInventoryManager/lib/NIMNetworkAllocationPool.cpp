@@ -44,7 +44,7 @@ ErrorCode NIMNetworkAllocationPool<T>::InitializeScalar(T low, T high)
 template <class T>
 void NIMNetworkAllocationPool<T>::UpdateFreeCount()
 {
-    freeCount_ = static_cast<uint>(this->poolTop_ - this->poolBottom_ + this->freeElements_.size());
+    freeCount_ = static_cast<unsigned int>(this->poolTop_ - this->poolBottom_ + this->freeElements_.size());
 }
 
 template <class T>
@@ -61,7 +61,7 @@ T NIMNetworkAllocationPool<T>::TakeNextElement()
 }
 
 template <class T>
-ErrorCode NIMNetworkAllocationPool<T>::ReserveElements(uint count, std::vector<T>& elements)
+ErrorCode NIMNetworkAllocationPool<T>::ReserveElements(unsigned int count, std::vector<T>& elements)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -110,7 +110,7 @@ ErrorCode NIMNetworkAllocationPool<T>::ReturnElements(std::vector<T>& elements)
             this->freeElements_.push_front(i);
         }
 
-        this->freeCount_ += static_cast<uint>(elements.size());
+        this->freeCount_ += static_cast<unsigned int>(elements.size());
     }
 
     return error;
@@ -118,8 +118,8 @@ ErrorCode NIMNetworkAllocationPool<T>::ReturnElements(std::vector<T>& elements)
 
 //--------
 // Explicit template instantiation for the sizes we support.
-template class Management::NetworkInventoryManager::NIMNetworkAllocationPool<uint>;         // ipv4 address pools.
-template class Management::NetworkInventoryManager::NIMNetworkAllocationPool<uint64>;       // MAC address pools.
+template class Management::NetworkInventoryManager::NIMNetworkAllocationPool<unsigned int>;         // ipv4 address pools.
+template class Management::NetworkInventoryManager::NIMNetworkAllocationPool<std::uint64_t>;       // MAC address pools.
 
 
 ErrorCode NIMIPv4AllocationPool::Initialize(const std::wstring ipAddressBottom,
@@ -127,8 +127,8 @@ ErrorCode NIMIPv4AllocationPool::Initialize(const std::wstring ipAddressBottom,
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    uint bottom = 0;
-    uint top = 0;
+    unsigned int bottom = 0;
+    unsigned int top = 0;
 
     error = this->GetScalarFromIpAddress(ipAddressBottom, bottom);
     if (!error.IsSuccess())
@@ -155,7 +155,7 @@ ErrorCode NIMIPv4AllocationPool::Initialize(const std::wstring ipSubnet,
     int addressesToSkip)
 {
     ErrorCode error(ErrorCodeValue::Success);
-    uint bottom = 0;
+    unsigned int bottom = 0;
 
     if (prefix > 30)
     {
@@ -171,7 +171,7 @@ ErrorCode NIMIPv4AllocationPool::Initialize(const std::wstring ipSubnet,
         return error;
     }
 
-    uint top = bottom + (1 << (32 - prefix)) - 1;
+    unsigned int top = bottom + (1 << (32 - prefix)) - 1;
 
     //--------
     // Include network and gw address at least.
@@ -187,7 +187,7 @@ ErrorCode NIMIPv4AllocationPool::Initialize(const std::wstring ipSubnet,
 }
 
 
-ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr, uint & value)
+ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr, unsigned int & value)
 {
     if (ipStr.size() <= 15 && ipStr.find_first_not_of(L"0123456789.") == wstring::npos)
     {
@@ -206,7 +206,7 @@ ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr
     return error;
 }
 
-std::wstring NIMIPv4AllocationPool::GetIpString(uint scalar)
+std::wstring NIMIPv4AllocationPool::GetIpString(unsigned int scalar)
 {
     auto text = asio::ip::address_v4(scalar).to_string();
     return std::wstring(text.begin(), text.end());
@@ -217,8 +217,8 @@ ErrorCode NIMMACAllocationPool::Initialize(const std::wstring macAddressBottom, 
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    uint64 bottom = 0;
-    uint64 top = 0;
+    std::uint64_t bottom = 0;
+    std::uint64_t top = 0;
 
     error = this->GetScalarFromMacAddress(macAddressBottom, bottom);
     if (error.IsSuccess())
@@ -244,7 +244,7 @@ std::wstring NIMMACAllocationPool::GetTopMAC() const
     return GetMacString(this->poolTop_);
 }
 
-ErrorCode NIMMACAllocationPool::GetScalarFromMacAddress(const std::wstring macStr, uint64 & value)
+ErrorCode NIMMACAllocationPool::GetScalarFromMacAddress(const std::wstring macStr, std::uint64_t & value)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -256,8 +256,8 @@ ErrorCode NIMMACAllocationPool::GetScalarFromMacAddress(const std::wstring macSt
         auto i = std::vector<std::wstring>::const_iterator();
         for (i = tokens.begin(); i < tokens.end(); i++)
         {
-            uint64 part = 0;
-            if (!StringUtility::ParseIntegralString<uint64, false>::Try(*i, part, 16U))
+            std::uint64_t part = 0;
+            if (!StringUtility::ParseIntegralString<std::uint64_t, false>::Try(*i, part, 16U))
             {
                 WriteError(NIMNetworkAllocationPoolProvider, "GetScalarFromMacAddress: could not convert string to integer: [{0}]",
                     *i);
@@ -282,14 +282,14 @@ ErrorCode NIMMACAllocationPool::GetScalarFromMacAddress(const std::wstring macSt
 
 static const FormatOptions hexByteFormat(2, true, "x");
 
-std::wstring NIMMACAllocationPool::GetMacString(uint64 scalar) const
+std::wstring NIMMACAllocationPool::GetMacString(std::uint64_t scalar) const
 {
     wstring macStr;
     StringWriter writer(macStr);
 
     for (int i = 40; i >= 0; i -= 8)
     {
-        uint64 byteToWrite = (scalar >> i) & 0xff;
+        std::uint64_t byteToWrite = (scalar >> i) & 0xff;
         writer.WriteNumber(byteToWrite, hexByteFormat, false);
         if (i > 0) writer.WriteChar(L'-');
     }

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -21,7 +20,7 @@ CreateSymbolicLinkRequest::CreateSymbolicLinkRequest()
 
 CreateSymbolicLinkRequest::CreateSymbolicLinkRequest(
     vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
-    uint32 flags)
+    std::uint32_t flags)
     : symbolicLinks_(symbolicLinks),
     flags_(flags)
 {

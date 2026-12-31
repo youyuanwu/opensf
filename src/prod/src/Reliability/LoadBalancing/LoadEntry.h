@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -16,9 +18,9 @@ namespace Reliability
         public:
             LoadEntry();
 
-            explicit LoadEntry(size_t metricCount, int64 value = 0);
+            explicit LoadEntry(size_t metricCount, std::int64_t value = 0);
 
-            explicit LoadEntry(std::vector<int64> && values);
+            explicit LoadEntry(std::vector<std::int64_t> && values);
 
             LoadEntry(LoadEntry const& other);
 
@@ -37,27 +39,27 @@ namespace Reliability
             __declspec (property(get=get_Length)) size_t Length;
             size_t get_Length() const { return values_.size(); }
 
-            __declspec (property(get=get_Values)) std::vector<int64> const& Values;
-            std::vector<int64> const& get_Values() const { return values_; }
+            __declspec (property(get=get_Values)) std::vector<std::int64_t> const& Values;
+            std::vector<std::int64_t> const& get_Values() const { return values_; }
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
             std::wstring ToString() const;
 
-            void AddLoad(size_t index, int64 diff)
+            void AddLoad(size_t index, std::int64_t diff)
             {
                 ASSERT_IFNOT(index < values_.size(), "Metric index {0} out of bound {1}", index, values_.size());
                 AddLoadValue(values_[index], diff, index);
             }
 
-            int64 TryAddLoad(size_t index, int64 diff) const
+            std::int64_t TryAddLoad(size_t index, std::int64_t diff) const
             {
                 ASSERT_IFNOT(index < values_.size(), "Metric index {0} out of bound {1}", index, values_.size());
-                int64 load = values_[index];
+                std::int64_t load = values_[index];
                 AddLoadValue(load, diff, index);
                 return load;
             }
 
-            void Set(size_t index, int64 value)
+            void Set(size_t index, std::int64_t value)
             {
                 ASSERT_IFNOT(index < values_.size(), "Metric index {0} out of bound {1}", index, values_.size());
                 values_[index] = value;
@@ -77,7 +79,7 @@ namespace Reliability
             }
 
         private:
-            static void AddLoadValue(int64 & lhs, int64 rhs, size_t index)
+            static void AddLoadValue(std::int64_t & lhs, std::int64_t rhs, size_t index)
             {
                 // check for int64 arithmetic overflows
                 if (lhs >= 0 && rhs >= 0)
@@ -92,7 +94,7 @@ namespace Reliability
                 lhs += rhs;
             }
 
-            std::vector<int64> values_;
+            std::vector<std::int64_t> values_;
         };
     }
 }

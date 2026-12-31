@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Client
 {
@@ -21,7 +21,7 @@ namespace Client
         static Common::StringLiteral const HealthClientReportSource;
         static Common::StringLiteral const HealthClientSequenceStreamSource;
 
-        static int64 CurrentNotificationHandlerId;
+        static std::int64_t CurrentNotificationHandlerId;
     };
 }
 

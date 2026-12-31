@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TimeSpan.h"
 
 namespace Reliability
@@ -12,9 +13,9 @@ namespace Reliability
     namespace ReplicationComponent
     {
         static void inline UpdateAverageTime(
-            /* [in] */ int64 elapsedTicks,
+            /* [in] */ std::int64_t elapsedTicks,
             /* [in][out] */ Common::TimeSpan & currentAverage,
-            /* [in][out] */ int64 & currentOperationCount)
+            /* [in][out] */ std::int64_t & currentOperationCount)
         {
             currentAverage = Common::TimeSpan::FromTicks(
                 currentAverage.Ticks +

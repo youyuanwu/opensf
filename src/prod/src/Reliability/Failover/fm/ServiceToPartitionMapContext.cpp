@@ -19,7 +19,7 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-ServiceToPartitionMapContext::ServiceToPartitionMapContext(wstring const & serviceName, uint64 serviceInstance)
+ServiceToPartitionMapContext::ServiceToPartitionMapContext(wstring const & serviceName, std::uint64_t serviceInstance)
     : serviceName_(serviceName),
       serviceInstance_(serviceInstance),
       failoverUnitIds_(),

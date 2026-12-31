@@ -12,7 +12,6 @@
 #include <windows.h>
 #endif
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
@@ -34,9 +33,9 @@ namespace Common
         bool IsSet();
         ErrorCode Reset();
 
-        bool WaitOne(uint millisecondsTimeout = UINT32_MAX);
+        bool WaitOne(unsigned int millisecondsTimeout = UINT32_MAX);
         bool WaitOne(TimeSpan timeout);
-        ErrorCode Wait(uint millisecondsTimeout = UINT32_MAX);
+        ErrorCode Wait(unsigned int millisecondsTimeout = UINT32_MAX);
         ErrorCode Wait(TimeSpan timeout);
 
 #ifndef PLATFORM_UNIX

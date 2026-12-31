@@ -102,7 +102,7 @@ ErrorCode ApplicationMap::Get(
 
 ErrorCode ApplicationMap::Remove(
     ApplicationIdentifier const & applicationId,
-    int64 const instanceId,
+    std::int64_t const instanceId,
     /* [out] */ Application2SPtr & application)
 {
     {

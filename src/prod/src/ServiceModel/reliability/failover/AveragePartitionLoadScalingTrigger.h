@@ -19,7 +19,7 @@ namespace Reliability
             std::wstring const& metricName,
             double lowerLoadThreshold,
             double upperLoadThreshold,
-            uint scaleIntervalInSeconds);
+            unsigned int scaleIntervalInSeconds);
 
         AveragePartitionLoadScalingTrigger(AveragePartitionLoadScalingTrigger const & other) = default;
         AveragePartitionLoadScalingTrigger & operator=(AveragePartitionLoadScalingTrigger const & other) = default;
@@ -39,8 +39,8 @@ namespace Reliability
         __declspec(property(get = get_UpperLoadThreshold)) double UpperLoadThreshold;
         double get_UpperLoadThreshold() const { return upperLoadThreshold_; }
 
-        __declspec(property(get = get_ScaleIntervalInSeconds)) uint ScaleIntervalInSeconds;
-        uint get_ScaleIntervalInSeconds() const { return scaleIntervalInSeconds_; }
+        __declspec(property(get = get_ScaleIntervalInSeconds)) unsigned int ScaleIntervalInSeconds;
+        unsigned int get_ScaleIntervalInSeconds() const { return scaleIntervalInSeconds_; }
 
         virtual std::wstring GetMetricName() const { return metricName_; }
 
@@ -75,6 +75,6 @@ namespace Reliability
         std::wstring metricName_;
         double lowerLoadThreshold_;
         double upperLoadThreshold_;
-        uint scaleIntervalInSeconds_;
+        unsigned int scaleIntervalInSeconds_;
     };
 }

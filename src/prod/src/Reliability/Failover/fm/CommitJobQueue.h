@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -50,7 +52,7 @@ namespace Reliability
             }
 
             void SetCommitError(Common::ErrorCode error);
-            void SetCommitDuration(int64 commitDuration);
+            void SetCommitDuration(std::int64_t commitDuration);
 
             bool ProcessJob(FailoverManager & failoverManager);
             void SynchronizedProcess(FailoverManager & failoverManager);
@@ -69,7 +71,7 @@ namespace Reliability
             std::vector<StateMachineActionUPtr> actions_;
             int replicaDifference_;
             Common::ErrorCode error_;
-            int64 commitDuration_;
+            std::int64_t commitDuration_;
             bool isBackground_;
         };
 
@@ -86,16 +88,16 @@ namespace Reliability
             CreateServiceCommitJobItem(
                 Common::AsyncOperationSPtr const& operation,
                 Common::ErrorCode error,
-                int64 commitDuration,
-                int64 plbDuration);
+                std::int64_t commitDuration,
+                std::int64_t plbDuration);
 
             bool ProcessJob(FailoverManager & fm) override;
 
         private:
             Common::AsyncOperationSPtr operation_;
             Common::ErrorCode error_;
-            int64 commitDuration_;
-            int64 plbDuration_;
+            std::int64_t commitDuration_;
+            std::int64_t plbDuration_;
         };
 
         typedef std::unique_ptr<CreateServiceCommitJobItem> CreateServiceCommitJobItemUPtr;
@@ -110,14 +112,14 @@ namespace Reliability
 
             RemoveServiceCommitJobItem(
                 LockedServiceInfo && lockedServiceInfo,
-                int64 commitDuration);
+                std::int64_t commitDuration);
 
             bool ProcessJob(FailoverManager & fm) override;
 
         private:
 
             LockedServiceInfo lockedServiceInfo_;
-            int64 commitDuration_;
+            std::int64_t commitDuration_;
         };
 
         typedef std::unique_ptr<RemoveServiceCommitJobItem> RemoveServiceCommitJobItemUPtr;
@@ -132,14 +134,14 @@ namespace Reliability
 
             RemoveServiceTypeCommitJobItem(
                 LockedServiceType && lockedServiceType,
-                int64 commitDuration);
+                std::int64_t commitDuration);
 
             bool ProcessJob(FailoverManager & fm) override;
 
         private:
 
             LockedServiceType lockedServiceType_;
-            int64 commitDuration_;
+            std::int64_t commitDuration_;
         };
 
         typedef std::unique_ptr<RemoveServiceTypeCommitJobItem> RemoveServiceTypeCommitJobItemUPtr;
@@ -154,16 +156,16 @@ namespace Reliability
 
             RemoveApplicationCommitJobItem(
                 LockedApplicationInfo && lockedApplicationInfo,
-                int64 commitDuration,
-                int64 plbDuration);
+                std::int64_t commitDuration,
+                std::int64_t plbDuration);
 
             bool ProcessJob(FailoverManager & fm) override;
 
         private:
 
             LockedApplicationInfo lockedApplicationInfo_;
-            int64 commitDuration_;
-            int64 plbDuration_;
+            std::int64_t commitDuration_;
+            std::int64_t plbDuration_;
         };
 
         typedef std::unique_ptr<RemoveApplicationCommitJobItem> RemoveApplicationCommitJobItemUPtr;
@@ -178,14 +180,14 @@ namespace Reliability
 
             RemoveNodeCommitJobItem(
                 LockedNodeInfo && lockedNodeInfo,
-                int64 commitDuration);
+                std::int64_t commitDuration);
 
             bool ProcessJob(FailoverManager & fm) override;
 
         private:
 
             LockedNodeInfo lockedNodeInfo_;
-            int64 commitDuration_;
+            std::int64_t commitDuration_;
         };
 
         typedef std::unique_ptr<RemoveNodeCommitJobItem> RemoveNodeCommitJobItemUPtr;

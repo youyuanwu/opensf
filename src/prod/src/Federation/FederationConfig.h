@@ -87,7 +87,7 @@ namespace Federation
         // This is deprecated because message size checking is disabled for peer-to-peer mode.
         DEPRECATED_CONFIG_ENTRY(int, L"Federation", MaxMessageSize, 64 * 1024 * 1024, Common::ConfigEntryUpgradePolicy::Static);
         // Send queue size limit in bytes, per target, set to 0 to disable
-        INTERNAL_CONFIG_ENTRY(uint, L"Federation", SendQueueSizeLimit, 64 * 1024 * 1024, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Federation", SendQueueSizeLimit, 64 * 1024 * 1024, Common::ConfigEntryUpgradePolicy::Static);
         // Specifies if error checking on federation message header and body is enabled in non-secure mode
         PUBLIC_CONFIG_ENTRY(bool, L"Federation", MessageErrorCheckingEnabled, false, Common::ConfigEntryUpgradePolicy::Static);
         // The duration to keep broadcast context.
@@ -291,9 +291,9 @@ namespace Federation
         // http://msdn.microsoft.com/en-us/library/windows/desktop/aa376078(v=vs.85).aspx
 #ifdef PLATFORM_UNIX
         // Disable CRL checking on Linux until CRL installation and update issues are figured out
-        INTERNAL_CONFIG_ENTRY(uint, L"Federation", X509CertChainFlags, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Federation", X509CertChainFlags, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
 #else
-        INTERNAL_CONFIG_ENTRY(uint, L"Federation", X509CertChainFlags, 0x40000000, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Federation", X509CertChainFlags, 0x40000000, Common::ConfigEntryUpgradePolicy::Dynamic);
 #endif
         // Whether to ignore CRL offline error for cluster security 
         INTERNAL_CONFIG_ENTRY(bool, L"Federation", IgnoreCrlOfflineError, true, Common::ConfigEntryUpgradePolicy::Dynamic);

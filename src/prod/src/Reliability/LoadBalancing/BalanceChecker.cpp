@@ -28,7 +28,7 @@ BalanceChecker::BalanceChecker(
     bool existScopedDefragMetric,
     BalancingDiagnosticsDataSPtr balancingDiagnosticsDataSPtr,
     std::set<Common::TreeNodeIndex> && UDsIndex,
-    std::map<uint64, std::set<Common::TreeNodeIndex>> && appUDs,
+    std::map<std::uint64_t, std::set<Common::TreeNodeIndex>> && appUDs,
     std::map<Common::TreeNodeIndex, std::vector<wstring>> && faultDomainMappings,
     std::map<Common::TreeNodeIndex, wstring> && upgradeDomainMappings,
     SearcherSettings const & settings,
@@ -205,7 +205,7 @@ void BalanceChecker::RefreshIsBalanced()
                                 globalMetricIndex = globalMetricIndicesList_[domainId][metricId] - globalMetricIndexStart;
                             }
                             size_t loadLevel = nodeEntries_[k].GetLoadLevel(totalMetricIndex);
-                            int64 nodeCapacity = nodeEntries_[k].GetNodeCapacity(globalMetricIndex);
+                            std::int64_t nodeCapacity = nodeEntries_[k].GetNodeCapacity(globalMetricIndex);
 
                             // Max load to be able to store reservation load
                             size_t loadThreshold = 0;
@@ -267,7 +267,7 @@ void BalanceChecker::RefreshIsBalanced()
                         {
                             if (node.Children.size() == 0)
                             {
-                                fdLoadStatAccumulator.AddOneValue((int64)node.Data.AccMinMaxEntries[lbDomain.MetricStartIndex + j].Sum, 1, Federation::NodeId::MinNodeId);
+                                fdLoadStatAccumulator.AddOneValue((std::int64_t)node.Data.AccMinMaxEntries[lbDomain.MetricStartIndex + j].Sum, 1, Federation::NodeId::MinNodeId);
                             }
                         });
                     }
@@ -279,7 +279,7 @@ void BalanceChecker::RefreshIsBalanced()
                         {
                             if (node.Children.size() == 0)
                             {
-                                udLoadStatAccumulator.AddOneValue((int64)node.Data.AccMinMaxEntries[lbDomain.MetricStartIndex + j].Sum, 1, Federation::NodeId::MinNodeId);
+                                udLoadStatAccumulator.AddOneValue((std::int64_t)node.Data.AccMinMaxEntries[lbDomain.MetricStartIndex + j].Sum, 1, Federation::NodeId::MinNodeId);
                             }
                         });
                     }
@@ -302,8 +302,8 @@ void BalanceChecker::RefreshIsBalanced()
                 if (!nodeEntries_[k].IsDeactivated && nodeEntries_[k].IsUp && metric.IsValidNode(nodeEntries_[k].NodeIndex))
                 {
                     size_t totalMetricIndex = lbDomain.MetricStartIndex + j;
-                    int64 load = nodeEntries_[k].GetLoadLevel(totalMetricIndex);
-                    int64 capacity = nodeEntries_[k].GetNodeCapacity(j);
+                    std::int64_t load = nodeEntries_[k].GetLoadLevel(totalMetricIndex);
+                    std::int64_t capacity = nodeEntries_[k].GetNodeCapacity(j);
                     loadStat.AddOneValue(load, capacity, nodeEntries_[k].NodeId);
 
                     if (ExistScopedDefragMetric &&
@@ -366,7 +366,7 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
         {
             size_t totalEmptyNodeCnt = 0;
             size_t totalNonEmptyNodeCnt = 0;
-            int64 totalNonEmptyNodeLoad = 0;
+            std::int64_t totalNonEmptyNodeLoad = 0;
 
             for (size_t k = 0; k < nodeEntries_.size(); k++)
             {
@@ -386,7 +386,7 @@ void BalanceChecker::CalculateMetricStatisticsForTracing(bool isBegin, const Sco
                     {
                         loadLevel = nodeEntries_[k].GetLoadLevel(totalMetricIndex) + nodeChanges[&nodeEntries_[k]].Values[totalMetricIndex];
                     }
-                    int64 nodeCapacity = nodeEntries_[k].GetNodeCapacity(totalMetricIndex - globalDomain.MetricStartIndex);
+                    std::int64_t nodeCapacity = nodeEntries_[k].GetNodeCapacity(totalMetricIndex - globalDomain.MetricStartIndex);
                     
                     // Max load to be able to store reservation load
                     size_t loadThreshold = 0;

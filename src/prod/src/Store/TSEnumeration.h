@@ -5,10 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     typedef Data::TStore::IStore<KString::SPtr, KBuffer::SPtr> IKvs; 
-    typedef Data::KeyValuePair<int64, KBuffer::SPtr> IKvsGetEntry;
+    typedef Data::KeyValuePair<std::int64_t, KBuffer::SPtr> IKvsGetEntry;
     typedef Data::IEnumerator<KString::SPtr> IKvsEnumerator; 
 
     class TSEnumeration 
@@ -49,7 +51,7 @@ namespace Store
 
         virtual Common::ErrorCode MoveNext() override;
 
-        virtual Common::ErrorCode CurrentOperationLSN(/* [in][out] */ int64 & operationNumber) override;
+        virtual Common::ErrorCode CurrentOperationLSN(/* [in][out] */ std::int64_t & operationNumber) override;
         virtual Common::ErrorCode CurrentLastModifiedFILETIME(/* [in][out] */ FILETIME & fileTime) override;
         virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(/* [in][out] */ FILETIME & fileTime) override;
         virtual Common::ErrorCode CurrentType(/* [in][out] */ std::wstring & buffer) override;

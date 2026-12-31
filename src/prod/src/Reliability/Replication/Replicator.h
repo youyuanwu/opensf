@@ -232,7 +232,7 @@ namespace Reliability
             static ServiceModel::ReplicatorQueueStatus GetReplicatorQueueStatusForQuery(
                 OperationQueue const & queue);
 
-            static uint Replicator::GetQueueFullPercentage(
+            static unsigned int Replicator::GetQueueFullPercentage(
                 OperationQueue const & queue);
 
         private:

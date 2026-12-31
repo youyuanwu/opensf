@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -25,7 +27,7 @@ namespace Management
                 ApplicationUpgradeDescription const &,
                 ServiceModelVersion const &,
                 std::wstring const &,
-                uint64 upgradeInstance);
+                std::uint64_t upgradeInstance);
 
             // For delete
             //

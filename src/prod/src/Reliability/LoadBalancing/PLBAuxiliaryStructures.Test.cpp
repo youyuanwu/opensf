@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <functional>
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "AccumulatorWithMinMax.h"
 #include "DynamicBitSet.h"

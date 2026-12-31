@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.failover.fm.records;

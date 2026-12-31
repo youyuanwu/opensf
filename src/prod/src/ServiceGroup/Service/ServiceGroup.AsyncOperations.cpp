@@ -97,7 +97,7 @@ STDMETHODIMP COperationContext::get_Callback(/* [out] */ IFabricAsyncOperationCa
 
 STDMETHODIMP COperationContext::Cancel(void)
 {
-    ServiceGroupCommonEventSource::GetEvents().Info_0_OperationContext(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupCommonEventSource::GetEvents().Info_0_OperationContext(reinterpret_cast<std::uintptr_t>(this));
 
     return Common::ComUtility::OnPublicApiReturn(S_FALSE);
 }
@@ -1467,7 +1467,7 @@ STDMETHODIMP CEmptyOperationDataAsyncEnumerator::BeginGetNext(
     COperationContext* asyncContext = new (std::nothrow) COperationContext();
     if (NULL == asyncContext)
     {
-        ServiceGroupReplicationEventSource::GetEvents().Error_0_EmptyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupReplicationEventSource::GetEvents().Error_0_EmptyOperationDataAsyncEnumerator(reinterpret_cast<std::uintptr_t>(this));
 
         return Common::ComUtility::OnPublicApiReturn(E_OUTOFMEMORY);
     }
@@ -1475,7 +1475,7 @@ STDMETHODIMP CEmptyOperationDataAsyncEnumerator::BeginGetNext(
     if (FAILED(hr))
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_1_EmptyOperationDataAsyncEnumerator(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             hr
             );
 
@@ -1484,8 +1484,8 @@ STDMETHODIMP CEmptyOperationDataAsyncEnumerator::BeginGetNext(
     }
 
     ServiceGroupReplicationEventSource::GetEvents().Info_0_EmptyOperationDataAsyncEnumerator(
-        reinterpret_cast<uintptr_t>(this),
-        reinterpret_cast<uintptr_t>(asyncContext)
+        reinterpret_cast<std::uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(asyncContext)
         );
 
     asyncContext->set_Callback(callback);
@@ -1517,7 +1517,7 @@ STDMETHODIMP CEmptyOperationDataAsyncEnumerator::EndGetNext(
 
     asyncContext->Wait(opensf::win32::Infinite);
 
-    ServiceGroupReplicationEventSource::GetEvents().Info_1_EmptyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupReplicationEventSource::GetEvents().Info_1_EmptyOperationDataAsyncEnumerator(reinterpret_cast<std::uintptr_t>(this));
 
     *operationData = NULL;
     return S_OK;
@@ -1803,7 +1803,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
     CCopyOperationCallbackContext* outerCallbackContext = new (std::nothrow) CCopyOperationCallbackContext();
     if (NULL == outerCallbackContext)
     {
-        ServiceGroupReplicationEventSource::GetEvents().Error_0_EmptyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupReplicationEventSource::GetEvents().Error_0_EmptyOperationDataAsyncEnumerator(reinterpret_cast<std::uintptr_t>(this));
 
         return Common::ComUtility::OnPublicApiReturn(E_OUTOFMEMORY);
     }
@@ -1812,7 +1812,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
     if (FAILED(hr))
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_1_EmptyOperationDataAsyncEnumerator(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             hr
             );
 
@@ -1822,7 +1822,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
 
     if (copyOperationEnumerators_.end() == enumeratorIterator_)
     {
-        ServiceGroupReplicationEventSource::GetEvents().Info_0_CopyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupReplicationEventSource::GetEvents().Info_0_CopyOperationDataAsyncEnumerator(reinterpret_cast<std::uintptr_t>(this));
 
         outerCallbackContext->set_CompletedSynchronously(true);
         outerCallbackContext->set_IsCompleted();
@@ -1838,7 +1838,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
     if (FAILED(hr))
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_0_CopyOperationDataAsyncEnumerator(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             enumeratorIterator_->first,
             hr
             );
@@ -1906,7 +1906,7 @@ STDMETHODIMP CCopyOperationDataAsyncEnumerator::EndGetNext(
 
     if (NULL == serviceContext)
     {
-        ServiceGroupReplicationEventSource::GetEvents().Info_1_CopyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupReplicationEventSource::GetEvents().Info_1_CopyOperationDataAsyncEnumerator(reinterpret_cast<std::uintptr_t>(this));
 
         *operationData = NULL;
         return S_OK;
@@ -1918,7 +1918,7 @@ STDMETHODIMP CCopyOperationDataAsyncEnumerator::EndGetNext(
     if (FAILED(hr))
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_1_CopyOperationDataAsyncEnumerator(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             enumeratorIterator_->first,
             hr
             );
@@ -1929,7 +1929,7 @@ STDMETHODIMP CCopyOperationDataAsyncEnumerator::EndGetNext(
     if (NULL != pdata)
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_2_CopyOperationDataAsyncEnumerator(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             enumeratorIterator_->first
             );
 
@@ -1945,7 +1945,7 @@ STDMETHODIMP CCopyOperationDataAsyncEnumerator::EndGetNext(
             enumeratorIterator_->first);
 
         ServiceGroupReplicationEventSource::GetEvents().Info_3_CopyOperationDataAsyncEnumerator(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             enumeratorIterator_->first
             );
 
@@ -1995,7 +1995,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::GetExtendedOperationDataBuffer(
     COutgoingOperationDataExtendedBuffer* pExtOperationData = new (std::nothrow) COutgoingOperationDataExtendedBuffer();
     if (NULL == pExtOperationData)
     {
-        ServiceGroupReplicationEventSource::GetEvents().Error_2_CopyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupReplicationEventSource::GetEvents().Error_2_CopyOperationDataAsyncEnumerator(reinterpret_cast<std::uintptr_t>(this));
         return E_OUTOFMEMORY;
     }
 
@@ -2009,7 +2009,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::GetExtendedOperationDataBuffer(
 
     if (FAILED(hr))
     {
-        ServiceGroupReplicationEventSource::GetEvents().Error_3_CopyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
+        ServiceGroupReplicationEventSource::GetEvents().Error_3_CopyOperationDataAsyncEnumerator(reinterpret_cast<std::uintptr_t>(this));
 
         pExtOperationData->Release();
         return hr;
@@ -2019,7 +2019,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::GetExtendedOperationDataBuffer(
     if (FAILED(hr))
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_4_CopyOperationDataAsyncEnumerator(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             hr
             );
 
@@ -2172,7 +2172,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Begin(void)
     HRESULT hr = S_OK;
 
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulCompositeOpenUndoCloseOperationAsync(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_
         );
 
@@ -2180,7 +2180,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Begin(void)
     if (FAILED(hr) && !openOperationAsync_->HasStartedSuccessfully())
     {
         ServiceGroupStatefulEventSource::GetEvents().Error_0_StatefulCompositeOpenUndoCloseOperationAsync(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             hr
             );
@@ -2190,7 +2190,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Begin(void)
         count_ = 1;
 
         ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulCompositeOpenUndoCloseOperationAsync(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_
             );
 
@@ -2198,17 +2198,17 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Begin(void)
         if (FAILED(hr) && !closeOperationAsync_->HasStartedSuccessfully())
         {
             ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulCompositeOpenUndoCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 hr
                 );
             ServiceGroupStatefulEventSource::GetEvents().Info_2_StatefulCompositeOpenUndoCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 errorCode_
                 );
             ServiceGroupStatefulEventSource::GetEvents().Info_3_StatefulCompositeOpenUndoCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_
                 );
 
@@ -2237,7 +2237,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
             if (CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Open == phase_)
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_4_StatefulCompositeOpenUndoCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
         
@@ -2245,7 +2245,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                 if (FAILED(hr))
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Error_2_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         hr
                         );
@@ -2255,7 +2255,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                     count_ = 1;
 
                     ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_
                         );
     
@@ -2263,7 +2263,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                     if (FAILED(hr) && !closeOperationAsync_->HasStartedSuccessfully())
                     {
                         ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulCompositeOpenUndoCloseOperationAsync(
-                            reinterpret_cast<uintptr_t>(this),
+                            reinterpret_cast<std::uintptr_t>(this),
                             partitionId_,
                             hr
                             );
@@ -2276,7 +2276,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                 else
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Info_5_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_
                         );
         
@@ -2286,7 +2286,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                         count_ = 1;
     
                         ServiceGroupStatefulEventSource::GetEvents().Info_6_StatefulCompositeOpenUndoCloseOperationAsync(
-                            reinterpret_cast<uintptr_t>(this),
+                            reinterpret_cast<std::uintptr_t>(this),
                             partitionId_
                             );
 
@@ -2294,7 +2294,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                         if (FAILED(hr) && !undoOperationAsync_->HasStartedSuccessfully())
                         {
                             ServiceGroupStatefulEventSource::GetEvents().Error_3_StatefulCompositeOpenUndoCloseOperationAsync(
-                                reinterpret_cast<uintptr_t>(this),
+                                reinterpret_cast<std::uintptr_t>(this),
                                 partitionId_,
                                 hr
                                 );
@@ -2304,7 +2304,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                             count_ = 1;
                             
                             ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulCompositeOpenUndoCloseOperationAsync(
-                                reinterpret_cast<uintptr_t>(this),
+                                reinterpret_cast<std::uintptr_t>(this),
                                 partitionId_
                                 );
                             
@@ -2312,7 +2312,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                             if (FAILED(hr) && !closeOperationAsync_->HasStartedSuccessfully())
                             {
                                 ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulCompositeOpenUndoCloseOperationAsync(
-                                    reinterpret_cast<uintptr_t>(this),
+                                    reinterpret_cast<std::uintptr_t>(this),
                                     partitionId_,
                                     hr
                                     );
@@ -2327,7 +2327,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                     else
                     {
                         ServiceGroupStatefulEventSource::GetEvents().Info_7_StatefulCompositeOpenUndoCloseOperationAsync(
-                            reinterpret_cast<uintptr_t>(this),
+                            reinterpret_cast<std::uintptr_t>(this),
                             partitionId_
                             );
 
@@ -2341,7 +2341,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
             if (CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Undo == phase_)
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_8_StatefulCompositeOpenUndoCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
     
@@ -2349,13 +2349,13 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                 if (FAILED(hr))
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Error_4_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         hr
                         );
                     
                     ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_
                         );
                     
@@ -2367,7 +2367,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                     if (FAILED(hr) && !closeOperationAsync_->HasStartedSuccessfully())
                     {
                         ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulCompositeOpenUndoCloseOperationAsync(
-                            reinterpret_cast<uintptr_t>(this),
+                            reinterpret_cast<std::uintptr_t>(this),
                             partitionId_,
                             hr
                             );
@@ -2380,7 +2380,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                 else
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Info_9_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_
                         );
                 
@@ -2393,7 +2393,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
             if (CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Close == phase_)
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_10_StatefulCompositeOpenUndoCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
             
@@ -2401,7 +2401,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                 if (FAILED(hr))
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Error_5_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         hr
                         );
@@ -2409,7 +2409,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
                 else
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Info_11_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_
                         );
                 }
@@ -2421,7 +2421,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
             if (CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Done == phase_)
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_3_StatefulCompositeOpenUndoCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
             
@@ -2496,7 +2496,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::Begin(void)
     HRESULT hr = S_OK;
 
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulCompositeDataLossUndoOperationAsync(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_
         );
 
@@ -2504,13 +2504,13 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::Begin(void)
     if (FAILED(hr) && !dataLossOperationAsync_->HasStartedSuccessfully())
     {
         ServiceGroupStatefulEventSource::GetEvents().Error_0_StatefulCompositeDataLossUndoOperationAsync(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             hr
             );
 
         ServiceGroupStatefulEventSource::GetEvents().Info_3_StatefulCompositeOpenUndoCloseOperationAsync(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_
             );
 
@@ -2547,7 +2547,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
             if (CStatefulCompositeOnDataLossUndoAsyncOperationAsync::DataLoss == phase_)
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulCompositeDataLossUndoOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
         
@@ -2555,7 +2555,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                 if (FAILED(hr))
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulCompositeDataLossUndoOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         hr
                         );
@@ -2567,7 +2567,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                 else
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Info_2_StatefulCompositeDataLossUndoOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_
                         );
 
@@ -2579,7 +2579,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                         count_ = 1;
     
                         ServiceGroupStatefulEventSource::GetEvents().Info_6_StatefulCompositeOpenUndoCloseOperationAsync(
-                            reinterpret_cast<uintptr_t>(this),
+                            reinterpret_cast<std::uintptr_t>(this),
                             partitionId_
                             );
 
@@ -2587,7 +2587,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                         if (FAILED(hr) && !undoOperationAsync_->HasStartedSuccessfully())
                         {
                             ServiceGroupStatefulEventSource::GetEvents().Error_3_StatefulCompositeOpenUndoCloseOperationAsync(
-                                reinterpret_cast<uintptr_t>(this),
+                                reinterpret_cast<std::uintptr_t>(this),
                                 partitionId_,
                                 hr
                                 );
@@ -2602,7 +2602,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                     {
 
                         ServiceGroupStatefulEventSource::GetEvents().Info_7_StatefulCompositeOpenUndoCloseOperationAsync(
-                            reinterpret_cast<uintptr_t>(this),
+                            reinterpret_cast<std::uintptr_t>(this),
                             partitionId_
                             );
 
@@ -2617,7 +2617,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
             if (CStatefulCompositeOnDataLossUndoAsyncOperationAsync::Undo == phase_)
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_8_StatefulCompositeOpenUndoCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
     
@@ -2625,7 +2625,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                 if (FAILED(hr))
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Error_4_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         hr
                         );
@@ -2638,7 +2638,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                 {
 
                     ServiceGroupStatefulEventSource::GetEvents().Info_9_StatefulCompositeOpenUndoCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_
                         );
                 
@@ -2652,7 +2652,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
             {
 
                 ServiceGroupStatefulEventSource::GetEvents().Info_3_StatefulCompositeOpenUndoCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
             
@@ -2876,7 +2876,7 @@ HRESULT CStatefulCompositeRollbackWithPostProcessingOperationAsync::BeginRollbac
 
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulCompositeRollback(
         traceType_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_
         );
 
@@ -2897,7 +2897,7 @@ HRESULT CStatefulCompositeRollbackWithPostProcessingOperationAsync::BeginPostPro
 
     ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulCompositeRollback(
         traceType_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         operationName_
         );
@@ -2907,7 +2907,7 @@ HRESULT CStatefulCompositeRollbackWithPostProcessingOperationAsync::BeginPostPro
     {
         ServiceGroupStatefulEventSource::GetEvents().Error_0_StatefulCompositeRollback(
             traceType_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             operationName_,
             hr
@@ -2953,7 +2953,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsC
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_2_StatefulCompositeRollback(
                     traceType_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
 
@@ -2965,7 +2965,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsC
 
                 ServiceGroupStatefulEventSource::GetEvents().Info_3_StatefulCompositeRollback(
                     traceType_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
 
@@ -2981,7 +2981,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsC
             {
                 ServiceGroupStatefulEventSource::GetEvents().Info_4_StatefulCompositeRollback(
                     traceType_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     operationName_
                     );
@@ -2991,7 +2991,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsC
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulCompositeRollback(
                         traceType_,
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         operationName_,
                         hr
@@ -3005,7 +3005,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsC
                 {
                     ServiceGroupStatefulEventSource::GetEvents().Info_5_StatefulCompositeRollback(
                         traceType_,
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         operationName_
                         );
@@ -3090,7 +3090,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::Begin(void)
     HRESULT hr = S_OK;
 
     ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessCompositeOpenCloseOperationAsync(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_
         );
 
@@ -3098,7 +3098,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::Begin(void)
     if (FAILED(hr) && !openOperationAsync_->HasStartedSuccessfully())
     {
         ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessCompositeOpenCloseOperationAsync(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             hr
             );
@@ -3108,7 +3108,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::Begin(void)
         count_ = 1;
 
         ServiceGroupStatelessEventSource::GetEvents().Info_1_StatelessCompositeOpenCloseOperationAsync(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_
             );
 
@@ -3116,17 +3116,17 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::Begin(void)
         if (FAILED(hr) && !closeOperationAsync_->HasStartedSuccessfully())
         {
             ServiceGroupStatelessEventSource::GetEvents().Error_1_StatelessCompositeOpenCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 hr
                 );
             ServiceGroupStatelessEventSource::GetEvents().Info_2_StatelessCompositeOpenCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 errorCode_
                 );
             ServiceGroupStatelessEventSource::GetEvents().Info_3_StatelessCompositeOpenCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_
                 );
 
@@ -3158,7 +3158,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
         if (CStatelessCompositeOpenCloseAsyncOperationAsync::Open == phase_)
         {
             ServiceGroupStatelessEventSource::GetEvents().Info_4_StatelessCompositeOpenCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_
                 );
     
@@ -3166,7 +3166,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
             if (FAILED(hr))
             {
                 ServiceGroupStatelessEventSource::GetEvents().Error_2_StatelessCompositeOpenCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     hr
                     );
@@ -3176,7 +3176,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
                 count_ = 1;
 
                 ServiceGroupStatelessEventSource::GetEvents().Info_1_StatelessCompositeOpenCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
 
@@ -3184,7 +3184,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
                 if (FAILED(hr) && !closeOperationAsync_->HasStartedSuccessfully())
                 {
                     ServiceGroupStatelessEventSource::GetEvents().Error_1_StatelessCompositeOpenCloseOperationAsync(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
                         hr
                         );
@@ -3197,7 +3197,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
             else
             {
                 ServiceGroupStatelessEventSource::GetEvents().Info_5_StatelessCompositeOpenCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
 
@@ -3210,7 +3210,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
         if (CStatelessCompositeOpenCloseAsyncOperationAsync::Close == phase_)
         {
             ServiceGroupStatelessEventSource::GetEvents().Info_6_StatelessCompositeOpenCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_
                 );
         
@@ -3218,7 +3218,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
             if (FAILED(hr))
             {
                 ServiceGroupStatelessEventSource::GetEvents().Error_3_StatelessCompositeOpenCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     hr
                     );
@@ -3226,7 +3226,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
             else
             {
                 ServiceGroupStatelessEventSource::GetEvents().Info_7_StatelessCompositeOpenCloseOperationAsync(
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_
                     );
             }
@@ -3238,7 +3238,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(vo
         if (CStatelessCompositeOpenCloseAsyncOperationAsync::Done == phase_)
         {
             ServiceGroupStatelessEventSource::GetEvents().Info_3_StatelessCompositeOpenCloseOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_
                 );
         
@@ -3392,7 +3392,7 @@ STDMETHODIMP CCompositeAtomicGroupCommitRollbackOperationAsync::Begin(void)
     ASSERT_IF(0 == count_, "Unexpected number of child operations");
 
     ServiceGroupReplicationEventSource::GetEvents().Info_0_CompositeAtomicGroupCommitRollbackOperationAsync(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_
         );
 
@@ -3414,7 +3414,7 @@ STDMETHODIMP CCompositeAtomicGroupCommitRollbackOperationAsync::set_IsCompleted(
         if (isCommit_)
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_1_CompositeAtomicGroupCommitRollbackOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 atomicGroupId_
                 );
@@ -3422,7 +3422,7 @@ STDMETHODIMP CCompositeAtomicGroupCommitRollbackOperationAsync::set_IsCompleted(
         else
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_2_CompositeAtomicGroupCommitRollbackOperationAsync(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 atomicGroupId_
                 );

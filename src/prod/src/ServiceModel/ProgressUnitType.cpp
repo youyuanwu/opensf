@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -70,7 +69,7 @@ namespace ServiceModel
                 return;
 
             default:
-                w << L"ProgressUnitType(" << static_cast<uint>(val) << L")";
+                w << L"ProgressUnitType(" << static_cast<unsigned int>(val) << L")";
             }
         }
 

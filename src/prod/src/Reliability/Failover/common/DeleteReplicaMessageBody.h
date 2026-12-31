@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class DeleteReplicaMessageBody : public ReplicaMessageBody
@@ -47,7 +49,7 @@ namespace Reliability
         bool get_IsForce() const { return isForce_; }
 
         virtual void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const override;
-        virtual void WriteToEtw(uint16 contextSequenceId) const override;
+        virtual void WriteToEtw(std::uint16_t contextSequenceId) const override;
 
         FABRIC_FIELDS_01(isForce_);
 

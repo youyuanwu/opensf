@@ -633,7 +633,7 @@ namespace Naming
     {
         wstring nameString = name.ToString();
 
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
         EnumerationSPtr nameEnumSPtr;
 
         ErrorCode error = Store.TryGetCurrentSequenceNumber(

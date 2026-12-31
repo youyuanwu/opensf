@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
 
@@ -16,18 +18,18 @@ public:
     {
     }
 
-    LockIdBody(int64 id) 
+    LockIdBody(std::int64_t id)
         : id_(id)
     {
     }
 
-    int64 get_Id() const { return this->id_; }
+    std::int64_t get_Id() const { return this->id_; }
 
     FABRIC_FIELDS_01(id_);
 
 private:
 
-    int64 id_;
+    std::int64_t id_;
 };
 
 }

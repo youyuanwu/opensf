@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -28,9 +30,9 @@ namespace Reliability
                 // The caller is responsible for ensuring that the retry component has been locked appropriately
                 class RetryContext
                 {
-                    static const int64 InvalidSequenceNumber = -1;
+                    static const std::int64_t InvalidSequenceNumber = -1;
                 public:
-                    RetryContext(int64 sequenceNumber, T && data) :
+                    RetryContext(std::int64_t sequenceNumber, T && data) :
                         isGenerated_(false),
                         sequenceNumber_(sequenceNumber),
                         data_(std::move(data))
@@ -56,8 +58,8 @@ namespace Reliability
                         return sequenceNumber_ != InvalidSequenceNumber;
                     }
 
-                    __declspec(property(get = get_SequenceNumber)) int64 SequenceNumber;
-                    int64 get_SequenceNumber() const
+                    __declspec(property(get = get_SequenceNumber)) std::int64_t SequenceNumber;
+                    std::int64_t get_SequenceNumber() const
                     {
                         return sequenceNumber_;
                     }
@@ -73,7 +75,7 @@ namespace Reliability
 
                 private:
                     bool isGenerated_;
-                    int64 sequenceNumber_;
+                    std::int64_t sequenceNumber_;
                     T data_;
                 };
 
@@ -96,7 +98,7 @@ namespace Reliability
                 // The caller is responsible for taking the data out of the retry context
                 RetryContext CreateRetryContext(Common::StopwatchTime now) const
                 {
-                    int64 sequenceNumber = 0;
+                    std::int64_t sequenceNumber = 0;
 
                     auto shouldRetry = retryState_.ShouldRetry(now, sequenceNumber);
 

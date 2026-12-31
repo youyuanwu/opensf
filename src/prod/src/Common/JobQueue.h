@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <deque>
 #include <functional>
 #include <memory>
@@ -17,7 +18,6 @@
 #include "Common/CommonEventSource.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/JobQueueDequePolicyHelper.h"
 #include "Common/JobQueuePerfCounters.h"
 #include "Common/JobQueueThreads.h"
@@ -37,7 +37,7 @@ namespace Common
         DENY_COPY(JobQueue);
 
     public:
-        JobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, uint64 maxQueueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
+        JobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, std::uint64_t maxQueueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
             :   name_(name),
                 root_(root),
                 maxThreads_(maxThreads),
@@ -85,19 +85,19 @@ namespace Common
             return maxThreads_;
         }
 
-        uint64 GetQueueLength()
+        std::uint64_t GetQueueLength()
         {
             AcquireReadLock grab(lock_);
             return queue_.size();
         }
 
-        uint64 GetActiveThreads()
+        std::uint64_t GetActiveThreads()
         {
             AcquireReadLock grab(lock_);
             return activeThreads_;
         }
 
-        uint GetCompleted()
+        unsigned int GetCompleted()
         {
             return completed_;
         }
@@ -675,7 +675,7 @@ namespace Common
         int maxThreads_;
         int activeThreads_;
         int highestActiveThreads_;
-        uint completed_;
+        unsigned int completed_;
         std::deque<T> queue_;
         bool forceEnqueue_;
         bool isClosed_;
@@ -684,7 +684,7 @@ namespace Common
         bool extraTracingEnabled_;
         std::wstring name_;
         JobQueuePerfCountersSPtr perfCounters_;
-        uint64 maxQueueSize_;
+        std::uint64_t maxQueueSize_;
         RWLOCK(JobQueue, lock_);
         DequePolicy dequePolicy_;
         bool isFifo_;
@@ -902,7 +902,7 @@ namespace Common
     class CommonJobQueue : public JobQueue<std::unique_ptr<JobItem<R>>, R>
     {
     public:
-        CommonJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, uint64 queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
+        CommonJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, std::uint64_t queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
             : JobQueue<std::unique_ptr<JobItem<R>>, R>(name, root, forceEnqueue, maxThreads, perfCounters, queueSize, dequePolicy)
         {
         }
@@ -912,7 +912,7 @@ namespace Common
     class CommonTimedJobQueue : public JobQueue<std::unique_ptr<CommonTimedJobItem<R>>, R>
     {
     public:
-        CommonTimedJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, uint64 queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
+        CommonTimedJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, std::uint64_t queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
             : JobQueue<std::unique_ptr<CommonTimedJobItem<R>>, R>(name, root, forceEnqueue, maxThreads, perfCounters, queueSize, dequePolicy)
         {
         }
@@ -922,7 +922,7 @@ namespace Common
     class DefaultJobQueue : public JobQueue<DefaultJobItem<R>, R>
     {
     public:
-        DefaultJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, uint64 queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
+        DefaultJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, std::uint64_t queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
             : JobQueue<DefaultJobItem<R>, R>(name, root, forceEnqueue, maxThreads, perfCounters, queueSize, dequePolicy)
         {
         }
@@ -932,7 +932,7 @@ namespace Common
     class DefaultTimedJobQueue : public JobQueue<std::unique_ptr<DefaultTimedJobItem<R>>, R>
     {
     public:
-        DefaultTimedJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, uint64 queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
+        DefaultTimedJobQueue(std::wstring const & name, R & root, bool forceEnqueue = false, int maxThreads = 0, JobQueuePerfCountersSPtr perfCounters = nullptr, std::uint64_t queueSize = UINT64_MAX, DequePolicy dequePolicy = DequePolicy::FifoLifo)
             : JobQueue<std::unique_ptr<DefaultTimedJobItem<R>>, R>(name, root, forceEnqueue, maxThreads, perfCounters, queueSize, dequePolicy)
         {
         }

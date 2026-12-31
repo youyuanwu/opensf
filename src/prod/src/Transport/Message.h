@@ -120,7 +120,7 @@ namespace Transport
         // This behaves the same as parameter-less Clone(), other than adding extraHeaders as "new headers" to the clone.
         MessageUPtr Clone(MessageHeaders && extraHeaders);
 
-        uint SerializedSize();
+        unsigned int SerializedSize();
 
         //
         // Headers
@@ -129,7 +129,7 @@ namespace Transport
         // Iterate over the serialized chunks of the headers.
         BiqueChunkIterator BeginHeaderChunks();
         BiqueChunkIterator EndHeaderChunks();
-        uint SerializedHeaderSize(); // The total size of serialized message headers, incoming plus locally added
+        unsigned int SerializedHeaderSize(); // The total size of serialized message headers, incoming plus locally added
 
         //
         // properties
@@ -171,7 +171,7 @@ namespace Transport
         // Iterate over the serialized chunks of the message body.
         BufferIterator BeginBodyChunks();
         BufferIterator EndBodyChunks();
-        uint SerializedBodySize();
+        unsigned int SerializedBodySize();
 
         template <class T> void AddBody(T const & t, bool isBodyComplete);
 

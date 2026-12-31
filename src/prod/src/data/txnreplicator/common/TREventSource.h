@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace TxnReplicator
 {
     #define DECLARE_TR_STRUCTURED_TRACE(trace_name, ...) Common::TraceEventWriter<__VA_ARGS__> trace_name
@@ -21,8 +23,8 @@ namespace TxnReplicator
     public: 
         DECLARE_TR_STRUCTURED_TRACE(Exception, Common::Guid, std::int64_t, std::wstring, int, std::wstring);
         DECLARE_TR_STRUCTURED_TRACE(ExceptionError, Common::Guid, std::int64_t, std::wstring, int, std::wstring);
-        DECLARE_TR_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
-        DECLARE_TR_STRUCTURED_TRACE(Dtor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
+        DECLARE_TR_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, std::wstring, std::uintptr_t);
+        DECLARE_TR_STRUCTURED_TRACE(Dtor, Common::Guid, std::int64_t, std::wstring, std::uintptr_t);
 
         // TransactionalReplicator 
         DECLARE_TR_STRUCTURED_TRACE(SkippingRecovery, Common::Guid, std::int64_t);

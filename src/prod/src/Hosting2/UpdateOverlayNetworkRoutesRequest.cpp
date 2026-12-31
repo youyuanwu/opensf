@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -17,7 +16,7 @@ UpdateOverlayNetworkRoutesRequest::UpdateOverlayNetworkRoutesRequest(
     std::wstring networkName,
     std::wstring nodeIpAddress,
     std::wstring instanceID,
-    int64 sequenceNumber,
+    std::int64_t sequenceNumber,
     bool isDelta,
     std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr> networkMappingTable) :
     networkName_(networkName),

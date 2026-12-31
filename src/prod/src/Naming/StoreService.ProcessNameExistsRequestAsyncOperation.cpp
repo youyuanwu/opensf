@@ -74,7 +74,7 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            int64 nameSequenceNumber = -1;
+            std::int64_t nameSequenceNumber = -1;
             error = Store.TryReadData(
                 txSPtr, 
                 Constants::NonHierarchyNameEntryType,

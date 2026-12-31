@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -40,7 +39,7 @@ void UpgradeDescription::WriteTo(TextWriter& w, FormatOptions const&) const
     w.Write(specification_);
 }
 
-void UpgradeDescription::WriteToEtw(uint16 contextSequenceId) const
+void UpgradeDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->UpgradeDescription(contextSequenceId, specification_);
 }

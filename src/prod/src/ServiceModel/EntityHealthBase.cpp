@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 
@@ -131,21 +130,21 @@ void EntityHealthBase::WriteTo(/* [in] */ Common::TextWriter& writer, Common::Fo
 }
 
 // Called by the entities that have no children, so stats are null.
-void EntityHealthBase::WriteToEtw(uint16 contextSequenceId) const
+void EntityHealthBase::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (unhealthyEvaluations_.empty())
     {
         ServiceModel::ServiceModelEventSource::Trace->EntityHealthBaseTrace(
             contextSequenceId,
             wformatString(aggregatedHealthState_),
-            static_cast<uint64>(events_.size()));
+            static_cast<std::uint64_t>(events_.size()));
     }
     else
     {
         ServiceModel::ServiceModelEventSource::Trace->EntityHealthBaseWithEvaluationsTrace(
             contextSequenceId,
             wformatString(aggregatedHealthState_),
-            static_cast<uint64>(events_.size()),
+            static_cast<std::uint64_t>(events_.size()),
             *unhealthyEvaluations_[0].get_EvaluationReason());
     }
 }

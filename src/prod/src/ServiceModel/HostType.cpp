@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -28,7 +27,7 @@ namespace ServiceModel
 			case Invalid: w << "Invalid"; return;
 			case ExeHost: w << "ExeHost"; return;
 			case ContainerHost: w << "ContainerHost"; return;
-			default: w << "HostType(" << static_cast<uint32>(val) << ')'; return;
+			default: w << "HostType(" << static_cast<std::uint32_t>(val) << ')'; return;
 			}
 		}
 

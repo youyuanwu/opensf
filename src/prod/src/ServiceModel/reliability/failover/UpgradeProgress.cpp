@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "ServiceModel/ServiceModelMacros.h"
@@ -158,7 +157,7 @@ void NodeUpgradeProgress::ToPublicApi(
     }
 
     auto upgradeSafetyCheckList = heap.AddItem<FABRIC_UPGRADE_SAFETY_CHECK_LIST>();
-    upgradeSafetyCheckList->Count = static_cast<uint32>(pendingSafetyCheckArray.GetCount());
+    upgradeSafetyCheckList->Count = static_cast<std::uint32_t>(pendingSafetyCheckArray.GetCount());
     upgradeSafetyCheckList->Items = pendingSafetyCheckArray.GetRawArray();
 
     nodeUpgradeProgress.PendingSafetyChecks = upgradeSafetyCheckList.GetRawPointer();
@@ -220,7 +219,7 @@ ErrorCode NodeUpgradeProgress::FromPublicApi(
             wformatString("{0} {1} ({2})", GET_COM_RC( Null_Items ), list->Count, "PendingSafetyChecks"));
     }
 
-    for (uint32 ix=0; ix<list->Count; ++ix)
+    for (std::uint32_t ix=0; ix<list->Count; ++ix)
     {
         UpgradeSafetyCheckWrapper safetyCheck;
         auto error = safetyCheck.FromPublicApi(list->Items[ix]);
@@ -325,7 +324,7 @@ void UpgradeDomainProgress::ToPublicApi(
     }
 
     auto nodeUpgradeProgressList = heap.AddItem<FABRIC_NODE_UPGRADE_PROGRESS_LIST>();
-    nodeUpgradeProgressList->Count = static_cast<uint32>(nodeUpgradeProgressArray.GetCount());
+    nodeUpgradeProgressList->Count = static_cast<std::uint32_t>(nodeUpgradeProgressArray.GetCount());
     nodeUpgradeProgressList->Items = nodeUpgradeProgressArray.GetRawArray();
 
     upgradeDomainProgress.NodeProgressList = nodeUpgradeProgressList.GetRawPointer();
@@ -365,7 +364,7 @@ ErrorCode UpgradeDomainProgress::FromPublicApi(
             wformatString("{0} {1}", GET_COM_RC( Null_Items ), list->Count));
     }
 
-    for (uint32 ix=0; ix<list->Count; ++ix)
+    for (std::uint32_t ix=0; ix<list->Count; ++ix)
     {
         NodeUpgradeProgress nodeProgress;
         auto error = nodeProgress.FromPublicApi(list->Items[ix]);

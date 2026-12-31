@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -25,9 +24,9 @@ ApplicationMetricDescription::ApplicationMetricDescription()
 
 ApplicationMetricDescription::ApplicationMetricDescription(
     std::wstring const& name,
-    uint reservationNodeCapacity,
-    uint maximumNodeCapacity,
-    uint totalApplicationCapacity)
+    unsigned int reservationNodeCapacity,
+    unsigned int maximumNodeCapacity,
+    unsigned int totalApplicationCapacity)
     : name_(name),
     reservationNodeCapacity_(reservationNodeCapacity),
     maximumNodeCapacity_(maximumNodeCapacity),
@@ -92,14 +91,14 @@ Common::ErrorCode ApplicationMetricDescription::FromPublicApi(/* [in] */ FABRIC_
     auto hr = StringUtility::LpcwstrToWstring(nativeDescription.Name, false, name_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-    reservationNodeCapacity_ = (uint)nativeDescription.NodeReservationCapacity;
-    maximumNodeCapacity_ = (uint)nativeDescription.MaximumNodeCapacity;
-    totalApplicationCapacity_ = (uint)nativeDescription.TotalApplicationCapacity;
+    reservationNodeCapacity_ = (unsigned int)nativeDescription.NodeReservationCapacity;
+    maximumNodeCapacity_ = (unsigned int)nativeDescription.MaximumNodeCapacity;
+    totalApplicationCapacity_ = (unsigned int)nativeDescription.TotalApplicationCapacity;
 
     return ErrorCode::Success();
 }
 
-bool ApplicationMetricDescription::TryValidate(/* [out] */ wstring & validationErrorMessage, uint maximumNodes) const
+bool ApplicationMetricDescription::TryValidate(/* [out] */ wstring & validationErrorMessage, unsigned int maximumNodes) const
 {
     if (name_.size() == 0)
     {

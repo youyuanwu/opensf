@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace TxnReplicator
 { 
     //
@@ -35,7 +37,7 @@ namespace TxnReplicator
         
         NTSTATUS GetReplicationStream(/* [out] */ Data::LoggingReplicator::IOperationStream::SPtr & result) override;
         
-        int64 GetMaxReplicationMessageSize() override;
+        std::int64_t GetMaxReplicationMessageSize() override;
 
         void Test_SetTestHookContext(TestHooks::TestHookContext const &);
 

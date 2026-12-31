@@ -21,7 +21,7 @@ void HealthManagerCounters::OnHealthReportsReceived(size_t count)
     this->RateOfReceivedHealthReports.IncrementBy(increment);
 }
 
-void HealthManagerCounters::OnSuccessfulHealthReport(int64 startTime)
+void HealthManagerCounters::OnSuccessfulHealthReport(std::int64_t startTime)
 {
     this->NumberOfSuccessfulHealthReports.Increment();
     this->RateOfSuccessfulHealthReports.Increment();
@@ -40,13 +40,13 @@ void HealthManagerCounters::OnHealthQueryDropped()
     this->RateOfDroppedHealthQueries.Increment();
 }
 
-void HealthManagerCounters::OnSuccessfulHealthQuery(int64 startTime)
+void HealthManagerCounters::OnSuccessfulHealthQuery(std::int64_t startTime)
 {
     this->RateOfSuccessfulHealthQueries.Increment();
     this->AverageQueryProcessTime.Update(startTime);
 }
 
-void HealthManagerCounters::OnEvaluateClusterHealthCompleted(int64 startTime)
+void HealthManagerCounters::OnEvaluateClusterHealthCompleted(std::int64_t startTime)
 {
     this->AverageClusterHealthEvaluationTime.Update(startTime);
 }

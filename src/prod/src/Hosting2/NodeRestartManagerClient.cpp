@@ -391,7 +391,7 @@ private:
         targets[0] = nodeName.c_str();
 
         FABRIC_STRING_LIST targetsFabricStringList;
-        targetsFabricStringList.Count = static_cast<uint32>(size);
+        targetsFabricStringList.Count = static_cast<std::uint32_t>(size);
         targetsFabricStringList.Items = targets;
 
         FABRIC_REPAIR_TARGET_DESCRIPTION target;
@@ -448,7 +448,7 @@ private:
             return;
         }
 
-        int64 commitVersion;
+        std::int64_t commitVersion;
         ErrorCode error = owner_.hosting_.RepairManagementClient->EndCreateRepairTask(operation, commitVersion);
         if (!error.IsSuccess())
         {
@@ -499,7 +499,7 @@ private:
             return;
         }
 
-        int64 commitVersion;
+        std::int64_t commitVersion;
         auto error = owner_.hosting_.RepairManagementClient->EndUpdateRepairExecutionState(operation, commitVersion);
         WriteTrace(
             error.ToLogLevel(),
@@ -814,7 +814,7 @@ private:
             return;
         }
 
-        int64 commitVersion;
+        std::int64_t commitVersion;
         auto error = owner_.hosting_.RepairManagementClient->EndUpdateRepairExecutionState(operation, commitVersion);
         WriteTrace(
             error.ToLogLevel(),

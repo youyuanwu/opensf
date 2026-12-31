@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include "Common/ApiMonitoring.ApiNameDescription.h"
 #include "Common/ApiMonitoring.MonitoringComponent.h"
 #include "Common/ErrorCode.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceChannelType.h"
@@ -50,14 +50,14 @@ namespace Common
         DECLARE_API_STRUCTURED_TRACE(Start,
             Common::Guid,
             ApiMonitoring::ApiNameDescription,
-            int64,
+            std::int64_t,
             std::wstring,
             std::wstring);
 
         DECLARE_API_STRUCTURED_TRACE(Slow,
             Common::Guid,
             ApiMonitoring::ApiNameDescription,
-            int64,
+            std::int64_t,
             Common::DateTime,
             std::wstring,
             std::wstring);
@@ -65,7 +65,7 @@ namespace Common
         DECLARE_API_STRUCTURED_TRACE(Finish,
             Common::Guid,
             ApiMonitoring::ApiNameDescription,
-            int64,
+            std::int64_t,
             double, /* milliseconds taken */
             Common::ErrorCode,
             std::wstring,
@@ -75,7 +75,7 @@ namespace Common
         DECLARE_API_STRUCTURED_TRACE(FinishWithServiceType,
             Common::Guid,
             ApiMonitoring::ApiNameDescription,
-            int64,
+            std::int64_t,
             std::wstring, // service type name
             double, /* milliseconds taken */
             Common::ErrorCode,

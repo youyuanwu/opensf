@@ -26,7 +26,7 @@ ComProxyOperationStream::ComProxyOperationStream(
         TracePartitionId,
         ReplicaId,
         L"ComProxyOperationStream",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 ComProxyOperationStream::~ComProxyOperationStream()
@@ -35,7 +35,7 @@ ComProxyOperationStream::~ComProxyOperationStream()
         TracePartitionId,
         ReplicaId,
         L"ComProxyOperationStream",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 NTSTATUS ComProxyOperationStream::Create(

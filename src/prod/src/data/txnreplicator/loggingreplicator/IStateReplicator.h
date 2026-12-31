@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data
 {
     namespace LoggingReplicator
@@ -26,7 +28,7 @@ namespace Data
             
             virtual ktl::StatusCode GetReplicationStream(/* [out] */ IOperationStream::SPtr & result) = 0;
 
-            virtual int64 GetMaxReplicationMessageSize() = 0;
+            virtual std::int64_t GetMaxReplicationMessageSize() = 0;
         };
     }
 }

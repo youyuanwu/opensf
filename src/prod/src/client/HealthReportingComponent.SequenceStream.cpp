@@ -382,7 +382,7 @@ void HealthReportingComponent::SequenceStream::ProcessSequenceResult(
     }
     else if (state_ == SequenceStreamState::Initialized)
     {
-        int64 endLsn = (sequenceRanges_.IsEmpty ? 0 : sequenceRanges_.VersionRanges[0].EndVersion);
+        std::int64_t endLsn = (sequenceRanges_.IsEmpty ? 0 : sequenceRanges_.VersionRanges[0].EndVersion);
         ASSERT_IF(
             ackedUpToLsn_ > endLsn,
             "Invalid progress {0} received for {1}",
@@ -451,7 +451,7 @@ void HealthReportingComponent::SequenceStream::WriteTo(TextWriter& writer, Forma
         healthReports_->ReportsSize);
 }
 
-void HealthReportingComponent::SequenceStream::WriteToEtw(uint16 contextSequenceId) const
+void HealthReportingComponent::SequenceStream::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HealthReportingComponent::Trace->SequenceStream(
         contextSequenceId,
@@ -460,7 +460,7 @@ void HealthReportingComponent::SequenceStream::WriteToEtw(uint16 contextSequence
         state_,
         ackedUpToLsn_,
         wformatString(sequenceRanges_),
-        static_cast<uint64>(healthReports_->ReportsSize));
+        static_cast<std::uint64_t>(healthReports_->ReportsSize));
 }
 
 // ===========================================

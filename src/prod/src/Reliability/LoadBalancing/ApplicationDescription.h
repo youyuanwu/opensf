@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ApplicationCapacitiesDescription.h"
 #include "ServicePackageDescription.h"
 
@@ -59,9 +60,9 @@ namespace Reliability
             __declspec (property(get = get_ScaleoutCount)) int ScaleoutCount;
             int get_ScaleoutCount() const { return scaleoutCount_; }
 
-            __declspec (property(get = get_ApplicationId, put = set_ApplicationId)) uint64 ApplicationId;
-            uint64 get_ApplicationId() const { return applicationId_; }
-            void set_ApplicationId(uint64 id) { applicationId_ = id; }
+            __declspec (property(get = get_ApplicationId, put = set_ApplicationId)) std::uint64_t ApplicationId;
+            std::uint64_t get_ApplicationId() const { return applicationId_; }
+            void set_ApplicationId(std::uint64_t id) { applicationId_ = id; }
 
             __declspec (property(get = get_UpgradeInProgess)) bool UpgradeInProgess;
             bool get_UpgradeInProgess() const { return upgradeInProgess_; }
@@ -93,7 +94,7 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             std::wstring appName_;
@@ -101,7 +102,7 @@ namespace Reliability
             std::map<std::wstring, ApplicationCapacitiesDescription> capacities_;
             int scaleoutCount_;
             int minimumNodes_;
-            uint64 applicationId_;
+            std::uint64_t applicationId_;
 
             // Service Packages that belong to this application
             std::map<ServiceModel::ServicePackageIdentifier, ServicePackageDescription> servicePackages_;

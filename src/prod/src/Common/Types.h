@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
@@ -12,7 +13,6 @@
 
 #include "Common/ByteBufferTypes.h"
 #include "Common/CertificateTypes.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
 #include "Common/TypeTraits.h"
@@ -63,7 +63,7 @@ namespace Common
         std::string const & PrivateKeyFilePath() const { return privateKeyFilePath_; }
         void SetPrivateKeyFilePath(std::string const & privateKeyFilePath) { privateKeyFilePath_ = privateKeyFilePath; }
 
-        static uint64 ObjCount();
+        static std::uint64_t ObjCount();
 
     protected:
         T* obj_ = nullptr;

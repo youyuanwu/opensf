@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class EventHealthEvaluation
@@ -43,7 +45,7 @@ namespace ServiceModel
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
 
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_05(kind_, description_, unhealthyEvent_, considerWarningAsError_, aggregatedHealthState_);
 

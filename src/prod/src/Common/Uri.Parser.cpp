@@ -202,7 +202,7 @@ namespace Common
             std::wstring(inputStart_, inputEnd_),
             position - inputStart_,
             c,
-            static_cast<int32>(c),
+            static_cast<std::int32_t>(c),
             tag);
 
         return false;

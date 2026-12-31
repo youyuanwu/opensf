@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class StoreService::ProcessPropertyBatchRequestAsyncOperation : public ProcessRequestAsyncOperation
@@ -79,6 +81,6 @@ namespace Naming
         Common::NamingUri nameWithoutFragment_;
         bool lockAcquired_;
         bool containsCheckOperation_;
-        std::unique_ptr<std::unordered_map<std::wstring, int64>> sequenceNumberCache_;
+        std::unique_ptr<std::unordered_map<std::wstring, std::int64_t>> sequenceNumberCache_;
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -36,10 +38,10 @@ namespace Reliability
                 size_t failoverUnitCount_;
                 size_t inBuildFailoverUnitCount_;
 
-                uint64 commonQueueLength_;
-                uint64 queryQueueLength_;
-                uint64 failoverUnitQueueLength_;
-                uint64 commitQueueLength_;
+                std::uint64_t commonQueueLength_;
+                std::uint64_t queryQueueLength_;
+                std::uint64_t failoverUnitQueueLength_;
+                std::uint64_t commitQueueLength_;
 
                 bool isUpgradingFabric_;
             };

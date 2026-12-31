@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     struct ApplicationServiceDescription;
@@ -34,7 +36,7 @@ namespace ServiceModel
         __declspec (property(get=get_Type)) FABRIC_PLACEMENT_POLICY_TYPE Type;
         FABRIC_PLACEMENT_POLICY_TYPE get_Type() const { return type_; }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         void ToPlacementConstraints(/* [out] */ std::wstring & placementConstraints) const;
         FABRIC_PLACEMENT_POLICY_TYPE GetType(std::wstring const & val);

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
 
 import std;
@@ -32,7 +31,7 @@ namespace Management
                 case DeployedApplication: w << "DeployedApplication"; return;
                 case DeployedServicePackage: w << "DeployedServicePackage"; return;
                 case Cluster: w << "Cluster"; return;
-                default: w << "EntityKind(" << static_cast<uint>(e) << ')'; return;
+                default: w << "EntityKind(" << static_cast<unsigned int>(e) << ')'; return;
                 }
             }
 

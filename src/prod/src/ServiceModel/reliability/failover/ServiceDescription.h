@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ByteBufferTypes.h"
 
 namespace Reliability
@@ -30,7 +31,7 @@ namespace Reliability
             ServiceModel::ServiceTypeIdentifier && typeOverride,
             std::vector<byte> && initializationDataOverride,
             std::vector<ServiceLoadMetricDescription> && loadMetricOverride,
-            uint defaultMoveCostOverride);
+            unsigned int defaultMoveCostOverride);
 
         ServiceDescription(
             ServiceDescription const & other,
@@ -38,8 +39,8 @@ namespace Reliability
 
         ServiceDescription(
             std::wstring const& name,
-            uint64 instance,
-            uint64 updateVersion,
+            std::uint64_t instance,
+            std::uint64_t updateVersion,
             int partitionCount,
             int targetReplicaSetSize,
             int minReplicaSetSize,
@@ -53,7 +54,7 @@ namespace Reliability
             std::wstring const& placementConstraints,
             int scaleoutCount,
             std::vector<ServiceLoadMetricDescription> const& metrics,
-            uint defaultMoveCost,
+            unsigned int defaultMoveCost,
             std::vector<byte> const & initializationData,
             std::wstring const & applicationName = L"",
             std::vector<ServiceModel::ServicePlacementPolicyDescription> const& placementPolicies = std::vector<ServiceModel::ServicePlacementPolicyDescription>(),
@@ -75,13 +76,13 @@ namespace Reliability
         std::wstring const& get_Name() const { return name_; }
         void put_Name(std::wstring && value) { name_ = std::move(value); }
 
-        __declspec (property(get = get_Instance, put = put_Instance)) uint64 Instance;
-        uint64 get_Instance() const { return instance_; }
-        void put_Instance(uint64 value) { instance_ = value; }
+        __declspec (property(get = get_Instance, put = put_Instance)) std::uint64_t Instance;
+        std::uint64_t get_Instance() const { return instance_; }
+        void put_Instance(std::uint64_t value) { instance_ = value; }
 
-        __declspec (property(get = get_UpdateVersion, put = put_UpdateVersion)) uint64 UpdateVersion;
-        uint64 get_UpdateVersion() const { return updateVersion_; }
-        void put_UpdateVersion(uint64 value) { updateVersion_ = value; }
+        __declspec (property(get = get_UpdateVersion, put = put_UpdateVersion)) std::uint64_t UpdateVersion;
+        std::uint64_t get_UpdateVersion() const { return updateVersion_; }
+        void put_UpdateVersion(std::uint64_t value) { updateVersion_ = value; }
 
         __declspec (property(get = get_Type, put = put_Type)) ServiceModel::ServiceTypeIdentifier const& Type;
         ServiceModel::ServiceTypeIdentifier const& get_Type() const { return type_; }
@@ -161,9 +162,9 @@ namespace Reliability
         std::vector<ServiceLoadMetricDescription> const & get_Metrics() const { return metrics_; }
         void put_Metrics(std::vector<ServiceLoadMetricDescription> && value) { metrics_ = std::move(value); }
 
-        __declspec (property(get = get_DefaultMoveCost, put = put_DefaultMoveCost)) uint DefaultMoveCost;
-        uint get_DefaultMoveCost() const { return defaultMoveCost_; }
-        void put_DefaultMoveCost(uint value) { defaultMoveCost_ = value; }
+        __declspec (property(get = get_DefaultMoveCost, put = put_DefaultMoveCost)) unsigned int DefaultMoveCost;
+        unsigned int get_DefaultMoveCost() const { return defaultMoveCost_; }
+        void put_DefaultMoveCost(unsigned int value) { defaultMoveCost_ = value; }
 
         __declspec(property(get = get_PlacementPolicies, put = put_PlacementPolicies)) std::vector<ServiceModel::ServicePlacementPolicyDescription>  const & PlacementPolicies;
         std::vector<ServiceModel::ServicePlacementPolicyDescription>  const & get_PlacementPolicies() const { return placementPolicies_; }
@@ -195,7 +196,7 @@ namespace Reliability
         }
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         void AddDefaultMetrics();
 
@@ -227,8 +228,8 @@ namespace Reliability
     private:
 
         std::wstring name_;
-        uint64 instance_;
-        uint64 updateVersion_;
+        std::uint64_t instance_;
+        std::uint64_t updateVersion_;
         ServiceModel::ServiceTypeIdentifier type_;
         std::wstring applicationName_;
         ServiceModel::ServicePackageVersionInstance packageVersionInstance_;
@@ -249,7 +250,7 @@ namespace Reliability
         std::wstring placementConstraints_;
         int scaleoutCount_;
         std::vector<ServiceLoadMetricDescription> metrics_;
-        uint defaultMoveCost_;
+        unsigned int defaultMoveCost_;
         std::vector<ServiceModel::ServicePlacementPolicyDescription> placementPolicies_;
         ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode_;
         std::wstring serviceDnsName_;

@@ -81,7 +81,7 @@ public:
     virtual Common::AsyncOperationSPtr OnBeginRoute(
         Transport::MessageUPtr && ,
         Federation::NodeId ,
-        uint64 ,
+        std::uint64_t ,
         std::wstring const &,
         bool ,
         Common::TimeSpan ,
@@ -102,7 +102,7 @@ public:
     virtual Common::AsyncOperationSPtr OnBeginRouteRequest(
         Transport::MessageUPtr && ,
         Federation::NodeId ,
-        uint64 ,
+        std::uint64_t ,
         std::wstring const &,
         bool ,
         Common::TimeSpan ,
@@ -1526,7 +1526,7 @@ FabricNode::FabricNode(
     : ComponentRoot(CommonConfig::GetConfig().EnableReferenceTracking)
     , config_(config)
 {
-    NodeInstance temp(NodeId::MaxNodeId, numeric_limits<uint64>::max());
+    NodeInstance temp(NodeId::MaxNodeId, numeric_limits<std::uint64_t>::max());
 
     // Reserve enough capacity to avoid memory allocation when updating the traceId with the instance
     this->SetTraceId(config_->NodeId, sizeof(temp.ToString()) * 2);
@@ -1739,7 +1739,7 @@ FabricNode::FabricNode(
     reliabilityConstructorParameters.HostingSubsystem = hosting.get();
     reliabilityConstructorParameters.RuntimeSharingHelper = runtimeSharingHelper.get();
     reliabilityConstructorParameters.NodeConfig = config;
-    reliabilityConstructorParameters.NodeCapacityMap = map<wstring, uint>();
+    reliabilityConstructorParameters.NodeCapacityMap = map<wstring, unsigned int>();
     reliabilityConstructorParameters.SecuritySettings = &clusterSecuritySettings;
     reliabilityConstructorParameters.WorkingDir = workingDir_;
     reliabilityConstructorParameters.Root = this;
@@ -2063,7 +2063,7 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
              Common::Assert::CodingError("Failed to open lock file '{0}'", lockFile);
         }
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size = static_cast<size_t>(fileSize);
        
         text.resize(size);
@@ -2108,7 +2108,7 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
 
     // Parse the duration
     // The format is [instance id] [expiration date] [expiration time within date]
-    int64 instanceIdFromFile = 0;
+    std::int64_t instanceIdFromFile = 0;
     wstring expiredDate = tokens[1];
     wstring expiredTime = tokens[2];
 
@@ -2461,9 +2461,9 @@ void FabricNode::TraceState()
         wformatString(config_->NodeVersion.Version), 
         config_->InstanceName);
 
-    int64 lowerBound, upperBound;
+    std::int64_t lowerBound, upperBound;
     bool isAuthority = false;
-    int64 epoch = federation_->GetGlobalTimeInfo(lowerBound, upperBound, isAuthority);
+    std::int64_t epoch = federation_->GetGlobalTimeInfo(lowerBound, upperBound, isAuthority);
     if (epoch > 0)
     {
         Events.Time(federation_->IdString, DateTime::Now(), epoch, DateTime(lowerBound), DateTime(upperBound));

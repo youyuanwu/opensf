@@ -23,7 +23,7 @@ ReplicaLoadInformationQueryResult::ReplicaLoadInformationQueryResult()
 
 ReplicaLoadInformationQueryResult::ReplicaLoadInformationQueryResult(
     Common::Guid partitionId,
-    int64 replicaOrInstanceId,
+    std::int64_t replicaOrInstanceId,
     std::vector<ServiceModel::LoadMetricReport> && loadMetricReports)    
     : partitionId_(partitionId)
     , replicaOrInstanceId_(move(replicaOrInstanceId))
@@ -102,7 +102,7 @@ ErrorCode ReplicaLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_REP
     auto loadMetricReportsList = queryResult.LoadMetricReports;
     auto loadItem =(FABRIC_LOAD_METRIC_REPORT*) loadMetricReportsList->Items;
 
-    for(uint i=0;i!=loadMetricReportsList->Count;++i)
+    for(unsigned int i=0;i!=loadMetricReportsList->Count;++i)
     {
         LoadMetricReport load;
         load.FromPublicApi(*(loadItem+i));

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     // This class manages replicating local transactions performed on the primary
@@ -118,10 +120,10 @@ namespace Store
         ThrottleStateMachineUPtr thStateMachineUPtr_;
 
         // Counters used for calculating Throttle 
-        uint64 thLastUpdatedReplicationQueueOperationCount_;
-        uint64 thLastUpdatedReplicationQueueSizeBytes_;
-        uint64 thPendingReplicationQueueOperationCount_;
-        uint64 thPendingReplicationQueueSizeBytes_;
+        std::uint64_t thLastUpdatedReplicationQueueOperationCount_;
+        std::uint64_t thLastUpdatedReplicationQueueSizeBytes_;
+        std::uint64_t thPendingReplicationQueueOperationCount_;
+        std::uint64_t thPendingReplicationQueueSizeBytes_;
 
         // Last notified state of throttle to the user
         bool thShouldThrottle_;

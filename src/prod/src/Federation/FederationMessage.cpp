@@ -120,7 +120,7 @@ namespace Federation
         return msg.Actor == Actor;
     }
 
-    FederationRoutingTokenHeader::FederationRoutingTokenHeader(NodeIdRange const & range, uint64 sourceVersion, uint64 const & targetVersion)
+    FederationRoutingTokenHeader::FederationRoutingTokenHeader(NodeIdRange const & range, std::uint64_t sourceVersion, std::uint64_t const & targetVersion)
         : range_(range), sourceVersion_(sourceVersion), targetVersion_(targetVersion)
     {
         expiryTime_ = Common::Stopwatch::Now() + FederationConfig::GetConfig().TokenProbeInterval;

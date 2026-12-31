@@ -129,14 +129,14 @@ protected:
             nullptr, 
             processDescriptor, 
             binPath,
-            [this, thisSPtr](pid_t, Common::ErrorCode const & error, uint32 exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
+            [this, thisSPtr](pid_t, Common::ErrorCode const & error, std::uint32_t exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
             timeoutHelper_.GetRemainingTime(),
             [this] (AsyncOperationSPtr const & operation) { this->FinishActivate(operation, false); },
             thisSPtr);
         FinishActivate(operation, true);
     }
 
-    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & error, uint32 processExitCode)
+    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & error, std::uint32_t processExitCode)
     {
         if(thisSPtr->TryStartComplete())
         {
@@ -460,7 +460,7 @@ private:
         {
             setupRetryCount_++;
 
-            int64 delay = FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks * setupRetryCount_;
+            std::int64_t delay = FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks * setupRetryCount_;
             if (delay < timeoutHelper_.GetRemainingTime().Ticks)
             {
 

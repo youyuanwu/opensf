@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TestReplicatorTypes.h"
+#include <cstdint>
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/TestPortHelper.h"
 
@@ -43,7 +44,7 @@ namespace ReplicationUnitTest
 
         static wstring NextAddress()
         {
-            uint16 port = 0;
+            std::uint16_t port = 0;
             TestPortHelper::GetPorts(1, port);
             return wformatString("127.0.0.1:{0}", port);
         }

@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <atomic>
 
 namespace Reliability
@@ -16,12 +18,12 @@ namespace Reliability
             FMServiceLookupTable(
                 FailoverManager& fm,
                 std::vector<FailoverUnitUPtr>& failoverUnits,
-                int64 savedLookupVersion,
+                std::int64_t savedLookupVersion,
                 Common::ComponentRoot const & root);
 
-            __declspec(property(get=get_EndVersion, put=set_EndVersion)) int64 EndVersion;
-            int64 get_EndVersion() const { return endVersion_.load(); }
-            void set_EndVersion(int64 value);
+            __declspec(property(get=get_EndVersion, put=set_EndVersion)) std::int64_t EndVersion;
+            std::int64_t get_EndVersion() const { return endVersion_.load(); }
+            void set_EndVersion(std::int64_t value);
 
             // Updates the LookupVersion of the FailoverUnit and increments the EndVersion.
             void UpdateLookupVersion(FailoverUnit & failoverUnit);
@@ -48,7 +50,7 @@ namespace Reliability
                 Common::VersionRangeCollection && knownVersionRangeCollection,
                 /* [out] */ std::vector<ServiceTableEntry> & entriesToUpdate,
                 /* [out] */ Common::VersionRangeCollection & versionRangesToUpdate,
-                /* [out] */ int64 & endVersion) const;
+                /* [out] */ std::int64_t & endVersion) const;
 
             bool TryGetServiceTableUpdateMessageBody(/* [out] */ ServiceTableUpdateMessageBody & body);
 
@@ -61,7 +63,7 @@ namespace Reliability
             std::vector<Common::VersionRangeCollection> broadcastVersionRangeCollections_;
 
             // The next available version number. It is one greater than the known version in the table.
-            std::atomic<int64> endVersion_;
+            std::atomic<std::int64_t> endVersion_;
 
             // The known collection of version ranges. Typically, this is only one range from 0 to endVersion_.
             // But when there are persistence failures, this will have multiple version ranges in which gaps

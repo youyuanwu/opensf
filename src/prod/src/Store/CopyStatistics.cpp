@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 
 import std;
@@ -33,74 +32,74 @@ CopyStatistics::CopyStatistics()
     stats_[StaleSecondaryIndex] = 0;
 }
 
-uint64 CopyStatistics::OnPartialCopy()
+std::uint64_t CopyStatistics::OnPartialCopy()
 {
     return IncrementCount(PartialCopyIndex);
 }
 
-uint64 CopyStatistics::OnFullCopy()
+std::uint64_t CopyStatistics::OnFullCopy()
 {
     return IncrementCount(FullCopyIndex);
 }
 
-uint64 CopyStatistics::OnFileStreamFullCopy()
+std::uint64_t CopyStatistics::OnFileStreamFullCopy()
 {
     return IncrementCount(FileStreamCopyIndex);
 }
 
-uint64 CopyStatistics::OnFileStreamRebuildFullCopy()
+std::uint64_t CopyStatistics::OnFileStreamRebuildFullCopy()
 {
     return IncrementCount(FileStreamRebuildCopyIndex);
 }
 
-uint64 CopyStatistics::OnFalseProgress()
+std::uint64_t CopyStatistics::OnFalseProgress()
 {
     return IncrementCount(FalseProgressIndex);
 }
 
-uint64 CopyStatistics::OnStaleSecondary()
+std::uint64_t CopyStatistics::OnStaleSecondary()
 {
     return IncrementCount(StaleSecondaryIndex);
 }
 
-uint64 CopyStatistics::GetPartialCopyCount()
+std::uint64_t CopyStatistics::GetPartialCopyCount()
 {
     return GetCount(PartialCopyIndex);
 }
 
-uint64 CopyStatistics::GetFullCopyCount()
+std::uint64_t CopyStatistics::GetFullCopyCount()
 {
     return GetCount(FullCopyIndex);
 }
 
-uint64 CopyStatistics::GetFileStreamFullCopyCount()
+std::uint64_t CopyStatistics::GetFileStreamFullCopyCount()
 {
     return GetCount(FileStreamCopyIndex);
 }
 
-uint64 CopyStatistics::GetFileStreamRebuildFullCopyCount()
+std::uint64_t CopyStatistics::GetFileStreamRebuildFullCopyCount()
 {
     return GetCount(FileStreamRebuildCopyIndex);
 }
 
-uint64 CopyStatistics::GetFalseProgressCount()
+std::uint64_t CopyStatistics::GetFalseProgressCount()
 {
     return GetCount(FalseProgressIndex);
 }
 
-uint64 CopyStatistics::GetStaleSecondaryCount()
+std::uint64_t CopyStatistics::GetStaleSecondaryCount()
 {
     return GetCount(StaleSecondaryIndex);
 }
 
-uint64 CopyStatistics::IncrementCount(size_t index)
+std::uint64_t CopyStatistics::IncrementCount(size_t index)
 {
     AcquireWriteLock lock(statsLock_);
 
     return ++stats_[index];
 }
 
-uint64 CopyStatistics::GetCount(size_t index)
+std::uint64_t CopyStatistics::GetCount(size_t index)
 {
     AcquireReadLock lock(statsLock_);
 

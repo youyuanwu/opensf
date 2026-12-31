@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
 
@@ -15,7 +17,7 @@ namespace Hosting2
         DeactivateProcessRequest(
             std::wstring const & parentId,
             std::wstring const & appServiceId,
-            int64 timeoutTicks);
+            std::int64_t timeoutTicks);
             
         __declspec(property(get=get_ParentId)) std::wstring const & ParentId;
         std::wstring const & get_ParentId() const { return parentId_; }
@@ -23,8 +25,8 @@ namespace Hosting2
         __declspec(property(get=get_AppServiceId)) std::wstring const & ApplicationServiceId;
         std::wstring const & get_AppServiceId() const { return appServiceId_; }
 
-        __declspec(property(get=get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return ticks_; }
+        __declspec(property(get=get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return ticks_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -33,6 +35,6 @@ namespace Hosting2
     private:
         std::wstring parentId_;
         std::wstring appServiceId_;
-        int64 ticks_;
+        std::int64_t ticks_;
     };
 }

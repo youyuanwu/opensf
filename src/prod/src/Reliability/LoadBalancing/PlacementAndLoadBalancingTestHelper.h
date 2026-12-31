@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "client/ClientPointers.h"
 #include "FailoverUnitMovement.h"
 #include "IPlacementAndLoadBalancing.h"
@@ -110,13 +111,13 @@ namespace Reliability
                 Common::Guid fuId,
                 std::wstring const& metricName,
                 ReplicaRole::Enum role,
-                uint loadValue,
+                unsigned int loadValue,
                 Federation::NodeId const& nodeId,
                 bool callGetSecondaryLoad = false);
 
-            bool CheckMoveCostValue(std::wstring const& serviceName, Common::Guid fuId, ReplicaRole::Enum role, uint moveCostValue);
+            bool CheckMoveCostValue(std::wstring const& serviceName, Common::Guid fuId, ReplicaRole::Enum role, unsigned int moveCostValue);
 
-            void GetReservedLoad(std::wstring const& metricName, int64 & reservedCapacity, int64 & reservedLoadUsed) const;
+            void GetReservedLoad(std::wstring const& metricName, std::int64_t & reservedCapacity, std::int64_t & reservedLoadUsed) const;
 
             void Test_GetServicePackageReplicaCountForGivenNode(
                 ServiceModel::ServicePackageIdentifier const& servicePackageIdentifier,
@@ -125,42 +126,42 @@ namespace Reliability
                 int& sharedDisappearReplicaCount,
                 Federation::NodeId nodeId) const;
 
-            void GetReservedLoadNode(std::wstring const& metricName, int64 & reservedLoadUsed, Federation::NodeId) const;
+            void GetReservedLoadNode(std::wstring const& metricName, std::int64_t & reservedLoadUsed, Federation::NodeId) const;
 
             // helper function for getting load - used to merge the logic for nonAppGroup and appGroup applications
             void GetApplicationSumLoadAndCapacityHelper(
                 ServiceDomain const& serviceDomain,
-                uint64 appId,
+                std::uint64_t appId,
                 std::wstring const& metricName,
-                int64 & appSumLoad,
-                int64& size) const;
+                std::int64_t & appSumLoad,
+                std::int64_t& size) const;
 
             void GetApplicationSumLoadAndCapacity(
                 std::wstring const& appName,
                 std::wstring const& metricName,
-                int64 & reservedCapacity, 
-                int64& size) const;
+                std::int64_t & reservedCapacity,
+                std::int64_t& size) const;
 
             bool CheckAutoScalingStatistics(std::wstring const & metricName, int partitionCount) const;
             // Verifies that numbers related to Service Packages are correct in RG statistics.
-            bool CheckRGSPStatistics(uint64_t numSPs, uint64_t numGovernedSPs) const;
+            bool CheckRGSPStatistics(std::uint64_t numSPs, std::uint64_t numGovernedSPs) const;
 
             // Verifies that numbers related to service package activation are correct in RG statistics.
-            bool CheckRGServiceStatistics(uint64_t numShared, uint64_t numExclusive) const;
+            bool CheckRGServiceStatistics(std::uint64_t numShared, std::uint64_t numExclusive) const;
 
             // Verifies that loads are correct in RG statistics
             bool CheckRGMetricStatistics(std::wstring const& name,
                 double usage,
                 double minUsage,
                 double maxUsage,
-                int64 capacity) const;
+                std::int64_t capacity) const;
 
             bool CheckDefragStatistics(
-                uint64 numberOfBalancingMetrics,
-                uint64 numberOfBalancingReservationMetrics,
-                uint64 numberOfReservationMetrics,
-                uint64 numberOfPackReservationMetrics,
-                uint64 numberOfDefragMetrics) const;
+                std::uint64_t numberOfBalancingMetrics,
+                std::uint64_t numberOfBalancingReservationMetrics,
+                std::uint64_t numberOfReservationMetrics,
+                std::uint64_t numberOfPackReservationMetrics,
+                std::uint64_t numberOfDefragMetrics) const;
 
             // Retreives partition count change for auto scaling
             int GetPartitionCountChangeForService(std::wstring const & serviceName) const;
@@ -170,9 +171,9 @@ namespace Reliability
 
             void InduceRepartitioningFailure(std::wstring const& serviceName, Common::ErrorCode error);
 
-            int64 GetInBuildCountPerNode(int nodeId, std::wstring metricName = L"");
+            std::int64_t GetInBuildCountPerNode(int nodeId, std::wstring metricName = L"");
 
-            uint64 RefreshTime;
+            std::uint64_t RefreshTime;
 
         private:
             // The actual PLB object

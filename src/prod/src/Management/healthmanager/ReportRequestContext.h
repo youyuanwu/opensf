@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -21,7 +23,7 @@ namespace Management
                 Store::ReplicaActivityId const & replicaActivityId,
                 Common::AsyncOperationSPtr const & owner,
                 /* [in] */ IReportRequestContextProcessor & requestProcessor,
-                uint64 requestId,
+                std::uint64_t requestId,
                 ServiceModel::HealthReport && reportEntry,
                 FABRIC_SEQUENCE_NUMBER sequenceStreamFromLsn,
                 FABRIC_SEQUENCE_NUMBER sequenceStreamUpToLsn);
@@ -31,8 +33,8 @@ namespace Management
 
             virtual ~ReportRequestContext();
 
-            __declspec(property(get = get_RequestId)) uint64 RequestId;
-            uint64 get_RequestId() const { return requestId_; }
+            __declspec(property(get = get_RequestId)) std::uint64_t RequestId;
+            std::uint64_t get_RequestId() const { return requestId_; }
 
             __declspec(property(get = get_Report)) ServiceModel::HealthReport const & Report;
             ServiceModel::HealthReport const & get_Report() const { return report_; }
@@ -66,7 +68,7 @@ namespace Management
             TEntityId GetEntityId() const;
 
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         protected:
             virtual size_t EstimateSize() const override;
@@ -81,7 +83,7 @@ namespace Management
 
             // The index of the report inside the vector of requests.
             // Together with the activityId, creates an unique identifier.
-            uint64 requestId_;
+            std::uint64_t requestId_;
 
             // The staring LSN in the current range associated with sourceId+entityType
             // If invalid, no sequence stream is defined

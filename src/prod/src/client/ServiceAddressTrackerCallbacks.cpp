@@ -30,7 +30,7 @@ namespace Client
      
     void ServiceAddressTrackerCallbacks::AddAndPostUpdate(
         Api::ServicePartitionResolutionChangeCallback const & handler,
-        /* [out] */ int64 & handlerId)
+        /* [out] */ std::int64_t & handlerId)
     {
         handlerId = ++std::atomic_ref(Constants::CurrentNotificationHandlerId);
            
@@ -50,7 +50,7 @@ namespace Client
     }
         
     bool ServiceAddressTrackerCallbacks::TryRemove(
-        int64 handlerId)
+        std::int64_t handlerId)
     {
         auto it = handlers_.find(handlerId);
         if (it != handlers_.end())
@@ -172,7 +172,7 @@ namespace Client
         w << ")";
     }
 
-    void ServiceAddressTrackerCallbacks::WriteToEtw(uint16 contextSequenceId) const
+    void ServiceAddressTrackerCallbacks::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         if (lastUpdate_)
         {
@@ -204,7 +204,7 @@ namespace Client
         return text;
     }
 
-    void ServiceAddressTrackerCallbacks::HandlerIdWrapper::WriteToEtw(uint16 contextSequenceId) const
+    void ServiceAddressTrackerCallbacks::HandlerIdWrapper::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         FabricClientImpl::Trace.HandlerIdTrace(contextSequenceId, Id);
     }

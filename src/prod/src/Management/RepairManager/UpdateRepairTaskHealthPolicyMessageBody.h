@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace RepairManager
@@ -53,13 +55,13 @@ namespace Management
             UpdateRepairTaskHealthPolicyMessageBody(
                 RepairScopeIdentifierBaseSPtr const & scope,
                 std::wstring const & taskId,
-                int64 version,
+                std::int64_t version,
                 std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
                 std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
             
             __declspec(property(get=get_Scope)) RepairScopeIdentifierBaseConstSPtr Scope;
             __declspec(property(get=get_TaskId)) std::wstring const & TaskId;
-            __declspec(property(get=get_Version)) int64 Version;
+            __declspec(property(get=get_Version)) std::int64_t Version;
 
             // To be consistent with other places, we'll not suffix SPtr to the properties or its backing methods. 
             // Just the member variables.
@@ -68,7 +70,7 @@ namespace Management
 
             RepairScopeIdentifierBaseConstSPtr get_Scope() const { return scope_; }
             std::wstring const & get_TaskId() const { return taskId_; }
-            int64 get_Version() const { return version_; }            
+            std::int64_t get_Version() const { return version_; }
             std::shared_ptr<bool> const & get_PerformPreparingHealthCheck() const { return performPreparingHealthCheckSPtr_; }
             std::shared_ptr<bool> const & get_PerformRestoringHealthCheck() const { return performRestoringHealthCheckSPtr_; }
 
@@ -89,7 +91,7 @@ namespace Management
         private:
             RepairScopeIdentifierBaseSPtr scope_;
             std::wstring taskId_;
-            int64 version_;
+            std::int64_t version_;
 
             /// <summary>
             /// The shared_ptr is to allow 3 states for this value. If the user wishes to not change the existing state, they

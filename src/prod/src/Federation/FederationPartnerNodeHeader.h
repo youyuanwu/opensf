@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     // Structure represents information about a particular instance of a node.
@@ -33,7 +35,7 @@ namespace Federation
                             NodePhase::Enum phase,
                             std::wstring const & address,
                             std::wstring const & leaseAgentAddress,
-                            int64 leaseAgentInstanceId,
+                            std::int64_t leaseAgentInstanceId,
                             RoutingToken token,
                             Common::Uri const & nodeFaultDomainId,
                             bool endToEnd,
@@ -94,7 +96,7 @@ namespace Federation
         __declspec (property(get=getIsAvailable)) bool IsAvailable;
         __declspec (property(get=getToken)) RoutingToken Token;
         __declspec (property(get=getLeaseAgentAddress)) std::wstring LeaseAgentAddress;
-        __declspec (property(get=getLeaseAgentInstanceId)) int64 LeaseAgentInstanceId;
+        __declspec (property(get=getLeaseAgentInstanceId)) std::int64_t LeaseAgentInstanceId;
         __declspec (property(get=getNodeFaultDomainId)) Common::Uri const& NodeFaultDomainId;
         __declspec (property(get=getRingName)) std::wstring const& RingName;
         __declspec (property(get = getFlags)) int Flags;
@@ -114,7 +116,7 @@ namespace Federation
 
         Common::Uri const& getNodeFaultDomainId() const { return nodeFaultDomainId_; }
 
-        int64 getLeaseAgentInstanceId() const { return leaseAgentInstanceId_; }
+        std::int64_t getLeaseAgentInstanceId() const { return leaseAgentInstanceId_; }
 
         bool IsEndToEnd() const { return endToEnd_; }
 
@@ -132,7 +134,7 @@ namespace Federation
         NodePhase::Enum phase_; // The phase of the node.
         std::wstring address_; // The address of the node.
         std::wstring leaseAgentAddress_; // The address of the lease agent for this node.
-        int64 leaseAgentInstanceId_; // Instance of the lease agent.
+        std::int64_t leaseAgentInstanceId_; // Instance of the lease agent.
         RoutingToken token_; // The token owned by this node.
         Common::Uri nodeFaultDomainId_; // The fault domain setting of this node.
         bool endToEnd_;

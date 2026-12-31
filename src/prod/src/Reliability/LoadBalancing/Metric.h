@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Constants.h"
 #include "DynamicBitSet.h"
 #include "ServiceMetric.h"
@@ -40,14 +41,14 @@ namespace Reliability
                 double weight,
                 double balancingThreshold,
                 DynamicBitSet && blockList,
-                uint activityThreshold,
-                int64 clusterTotalCapacity,
-                int64 clusterBufferedCapacity,
-                int64 clusterLoad,
+                unsigned int activityThreshold,
+                std::int64_t clusterTotalCapacity,
+                std::int64_t clusterBufferedCapacity,
+                std::int64_t clusterLoad,
                 bool isDefrag,
-                int32 defragEmptyNodeCount,
+                std::int32_t defragEmptyNodeCount,
                 size_t defragEmptyNodeLoadThreshold,
-                int64 reservationLoad,
+                std::int64_t reservationLoad,
                 DefragDistributionType defragEmptyNodesDistribution,
                 double placementHeuristicIncomingLoadFactor,
                 double placementHeuristicEmptyLoadFactor,
@@ -76,29 +77,29 @@ namespace Reliability
             bool get_IsBalanced() const { return isBalanced_; }
             void set_IsBalanced(bool value) { isBalanced_ = value; }
 
-            __declspec (property(get=get_ActivityThreshold)) uint ActivityThreshold;
-            uint get_ActivityThreshold() const { return activityThreshold_; }
+            __declspec (property(get=get_ActivityThreshold)) unsigned int ActivityThreshold;
+            unsigned int get_ActivityThreshold() const { return activityThreshold_; }
 
-            __declspec (property(get = get_ClusterTotalCapacity)) int64 ClusterTotalCapacity;
-            int64 get_ClusterTotalCapacity() const { return clusterTotalCapacity_; }
+            __declspec (property(get = get_ClusterTotalCapacity)) std::int64_t ClusterTotalCapacity;
+            std::int64_t get_ClusterTotalCapacity() const { return clusterTotalCapacity_; }
 
-            __declspec (property(get = get_ClusterBufferedCapacity)) int64 ClusterBufferedCapacity;
-            int64 get_ClusterBufferedCapacity() const { return clusterBufferedCapacity_; }
+            __declspec (property(get = get_ClusterBufferedCapacity)) std::int64_t ClusterBufferedCapacity;
+            std::int64_t get_ClusterBufferedCapacity() const { return clusterBufferedCapacity_; }
 
-            __declspec (property(get=get_ClusterLoad)) int64 ClusterLoad;
-            int64 get_ClusterLoad() const { return clusterLoad_; }
+            __declspec (property(get=get_ClusterLoad)) std::int64_t ClusterLoad;
+            std::int64_t get_ClusterLoad() const { return clusterLoad_; }
 
             __declspec (property(get=get_IsDefrag)) bool IsDefrag;
             bool get_IsDefrag() const { return isDefrag_; }
 
-            __declspec (property(get = get_DefragNodeCount)) int32 DefragNodeCount;
-            int32 get_DefragNodeCount() const { return defragEmptyNodeCount_; }
+            __declspec (property(get = get_DefragNodeCount)) std::int32_t DefragNodeCount;
+            std::int32_t get_DefragNodeCount() const { return defragEmptyNodeCount_; }
 
             __declspec (property(get = get_DefragEmptyNodeLoadThreshold)) size_t DefragEmptyNodeLoadThreshold;
             size_t get_DefragEmptyNodeLoadThreshold() const { return defragEmptyNodeLoadThreshold_; }
 
-            __declspec (property(get = get_ReservationLoad)) int64 ReservationLoad;
-            int64 get_ReservationLoad() const { return reservationLoad_; }
+            __declspec (property(get = get_ReservationLoad)) std::int64_t ReservationLoad;
+            std::int64_t get_ReservationLoad() const { return reservationLoad_; }
 
             __declspec (property(get = get_DefragDistribution)) DefragDistributionType DefragDistribution;
             DefragDistributionType get_DefragDistribution() const { return defragEmptyNodesDistribution_; }
@@ -139,7 +140,7 @@ namespace Reliability
             size_t get_IndexInTotalDomain() const { return indexInTotalDomain_; }
             void set_IndexInTotalDomain(size_t value) { indexInTotalDomain_ = value; }
 
-            bool IsValidNode(uint64 nodeIndex) const
+            bool IsValidNode(std::uint64_t nodeIndex) const
             {
                 return !blockList_.Check(nodeIndex);
             }
@@ -153,22 +154,22 @@ namespace Reliability
             double balancingThreshold_;
             DynamicBitSet blockList_;
             bool isBalanced_;
-            uint activityThreshold_;
+            unsigned int activityThreshold_;
             // Total capacity on all nodes in the cluster for this metric
-            int64 clusterTotalCapacity_;
+            std::int64_t clusterTotalCapacity_;
             // Available capacity on all nodes in the cluster for this metric without node buffer capacity
-            int64 clusterBufferedCapacity_;
+            std::int64_t clusterBufferedCapacity_;
             // Total load on all nodes in the cluster for this metric
-            int64 clusterLoad_;
+            std::int64_t clusterLoad_;
 
             // Should this metric be used for defragmentation or for balancing
             bool isDefrag_;
             // Number of nodes which needs to be empty in order to consider cluster defragmented and not to trigger defrag run
-            int32 defragEmptyNodeCount_;
+            std::int32_t defragEmptyNodeCount_;
             // Node load which is considering node to be empty
             size_t defragEmptyNodeLoadThreshold_;
             // How much load on a node should be empty to be considered as reserved load
-            int64 reservationLoad_;
+            std::int64_t reservationLoad_;
             // Should defragmentation 0 - keep free nodes balanced among UDs/FDs or 1 - it doesn't matter how nodes are distributed
             DefragDistributionType defragEmptyNodesDistribution_;
             // First placement heuristic factor

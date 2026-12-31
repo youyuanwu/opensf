@@ -29,7 +29,7 @@ FileStreamFullCopyContext::FileStreamFullCopyContext(
     Store::ReplicaActivityId const & traceId,
     File && file,
     ::FABRIC_SEQUENCE_NUMBER lsn,
-    int64 fileSize)
+    std::int64_t fileSize)
     : ReplicaActivityTraceComponent(traceId)
     , file_(move(file))
     , lsn_(lsn)

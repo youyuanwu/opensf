@@ -17,7 +17,7 @@ import opensf.common.strings;
 using namespace std;
 using namespace Common;
 
-using ColorMap = map<uint32, string>;
+using ColorMap = map<std::uint32_t, string>;
 
 static ColorMap* CreateColorMap()
 {
@@ -46,7 +46,7 @@ RealConsole::RealConsole() :
     consoleOutput_ = (0 != ttyname(STDERR_FILENO));
 }
 
-void RealConsole::SetColor(uint32 color)
+void RealConsole::SetColor(std::uint32_t color)
 {
     currentColor_ = color;
     string seq = *escSequence;

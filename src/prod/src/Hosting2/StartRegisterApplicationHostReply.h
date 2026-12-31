@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -15,9 +15,9 @@ namespace Hosting2
         StartRegisterApplicationHostReply();
         StartRegisterApplicationHostReply(
             std::wstring const & nodeId,
-            uint64 nodeInstanceId,
+            std::uint64_t nodeInstanceId,
             std::wstring const & nodeName,
-            uint32 nodeHostProcessId,
+            std::uint32_t nodeHostProcessId,
             std::wstring const & nodeType,
             std::wstring const & ipAddressOrFQDN,
             std::wstring const & clientConnectionAddress,
@@ -44,11 +44,11 @@ namespace Hosting2
         __declspec(property(get=get_IPAddressOrFQDN)) std::wstring const & IPAddressOrFQDN;
         std::wstring const & get_IPAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec(property(get=get_NodeInstanceId)) uint64 NodeInstanceId;
-        uint64 get_NodeInstanceId() { return nodeInstanceId_; }
+        __declspec(property(get=get_NodeInstanceId)) std::uint64_t NodeInstanceId;
+        std::uint64_t get_NodeInstanceId() { return nodeInstanceId_; }
 
-        __declspec(property(get=get_ProcessId)) uint32 NodeHostProcessId;
-        uint32 get_ProcessId() const { return nodeHostProcessId_; }
+        __declspec(property(get=get_ProcessId)) std::uint32_t NodeHostProcessId;
+        std::uint32_t get_ProcessId() const { return nodeHostProcessId_; }
 
         __declspec(property(get=get_LeaseHandle)) HANDLE NodeLeaseHandle;
         HANDLE get_LeaseHandle() const { return reinterpret_cast<HANDLE>(nodeLeaseHandle_); }
@@ -105,9 +105,9 @@ namespace Hosting2
 
     private:
         std::wstring nodeId_;
-        uint32 nodeHostProcessId_;
-        uint64 nodeLeaseHandle_;
-        uint64 nodeInstanceId_;
+        std::uint32_t nodeHostProcessId_;
+        std::uint64_t nodeLeaseHandle_;
+        std::uint64_t nodeInstanceId_;
         std::wstring nodeName_;
         std::wstring nodeType_;
         std::wstring ipAddressOrFQDN_;

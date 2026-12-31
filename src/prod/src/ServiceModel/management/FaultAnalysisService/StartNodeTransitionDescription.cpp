@@ -6,7 +6,6 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -68,8 +67,8 @@ StartNodeTransitionDescription::StartNodeTransitionDescription(
     FABRIC_NODE_TRANSITION_TYPE nodeTransitionType,
     Common::Guid const & operationId,
     std::wstring const & nodeName,
-    uint64 nodeInstanceId,
-    uint32 stopDurationInSeconds)
+    std::uint64_t nodeInstanceId,
+    std::uint32_t stopDurationInSeconds)
 : nodeTransitionType_(nodeTransitionType)
 , operationId_(operationId)
 , nodeName_(nodeName)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class HostingSubsystem :
@@ -48,7 +50,7 @@ namespace Hosting2
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             Reliability::ServiceDescription const & serviceDescription,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            /* [out] */ uint64 & sequenceNumber,
+            /* [out] */ std::uint64_t & sequenceNumber,
             /* [out] */ ServiceTypeRegistrationSPtr & registration);
 
         Common::ErrorCode GetHostId(
@@ -115,7 +117,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-            int64 codePackageInstanceId,
+            std::int64_t codePackageInstanceId,
             std::wstring applicationNameArgument,
             std::wstring serviceManifestNameArgument,
             std::wstring codePackageNameArgument,
@@ -125,7 +127,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent) override;
 
         Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-            int64 codePackageInstanceId,
+            std::int64_t codePackageInstanceId,
             std::wstring const & applicationNameArgument,
             std::wstring const & serviceManifestNameArgument,
             std::wstring const & servicePackageActivationId,
@@ -168,8 +170,8 @@ namespace Hosting2
         __declspec(property(get=get_NodeIdAsLargeInteger)) Common::LargeInteger const & NodeIdAsLargeInteger;
         inline Common::LargeInteger const & get_NodeIdAsLargeInteger() const { return nodeIdAsLargeInteger_; }
 
-        __declspec(property(get=get_NodeInstanceId)) uint64 NodeInstanceId;
-        inline uint64 get_NodeInstanceId() const { return federation_.Instance.getInstanceId(); }
+        __declspec(property(get=get_NodeInstanceId)) std::uint64_t NodeInstanceId;
+        inline std::uint64_t get_NodeInstanceId() const { return federation_.Instance.getInstanceId(); }
 
         __declspec(property(get=get_NodeName)) std::wstring const NodeName;
         inline std::wstring const get_NodeName() const { return fabricNodeConfig_->InstanceName; }
@@ -310,14 +312,14 @@ namespace Hosting2
             std::wstring const & serviceName,
             std::wstring const & applicationName);
 
-        int64 GetNextSequenceNumber() const;
+        std::int64_t GetNextSequenceNumber() const;
 
         void Test_SetFabricActivatorClient(IFabricActivatorClientSPtr && testFabricActivatorClient);      
 
         HostingQueryManagerUPtr & Test_GetHostingQueryManager() { return hostingQueryManager_; }
 
         // Retrieves the capacity on the node for RG metrics.
-        uint64 GetResourceNodeCapacity(std::wstring const& resourceName) const;
+        std::uint64_t GetResourceNodeCapacity(std::wstring const& resourceName) const;
 
         void Test_SetFabricNodeConfig(Common::FabricNodeConfigSPtr && fabricNodeConfig);
         void Test_SetSecretStoreClient(Api::ISecretStoreClientPtr secretStoreClient);

@@ -56,7 +56,7 @@ LookupVersionGlobalState::LookupVersionGlobalState(LookupVersionGlobalState cons
 {
 }
 
-bool LookupVersionGlobalState::UpdateFMState(GenerationNumber const & generation, int64 endVersion)
+bool LookupVersionGlobalState::UpdateFMState(GenerationNumber const & generation, std::int64_t endVersion)
 {
     if (generation > fmGeneration_)
     {
@@ -73,7 +73,7 @@ bool LookupVersionGlobalState::UpdateFMState(GenerationNumber const & generation
     return false;
 }
 
-bool LookupVersionGlobalState::UpdateFMMState(GenerationNumber const & generation, int64 endVersion)
+bool LookupVersionGlobalState::UpdateFMMState(GenerationNumber const & generation, std::int64_t endVersion)
 {
     if (generation > fmmGeneration_)
     {
@@ -128,7 +128,7 @@ void LookupVersionStoreProvider::ProcessInputState(SerializableWithActivation co
     }
 }
 
-void LookupVersionStoreProvider::UpdateFMState(GenerationNumber const & generation, int64 endVersion)
+void LookupVersionStoreProvider::UpdateFMState(GenerationNumber const & generation, std::int64_t endVersion)
 {
     AcquireWriteLock grab(lock_);
     if (state_.UpdateFMState(generation, endVersion))
@@ -137,7 +137,7 @@ void LookupVersionStoreProvider::UpdateFMState(GenerationNumber const & generati
     }
 }
 
-void LookupVersionStoreProvider::UpdateFMMState(GenerationNumber const & generation, int64 endVersion)
+void LookupVersionStoreProvider::UpdateFMMState(GenerationNumber const & generation, std::int64_t endVersion)
 {
     AcquireWriteLock grab(lock_);
     if (state_.UpdateFMMState(generation, endVersion))

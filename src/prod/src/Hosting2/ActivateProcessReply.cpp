@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -24,7 +23,7 @@ ActivateProcessReply::ActivateProcessReply()
 
 ActivateProcessReply::ActivateProcessReply(
     wstring const & appServiceId,
-    uint32 processId,
+    std::uint32_t processId,
     ErrorCode error,
     wstring const & errorMessage)
     : appServiceId_(appServiceId), 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 
 import std;
@@ -223,7 +222,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
         if(xmlReader->HasAttribute(*SchemaNames::Attribute_TargetReplicaSetSize))
         {
             wstring targetReplicaSetSizeCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_TargetReplicaSetSize);
-            if (!StringUtility::TryFromWString<uint>(
+            if (!StringUtility::TryFromWString<unsigned int>(
                 targetReplicaSetSizeCount, 
                 this->TargetReplicaSetSize) || this->TargetReplicaSetSize < 1)
             {
@@ -239,7 +238,7 @@ void ApplicationServiceDescription::ReadFromXml(XmlReaderUPtr const & xmlReader,
         if(xmlReader->HasAttribute(*SchemaNames::Attribute_MinReplicaSetSize))
         {
             wstring minReplicaSetSizeCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_MinReplicaSetSize);
-            if (!StringUtility::TryFromWString<uint>(
+            if (!StringUtility::TryFromWString<unsigned int>(
                 minReplicaSetSizeCount, 
                 this->MinReplicaSetSize) || this->MinReplicaSetSize < 1)
             {
@@ -547,7 +546,7 @@ void ApplicationServiceDescription::PlacementPoliciesToPlacementConstraints(
     {
         if (!Common::ServicePlacementPolicyHelper::IsValidPlacementPolicyType(itMap->first))
         {
-            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<uint32>(itMap->first));
+            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<std::uint32_t>(itMap->first));
         }
 
         if (!placementConstraints.empty())
@@ -695,7 +694,7 @@ ErrorCode ApplicationServiceDescription::WriteToXml(XmlWriterUPtr const & xmlWri
 		{
 			return er;
 		}
-		int64 replicaRestart = this->ReplicaRestartWaitDuration.TotalSeconds();
+		std::int64_t replicaRestart = this->ReplicaRestartWaitDuration.TotalSeconds();
 		if (replicaRestart >= 0)
 		{
 			er = xmlWriter->WriteNumericAttribute(*SchemaNames::Attribute_ReplicaRestartWaitDurationSeconds, replicaRestart);
@@ -705,7 +704,7 @@ ErrorCode ApplicationServiceDescription::WriteToXml(XmlWriterUPtr const & xmlWri
 			}
 		}
 		
-		int64 quorum = this->QuorumLossWaitDuration.TotalSeconds();
+		std::int64_t quorum = this->QuorumLossWaitDuration.TotalSeconds();
 		if (quorum >= 0)
 		{
 			er = xmlWriter->WriteNumericAttribute(*SchemaNames::Attribute_QuorumLossWaitDurationSeconds, quorum);
@@ -714,7 +713,7 @@ ErrorCode ApplicationServiceDescription::WriteToXml(XmlWriterUPtr const & xmlWri
 				return er;
 			}
 		}
-		int64 standby = this->StandByReplicaKeepDuration.TotalSeconds();
+		std::int64_t standby = this->StandByReplicaKeepDuration.TotalSeconds();
 		if (standby >= 0)
 		{
 			er = xmlWriter->WriteNumericAttribute(*SchemaNames::Attribute_StandByReplicaKeepDurationSeconds, standby);

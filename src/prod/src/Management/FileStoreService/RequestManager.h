@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -50,8 +52,8 @@ namespace Management
                 ImageStoreServiceReplicaHolder const & serviceReplicaHolder, 
                 std::wstring const & stagingShareLocation, 
                 std::wstring const & storeShareLocation,
-                int64 const epochDataLossNumber,
-                int64 const epochConfigurationNumber,
+                std::int64_t const epochDataLossNumber,
+                std::int64_t const epochConfigurationNumber,
                 SystemServices::ServiceRoutingAgentProxy & routingAgentProxy);
             ~RequestManager();
 
@@ -105,7 +107,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &,
                 Common::Guid const &,
                 std::wstring const &,
-                int64);
+                std::int64_t);
 
             bool ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ std::wstring & rejectReason);
             bool IsChunkAction(std::wstring const& action);
@@ -113,8 +115,8 @@ namespace Management
             std::wstring localStagingLocation_;
             std::wstring stagingShareLocation_;
             std::wstring const storeShareLocation_;
-            int64 const epochDataLossNumber_;
-            int64 const epochConfigurationNumber_;
+            std::int64_t const epochDataLossNumber_;
+            std::int64_t const epochConfigurationNumber_;
             Common::atomic_uint64 versionNumber_;
             
             PendingWriteOperations pendingWriteOperations_;

@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/TimeSpan.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -28,7 +27,7 @@ StartRegisterApplicationHostRequest::StartRegisterApplicationHostRequest()
 StartRegisterApplicationHostRequest::StartRegisterApplicationHostRequest(
     wstring const & applicationHostId,
     ApplicationHostType::Enum applicationHostType,
-    uint32 applicationHostProcessId,
+    std::uint32_t applicationHostProcessId,
     bool isContainerHost,
     bool isCodePackageActivatorHost,
     TimeSpan timeout)

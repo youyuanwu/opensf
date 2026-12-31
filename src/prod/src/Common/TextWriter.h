@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <array>
 #include <span>
 #include <stddef.h>
 #include <string>
 #include <utility>
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/macro.h"
 #include "Common/Formatter.h"
@@ -37,7 +37,7 @@ namespace Common
         void WriteChar(char ch) { WriteAsciiBuffer({&ch, 1}); }
         virtual void Flush() = 0;
 
-        void WriteNumber(uint64 val, const FormatOptions& format, bool negative);
+        void WriteNumber(std::uint64_t val, const FormatOptions& format, bool negative);
     	void WriteListBegin(int & itemCount)    { WriteChar('('); itemCount = 0; }
         void WriteListEnd(int &)                { WriteChar(')'); }
         void WriteElementBegin(int & itemCount) { if ( itemCount++ > 0 ) WriteChar(' '); }

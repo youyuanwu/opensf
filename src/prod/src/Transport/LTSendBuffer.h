@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class LTSendBuffer : public SendBuffer
@@ -23,7 +25,7 @@ namespace Transport
             ~Frame();
 
             MessageUPtr const & Message() const;
-            uint64 LTMessageId() const { return messageId_; }
+            std::uint64_t LTMessageId() const { return messageId_; }
             size_t FrameLength() const;
 
             Common::ErrorCode PrepareForSending(LTSendBuffer & sendBuffer);
@@ -39,7 +41,7 @@ namespace Transport
 
             LTFrameHeader header_;
             MessageUPtr message_;
-            uint64 messageId_;
+            std::uint64_t messageId_;
             Common::StopwatchTime expiration_;
             bool shouldEncrypt_;
             bool preparedForSending_;

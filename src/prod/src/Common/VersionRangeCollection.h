@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
 #include <stddef.h>
 #include "Common/FabricSerialization.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ISizeEstimator.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "Common/VersionRange.h"
@@ -28,11 +28,11 @@ namespace Common
         , public Common::ISizeEstimator
     {
     private:
-        VersionRangeCollection(std::vector<VersionRange> &&, int64 initialVersion);
+        VersionRangeCollection(std::vector<VersionRange> &&, std::int64_t initialVersion);
 
     public:
-        VersionRangeCollection(int64 initialVersion = 1);
-        VersionRangeCollection(int64 startVersion, int64 endVersion);
+        VersionRangeCollection(std::int64_t initialVersion = 1);
+        VersionRangeCollection(std::int64_t startVersion, std::int64_t endVersion);
         VersionRangeCollection(VersionRangeCollection const& other);
 
         __declspec (property(get=get_VersionRanges)) std::vector<VersionRange> const& VersionRanges;
@@ -41,14 +41,14 @@ namespace Common
         __declspec (property(get=get_IsEmpty)) bool IsEmpty;
         bool get_IsEmpty() const { return versionRanges_.empty(); }
 
-        __declspec (property(get=get_EndVersion)) int64 EndVersion;
-        int64 get_EndVersion() const;
+        __declspec (property(get=get_EndVersion)) std::int64_t EndVersion;
+        std::int64_t get_EndVersion() const;
 
-        __declspec (property(get=get_StartVersion)) int64 StartVersion;
-        int64 get_StartVersion() const;
+        __declspec (property(get=get_StartVersion)) std::int64_t StartVersion;
+        std::int64_t get_StartVersion() const;
 
         // Add a VersionRange to the VersionRangeCollection. Merge VersionRanges whenever possible.
-        bool AddRange(int64 startVersion, int64 EndVersion);
+        bool AddRange(std::int64_t startVersion, std::int64_t EndVersion);
         bool Add(VersionRange versionRange);
 
         // Merge with another VersionRangeCollection.
@@ -61,10 +61,10 @@ namespace Common
 
         void Merge(VersionRange const &);
 
-        void Split(int64 endVersion, /* [out] */ VersionRangeCollection & remainder);
+        void Split(std::int64_t endVersion, /* [out] */ VersionRangeCollection & remainder);
 
         // Remove a specific version
-        void Remove(int64 version);
+        void Remove(std::int64_t version);
 
         // Remove a VersionRange from the collection of VersionRanges.
         void Remove(VersionRange const& versionRange);
@@ -84,8 +84,8 @@ namespace Common
 
         void Swap(VersionRangeCollection &&);
 
-        bool Contains(int64);
-        bool Contains(int64, /* [out] */ int64 & endVersion);
+        bool Contains(std::int64_t);
+        bool Contains(std::int64_t, /* [out] */ std::int64_t & endVersion);
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
@@ -100,7 +100,7 @@ namespace Common
 
     private:
         void MergeBack(/* [in][out] */ std::vector<VersionRange> &, VersionRange const &);
-        bool Contains(int64, /* [out] */ std::vector<VersionRange>::iterator &);
+        bool Contains(std::int64_t, /* [out] */ std::vector<VersionRange>::iterator &);
         void Remove(
             VersionRange const & rangeToCheck,
             VersionRange const & rangeToRemove,
@@ -110,7 +110,7 @@ namespace Common
             /* [out] */ bool & advanceRangeToRemove);
 
         std::vector<VersionRange> versionRanges_;
-        int64 initialVersion_;
+        std::int64_t initialVersion_;
     };
 
     typedef std::shared_ptr<VersionRangeCollection> VersionRangeCollectionSPtr;

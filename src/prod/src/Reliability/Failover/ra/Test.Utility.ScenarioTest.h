@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "RATestPointers.h"
 #include <memory>
 
@@ -228,11 +230,11 @@ namespace Reliability
 
                 void ProcessServiceTypeDisabled(
                     std::wstring const& ftShortName,
-                    uint64 sequenceNumber,
+                    std::uint64_t sequenceNumber,
                     ServiceModel::ServicePackageActivationMode::Enum activationMode = ServiceModel::ServicePackageActivationMode::SharedProcess);
                 void ProcessServiceTypeEnabled(
                     std::wstring const& ftShortName,
-                    uint64 sequenceNumber,
+                    std::uint64_t sequenceNumber,
                     ServiceModel::ServicePackageActivationMode::Enum activationMode = ServiceModel::ServicePackageActivationMode::SharedProcess);
 
                 void ProcessRuntimeClosedAndDrain(std::wstring const & ftShortName);
@@ -251,17 +253,17 @@ namespace Reliability
 #pragma region Node Activation State
 
                 // Validate for both FM and FMM
-                void ValidateNodeIsActivated(uint64 expectedSequenceNumber);
-                void ValidateNodeIsDeactivated(uint64 expectedSequenceNumber);
-                void ValidateNodeActivationState(bool isActivated, uint64 expectedSequenceNumber);
+                void ValidateNodeIsActivated(std::uint64_t expectedSequenceNumber);
+                void ValidateNodeIsDeactivated(std::uint64_t expectedSequenceNumber);
+                void ValidateNodeActivationState(bool isActivated, std::uint64_t expectedSequenceNumber);
 
-                void ValidateNodeIsActivated(bool isFmm, uint64 expectedSequenceNumber);
-                void ValidateNodeIsDeactivated(bool isFmm, uint64 expectedSequenceNumber);
-                void ValidateNodeActivationState(bool isFmm, bool isActivated, uint64 expectedSequenceNumber);
+                void ValidateNodeIsActivated(bool isFmm, std::uint64_t expectedSequenceNumber);
+                void ValidateNodeIsDeactivated(bool isFmm, std::uint64_t expectedSequenceNumber);
+                void ValidateNodeActivationState(bool isFmm, bool isActivated, std::uint64_t expectedSequenceNumber);
 
-                void ActivateNode(int64 sequenceNumber);
-                void DeactivateNode(int64 sequenceNumber);
-                void SetNodeActivationState(bool isActivated, int64 sequenceNumber);
+                void ActivateNode(std::int64_t sequenceNumber);
+                void DeactivateNode(std::int64_t sequenceNumber);
+                void SetNodeActivationState(bool isActivated, std::int64_t sequenceNumber);
 
                 void SetNodeUpAckFromFMProcessed(bool value);
                 void SetNodeUpAckFromFmmProcessed(bool value);
@@ -311,8 +313,8 @@ namespace Reliability
                 void ValidateReplicaHealthEvent(
                     Health::ReplicaHealthEvent::Enum type,
                     std::wstring const & shortName,
-                    uint64 replicaId,
-                    uint64 instanceId,
+                    std::uint64_t replicaId,
+                    std::uint64_t instanceId,
                     Common::ErrorCodeValue::Enum error)
                 {
                     auto context = GetSingleFTContext(shortName);
@@ -323,8 +325,8 @@ namespace Reliability
                 void ValidateReplicaHealthEvent(
                     Health::ReplicaHealthEvent::Enum type,
                     std::wstring const & shortName,
-                    uint64 replicaId,
-                    uint64 instanceId)
+                    std::uint64_t replicaId,
+                    std::uint64_t instanceId)
                 {
                     ValidateReplicaHealthEvent(type, shortName, replicaId, instanceId, Common::ErrorCodeValue::Success);
                 }
@@ -338,16 +340,16 @@ namespace Reliability
 #pragma endregion
 
 #pragma region Upgrade
-                Upgrade::UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElementForApplicationUpgrade(uint64 instanceId);
-                Upgrade::UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElementForFabricUpgrade(uint64 instanceId);
+                Upgrade::UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElementForApplicationUpgrade(std::uint64_t instanceId);
+                Upgrade::UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElementForFabricUpgrade(std::uint64_t instanceId);
 
-                void ValidateFabricUpgradeIsCompleted(uint64 instanceId);
-                void ValidateApplicationUpgradeIsCompleted(uint64 instanceId);
+                void ValidateFabricUpgradeIsCompleted(std::uint64_t instanceId);
+                void ValidateApplicationUpgradeIsCompleted(std::uint64_t instanceId);
 
-                void FireApplicationUpgradeCloseCompletionCheckTimer(uint64 instanceId);
-                void FireApplicationUpgradeDropCompletionCheckTimer(uint64 instanceId);
-                void FireApplicationUpgradeReplicaDownCompletionCheckTimer(uint64 instanceId);
-                void FireFabricUpgradeCloseCompletionCheckTimer(uint64 instanceId);
+                void FireApplicationUpgradeCloseCompletionCheckTimer(std::uint64_t instanceId);
+                void FireApplicationUpgradeDropCompletionCheckTimer(std::uint64_t instanceId);
+                void FireApplicationUpgradeReplicaDownCompletionCheckTimer(std::uint64_t instanceId);
+                void FireFabricUpgradeCloseCompletionCheckTimer(std::uint64_t instanceId);
 
 #pragma endregion
 
@@ -378,7 +380,7 @@ namespace Reliability
                     stateItemHelper_->RAPMessageHelper.ValidateNoMessages();
                 }
 
-                void ValidateNoRAMessage(uint64 nodeId)
+                void ValidateNoRAMessage(std::uint64_t nodeId)
                 {
                     stateItemHelper_->RAMessageHelper.ValidateNoMessages(nodeId);
                 }
@@ -468,14 +470,14 @@ namespace Reliability
                 }
 
                 template<StateManagement::MessageType::Enum T>
-                void ValidateRAMessage(uint64 nodeId, std::wstring const & ftShortName, std::wstring const & messageBody)
+                void ValidateRAMessage(std::uint64_t nodeId, std::wstring const & ftShortName, std::wstring const & messageBody)
                 {
                     auto context = GetSingleFTContext(ftShortName);
                     stateItemHelper_->RAMessageHelper.ValidateMessage<T>(nodeId, messageBody, context);
                 }
 
                 template<StateManagement::MessageType::Enum T>
-                void ValidateRAMessage(uint64 nodeId)
+                void ValidateRAMessage(std::uint64_t nodeId)
                 {                    
                     stateItemHelper_->RAMessageHelper.ValidateMessage<T>(nodeId);
                 }
@@ -555,7 +557,7 @@ namespace Reliability
 
                 // Process a message from remote ra about an entity (CreateReplica etc)
                 template<StateManagement::MessageType::Enum T>
-                void ProcessRemoteRAMessage(uint64 nodeId, std::wstring const & shortName, std::wstring const & messageBody)
+                void ProcessRemoteRAMessage(std::uint64_t nodeId, std::wstring const & shortName, std::wstring const & messageBody)
                 {
                     auto message = ParseMessage<T>(shortName, messageBody);
                     
@@ -564,7 +566,7 @@ namespace Reliability
 
                 // Process a message from remote ra about an entity (CreateReplica etc)
                 template<StateManagement::MessageType::Enum T>
-                void ProcessRemoteRAMessageAndDrain(uint64 nodeId, std::wstring const & shortName, std::wstring const & messageBody)
+                void ProcessRemoteRAMessageAndDrain(std::uint64_t nodeId, std::wstring const & shortName, std::wstring const & messageBody)
                 {
                     LogMessageAction<T>();
                     ProcessRemoteRAMessage<T>(nodeId, shortName, messageBody);

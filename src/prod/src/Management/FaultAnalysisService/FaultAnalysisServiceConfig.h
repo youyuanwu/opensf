@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -66,7 +68,7 @@ namespace Management
             // The time to retry requests made by the testability service.  This wrappers RequestTimeoutInSeconds
             INTERNAL_CONFIG_ENTRY(int, L"FaultAnalysisService", OperationTimeoutInSeconds, 300, Common::ConfigEntryUpgradePolicy::Static);
 
-            INTERNAL_CONFIG_ENTRY(int64, L"FaultAnalysisService", MaxStoredActionCount, 10000, Common::ConfigEntryUpgradePolicy::Static);
+            INTERNAL_CONFIG_ENTRY(std::int64_t, L"FaultAnalysisService", MaxStoredActionCount, 10000, Common::ConfigEntryUpgradePolicy::Static);
 
             INTERNAL_CONFIG_ENTRY(int, L"FaultAnalysisService", MaxStoredChaosEventCount, 25000, Common::ConfigEntryUpgradePolicy::Static);
 

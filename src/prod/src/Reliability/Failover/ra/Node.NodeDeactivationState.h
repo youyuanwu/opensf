@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -33,7 +35,7 @@ namespace Reliability
                     return state_.IsActivated;
                 }                                                            
 
-                bool IsCurrent(int64 sequenceNumber) const
+                bool IsCurrent(std::int64_t sequenceNumber) const
                 {
                     Common::AcquireReadLock grab(lock_);
                     return state_.SequenceNumber == sequenceNumber;

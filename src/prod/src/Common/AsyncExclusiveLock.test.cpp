@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncExclusiveLock.h"
+#include <cstdint>
 #include <cmath>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ComponentRoot.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
@@ -30,7 +30,7 @@ namespace Common
     public:
         LockTestAsyncOperation(
             /* [in] */ AsyncExclusiveLock & lock,
-            /* [in] */ uint64 & number,
+            /* [in] */ std::uint64_t & number,
             TimeSpan timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)
@@ -75,7 +75,7 @@ namespace Common
                 Threadpool::Post(
                     [this, lockOperation]()
                     {
-                        uint64 numberVal = number_;
+                        std::uint64_t numberVal = number_;
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
                         number_ = numberVal + number_;
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -93,7 +93,7 @@ namespace Common
         }
 
         AsyncExclusiveLock & lock_;
-        uint64 & number_;
+        std::uint64_t & number_;
         TimeSpan timeout_;
     };
 
@@ -169,7 +169,7 @@ namespace Common
     {
         shared_ptr<TestRoot> root = make_shared<TestRoot>();
         int runs = 25;
-        uint64 number = 5;
+        std::uint64_t number = 5;
         int count = 0;
         AsyncExclusiveLock asyncLock;
         AutoResetEvent reset(false);
@@ -193,7 +193,7 @@ namespace Common
             expect(reset.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
         }
 
-        uint64 result = static_cast<uint64>(std::pow(3.0, runs)) * 5L;
+        std::uint64_t result = static_cast<std::uint64_t>(std::pow(3.0, runs)) * 5L;
         expect(result == number) << fatal;
     }
 
@@ -201,7 +201,7 @@ namespace Common
     {
         shared_ptr<TestRoot> root = make_shared<TestRoot>();
         int attempts = 5;
-        uint64 number = 5;
+        std::uint64_t number = 5;
         int count = 0;
         AsyncExclusiveLock asyncLock;
         AutoResetEvent reset(false);
@@ -256,7 +256,7 @@ namespace Common
     static void TryTimeoutFirstOperationTest()
     {
         shared_ptr<TestRoot> root = make_shared<TestRoot>();
-        uint64 number = 5;
+        std::uint64_t number = 5;
         int count = 0;
         AsyncExclusiveLock asyncLock;
         AutoResetEvent reset(false);

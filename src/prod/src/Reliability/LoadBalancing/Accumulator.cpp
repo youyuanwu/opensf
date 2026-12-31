@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.loadbalancing.counters;
@@ -36,7 +35,7 @@ void Accumulator::Clear()
     capacitySum_ = 0.0;
 }
 
-void Accumulator::AddOneValue(int64 value, int64 capacity)
+void Accumulator::AddOneValue(std::int64_t value, std::int64_t capacity)
 {
     double val = static_cast<double>(value);
     ++count_;
@@ -51,7 +50,7 @@ void Accumulator::AddOneValue(int64 value, int64 capacity)
     squaredSum_ += val * val;
 }
 
-void Accumulator::AdjustOneValue(int64 oldValue, int64 newValue, int64 capacity)
+void Accumulator::AdjustOneValue(std::int64_t oldValue, std::int64_t newValue, std::int64_t capacity)
 {
     ASSERT_IFNOT( count_ > 0, "Accumulator is empty, not able to adjust values");
 

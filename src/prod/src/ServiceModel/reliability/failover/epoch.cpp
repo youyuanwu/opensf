@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -16,7 +15,7 @@ using namespace Common;
 using namespace Reliability;
     
 Epoch const Epoch::invalidEpoch_;
-int64 const Epoch::PrimaryEpochMask = 0xFFFFFFFF;
+std::int64_t const Epoch::PrimaryEpochMask = 0xFFFFFFFF;
 
 ::FABRIC_EPOCH Epoch::ToPublic() const
 {
@@ -53,16 +52,16 @@ void Epoch::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
 
 std::string Epoch::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<int64>(name + ".dataLossVersion");
-    traceEvent.AddField<int64>(name + ".configVersion");
+    traceEvent.AddField<std::int64_t>(name + ".dataLossVersion");
+    traceEvent.AddField<std::int64_t>(name + ".configVersion");
             
     return "{0}:{1:x}";
 }
 
 void Epoch::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<int64>(dataLossVersion_);
-    context.Write<int64>(configurationVersion_);
+    context.Write<std::int64_t>(dataLossVersion_);
+    context.Write<std::int64_t>(configurationVersion_);
 }
 
 bool Epoch::operator==(Epoch const &other) const

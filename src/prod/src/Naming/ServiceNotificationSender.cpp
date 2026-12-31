@@ -113,7 +113,7 @@ public:
         bool initializeWithCacheVersions = isForClientSynchronization_ ? true : owner.CanInitializeFullCacheVersions();
         auto estimatedClientVersions = owner.GetEstimatedClientVersions();
 
-        uint64 pageIndex = 0;
+        std::uint64_t pageIndex = 0;
         vector<NotificationPageSPtr> notificationPages;
         vector<ServiceTableEntryNotificationSPtr> partitionNotifications;
 
@@ -264,7 +264,7 @@ private:
 
     NotificationPageSPtr CreateNotificationPage(
         vector<ServiceTableEntryNotificationSPtr> && partitionNotifications,
-        uint64 pageIndex,
+        std::uint64_t pageIndex,
         bool initializeWithCacheVersions)
     {
         // The service notification will be initialized with either

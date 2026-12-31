@@ -11,7 +11,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
@@ -36,7 +35,7 @@ class StateMachine::TransitionWaitAsyncOperation
 public:
     TransitionWaitAsyncOperation(
         /* [in] */ StateMachine const & owner,
-        uint64 const targetStateMask,
+        std::uint64_t const targetStateMask,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -110,19 +109,19 @@ protected:
     }
     
 private:
-    bool IsMatching(uint64 currentState) const 
+    bool IsMatching(std::uint64_t currentState) const
     {
         return ((currentState & targetStateMask_) != 0);
     }
 
 private:
     StateMachine const & owner_;
-    uint64 const targetStateMask_;
+    std::uint64_t const targetStateMask_;
     wstring waiterId_;
     friend class StateMachine;
 };
 
-StateMachine::StateMachine(uint64 initialState)
+StateMachine::StateMachine(std::uint64_t initialState)
     : current_(initialState), 
     abortCalled_(false), 
     lock_(),
@@ -137,7 +136,7 @@ StateMachine::~StateMachine()
 {
 }
 
-uint64 StateMachine::GetState() const
+std::uint64_t StateMachine::GetState() const
 {
     {
         AcquireReadLock lock(lock_);
@@ -145,7 +144,7 @@ uint64 StateMachine::GetState() const
     }
 }
 
-void StateMachine::GetStateAndRefCount(/* [out] */ uint64 & state, /* [out] */ uint64 & refCount) const
+void StateMachine::GetStateAndRefCount(/* [out] */ std::uint64_t & state, /* [out] */ std::uint64_t & refCount) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -155,25 +154,25 @@ void StateMachine::GetStateAndRefCount(/* [out] */ uint64 & state, /* [out] */ u
     }
 }
 
-uint64 StateMachine::GetState_CallerHoldsLock() const
+std::uint64_t StateMachine::GetState_CallerHoldsLock() const
 {
     return current_;
 }
 
-ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask)
+ErrorCode StateMachine::TransitionTo(std::uint64_t target, std::uint64_t entryMask)
 {
-    uint64 before;
+    std::uint64_t before;
     return TransitionTo(target, entryMask, before);
 }
 
-ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask, /* [out] */ uint64 & before)
+ErrorCode StateMachine::TransitionTo(std::uint64_t target, std::uint64_t entryMask, /* [out] */ std::uint64_t & before)
 {
     ASSERT_IF(target == Aborted, "Call Abort method instead.");
 
     ErrorCode error;
 
-    uint64 after = 0;
-    uint64 afterRefCount = 0;
+    std::uint64_t after = 0;
+    std::uint64_t afterRefCount = 0;
 
     bool doAbort = false;
     vector<AsyncOperationSPtr> waitersToComplete;
@@ -335,10 +334,10 @@ ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask, /* [out] *
 void StateMachine::TransitionToAborted()
 {
     ErrorCode error;
-    uint64 before;
-    uint64 after;
+    std::uint64_t before;
+    std::uint64_t after;
     bool doAbort = false;
-    uint64 target = Aborted;
+    std::uint64_t target = Aborted;
     vector<AsyncOperationSPtr> waitersToComplete;
 
     {
@@ -423,7 +422,7 @@ void StateMachine::CancelTransitionWaiters()
     }
 }
 
-wstring StateMachine::StateToString(uint64 const state) const
+wstring StateMachine::StateToString(std::uint64_t const state) const
 {
     if (state == Aborted)
     {
@@ -444,25 +443,25 @@ void StateMachine::Abort()
     TransitionToAborted();
 }
 
-uint64 StateMachine::GetRefCountedStatesMask()
+std::uint64_t StateMachine::GetRefCountedStatesMask()
 {
     // No ref counted state by default.
     // Deriving class should override this if it has any ref counted states.
     return 0;
 }
 
-bool StateMachine::IsRefCountedState(uint64 state)
+bool StateMachine::IsRefCountedState(std::uint64_t state)
 {
     return ((state & this->GetRefCountedStatesMask()) != 0);
 }
 
-uint64 StateMachine::GetRefCount_CallerHoldsLock() const
+std::uint64_t StateMachine::GetRefCount_CallerHoldsLock() const
 {
     return currentRefCount_;
 }
 
 AsyncOperationSPtr StateMachine::BeginWaitForTransition(
-    uint64 const targetStateMask,
+    std::uint64_t const targetStateMask,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent) const
@@ -482,7 +481,7 @@ AsyncOperationSPtr StateMachine::BeginWaitForTransition(
 }
 
 AsyncOperationSPtr StateMachine::BeginWaitForTransition(
-    uint64 const targetStateMask,
+    std::uint64_t const targetStateMask,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent) const
 {

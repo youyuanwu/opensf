@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class NodeLoadMetricInformation 
@@ -24,29 +26,29 @@ namespace ServiceModel
         std::wstring const& get_Name() const { return name_; }
         void put_Name(std::wstring && name) { name_ = std::move(name); }
         
-        __declspec(property(get=get_NodeCapacity, put=put_NodeCapacity)) int64 NodeCapacity;
-        int64 get_NodeCapacity() const { return nodeCapacity_; }
-        void put_NodeCapacity(int64 nodeCapacity) { nodeCapacity_ = nodeCapacity; }
+        __declspec(property(get=get_NodeCapacity, put=put_NodeCapacity)) std::int64_t NodeCapacity;
+        std::int64_t get_NodeCapacity() const { return nodeCapacity_; }
+        void put_NodeCapacity(std::int64_t nodeCapacity) { nodeCapacity_ = nodeCapacity; }
         
-        __declspec(property(get=get_NodeLoad, put=put_NodeLoad)) int64 NodeLoad;
-        int64 get_NodeLoad() const { return nodeLoad_; }
-        void put_NodeLoad(int64 nodeLoad) { nodeLoad_ = nodeLoad; }
+        __declspec(property(get=get_NodeLoad, put=put_NodeLoad)) std::int64_t NodeLoad;
+        std::int64_t get_NodeLoad() const { return nodeLoad_; }
+        void put_NodeLoad(std::int64_t nodeLoad) { nodeLoad_ = nodeLoad; }
 
-        __declspec(property(get=get_NodeRemainingCapacity, put=put_NodeRemainingCapacity)) int64 NodeRemainingCapacity;
-        int64 get_NodeRemainingCapacity() const { return nodeRemainingCapacity_; }
-        void put_NodeRemainingCapacity(int64 nodeRemainingCapacity) { nodeRemainingCapacity_ = nodeRemainingCapacity; }
+        __declspec(property(get=get_NodeRemainingCapacity, put=put_NodeRemainingCapacity)) std::int64_t NodeRemainingCapacity;
+        std::int64_t get_NodeRemainingCapacity() const { return nodeRemainingCapacity_; }
+        void put_NodeRemainingCapacity(std::int64_t nodeRemainingCapacity) { nodeRemainingCapacity_ = nodeRemainingCapacity; }
 
         __declspec(property(get=get_IsCapacityViolation, put=put_IsCapacityViolation)) bool IsCapacityViolation;
         bool get_IsCapacityViolation() const { return isCapacityViolation_; }
         void put_IsCapacityViolation(bool isCapacityViolation) { isCapacityViolation_ = isCapacityViolation; }
 
-        __declspec(property(get=get_NodeBufferedCapacity, put=put_NodeBufferedCapacity)) int64 NodeBufferedCapacity;
-        int64 get_NodeBufferedCapacity() const { return nodeBufferedCapacity_; }
-        void put_NodeBufferedCapacity(int64 nodeBufferedCapacity) { nodeBufferedCapacity_ = nodeBufferedCapacity; }
+        __declspec(property(get=get_NodeBufferedCapacity, put=put_NodeBufferedCapacity)) std::int64_t NodeBufferedCapacity;
+        std::int64_t get_NodeBufferedCapacity() const { return nodeBufferedCapacity_; }
+        void put_NodeBufferedCapacity(std::int64_t nodeBufferedCapacity) { nodeBufferedCapacity_ = nodeBufferedCapacity; }
 
-        __declspec(property(get=get_NodeRemainingBufferedCapacity, put=put_NodeRemainingBufferedCapacity)) int64 NodeRemainingBufferedCapacity;
-        int64 get_NodeRemainingBufferedCapacity() const { return nodeRemainingBufferedCapacity_; }
-        void put_NodeRemainingBufferedCapacity(int64 nodeRemainingBufferedCapacity) { nodeRemainingBufferedCapacity_ = nodeRemainingBufferedCapacity; }
+        __declspec(property(get=get_NodeRemainingBufferedCapacity, put=put_NodeRemainingBufferedCapacity)) std::int64_t NodeRemainingBufferedCapacity;
+        std::int64_t get_NodeRemainingBufferedCapacity() const { return nodeRemainingBufferedCapacity_; }
+        void put_NodeRemainingBufferedCapacity(std::int64_t nodeRemainingBufferedCapacity) { nodeRemainingBufferedCapacity_ = nodeRemainingBufferedCapacity; }
 
         __declspec(property(get = get_CurrentNodeLoad, put = put_CurrentNodeLoad)) double CurrentNodeLoad;
         double get_CurrentNodeLoad() const { return currentNodeLoad_; }
@@ -92,12 +94,12 @@ namespace ServiceModel
 
     private:
         std::wstring name_;
-        int64 nodeCapacity_;
-        int64 nodeLoad_;
-        int64 nodeRemainingCapacity_;
+        std::int64_t nodeCapacity_;
+        std::int64_t nodeLoad_;
+        std::int64_t nodeRemainingCapacity_;
         bool isCapacityViolation_;
-        int64 nodeBufferedCapacity_;
-        int64 nodeRemainingBufferedCapacity_;
+        std::int64_t nodeBufferedCapacity_;
+        std::int64_t nodeRemainingBufferedCapacity_;
         double currentNodeLoad_;
         double nodeCapacityRemaining_;
         double bufferedNodeCapacityRemaining_;

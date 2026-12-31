@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class RuntimeRegistrationTable :
@@ -45,12 +47,12 @@ namespace Hosting2
 
         Common::ErrorCode RemoveRegistrationsFromServicePackage(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            int64 servicePackageInstanceSeqNum,
+            std::int64_t servicePackageInstanceSeqNum,
             /* [out] */ std::vector<RuntimeRegistrationSPtr> & registrations);
 
         Common::ErrorCode RemoveRegistrationsFromCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
-            int64 codePackageInstanceSeqNum,
+            std::int64_t codePackageInstanceSeqNum,
             /* [out] */ std::vector<RuntimeRegistrationSPtr> & registrations);
 
         Common::ErrorCode UpdateRegistrationsFromCodePackage(

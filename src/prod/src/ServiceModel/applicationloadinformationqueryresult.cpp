@@ -24,9 +24,9 @@ ApplicationLoadInformationQueryResult::ApplicationLoadInformationQueryResult()
 
 ApplicationLoadInformationQueryResult::ApplicationLoadInformationQueryResult(
     std::wstring const & applicationName,
-    uint minimumNodes,
-    uint maximumNodes,
-    uint nodeCount,
+    unsigned int minimumNodes,
+    unsigned int maximumNodes,
+    unsigned int nodeCount,
     std::vector<ServiceModel::ApplicationLoadMetricInformation> && applicationLoadMetricInformation)
     : applicationName_(applicationName)
     , minimumNodes_(minimumNodes)
@@ -121,7 +121,7 @@ ErrorCode ApplicationLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC
     applicationLoadMetricInformation_.clear();
     auto loadMetrics = (FABRIC_APPLICATION_LOAD_METRIC_INFORMATION *)applicationLoadMetricInformationList.LoadMetrics;
 
-    for(uint i = 0; i != applicationLoadMetricInformationList.Count; ++i)
+    for(unsigned int i = 0; i != applicationLoadMetricInformationList.Count; ++i)
     {
         ServiceModel::ApplicationLoadMetricInformation applicationLoadMetricInformation;
         applicationLoadMetricInformation.FromPublicApi(*(loadMetrics + i));

@@ -196,7 +196,7 @@ namespace Reliability
             Common::ErrorCode AddReplicateOperationPrivate(
                 Common::AsyncOperationSPtr const & thisSPtr,
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
-                /* [out] */ uint & replicationQueueUsagePercent,
+                /* [out] */ unsigned int & replicationQueueUsagePercent,
                 /* [out] */ bool & operationCommitted,
                 /* [out] */ ComOperationCPtr & opComPtr);
 
@@ -276,8 +276,8 @@ namespace Reliability
             void CloseInnerObjects(bool isCreatingSecondary);
             bool UpdateProgressPrivateCallerHoldsLock(bool forceUpdate);
 
-            void FaultSlowIdleReplicasIfPossible(uint replicationQueueusagepercent);
-            void FaultSlowActiveSecondaryReplicasIfPossible(uint replicationQueueusagepercent);
+            void FaultSlowIdleReplicasIfPossible(unsigned int replicationQueueusagepercent);
+            void FaultSlowActiveSecondaryReplicasIfPossible(unsigned int replicationQueueusagepercent);
             
             bool isActive_;
             REInternalSettingsSPtr const & config_;

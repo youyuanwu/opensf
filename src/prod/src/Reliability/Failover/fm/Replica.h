@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <memory>
 
 namespace Reliability
@@ -35,13 +37,13 @@ namespace Reliability
             __declspec (property(get=get_NodeId)) Federation::NodeId FederationNodeId;
             Federation::NodeId get_NodeId() const { return replicaDesc_.FederationNodeId; }
 
-            __declspec (property(get=get_ReplicaId, put=set_ReplicaId)) int64 ReplicaId;
-            int64 get_ReplicaId() const { return replicaDesc_.ReplicaId; }
-            void set_ReplicaId(int64 value);
+            __declspec (property(get=get_ReplicaId, put=set_ReplicaId)) std::int64_t ReplicaId;
+            std::int64_t get_ReplicaId() const { return replicaDesc_.ReplicaId; }
+            void set_ReplicaId(std::int64_t value);
 
-            __declspec (property(get=get_InstanceId, put=set_InstanceId)) int64 InstanceId;
-            int64 get_InstanceId() const { return replicaDesc_.InstanceId; }
-            void set_InstanceId(int64 value);
+            __declspec (property(get=get_InstanceId, put=set_InstanceId)) std::int64_t InstanceId;
+            std::int64_t get_InstanceId() const { return replicaDesc_.InstanceId; }
+            void set_InstanceId(std::int64_t value);
 
             __declspec (property(get = get_Flags)) ReplicaFlags::Enum Flags;
             ReplicaFlags::Enum get_Flags() const { return flags_; }
@@ -205,9 +207,9 @@ namespace Reliability
             Reliability::ReplicaDescription const& get_ReplicaDescription() const { return replicaDesc_; }
             Reliability::ReplicaDescription & get_ReplicaDescription() { return replicaDesc_; }
 
-            __declspec (property(get=get_ServiceUpdateVersion, put=set_ServiceUpdateVersion)) uint64 ServiceUpdateVersion;
-            uint64 get_ServiceUpdateVersion() const { return serviceUpdateVersion_; }
-            void set_ServiceUpdateVersion(uint64 value);
+            __declspec (property(get=get_ServiceUpdateVersion, put=set_ServiceUpdateVersion)) std::uint64_t ServiceUpdateVersion;
+            std::uint64_t get_ServiceUpdateVersion() const { return serviceUpdateVersion_; }
+            void set_ServiceUpdateVersion(std::uint64_t value);
 
             void UpdateFailoverUnitPtr(FailoverUnit * failoverUnit);
 
@@ -216,7 +218,7 @@ namespace Reliability
             FABRIC_FIELDS_06(replicaDesc_, flags_, lastUpdated_, serviceUpdateVersion_, lastBuildTime_, lastUpDownTime_);
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             Replica(); //empty constructor used for deserialization and invalid replica
             Replica & operator = (Replica && other); //used for vector of replicas to work
@@ -259,8 +261,8 @@ namespace Reliability
             // create an existing replica in a failoverUnit
             Replica(FailoverUnit * failoverUnit,
                     NodeInfoSPtr && nodeInfo,
-                    int64 replicaId,
-                    int64 instanceId,
+                    std::int64_t replicaId,
+                    std::int64_t instanceId,
                     ReplicaStates::Enum state,
                     ReplicaFlags::Enum flags,
                     ReplicaRole::Enum previousConfigurationRole,
@@ -274,7 +276,7 @@ namespace Reliability
             Replica(
                 FailoverUnit * failoverUnit,
                 Reliability::ReplicaDescription const& replicaDescription,
-                uint64 serviceUpdateVersion,
+                std::uint64_t serviceUpdateVersion,
                 ReplicaFlags::Enum flags,
                 PersistenceState::Enum persistenceState,
                 Common::DateTime lastUpdated);
@@ -300,13 +302,13 @@ namespace Reliability
 
             // If the replica is InBuild, this is the start time in ticks.
             // Otherwise, this is the last build duration in ticks.
-            int64 lastBuildTime_;
+            std::int64_t lastBuildTime_;
 
             // If the replica is up, this is the time it came up; otherwise,
             // it is the time the replica went down.
             Common::DateTime lastUpDownTime_;
 
-            uint64 serviceUpdateVersion_;
+            std::uint64_t serviceUpdateVersion_;
         };
     }
 }

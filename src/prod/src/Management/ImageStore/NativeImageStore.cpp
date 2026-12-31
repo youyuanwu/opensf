@@ -107,7 +107,7 @@ protected:
         return error_;
     }
 
-    TimeSpan GetShortTimeoutInterval(uint retryCount)
+    TimeSpan GetShortTimeoutInterval(unsigned int retryCount)
     {
         auto shortTimeoutInterval = FileStoreServiceConfig::GetConfig().ShortRequestTimeout + Common::TimeSpan::FromMinutes(retryCount);
         return shortTimeoutInterval < this->GetRemainingTime() ? shortTimeoutInterval : this->GetRemainingTime();
@@ -478,7 +478,7 @@ private:
 
     wstring target_;
     bool exists_;
-    uint retryCount_;
+    unsigned int retryCount_;
 };
 
 class NativeImageStore::DirectoryExistsAsyncOperation : public NativeImageStore::FileExistsAsyncOperation
@@ -620,7 +620,7 @@ private:
     }
 
     wstring target_;
-    uint retryCount_;
+    unsigned int retryCount_;
 };
 
 class NativeImageStore::UploadFileAsyncOperation : public NativeImageStore::OperationBaseAsyncOperation
@@ -2093,7 +2093,7 @@ private:
     INativeImageStoreProgressEventHandlerPtr progressHandler_;
     StoreFileInfoMap versions_;
     vector<wstring> shares_;
-    uint retryCount_;
+    unsigned int retryCount_;
     vector<wstring> sources_;
     vector<wstring> destinations_;
     vector<CopyFlag::Enum> flags_;
@@ -2796,7 +2796,7 @@ private:
     std::wstring continuationToken_;
     StoreFileInfo sourceDirectoryMarkerFile_;
     bool matchedDirectory_;
-    uint retryCount_;
+    unsigned int retryCount_;
 };
 
 class NativeImageStore::ParallelDownloadObjectsAsyncOperation : public NativeImageStore::ParallelOperationsBaseAsyncOperation
@@ -3119,9 +3119,9 @@ public:
         wstring const & remoteDestination,
         wstring const & localSource,
         Common::Guid const & sessionId,
-        uint64 startPosition,
-        uint64 endPosition,
-        uint64 fileSize,
+        std::uint64_t startPosition,
+        std::uint64_t endPosition,
+        std::uint64_t fileSize,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const parent)
@@ -3321,9 +3321,9 @@ private:
     wstring remoteDestination_;
     wstring localSource_;
     Common::Guid sessionId_;
-    uint64 startPosition_;
-    uint64 endPosition_;
-    uint64 fileSize_;
+    std::uint64_t startPosition_;
+    std::uint64_t endPosition_;
+    std::uint64_t fileSize_;
     bool uploaded_;
 };
 
@@ -3870,9 +3870,9 @@ Common::AsyncOperationSPtr NativeImageStore::BeginUploadChunk(
     std::wstring const & remoteDestination,
     std::wstring const & localSource,
     Common::Guid const & sessionId,
-    uint64 startPosition,
-    uint64 endPosition,
-    uint64 fileLength,
+    std::uint64_t startPosition,
+    std::uint64_t endPosition,
+    std::uint64_t fileLength,
     Common::TimeSpan const timeout,
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)
@@ -4354,9 +4354,9 @@ ErrorCode NativeImageStore::SynchronousUploadChunk(
     std::wstring const & remoteDestination,
     std::wstring const & localSource,
     Common::Guid const & sessionId,
-    uint64 startPosition,
-    uint64 endPosition,
-    uint64 fileLength,
+    std::uint64_t startPosition,
+    std::uint64_t endPosition,
+    std::uint64_t fileLength,
     Common::TimeSpan const timeout)
 {
     if (timeout <= Common::TimeSpan::Zero)

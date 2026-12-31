@@ -34,9 +34,9 @@ ActivatorRequestor::ActivatorRequestor(
     ActivatorRequestorType::Enum requestorType,
     std::wstring const & requestorId,
     std::wstring const & callbackAddress,
-    uint32 processId,
-    int32 obtainToken,
-    uint64 nodeInstanceId)
+    std::uint32_t processId,
+    std::int32_t obtainToken,
+    std::uint64_t nodeInstanceId)
     : activatorHolder_(activatorHolder)
     , terminationCallback_(terminationCallback)
     , requestorType_(requestorType)
@@ -157,14 +157,14 @@ ErrorCode ActivatorRequestor::OnOpen()
     ProcessActivationManager & controller  = ActivationManager;
 
     auto root = controller.Root.CreateComponentRoot();
-    uint32 processId = this->processId_;
+    std::uint32_t processId = this->processId_;
     wstring requestorId = this->requestorId_;
-    uint64 nodeInstanceId = this->nodeInstanceId_;
+    std::uint64_t nodeInstanceId = this->nodeInstanceId_;
 
     auto hostMonitor = ProcessWait::CreateAndStart(
         move(*appHostProcessHandle),
         processId,
-        [root, callback = terminationCallback_, requestorId, nodeInstanceId](pid_t processId, ErrorCode const & waitResult, uint32)
+        [root, callback = terminationCallback_, requestorId, nodeInstanceId](pid_t processId, ErrorCode const & waitResult, std::uint32_t)
         {
             callback(processId, requestorId, waitResult, nodeInstanceId);
         });

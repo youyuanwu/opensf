@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ContainerUpdateRoutesRequest : public Serialization::FabricSerializable
@@ -21,10 +23,10 @@ namespace Hosting2
             bool autoremove,
             bool isContainerRoot,
             std::wstring const & cgroupName,
-            int64 timeoutTicks);
+            std::int64_t timeoutTicks);
             
-        __declspec(property(get = get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return timeoutTicks_; }
+        __declspec(property(get = get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return timeoutTicks_; }
 
         __declspec(property(get = get_ContainerId)) std::wstring const & ContainerId;
         std::wstring const & get_ContainerId() const { return containerId_; }
@@ -65,7 +67,7 @@ namespace Hosting2
         std::wstring applicationName_;
         ServiceModel::NetworkType::Enum networkType_;
         std::vector<std::wstring> gatewayIpAddresses_;
-        int64 timeoutTicks_;
+        std::int64_t timeoutTicks_;
         bool autoRemove_;
         bool isContainerRoot_;
         std::wstring cgroupName_;

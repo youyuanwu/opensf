@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Node.ServiceTypeUpdateTypes.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.failover.ra.testing;
@@ -30,10 +31,10 @@ protected:
 
     bool TryUpdateSeqNum(
         ServiceTypeIdentifier & serviceTypeId,
-        uint64 sequenceNumber);
+        std::uint64_t sequenceNumber);
     bool TryUpdateSeqNum(
         PartitionId & partitionId,
-        uint64 sequenceNumber);
+        std::uint64_t sequenceNumber);
 
     void AdvanceClock(int seconds);
 
@@ -68,14 +69,14 @@ bool TestServiceTypeUpdateStalenessChecker::TestSetup()
 
 bool TestServiceTypeUpdateStalenessChecker::TryUpdateSeqNum(
     ServiceTypeIdentifier & serviceTypeId,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     return stalenessChecker_->TryUpdateServiceTypeSequenceNumber(serviceTypeId, sequenceNumber);
 }
 
 bool TestServiceTypeUpdateStalenessChecker::TryUpdateSeqNum(
     PartitionId & partitionId,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     return stalenessChecker_->TryUpdatePartitionSequenceNumber(partitionId, sequenceNumber);
 }

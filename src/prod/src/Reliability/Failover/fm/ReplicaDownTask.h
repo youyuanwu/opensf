@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -42,7 +44,7 @@ namespace Reliability
                 int OnPerformAction(FailoverManager & fm);
 
                 void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
-                void WriteToEtw(uint16 contextSequenceId) const;
+                void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             private:
 

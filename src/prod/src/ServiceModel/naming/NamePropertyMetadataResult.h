@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Naming
 {
@@ -29,12 +29,12 @@ namespace Naming
         __declspec(property(get=get_LastModifiedUtc)) Common::DateTime LastModifiedUtc;
         __declspec(property(get=get_SequenceNumber)) FABRIC_SEQUENCE_NUMBER SequenceNumber;
         __declspec(property(get=get_Name)) Common::NamingUri const & Name;
-        __declspec(property(get=get_OperationIndex)) uint32 OperationIndex;
+        __declspec(property(get=get_OperationIndex)) std::uint32_t OperationIndex;
 
         inline Common::DateTime get_LastModifiedUtc() const { return lastModifiedUtc_; }
         inline FABRIC_SEQUENCE_NUMBER get_SequenceNumber() const { return sequenceNumber_; }
         inline Common::NamingUri const & get_Name() const { return name_; }
-        inline uint32 get_OperationIndex() const { return operationIndex_; }
+        inline std::uint32_t get_OperationIndex() const { return operationIndex_; }
 
         void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_NAMED_PROPERTY_METADATA &) const;
 
@@ -56,7 +56,7 @@ namespace Naming
     private:
         Common::DateTime lastModifiedUtc_;
         FABRIC_SEQUENCE_NUMBER sequenceNumber_;
-        uint32 operationIndex_;
+        std::uint32_t operationIndex_;
         Common::NamingUri name_;
     };
 }

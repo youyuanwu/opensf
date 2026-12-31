@@ -39,7 +39,7 @@ SfResult ComStatelessGuestServiceTypeFactory::CreateInstance(
     /* [in] */ wchar_t const * serviceType,
     /* [in] */ FABRIC_URI serviceName,
     /* [in] */ Win32ULong,
-    /* [size_is][in] */ uint8_t const *,
+    /* [size_is][in] */ std::uint8_t const *,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_INSTANCE_ID instanceId,
     /* [retval][out] */ IFabricStatelessServiceInstance **serviceInstance)

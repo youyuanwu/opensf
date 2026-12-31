@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 import opensf.common.com;
 
 namespace Reliability
@@ -49,11 +51,11 @@ namespace Reliability
         __declspec (property(get=get_NodePropertyMap)) std::map<std::wstring, std::wstring> const& NodePropertyMap;
         std::map<std::wstring, std::wstring> const& get_NodePropertyMap() const { return nodePropertyMap_; }
 
-        __declspec (property(get=get_NodeCapacityRatioMap)) std::map<std::wstring, uint> const& NodeCapacityRatioMap;
-        std::map<std::wstring, uint> get_NodeCapacityRatioMap() const { return nodeCapacityRatioMap_; }
+        __declspec (property(get=get_NodeCapacityRatioMap)) std::map<std::wstring, unsigned int> const& NodeCapacityRatioMap;
+        std::map<std::wstring, unsigned int> get_NodeCapacityRatioMap() const { return nodeCapacityRatioMap_; }
 
-        __declspec (property(get=get_NodeCapacityMap)) std::map<std::wstring, uint> const& NodeCapacityMap;
-        std::map<std::wstring, uint> get_NodeCapacityMap() const { return nodeCapacityMap_; }
+        __declspec (property(get=get_NodeCapacityMap)) std::map<std::wstring, unsigned int> const& NodeCapacityMap;
+        std::map<std::wstring, unsigned int> get_NodeCapacityMap() const { return nodeCapacityMap_; }
 
         __declspec (property(get=get_securitySettings)) Transport::SecuritySettings const& SecuritySettings;
         Transport::SecuritySettings const& get_securitySettings() const;
@@ -128,8 +130,8 @@ namespace Reliability
         std::wstring nodeUpgradeDomainId_;
         std::vector<Common::Uri> nodeFaultDomainIds_;
         std::map<std::wstring, std::wstring> nodePropertyMap_;
-        std::map<std::wstring, uint> nodeCapacityRatioMap_;
-        std::map<std::wstring, uint> nodeCapacityMap_;
+        std::map<std::wstring, unsigned int> nodeCapacityRatioMap_;
+        std::map<std::wstring, unsigned int> nodeCapacityMap_;
         std::wstring replicatorAddress_;
         Transport::SecuritySettings securitySettings_;
 
@@ -197,10 +199,10 @@ namespace Reliability
 
         //we use this to change ServiceFabric to servicefabric rg metric prefix
         //other metrics or rg metrics with correct prefix are just copied
-        void PopulateMetricsAdjustRG(std::map<std::wstring, uint> & capacitiesAdjust, std::map<std::wstring, uint> const & capacitiesBase) const;
+        void PopulateMetricsAdjustRG(std::map<std::wstring, unsigned int> & capacitiesAdjust, std::map<std::wstring, unsigned int> const & capacitiesBase) const;
 
         // check and read node capacities from LRM
         void RefreshNodeCapacity();
-        void ProcessRGMetrics(std::wstring const& resourceName, uint64 resourceCapacity);
+        void ProcessRGMetrics(std::wstring const& resourceName, std::uint64_t resourceCapacity);
     };
 }

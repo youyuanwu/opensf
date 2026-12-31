@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 
@@ -281,7 +280,7 @@ void NodeAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common:
         stateFlags_);
 }
 
-void NodeAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
+void NodeAttributesStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->NodeAttributesStoreDataTrace(
         contextSequenceId,

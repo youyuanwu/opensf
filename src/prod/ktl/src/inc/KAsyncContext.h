@@ -14,6 +14,8 @@
 --*/
 
 #pragma once
+
+#include <cstdint>
 #include <mutex>
 #include <KtlTrackedMutex.h>
 
@@ -1173,19 +1175,19 @@ namespace ktl
     // Common state-machine state helper for Awaitable<> implementations
     class AwaitableState
     {
-        static constexpr uint32_t ReadyBit = 1u << 0;
-        static constexpr uint32_t SuspendedBit = 1u << 1;
-        static constexpr uint32_t FinalHeldBit = 1u << 2;
-        static constexpr uint32_t CalloutBit = 1u << 3;
-        static constexpr uint32_t AwaitSuspendBit = 1u << 4;
-        static constexpr uint32_t ResumedBit = 1u << 5;
-        static constexpr uint32_t UnusedBits = ~(ReadyBit | SuspendedBit | FinalHeldBit |
+        static constexpr std::uint32_t ReadyBit = 1u << 0;
+        static constexpr std::uint32_t SuspendedBit = 1u << 1;
+        static constexpr std::uint32_t FinalHeldBit = 1u << 2;
+        static constexpr std::uint32_t CalloutBit = 1u << 3;
+        static constexpr std::uint32_t AwaitSuspendBit = 1u << 4;
+        static constexpr std::uint32_t ResumedBit = 1u << 5;
+        static constexpr std::uint32_t UnusedBits = ~(ReadyBit | SuspendedBit | FinalHeldBit |
             CalloutBit | AwaitSuspendBit | ResumedBit);
-        std::atomic<uint32_t> _StateValue{0};
+        std::atomic<std::uint32_t> _StateValue{0};
 
-        explicit AwaitableState(uint32_t bits) : _StateValue(bits) {}
+        explicit AwaitableState(std::uint32_t bits) : _StateValue(bits) {}
 
-        bool TrySetBitsWhileNot(uint32_t bits, uint32_t excluded, AwaitableState* ResultOnTrue = nullptr)
+        bool TrySetBitsWhileNot(std::uint32_t bits, std::uint32_t excluded, AwaitableState* ResultOnTrue = nullptr)
         {
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
             bool didSpin = false;

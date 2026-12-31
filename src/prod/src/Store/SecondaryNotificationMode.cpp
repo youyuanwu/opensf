@@ -27,7 +27,7 @@ namespace Store
                 case NonBlockingQuorumAcked: w << "NonBlockingQuorumAcked"; return;
                 case BlockSecondaryAck: w << "BlockSecondaryAck"; return;
             }
-            w << "SecondaryNotificationMode(" << static_cast<uint>(e) << ')';
+            w << "SecondaryNotificationMode(" << static_cast<unsigned int>(e) << ')';
         }
 
         ENUM_STRUCTURED_TRACE( SecondaryNotificationMode, FirstValidEnum, LastValidEnum )

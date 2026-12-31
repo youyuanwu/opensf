@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class TcpConnection
@@ -96,11 +98,11 @@ namespace Transport
 
         bool IsConfirmed() const override;
 
-        bool Validate(uint64 instanceLowerBound, Common::StopwatchTime now) override;
+        bool Validate(std::uint64_t instanceLowerBound, Common::StopwatchTime now) override;
 
-        void SetRecvLimit(uint32 messageSizeLimit) override;
-        void SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit) override;
-        uint32 BytesPendingForSend() const override;
+        void SetRecvLimit(std::uint32_t messageSizeLimit) override;
+        void SetSendLimits(std::uint32_t messageSizeLimit, std::uint32_t sendQueueLimit) override;
+        std::uint32_t BytesPendingForSend() const override;
         size_t MessagesPendingForSend() const override;
 
         size_t IncomingFrameSizeLimit() const override { return maxIncomingFrameSizeInBytes_; }
@@ -118,10 +120,10 @@ namespace Transport
 
         Common::ErrorCode EnableKeepAliveIfNeeded(Common::Socket const & socket, Common::TimeSpan keepAliveTimeout);
 
-        static uint64 GetObjCount();
-        static uint64 OutgoingConnectionCount();
+        static std::uint64_t GetObjCount();
+        static std::uint64_t OutgoingConnectionCount();
 
-        static uint64 ConnectionFailureCount();
+        static std::uint64_t ConnectionFailureCount();
         static void Test_ResetConnectionFailureCount();
 
 #ifdef DBG
@@ -147,7 +149,7 @@ namespace Transport
         void ConnectComplete(Common::ErrorCode const & error);
         void CancelOpenTimer();
         void ResolveTargetHostName();
-        bool ValidateInstanceChl(uint64 instanceLowerBound) const;
+        bool ValidateInstanceChl(std::uint64_t instanceLowerBound) const;
         bool IsIdleTooLongChl(Common::StopwatchTime now) const;
         bool IsSendStuck(Common::StopwatchTime now) const;
         void CheckReceiveMissing_CallerHoldingLock(Common::StopwatchTime now);
@@ -183,7 +185,7 @@ namespace Transport
         void DisableIncomingFrameSizeLimit();
         void DisableOutgoingFrameSizeLimit();
         bool TrySetOutgoingFrameSizeLimit(size_t value, bool force = false);
-        static size_t ToInternalFrameSizeLimit(uint value);
+        static size_t ToInternalFrameSizeLimit(unsigned int value);
 
         std::wstring ToStringChl() const;
 
@@ -251,13 +253,13 @@ namespace Transport
 
         std::wstring const traceId_;
         Common::Guid listenSideNonce_; // for duplicate connection elimination
-        uint64 instance_;
+        std::uint64_t instance_;
         Common::Endpoint groupId_;
 
         size_t maxIncomingFrameSizeInBytes_ = TcpFrameHeader::FrameSizeHardLimit();
         size_t maxOutgoingFrameSizeInBytes_ = TcpFrameHeader::FrameSizeHardLimit();
-        const uint32 receiveChunkSize_;
-        uint32 receiveBufferToReserve_ = 0;
+        const std::uint32_t receiveChunkSize_;
+        std::uint32_t receiveBufferToReserve_ = 0;
 
         std::unique_ptr<SendBuffer> sendBuffer_;
         std::unique_ptr<ReceiveBuffer> receiveBuffer_;
@@ -274,9 +276,9 @@ namespace Transport
         void RegisterEvtLoopOut();
         void UnregisterEvtLoopIn(bool waitForCallback);
         void UnregisterEvtLoopOut(bool waitForCallback);
-        void ReadEvtCallback(int sd, uint events);
-        void WriteEvtCallback(int sd, uint events);
-        bool SocketErrorReported(int sd, uint events);
+        void ReadEvtCallback(int sd, unsigned int events);
+        void WriteEvtCallback(int sd, unsigned int events);
+        bool SocketErrorReported(int sd, unsigned int events);
         void OnSocketWriteEvt();
         int get_iov_count(size_t bufferCount);
 
@@ -322,8 +324,8 @@ namespace Transport
             MessageId Id;
             Actor::Enum Actor;
         } lastReceivedMessages_[2];
-        uint lastReceivedIndex_ = 0;
-        uint dispatchCountForThisReceive_;
+        unsigned int lastReceivedIndex_ = 0;
+        unsigned int dispatchCountForThisReceive_;
 
         ReadyCallback readyCallback_;
 

@@ -16,7 +16,6 @@
 #include "Common/AssertWF.h"
 #include "Common/Atomics.h"
 #include "Common/ByteBuffer.h"
-#include "Common/IntegerTypes.h"
 #include "Common/IoBuffers.h"
 #include "Common/TracePointer.h"
 
@@ -207,10 +206,10 @@ namespace Common
         {
             static void* Track(void* obj);
             static void* Untrack(void* obj);
-            static uint64 ObjCount();
+            static std::uint64_t ObjCount();
         };
 
-        uint64 CryptObjTracker::ObjCount()
+        std::uint64_t CryptObjTracker::ObjCount()
         {
             return cryptObjCount.load();
         }
@@ -277,7 +276,7 @@ namespace Common
     }
 
     template <typename T>
-    uint64 CryptObjContext<T>::ObjCount()
+    std::uint64_t CryptObjContext<T>::ObjCount()
     {
         return CryptObjTracker::ObjCount();
     }

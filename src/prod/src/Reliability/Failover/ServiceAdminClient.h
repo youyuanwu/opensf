@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceAdminClient
@@ -55,7 +57,7 @@ namespace Reliability
         Common::AsyncOperationSPtr BeginDeleteService(
             std::wstring const & serviceName,
             bool const isForce,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Transport::FabricActivityHeader const & activityHeader,
             Common::TimeSpan timespan,
             Common::AsyncCallback const & callback,

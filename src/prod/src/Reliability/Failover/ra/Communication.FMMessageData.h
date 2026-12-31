@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -25,7 +27,7 @@ namespace Reliability
                 {
                 }
 
-                FMMessageData(FMMessageStage::Enum messageStage, Reliability::FailoverUnitInfo && ftInfo, bool isInDroppedList, int64 msgSequenceNumber) :
+                FMMessageData(FMMessageStage::Enum messageStage, Reliability::FailoverUnitInfo && ftInfo, bool isInDroppedList, std::int64_t msgSequenceNumber) :
                     messageStage_(messageStage),
                     replicaUpBody_(std::make_pair(std::move(ftInfo), isInDroppedList)),
                     sequenceNumber_(msgSequenceNumber)
@@ -33,7 +35,7 @@ namespace Reliability
                     AssertIfNotReplicaUpBodyType(messageStage_);
                 }
 
-                FMMessageData(FMMessageStage::Enum messageStage, ReplicaMessageBody && body, int64 msgSequenceNumber) :
+                FMMessageData(FMMessageStage::Enum messageStage, ReplicaMessageBody && body, std::int64_t msgSequenceNumber) :
                     messageStage_(messageStage),
                     replicaMessageBody_(std::move(body)),
                     sequenceNumber_(msgSequenceNumber)
@@ -65,8 +67,8 @@ namespace Reliability
                 __declspec(property(get = get_FMMessageStage)) FMMessageStage::Enum FMMessageStage;
                 FMMessageStage::Enum get_FMMessageStage() const { return messageStage_; }
 
-                __declspec(property(get = get_SequenceNumber)) int64 SequenceNumber;
-                int64 get_SequenceNumber() const { return sequenceNumber_; }
+                __declspec(property(get = get_SequenceNumber)) std::int64_t SequenceNumber;
+                std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
                 ReplicaUpElement TakeReplicaUp()
                 {
@@ -99,7 +101,7 @@ namespace Reliability
 
                 ReplicaUpElement replicaUpBody_;
                 ReplicaMessageBody replicaMessageBody_;
-                int64 sequenceNumber_;
+                std::int64_t sequenceNumber_;
             };
         }
     }

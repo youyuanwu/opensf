@@ -77,7 +77,7 @@ void FailoverUnitProxy::ReplicatorOnDataLossAsyncOperation::OnStart(AsyncOperati
     }
 }
 
-ProxyErrorCode FailoverUnitProxy::ReplicatorOnDataLossAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, int64 & lastLSN)
+ProxyErrorCode FailoverUnitProxy::ReplicatorOnDataLossAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, std::int64_t & lastLSN)
 {
     auto thisPtr = AsyncOperation::End<FailoverUnitProxy::ReplicatorOnDataLossAsyncOperation>(asyncOperation);
     lastLSN = thisPtr->lastLSN_;
@@ -152,7 +152,7 @@ ErrorCode FailoverUnitProxy::ReplicatorOnDataLossAsyncOperation::HandleStateChan
         This could be done by adding GetStatus as an action to the list and looking at 
         the catchup result and executing that action and terminating that list there
     */
-    int64 firstLSN = 0;
+    std::int64_t firstLSN = 0;
     auto errorCode = owner_.ReplicatorGetStatus(firstLSN, lastLSN_);
     if (!errorCode.IsSuccess())
     {

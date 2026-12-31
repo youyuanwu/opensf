@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class DoReconfigurationMessageBody : public ConfigurationMessageBody
@@ -37,7 +39,7 @@ namespace Reliability
         Common::TimeSpan get_Phase0Duration() const { return phase0Duration_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_01(phase0Duration_);
 

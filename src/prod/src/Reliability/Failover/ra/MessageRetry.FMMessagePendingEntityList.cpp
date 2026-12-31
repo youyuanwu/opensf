@@ -164,7 +164,7 @@ AsyncOperationSPtr FMMessagePendingEntityList::BeginUpdateEntitiesAfterSend(
 
     for (size_t i = 0; i < enumerationResult.Count; i++)
     {
-        int64 sequenceNumber = enumerationResult.Messages[i].Message.SequenceNumber;
+        std::int64_t sequenceNumber = enumerationResult.Messages[i].Message.SequenceNumber;
 
         auto processor = [now, sequenceNumber](HandlerParameters & handlerParameters, JobItemContextBase & )
         {

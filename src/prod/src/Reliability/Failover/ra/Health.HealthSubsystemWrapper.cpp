@@ -107,8 +107,8 @@ void IHealthSubsystemWrapper::EnqueueReplicaHealthAction(
     ReplicaHealthEvent::Enum type,
     FailoverUnitId const & ftId,
     bool isStateful,
-    uint64 replicaId,
-    uint64 instanceId,
+    std::uint64_t replicaId,
+    std::uint64_t instanceId,
     StateMachineActionQueue & queue,
     IHealthDescriptorSPtr const & reportDescriptor)
 {
@@ -148,8 +148,8 @@ ErrorCode HealthSubsystemWrapper::ReportReplicaEvent(
     ReplicaHealthEvent::Enum type,
     FailoverUnitId const & ftId,
     bool isStateful,
-    uint64 replicaId,
-    uint64 instanceId,
+    std::uint64_t replicaId,
+    std::uint64_t instanceId,
     HealthReportDescriptorBase const & reportDescriptor)
 {
     if (!isHealthReportingEnabled_)

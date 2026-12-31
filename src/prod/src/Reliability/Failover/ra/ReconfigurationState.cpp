@@ -291,7 +291,7 @@ string ReconfigurationState::AddField(Common::TraceEvent & traceEvent, string co
 
 void ReconfigurationState::FillEventData(Common::TraceEventContext & context) const
 {
-    context.WriteCopy<uint>(static_cast<uint>(stage_));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(stage_));
 }
 
 void ReconfigurationState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const

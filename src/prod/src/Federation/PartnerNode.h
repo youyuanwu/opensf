@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class FederationPartnerNodeHeader;
@@ -46,7 +48,7 @@ namespace Federation
         //
         PartnerNode(
             NodeId const& id,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             std::wstring const & address,
             std::wstring const & leaseAgentAddress,
             Common::Uri const & nodeFaultDomainId,
@@ -66,7 +68,7 @@ namespace Federation
         __declspec (property(get=getNodeInstance)) NodeInstance const & Instance;
         __declspec (property(get=getAddress, put=setAddress)) std::wstring const & Address;
         __declspec (property(get=getLeaseAgentAddress)) std::wstring const & LeaseAgentAddress;
-        __declspec (property(get=getLeaseAgentInstanceId)) int64 LeaseAgentInstanceId;
+        __declspec (property(get=getLeaseAgentInstanceId)) std::int64_t LeaseAgentInstanceId;
         __declspec (property(get=getPhase,put=setPhase)) NodePhase::Enum Phase;
         __declspec (property(get=getTarget)) Transport::ISendTarget::SPtr const & Target;
         __declspec (property(get=getIsRouting)) bool IsRouting;
@@ -93,7 +95,7 @@ namespace Federation
         void setAddress(std::wstring const & value) {address_ = value;}
         bool getIsRouting() const {return phase_ == NodePhase::Routing;}
         std::wstring const & getLeaseAgentAddress() const {return leaseAgentAddress_;}
-        int64 getLeaseAgentInstanceId() const {return leaseAgentInstanceId_;}
+        std::int64_t getLeaseAgentInstanceId() const {return leaseAgentInstanceId_;}
         bool getIsAvailable() const {return phase_ == NodePhase::Inserting || phase_ == NodePhase::Routing;}
         bool getIsShutdown() const {return phase_ == NodePhase::Shutdown;}
         bool getIsUnknown() const;
@@ -130,7 +132,7 @@ namespace Federation
             target_ = std::move(target);
         }
 
-        void SetLeaseAgentInstanceId(int64 instanceId)
+        void SetLeaseAgentInstanceId(std::int64_t instanceId)
         {
             leaseAgentInstanceId_ = instanceId;
         }
@@ -148,7 +150,7 @@ namespace Federation
         std::wstring address_; // The listener address for this partner node.
         std::wstring leaseAgentAddress_; // The listener address for the lease agent of this partner node.
         Common::Uri nodeFaultDomainId_; // The fault domain setting of this partner node.
-        int64 leaseAgentInstanceId_; // Instance of the lease agent.
+        std::int64_t leaseAgentInstanceId_; // Instance of the lease agent.
         std::wstring idString_;
         Common::StopwatchTime lastUpdated_; // Last time phase changed.
         mutable Common::StopwatchTime lastAccessed_; // Last time accessed from routing table.

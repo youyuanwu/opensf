@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -19,12 +18,12 @@ LoadEntry::LoadEntry()
 {
 }
 
-LoadEntry::LoadEntry(size_t metricCount, int64 value)
+LoadEntry::LoadEntry(size_t metricCount, std::int64_t value)
 {
     values_.resize(metricCount, value);
 }
 
-LoadEntry::LoadEntry(vector<int64> && values)
+LoadEntry::LoadEntry(vector<std::int64_t> && values)
     : values_(move(values))
 {
 }

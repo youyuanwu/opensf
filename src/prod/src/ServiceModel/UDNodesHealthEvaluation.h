@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class UDNodesHealthEvaluation
@@ -19,7 +21,7 @@ namespace ServiceModel
             FABRIC_HEALTH_STATE aggregatedHealthState,
             std::wstring const & upgradeDomainName,
             HealthEvaluationList && unhealthyEvaluations,
-            uint32 totalCount,
+            std::uint32_t totalCount,
             unsigned char maxPercentUnhealthyNodes);
 
         UDNodesHealthEvaluation(UDNodesHealthEvaluation && other) = default;
@@ -31,8 +33,8 @@ namespace ServiceModel
          __declspec(property(get=get_UpgradeDomainName)) std::wstring const & UpgradeDomainName;
         std::wstring const & get_UpgradeDomainName() const { return upgradeDomainName_; }
         
-        __declspec(property(get=get_TotalCount)) uint32 TotalCount;
-        uint32 get_TotalCount() const { return totalCount_; }
+        __declspec(property(get=get_TotalCount)) std::uint32_t TotalCount;
+        std::uint32_t get_TotalCount() const { return totalCount_; }
 
         virtual void SetDescription() override;
 
@@ -62,7 +64,7 @@ namespace ServiceModel
     private:
         std::wstring upgradeDomainName_;
         unsigned char maxPercentUnhealthyNodes_;
-        uint32 totalCount_;
+        std::uint32_t totalCount_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( UDNodesHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_NODES )

@@ -5,6 +5,7 @@
 
 #pragma once 
 
+#include <cstdint>
 #include "Reliability/Failover/common/RSMessage.h"
 #include "TestNodeWrapper.h"
 
@@ -72,9 +73,9 @@ namespace Naming
 
             void IncrementFMVersion();
 
-            int64 GetFMVersion();
+            std::int64_t GetFMVersion();
 
-            int64 GetCuidFMVersion(Reliability::ConsistencyUnitId const & cuid) const;
+            std::int64_t GetCuidFMVersion(Reliability::ConsistencyUnitId const & cuid) const;
             void IncrementCuidFMVersion(Reliability::ConsistencyUnitId const & cuid);
 
             static SystemServices::SystemServiceLocation CreateStoreServiceLocation(Federation::NodeInstance const &, Common::Guid const & partitionId);
@@ -96,9 +97,9 @@ namespace Naming
             Reliability::FederationWrapper federationWrapper_;
             std::map<std::wstring, std::vector<Reliability::ConsistencyUnitId>> services_;
             std::map<std::wstring, Reliability::ServiceDescription> serviceDescriptions_;
-            int64 fmVersion_;
+            std::int64_t fmVersion_;
 
-            std::map<Reliability::ConsistencyUnitId, std::pair<std::wstring, int64>> partitionLocations_;
+            std::map<Reliability::ConsistencyUnitId, std::pair<std::wstring, std::int64_t>> partitionLocations_;
         };
 
         typedef std::shared_ptr<FauxFM> FauxFMSPtr;

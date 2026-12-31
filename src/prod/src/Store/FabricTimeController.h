@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class FabricTimeController
@@ -17,7 +19,7 @@ namespace Store
     public:
         FabricTimeController(/* [in] */ ReplicatedStore & replicatedStore);
         virtual ~FabricTimeController();
-        Common::ErrorCode GetCurrentStoreTime(/* [out] */ int64 & currentStoreTime);
+        Common::ErrorCode GetCurrentStoreTime(/* [out] */ std::int64_t & currentStoreTime);
         void Start(bool setCancelWait = false);
         void Cancel();
 

@@ -5,11 +5,13 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     namespace ActivatorRequestorType
     {
-        enum Enum : uint32
+        enum Enum : std::uint32_t
         {
             FabricNode = 0,
             ContainerActivatorService = 1
@@ -28,17 +30,17 @@ namespace Hosting2
             ActivatorRequestorType::Enum requestorType,
             std::wstring const & requestorId,
             std::wstring const & callbackAddress,
-            uint32 processId,
-            int32 obtainToken,
-            uint64 nodeInstanceId = 0);
+            std::uint32_t processId,
+            std::int32_t obtainToken,
+            std::uint64_t nodeInstanceId = 0);
 
         ~ActivatorRequestor();
 
         __declspec(property(get=get_RequestorId)) std::wstring const& RequestorId;
         std::wstring const& get_RequestorId() const { return requestorId_; }
 
-        __declspec(property(get=get_ProcessId)) uint32 ProcessId;
-        uint32 get_ProcessId() const { return processId_; }
+        __declspec(property(get=get_ProcessId)) std::uint32_t ProcessId;
+        std::uint32_t get_ProcessId() const { return processId_; }
 
         __declspec(property(get=get_CallbackAddress)) std::wstring const& CallbackAddress;
         std::wstring const& get_CallbackAddress() const { return callbackAddress_; }
@@ -52,8 +54,8 @@ namespace Hosting2
         __declspec(property(get=get_ProcessActivationManager)) ProcessActivationManager & ActivationManager;
         ProcessActivationManager & get_ProcessActivationManager() { return this->activatorHolder_.RootedObject; }
 
-        __declspec(property(get = get_NodeInstanceId)) uint64 NodeInstanceId;
-        uint64 get_NodeInstanceId() const { return nodeInstanceId_; }
+        __declspec(property(get = get_NodeInstanceId)) std::uint64_t NodeInstanceId;
+        std::uint64_t get_NodeInstanceId() const { return nodeInstanceId_; }
 
     protected:
         // ****************************************************
@@ -70,8 +72,8 @@ namespace Hosting2
 
     private:
         std::wstring requestorId_;
-        uint32 processId_;
-        int32 obtainToken_;
+        std::uint32_t processId_;
+        std::int32_t obtainToken_;
         Common::ProcessWaitSPtr processMonitor_;
         std::wstring callbackAddress_;
         Common::AccessTokenSPtr accessTokenRestricted_;
@@ -79,7 +81,7 @@ namespace Hosting2
         ProcessActivationManagerHolder const activatorHolder_;
         FabricHostClientProcessTerminationCallback terminationCallback_;
         ActivatorRequestorType::Enum requestorType_;
-        uint64 nodeInstanceId_;
+        std::uint64_t nodeInstanceId_;
     };
 
 }

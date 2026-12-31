@@ -46,7 +46,7 @@ namespace Management
             
             bool const useSimpleTx_;
             Common::TimeoutHelper timeoutHelper_;
-            uint failureCount_;
+            unsigned int failureCount_;
             Common::ExclusiveLock lock_;
             Common::TimerSPtr retryTimer_;
             bool canceled_;

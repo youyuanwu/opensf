@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/SizeEstimationMacros.h"
@@ -106,7 +105,7 @@ ErrorCode ServicePlacementPolicyDescription::Equals(ServicePlacementPolicyDescri
     return ErrorCode::Success();
 }
 
-void ServicePlacementPolicyDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServicePlacementPolicyDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->ServicePlacementPolicyDescription(
         contextSequenceId,

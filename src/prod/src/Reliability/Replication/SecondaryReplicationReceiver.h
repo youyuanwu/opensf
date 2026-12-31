@@ -62,8 +62,8 @@ namespace Reliability
             
             static std::wstring GetHealthReportWarningDescription(
                 /* [in] */ OperationQueueUPtr const & queue,
-                /* [in] */ uint const & queueUsage,
-                /* [in] */ uint const & queueUsageThreshold);
+                /* [in] */ unsigned int const & queueUsage,
+                /* [in] */ unsigned int const & queueUsageThreshold);
 
             void DiscardOutOfOrderOperations();
 

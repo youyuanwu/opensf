@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/HostContextTypes.h"
@@ -195,10 +196,10 @@ export namespace Hosting2::OperationState
 
 export namespace Hosting2
 {
-    inline constexpr uint32 GenericAllAccess = opensf::abi::GenericAll;
-    inline constexpr uint32 ShareReadExecuteAccess = opensf::abi::GenericRead | opensf::abi::GenericExecute;
-    inline constexpr uint32 FileReadAccess = opensf::abi::FileGenericRead;
-    inline constexpr uint32 FileAllAccess = opensf::abi::FileAllAccess;
+    inline constexpr std::uint32_t GenericAllAccess = opensf::abi::GenericAll;
+    inline constexpr std::uint32_t ShareReadExecuteAccess = opensf::abi::GenericRead | opensf::abi::GenericExecute;
+    inline constexpr std::uint32_t FileReadAccess = opensf::abi::FileGenericRead;
+    inline constexpr std::uint32_t FileAllAccess = opensf::abi::FileAllAccess;
     inline constexpr auto AnonymousSidType = WELL_KNOWN_SID_TYPE::WinAnonymousSid;
     inline constexpr auto EveryoneSidType = WELL_KNOWN_SID_TYPE::WinWorldSid;
 

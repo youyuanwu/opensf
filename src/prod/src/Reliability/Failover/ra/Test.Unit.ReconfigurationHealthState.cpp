@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
@@ -97,8 +98,8 @@ protected:
     bool TestCleanup();
 
     ReconfigurationHealthState rhs_;
-    int64 localReplicaId_;
-    int64 localReplicaInstanceId_;
+    std::int64_t localReplicaId_;
+    std::int64_t localReplicaInstanceId_;
     ReplicaStoreHolder holder_;
     ReconfigurationStuckHealthReportDescriptorFactory factory_;
     ScenarioTestHolder scenarioTest_;

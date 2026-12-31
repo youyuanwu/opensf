@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "EngineTypes.h"
 #include "IFailoverManager.h"
 #include "PlacementAndLoadBalancingTestHelper.h"
@@ -47,8 +49,8 @@ namespace PlacementAndLoadBalancingUnitTest
         __declspec(property(get = get_PLBTestHelper)) Reliability::LoadBalancingComponent::PlacementAndLoadBalancingTestHelper & PLBTestHelper;
         Reliability::LoadBalancingComponent::PlacementAndLoadBalancingTestHelper & get_PLBTestHelper() { return *plbTestHelper_; }
 
-        __declspec(property(get = get_NumberOfUpdatesFromPLB)) uint64 const & numberOfUpdatesFromPLB;
-        uint64 const & get_NumberOfUpdatesFromPLB() const { return numberOfUpdatesFromPLB_; }
+        __declspec(property(get = get_NumberOfUpdatesFromPLB)) std::uint64_t const & numberOfUpdatesFromPLB;
+        std::uint64_t const & get_NumberOfUpdatesFromPLB() const { return numberOfUpdatesFromPLB_; }
 
         virtual void ProcessFailoverUnitMovements(std::map<Common::Guid, Reliability::LoadBalancingComponent::FailoverUnitMovement> && moveActions, Reliability::LoadBalancingComponent::DecisionToken && dToken);
 
@@ -85,7 +87,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Number of times plb calls fm->ProcessFailoverUnitMovements()
         // If batch placement is not used, then this number is equal to the number of service domains with at least one move
         // otherwise, it's equal to the total number of placement batches with at least one move
-        uint64 numberOfUpdatesFromPLB_;
+        std::uint64_t numberOfUpdatesFromPLB_;
 
         std::vector<Reliability::LoadBalancingComponent::ReplicaDescription>::iterator GetReplicaIterator(
             std::vector<Reliability::LoadBalancingComponent::ReplicaDescription> & replicas,

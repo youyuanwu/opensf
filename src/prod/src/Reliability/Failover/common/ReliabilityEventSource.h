@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
 #define DECLARE_RELIABILITY_STRUCTURED_TRACE(trace_name, ...) Common::TraceEventWriter<__VA_ARGS__> trace_name
@@ -13,73 +15,73 @@ namespace Reliability
     {
     public:
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ServiceDescription,
-            uint16,
+            std::uint16_t,
             std::wstring,
             std::wstring,
             std::wstring,
             ServiceModel::ServicePackageVersionInstance,
-            int32,
-            int32,
-            int32,
+            std::int32_t,
+            std::int32_t,
+            std::int32_t,
             std::wstring);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ReplicaDescription,
-            uint16,
+            std::uint16_t,
             std::wstring,
             Federation::NodeInstance,
-            int64,
-            int64,
-            int64,
-            int64,
+            std::int64_t,
+            std::int64_t,
+            std::int64_t,
+            std::int64_t,
             ServiceModel::ServicePackageVersionInstance);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ReplicaMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
-            uint64,
+            std::uint64_t,
             Reliability::ReplicaDescription,
             std::wstring,
             std::wstring,
-            int32,
-            int32,
-            uint64);
+            std::int32_t,
+            std::int32_t,
+            std::uint64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ReplicaReplyMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
             Reliability::ReplicaDescription,
             Common::ErrorCode);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ConfigurationMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
-            uint64,
+            std::uint64_t,
             std::vector<Reliability::ReplicaDescription>);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ConfigurationReplyMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
             std::vector<Reliability::ReplicaDescription>,
             Common::ErrorCode);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(FailoverUnitMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(FailoverUnitReplyMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
             Common::ErrorCode);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ReplicaInfo,
-            uint16,
+            std::uint16_t,
             std::wstring,
             std::wstring,
             std::wstring,
             Reliability::ReplicaDescription);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(FailoverUnitInfo,
-            uint16,
+            std::uint16_t,
             Common::Guid,
             int,
             int,
@@ -91,124 +93,124 @@ namespace Reliability
             std::vector<Reliability::ReplicaInfo>);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeUpAckMessageBody,
-            uint16,
+            std::uint16_t,
             bool,
-            int64,
+            std::int64_t,
             Common::FabricVersionInstance,
             std::vector<Reliability::UpgradeDescription>);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ReplicaUpMessageBody,
-            uint16,
+            std::uint16_t,
             bool,
             bool,
             std::vector<Reliability::FailoverUnitInfo>,
             std::vector<Reliability::FailoverUnitInfo>);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(UpgradeDescription,
-            uint16,
+            std::uint16_t,
             ServiceModel::ApplicationUpgradeSpecification);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ReplicaListMessageBody,
-            uint16,
+            std::uint16_t,
             std::wstring);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ReportFaultMessageBody,
-            uint16,
+            std::uint16_t,
             Reliability::FailoverUnitDescription,
             Reliability::ReplicaDescription,
             Reliability::FaultType::Trace,
             Common::ActivityDescription);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(FailoverUnitId,
-            uint16,
+            std::uint16_t,
             Common::Guid);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(DeactivateMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
-            uint64,
+            std::uint64_t,
             std::vector<Reliability::ReplicaDescription>,
             bool,
             Reliability::ReplicaDeactivationInfo);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(DoReconfigurationMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
-            uint64,
+            std::uint64_t,
             std::vector<Reliability::ReplicaDescription>,
             Common::TimeSpan);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(SystemServiceLocation,
-            uint16,
+            std::uint16_t,
             Federation::NodeInstance,
             Common::Guid,
-            int64,
-            int64);
+            std::int64_t,
+            std::int64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(StatefulServiceReplicaSetTrace,
-            uint16,
+            std::uint16_t,
             std::wstring,
             std::wstring,
-            int64);
+            std::int64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(StatelessServiceReplicaSetTrace,
-            uint16,
+            std::uint16_t,
             std::wstring,
-            int64);
+            std::int64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeFabricUpgradeReplyMessageBody,
-            uint16,
+            std::uint16_t,
             Common::FabricVersionInstance);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeUpdateServiceReplyMessageBody,
-            uint16,
+            std::uint16_t,
             std::wstring,
-            uint64,
-            uint64);
+            std::uint64_t,
+            std::uint64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeActivateRequestMessageBody,
-            uint16,
-            int64,
+            std::uint16_t,
+            std::int64_t,
             Reliability::FailoverManagerId);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeDeactivateRequestMessageBody,
-            uint16,
-            int64,
+            std::uint16_t,
+            std::int64_t,
             Reliability::FailoverManagerId);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeActivateReplyMessageBody,
-            uint16,
-            int64);
+            std::uint16_t,
+            std::int64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeDeactivateReplyMessageBody,
-            uint16,
-            int64);
+            std::uint16_t,
+            std::int64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(NodeUpgradeReplyMessageBody,
-            uint16,
+            std::uint16_t,
             ServiceModel::ApplicationIdentifier,
-            uint64,
+            std::uint64_t,
             Reliability::ReplicaUpMessageBody);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(GetLSNReplyMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
             Reliability::ReplicaDescription,
             Reliability::ReplicaDeactivationInfo,
             Common::ErrorCode);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(RAReplicaMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
-            uint64,
+            std::uint64_t,
             Reliability::ReplicaDescription,
             Reliability::ServiceDescription,
             Reliability::ReplicaDeactivationInfo);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ActivateMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
-            uint64,
+            std::uint64_t,
             std::vector<Reliability::ReplicaDescription>,
             Reliability::ReplicaDeactivationInfo);
 
@@ -238,7 +240,7 @@ namespace Reliability
             Common::ActivityId,
             std::wstring,
             bool,
-            uint64);
+            std::uint64_t);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(EndDeleteService,
             Common::ActivityId,
@@ -325,32 +327,32 @@ namespace Reliability
             Common::ErrorCode);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ServiceTypeInfo,
-            uint16,
+            std::uint16_t,
             ServiceModel::VersionedServiceTypeIdentifier,
             std::wstring);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ServiceTypeNotificationRequestMessageBody,
-            uint16,
+            std::uint16_t,
             std::vector<Reliability::ServiceTypeInfo>);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ServiceTypeNotificationReplyMessageBody,
-            uint16,
+            std::uint16_t,
             std::vector<Reliability::ServiceTypeInfo>);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(DeleteReplicaMessageBody,
-            uint16,
+            std::uint16_t,
             FailoverUnitDescription,
-            uint64,
+            std::uint64_t,
             Reliability::ReplicaDescription,
             Reliability::ServiceDescription,
             bool);
 
         DECLARE_RELIABILITY_STRUCTURED_TRACE(ServiceTableUpdateMessageBody,
-            uint16,
+            std::uint16_t,
             GenerationNumber,
-            uint64,
+            std::uint64_t,
             Common::VersionRangeCollection,
-            int64,
+            std::int64_t,
             bool);
 
         ReliabilityEventSource();

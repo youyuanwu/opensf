@@ -5,7 +5,7 @@
 
 #pragma once 
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -119,20 +119,20 @@ namespace Hosting2
         // Service package change notification
         // ***********************************
 
-        int64 RegisterCodePackageChangeHandler(
+        std::int64_t RegisterCodePackageChangeHandler(
             Common::ComPointer<IFabricCodePackageChangeHandler> const &,
             std::wstring const & sourceId);
-        void UnregisterCodePackageChangeHandler(int64);
+        void UnregisterCodePackageChangeHandler(std::int64_t);
 
-        int64 RegisterConfigurationPackageChangeHandler(
+        std::int64_t RegisterConfigurationPackageChangeHandler(
             Common::ComPointer<IFabricConfigurationPackageChangeHandler> const &,
             std::wstring const & sourceId);
-        void UnregisterConfigurationPackageChangeHandler(int64);
+        void UnregisterConfigurationPackageChangeHandler(std::int64_t);
 
-        int64 RegisterDataPackageChangeHandler(
+        std::int64_t RegisterDataPackageChangeHandler(
             Common::ComPointer<IFabricDataPackageChangeHandler> const &,
             std::wstring const & sourceId);
-        void UnregisterDataPackageChangeHandler(int64);
+        void UnregisterDataPackageChangeHandler(std::int64_t);
 
     private:
 
@@ -212,7 +212,7 @@ namespace Hosting2
         std::vector<std::shared_ptr<PackageChangeHandler<IFabricConfigurationPackageChangeHandler>>> configChangeHandlers_;
         std::vector<std::shared_ptr<PackageChangeHandler<IFabricDataPackageChangeHandler>>> dataChangeHandlers_;
         std::map<std::wstring, Common::ReferencePointer<ITentativeCodePackageActivationContext>> sourcePointers_;
-        int64 nextHandlerId_;
+        std::int64_t nextHandlerId_;
 
         // This data does not change for a notification only upgrade
         Management::ImageModel::RunLayoutSpecification runLayout_;

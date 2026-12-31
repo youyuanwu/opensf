@@ -193,7 +193,7 @@ int TRInternalSettings::LoadGlobalSettingsCallerHoldsLock()
     {
         AcquireExclusiveLock grab(lock_);
 
-        TraceConfigUpdate<int64>(L"ReadAheadCacheSizeInKb", this->readAheadCacheSizeInKb_, globalConfig_->ReadAheadCacheSizeInKb);
+        TraceConfigUpdate<std::int64_t>(L"ReadAheadCacheSizeInKb", this->readAheadCacheSizeInKb_, globalConfig_->ReadAheadCacheSizeInKb);
 
         this->readAheadCacheSizeInKb_ = globalConfig_->ReadAheadCacheSizeInKb;
     });
@@ -206,7 +206,7 @@ int TRInternalSettings::LoadGlobalSettingsCallerHoldsLock()
     {
         AcquireExclusiveLock grab(lock_);
 
-        TraceConfigUpdate<int64>(L"CopyBatchSizeInKb", this->copyBatchSizeInKb_, globalConfig_->CopyBatchSizeInKb);
+        TraceConfigUpdate<std::int64_t>(L"CopyBatchSizeInKb", this->copyBatchSizeInKb_, globalConfig_->CopyBatchSizeInKb);
 
         this->copyBatchSizeInKb_ = globalConfig_->CopyBatchSizeInKb;
     });
@@ -219,7 +219,7 @@ int TRInternalSettings::LoadGlobalSettingsCallerHoldsLock()
     {
         AcquireExclusiveLock grab(lock_);
 
-        TraceConfigUpdate<int64>(L"ProgressVectorMaxEntries", this->progressVectorMaxEntries_, globalConfig_->ProgressVectorMaxEntries);
+        TraceConfigUpdate<std::int64_t>(L"ProgressVectorMaxEntries", this->progressVectorMaxEntries_, globalConfig_->ProgressVectorMaxEntries);
 
         this->progressVectorMaxEntries_ = globalConfig_->ProgressVectorMaxEntries;
     });
@@ -264,7 +264,7 @@ int TRInternalSettings::LoadGlobalSettingsCallerHoldsLock()
     {
         AcquireExclusiveLock grab(lock_);
 
-        TraceConfigUpdate<int64>(
+        TraceConfigUpdate<std::int64_t>(
             L"Test_LogMinDelayIntervalMilliseconds",
             this->test_LogMinDelayIntervalMilliseconds_,
             globalConfig_->Test_LogMinDelayIntervalMilliseconds);
@@ -280,7 +280,7 @@ int TRInternalSettings::LoadGlobalSettingsCallerHoldsLock()
     {
         AcquireExclusiveLock grab(lock_);
 
-        TraceConfigUpdate<int64>(
+        TraceConfigUpdate<std::int64_t>(
             L"Test_LogMaxDelayIntervalMilliseconds",
             this->test_LogMaxDelayIntervalMilliseconds_,
             globalConfig_->Test_LogMaxDelayIntervalMilliseconds);
@@ -348,7 +348,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"CheckpointThresholdInMB",
                 this->checkpointThresholdInMB_,
                 globalConfig_->CheckpointThresholdInMB);
@@ -371,7 +371,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"SlowApiMonitoringDuration",
                 this->slowApiMonitoringDuration_.TotalSeconds(),
                 globalConfig_->SlowApiMonitoringDuration.TotalSeconds());
@@ -394,7 +394,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"MaxAccumulatedBackupLogSizeInMB",
                 this->maxAccumulatedBackupLogSizeInMB_,
                 globalConfig_->MaxAccumulatedBackupLogSizeInMB);
@@ -417,7 +417,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"MinLogSizeInMB",
                 this->minLogSizeInMB_,
                 globalConfig_->MinLogSizeInMB);
@@ -443,7 +443,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"TruncationThresholdFactor",
                 this->truncationThresholdFactor_,
                 globalConfig_->TruncationThresholdFactor);
@@ -466,7 +466,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"ThrottlingThresholdFactor",
                 this->throttlingThresholdFactor_,
                 globalConfig_->ThrottlingThresholdFactor);
@@ -489,7 +489,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"SlowLogIODuration",
                 this->slowLogIODuration_.TotalSeconds(),
                 globalConfig_->SlowLogIODuration.TotalSeconds());
@@ -512,7 +512,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"SlowLogIOCountThreshold",
                 this->slowLogIOCountThreshold_,
                 globalConfig_->SlowLogIOCountThreshold);
@@ -535,7 +535,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"SlowLogIOTimeThreshold",
                 this->slowLogIOTimeThreshold_.TotalSeconds(),
                 globalConfig_->SlowLogIOTimeThreshold.TotalSeconds());
@@ -558,7 +558,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"SlowLogIOHealthReportTTL",
                 this->slowLogIOHealthReportTTL_.TotalSeconds(),
                 globalConfig_->SlowLogIOHealthReportTTL.TotalSeconds());
@@ -581,7 +581,7 @@ int TRInternalSettings::LoadDefaultsForDynamicOverridableSettingsCallerHoldsLock
         {
             AcquireExclusiveLock grab(lock_);
 
-            TraceConfigUpdate<int64>(
+            TraceConfigUpdate<std::int64_t>(
                 L"PeriodicCheckpointTruncationInterval",
                 this->TruncationInterval.TotalSeconds(),
                 globalConfig_->TruncationInterval.TotalSeconds());
@@ -629,7 +629,7 @@ int TRInternalSettings::LoadDefaultsForStaticOverridableSettingsCallerHoldsLock(
     return i;
 }
 
-int64 TRInternalSettings::get_CheckpointThresholdInMB() const
+std::int64_t TRInternalSettings::get_CheckpointThresholdInMB() const
 {
     AcquireReadLock grab(lock_);
     return checkpointThresholdInMB_;
@@ -641,55 +641,55 @@ Common::TimeSpan TRInternalSettings::get_SlowApiMonitoringDuration() const
     return slowApiMonitoringDuration_;
 }
 
-int64 TRInternalSettings::get_MaxAccumulatedBackupLogSizeInMB() const
+std::int64_t TRInternalSettings::get_MaxAccumulatedBackupLogSizeInMB() const
 {
     AcquireReadLock grab(lock_);
     return maxAccumulatedBackupLogSizeInMB_;
 }
 
-int64 TRInternalSettings::get_MinLogSizeInMB() const
+std::int64_t TRInternalSettings::get_MinLogSizeInMB() const
 {
     AcquireReadLock grab(lock_);
     return minLogSizeInMB_;
 }
 
-int64 TRInternalSettings::get_TruncationThresholdFactor() const
+std::int64_t TRInternalSettings::get_TruncationThresholdFactor() const
 {
     AcquireReadLock grab(lock_);
     return truncationThresholdFactor_;
 }
 
-int64 TRInternalSettings::get_ThrottlingThresholdFactor() const
+std::int64_t TRInternalSettings::get_ThrottlingThresholdFactor() const
 {
     AcquireReadLock grab(lock_);
     return throttlingThresholdFactor_;
 }
 
-int64 TRInternalSettings::get_MaxRecordSizeInKB() const
+std::int64_t TRInternalSettings::get_MaxRecordSizeInKB() const
 {
     AcquireReadLock grab(lock_);
     return maxRecordSizeInKB_;
 }
 
-int64 TRInternalSettings::get_MaxStreamSizeInMB() const
+std::int64_t TRInternalSettings::get_MaxStreamSizeInMB() const
 {
     AcquireReadLock grab(lock_);
     return maxStreamSizeInMB_;
 }
 
-int64 TRInternalSettings::get_CopyBatchSizeInKb() const
+std::int64_t TRInternalSettings::get_CopyBatchSizeInKb() const
 {
     AcquireReadLock grab(lock_);
     return copyBatchSizeInKb_;
 }
 
-int64 TRInternalSettings::get_ProgressVectorMaxEntries() const
+std::int64_t TRInternalSettings::get_ProgressVectorMaxEntries() const
 {
     AcquireReadLock grab(lock_);
     return progressVectorMaxEntries_;
 }
 
-int64 TRInternalSettings::get_ReadAheadCacheSizeInKb() const
+std::int64_t TRInternalSettings::get_ReadAheadCacheSizeInKb() const
 {
     AcquireReadLock grab(lock_);
     return readAheadCacheSizeInKb_;
@@ -707,19 +707,19 @@ std::wstring TRInternalSettings::get_DispatchingMode() const
     return dispatchingMode_;
 }
 
-int64 TRInternalSettings::get_TestLogMinDelayIntervalInMilliseconds() const
+std::int64_t TRInternalSettings::get_TestLogMinDelayIntervalInMilliseconds() const
 {
     AcquireReadLock grab(lock_);
     return test_LogMinDelayIntervalMilliseconds_;
 }
 
-int64 TRInternalSettings::get_TestLogMaxDelayIntervalInMilliseconds() const
+std::int64_t TRInternalSettings::get_TestLogMaxDelayIntervalInMilliseconds() const
 {
     AcquireReadLock grab(lock_);
     return test_LogMaxDelayIntervalMilliseconds_;
 }
 
-int64 TRInternalSettings::get_SerializationVersion() const
+std::int64_t TRInternalSettings::get_SerializationVersion() const
 {
     AcquireReadLock grab(lock_);
     return serializationVersion_;
@@ -737,13 +737,13 @@ double TRInternalSettings::get_TestLogDelayProcessExitRatio() const
     return test_LogDelayProcessExitRatio_;
 }
 
-int64 TRInternalSettings::get_MaxWriteQueueDepthInKB() const
+std::int64_t TRInternalSettings::get_MaxWriteQueueDepthInKB() const
 {
     AcquireReadLock grab(lock_);
     return maxWriteQueueDepthInKB_;
 }
 
-int64 TRInternalSettings::get_MaxMetadataSizeInKB() const
+std::int64_t TRInternalSettings::get_MaxMetadataSizeInKB() const
 {
     AcquireReadLock grab(lock_);
     return maxMetadataSizeInKB_;
@@ -779,7 +779,7 @@ Common::TimeSpan TRInternalSettings::get_SlowLogIODuration() const
     return slowLogIODuration_;
 }
 
-int64 TRInternalSettings::get_SlowLogIOCountThreshold() const
+std::int64_t TRInternalSettings::get_SlowLogIOCountThreshold() const
 {
     AcquireReadLock grab(lock_);
     return slowLogIOCountThreshold_;
@@ -797,7 +797,7 @@ Common::TimeSpan TRInternalSettings::get_SlowLogIOHealthReportTTL() const
     return slowLogIOHealthReportTTL_;
 }
 
-int64 TRInternalSettings::get_FlushedRecordsTraceVectorSize() const
+std::int64_t TRInternalSettings::get_FlushedRecordsTraceVectorSize() const
 {
     AcquireReadLock grab(lock_);
     return flushedRecordsTraceVectorSize_;

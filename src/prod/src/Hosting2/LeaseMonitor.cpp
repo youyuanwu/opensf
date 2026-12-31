@@ -38,7 +38,7 @@ LeaseMonitor::LeaseMonitor(
     wstring const & traceId,
     Transport::IpcClient & ipcClient,
     NodeLeaseHandle leaseHandle,
-    int64 initialLeaseExpirationInTicks,
+    std::int64_t initialLeaseExpirationInTicks,
     Common::TimeSpan const leaseDuration,
     bool useDirectLease)
     : RootedObject(root)
@@ -57,7 +57,7 @@ LeaseMonitor::LeaseMonitor(
         WriteInfo(
             TraceType, traceId_,
             "LeaseHandle={0}, LeaseDuration={1}, IPC disabled",
-            (uint64)leaseHandle_,
+            (std::uint64_t)leaseHandle_,
             FederationConfig::GetConfig().LeaseDuration);
     }
     else
@@ -139,7 +139,7 @@ void LeaseMonitor::Close()
     }
 }
 
-bool LeaseMonitor::TryExtendExpiration(int64 newExpiration, int64 & storedExpiration)
+bool LeaseMonitor::TryExtendExpiration(std::int64_t newExpiration, std::int64_t & storedExpiration)
 {
     // A concurrent close (-1) is final, even if the renewal started before Close().
     storedExpiration = expirationInTicks_.load();
@@ -164,8 +164,8 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
 
     if (storedExpiration < 0) return true; //closed
 
-    int32 ttlInMilliseconds = 0;
-    int64 kernelNow = 0;
+    std::int32_t ttlInMilliseconds = 0;
+    std::int64_t kernelNow = 0;
     if (!LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle_, &ttlInMilliseconds, &kernelNow))
     {
         auto error = opensf::os::last_error();
@@ -174,14 +174,14 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
             traceId_,
             "GetLeasingApplicationExpirationTime() failed with {0} on lease handle {1}",
             error,
-            (uint64)leaseHandle_);
+            (std::uint64_t)leaseHandle_);
         return true;
     }
 
     WriteNoise(TraceType, traceId_, "lease will be valid for {0}ms", ttlInMilliseconds);
 
     StopwatchTime newExpiration;
-    if (numeric_limits<int32>::max() == ttlInMilliseconds)
+    if (numeric_limits<std::int32_t>::max() == ttlInMilliseconds)
     {
         auto leaseDuration = FederationConfig::GetConfig().LeaseDuration;
         WriteNoise(TraceType, traceId_, "Lease driver returned MAXLONG TTL, we will use lease timeout {0}", leaseDuration);
@@ -219,7 +219,7 @@ void LeaseMonitor::OnLeaseRequestComplete(AsyncOperationSPtr const & operation, 
         "OnLeaseRequestComplete: requestTime = {0}, ttl = {1}, new newExpiration = {2}",
         requestTime, leaseReply.TTL(), newExpiration);
 
-    int64 storedExpiration;
+    std::int64_t storedExpiration;
     if (TryExtendExpiration(newExpiration.Ticks, storedExpiration))
     {
         SetPollTimer(leaseReply.TTL(), false);

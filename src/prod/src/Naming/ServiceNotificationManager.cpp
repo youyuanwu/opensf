@@ -534,7 +534,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
             auto filters = body.TakeFilters();
 
             GenerationNumber cacheGeneration;
-            int64 lastDeletedEmptyPartitionVersion;
+            std::int64_t lastDeletedEmptyPartitionVersion;
 
             error = this->ConnectClient(
                 activityId,
@@ -570,7 +570,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
             auto partitions = body.TakePartitions();
 
             GenerationNumber cacheGeneration;
-            vector<int64> deletedVersions;
+            vector<std::int64_t> deletedVersions;
 
             error = this->SynchronizeClient(
                 activityId,
@@ -699,7 +699,7 @@ bool ServiceNotificationManager::UnregisterFilter(
     ActivityId const & activityId,
     ClientIdentityHeader const &clientIdentity,
     wstring const & clientId,
-    uint64 filterId)
+    std::uint64_t filterId)
 {
     AcquireWriteLock lock(registrationsLock_);
 
@@ -735,7 +735,7 @@ ErrorCode ServiceNotificationManager::ConnectClient(
     VersionRangeCollectionSPtr && clientVersions,
     vector<ServiceNotificationFilterSPtr> && filters,
     /* [out] */ GenerationNumber & cacheGeneration,
-    /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
+    /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
 {
     WriteInfo(
         TraceComponent, 
@@ -835,7 +835,7 @@ ErrorCode ServiceNotificationManager::SynchronizeClient(
     GenerationNumber const & clientGeneration,
     vector<VersionedConsistencyUnitId> && partitionsToCheck,
     /* [out] */ GenerationNumber & cacheGeneration,
-    /* [out] */ vector<int64> & deletedVersions)
+    /* [out] */ vector<std::int64_t> & deletedVersions)
 {
     serviceTableEntryCache_.GetDeletedVersions(
         clientGeneration,
@@ -1023,7 +1023,7 @@ void ServiceNotificationManager::ProcessServiceNotificationFilters(
     VersionRangeCollectionSPtr const & clientVersions,
     vector<ServiceNotificationFilterSPtr> const & filters,
     /* [out] */ GenerationNumber & cacheGeneration,
-    /* [out] */ int64 & lastDeletedEmptyPartitionVersion)
+    /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion)
 {
     {
         // Searching the cache for missed updates and enqueue of any

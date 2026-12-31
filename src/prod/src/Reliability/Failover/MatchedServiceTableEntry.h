@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // ServiceTableEntry is the class contained in FM broadcasts.
@@ -36,11 +38,11 @@ namespace Reliability
             CachedServiceTableEntrySPtr const &,
             bool matchedPrimaryOnly);
 
-        __declspec(property(get=get_Version)) int64 Version;
-        int64 get_Version() const { return cachedEntry_->Version; }
+        __declspec(property(get=get_Version)) std::int64_t Version;
+        std::int64_t get_Version() const { return cachedEntry_->Version; }
 
-        __declspec(property(get=get_LastPrimaryVersion)) int64 LastPrimaryVersion;
-        int64 get_LastPrimaryVersion() const { return cachedEntry_->LastPrimaryVersion; }
+        __declspec(property(get=get_LastPrimaryVersion)) std::int64_t LastPrimaryVersion;
+        std::int64_t get_LastPrimaryVersion() const { return cachedEntry_->LastPrimaryVersion; }
 
         __declspec(property(get=get_CheckPrimaryChangeOnly)) bool CheckPrimaryChangeOnly;
         bool get_CheckPrimaryChangeOnly() const { return checkPrimaryChangeOnly_; }
@@ -77,6 +79,6 @@ namespace Reliability
     };
 
     typedef std::shared_ptr<MatchedServiceTableEntry> MatchedServiceTableEntrySPtr;
-    typedef std::pair<int64, MatchedServiceTableEntrySPtr> MatchedServiceTableEntryPair;
-    typedef std::map<int64, MatchedServiceTableEntrySPtr> MatchedServiceTableEntryMap;
+    typedef std::pair<std::int64_t, MatchedServiceTableEntrySPtr> MatchedServiceTableEntryPair;
+    typedef std::map<std::int64_t, MatchedServiceTableEntrySPtr> MatchedServiceTableEntryMap;
 }

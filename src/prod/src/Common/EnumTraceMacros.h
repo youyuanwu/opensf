@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 // Definitions for enum implementations that import opensf.common.tracing
 // or include Common/TraceEventWriter.h.
@@ -16,8 +15,8 @@
     } \
     void Trace::FillEventData(Common::TraceEventContext & context) const \
     { \
-        static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-        context.WriteCopy<uint>(static_cast<uint>(enum_)); \
+        static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
+        context.WriteCopy<unsigned int>(static_cast<unsigned int>(enum_)); \
     } \
     Common::Global<Trace::Initializer> Trace::GlobalInitializer = Common::make_global<Trace::Initializer>(); \
     Trace::Initializer::Initializer() \
@@ -30,21 +29,21 @@
     { \
         std::string tmp; \
         Common::StringWriterA(tmp).Write("{0}", (enumValue)); \
-        static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-        Common::TraceProvider::StaticInit_Singleton()->AddMapValue(#enumClassName, static_cast<uint>(enumValue), tmp); \
+        static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
+        Common::TraceProvider::StaticInit_Singleton()->AddMapValue(#enumClassName, static_cast<unsigned int>(enumValue), tmp); \
     } \
 
 #define ADD_FLAGS_MAP_VALUE( enumClassName, enumValue ) \
     { \
         std::string tmp; \
         Common::StringWriterA(tmp).Write("{0}", (enumValue)); \
-        static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-        Common::TraceProvider::StaticInit_Singleton()->AddBitMapValue(#enumClassName, static_cast<uint>(enumValue), tmp); \
+        static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
+        Common::TraceProvider::StaticInit_Singleton()->AddBitMapValue(#enumClassName, static_cast<unsigned int>(enumValue), tmp); \
     } \
 
 #define ADD_ENUM_MAP_VALUE_RANGE( enumClassName, enumStart, enumEnd ) \
-    static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-    for (enumClassName::Enum e = (enumStart); e <= (enumEnd); e = static_cast<enumClassName::Enum>(static_cast<uint>(e)+1)) \
+    static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
+    for (enumClassName::Enum e = (enumStart); e <= (enumEnd); e = static_cast<enumClassName::Enum>(static_cast<unsigned int>(e)+1)) \
     ADD_ENUM_MAP_VALUE( enumClassName, e ) \
 
 #define ADD_CASTED_ENUM_MAP_VALUE( enumClassName, enumValue ) \
@@ -60,9 +59,9 @@
 
 #define ADD_FLAGS_MAP_VALUE_RANGE( enumClassName, enumZeroValue, enumStart, enumEnd ) \
     ADD_FLAGS_MAP_VALUE( enumClassName, enumZeroValue ) \
-    static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-    static_assert(enumStart > 0 && static_cast<uint>(enumEnd) <= (1U << 31), "Invalid flags enum start/end values"); \
-    for (enumClassName::Enum e = (enumStart); e <= (enumEnd); e = static_cast<enumClassName::Enum>(static_cast<uint>(e) << 1)) \
+    static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
+    static_assert(enumStart > 0 && static_cast<unsigned int>(enumEnd) <= (1U << 31), "Invalid flags enum start/end values"); \
+    for (enumClassName::Enum e = (enumStart); e <= (enumEnd); e = static_cast<enumClassName::Enum>(static_cast<unsigned int>(e) << 1)) \
     ADD_FLAGS_MAP_VALUE( enumClassName, e ) \
 
 #define FLAGS_STRUCTURED_TRACE( enumClassName, enumZeroValue, enumStart, enumEnd ) \
@@ -81,8 +80,8 @@
 
 #define END_ENUM_TO_TEXT( enumClassName ) \
         }; \
-        static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
-        w.Write("0x{0:x}", static_cast<uint>(e)); \
+        static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
+        w.Write("0x{0:x}", static_cast<unsigned int>(e)); \
     } \
 
 #define BEGIN_FLAGS_TO_TEXT( enumClassName, noneValueName ) \
@@ -101,9 +100,9 @@
         } \
 
 #define END_FLAGS_TO_TEXT( enumClassName ) \
-    static_assert(sizeof(enumClassName::Enum) <= sizeof(uint), "enum size larger than uint"); \
+    static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
         if (flags != 0) { \
             if (isAnyFlagSet) { w << '|'; } \
-            w.Write("0x{0:x}", static_cast<uint>(flags)); \
+            w.Write("0x{0:x}", static_cast<unsigned int>(flags)); \
         } \
     }

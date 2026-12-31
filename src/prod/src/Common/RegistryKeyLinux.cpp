@@ -16,7 +16,6 @@ import opensf.win32.errors;
 #include "Common/File.h"
 #include "Common/FileWriter.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Path.h"
 
 import std;
@@ -71,7 +70,7 @@ ErrorCode GetEtcConfigValue(const wstring & name, /* [out] */ wstring & value)
 			return ErrorCodeValue::OperationFailed;
 		}
 
-		int64 fileSize = fileReader.size();
+		std::int64_t fileSize = fileReader.size();
 		size_t size = static_cast<size_t>(fileSize);
 
 		string text;

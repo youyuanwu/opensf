@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -17,7 +19,7 @@ namespace Reliability
 
             RemoveFromDisabledNodesAsyncOperation(
                 ServiceCache & serviceCache,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 Federation::NodeId const& nodeId,
                 Common::AsyncCallback const& callback,
                 Common::AsyncOperationSPtr const& parent);
@@ -38,7 +40,7 @@ namespace Reliability
 
             ServiceCache & serviceCache_;
 
-            uint64 sequenceNumber_;
+            std::uint64_t sequenceNumber_;
             Federation::NodeId nodeId_;
 
             Common::atomic_uint64 pendingCount_;

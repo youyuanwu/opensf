@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/IntegerTypes.h"
 #include "RandomDistribution.h"
 
 import std;
@@ -12,14 +11,14 @@ import std;
 using namespace std;
 using namespace Reliability::LoadBalancingComponent;
 
-RandomDistribution::RandomDistribution(uint32_t seed)
+RandomDistribution::RandomDistribution(std::uint32_t seed)
 {
     lambda_ = 1;
     seed_ = seed;
 }
 
 DistributionMap RandomDistribution::GenerateDistribution(
-    uint numberOfSamples,
+    unsigned int numberOfSamples,
     RandomDistribution::Enum distribution,
     int lowerBound,
     int upperBound)
@@ -42,9 +41,9 @@ DistributionMap RandomDistribution::GenerateDistribution(
     }
 }
 
-uint RandomDistribution::GetNumberOfSamples(DistributionMap const& distribution)
+unsigned int RandomDistribution::GetNumberOfSamples(DistributionMap const& distribution)
 {
-    uint sum = 0;
+    unsigned int sum = 0;
     for (auto it : distribution)
     {
         sum += it.second;
@@ -53,7 +52,7 @@ uint RandomDistribution::GetNumberOfSamples(DistributionMap const& distribution)
 }
 
 DistributionMap RandomDistribution::GenerateGaussianDistribution(
-    uint numberOfSamples,
+    unsigned int numberOfSamples,
     int lowerBound,
     int upperBound)
 {
@@ -85,7 +84,7 @@ DistributionMap RandomDistribution::GenerateGaussianDistribution(
 }
 
 DistributionMap RandomDistribution::GenerateUniformDistribution(
-    uint numberOfSamples,
+    unsigned int numberOfSamples,
     int lowerBound,
     int upperBound)
 {
@@ -106,7 +105,7 @@ DistributionMap RandomDistribution::GenerateUniformDistribution(
 }
 
 DistributionMap RandomDistribution::GenerateExponentialDistribution(
-    uint numberOfSamples,
+    unsigned int numberOfSamples,
     int lowerBound,
     int upperBound)
 {
@@ -137,7 +136,7 @@ DistributionMap RandomDistribution::GenerateExponentialDistribution(
     return result;
 }
 
-DistributionMap RandomDistribution::GenerateAllOnesDistribution(uint numberOfSamples)
+DistributionMap RandomDistribution::GenerateAllOnesDistribution(unsigned int numberOfSamples)
 {
     return GenerateUniformDistribution(numberOfSamples, 1, 1);
 }

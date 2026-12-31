@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cmath>
 #include <iosfwd>
-#include "Common/IntegerTypes.h"
 
 struct FabricSerializationHelper;
 
@@ -29,7 +29,7 @@ namespace Common
         __declspec (property(get=get_Minutes))      int Minutes;
         __declspec (property(get=get_Hours))        int Hours;
         __declspec (property(get=get_Days))         int Days;
-        __declspec (property(get=get_Ticks))        int64 Ticks;
+        __declspec (property(get=get_Ticks))        std::int64_t Ticks;
 
         bool operator == (TimeSpan const& rhs) const { return ticks_ == rhs.ticks_; }
         bool operator != (TimeSpan const& rhs) const { return ticks_ != rhs.ticks_; }
@@ -58,8 +58,8 @@ namespace Common
             return (a * static_cast<double>(TimeSpan::TicksPerSecond) / static_cast<double>(b.ticks_));
         }
 
-        uint64 TotalPositiveMilliseconds() const;
-        int64 TotalRoundedMinutes() const;
+        std::uint64_t TotalPositiveMilliseconds() const;
+        std::int64_t TotalRoundedMinutes() const;
         TimeSpan AddWithMaxAndMinValueCheck (TimeSpan const& rhs) const;
         TimeSpan SubtractWithMaxAndMinValueCheck (TimeSpan const& rhs) const;
         std::wstring ToString() const;
@@ -97,17 +97,17 @@ namespace Common
             return static_cast<int>(ticks_ / TicksPerDay) ;
         }
 
-        int64 get_Ticks() const
+        std::int64_t get_Ticks() const
         {
             return ticks_;
         }
 
-        int64 TotalMilliseconds() const
+        std::int64_t TotalMilliseconds() const
         {
             return (ticks_ / TicksPerMillisecond);
         }
 
-        int64 TotalSeconds() const
+        std::int64_t TotalSeconds() const
         {
             return (ticks_ / TicksPerSecond);
         }
@@ -133,20 +133,20 @@ namespace Common
             return CreateTimespanWithRangeCheck(value, TicksPerHour);
         }
 
-        static TimeSpan FromTicks(int64 value) {
+        static TimeSpan FromTicks(std::int64_t value) {
             return TimeSpan(value);
         }
 
         static TimeSpan const Zero;
         static TimeSpan const MaxValue;
         static TimeSpan const MinValue;
-        static int64 const TicksPerMillisecond = 10000;
-        static int64 const TicksPerSecond = TicksPerMillisecond * 1000;
-        static int64 const TicksPerMinute = TicksPerSecond * 60;
-        static int64 const TicksPerHour = TicksPerMinute * 60;
-        static int64 const TicksPerDay = TicksPerHour * 24;
-        static int64 const TicksPerMonth = TicksPerDay * 30;// Default to 30 days per month, may have accuracy issue that one might use 31
-        static int64 const TicksPerYear = TicksPerMonth * 12;
+        static std::int64_t const TicksPerMillisecond = 10000;
+        static std::int64_t const TicksPerSecond = TicksPerMillisecond * 1000;
+        static std::int64_t const TicksPerMinute = TicksPerSecond * 60;
+        static std::int64_t const TicksPerHour = TicksPerMinute * 60;
+        static std::int64_t const TicksPerDay = TicksPerHour * 24;
+        static std::int64_t const TicksPerMonth = TicksPerDay * 30;// Default to 30 days per month, may have accuracy issue that one might use 31
+        static std::int64_t const TicksPerYear = TicksPerMonth * 12;
 
         friend class DateTime;
 
@@ -157,11 +157,11 @@ namespace Common
         void FillEventData(Common::TraceEventContext & context) const;
 
     private:
-        explicit TimeSpan(int64 ticks) : ticks_(ticks) {}
+        explicit TimeSpan(std::int64_t ticks) : ticks_(ticks) {}
 
-        static TimeSpan CreateTimespanWithRangeCheck(double value, int64 scale);
+        static TimeSpan CreateTimespanWithRangeCheck(double value, std::int64_t scale);
 
-        int64 ticks_;
+        std::int64_t ticks_;
 
     };
 

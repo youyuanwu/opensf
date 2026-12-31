@@ -764,7 +764,7 @@ void InProcessApplicationHostProxy::NotifyCodePackageInstance()
         shouldNotify_ = false;
     }
 
-    auto exitCode = static_cast<uint32>(exitCode_.load());
+    auto exitCode = static_cast<std::uint32_t>(exitCode_.load());
 
     //
     // InProc FabricTypeHost is implementation detail for guest app and is only

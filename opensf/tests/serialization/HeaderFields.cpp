@@ -1,19 +1,19 @@
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
-#include "Common/IntegerTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/FabricSerializerImpl.h"
 
-DEFINE_USER_MAP_UTILITY(uint64, std::wstring)
+DEFINE_USER_MAP_UTILITY(std::uint64_t, std::wstring)
 
 namespace
 {
     struct HeaderWords : Serialization::FabricSerializable
     {
-        uint64 high = 0;
-        uint64 low = 123;
+        std::uint64_t high = 0;
+        std::uint64_t low = 123;
         FABRIC_FIELDS_02(high, low);
     };
 
@@ -25,7 +25,7 @@ namespace
 
     struct HeaderIdMap : Serialization::FabricSerializable
     {
-        std::map<uint64, std::wstring> entries;
+        std::map<std::uint64_t, std::wstring> entries;
         FABRIC_FIELDS_01(entries);
     };
 }

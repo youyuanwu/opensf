@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 // This explicit include allows a preprocessing script to expand
 // the SL_CONFIG_PROPERTIES macro into individual CONFIG_ENTRY
 // macros for the fabric setting CSV script to parse.
@@ -357,10 +359,10 @@ namespace Reliability
         INTERNAL_CONFIG_ENTRY(int, L"FailoverManager/Store", CommitBatchingPeriodExtension, 0, Common::ConfigEntryUpgradePolicy::Static);
 
         // The store will throttle operations once the number of operations in the replication queue reaches this value
-        INTERNAL_CONFIG_ENTRY(int64, L"FailoverManager/Store", ThrottleOperationCount, 0, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(std::int64_t, L"FailoverManager/Store", ThrottleOperationCount, 0, Common::ConfigEntryUpgradePolicy::Static);
 
         // The store will throttle operations once the memory utilization (bytes) of the replication queue reaches this value
-        INTERNAL_CONFIG_ENTRY(int64, L"FailoverManager/Store", ThrottleQueueSizeBytes, 0, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(std::int64_t, L"FailoverManager/Store", ThrottleQueueSizeBytes, 0, Common::ConfigEntryUpgradePolicy::Static);
 
         // The store will be auto-compacted during open when the database file size exceeds this threshold (<=0 to disable)
         INTERNAL_CONFIG_ENTRY(int, L"FailoverManager/Store", CompactionThresholdInMB, 1024, Common::ConfigEntryUpgradePolicy::Dynamic);

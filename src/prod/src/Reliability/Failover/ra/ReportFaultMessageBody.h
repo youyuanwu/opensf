@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -46,7 +48,7 @@ namespace Reliability
                 writer.Write("{0} {1} {2} {3}", fudesc_, replicaDesc_, faultType_, activityDescription_);
             }
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             FABRIC_FIELDS_04(fudesc_, replicaDesc_, faultType_, activityDescription_);
 

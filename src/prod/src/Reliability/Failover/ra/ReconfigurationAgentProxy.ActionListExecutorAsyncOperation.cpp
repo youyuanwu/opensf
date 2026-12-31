@@ -1041,7 +1041,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
 {
     ProxyErrorCode errorCode;
 
-    int64 lastLSN = 0;
+    std::int64_t lastLSN = 0;
     errorCode = context_.FailoverUnitProxy->EndReplicatorOnDataLoss(onDataLossAsyncOperation, lastLSN);
 
     if (errorCode.IsError(ErrorCodeValue::RAProxyStateChangedOnDataLoss))

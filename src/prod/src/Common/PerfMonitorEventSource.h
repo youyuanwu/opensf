@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceEventMacros.h"
@@ -19,7 +19,7 @@ namespace Common
     class PerfMonitorEventSource
     {
     public:
-        DECLARE_STRUCTURED_TRACE(Sample, int32, int32, int64, int64, int64);
+        DECLARE_STRUCTURED_TRACE(Sample, std::int32_t, std::int32_t, std::int64_t, std::int64_t, std::int64_t);
 
         PerfMonitorEventSource()
             : PERFMONITOR_STRUCTURED_TRACE(Sample, 4, Info, "Thread: {0}, ActiveCallback: {1}, Memory: {2}, Memory Average: {3}/{4}", "threadCount", "activeCallback", "memory", "shortavg", "longavg"

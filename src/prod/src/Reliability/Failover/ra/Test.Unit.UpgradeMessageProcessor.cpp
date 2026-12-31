@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ScenarioTypes.h"
+#include <cstdint>
 #include "Test.Utility.Upgrade.h"
 
 import boost.ut;
@@ -29,7 +30,7 @@ namespace
 class CancelUpgradeStub : public ICancelUpgradeContext
 {
 public:
-    CancelUpgradeStub(uint64 instanceId) 
+    CancelUpgradeStub(std::uint64_t instanceId)
     : ICancelUpgradeContext(instanceId),
         sendReplyCount_(0)
     {
@@ -55,25 +56,25 @@ protected:
     ~TestUpgradeMessageProcessor() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
        
-    void CancelWithInstanceIdAfterCancelSendsReplyTestHelper(uint64 initialInstanceId, uint64 newInstanceId);
-    void UpgradeDropTestHelper(uint64 upgradeInstanceId, uint64 cancelInstanceId);
-    void UpgradeProcessedAfterCancelTestHelper(uint64 upgradeInstanceId, uint64 cancelInstanceId);        
-    void CancelWhenUpgradeIsQueuedIsDroppedTestHelper(uint64 initialUpgradeId, uint64 queuedUpgradeId, uint64 cancelUpgradeId);
+    void CancelWithInstanceIdAfterCancelSendsReplyTestHelper(std::uint64_t initialInstanceId, std::uint64_t newInstanceId);
+    void UpgradeDropTestHelper(std::uint64_t upgradeInstanceId, std::uint64_t cancelInstanceId);
+    void UpgradeProcessedAfterCancelTestHelper(std::uint64_t upgradeInstanceId, std::uint64_t cancelInstanceId);
+    void CancelWhenUpgradeIsQueuedIsDroppedTestHelper(std::uint64_t initialUpgradeId, std::uint64_t queuedUpgradeId, std::uint64_t cancelUpgradeId);
     void CancelWithHigherInstanceSendsReplyTestHelper(UpgradeStateMachineSPtr const & initialUpgrade);
     UpgradeStateMachineSPtr CreateStateMachineWithSingleAction(
-        uint64 instanceId, 
+        std::uint64_t instanceId,
         UpgradeStateDescriptionUPtr && state,
         UpgradeStubBase::EnterStateFunctionPtr enterFunction, 
         UpgradeStubBase::ResendReplyFunctionPtr resendReply = nullptr);
 
     UpgradeStateMachineSPtr CreateStateMachineWithSingleAction(
-        uint64 instanceId, 
+        std::uint64_t instanceId,
         UpgradeStubBase::EnterStateFunctionPtr enterFunction, 
         UpgradeStubBase::ResendReplyFunctionPtr resendReply = nullptr);
 
-    UpgradeStateMachineSPtr CreateStateMachineWithSingleSyncActionThatGoesToCompleted(uint64 instanceId);
-    UpgradeStateMachineSPtr CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(uint64 instanceId);
-    ICancelUpgradeContextSPtr CreateCancelUpgradeContext(uint64 instanceId);
+    UpgradeStateMachineSPtr CreateStateMachineWithSingleSyncActionThatGoesToCompleted(std::uint64_t instanceId);
+    UpgradeStateMachineSPtr CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(std::uint64_t instanceId);
+    ICancelUpgradeContextSPtr CreateCancelUpgradeContext(std::uint64_t instanceId);
 
     void VerifyUpgradeMapContainsSingleApplicationWithNoCancellation(UpgradeStateMachine* expectedSM);
     void VerifyUpgradeMapContainsSingleApplicationWithNoCancellationWithQueuedUpgrade(UpgradeStateMachine* expectedSM, UpgradeStateMachine * queuedSM);
@@ -146,7 +147,7 @@ protected:
         upgradeProcessor_->Close();
     }
 
-    ICancelUpgradeContextSPtr CreateAndProcessCancelUpgradeContext(wstring const & appId, uint64 instanceId);
+    ICancelUpgradeContextSPtr CreateAndProcessCancelUpgradeContext(wstring const & appId, std::uint64_t instanceId);
 
     ScenarioTestUPtr scenarioTest_;
     UpgradeMessageProcessorUPtr upgradeProcessor_;
@@ -154,7 +155,7 @@ protected:
 };
 
 UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleAction(
-    uint64 instanceId,
+    std::uint64_t instanceId,
     UpgradeStateDescriptionUPtr && state,
     UpgradeStubBase::EnterStateFunctionPtr enterFunction,
     UpgradeStubBase::ResendReplyFunctionPtr resendReply)
@@ -167,7 +168,7 @@ UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingl
 }
 
 UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleAction(
-    uint64 instanceId, 
+    std::uint64_t instanceId,
     UpgradeStubBase::EnterStateFunctionPtr enterFunction, 
     UpgradeStubBase::ResendReplyFunctionPtr resendReply)
 {
@@ -202,7 +203,7 @@ bool TestUpgradeMessageProcessor::TestCleanup()
 	return true;
 }
 
-ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateAndProcessCancelUpgradeContext(wstring const & appId, uint64 instanceId)
+ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateAndProcessCancelUpgradeContext(wstring const & appId, std::uint64_t instanceId)
 {
 	auto ptr = CreateCancelUpgradeContext(instanceId);
 
@@ -284,12 +285,12 @@ void TestUpgradeMessageProcessor::VerifyUpgradeWasCompletedAndClosed(UpgradeStat
 	VerifyUpgradeIsInExpectedStateAndClosed(UpgradeStateName::Completed, upgrade);
 }
 
-ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateCancelUpgradeContext(uint64 instanceId)
+ICancelUpgradeContextSPtr TestUpgradeMessageProcessor::CreateCancelUpgradeContext(std::uint64_t instanceId)
 {
 	return make_shared<CancelUpgradeStub>(instanceId);
 }
 
-UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleSyncActionThatGoesToCompleted(uint64 instanceId)
+UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleSyncActionThatGoesToCompleted(std::uint64_t instanceId)
 {
 	return CreateStateMachineWithSingleAction(instanceId, [](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
 	{
@@ -297,7 +298,7 @@ UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingl
 	});
 }
 
-UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(uint64 instanceId)
+UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(std::uint64_t instanceId)
 {
 	return CreateStateMachineWithSingleAction(instanceId, [](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
 	{
@@ -305,7 +306,7 @@ UpgradeStateMachineSPtr TestUpgradeMessageProcessor::CreateStateMachineWithSingl
 	});
 }
 
-void TestUpgradeMessageProcessor::CancelWithInstanceIdAfterCancelSendsReplyTestHelper(uint64 initialInstanceId, uint64 newInstanceId)
+void TestUpgradeMessageProcessor::CancelWithInstanceIdAfterCancelSendsReplyTestHelper(std::uint64_t initialInstanceId, std::uint64_t newInstanceId)
 {
 	auto initial = CreateAndProcessCancelUpgradeContext(App1Name, initialInstanceId);
 	auto next = CreateAndProcessCancelUpgradeContext(App1Name, newInstanceId);
@@ -314,7 +315,7 @@ void TestUpgradeMessageProcessor::CancelWithInstanceIdAfterCancelSendsReplyTestH
 	VerifySendReplyExecutedOnce(next);
 }
 
-void TestUpgradeMessageProcessor::UpgradeDropTestHelper(uint64 upgradeInstanceId, uint64 cancelInstanceId)
+void TestUpgradeMessageProcessor::UpgradeDropTestHelper(std::uint64_t upgradeInstanceId, std::uint64_t cancelInstanceId)
 {
 	auto cancelRequest = CreateAndProcessCancelUpgradeContext(App1Name, cancelInstanceId);
 
@@ -325,7 +326,7 @@ void TestUpgradeMessageProcessor::UpgradeDropTestHelper(uint64 upgradeInstanceId
 	VerifyUpgradeMapContainsSingleApplicationWithCancellation(cancelRequest.get());
 }
 
-void TestUpgradeMessageProcessor::UpgradeProcessedAfterCancelTestHelper(uint64 upgradeInstanceId, uint64 cancelInstanceId)
+void TestUpgradeMessageProcessor::UpgradeProcessedAfterCancelTestHelper(std::uint64_t upgradeInstanceId, std::uint64_t cancelInstanceId)
 {
 	auto cancelRequest = CreateAndProcessCancelUpgradeContext(App1Name, cancelInstanceId);
 
@@ -336,7 +337,7 @@ void TestUpgradeMessageProcessor::UpgradeProcessedAfterCancelTestHelper(uint64 u
 	VerifyUpgradeMapContainsSingleApplicationWithNoCancellation(upgrade.get());
 }
 
-void TestUpgradeMessageProcessor::CancelWhenUpgradeIsQueuedIsDroppedTestHelper(uint64 initialUpgradeId, uint64 queuedUpgradeId, uint64 cancelUpgradeId)
+void TestUpgradeMessageProcessor::CancelWhenUpgradeIsQueuedIsDroppedTestHelper(std::uint64_t initialUpgradeId, std::uint64_t queuedUpgradeId, std::uint64_t cancelUpgradeId)
 {
 	// this upgrade will be stuck
 	auto initialUpgrade = CreateStateMachineWithSingleAsyncActionThatGoesToCompleted(initialUpgradeId);
@@ -359,7 +360,7 @@ void TestUpgradeMessageProcessor::CancelWhenUpgradeIsQueuedIsDroppedTestHelper(u
 
 void TestUpgradeMessageProcessor::CancelWithHigherInstanceSendsReplyTestHelper(UpgradeStateMachineSPtr const & initialUpgrade)
 {
-	uint64 cancelInstance = initialUpgrade->InstanceId + 1;
+	std::uint64_t cancelInstance = initialUpgrade->InstanceId + 1;
 
 	ProcessUpgradeAndAssertStarted(App1Name, initialUpgrade);
 
@@ -858,15 +859,15 @@ void Cases::CancelWithLowerInstanceIdIsIgnoredAfterUpgrade()
 
 void Cases::CancelWithEqualInstanceIdAfterCancelSendsReply()
 {
-    uint64 initial = 1;
-    uint64 next = 1;
+    std::uint64_t initial = 1;
+    std::uint64_t next = 1;
     CancelWithInstanceIdAfterCancelSendsReplyTestHelper(initial, next);
 }
 
 void Cases::CancelWithHigherInstanceIdAfterCancelSendsReply()
 {
-    uint64 initial = 1;
-    uint64 next = 2;
+    std::uint64_t initial = 1;
+    std::uint64_t next = 2;
     CancelWithInstanceIdAfterCancelSendsReplyTestHelper(initial, next);
 }
 
@@ -935,67 +936,67 @@ void Cases::CancelWithHigherInstanceIdAfterCompletedUpgradeSendsCancelReply()
 
 void Cases::UpgradeWithLowerInstanceIdIsIgnoredAfterCancel()
 {
-    uint64 cancelInstanceId = 2;
-    uint64 upgradeInstanceId = 1;
+    std::uint64_t cancelInstanceId = 2;
+    std::uint64_t upgradeInstanceId = 1;
     UpgradeDropTestHelper(upgradeInstanceId, cancelInstanceId);
 }
 
 
 void Cases::UpgradeWithEqualInstanceIdIsProcessedAfterCancel()
 {
-    uint64 cancelInstanceId = 1;
-    uint64 upgradeInstanceId = 1;
+    std::uint64_t cancelInstanceId = 1;
+    std::uint64_t upgradeInstanceId = 1;
     UpgradeProcessedAfterCancelTestHelper(upgradeInstanceId, cancelInstanceId);
 }
 
 void Cases::UpgradeWithHigherInstanceIdIsProcessedAfterCancel()
 {
-    uint64 cancelInstanceId = 1;
-    uint64 upgradeInstanceId =2;
+    std::uint64_t cancelInstanceId = 1;
+    std::uint64_t upgradeInstanceId =2;
     UpgradeProcessedAfterCancelTestHelper(upgradeInstanceId, cancelInstanceId);
 }
 
 
 void Cases::CancelWithInstanceIdLessThanInitialIsDroppedAfterQueuedUpgrade()
 {
-    uint64 initial = 2, queued = 4, cancel = 1;
+    std::uint64_t initial = 2, queued = 4, cancel = 1;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
 void Cases::CancelWithInstanceIdEqualToInitialIsDroppedAfterQueuedUpgrade()
 {
-    uint64 initial = 2, queued = 4, cancel = 2;
+    std::uint64_t initial = 2, queued = 4, cancel = 2;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
 void Cases::CancelWithInstanceIdGreaterThanInitialAndLessThanQueuedIsDroppedAfterQueuedUpgrade()
 {
-    uint64 initial = 2, queued = 4, cancel = 3;
+    std::uint64_t initial = 2, queued = 4, cancel = 3;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
 void Cases::CancelWithInstanceIdEqualToQueuedIsDroppedAfterQueuedUpgrade()
 {
-    uint64 initial = 2, queued = 4, cancel = 4;
+    std::uint64_t initial = 2, queued = 4, cancel = 4;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
 void Cases::CancelWithInstanceIdGreaterThanQueuedIsDroppedAfterQueuedUpgrade()
 {
-    uint64 initial = 2, queued = 4, cancel = 5;
+    std::uint64_t initial = 2, queued = 4, cancel = 5;
     CancelWhenUpgradeIsQueuedIsDroppedTestHelper(initial, queued, cancel);
 }
 
 
 void Cases::CancelWithHigherInstanceIdWithUpgradeCompleteIsSentImmediately()
 {
-    uint64 const upgradeInstance = 2;
+    std::uint64_t const upgradeInstance = 2;
     CancelWithHigherInstanceSendsReplyTestHelper(CreateStateMachineWithSingleSyncActionThatGoesToCompleted(upgradeInstance));
 }
 
 void Cases::CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmediately()
 {
-    uint64 const upgradeInstance = 2;
+    std::uint64_t const upgradeInstance = 2;
 
     AsyncStateActionCompleteCallback callback;
     auto state = CreateState(UpgradeStateName::Test1, UpgradeStateCancelBehaviorType::CancellableWithImmediateRollback);
@@ -1016,7 +1017,7 @@ void Cases::CancelWithHigherInstanceIdWithUpgradeInAnCancellableStateIsSentImmed
 
 void Cases::CancelWithHigherInstanceIdWithUpgradeNotCancellableIsDropped()
 {
-    uint64 upgradeInstance = 1, cancelInstance = 2;
+    std::uint64_t upgradeInstance = 1, cancelInstance = 2;
 
     // Setup an upgrade which is in an async state
     AsyncStateActionCompleteCallback callback;

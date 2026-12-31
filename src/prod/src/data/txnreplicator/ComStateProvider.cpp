@@ -24,7 +24,7 @@ ComStateProvider::ComStateProvider(/* [in] */ Data::Utilities::PartitionedReplic
         TracePartitionId,
         ReplicaId,
         L"ComStateProvider",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 ComStateProvider::~ComStateProvider()
@@ -33,7 +33,7 @@ ComStateProvider::~ComStateProvider()
         TracePartitionId,
         ReplicaId,
         L"ComStateProvider",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 NTSTATUS ComStateProvider::Create(

@@ -80,7 +80,7 @@ public:
             return error;
         }
 
-        int64 fileSize;
+        std::int64_t fileSize;
 
         error = archiveFile.GetSize(fileSize);
 
@@ -266,7 +266,7 @@ private:
     {
         ErrorCode error(ErrorCodeValue::Success);
         bool createNewArchive = false;
-        uint fileSequenceNumber = 0;
+        unsigned int fileSequenceNumber = 0;
 
         {
             AcquireWriteLock lock(owner_.lock_);
@@ -357,7 +357,7 @@ private:
         }
     }
 
-    ErrorCode CreateNewArchive(AsyncOperationSPtr const &, uint fileSequenceNumber)
+    ErrorCode CreateNewArchive(AsyncOperationSPtr const &, unsigned int fileSequenceNumber)
     {
         auto baseDir = Path::Combine(
             this->Store.GetFileStreamFullCopyRootDirectory(),

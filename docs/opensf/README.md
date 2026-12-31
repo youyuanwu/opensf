@@ -299,7 +299,7 @@ JSON tests. The reader borrows the input bytes for the duration of parsing;
 the writer publishes bytes only after a complete document is available.
 Keep the visitors and serialization macros independent of Windows headers.
 Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
-negative result means failure. The default `int64` and `uint64` properties
+negative result means failure. The default `std::int64_t` and `std::uint64_t` properties
 use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
 opts a field into JSON numbers.
 
@@ -486,7 +486,7 @@ Health query, filter, aggregate, chunk and evaluation implementations import
 and `opensf.common.error` for results. The health module exposes
 `HMResource` and `PublicApiHelper` and instantiates the node chunk
 list conversions so Clang parses the templates before other lists use them.
-`ServiceModel::HealthStateFilterMask` and health counters use native `uint32`.
+`ServiceModel::HealthStateFilterMask` and health counters use `std::uint32_t`.
 Convert to SDK fields in the public API adapters. Use `opensf::invalid_replica_id`
 for the SDK sentinel without including the generated header for its macro.
 The events module instantiates each health trace writer arity so importers
@@ -595,7 +595,7 @@ For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
 [opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
 Use the matching enum header for its values and non-member text writer.
-Use `uint32` for IPC process IDs and `int64` for request instances.
+Use `std::uint32_t` for IPC process IDs and `std::int64_t` for request instances.
 `Common::SfStatus` preserves stream status values. A negative status
 fails a success check, but use `FabricSerializationStatus::IsError` where
 the serializer distinguishes warnings from errors.
@@ -863,7 +863,7 @@ provision or delete system accounts.
 
 The private [endpoint module](../../opensf/modules/hosting/endpoints.cppm)
 provides endpoint reservations, service-package network assignments and port
-ACL and certificate callbacks. Ports and reference counts use `uint`; the
+ACL and certificate callbacks. Ports and reference counts use `unsigned int`; the
 firewall port list retains `Common::Win32Long` to match the activation IPC
 contract.
 
@@ -963,8 +963,8 @@ decimal values; `FabricEnvironment` detects the base from the prefix. Use
 `Common/PlatformString.h` for `StringT`, `StringLiteralT` and `GlobalStringT`
 without the rest of `Common/Utility.h`.
 
-Use `Common/IntegerTypes.h` for the SF integer aliases, `Common/StringLiteral.h`
-for literal views and `Common/StringCollection.h` for `StringCollection` and
+Use `Common/StringLiteral.h` for literal views and
+`Common/StringCollection.h` for `StringCollection` and
 `StringMap`. These remain available through
 `Common/Types.h`, but including that header also pulls in the certificate
 types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
@@ -1396,14 +1396,17 @@ rejects SAL dependencies outside SDK ABI consumers. Keep SDK, COM and
 Windows contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
-Use fixed-width integers and native value types in business logic. For example,
-IPC process IDs, message indexes and rollout counters use `uint32` from
-`Common/IntegerTypes.h` even when the corresponding SDK field is a `DWORD`. For
-implementations matching SDK declarations, use `Common::Win32Long`
+Use standard fixed-width types in native C++: `std::uint32_t` for IPC process
+IDs, message indexes and rollout counters, and `std::int64_t` for LSNs.
+Include `<cstdint>` in headers or use `import std;` in implementations.
+Use `std::uintptr_t` for pointer-sized integers. `check_modules.py` rejects
+dependencies on the retired `Common/IntegerTypes.h` alias header.
+
+For implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 [Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve
 the exact C++ types on LP64 and Windows, not just the 32-bit width. For
-`UINT`, use `uint` from `Common/IntegerTypes.h`. Use `UINT32_MAX` and
+`UINT`, use `unsigned int`. Use `UINT32_MAX` and
 `INT32_MAX` for SDK field limits: the standard `ULONG_MAX` and `LONG_MAX`
 describe 64-bit native `long` on Linux.
 
@@ -3134,7 +3137,7 @@ The FabricHost activation, restart and trace session managers share
 [`opensf.hosting.config`](../../opensf/modules/hosting/config.cppm) with
 `ActivatorRequestor`, `ApplicationService` and the hosted service lifecycle.
 The provider exposes the hosted service and restart IPC messages.
-Process IDs and exit codes use `uint32` across activation callbacks, with
+Process IDs and exit codes use `std::uint32_t` across activation callbacks, with
 `pid_t` at the Linux wait boundary. The process module
 keeps the Win32 and NT status values for Ctrl+C distinct.
 `HostedServiceActivationManager` traces both as expected terminations,
@@ -3151,7 +3154,7 @@ selection, file access masks and well-known SID types. `ParseDebugEnvironment`
 passes the manifest string's character buffer to the environment parser
 with an extra null terminator for the final empty entry. Code packages
 and their instances keep process exit codes and continuous failure counts
-as `uint32` through the termination callbacks and health updates. The
+as `std::uint32_t` through the termination callbacks and health updates. The
 activator uses the same width for retry limits, including the maximum
 value used after upgrades. The deactivator's usage counts remain signed.
 
@@ -3418,7 +3421,7 @@ These bundles work without SDK headers. `TSSettingsTypes.h` uses the
 without the KTL log container or the COM result wrapper. The wrapper belongs
 in `opensf.servicemodel.replication`. `ClusterManager.SingleNode.Test` checks
 the V2 settings round trip and rejects a missing shared log. Use `Common::SfStatus` for
-NT status values, `Common::SfResult` for HRESULTs and `int64` for LSNs.
+NT status values, `Common::SfResult` for HRESULTs and `std::int64_t` for LSNs.
 `TSReplicaTypes.h` adds the state provider and change handler interfaces;
 `TSLocalStoreTypes.h` supplies the node logger and local store declarations.
 Use `FabricAsyncContextBase.h` and `KUnknown.h` directly for the async

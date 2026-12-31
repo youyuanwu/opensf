@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -16,11 +16,11 @@ namespace Hosting2
         ConfigureResourceACLsRequest(
             std::vector<CertificateAccessDescription> const & certificateAccessDescription,
             std::vector<std::wstring> const & sids,
-            uint32 accessMask,
+            std::uint32_t accessMask,
             std::vector<std::wstring> const & applicationFolders,
-            uint32 applicationCounter,
+            std::uint32_t applicationCounter,
             std::wstring const & nodeId,
-            int64 timeoutTicks_);
+            std::int64_t timeoutTicks_);
 
         __declspec(property(get=get_SIDs)) std::vector<std::wstring> const & SIDs;
         std::vector<std::wstring> const & get_SIDs() const { return sids_; }
@@ -31,14 +31,14 @@ namespace Hosting2
         __declspec(property(get=get_ApplicationFolders)) std::vector<std::wstring> const & ApplicationFolders;
         std::vector<std::wstring> const & get_ApplicationFolders() const { return applicationFolders_; }
 
-        __declspec(property(get=get_AccessMask)) uint32 AccessMask;
-        uint32 get_AccessMask() const { return accessMask_; }
+        __declspec(property(get=get_AccessMask)) std::uint32_t AccessMask;
+        std::uint32_t get_AccessMask() const { return accessMask_; }
 
-        __declspec(property(get=get_TimeoutTicks)) int64 TimeoutTicks;
-        int64 get_TimeoutTicks() const { return accessMask_; }
+        __declspec(property(get=get_TimeoutTicks)) std::int64_t TimeoutTicks;
+        std::int64_t get_TimeoutTicks() const { return accessMask_; }
 
-        __declspec(property(get = get_ApplicationCounter)) uint32 ApplicationCounter;
-        uint32 get_ApplicationCounter() const { return applicationCounter_; }
+        __declspec(property(get = get_ApplicationCounter)) std::uint32_t ApplicationCounter;
+        std::uint32_t get_ApplicationCounter() const { return applicationCounter_; }
 
         __declspec(property(get = get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
@@ -50,10 +50,10 @@ namespace Hosting2
     private:
         std::vector<CertificateAccessDescription> certificateAccessDescriptions_;
         std::vector<std::wstring> applicationFolders_;
-        uint32 accessMask_;
+        std::uint32_t accessMask_;
         std::vector<std::wstring> sids_;
-        int64 timeoutTicks_;
-        uint32 applicationCounter_;
+        std::int64_t timeoutTicks_;
+        std::uint32_t applicationCounter_;
         std::wstring nodeId_;
     };
 }

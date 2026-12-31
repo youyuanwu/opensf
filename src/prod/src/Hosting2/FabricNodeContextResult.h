@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 
 namespace Hosting2
@@ -17,7 +18,7 @@ namespace Hosting2
     public:
         FabricNodeContextResult(
             std::wstring const & nodeId,
-            uint64 nodeInstanceId,
+            std::uint64_t nodeInstanceId,
             std::wstring const &nodeName,
             std::wstring const & nodeType,
             std::wstring const & ipAddressOrFQDN,
@@ -37,7 +38,7 @@ namespace Hosting2
     private:
         FABRIC_NODE_CONTEXT nodeContext_;
         std::wstring nodeId_;
-        uint64 nodeInstanceId_;
+        std::uint64_t nodeInstanceId_;
         std::wstring nodeName_;
         std::wstring nodeType_;
         std::wstring ipAddressOrFQDN_;

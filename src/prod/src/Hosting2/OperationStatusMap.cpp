@@ -97,7 +97,7 @@ void OperationStatusMap::Set(wstring const & id, OperationStatus const status)
     }
 }
 
-void OperationStatusMap::Set(wstring const & id, ErrorCode const & error, OperationState::Enum const & state, uint32 failureCount, uint32 internalFailureCount)
+void OperationStatusMap::Set(wstring const & id, ErrorCode const & error, OperationState::Enum const & state, std::uint32_t failureCount, std::uint32_t internalFailureCount)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -124,7 +124,7 @@ void OperationStatusMap::SetState(wstring const & id, OperationState::Enum const
     }
 }
 
-void OperationStatusMap::SetFailureCount(wstring const & id, uint32 failureCount)
+void OperationStatusMap::SetFailureCount(wstring const & id, std::uint32_t failureCount)
 {
     {
         AcquireWriteLock lock(lock_);

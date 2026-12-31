@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -49,11 +51,11 @@ namespace Management
             __declspec (property(get=get_Description)) std::wstring const & Description;
             std::wstring const & get_Description() const { return description_; }
             
-            __declspec (property(get=get_PersistedReportSequenceNumber)) int64 PersistedReportSequenceNumber;
-            int64 get_PersistedReportSequenceNumber() const { return reportSequenceNumber_; }
+            __declspec (property(get=get_PersistedReportSequenceNumber)) std::int64_t PersistedReportSequenceNumber;
+            std::int64_t get_PersistedReportSequenceNumber() const { return reportSequenceNumber_; }
             
-            __declspec (property(get=get_ReportSequenceNumber)) int64 ReportSequenceNumber;
-            int64 get_ReportSequenceNumber() const;
+            __declspec (property(get=get_ReportSequenceNumber)) std::int64_t ReportSequenceNumber;
+            std::int64_t get_ReportSequenceNumber() const;
 
             __declspec (property(get=get_RemoveWhenExpired)) bool RemoveWhenExpired;
             bool get_RemoveWhenExpired() const { return removeWhenExpired_; }
@@ -104,7 +106,7 @@ namespace Management
             void Update(HealthEventStoreData && other);
                         
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             bool CanUpdateEvent(
                 FABRIC_SEQUENCE_NUMBER reportSequenceNumber) const;
@@ -146,8 +148,8 @@ namespace Management
                 __declspec (property(get = get_SourceUtcTimestamp)) Common::DateTime SourceUtcTimestamp;
                 Common::DateTime get_SourceUtcTimestamp() const { return sourceUtcTimestamp_; }
 
-                __declspec (property(get = get_ReportSequenceNumber)) int64 ReportSequenceNumber;
-                int64 get_ReportSequenceNumber() const { return reportSequenceNumber_; }
+                __declspec (property(get = get_ReportSequenceNumber)) std::int64_t ReportSequenceNumber;
+                std::int64_t get_ReportSequenceNumber() const { return reportSequenceNumber_; }
 
                 void Update(ServiceModel::HealthReport const & report);
 

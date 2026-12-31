@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {    
     class HostedServiceInstance
@@ -74,7 +76,7 @@ namespace Hosting2
         //_declspec(property(get=get_ProcessActivator)) ProcessActivatorUPtr const & ProcessActivator;
         //inline ProcessActivatorUPtr const & get_ProcessActivator() const { return this->hostedServiceHolder_.RootedObject.ActivationManager.ProcessActivator; }
 
-        bool UpdateRunStats(uint32 exitCode);
+        bool UpdateRunStats(std::uint32_t exitCode);
 
     protected:
         virtual void OnAbort();

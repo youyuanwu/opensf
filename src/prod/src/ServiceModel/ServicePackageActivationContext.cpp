@@ -8,7 +8,6 @@
 #include "Common/EnvironmentMap.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
 
@@ -33,7 +32,7 @@ namespace ServiceModel
             {
             case ServicePackageActivationMode::SharedProcess: w << "SharedProcess"; return;
             case ServicePackageActivationMode::ExclusiveProcess: w << "ExclusiveProcess"; return;
-            default: w << "ServicePackageActivationMode(" << static_cast<uint32>(e) << ')'; return;
+            default: w << "ServicePackageActivationMode(" << static_cast<std::uint32_t>(e) << ')'; return;
             }
         }
 

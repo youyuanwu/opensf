@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class TcpSendTarget : public ISendTarget, public std::enable_shared_from_this<TcpSendTarget>
@@ -19,7 +21,7 @@ namespace Transport
             std::wstring const & address,
             std::wstring const & targetId,
             std::wstring const & sspiTarget,
-            uint64 instance,
+            std::uint64_t instance,
             bool anonymous,
             TransportSecuritySPtr const & security);
 
@@ -36,7 +38,7 @@ namespace Transport
         std::wstring const & TraceId() const override;
         bool IsAnonymous() const override;
 
-        void TargetDown(uint64 instance = 0) override;
+        void TargetDown(std::uint64_t instance = 0) override;
         void Reset() override; // Clean up cached TCP connection(s)
 
         size_t BytesPendingForSend() override;
@@ -70,8 +72,8 @@ namespace Transport
 
         void UpdateSecurity(TransportSecuritySPtr const & value);
 
-        uint64 Instance() const;
-        void UpdateInstanceIfNeeded(uint64 instance);
+        std::uint64_t Instance() const;
+        void UpdateInstanceIfNeeded(std::uint64_t instance);
 
         void UpdateConnectionInstance(
             IConnection & connection,
@@ -79,13 +81,13 @@ namespace Transport
 
         void ValidateConnections(Common::StopwatchTime now);
 
-        void SetRecvLimit(uint32 messageSizeLimit);
-        void SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit);
+        void SetRecvLimit(std::uint32_t messageSizeLimit);
+        void SetSendLimits(std::uint32_t messageSizeLimit, std::uint32_t sendQueueLimit);
 
         TcpDatagramTransportSPtr Owner();
         TcpDatagramTransportWPtr const & OwnerWPtr() const;
 
-        static uint64 GetObjCount();
+        static std::uint64_t GetObjCount();
 
         void Test_SuspendReceive();
         void Test_ResumeReceive();
@@ -94,7 +96,7 @@ namespace Transport
     private:
         void SetMessageHandler(IDatagramTransport::MessageHandlerSPtr const & msgHandler);
 
-        void ValidateConnectionsChl(uint64 targetInstance, Common::StopwatchTime now);
+        void ValidateConnectionsChl(std::uint64_t targetInstance, Common::StopwatchTime now);
 
         void TraceConnectionsChl();
         std::wstring ConnectionStatesToStringChl();
@@ -162,7 +164,7 @@ namespace Transport
 
         std::wstring id_;
         std::wstring traceId_;
-        uint64 instance_;
+        std::uint64_t instance_;
 
         volatile size_t maxOutgoingMessageSize_ = TcpFrameHeader::FrameSizeHardLimit();
 

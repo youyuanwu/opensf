@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Win32Types.h"
 
@@ -48,7 +47,7 @@ Common::Win32ULong UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(TimeSp
     }
     else
     {
-        return static_cast<uint32>(timeout.TotalSeconds());
+        return static_cast<std::uint32_t>(timeout.TotalSeconds());
     }
 }
 

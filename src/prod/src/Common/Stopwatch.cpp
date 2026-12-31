@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/Stopwatch.h"
+#include <cstdint>
 
 #include <chrono>
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 
@@ -17,31 +17,31 @@ namespace Common
 {
     namespace
     {
-        using Ticks = std::chrono::duration<int64, std::ratio<1, TimeSpan::TicksPerSecond>>;
+        using Ticks = std::chrono::duration<std::int64_t, std::ratio<1, TimeSpan::TicksPerSecond>>;
 
 #ifdef PLATFORM_UNIX
         // Lease timestamps share the PAL's CLOCK_MONOTONIC_RAW nanosecond epoch.
-        int64 TimestampToTicks(int64 timestamp)
+        std::int64_t TimestampToTicks(std::int64_t timestamp)
         {
             return std::chrono::duration_cast<Ticks>(std::chrono::nanoseconds(timestamp)).count();
         }
 #endif
     }
 
-    int64 const Stopwatch::Frequency = opensf::os::timestamp_frequency();
+    std::int64_t const Stopwatch::Frequency = opensf::os::timestamp_frequency();
     double const Stopwatch::TickFrequency = Stopwatch::InitializeTickFrequency();
-    int64 const Stopwatch::Offset = Stopwatch::InitializeOffset();
+    std::int64_t const Stopwatch::Offset = Stopwatch::InitializeOffset();
 
     StopwatchTime Stopwatch::Now()
     {
 #ifdef PLATFORM_UNIX
         return StopwatchTime(TimestampToTicks(GetTimestamp()));
 #else
-        return StopwatchTime(static_cast<int64>(GetTimestamp() * TickFrequency) + Offset);
+        return StopwatchTime(static_cast<std::int64_t>(GetTimestamp() * TickFrequency) + Offset);
 #endif
     }
 
-    int64 Stopwatch::GetTimestamp()
+    std::int64_t Stopwatch::GetTimestamp()
     {
         return opensf::os::timestamp();
     }
@@ -51,9 +51,9 @@ namespace Common
         return static_cast<double>(Stopwatch::TicksPerSecond)/static_cast<double>(Stopwatch::Frequency);
     }
 
-    int64 Stopwatch::InitializeOffset()
+    std::int64_t Stopwatch::InitializeOffset()
     {
-        return (DateTime::Now().Ticks - static_cast<int64>(GetTimestamp() * InitializeTickFrequency()));
+        return (DateTime::Now().Ticks - static_cast<std::int64_t>(GetTimestamp() * InitializeTickFrequency()));
     }
 
     void Stopwatch::Start()
@@ -69,8 +69,8 @@ namespace Common
     {
         if (isRunning_)
         {
-            int64 endTimestamp = GetTimestamp();
-            int64 timeElapsedThisPeriod = endTimestamp - startTimestamp_;
+            std::int64_t endTimestamp = GetTimestamp();
+            std::int64_t timeElapsedThisPeriod = endTimestamp - startTimestamp_;
             timeElapsed_ += timeElapsedThisPeriod;
             isRunning_ =false;
         }
@@ -100,40 +100,40 @@ namespace Common
         return TimeSpan::FromTicks(get_ElapsedTicks());
     }
 
-    int64 Stopwatch::get_ElapsedMicroseconds() const 
+    std::int64_t Stopwatch::get_ElapsedMicroseconds() const
     { 
         return Stopwatch::ConvertTicksToMicroseconds(get_ElapsedTicks());
     }
 
-    int64 Stopwatch::get_ElapsedMilliseconds() const 
+    std::int64_t Stopwatch::get_ElapsedMilliseconds() const
     { 
         return Stopwatch::ConvertTicksToMilliseconds(get_ElapsedTicks());
     }
 
-    int64 Stopwatch::get_ElapsedTicks() const 
+    std::int64_t Stopwatch::get_ElapsedTicks() const
     { 
-        int64 elapsed = timeElapsed_;
+        std::int64_t elapsed = timeElapsed_;
 
         if (isRunning_) 
         {
-            int64 currentTimeStamp = GetTimestamp();                 
-            int64 elapsedUntilNow = currentTimeStamp - startTimestamp_;
+            std::int64_t currentTimeStamp = GetTimestamp();
+            std::int64_t elapsedUntilNow = currentTimeStamp - startTimestamp_;
             elapsed += elapsedUntilNow;
         }
 
 #ifdef PLATFORM_UNIX
         return TimestampToTicks(elapsed);
 #else
-        return static_cast<int64>(Stopwatch::ConvertTimestampToTicks(elapsed));
+        return static_cast<std::int64_t>(Stopwatch::ConvertTimestampToTicks(elapsed));
 #endif
     }
 
-    int64 Stopwatch::ConvertTicksToMicroseconds(int64 ticks)
+    std::int64_t Stopwatch::ConvertTicksToMicroseconds(std::int64_t ticks)
     {
         return std::chrono::duration_cast<std::chrono::microseconds>(Ticks(ticks)).count();
     }
 
-    int64 Stopwatch::ConvertTicksToMilliseconds(int64 ticks)
+    std::int64_t Stopwatch::ConvertTicksToMilliseconds(std::int64_t ticks)
     {
         return std::chrono::duration_cast<std::chrono::milliseconds>(Ticks(ticks)).count();
     }
@@ -143,7 +143,7 @@ namespace Common
         return ticks / TicksPerMillisecond;
     }
 
-    double Stopwatch::ConvertTimestampToTicks(int64 timeStamp)
+    double Stopwatch::ConvertTimestampToTicks(std::int64_t timeStamp)
     {
         return timeStamp * TickFrequency;
     }

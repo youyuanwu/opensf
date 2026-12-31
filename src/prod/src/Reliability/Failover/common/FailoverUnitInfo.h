@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     //
@@ -75,7 +77,7 @@ namespace Reliability
         void AssertInvariants() const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_06(serviceDescription_, failoverUnitDescription_, icEpoch_, isReportFromPrimary_, replicas_, isLocalReplicaDeleted_);
 

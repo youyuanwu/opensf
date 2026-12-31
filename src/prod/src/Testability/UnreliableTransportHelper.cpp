@@ -384,8 +384,8 @@ void UnreliableTransportHelper::HandleUnreliableTransportTimerCallback(const std
         wstring warnings;
         for (auto& transportBehavior : transportBehaviors_)
         {
-            int64 elapsedTime = -transportBehavior.initedTime_.UnSafeRemainingDuration().get_Ticks(); // DateTime::UnSafeRemainingDuration is prevTime - Now 
-            int64 thresholdTime = TestabilityConfig::GetConfig().UnreliableTransportWarningTimeout.get_Ticks();
+            std::int64_t elapsedTime = -transportBehavior.initedTime_.UnSafeRemainingDuration().get_Ticks(); // DateTime::UnSafeRemainingDuration is prevTime - Now
+            std::int64_t thresholdTime = TestabilityConfig::GetConfig().UnreliableTransportWarningTimeout.get_Ticks();
             if (elapsedTime > thresholdTime)
             {
                 warnings += transportBehavior.behaviorName_ + L":";

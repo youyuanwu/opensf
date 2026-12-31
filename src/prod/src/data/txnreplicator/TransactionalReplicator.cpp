@@ -79,7 +79,7 @@ TransactionalReplicator::TransactionalReplicator(
         TracePartitionId,
         ReplicaId,
         L"TransactionalReplicator",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     perfCounters_ = TRPerformanceCounters::CreateInstance(
         traceId.TracePartitionId.ToString(),
@@ -130,7 +130,7 @@ TransactionalReplicator::~TransactionalReplicator()
         TracePartitionId,
         ReplicaId,
         L"TransactionalReplicator",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     loggingReplicator_->Dispose();
 }

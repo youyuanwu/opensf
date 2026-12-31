@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -363,7 +365,7 @@ namespace Store
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & key,
             /* [out] */ std::vector<byte> & value,
-            /* [out] */ int64 & operationLsn);
+            /* [out] */ std::int64_t & operationLsn);
 
         virtual Common::ErrorCode GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & epoch) const override;
 
@@ -454,7 +456,7 @@ namespace Store
         // Logical Timer support
         // ********************
 
-        virtual Common::ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ int64 &);
+        virtual Common::ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ std::int64_t &);
 
         // *********************
         // Repair Policy support

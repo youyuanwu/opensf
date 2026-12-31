@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -479,8 +481,8 @@ namespace Management
 
             // Replica Life-cycle
             //
-            DECLARE_HM_TRACE( ReplicaCtor, std::wstring, Federation::NodeInstance, int64 )
-            DECLARE_HM_TRACE( ReplicaDtor, std::wstring, int64 )
+            DECLARE_HM_TRACE( ReplicaCtor, std::wstring, Federation::NodeInstance, std::int64_t )
+            DECLARE_HM_TRACE( ReplicaDtor, std::wstring, std::int64_t )
             DECLARE_HM_TRACE( ReplicaOpen, std::wstring, Federation::NodeInstance )
             DECLARE_HM_TRACE( ReplicaChangeRole, std::wstring, std::wstring )
             DECLARE_HM_TRACE( ReplicaClose, std::wstring )
@@ -503,7 +505,7 @@ namespace Management
             // Report processing
             //
             DECLARE_HM_TRACE( DropAttribute, Store::ReplicaActivityId, std::wstring, std::wstring )
-            DECLARE_HM_TRACE( DropReportStaleSourceLSN, Store::ReplicaActivityId, std::wstring, int64, int64 )
+            DECLARE_HM_TRACE( DropReportStaleSourceLSN, Store::ReplicaActivityId, std::wstring, std::int64_t, std::int64_t )
             DECLARE_HM_TRACE( DropReportInvalidSourceLSN, std::wstring, ServiceModel::HealthReport)
             DECLARE_HM_TRACE( ProcessReportFailed, std::wstring, ReportRequestContext, std::wstring, Common::ErrorCode, std::wstring, Common::TimeSpan )
             DECLARE_HM_TRACE( LoadEntityDataFailed, std::wstring, std::wstring, Common::ActivityId, Common::ErrorCode )
@@ -513,11 +515,11 @@ namespace Management
             // Entity and entity cache traces
             //
             DECLARE_HM_TRACE( BlockReport, std::wstring, ReportRequestContext )
-            DECLARE_HM_TRACE( CleanupTimer, std::wstring, Common::ActivityId, std::wstring, int32, int32, int, int, int )
+            DECLARE_HM_TRACE( CleanupTimer, std::wstring, Common::ActivityId, std::wstring, std::int32_t, std::int32_t, int, int, int )
             DECLARE_HM_TRACE( Cleanup, std::wstring, std::wstring, AttributesStoreData )
-            DECLARE_HM_TRACE( CleanupExpiredTransientEventsStart, std::wstring, AttributesStoreData, uint64, uint64 )
+            DECLARE_HM_TRACE( CleanupExpiredTransientEventsStart, std::wstring, AttributesStoreData, std::uint64_t, std::uint64_t )
             DECLARE_HM_TRACE( ReadFailed, std::wstring, Common::ActivityId, std::wstring, Common::ErrorCode )
-            DECLARE_HM_TRACE( ReadComplete, std::wstring, Common::ActivityId, std::wstring, uint64, uint64 )
+            DECLARE_HM_TRACE( ReadComplete, std::wstring, Common::ActivityId, std::wstring, std::uint64_t, std::uint64_t )
             DECLARE_HM_TRACE( GetHealth, std::wstring, std::wstring, Common::ActivityId, AttributesStoreData, int, int, int, int, bool, std::wstring, bool )
             DECLARE_HM_TRACE( NoParent, std::wstring, Common::ActivityId, HealthEntityKind::Trace )
             DECLARE_HM_TRACE( SetParent, std::wstring, Common::ActivityId, AttributesStoreData )
@@ -533,9 +535,9 @@ namespace Management
             DECLARE_HM_TRACE( QueryFailed, QueryRequestContext, Common::ErrorCode, std::wstring )
             DECLARE_HM_TRACE( QueryReceived, QueryRequestContext )
             DECLARE_HM_TRACE( QueryListSkip, QueryRequestContext, std::wstring, Common::ErrorCodeValue::Trace )
-            DECLARE_HM_TRACE( List_QueryCompleted, QueryRequestContext, uint64, std::wstring )
+            DECLARE_HM_TRACE( List_QueryCompleted, QueryRequestContext, std::uint64_t, std::wstring )
             DECLARE_HM_TRACE( Cluster_QueryCompleted, std::wstring, QueryRequestContext, ServiceModel::ClusterHealth, std::wstring, Common::TimeSpan )
-            DECLARE_HM_TRACE( Cluster_ChunkQueryCompleted, std::wstring, QueryRequestContext, std::wstring, uint64, uint64, std::wstring )
+            DECLARE_HM_TRACE( Cluster_ChunkQueryCompleted, std::wstring, QueryRequestContext, std::wstring, std::uint64_t, std::uint64_t, std::wstring )
             DECLARE_HM_TRACE( Query_MaxMessageSizeReached, std::wstring, Common::ActivityId, std::wstring, Common::ErrorCode, std::wstring )
             DECLARE_HM_TRACE( GetEventsHealthStateFailedDueToState, std::wstring, Common::ActivityId, HealthEntityState::Trace )
             DECLARE_HM_TRACE( DropQuery, std::wstring, Query::QueryNames::Trace, Common::ErrorCode, std::wstring )
@@ -545,12 +547,12 @@ namespace Management
             // Sequence stream processing traces
             //
             DECLARE_HM_TRACE( CachePersistSS, std::wstring, SequenceStreamStoreData )
-            DECLARE_HM_TRACE( CacheQueuedReports, std::wstring, uint64, int64, int64, int64, int64 )
-            DECLARE_HM_TRACE( ReportReplyAddSS, SequenceStreamRequestContext, uint64 )
-            DECLARE_HM_TRACE( ReportReplySSFailed, SequenceStreamRequestContext, Common::ErrorCodeValue::Trace, uint64 )
+            DECLARE_HM_TRACE( CacheQueuedReports, std::wstring, std::uint64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t )
+            DECLARE_HM_TRACE( ReportReplyAddSS, SequenceStreamRequestContext, std::uint64_t )
+            DECLARE_HM_TRACE( ReportReplySSFailed, SequenceStreamRequestContext, Common::ErrorCodeValue::Trace, std::uint64_t )
             DECLARE_HM_TRACE( GetSSProgressFailed, std::wstring, std::wstring, Common::ErrorCodeValue::Trace);
             DECLARE_HM_TRACE( BlockSS, SequenceStreamRequestContext )
-            DECLARE_HM_TRACE( QueueReports, std::wstring, uint64, uint64, int64, int64, int64, int64 )
+            DECLARE_HM_TRACE( QueueReports, std::wstring, std::uint64_t, std::uint64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t )
 
             // Replicated store traces
             //
@@ -569,26 +571,26 @@ namespace Management
             DECLARE_HM_TRACE( UnhealthyChildrenPerUd, std::wstring, std::wstring, Common::ActivityId, HealthEntityKind::Trace, std::wstring, HealthCount, std::wstring, unsigned char )
             DECLARE_HM_TRACE( ChildrenPerUd, std::wstring, std::wstring, Common::ActivityId, HealthEntityKind::Trace, std::wstring, HealthCount, std::wstring, unsigned char )
             DECLARE_HM_TRACE( HealthReason, std::wstring, std::wstring, Common::ActivityId, std::wstring, ServiceModel::HealthEvaluationBase)
-            DECLARE_HM_TRACE( PersistReportExpiredMismatch, std::wstring, std::wstring, std::wstring, std::wstring, int64, bool )
+            DECLARE_HM_TRACE( PersistReportExpiredMismatch, std::wstring, std::wstring, std::wstring, std::wstring, std::int64_t, bool )
             DECLARE_HM_TRACE( CheckInMemoryAgainstStoreData, std::wstring, Common::ActivityId, Common::ErrorCode, Common::TimeSpan, AttributesStoreData )
             DECLARE_HM_TRACE( ReserveCleanupJobFailed, std::wstring, Common::ActivityId )
             DECLARE_HM_TRACE( DeleteEntityFromStore, std::wstring, Common::ActivityId, AttributesStoreData, HealthEntityState::Trace )
-            DECLARE_HM_TRACE( ProcessReportTimedOut, std::wstring, uint64 )
-            DECLARE_HM_TRACE( CreateCleanupJobFailed, std::wstring, Common::ActivityId, uint64, int )
+            DECLARE_HM_TRACE( ProcessReportTimedOut, std::wstring, std::uint64_t )
+            DECLARE_HM_TRACE( CreateCleanupJobFailed, std::wstring, Common::ActivityId, std::uint64_t, int )
             DECLARE_HM_TRACE( CacheSlowStats, std::wstring, Common::ActivityId, Common::TimeSpan, std::wstring )
             DECLARE_HM_TRACE( DisableCacheStatsQuick, std::wstring, Common::ActivityId, Common::TimeSpan )
             DECLARE_HM_TRACE( DisableCacheStatsOnError, std::wstring, Common::ActivityId, Common::ErrorCode )
-            DECLARE_HM_TRACE( CreateNonPersistedForLeakedEvents, Common::ActivityId, std::wstring, uint64, std::wstring )
-            DECLARE_HM_TRACE( CleanupLeakedEvents, std::wstring, std::wstring, uint64, AttributesStoreData )
+            DECLARE_HM_TRACE( CreateNonPersistedForLeakedEvents, Common::ActivityId, std::wstring, std::uint64_t, std::wstring )
+            DECLARE_HM_TRACE( CleanupLeakedEvents, std::wstring, std::wstring, std::uint64_t, AttributesStoreData )
 
             // Upgrade related traces
             //
             DECLARE_HM_TRACE( AppHealthy, std::wstring, Common::ActivityId, std::wstring, std::wstring )
             DECLARE_HM_TRACE( ClusterUpgradeSkipNode, Common::ActivityId, std::wstring, AttributesStoreData )
-            DECLARE_HM_TRACE( UpgradeGlobalDeltaRespected, Common::ActivityId, uint64, uint64, HealthCount, unsigned char )
-            DECLARE_HM_TRACE( UpgradeGlobalDeltaNotRespected, std::wstring, Common::ActivityId, uint64, uint64, HealthCount, unsigned char )
-            DECLARE_HM_TRACE( UpgradeUDDeltaRespected, Common::ActivityId, std::wstring, uint64, uint64, HealthCount, unsigned char )
-            DECLARE_HM_TRACE( UpgradeUDDeltaNotRespected, std::wstring, Common::ActivityId, std::wstring, uint64, uint64, HealthCount, unsigned char )
+            DECLARE_HM_TRACE( UpgradeGlobalDeltaRespected, Common::ActivityId, std::uint64_t, std::uint64_t, HealthCount, unsigned char )
+            DECLARE_HM_TRACE( UpgradeGlobalDeltaNotRespected, std::wstring, Common::ActivityId, std::uint64_t, std::uint64_t, HealthCount, unsigned char )
+            DECLARE_HM_TRACE( UpgradeUDDeltaRespected, Common::ActivityId, std::wstring, std::uint64_t, std::uint64_t, HealthCount, unsigned char )
+            DECLARE_HM_TRACE( UpgradeUDDeltaNotRespected, std::wstring, Common::ActivityId, std::wstring, std::uint64_t, std::uint64_t, HealthCount, unsigned char )
             DECLARE_HM_TRACE( QuerySkipNode, Common::ActivityId, std::wstring, AttributesStoreData )
             DECLARE_HM_TRACE( SystemAppUnhealthy, Common::ActivityId, std::wstring )
             DECLARE_HM_TRACE( ClusterHealthy, std::wstring, Common::ActivityId, std::wstring )

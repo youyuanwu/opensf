@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
@@ -50,9 +49,9 @@ PartitionedServiceDescWrapper::PartitionedServiceDescWrapper(
     wstring const& serviceTypeName,
     ByteBuffer const& initializationData,
     PartitionSchemeDescription::Enum partScheme,
-    uint partitionCount,
-    int64 lowKeyInt64,
-    int64 highKeyInt64,
+    unsigned int partitionCount,
+    std::int64_t lowKeyInt64,
+    std::int64_t highKeyInt64,
     vector<wstring> const& partitionNames,
     Common::Win32Long instanceCount,
     Common::Win32Long targetReplicaSize,
@@ -129,7 +128,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return TraceNullArgumentAndGetErrorDetails(wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION->Correlations"));
         }
 
-        for(uint32 i = 0; i < stateful->CorrelationCount; i++)
+        for(std::uint32_t i = 0; i < stateful->CorrelationCount; i++)
         {
             wstring correlationServiceName;
             hr = StringUtility::LpcwstrToWstring(stateful->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
@@ -148,7 +147,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return TraceNullArgumentAndGetErrorDetails(wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION->Metrics"));
         }
 
-        for(uint32 i = 0; i < stateful->MetricCount; i++)
+        for(std::uint32_t i = 0; i < stateful->MetricCount; i++)
         {
             wstring metricsName;
             hr = StringUtility::LpcwstrToWstring(stateful->Metrics[i].Name, true /*acceptNull*/, metricsName);
@@ -189,7 +188,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
                 return TraceNullArgumentAndGetErrorDetails(wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1->PolicyList->Policies"));
             }
 
-            for (uint32 i = 0; i < pList->PolicyCount; i++)
+            for (std::uint32_t i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -274,7 +273,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return TraceAndGetErrorDetails(ErrorCodeValue::InvalidServiceScalingPolicy, wformatString(GET_NS_RC(ScalingPolicy_Scaling_Count), statefulEx4->ScalingPolicyCount));
         }
 
-        for (uint32 i = 0; i < statefulEx4->ScalingPolicyCount; i++)
+        for (std::uint32_t i = 0; i < statefulEx4->ScalingPolicyCount; i++)
         {
             Reliability::ServiceScalingPolicyDescription scalingDescription;
             auto scalingError = scalingDescription.FromPublicApi(statefulEx4->ServiceScalingPolicies[i]);
@@ -314,7 +313,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return TraceNullArgumentAndGetErrorDetails(
                 wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATELESS_SERVICE_DESCRIPTION->Correlation"));
         }
-        for (uint32 i = 0; i < stateless->CorrelationCount; i++)
+        for (std::uint32_t i = 0; i < stateless->CorrelationCount; i++)
         {
             wstring correlationServiceName;
             hr = StringUtility::LpcwstrToWstring(stateless->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
@@ -334,7 +333,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
                 wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION->Metrics"));
         }
 
-        for (uint32 i = 0; i < stateless->MetricCount; i++)
+        for (std::uint32_t i = 0; i < stateless->MetricCount; i++)
         {
             wstring metricsName;
             hr = StringUtility::LpcwstrToWstring(stateless->Metrics[i].Name, true /*acceptNull*/, metricsName);
@@ -374,7 +373,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
                     wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1->PolicyList->Policies"));
             }
 
-            for (uint32 i = 0; i < pList->PolicyCount; i++)
+            for (std::uint32_t i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -427,7 +426,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return TraceAndGetErrorDetails(ErrorCodeValue::InvalidServiceScalingPolicy, wformatString(GET_NS_RC(ScalingPolicy_Scaling_Count), statelessEx4->ScalingPolicyCount));
         }
 
-        for (uint32 i = 0; i < statelessEx4->ScalingPolicyCount; i++)
+        for (std::uint32_t i = 0; i < statelessEx4->ScalingPolicyCount; i++)
         {
             Reliability::ServiceScalingPolicyDescription scalingDescription;
             auto scalingError = scalingDescription.FromPublicApi(statelessEx4->ServiceScalingPolicies[i]);
@@ -517,7 +516,7 @@ ErrorCode PartitionedServiceDescWrapper::InitializePartitionDescription(
 
 void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* [in] */ FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
 {
-    uint32 const initDataSize = static_cast<uint32>(initializationData_.size());
+    std::uint32_t const initDataSize = static_cast<std::uint32_t>(initializationData_.size());
     auto initData = heap.AddArray<std::uint8_t>(initDataSize);
 
     for (size_t i = 0; i < initDataSize; i++)
@@ -542,7 +541,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
 
 
         size_t correlationCount = correlations_.size();
-        statefulDescription->CorrelationCount = static_cast<uint32>(correlationCount);
+        statefulDescription->CorrelationCount = static_cast<std::uint32_t>(correlationCount);
         if (correlationCount > 0)
         {
             auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
@@ -592,7 +591,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         }
 
         size_t metricCount = metrics_.size();
-        statefulDescription->MetricCount = static_cast<uint32>(metricCount);
+        statefulDescription->MetricCount = static_cast<std::uint32_t>(metricCount);
         if (metricCount > 0)
         {
             auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
@@ -619,7 +618,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         {
             auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
             statefulDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-            policyDescription->PolicyCount = static_cast<uint32>(policyCount);
+            policyDescription->PolicyCount = static_cast<std::uint32_t>(policyCount);
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
             policyDescription->Policies = policies.GetRawArray();
@@ -663,7 +662,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         size_t scalingPolicyCount = scalingPolicies_.size();
         if (scalingPolicyCount > 0)
         {
-            statefulDescriptionEx4->ScalingPolicyCount = static_cast<uint32>(scalingPolicyCount);
+            statefulDescriptionEx4->ScalingPolicyCount = static_cast<std::uint32_t>(scalingPolicyCount);
             auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(scalingPolicyCount);
             statefulDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
             for (size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)
@@ -693,7 +692,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         statelessDescription->Reserved = nullptr;
 
         size_t correlationCount = correlations_.size();
-        statelessDescription->CorrelationCount = static_cast<uint32>(correlationCount);
+        statelessDescription->CorrelationCount = static_cast<std::uint32_t>(correlationCount);
         if (correlationCount > 0)
         {
             auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
@@ -739,7 +738,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         }
 
         size_t metricCount = metrics_.size();
-        statelessDescription->MetricCount = static_cast<uint32>(metricCount);
+        statelessDescription->MetricCount = static_cast<std::uint32_t>(metricCount);
         if (metricCount > 0)
         {
             auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
@@ -766,7 +765,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         {
             auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
             statelessDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-            policyDescription->PolicyCount = static_cast<uint32>(policyCount);
+            policyDescription->PolicyCount = static_cast<std::uint32_t>(policyCount);
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
             policyDescription->Policies = policies.GetRawArray();
@@ -796,7 +795,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         size_t scalingPolicyCount = scalingPolicies_.size();
         if (scalingPolicyCount > 0)
         {
-            statelessDescriptionEx4->ScalingPolicyCount = static_cast<uint32>(scalingPolicyCount);
+            statelessDescriptionEx4->ScalingPolicyCount = static_cast<std::uint32_t>(scalingPolicyCount);
             auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY> (scalingPolicyCount);
             statelessDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
             for (size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)

@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <stddef.h>
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 namespace Common { class TimeSpan; }
@@ -37,10 +37,10 @@ namespace Hosting2
         static Common::GlobalWString DebugThreadIdParameter;
         static Common::GlobalWString DockerTempDirName;
 
-        static uint64 const EndpointConfiguration_FilteringEngineBlockAllFilterWeight;
-        static uint32 const EndpointConfiguration_FilteringEngineEnumSize;
+        static std::uint64_t const EndpointConfiguration_FilteringEngineBlockAllFilterWeight;
+        static std::uint32_t const EndpointConfiguration_FilteringEngineEnumSize;
         static size_t const ApplicationHostTraceIdMaxLength;
-        static int64 const DockerNanoCpuMultiplier;
+        static std::int64_t const DockerNanoCpuMultiplier;
 
         static const Common::WStringLiteral ContainerApiResult;
 
@@ -87,8 +87,8 @@ namespace Hosting2
             static Common::StringLiteral ConfigUpgradeArguments;
             static Common::StringLiteral InstanceIdOnlyUpgradeArguments;
             static Common::StringLiteral ValidateAndAnalyzeArguments;
-            static uint32 const ExitCode_RestartRequired;
-            static uint32 const ExitCode_RestartNotRequired;
+            static std::uint32_t const ExitCode_RestartRequired;
+            static std::uint32_t const ExitCode_RestartNotRequired;
         };
 
         class FabricSetup
@@ -121,7 +121,7 @@ namespace Hosting2
             static Common::GlobalWString LinuxPackageInstallerScriptFileName;
             static Common::GlobalWString LinuxUpgradeScriptFileName;
             static Common::GlobalWString LinuxUpgradeScriptMetaFileNameFormat;
-            static uint32 const LinuxUpgradeScript_RollbackCutoffVersion;
+            static std::uint32_t const LinuxUpgradeScript_RollbackCutoffVersion;
             static Common::GlobalWString LinuxUpgradeMetadataDirectoryName;
             static Common::GlobalString MetaPayloadDefaultExtractPath;
 #endif
@@ -221,7 +221,7 @@ namespace Hosting2
         class Ktl
         {
         public:
-            static const uint32 AbortTimeoutMilliseconds;
+            static const std::uint32_t AbortTimeoutMilliseconds;
         };
 
         static Common::GlobalWString HttpContentTypeJson;
@@ -246,7 +246,7 @@ namespace Hosting2
         static std::wstring const AppRunAsAccount;
         static std::wstring const AppRunAsAccountGroup;
         static std::wstring const CgroupPrefix;
-        static int32 const CgroupsCpuPeriod;
+        static std::int32_t const CgroupsCpuPeriod;
 
         static std::wstring const CrioCgroupName;
 
@@ -259,7 +259,7 @@ namespace Hosting2
         static Common::StringLiteral ContainersForceRemove;
         static std::string const VolumesCreate;
 #else
-        static int32 const JobObjectCpuCyclesNumber;
+        static std::int32_t const JobObjectCpuCyclesNumber;
 
         // Docker REST URI format constants
         static std::wstring const DockerInfo;

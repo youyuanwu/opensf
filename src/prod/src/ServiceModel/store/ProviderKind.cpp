@@ -3,7 +3,6 @@
 //------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -24,7 +23,7 @@ namespace Store
             case ESE: w << "ESE"; return;
             case TStore: w << "TStore"; return;
             }
-            w << "ProviderKind(" << static_cast<uint>(e) << ')';
+            w << "ProviderKind(" << static_cast<unsigned int>(e) << ')';
         }
 
         FABRIC_KEY_VALUE_STORE_PROVIDER_KIND ToPublic(Enum const & e)

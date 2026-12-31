@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {    
     class StoreService::ProcessEnumerateSubNamesRequestAsyncOperation : public ProcessRequestAsyncOperation
@@ -57,7 +59,7 @@ namespace Naming
 
         Common::NamingUri lastEnumeratedName_;
         FABRIC_ENUMERATION_STATUS enumerationStatus_;
-        int64 subnamesVersion_;
+        std::int64_t subnamesVersion_;
 
         size_t replySizeThreshold_;
         size_t replyItemsSizeEstimate_;

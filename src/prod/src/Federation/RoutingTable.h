@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     struct FederationTraceProbeHeader;
@@ -211,7 +213,7 @@ namespace Federation
         //      neighbor: The neighbor to which to transfer the token
         //      ownerId: The id of the owner of this token.
         //      tokens: The vector to which the split token is to be added.
-        void Split(std::shared_ptr<PartnerNode const> const & neighbor, NodeId const & ownerId, std::vector<FederationRoutingTokenHeader> & tokens, uint64 targetVersion);
+        void Split(std::shared_ptr<PartnerNode const> const & neighbor, NodeId const & ownerId, std::vector<FederationRoutingTokenHeader> & tokens, std::uint64_t targetVersion);
 
         Transport::MessageUPtr GetProbeMessage(bool successorDirection, PartnerNodeSPtr & to);
         void EdgeProbeOneWayMessageHandler(/* [in] */ Transport::Message & message, Federation::OneWayReceiverContext & oneWayReceiverContext);
@@ -247,11 +249,11 @@ namespace Federation
         void AddGlobalTimeExchangeHeader(Transport::Message & message, PartnerNodeSPtr const & target);
         bool ProcessGlobalTimeExchangeHeader(Transport::Message & message, NodeInstance const & fromInstance);
         bool ProcessGlobalTimeExchangeHeader(Transport::Message & message, PartnerNodeSPtr const & from);
-        int64 GetGlobalTimeInfo(int64 & lowerLimit, int64 & upperLimit, bool & isAuthority);
+        std::int64_t GetGlobalTimeInfo(std::int64_t & lowerLimit, std::int64_t & upperLimit, bool & isAuthority);
         bool HasGlobalTime() const;
 
         void ReportImplicitArbitrationResult(bool result);
-        void ReportArbitrationQueryResult(std::wstring const & address, int64 instance, Common::StopwatchTime remoteResult);
+        void ReportArbitrationQueryResult(std::wstring const & address, std::int64_t instance, Common::StopwatchTime remoteResult);
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const & options) const;
 
@@ -276,11 +278,11 @@ namespace Federation
             {
             public:
 
-                EchoedProbe(uint64 version, Common::LargeInteger distance) : version_(version), distance_(distance)
+                EchoedProbe(std::uint64_t version, Common::LargeInteger distance) : version_(version), distance_(distance)
                 {
                 }
 
-                uint64 GetVersion()
+                std::uint64_t GetVersion()
                 {
                     return version_;
                 }
@@ -308,7 +310,7 @@ namespace Federation
                 }
 
             private:
-                uint64 version_;
+                std::uint64_t version_;
                 Common::LargeInteger distance_;
             };
 
@@ -317,8 +319,8 @@ namespace Federation
             {
             }
 
-            void Add(uint64 version, Common::LargeInteger distance);
-            bool CanRecover(uint64 version, Common::LargeInteger dist);
+            void Add(std::uint64_t version, Common::LargeInteger distance);
+            bool CanRecover(std::uint64_t version, Common::LargeInteger dist);
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
         private:
@@ -335,7 +337,7 @@ namespace Federation
             void Update(PartnerNodeSPtr const & succ, PartnerNodeSPtr const & pred);
 
             void ReportImplicitArbitrationResult(bool result);
-            void ReportArbitrationQueryResult(std::wstring const & address, int64 instance, Common::StopwatchTime remoteResult);
+            void ReportArbitrationQueryResult(std::wstring const & address, std::int64_t instance, Common::StopwatchTime remoteResult);
 
             void RunStateMachine(StateMachineActionCollection & actions);
 
@@ -410,7 +412,7 @@ namespace Federation
         Common::StopwatchTime lastTraceTime_;
         Common::StopwatchTime tokenAcquireDeadline_;
 
-        uint neighborhoodVersion_;
+        unsigned int neighborhoodVersion_;
         bool isRangeConsistent_;
         bool isNeighborLostReported_;
         Common::StopwatchTime rangeLockExpiryTime_;
@@ -434,7 +436,7 @@ namespace Federation
         PartnerNodeSPtr const& InternalFindClosest(NodeId const& value, std::wstring const & toRing, bool safeMode) const;
         PartnerNodeSPtr const& InternalFindClosest(NodeId const& value, NodeRingBase const & ring) const;
 
-        PartnerNodeSPtr const& InternalConsider(FederationPartnerNodeHeader const & nodeInfo, bool isInserting = false, int64 now = 0);
+        PartnerNodeSPtr const& InternalConsider(FederationPartnerNodeHeader const & nodeInfo, bool isInserting = false, std::int64_t now = 0);
         PartnerNodeSPtr const& InternalConsiderExternalNode(FederationPartnerNodeHeader const & nodeInfo);
 
         /// <summary>
@@ -514,7 +516,7 @@ namespace Federation
         Transport::MessageUPtr CreateTokenTransferMessage(PartnerNodeSPtr const & to, std::vector<FederationRoutingTokenHeader> const & tokens);
         void VerifyProbePath(FederationTraceProbeHeader & probeHeader, PartnerNodeSPtr & to, bool ignoreStaleInfo);
         Transport::MessageUPtr PrepareEchoMessage(FederationTraceProbeHeader probeHeader);
-        bool CanRecover(uint64 version, NodeId const& origin, bool succDirection);
+        bool CanRecover(std::uint64_t version, NodeId const& origin, bool succDirection);
         void InternalPartitionRanges(NodeIdRange const & range, size_t start, size_t end, size_t count, std::vector<PartnerNodeSPtr> & targets, std::vector<NodeIdRange> & subRanges) const;
         bool InternalIsDown(NodeInstance const & nodeInstance) const;
 

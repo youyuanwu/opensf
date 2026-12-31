@@ -55,7 +55,7 @@ void ReplicaUpdateTask::ReplicaUpdateAction::WriteTo(TextWriter& w, FormatOption
     w.Write("ReplicaUpdate:{0}", task_.failoverUnitInfo_.LocalReplica.FederationNodeId);
 }
 
-void ReplicaUpdateTask::ReplicaUpdateAction::WriteToEtw(uint16 contextSequenceId) const
+void ReplicaUpdateTask::ReplicaUpdateAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, wformatString(*this));
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace NetworkInventoryManager
@@ -17,15 +19,15 @@ namespace Management
             {}
 
             NetworkErrorCodeResponseMessage(
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 const Common::ErrorCode & errorCode)
                 : sequenceNumber_(sequenceNumber),
                 errorCode_(errorCode)
             {
             }
             
-            __declspec(property(get=get_SequenceNumber)) uint64 SequenceNumber;
-            uint64 get_SequenceNumber() const { return sequenceNumber_; }
+            __declspec(property(get=get_SequenceNumber)) std::uint64_t SequenceNumber;
+            std::uint64_t get_SequenceNumber() const { return sequenceNumber_; }
 
             __declspec(property(get = get_ErrorCode, put = set_ErrorCode)) Common::ErrorCode ErrorCode;
             Common::ErrorCode get_ErrorCode() const { return errorCode_; }
@@ -38,7 +40,7 @@ namespace Management
             FABRIC_FIELDS_02(sequenceNumber_, errorCode_);
 
         private:
-            uint64 sequenceNumber_;
+            std::uint64_t sequenceNumber_;
             Common::ErrorCode errorCode_;
         };
     }

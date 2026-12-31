@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 
 import std;
@@ -155,7 +154,7 @@ void IHealthJobItem::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOp
         this->JobPriority);
 }
 
-void IHealthJobItem::WriteToEtw(uint16 contextSequenceId) const
+void IHealthJobItem::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->JobItemTrace(
         contextSequenceId,

@@ -872,7 +872,7 @@ ErrorCode TSLocalStore::Insert(
     std::wstring const & key,
     void const * value,
     size_t valueSizeInBytes,
-    int64 operationNumber,
+    std::int64_t operationNumber,
     FILETIME const * lastModifiedOnPrimaryUtc)
 {
     (void)operationNumber;
@@ -887,11 +887,11 @@ ErrorCode TSLocalStore::Update(
     /* [in] */ TransactionSPtr const & transaction,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & key,
-    /* [in] */ int64 checkOperationNumber,
+    /* [in] */ std::int64_t checkOperationNumber,
     /* [in] */ std::wstring const & newKey,
     /* [in][optional] */ void const * newValue,
     /* [in] */ size_t valueSizeInBytes,
-    /* [in] */ int64 operationNumber,
+    /* [in] */ std::int64_t operationNumber,
     /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc)
 {
     (void)operationNumber;
@@ -906,7 +906,7 @@ ErrorCode TSLocalStore::Delete(
     /* [in] */ TransactionSPtr const & transaction,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & key,
-    /* [in] */ int64 checkOperationNumber)
+    /* [in] */ std::int64_t checkOperationNumber)
 {
     TRY_GET_STORE_ROOT()
 
@@ -929,7 +929,7 @@ ErrorCode TSLocalStore::UpdateOperationLSN(
 
 ErrorCode TSLocalStore::CreateEnumerationByOperationLSN(
     TransactionSPtr const &,
-    int64,
+    std::int64_t,
     /* [out] */ EnumerationSPtr &)
 {
     WriteWarning(

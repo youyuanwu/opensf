@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/RequestReply.h"
 #include "Transport/TransportFwd.h"
 #include "api/definitions/InterfacePointers.h"
@@ -102,7 +103,7 @@ namespace Communication
             class ClientTable;
             std::unique_ptr<ClientTable> clientTable_;
             ServiceCommunicationTransportSettingsUPtr settings_;
-            uint64 openListenerCount_;
+            std::uint64_t openListenerCount_;
             bool isClosed_;
             Common::RwLock lock_;
             Common::RwLock clientTablelock_;

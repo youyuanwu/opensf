@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -40,8 +42,8 @@ namespace Reliability
 
             Replica(
                 Federation::NodeInstance rendezvousNodeInstance, 
-                int64 replicaId,
-                int64 instance);
+                std::int64_t replicaId,
+                std::int64_t instance);
 
             Replica(Replica const & other);
 
@@ -54,12 +56,12 @@ namespace Reliability
             __declspec(property(get=get_FederationNodeId)) Federation::NodeId FederationNodeId;
             Federation::NodeId get_FederationNodeId() const { return desc_.FederationNodeId; }
 
-            __declspec(property(get=get_ReplicaId)) int64 ReplicaId;
-            int64 get_ReplicaId() const { return desc_.ReplicaId; }
+            __declspec(property(get=get_ReplicaId)) std::int64_t ReplicaId;
+            std::int64_t get_ReplicaId() const { return desc_.ReplicaId; }
 
-            __declspec(property(get=get_InstanceId, put=set_InstanceId)) int64 InstanceId;
-            int64 get_InstanceId() const { return desc_.InstanceId; }
-            void set_InstanceId(int64 value) { desc_.InstanceId = value; }
+            __declspec(property(get=get_InstanceId, put=set_InstanceId)) std::int64_t InstanceId;
+            std::int64_t get_InstanceId() const { return desc_.InstanceId; }
+            void set_InstanceId(std::int64_t value) { desc_.InstanceId = value; }
 
             __declspec(property(get=get_CurrentConfigurationRole, put=set_CurrentConfigurationRole)) ReplicaRole::Enum CurrentConfigurationRole;
             ReplicaRole::Enum get_CurrentConfigurationRole() const { return desc_.CurrentConfigurationRole; }
@@ -182,14 +184,14 @@ namespace Reliability
             Replica & operator = (Replica && other);
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
-            int64 GetLastAcknowledgedLSN() const;
-            int64 GetFirstAcknowledgedLSN() const;
+            std::int64_t GetLastAcknowledgedLSN() const;
+            std::int64_t GetFirstAcknowledgedLSN() const;
             bool IsLSNUnknown() const;
             bool IsLSNSet() const;
 
-            void SetFirstAndLastLSN(int64 firstLSN, int64 lastLSN);
+            void SetFirstAndLastLSN(std::int64_t firstLSN, std::int64_t lastLSN);
             void SetFirstAndLastLSN(Reliability::ReplicaDescription const & replicaDescription);
             
             void SetProgress(
@@ -197,17 +199,17 @@ namespace Reliability
                 Reliability::ReplicaDeactivationInfo const & deactivationInfo);                
             
             void SetProgress(
-                int64 firstLSN,
-                int64 lastLSN,
+                std::int64_t firstLSN,
+                std::int64_t lastLSN,
                 Reliability::ReplicaDeactivationInfo const & deactivationInfo);
 
             void Test_SetProgress(
-                int64 firstLSN,
-                int64 lastLSN,
+                std::int64_t firstLSN,
+                std::int64_t lastLSN,
                 Reliability::ReplicaDeactivationInfo const & deactivationInfo);
 
             bool TrySetFirstAndLastLSNIfPresentInParameter(Reliability::ReplicaDescription const & replicaDescription);
-            void SetLastLSN(int64 lastLSN);
+            void SetLastLSN(std::int64_t lastLSN);
 
             void SetLSNToUnknown(Reliability::ReplicaDescription const & incomingReplicaDescription);
 
@@ -228,7 +230,7 @@ namespace Reliability
         private:
             void Initialize();
             void Reset(bool resetLSN);
-            void SetFirstAndLastLSNWithoutValidation(int64 firstLSN, int64 lastLSN);
+            void SetFirstAndLastLSNWithoutValidation(std::int64_t firstLSN, std::int64_t lastLSN);
 
             Reliability::ReplicaDescription GetDescription(ReplicaRole::Enum pcRole) const;
 

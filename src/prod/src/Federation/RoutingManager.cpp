@@ -61,7 +61,7 @@ AsyncOperationSPtr RoutingManager::InternalBeginRoute(
     MessageUPtr && message,
     bool isRequest,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -100,7 +100,7 @@ AsyncOperationSPtr RoutingManager::InternalBeginRoute(
 AsyncOperationSPtr RoutingManager::BeginRoute(
     MessageUPtr && message,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -128,7 +128,7 @@ ErrorCode RoutingManager::EndRoute(AsyncOperationSPtr const & operation)
 shared_ptr<AsyncOperation> RoutingManager::BeginRouteRequest(
     MessageUPtr && request,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,

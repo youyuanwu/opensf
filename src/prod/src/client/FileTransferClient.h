@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class FileTransferClient : 
@@ -50,8 +52,8 @@ namespace Client
 
         void IncrementChunkUpload() { ++totalChunkBasedUploads_; }
 
-        __declspec(property(get = get_TotalChunkBasedUploads)) uint64 TotalChunkBasedUploads;
-        uint64 get_TotalChunkBasedUploads() const { return totalChunkBasedUploads_.load(); }
+        __declspec(property(get = get_TotalChunkBasedUploads)) std::uint64_t TotalChunkBasedUploads;
+        std::uint64_t get_TotalChunkBasedUploads() const { return totalChunkBasedUploads_.load(); }
 
     protected:
         Common::ErrorCode OnOpen();

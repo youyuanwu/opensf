@@ -515,7 +515,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     /* [in] */ wstring const & type,
     /* [in] */ wstring const & key,
     /* [out] */ vector<::byte> & value,
-    /* [out] */ int64 & operationLsn)
+    /* [out] */ std::int64_t & operationLsn)
 {
     FILETIME unusedLastModified;
     return ReadExact(txSPtr, type, key, value, operationLsn, unusedLastModified);
@@ -526,7 +526,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     /* [in] */ wstring const & type,
     /* [in] */ wstring const & key,
     /* [out] */ vector<::byte> & value,
-    /* [out] */ int64 & operationLsn,
+    /* [out] */ std::int64_t & operationLsn,
     /* [out] */ FILETIME & lastModified)
 {
     // TODO: Not supported by V2 stack
@@ -629,7 +629,7 @@ ErrorCode TSReplicatedStore::Update(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ wstring const & type,
     /* [in] */ wstring const & key,
-    /* [in] */ int64 checkSequenceNumber,
+    /* [in] */ std::int64_t checkSequenceNumber,
     /* [in] */ wstring const &,
     /* [in][optional] */ void const * value,
     /* [in] */ size_t valueSize)
@@ -688,7 +688,7 @@ ErrorCode TSReplicatedStore::Delete(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ wstring const & type,
     /* [in] */ wstring const & key,
-    /* [in] */ int64 checkSequenceNumber)
+    /* [in] */ std::int64_t checkSequenceNumber)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 

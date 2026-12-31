@@ -27,7 +27,7 @@ void Reliability::ReplicaStates::WriteToTextWriter(TextWriter & w, Enum const & 
         case Dropped: 
             w << L"DD"; return;
         default: 
-            w << "ReplicaStates(" << static_cast<uint>(val) << ')';
+            w << "ReplicaStates(" << static_cast<unsigned int>(val) << ')';
     }
 }
 
@@ -44,6 +44,6 @@ std::wstring Reliability::ReplicaStates::ToString(Enum const & val)
     case Dropped:
         return L"DD";
     default:
-        return L"ReplicaStates(" + StringUtility::ToWString(static_cast<uint>(val)) + L")";
+        return L"ReplicaStates(" + StringUtility::ToWString(static_cast<unsigned int>(val)) + L")";
     }
 }

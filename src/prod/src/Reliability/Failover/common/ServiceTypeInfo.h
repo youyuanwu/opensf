@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceTypeInfo : public Serialization::FabricSerializable
@@ -29,7 +31,7 @@ namespace Reliability
         std::wstring const & get_CodePackageName() const { return codePackageName_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_02(versionedServiceTypeId_, codePackageName_);
 

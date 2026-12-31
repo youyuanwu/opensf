@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -36,12 +38,12 @@ namespace Management
             Common::ErrorCode CreateUploadSessionMapEntry(
                 std::wstring const & storeRelativePath,
                 Common::Guid const & sessionId,
-                uint64 fileSize);
+                std::uint64_t fileSize);
 
             Common::ErrorCode UpdateUploadSessionMapEntry(
                 Common::Guid const & sessionId,
-                uint64 startPosition,
-                uint64 endPosition,
+                std::uint64_t startPosition,
+                std::uint64_t endPosition,
                 std::wstring const & stagingLocation);
 
             bool IsEmpty() const

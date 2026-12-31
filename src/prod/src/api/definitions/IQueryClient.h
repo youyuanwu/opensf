@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Api
 {
     class IQueryClient
@@ -141,7 +143,7 @@ namespace Api
 
        virtual Common::AsyncOperationSPtr BeginGetReplicaList(
             Common::Guid const &partitionId,
-            int64 replicaOrInstanceIdFilter,
+            std::int64_t replicaOrInstanceIdFilter,
             Common::Win32ULong replicaStatusFilter,
             std::wstring const &continuationToken,
             Common::TimeSpan const timeout,
@@ -277,7 +279,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginGetReplicaLoadInformation(
             Common::Guid const &partitionId,
-            int64 replicaOrInstanceId,
+            std::int64_t replicaOrInstanceId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent) = 0;

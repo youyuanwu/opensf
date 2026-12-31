@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -25,7 +27,7 @@ namespace Management
             __declspec(property(get=get_PartitionId)) Common::Guid const & PartitionId;
             inline Common::Guid const & get_PartitionId() const { return partitionId_; }
 
-            bool DoesMatchPartition(uint64 const partitionKey) const;
+            bool DoesMatchPartition(std::uint64_t const partitionKey) const;
 
             Common::AsyncOperationSPtr BeginGetStagingLocation(
                 StagingLocationInfo previousInfo,
@@ -37,7 +39,7 @@ namespace Management
                 /* [out] */ StagingLocationInfo & stagingLocationInfo);
 
         private:
-            void StartRefresh(uint64 const currentSequenceNumber);
+            void StartRefresh(std::uint64_t const currentSequenceNumber);
             void OnRefreshCompleted(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);
 
             class GetStagingLocationAsyncOperation;

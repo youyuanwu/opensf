@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -71,11 +73,11 @@ namespace Reliability
                     return entities_.empty();
                 }
 
-                __declspec(property(get = get_Size)) uint64 Size;
-                uint64 get_Size() const
+                __declspec(property(get = get_Size)) std::uint64_t Size;
+                std::uint64_t get_Size() const
                 {
                     Common::AcquireReadLock grab(lock_);
-                    return static_cast<uint64>(entities_.size());
+                    return static_cast<std::uint64_t>(entities_.size());
                 }
 
                 // Returns a random entity id (or empty string)
@@ -89,9 +91,9 @@ namespace Reliability
                 Infrastructure::EntityEntryBaseSet & get_Test_FTSet() { return entities_; }
 
             private:
-                uint64 AddEntity(Infrastructure::EntityEntryBaseSPtr const & id);
+                std::uint64_t AddEntity(Infrastructure::EntityEntryBaseSPtr const & id);
 
-                uint64 RemoveEntity(Infrastructure::EntityEntryBaseSPtr const & id);
+                std::uint64_t RemoveEntity(Infrastructure::EntityEntryBaseSPtr const & id);
 
                 std::wstring const displayName_;
                 EntitySetIdentifier id_;

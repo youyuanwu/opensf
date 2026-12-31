@@ -5,7 +5,6 @@
 
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -22,7 +21,7 @@ bool FailoverUnitId::get_IsFM() const
     return guid_ == ServiceModel::Constants::FMServiceGuid;
 }
 
-void FailoverUnitId::WriteToEtw(uint16 contextSequenceId) const
+void FailoverUnitId::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModelEventSource::Trace->FailoverUnitId(
         contextSequenceId,

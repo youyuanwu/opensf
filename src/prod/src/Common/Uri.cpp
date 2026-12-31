@@ -13,7 +13,6 @@
 #endif
 #include "Common/CommonEventSource.h"
 #include "Common/FabricSerializer.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "Common/StringLiteral.h"
 #include "Common/Uri.Parser.h"
@@ -164,7 +163,7 @@ namespace Common
         return product;
     }
 
-    void Uri::WriteToEtw(uint16 contextSequenceId) const
+    void Uri::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         switch (type_)
         {

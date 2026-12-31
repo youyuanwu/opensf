@@ -6,7 +6,6 @@
 #include <map>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 
@@ -245,7 +244,7 @@ void ReplicaAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Comm
         stateFlags_);
 }
 
-void ReplicaAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
+void ReplicaAttributesStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->ReplicaAttributesStoreDataTrace(
         contextSequenceId,

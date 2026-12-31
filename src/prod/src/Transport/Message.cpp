@@ -129,30 +129,30 @@ ErrorCode Message::GetStatusError() const
     return NtStatusInterop::ToErrorCode(GetStatus());
 }
 
-uint Message::SerializedHeaderSize()
+unsigned int Message::SerializedHeaderSize()
 {
     return headers_.SerializedSize();
 }
 
-uint Message::SerializedBodySize()
+unsigned int Message::SerializedBodySize()
 {
-    if (bodyBuffers_->size() > numeric_limits<uint>::max())
+    if (bodyBuffers_->size() > numeric_limits<unsigned int>::max())
     {
         Fault(opensf::abi::BufferOverflow);
-        return numeric_limits<uint>::max();
+        return numeric_limits<unsigned int>::max();
     }
 
-    return (uint)bodyBuffers_->size();
+    return (unsigned int)bodyBuffers_->size();
 }
 
-uint Message::SerializedSize()
+unsigned int Message::SerializedSize()
 {
     auto const headerSize = SerializedHeaderSize();
     auto const bodySize = SerializedBodySize();
-    if (bodySize > numeric_limits<uint>::max() - headerSize)
+    if (bodySize > numeric_limits<unsigned int>::max() - headerSize)
     {
         Fault(opensf::abi::BufferOverflow);
-        return numeric_limits<uint>::max();
+        return numeric_limits<unsigned int>::max();
     }
 
     return headerSize + bodySize;
@@ -307,7 +307,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
 
     std::vector<Common::const_buffer> buffers = this->bodyBuffers_->GetBuffers();
 
-    auto memoryStream = Common::MakeMemoryChannel(static_cast<uint32>(this->bodyBuffers_->size()));
+    auto memoryStream = Common::MakeMemoryChannel(static_cast<std::uint32_t>(this->bodyBuffers_->size()));
 
     if (!memoryStream)
     {

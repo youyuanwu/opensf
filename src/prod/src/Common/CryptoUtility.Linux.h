@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <algorithm>
 #include <map>
 #include <memory>
@@ -15,7 +16,6 @@
 #include <openssl/x509.h>
 #include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SecurityConfig.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/ThumbprintSet.h"
@@ -113,18 +113,18 @@ namespace Common
 
         ErrorCode DeriveKey(ByteBuffer const & input, ByteBuffer & key) const;
 
-        ErrorCode GetOpensslErr(uint64 err = 0) const;
+        ErrorCode GetOpensslErr(std::uint64_t err = 0) const;
 
         static const int AUTHTYPE_CLIENT = 1;
         static const int AUTHTYPE_SERVER = 2;
         int CertCheckEnhancedKeyUsage(std::wstring const & traceId, X509* certContext, char const * usageIdentifier) const;
 
-        using CertChainErrors = std::vector<std::pair<uint/* cert chain error */, uint/* depth */>>;
+        using CertChainErrors = std::vector<std::pair<unsigned int/* cert chain error */, unsigned int/* depth */>>;
 
         ErrorCode VerifyCertificate(
             std::wstring const & id,
             X509_STORE_CTX * storeContext,
-            uint x509CertChainFlags,
+            unsigned int x509CertChainFlags,
             bool shouldIgnoreCrlOffline,
             bool remoteAuthenticatedAsPeer,
             ThumbprintSet const & thumbprintsToMatch,
@@ -136,7 +136,7 @@ namespace Common
         ErrorCode VerifyCertificate(
             std::wstring const & id,
             STACK_OF(X509)* x509Chain,
-            uint x509CertChainFlags,
+            unsigned int x509CertChainFlags,
             bool shouldIgnoreCrlOffline,
             bool remoteAuthenticatedAsPeer,
             ThumbprintSet const & thumbprintsToMatch,
@@ -145,7 +145,7 @@ namespace Common
             std::wstring * nameMatched,
             CertChainErrors const * certChainErrors = nullptr) const;
 
-        static void ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, uint crlCheckingFlag);
+        static void ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, unsigned int crlCheckingFlag);
 
         static bool BenignCertErrorForAuthByThumbprintOrPubKey(int err);
 
@@ -171,7 +171,7 @@ namespace Common
         ErrorCode Pkcs7Encrypt(ByteBuffer const& in, STACK_OF(X509) *recips, std::wstring &out) const;
         static ErrorCode Pkcs7Decrypt(EVP_PKEY* key, PKCS7* p7, ByteBuffer &decryptedBuf);
         ErrorCode LoadDecryptionCertificate(PKCS7* p7, std::wstring const & certPath, X509Context & x509) const;
-        static std::vector<std::pair<X509_NAME const*, uint64>> GetPkcs7Recipients(PKCS7* pkcs7);
+        static std::vector<std::pair<X509_NAME const*, std::uint64_t>> GetPkcs7Recipients(PKCS7* pkcs7);
 
         static ErrorCode LogError(std::string const& functionName, std::string const& activity, ErrorCode const& ec);
         static void LogInfo(std::string const& functionName, std::string const& message);

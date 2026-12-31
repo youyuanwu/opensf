@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TextTraceComponent.h"
 
 namespace Management
@@ -34,7 +35,7 @@ namespace Management
             __declspec(property(get=get_Scope)) RepairScopeIdentifierBaseConstSPtr Scope;
             __declspec(property(get=get_TaskId)) std::wstring const & TaskId;
             __declspec(property(get=get_Action)) std::wstring const & Action;
-            __declspec(property(get=get_Version)) int64 Version;
+            __declspec(property(get=get_Version)) std::int64_t Version;
             __declspec(property(get=get_IsCompleted)) bool IsCompleted;
             __declspec(property(get=get_IsCancelRequested)) bool IsCancelRequested;
             __declspec(property(get=get_State)) RepairTaskState::Enum State;
@@ -50,7 +51,7 @@ namespace Management
             RepairScopeIdentifierBaseSPtr get_ScopeMutable() { return scope_; }
             std::wstring const & get_TaskId() const { return taskId_; }
             std::wstring const & get_Action() const { return action_; }
-            int64 get_Version() const { return version_; }
+            std::int64_t get_Version() const { return version_; }
             bool get_IsCompleted() const { return state_ == RepairTaskState::Completed; }
             bool get_IsCancelRequested() const { return (flags_ & RepairTaskFlags::CancelRequested) != 0; }
             RepairTaskState::Enum get_State() const { return state_; }
@@ -88,7 +89,7 @@ namespace Management
             void PrepareForRestoringHealthCheckStart();
             void PrepareForRestoringHealthCheckEnd(/* [in] */ RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
 
-            bool CheckExpectedVersion(int64 expectedVersion) const;
+            bool CheckExpectedVersion(std::int64_t expectedVersion) const;
 
             FABRIC_FIELDS_19(scope_, taskId_, version_, description_, state_, flags_, action_, target_, executor_, executorData_, impact_, result_, resultCode_, resultDetails_, history_, preparingHealthCheckState_, restoringHealthCheckState_, performPreparingHealthCheck_, performRestoringHealthCheck_);
 
@@ -158,7 +159,7 @@ namespace Management
             RepairScopeIdentifierBaseSPtr scope_;
 
             std::wstring taskId_;
-            int64 version_;
+            std::int64_t version_;
             std::wstring description_;
 
             RepairTaskState::Enum state_;

@@ -111,7 +111,7 @@ OperationQueue && ReplicationQueueManager::get_Queue()
     ASSERT_IFNOT(replicationQueue_.LastSequenceNumber == replicationQueue_.LastCommittedSequenceNumber, "{0}: Primary had non committed operations during swap", endpointUniqueId_);
 
     if (config_->MaxSecondaryReplicationQueueSize !=0 &&
-        replicationQueue_.OperationCount > static_cast<uint64>(config_->MaxSecondaryReplicationQueueSize))
+        replicationQueue_.OperationCount > static_cast<std::uint64_t>(config_->MaxSecondaryReplicationQueueSize))
     {
         FABRIC_SEQUENCE_NUMBER completeUpto = replicationQueue_.LastRemovedSequenceNumber + config_->MaxSecondaryReplicationQueueSize;
 
@@ -126,16 +126,16 @@ OperationQueue && ReplicationQueueManager::get_Queue()
         replicationQueue_.Complete(completeUpto);
 
         TESTASSERT_IFNOT(
-            replicationQueue_.OperationCount == static_cast<uint64>(config_->MaxSecondaryReplicationQueueSize), "{0}: MaxSecondary queue size is {1}, but operation count is {2} during demotion",
+            replicationQueue_.OperationCount == static_cast<std::uint64_t>(config_->MaxSecondaryReplicationQueueSize), "{0}: MaxSecondary queue size is {1}, but operation count is {2} during demotion",
             endpointUniqueId_,
             replicationQueue_.OperationCount,
             config_->MaxSecondaryReplicationQueueSize);
     }
 
     if (config_->MaxSecondaryReplicationQueueMemorySize != 0 &&
-        replicationQueue_.TotalMemorySize > static_cast<uint64>(config_->MaxSecondaryReplicationQueueMemorySize))
+        replicationQueue_.TotalMemorySize > static_cast<std::uint64_t>(config_->MaxSecondaryReplicationQueueMemorySize))
     {
-        while(replicationQueue_.TotalMemorySize > static_cast<uint64>(config_->MaxSecondaryReplicationQueueMemorySize))
+        while(replicationQueue_.TotalMemorySize > static_cast<std::uint64_t>(config_->MaxSecondaryReplicationQueueMemorySize))
         {
             ReplicatorEventSource::Events->PrimaryDemoteOperationQueueMemory(
                 partitionId_,
@@ -288,7 +288,7 @@ void ReplicationQueueManager::UpdateQueue(
     /* [out] */ bool & removedItemsFromQueue)
 {
     removedItemsFromQueue = false;
-    uint64 initialItemCount = replicationQueue_.OperationCount;
+    std::uint64_t initialItemCount = replicationQueue_.OperationCount;
 
     oldCommittedLSN = replicationQueue_.LastCommittedSequenceNumber;
     if (committedLSN == Constants::NonInitializedLSN)

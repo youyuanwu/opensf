@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -67,7 +66,7 @@ void SecondaryReplicatorTraceInfo::WriteTo(Common::TextWriter& writer, Common::F
     }
 }
 
-void SecondaryReplicatorTraceInfo::WriteToEtw(uint16 contextSequenceId) const
+void SecondaryReplicatorTraceInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (lowLSN_ == highLSN_)
     {

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -71,7 +71,7 @@ namespace Hosting2
 
         Common::ErrorCode CloseApplicationPrincipals(bool removePrincipals);
 
-        static std::wstring GetApplicationLocalGroupName(std::wstring const & nodeId, uint32 applicationCounter);
+        static std::wstring GetApplicationLocalGroupName(std::wstring const & nodeId, std::uint32_t applicationCounter);
 
         static Common::GlobalWString WinFabAplicationGroupCommentPrefix;
         static Common::GlobalWString WinFabAplicationLocalGroupComment;
@@ -90,7 +90,7 @@ namespace Hosting2
 
         Common::ErrorCode ProcessUser(ServiceModel::SecurityUserDescription & securirtyUser);
 
-        Common::ErrorCode TransitionToGettingPrincipalPreviousState(uint64 const previousState);
+        Common::ErrorCode TransitionToGettingPrincipalPreviousState(std::uint64_t const previousState);
 
         // Gets the security principal information without any state checks.
         // State validation must be performed by the caller.
@@ -105,7 +105,7 @@ namespace Hosting2
             ISecurityPrincipalSPtr const& principal,
             bool isSecurityUser,
             std::wstring const& principalName,
-            uint32 applicationPackageCounter);
+            std::uint32_t applicationPackageCounter);
         Common::ErrorCode DeleteOrUnloadSecurityPrincipal(ISecurityPrincipalSPtr const& principal, bool isSecurityUser);
 
         Common::ErrorCode ConfigureApplicationGroupAndMemberShip();
@@ -130,7 +130,7 @@ namespace Hosting2
         std::wstring const applicationId_;
 
         std::wstring const nodeId_;
-        uint32 applicationPackageCounter_;
+        std::uint32_t applicationPackageCounter_;
 
         std::wstring applicationGroupName_;
 

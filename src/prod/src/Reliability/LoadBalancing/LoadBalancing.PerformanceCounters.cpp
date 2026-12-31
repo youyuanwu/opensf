@@ -35,13 +35,13 @@ void LoadBalancingCounters::ResetCategoricalCounterCheckStates()
     isDropUpdated = false;
 }
 
-void LoadBalancingCounters::UpdateAggregatePerformanceCounters(uint64 moveCount, uint64 msTimeCount)
+void LoadBalancingCounters::UpdateAggregatePerformanceCounters(std::uint64_t moveCount, std::uint64_t msTimeCount)
 {
     NumberOfPLBGeneratedActions.Value += static_cast<Common::PerformanceCounterValue>(moveCount); if (moveCount != 0) { NumberOfPLBGeneratedActionsBase.Increment(); }
     NumberOfMillisecondsGeneratingPLBActions.Value += static_cast<Common::PerformanceCounterValue>(msTimeCount); if (msTimeCount != 0) { NumberOfMillisecondsGeneratingPLBActionsBase.Increment(); }
 }
 
-void LoadBalancingCounters::UpdateCategoricalPerformanceCounters(uint64 moveCount, uint64 msTimeCount, PLBSchedulerAction perfCounterCategory , std::tuple<uint64, uint64, uint64, uint64, uint64, uint64, uint64, uint64> movementTypeTuple)
+void LoadBalancingCounters::UpdateCategoricalPerformanceCounters(std::uint64_t moveCount, std::uint64_t msTimeCount, PLBSchedulerAction perfCounterCategory , std::tuple<std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t> movementTypeTuple)
 {
 
     switch (perfCounterCategory.Action)
@@ -70,7 +70,7 @@ void LoadBalancingCounters::UpdateCategoricalPerformanceCounters(uint64 moveCoun
         break;
     }
 
-    uint64 temp = 0;
+    std::uint64_t temp = 0;
 
     NumberOfPLBNoneMovements.Value += static_cast<Common::PerformanceCounterValue>(temp = std::get<0>(movementTypeTuple)); if (temp) { isNoneUpdated = true; }
     NumberOfPLBSwapMovements.Value += static_cast<Common::PerformanceCounterValue>(temp = std::get<1>(movementTypeTuple)); if (temp) { isSwapUpdated = true; }

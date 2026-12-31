@@ -187,7 +187,7 @@ void ServiceCache::StartPeriodicTask()
                 *newServiceInfoPtr,
                 [this, lockedServiceInfoMover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
                 {
-                    int64 commitDuration(0);
+                    std::int64_t commitDuration(0);
                     ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
 
                     ReportServiceHealth(newServiceInfo, error);
@@ -664,7 +664,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
             serviceInfo,
             [this, mover](AsyncOperationSPtr const& updateOperation) mutable
             {
-                int64 commitDuration(0);
+                std::int64_t commitDuration(0);
                 ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
@@ -688,7 +688,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
             serviceType,
             [this, mover](AsyncOperationSPtr const& updateOperation) mutable
             {
-                int64 commitDuration(0);
+                std::int64_t commitDuration(0);
                 ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
@@ -712,7 +712,7 @@ void ServiceCache::CleanupServiceTypesAndApplications()
             applicationInfo,
             [this, mover](AsyncOperationSPtr const& updateOperation) mutable
             {
-                int64 commitDuration(0);
+                std::int64_t commitDuration(0);
                 ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
@@ -741,7 +741,7 @@ void ServiceCache::Trace(ServiceCounts counts) const
     fm_.FailoverUnitCounters->NumberOfApplicationUpgrades.Value = static_cast<PerformanceCounterValue>(counts.ApplicationUpgradeCount);
 }
 
-void ServiceCache::FinishRemoveService(LockedServiceInfo & lockedServiceInfo, int64 commitDuration)
+void ServiceCache::FinishRemoveService(LockedServiceInfo & lockedServiceInfo, std::int64_t commitDuration)
 {
     AcquireWriteLock grab(lock_);
 
@@ -750,9 +750,9 @@ void ServiceCache::FinishRemoveService(LockedServiceInfo & lockedServiceInfo, in
     fm_.ServiceEvents.ServiceRemoved(lockedServiceInfo->Name, *lockedServiceInfo, commitDuration);
 }
 
-void ServiceCache::FinishRemoveServiceType(LockedServiceType & lockedServiceType, int64 commitDuration)
+void ServiceCache::FinishRemoveServiceType(LockedServiceType & lockedServiceType, std::int64_t commitDuration)
 {
-    int64 plbDuration;
+    std::int64_t plbDuration;
     PLBDeleteServiceType(lockedServiceType->Type.QualifiedServiceTypeName, plbDuration);
 
     AcquireWriteLock grab(lock_);
@@ -764,7 +764,7 @@ void ServiceCache::FinishRemoveServiceType(LockedServiceType & lockedServiceType
         "Service type removed: {0}\r\nCommit Duration = {1} ms, PLB Duration = {2} ms", *lockedServiceType, commitDuration, plbDuration);
 }
 
-void ServiceCache::FinishRemoveApplication(LockedApplicationInfo & lockedApplicationInfo, int64 commitDuration, int64 plbDuration)
+void ServiceCache::FinishRemoveApplication(LockedApplicationInfo & lockedApplicationInfo, std::int64_t commitDuration, std::int64_t plbDuration)
 {
     AcquireWriteLock grab(lock_);
 
@@ -773,7 +773,7 @@ void ServiceCache::FinishRemoveApplication(LockedApplicationInfo & lockedApplica
     fm_.Events.AppRemoved(lockedApplicationInfo->IdString, lockedApplicationInfo->ApplicationId, commitDuration, plbDuration);
 }
 
-void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, uint64 serviceInstance, uint64 updateVersion)
+void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, std::uint64_t serviceInstance, std::uint64_t updateVersion)
 {
     LockedServiceInfo lockedServiceInfo;
     ErrorCode error = GetLockedService(serviceName, lockedServiceInfo);
@@ -800,7 +800,7 @@ void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, uint64
         *newServiceInfo,
         [this, mover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
         {
-            int64 commitDuration(0);
+            std::int64_t commitDuration(0);
             ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
             if (error.IsSuccess())
             {
@@ -818,7 +818,7 @@ void ServiceCache::CompleteServiceUpdateAsync(wstring const& serviceName, uint64
 AsyncOperationSPtr ServiceCache::BeginDeleteService(
     wstring const& serviceName,
     bool const isForce,
-    uint64 serviceInstance,
+    std::uint64_t serviceInstance,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
 {
@@ -836,7 +836,7 @@ ErrorCode ServiceCache::EndDeleteService(AsyncOperationSPtr const& operation)
     return DeleteServiceAsyncOperation::End(operation);
 }
 
-void ServiceCache::MarkServiceAsToBeDeletedAsync(wstring const& serviceName, uint64 serviceInstance)
+void ServiceCache::MarkServiceAsToBeDeletedAsync(wstring const& serviceName, std::uint64_t serviceInstance)
 {
     BeginDeleteService(
         serviceName,
@@ -853,7 +853,7 @@ void ServiceCache::MarkServiceAsToBeDeletedAsync(wstring const& serviceName, uin
         fm_.CreateAsyncOperationRoot());
 }
 
-void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, uint64 serviceInstance)
+void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, std::uint64_t serviceInstance)
 {
     LockedServiceInfo lockedServiceInfo;
     ErrorCode error = GetLockedService(serviceName, lockedServiceInfo);
@@ -885,7 +885,7 @@ void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, uint64 
         *newServiceInfo,
         [this, mover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
         {
-            int64 commitDuration(0);
+            std::int64_t commitDuration(0);
             ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
             ReportServiceHealth(newServiceInfo, error);
             if (error.IsSuccess())
@@ -893,7 +893,7 @@ void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, uint64 
                 newServiceInfo->CompleteDeleteOperation(error);
 
                 auto lockedServiceInfo = mover.TakeUPtr();
-                int64 plbDuration;
+                std::int64_t plbDuration;
                 PLBDeleteService(newServiceInfo->ServiceDescription.Name, plbDuration);
                 InternalUpdateServiceInfoCache(*lockedServiceInfo, move(newServiceInfo), commitDuration, plbDuration);
             }
@@ -907,7 +907,7 @@ void ServiceCache::MarkServiceAsDeletedAsync(wstring const& serviceName, uint64 
 
 AsyncOperationSPtr ServiceCache::BeginDeleteApplication(
     ApplicationIdentifier const& applicationId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     AsyncCallback const& callback,
     AsyncOperationSPtr const & state)
 {
@@ -930,7 +930,7 @@ AsyncOperationSPtr ServiceCache::BeginDeleteApplication(
     ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo);
     newAppInfo->IsDeleted = true;
 
-    int64 plbDuration;
+    std::int64_t plbDuration;
     PLBDeleteApplication(newAppInfo->ApplicationName, plbDuration);
 
     if (Management::NetworkInventoryManager::NetworkInventoryManagerConfig::IsNetworkInventoryManagerEnabled())
@@ -955,21 +955,21 @@ AsyncOperationSPtr ServiceCache::BeginDeleteApplication(
 
     return fmStore_.BeginUpdateData(
         *newApplicationInfoPtr,
-        OperationContextCallback<tuple<ApplicationInfoSPtr, LockedApplicationInfo, int64>>(callback, move(make_tuple(move(newAppInfo), move(lockedAppInfo), move(plbDuration)))),
+        OperationContextCallback<tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>(callback, move(make_tuple(move(newAppInfo), move(lockedAppInfo), move(plbDuration)))),
         state);
 }
 
 ErrorCode ServiceCache::EndDeleteApplication(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<tuple<ApplicationInfoSPtr, LockedApplicationInfo, int64>>> context = operation->PopOperationContext<tuple<ApplicationInfoSPtr, LockedApplicationInfo, int64>>();
+    unique_ptr<OperationContext<tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>> context = operation->PopOperationContext<tuple<ApplicationInfoSPtr, LockedApplicationInfo, std::int64_t>>();
 
     if (context)
     {
         ApplicationInfoSPtr & newApplicationInfo = get<0>(context->Context);
         LockedApplicationInfo & lockedApplication = get<1>(context->Context);
-        int64 & plbDuration = get<2>(context->Context);
+        std::int64_t & plbDuration = get<2>(context->Context);
 
-        int64 commitDuration(0);
+        std::int64_t commitDuration(0);
         ErrorCode error = fm_.Store.EndUpdateData(*newApplicationInfo, operation, commitDuration);
 
         PostUpdateApplication(lockedApplication, move(newApplicationInfo), commitDuration, plbDuration, error, true);
@@ -988,7 +988,7 @@ AsyncOperationSPtr ServiceCache::BeginInternalUpdateServiceInfo(
     AsyncOperationSPtr const& state)
 {
     auto newServiceInfoPtr = newServiceInfo.get();
-    int64 plbDuration(0);
+    std::int64_t plbDuration(0);
     if (isPlbUpdateNeeded)
     {
         auto error = PLBUpdateService(*newServiceInfoPtr, plbDuration);
@@ -999,26 +999,26 @@ AsyncOperationSPtr ServiceCache::BeginInternalUpdateServiceInfo(
         }
     }
 
-    tuple<LockedServiceInfo, ServiceInfoSPtr, bool, int64> context(move(lockedServiceInfo), move(newServiceInfo), move(isPlbUpdateNeeded), move(plbDuration));
+    tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t> context(move(lockedServiceInfo), move(newServiceInfo), move(isPlbUpdateNeeded), move(plbDuration));
 
     return fmStore_.BeginUpdateData(
         *newServiceInfoPtr,
-        OperationContextCallback<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, int64>>(callback, move(context)),
+        OperationContextCallback<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>(callback, move(context)),
         state);
 }
 
 ErrorCode ServiceCache::EndInternalUpdateServiceInfo(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, int64>>> context = operation->PopOperationContext<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, int64>>();
+    unique_ptr<OperationContext<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>> context = operation->PopOperationContext<tuple<LockedServiceInfo, ServiceInfoSPtr, bool, std::int64_t>>();
 
     if (context)
     {
         LockedServiceInfo & lockedServiceInfo = get<0>(context->Context);
         ServiceInfoSPtr & newServiceInfo = get<1>(context->Context);
         bool isPlbUpdateNeeded = get<2>(context->Context);
-        int64 & plbDuration = get<3>(context->Context);
+        std::int64_t & plbDuration = get<3>(context->Context);
 
-        int64 commitDuration(0);
+        std::int64_t commitDuration(0);
         ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, operation, commitDuration);
 
         if (error.IsSuccess())
@@ -1027,7 +1027,7 @@ ErrorCode ServiceCache::EndInternalUpdateServiceInfo(AsyncOperationSPtr const& o
         }
         else if (isPlbUpdateNeeded)
         {
-            int64 secondPlbCallDuration;
+            std::int64_t secondPlbCallDuration;
             // Revert the update of PLB (forced - PLB will assert if not successful)
             PLBUpdateService(*lockedServiceInfo, secondPlbCallDuration, true);
             // Add the duration to the previous call to save the total plb call duration
@@ -1045,7 +1045,7 @@ ErrorCode ServiceCache::EndInternalUpdateServiceInfo(AsyncOperationSPtr const& o
     return CompletedAsyncOperation::End(operation);
 }
 
-void ServiceCache::InternalUpdateServiceInfoCache(LockedServiceInfo & lockedServiceInfo, ServiceInfoSPtr && newServiceInfo, int64 commitDuration, int64 plbDuration)
+void ServiceCache::InternalUpdateServiceInfoCache(LockedServiceInfo & lockedServiceInfo, ServiceInfoSPtr && newServiceInfo, std::int64_t commitDuration, std::int64_t plbDuration)
 {
     wstring const& name = newServiceInfo->Name;
 
@@ -1077,7 +1077,7 @@ void ServiceCache::InternalUpdateServiceInfoCache(LockedServiceInfo & lockedServ
     lockedServiceInfo.Commit(move(newServiceInfo));
 }
 
-ErrorCode ServiceCache::RemoveFromDisabledNodes(uint64 sequenceNumber, NodeId const& nodeId)
+ErrorCode ServiceCache::RemoveFromDisabledNodes(std::uint64_t sequenceNumber, NodeId const& nodeId)
 {
     ManualResetEvent completedEvent(false);
 
@@ -1093,7 +1093,7 @@ ErrorCode ServiceCache::RemoveFromDisabledNodes(uint64 sequenceNumber, NodeId co
 }
 
 AsyncOperationSPtr ServiceCache::BeginRemoveFromDisabledNodes(
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     NodeId const& nodeId,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
@@ -1132,7 +1132,7 @@ ErrorCode ServiceCache::EndProcessServiceTypeNotification(
 
 AsyncOperationSPtr ServiceCache::BeginUpdateServiceType(
     ServiceTypeEntrySPtr const& serviceTypeEntry,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     NodeId const& nodeId,
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
     AsyncCallback const& callback,
@@ -1185,12 +1185,12 @@ ErrorCode ServiceCache::EndUpdateServiceType(AsyncOperationSPtr const& operation
         LockedServiceType & lockedServiceType = context->Context.first;
         ServiceTypeSPtr & newServiceType = context->Context.second;
 
-        int64 commitDuration(0);
+        std::int64_t commitDuration(0);
         ErrorCode error = fm_.Store.EndUpdateData(*newServiceType, operation, commitDuration);
 
         if (error.IsSuccess())
         {
-            int64 plbDuration;
+            std::int64_t plbDuration;
             PLBUpdateServiceType(*newServiceType, plbDuration);
 
             fm_.WriteInfo(
@@ -1208,7 +1208,7 @@ ErrorCode ServiceCache::EndUpdateServiceType(AsyncOperationSPtr const& operation
 
 AsyncOperationSPtr ServiceCache::BeginUpdateServiceTypes(
     vector<ServiceTypeIdentifier> && serviceTypes,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     NodeId const& nodeId,
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
     AsyncCallback const& callback,
@@ -1232,8 +1232,8 @@ ErrorCode ServiceCache::EndUpdateServiceTypes(AsyncOperationSPtr const& operatio
 void ServiceCache::PostUpdateApplication(
     LockedApplicationInfo & lockedApplication,
     ApplicationInfoSPtr && newApplication,
-    int64 commitDuration,
-    int64 plbDuration,
+    std::int64_t commitDuration,
+    std::int64_t plbDuration,
     ErrorCode error,
     bool isPlbUpdated)
 {
@@ -1241,7 +1241,7 @@ void ServiceCache::PostUpdateApplication(
     {
         if (isPlbUpdated)
         {
-            int64 revertPlbDuration;
+            std::int64_t revertPlbDuration;
             // Force update of PLB to revert to current version of application description
             PLBUpdateApplication(*lockedApplication, revertPlbDuration, true);
             //Add the duration to the overall PLB elapsed time
@@ -1298,9 +1298,9 @@ ErrorCode ServiceCache::EndRepartitionService(AsyncOperationSPtr const& operatio
 
 AsyncOperationSPtr ServiceCache::BeginCreateApplication(
     ApplicationIdentifier const & applicationId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     NamingUri const & applicationName,
-    uint64 updateId,
+    std::uint64_t updateId,
     ApplicationCapacityDescription const & capacityDescription,
     ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
     ServiceModel::CodePackageContainersImagesMap const& cpContainersImages,
@@ -1358,7 +1358,7 @@ AsyncOperationSPtr ServiceCache::BeginCreateApplication(
     }
 
     auto appInfo = lockedAppInfo.Entry->Get();
-    int64 plbDuration;
+    std::int64_t plbDuration;
     error = PLBUpdateApplication(*appInfo, plbDuration);
     if (!error.IsSuccess())
     {
@@ -1373,25 +1373,25 @@ AsyncOperationSPtr ServiceCache::BeginCreateApplication(
     }
 
     appInfo->Networks = networks;
-    pair<LockedApplicationInfo, int64> context(move(lockedAppInfo), move(plbDuration));
+    pair<LockedApplicationInfo, std::int64_t> context(move(lockedAppInfo), move(plbDuration));
 
     return fm_.Store.BeginUpdateData(
         *appInfo,
-        OperationContextCallback<pair<LockedApplicationInfo, int64>>(callback, move(context)),
+        OperationContextCallback<pair<LockedApplicationInfo, std::int64_t>>(callback, move(context)),
         state);
 }
 
 ErrorCode ServiceCache::EndCreateApplication(AsyncOperationSPtr const& operation)
 {
-    auto context = operation->PopOperationContext<pair<LockedApplicationInfo, int64>>();
+    auto context = operation->PopOperationContext<pair<LockedApplicationInfo, std::int64_t>>();
 
     if (context)
     {
         LockedApplicationInfo & lockedAppInfo = context->Context.first;
-        int64 & plbDuration = context->Context.second;
+        std::int64_t & plbDuration = context->Context.second;
         auto appInfo = lockedAppInfo.Entry->Get();
 
-        int64 commitDuration(0);
+        std::int64_t commitDuration(0);
         ErrorCode error = fm_.Store.EndUpdateData(*appInfo, operation, commitDuration);
 
         if (error.IsSuccess())
@@ -1402,7 +1402,7 @@ ErrorCode ServiceCache::EndCreateApplication(AsyncOperationSPtr const& operation
         }
         else
         {
-            int64 revertPlbDuration(0);
+            std::int64_t revertPlbDuration(0);
             // In case of failure, delete application from PLB (forced)
             PLBDeleteApplication(appInfo->ApplicationName, revertPlbDuration, true);
             plbDuration += revertPlbDuration;
@@ -1436,7 +1436,7 @@ ErrorCode ServiceCache::EndCreateApplication(AsyncOperationSPtr const& operation
 
 AsyncOperationSPtr ServiceCache::BeginUpdateApplication(
     ApplicationIdentifier const & applicationId,
-    uint64 updateId,
+    std::uint64_t updateId,
     ApplicationCapacityDescription const& capacityDescription,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
@@ -1478,7 +1478,7 @@ AsyncOperationSPtr ServiceCache::BeginUpdateApplication(
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    int64 plbDuration(0);
+    std::int64_t plbDuration(0);
 
     if (isPlbUpdateNeeded)
     {
@@ -1488,11 +1488,11 @@ AsyncOperationSPtr ServiceCache::BeginUpdateApplication(
     if (error.IsSuccess())
     {
         auto newAppInfoPtr = newAppInfo.get();
-        tuple<LockedApplicationInfo, ApplicationInfoSPtr, int64> context(move(lockedAppInfo), move(newAppInfo), move(plbDuration));
+        tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t> context(move(lockedAppInfo), move(newAppInfo), move(plbDuration));
 
         return fmStore_.BeginUpdateData(
             *newAppInfoPtr,
-            OperationContextCallback<tuple<LockedApplicationInfo, ApplicationInfoSPtr, int64>>(callback, move(context)),
+            OperationContextCallback<tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>(callback, move(context)),
             state);
     }
 
@@ -1501,16 +1501,16 @@ AsyncOperationSPtr ServiceCache::BeginUpdateApplication(
 
 ErrorCode ServiceCache::EndUpdateApplication(AsyncOperationSPtr const& operation)
 {
-    unique_ptr<OperationContext<tuple<LockedApplicationInfo, ApplicationInfoSPtr, int64>>> context = 
-        operation->PopOperationContext<tuple<LockedApplicationInfo, ApplicationInfoSPtr, int64>>();
+    unique_ptr<OperationContext<tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>> context =
+        operation->PopOperationContext<tuple<LockedApplicationInfo, ApplicationInfoSPtr, std::int64_t>>();
 
     if (context)
     {
         LockedApplicationInfo & lockedAppInfo = get<0>(context->Context);
         ApplicationInfoSPtr & newAppInfo = get<1>(context->Context);
-        int64 & plbDuration = get<2>(context->Context);
+        std::int64_t & plbDuration = get<2>(context->Context);
 
-        int64 commitDuration(0);
+        std::int64_t commitDuration(0);
         ErrorCode error = fmStore_.EndUpdateData(*newAppInfo, operation, commitDuration);
 
         PostUpdateApplication(lockedAppInfo, move(newAppInfo), commitDuration, plbDuration, error, true);
@@ -1797,7 +1797,7 @@ ErrorCode ServiceCache::EndAddFailoverUnitId(AsyncOperationSPtr const& operation
     return EndInternalUpdateServiceInfo(operation);
 }
 
-void ServiceCache::SetFailoverUnitIdsAsync(wstring const& serviceName, uint64 serviceInstance, set<FailoverUnitId> && failoverUnitIds)
+void ServiceCache::SetFailoverUnitIdsAsync(wstring const& serviceName, std::uint64_t serviceInstance, set<FailoverUnitId> && failoverUnitIds)
 {
     LockedServiceInfo lockedServiceInfo;
     ErrorCode error = GetLockedService(serviceName, lockedServiceInfo);
@@ -1831,7 +1831,7 @@ void ServiceCache::SetFailoverUnitIdsAsync(wstring const& serviceName, uint64 se
         *newServiceInfo,
         [this, mover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
         {
-            int64 commitDuration(0);
+            std::int64_t commitDuration(0);
             ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
 
             if (error.IsSuccess())
@@ -2092,7 +2092,7 @@ bool ServiceCache::UpdateServicePackageVersionInstanceAsync(LockedApplicationInf
                         auto lockedServiceInfoUPtr = mover.TakeUPtr();
                         LockedServiceInfo & lockedServiceInfo = *lockedServiceInfoUPtr;
 
-                        int64 commitDuration(0);
+                        std::int64_t commitDuration(0);
                         ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
                         if (error.IsSuccess())
                         {
@@ -2113,7 +2113,7 @@ bool ServiceCache::UpdateServicePackageVersionInstanceAsync(LockedApplicationInf
 
 ErrorCode ServiceCache::ProcessUpgradeReply(
     ApplicationIdentifier const & applicationId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     NodeInstance const & from)
 {
     LockedApplicationInfo lockedApplication;
@@ -2296,8 +2296,8 @@ ErrorCode ServiceCache::GetLockedApplication(
 ErrorCode ServiceCache::CreateOrGetLockedApplication(
     ApplicationIdentifier const& applicationId,
     NamingUri const& applicationName,
-    uint64 instanceId,
-    uint64 updateId,
+    std::uint64_t instanceId,
+    std::uint64_t updateId,
     ApplicationCapacityDescription const& capacityDescription,
     ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
     ServiceModel::CodePackageContainersImagesMap const& cpContainersImages,
@@ -2377,7 +2377,7 @@ FABRIC_SEQUENCE_NUMBER ServiceCache::GetNextHealthSequence()
     return healthSequence_.fetch_add(1);
 }
 
-ErrorCode ServiceCache::PLBUpdateService(ServiceInfo const& serviceInfo, int64 & plbElapsedMilliseconds, bool forceUpdate)
+ErrorCode ServiceCache::PLBUpdateService(ServiceInfo const& serviceInfo, std::int64_t & plbElapsedMilliseconds, bool forceUpdate)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -2389,7 +2389,7 @@ ErrorCode ServiceCache::PLBUpdateService(ServiceInfo const& serviceInfo, int64 &
     return error;
 }
 
-void ServiceCache::PLBDeleteService(wstring const& serviceName, int64 & plbElapsedMilliseconds)
+void ServiceCache::PLBDeleteService(wstring const& serviceName, std::int64_t & plbElapsedMilliseconds)
 {
     if (serviceName != Constants::TombstoneServiceName)
     {
@@ -2397,7 +2397,7 @@ void ServiceCache::PLBDeleteService(wstring const& serviceName, int64 & plbElaps
     }
 }
 
-void ServiceCache::PLBUpdateServiceType(ServiceType const& serviceType, int64 & plbElapsedMilliseconds)
+void ServiceCache::PLBUpdateServiceType(ServiceType const& serviceType, std::int64_t & plbElapsedMilliseconds)
 {
     if (serviceType.Type.ServiceTypeName != Constants::TombstoneServiceType)
     {
@@ -2405,7 +2405,7 @@ void ServiceCache::PLBUpdateServiceType(ServiceType const& serviceType, int64 & 
     }
 }
 
-void ServiceCache::PLBDeleteServiceType(wstring const& serviceTypeName, int64 & plbElapsedMilliseconds)
+void ServiceCache::PLBDeleteServiceType(wstring const& serviceTypeName, std::int64_t & plbElapsedMilliseconds)
 {
     if (serviceTypeName != Constants::TombstoneServiceType)
     {
@@ -2413,7 +2413,7 @@ void ServiceCache::PLBDeleteServiceType(wstring const& serviceTypeName, int64 & 
     }
 }
 
-ErrorCode ServiceCache::PLBUpdateApplication(ApplicationInfo & appInfo, int64 & plbElapsedMilliseconds, bool forceUpdate)
+ErrorCode ServiceCache::PLBUpdateApplication(ApplicationInfo & appInfo, std::int64_t & plbElapsedMilliseconds, bool forceUpdate)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -2427,7 +2427,7 @@ ErrorCode ServiceCache::PLBUpdateApplication(ApplicationInfo & appInfo, int64 & 
     return error;
 }
 
-void ServiceCache::PLBDeleteApplication(NamingUri const& applicationName, int64 & plbElapsedMilliseconds, bool forceUpdate)
+void ServiceCache::PLBDeleteApplication(NamingUri const& applicationName, std::int64_t & plbElapsedMilliseconds, bool forceUpdate)
 {
     if (applicationName != NamingUri())
     {
@@ -2442,7 +2442,7 @@ void ServiceCache::AddServiceContexts() const
 
     ServiceContextCounts contextCounts;
 
-    map<wstring, uint64> toBeDeletedServices;
+    map<wstring, std::uint64_t> toBeDeletedServices;
 
     {
         AcquireReadLock grab(lock_);

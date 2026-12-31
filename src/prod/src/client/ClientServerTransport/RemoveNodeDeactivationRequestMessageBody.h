@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class RemoveNodeDeactivationRequestMessageBody : public ServiceModel::ClientServerMessageBody
@@ -15,7 +17,7 @@ namespace Reliability
         {
         }
 
-        RemoveNodeDeactivationRequestMessageBody(std::wstring const& batchId, int64 sequenceNumber)
+        RemoveNodeDeactivationRequestMessageBody(std::wstring const& batchId, std::int64_t sequenceNumber)
             : batchId_(batchId),
               sequenceNumber_(sequenceNumber)
         {
@@ -24,14 +26,14 @@ namespace Reliability
         __declspec (property(get=get_BatchId)) std::wstring const& BatchId;
         std::wstring const& get_BatchId() const { return batchId_; }
 
-        __declspec (property(get=get_SequenceNumber)) int64 SequenceNumber;
-        int64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec (property(get=get_SequenceNumber)) std::int64_t SequenceNumber;
+        std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         FABRIC_FIELDS_02(batchId_, sequenceNumber_);
 
     private:
 
         std::wstring batchId_;
-        int64 sequenceNumber_;
+        std::int64_t sequenceNumber_;
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     //
@@ -21,7 +23,7 @@ namespace Client
         virtual ~ClientFactory();
 
         static  Common::ErrorCode CreateClientFactory(
-            uint16 connectionStringSize,
+            std::uint16_t connectionStringSize,
 #if !defined(PLATFORM_UNIX)
             __deref_in_ecount(connectionStringSize)
 #endif
@@ -29,7 +31,7 @@ namespace Client
             /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
 
         static  Common::ErrorCode CreateClientFactory(
-            uint16 connectionStringSize,
+            std::uint16_t connectionStringSize,
 #if !defined(PLATFORM_UNIX)
             __deref_in_ecount(connectionStringSize)
 #endif
@@ -111,7 +113,7 @@ namespace Client
         ClientFactory(FabricClientImplSPtr const & fabricClientImpl);
 
         static Common::ErrorCode ParseConnectionStringsParameter(
-            uint16 connectionStringsSize,
+            std::uint16_t connectionStringsSize,
             wchar_t const * const *connectionStrings,
             /* [in][out] */ std::vector<std::wstring> & connectionStringList);
 

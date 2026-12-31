@@ -24,7 +24,7 @@ using namespace Reliability::LoadBalancingComponent;
 FailoverUnitDescription::FailoverUnitDescription(
     Common::Guid fuId,
     wstring && serviceName,
-    int64 version,
+    std::int64_t version,
     vector<ReplicaDescription> && replicas,
     int replicaDifference,
     Reliability::FailoverUnitFlags::Flags flags,
@@ -48,7 +48,7 @@ FailoverUnitDescription::FailoverUnitDescription(
     Initialize();
 }
 
-FailoverUnitDescription::FailoverUnitDescription(Common::Guid fuId, wstring && serviceName, uint64 serviceId)
+FailoverUnitDescription::FailoverUnitDescription(Common::Guid fuId, wstring && serviceName, std::uint64_t serviceId)
     : fuId_(fuId),
     serviceName_(move(serviceName)),
     version_(-1),
@@ -232,7 +232,7 @@ void FailoverUnitDescription::WriteTo(Common::TextWriter& writer, Common::Format
         targetReplicaSetSize_);
 }
 
-void FailoverUnitDescription::WriteToEtw(uint16 contextSequenceId) const
+void FailoverUnitDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Federation/VoteProxy.h"
 
 namespace Federation
@@ -147,15 +148,15 @@ namespace Federation
         class RecordVector : public Serialization::FabricSerializable
         {
         public:
-            RecordVector(int64 instance)
+            RecordVector(std::int64_t instance)
                 :   instance_(instance),
                     updated_(true),
                     isNew_(true)
             {
             }
     
-            __declspec (property(get=getInstance)) int64 Instance;
-            int64 const & getInstance() const
+            __declspec (property(get=getInstance)) std::int64_t Instance;
+            std::int64_t const & getInstance() const
             {
                 return instance_;
             }
@@ -189,7 +190,7 @@ namespace Federation
     
             void RevertSubject(LeaseWrapper::LeaseAgentInstance const & monitor);
     
-            void Reset(int64 instance);
+            void Reset(std::int64_t instance);
     
             void Add(LeaseWrapper::LeaseAgentInstance const & monitor, Common::DateTime expireTime);
     
@@ -198,7 +199,7 @@ namespace Federation
             FABRIC_FIELDS_02(instance_, records_);
     
         private:
-            int64 instance_;
+            std::int64_t instance_;
             std::vector<ArbitrationRecord> records_;
             bool updated_;
             bool isNew_;
@@ -257,9 +258,9 @@ namespace Federation
         };
 
         Common::ErrorCode GetProxyTime(Common::DateTime & ticket);
-        Common::ErrorCode GetVoteOwnerData(Store::ILocalStore::TransactionSPtr const & trans, VoteOwnerData &owner, int64 & sequenceNumber);
+        Common::ErrorCode GetVoteOwnerData(Store::ILocalStore::TransactionSPtr const & trans, VoteOwnerData &owner, std::int64_t & sequenceNumber);
         Common::ErrorCode SetTicket(bool isGlobalTicket, Common::DateTime expiryTime);
-        Common::ErrorCode SetVoteOwnerData(VoteOwnerData const & data, Store::ILocalStore::TransactionSPtr const & trans, int64 sequenceNumber);
+        Common::ErrorCode SetVoteOwnerData(VoteOwnerData const & data, Store::ILocalStore::TransactionSPtr const & trans, std::int64_t sequenceNumber);
 
         std::shared_ptr<Store::ILocalStore> store_;
         std::wstring ringName_;

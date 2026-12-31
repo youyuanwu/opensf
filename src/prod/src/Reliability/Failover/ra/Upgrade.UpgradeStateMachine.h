@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -57,8 +59,8 @@ namespace Reliability
                 __declspec(property(get=get_ActivityId)) std::wstring const & ActivityId;
                 std::wstring const & get_ActivityId() const { return upgrade_->GetActivityId(); }
 
-                __declspec(property(get=get_InstanceId)) uint64 InstanceId;
-                uint64 get_InstanceId() const { return upgrade_->InstanceId; }
+                __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
+                std::uint64_t get_InstanceId() const { return upgrade_->InstanceId; }
 
                 __declspec(property(get=get_Upgrade)) IUpgrade& Upgrade;
                 IUpgrade& get_Upgrade() { return *upgrade_; }

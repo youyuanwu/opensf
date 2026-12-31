@@ -16,7 +16,7 @@ namespace Federation
         {
         }
 
-        TraceProbeNode(NodeInstance const& instance, bool isShutdown, uint neighborhoodVersion = 0)
+        TraceProbeNode(NodeInstance const& instance, bool isShutdown, unsigned int neighborhoodVersion = 0)
             : nodeInstance_(instance), isShutdown_(isShutdown), neighborhoodVersion_(neighborhoodVersion)
         {
         }
@@ -37,12 +37,12 @@ namespace Federation
         // Properties
         __declspec (property(get=getInstance)) NodeInstance const & Instance;
         __declspec (property(get=getIsShutdown)) bool IsShutdown;
-        __declspec (property(get=getNeighborhoodVersion)) uint NeighborhoodVersion;
+        __declspec (property(get=getNeighborhoodVersion)) unsigned int NeighborhoodVersion;
 
         //Getter functions for properties.
         NodeInstance const & getInstance() const { return nodeInstance_; }
         bool getIsShutdown() const { return isShutdown_; }
-        uint getNeighborhoodVersion() const { return neighborhoodVersion_; }
+        unsigned int getNeighborhoodVersion() const { return neighborhoodVersion_; }
 
         bool Match(PartnerNodeSPtr partner) const
         {
@@ -65,7 +65,7 @@ namespace Federation
     private:       
         NodeInstance nodeInstance_;
         bool isShutdown_;
-        uint neighborhoodVersion_;
+        unsigned int neighborhoodVersion_;
     };
 }
 

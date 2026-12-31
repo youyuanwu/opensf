@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class RequestInstanceHeader 
@@ -14,12 +16,12 @@ namespace Transport
     public:
         RequestInstanceHeader();
 
-        explicit RequestInstanceHeader(int64 instance);
+        explicit RequestInstanceHeader(std::int64_t instance);
 
         RequestInstanceHeader(RequestInstanceHeader const & other);
         
-        __declspec(property(get=get_Instance)) int64 Instance;
-        inline int64 get_Instance() const { return instance_; }
+        __declspec(property(get=get_Instance)) std::int64_t Instance;
+        inline std::int64_t get_Instance() const { return instance_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const& f) const;
 
@@ -28,6 +30,6 @@ namespace Transport
         FABRIC_FIELDS_01(instance_);
 
     private:
-        int64 instance_;
+        std::int64_t instance_;
     };
 }

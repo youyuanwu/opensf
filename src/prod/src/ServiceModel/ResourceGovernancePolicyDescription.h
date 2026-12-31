@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     // <ResourceGovernancePolicy> element.
@@ -42,20 +44,20 @@ namespace ServiceModel
 
     public:
         std::wstring CodePackageRef;
-        uint MemoryInMB;
-        uint MemorySwapInMB;
-        uint MemoryReservationInMB;
-        uint CpuShares;
-        uint CpuPercent;
-        uint MaximumIOps;
-        uint MaximumIOBytesps;
-        uint BlockIOWeight;
+        unsigned int MemoryInMB;
+        unsigned int MemorySwapInMB;
+        unsigned int MemoryReservationInMB;
+        unsigned int CpuShares;
+        unsigned int CpuPercent;
+        unsigned int MaximumIOps;
+        unsigned int MaximumIOBytesps;
+        unsigned int BlockIOWeight;
         std::wstring CpusetCpus;
-        uint64 NanoCpus;
-        uint CpuQuota;
-        uint DiskQuotaInMB;
-        uint KernelMemoryInMB;
-        uint ShmSizeInMB;
+        std::uint64_t NanoCpus;
+        unsigned int CpuQuota;
+        unsigned int DiskQuotaInMB;
+        unsigned int KernelMemoryInMB;
+        unsigned int ShmSizeInMB;
 
     private:
         friend struct DigestedCodePackageDescription;
@@ -63,7 +65,7 @@ namespace ServiceModel
         friend struct ServiceManifestImportDescription;
     
         void ReadFromXml(Common::XmlReaderUPtr const &);
-        void ReadFromXmlHelper(Common::XmlReaderUPtr const &, std::wstring const & readAttrib, uint & valToUpdate);
+        void ReadFromXmlHelper(Common::XmlReaderUPtr const &, std::wstring const & readAttrib, unsigned int & valToUpdate);
         Common::ErrorCode WriteToXml(Common::XmlWriterUPtr const & xmlWriter);
     };
 }

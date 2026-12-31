@@ -5,7 +5,6 @@
 #include "Common/Global.h"
 #include "Common/ISizeEstimator.h"
 #include "Common/SizeEstimatorHelper.h"
-#include "Common/IntegerTypes.h"
 import opensf.common.json;
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/Constants.h"

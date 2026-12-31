@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ContextTypes.h"
+#include <cstdint>
 #include "Test.Utility.h"
 
 import boost.ut;
@@ -125,7 +126,7 @@ protected:
 
     void VerifyTime(TimeSpan elapsed, TimeSpan expected, bool isLessThan)
     {
-        auto delta = static_cast<int64>(elapsed.TotalPositiveMilliseconds()) - static_cast<int64>(expected.TotalPositiveMilliseconds());
+        auto delta = static_cast<std::int64_t>(elapsed.TotalPositiveMilliseconds()) - static_cast<std::int64_t>(expected.TotalPositiveMilliseconds());
 
         wstring text = wformatString("Elapsed {0}. Expected {1}. Delta {2}", elapsed, expected, delta);
         TestLog::WriteInfo(Common::wformatString("{0}", text));

@@ -121,7 +121,7 @@ void NodeCache::Initialize(vector<NodeInfo> && nodes)
     for (size_t i = 0; i < nodes.size(); ++i)
     {
         NodeInfoSPtr node = make_shared<NodeInfo>(move(nodes[i]));
-        int64 plbDuration;
+        std::int64_t plbDuration;
         fm_.PLB.UpdateNode(node->GetPLBNodeDescription(), plbDuration);
         InitializeNode(move(node));
     }
@@ -204,7 +204,7 @@ void NodeCache::ProcessHealth()
                 *newNodeInfo,
                 [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
                 {
-                    int64 commitDuration(0);
+                    std::int64_t commitDuration(0);
                     ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
 
                     ReportHealthAfterNodeUpdate(newNodeInfo, error);
@@ -362,7 +362,7 @@ NodeInfoSPtr NodeCache::GetNode(NodeId id) const
     return it->second->Get();
 }
 
-ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> const& nodesToDeactivate, wstring const& batchId, int64 sequenceNumber)
+ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> const& nodesToDeactivate, wstring const& batchId, std::int64_t sequenceNumber)
 {
     vector<LockedNodeInfo> lockedNodeInfos;
     vector<NodeInfoSPtr> newNodeInfos;
@@ -437,7 +437,7 @@ ErrorCode NodeCache::DeactivateNodes(map<NodeId, NodeDeactivationIntent::Enum> c
         {
             NodeInfoSPtr & newNodeInfo = newNodeInfos[i];
             
-            int64 plbElapsedTime;
+            std::int64_t plbElapsedTime;
             fm_.PLB.UpdateNode(newNodeInfo->GetPLBNodeDescription(), plbElapsedTime);
 
             fm_.WriteInfo(
@@ -546,7 +546,7 @@ ErrorCode NodeCache::GetNodeDeactivationStatus(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode NodeCache::RemoveNodeDeactivation(wstring const& batchId, int64 sequenceNumber)
+ErrorCode NodeCache::RemoveNodeDeactivation(wstring const& batchId, std::int64_t sequenceNumber)
 {
     vector<LockedNodeInfo> lockedNodeInfos;
     vector<NodeInfoSPtr> newNodeInfos;
@@ -589,7 +589,7 @@ ErrorCode NodeCache::RemoveNodeDeactivation(wstring const& batchId, int64 sequen
         {
             NodeInfoSPtr & newNodeInfo = newNodeInfos[i];
 
-            int64 plbElapsedTime;
+            std::int64_t plbElapsedTime;
             fm_.PLB.UpdateNode(newNodeInfo->GetPLBNodeDescription(), plbElapsedTime);
 
             fm_.WriteInfo(
@@ -664,11 +664,11 @@ ErrorCode NodeCache::UpdateNodeDeactivationStatus(
         newNodeInfo->IsPendingDeactivateNode = true;
     }
 
-    int64 commitDuration;
+    std::int64_t commitDuration;
     error = fm_.Store.UpdateData(*newNodeInfo, commitDuration);
     if (error.IsSuccess())
     {
-        int64 plbElapsedTime;
+        std::int64_t plbElapsedTime;
         fm_.PLB.UpdateNode(newNodeInfo->GetPLBNodeDescription(), plbElapsedTime);
         fm_.WriteInfo(
             Constants::NodeUpdateSource, newNodeInfo->IdString,
@@ -698,7 +698,7 @@ ErrorCode NodeCache::UpdateNodeDeactivationStatus(
     return error;
 }
 
-void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, int64 sequenceNumber)
+void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, std::int64_t sequenceNumber)
 {
     LockedNodeInfo lockedNodeInfo;
     ErrorCode error = GetLockedNode(nodeId, lockedNodeInfo);
@@ -738,11 +738,11 @@ void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, int64 sequ
             *newNodeInfo,
             [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
             {
-                int64 commitDuration(0);
+                std::int64_t commitDuration(0);
                 ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    int64 plbElapsedTime;
+                    std::int64_t plbElapsedTime;
                     fm_.PLB.UpdateNode(newNodeInfo->GetPLBNodeDescription(), plbElapsedTime);
 
                     fm_.WriteInfo(
@@ -773,7 +773,7 @@ void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, int64 sequ
     }
 }
 
-void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, int64 sequenceNumber)
+void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, std::int64_t sequenceNumber)
 {
     LockedNodeInfo lockedNodeInfo;
     ErrorCode error = GetLockedNode(nodeId, lockedNodeInfo);
@@ -813,11 +813,11 @@ void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, int64 sequen
             *newNodeInfo,
             [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
             {
-                int64 commitDuration(0);
+                std::int64_t commitDuration(0);
                 ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    int64 plbElapsedTime;
+                    std::int64_t plbElapsedTime;
                     fm_.PLB.UpdateNode(newNodeInfo->GetPLBNodeDescription(), plbElapsedTime);
 
                     fm_.WriteInfo(
@@ -902,7 +902,7 @@ void NodeCache::AddDeactivateNodeContext(vector<BackgroundThreadContextUPtr> & c
 
 AsyncOperationSPtr NodeCache::BeginUpdateNodeSequenceNumber(
     NodeInstance const& nodeInstance,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state)
 {
@@ -941,7 +941,7 @@ ErrorCode NodeCache::EndUpdateNodeSequenceNumber(AsyncOperationSPtr const& opera
         LockedNodeInfo & lockedNodeInfo = context->Context.first;
         NodeInfoSPtr & newNodeInfo = context->Context.second;
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
         ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
 
         if (error.IsSuccess())
@@ -1003,7 +1003,7 @@ void NodeCache::UpdateVersionInstanceAsync(NodeInstance const& nodeInstance, Fab
         *newNodeInfo,
         [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
         {
-            int64 commitDuration(0);
+            std::int64_t commitDuration(0);
             ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
 
             if (error.IsSuccess())
@@ -1085,7 +1085,7 @@ ErrorCode NodeCache::NodeUp(
             node->PersistenceState = PersistenceState::ToBeUpdated;
         }
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
         error = fm_.Store.UpdateData(*node, commitDuration);
 
         ReportHealthAfterNodeUpdate(node, error);
@@ -1120,7 +1120,7 @@ ErrorCode NodeCache::NodeUp(
 
             fm_.NodeEvents.NodeAddedToGFUM(node->Id, node->NodeInstance.InstanceId);
 
-            int64 plbElapsedTime;
+            std::int64_t plbElapsedTime;
             fm_.PLB.UpdateNode(node->GetPLBNodeDescription(), plbElapsedTime);
             fm_.WriteInfo(Constants::NodeUpdateSource, wformatString(nodeInstance.Id), "NodeUp: {0}Commit Duration = {1} ms, PLB Duration = {2} ms", *node, commitDuration, plbElapsedTime);
 
@@ -1128,7 +1128,7 @@ ErrorCode NodeCache::NodeUp(
 
             if (!lockedNodeInfo->IsUp)
             {
-                uint64 oldUpCount = upCount_++;
+                std::uint64_t oldUpCount = upCount_++;
                 if (!fm_.IsMaster)
                 {
                     if (oldUpCount == FailoverConfig::GetConfig().ClusterPauseThreshold - 1)
@@ -1207,7 +1207,7 @@ ErrorCode NodeCache::EndReplicaUploaded(AsyncOperationSPtr const& operation)
         LockedNodeInfo & lockedNodeInfo = context->Context.first;
         NodeInfoSPtr & newNode = context->Context.second;
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
         ErrorCode error = fm_.Store.EndUpdateData(*newNode, operation, commitDuration);
 
         if (error.IsSuccess())
@@ -1286,7 +1286,7 @@ ErrorCode NodeCache::NodeDown(NodeInstance const& nodeInstance)
         node->PersistenceState = PersistenceState::ToBeUpdated;
     }
 
-    int64 commitDuration;
+    std::int64_t commitDuration;
     error = fm_.Store.UpdateData(*node, commitDuration);
 
     ReportHealthAfterNodeUpdate(node, error);
@@ -1319,14 +1319,14 @@ ErrorCode NodeCache::NodeDown(NodeInstance const& nodeInstance)
 
         fm_.NodeEvents.NodeRemovedFromGFUM(node->Id, node->NodeInstance.InstanceId);
         
-        int64 plbElapsedTime;
+        std::int64_t plbElapsedTime;
         fm_.PLB.UpdateNode(node->GetPLBNodeDescription(), plbElapsedTime);
 
         fm_.WriteInfo(Constants::NodeUpdateSource, wformatString(nodeInstance.Id), "NodeDown: {0}Commit Duration = {1} ms PLB Duration = {2} ms", node, commitDuration, plbElapsedTime);
 
         if (lockedNodeInfo->IsUp)
         {
-            uint64 oldUpCount = upCount_--;
+            std::uint64_t oldUpCount = upCount_--;
             if (!fm_.IsMaster && oldUpCount <= FailoverConfig::GetConfig().ClusterPauseThreshold)
             {
                 fm_.Events.ClusterInPauseState(oldUpCount - 1);
@@ -1410,7 +1410,7 @@ ErrorCode NodeCache::EndNodeStateRemoved(AsyncOperationSPtr const& operation)
         LockedNodeInfo & lockedNodeInfo = context->Context.first;
         NodeInfoSPtr & newNode = context->Context.second;
 
-        int64 commitDuration(0);
+        std::int64_t commitDuration(0);
         ErrorCode error = fm_.Store.EndUpdateData(*newNode, operation, commitDuration);
 
         ReportHealthAfterNodeUpdate(newNode, error);
@@ -1628,7 +1628,7 @@ ErrorCode NodeCache::SetPendingDeactivateNode(NodeInstance const& nodeInstance, 
     NodeInfoSPtr newNode = make_shared<NodeInfo>(*lockedNodeInfo);
     newNode->IsPendingDeactivateNode = value;
 
-    int64 commitDuration;
+    std::int64_t commitDuration;
     error = fm_.Store.UpdateData(*newNode, commitDuration);
     if (error.IsSuccess())
     {
@@ -1695,7 +1695,7 @@ ErrorCode NodeCache::EndSetPendingFabricUpgrade(AsyncOperationSPtr const& operat
         NodeInfoSPtr & newNodeInfo = context->Context.first;
         LockedNodeInfo & lockedNodeInfo = context->Context.second;
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
         ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
         if (error.IsSuccess())
         {
@@ -1767,7 +1767,7 @@ ErrorCode NodeCache::EndAddPendingApplicationUpgrade(AsyncOperationSPtr const& o
         NodeInfoSPtr & newNodeInfo = context->Context.first;
         LockedNodeInfo & lockedNodeInfo = context->Context.second;
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
         ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
         if (error.IsSuccess())
         {
@@ -1814,7 +1814,7 @@ ErrorCode NodeCache::RemovePendingApplicationUpgrade(NodeInstance const& nodeIns
     NodeInfoSPtr newNode = make_shared<NodeInfo>(*lockedNodeInfo);
     newNode->RemovePendingApplicationUpgrade(applicationId);
 
-    int64 commitDuration;
+    std::int64_t commitDuration;
     error = fm_.Store.UpdateData(*newNode, commitDuration);
     if (error.IsSuccess())
     {
@@ -1947,7 +1947,7 @@ void NodeCache::RemoveNodesAsync(
             nodeInfo,
             [this, mover](AsyncOperationSPtr const& updateOperation) mutable
             {
-                int64 commitDuration;
+                std::int64_t commitDuration;
                 ErrorCode error = fm_.Store.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
@@ -2036,18 +2036,18 @@ void NodeCache::TraceNodeCounts(
 
     if (fm_.BackgroundManagerObj.IsStateTraceEnabled)
     {
-        int32 total = static_cast<int>(upNodes.size());
-        const int32 nodesPerRecord = 50;
-        int32 first = 0;
+        std::int32_t total = static_cast<int>(upNodes.size());
+        const std::int32_t nodesPerRecord = 50;
+        std::int32_t first = 0;
 
         while (first < total)
         {
-            int32 last = min(first + nodesPerRecord, total);
+            std::int32_t last = min(first + nodesPerRecord, total);
 
             string result;
             StringWriterA writer(result);
 
-            int32 index = first;
+            std::int32_t index = first;
             writer.Write(upNodes[index]);
 
             for (++index; index < last; ++index)
@@ -2122,7 +2122,7 @@ void NodeCache::ReportHealthForNodes(
                 node->IsNodeHealthReportedDuringUpgrade = true;
                 node->PersistenceState = PersistenceState::ToBeUpdated;
 
-                int64 commitDuration;
+                std::int64_t commitDuration;
                 error = fm_.Store.UpdateData(*node, commitDuration);
 
                 ReportHealthAfterNodeUpdate(node, error, true);
@@ -2169,7 +2169,7 @@ void NodeCache::ReportNodeDeactivationHealth(
         node->IsNodeHealthReportedDuringDeactivate = !isDeactivationComplete;
         node->PersistenceState = PersistenceState::ToBeUpdated;
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
         error = fm_.Store.UpdateData(*node, commitDuration);
 
         ReportHealthForNodeDeactivation(node, error, isDeactivationComplete);
@@ -2207,7 +2207,7 @@ void NodeCache::ReportNodeDeactivationHealth(
     }
 }
 
-void NodeCache::FinishRemoveNode(LockedNodeInfo & lockedNodeInfo, int64 commitDuration)
+void NodeCache::FinishRemoveNode(LockedNodeInfo & lockedNodeInfo, std::int64_t commitDuration)
 {
     AcquireWriteLock grab(lock_);
 

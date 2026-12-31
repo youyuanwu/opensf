@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Win32Types.h"
 
@@ -95,7 +94,7 @@ void EndpointDescription::ToPublicApi(
     /* [out] */ FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST & publicEndpoints)
 {
     auto endpointsCount = endpoints.size();
-    publicEndpoints.Count = static_cast<uint32>(endpointsCount);
+    publicEndpoints.Count = static_cast<std::uint32_t>(endpointsCount);
 
     if (endpointsCount > 0)
     {
@@ -351,7 +350,7 @@ bool EndpointDescription::ReadFromFile(wstring const& fileName, vector<EndpointD
             return false;
         }
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
 
         string text;

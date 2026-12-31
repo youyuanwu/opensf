@@ -335,7 +335,7 @@ public:
     SfResult Initialize(
         /* [in] */ GUID const & riid,
         /* [in] */ IFabricProcessExitHandler *exitHandler,
-        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ std::uint32_t inTimeoutMilliseconds,
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
@@ -607,7 +607,7 @@ public:
 
     SfResult Initialize(
         /* [in] */ GUID const & riid,
-        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ std::uint32_t inTimeoutMilliseconds,
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
@@ -699,7 +699,7 @@ public:
 
     SfResult Initialize(
         /* [in] */ GUID const & riid,
-        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ std::uint32_t inTimeoutMilliseconds,
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
@@ -1137,7 +1137,7 @@ public:
     }
 
     SfResult Initialize(
-        /* [in] */ uint32 inTimeoutMilliseconds,
+        /* [in] */ std::uint32_t inTimeoutMilliseconds,
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in][optional] */ IFabricAsyncOperationCallback * callback)
     {
@@ -1952,7 +1952,7 @@ ErrorCode ApplicationHostContainer::GetCodePackageContext(
 SfResult ApplicationHostContainer::FabricBeginCreateRuntime(
     /* [in] */ GUID const & riid,
     /* [in][optional] */ IFabricProcessExitHandler *exitHandler,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in][optional] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {
@@ -2019,7 +2019,7 @@ SfResult ApplicationHostContainer::FabricCreateRuntime(
 
 SfResult ApplicationHostContainer::FabricBeginGetActivationContext(
     /* [in] */ GUID const & riid,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in][optional] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {
@@ -2083,7 +2083,7 @@ SfResult ApplicationHostContainer::FabricGetActivationContext(
 
 SfResult ApplicationHostContainer::FabricBeginGetCodePackageActivator(
     /* [in] */ GUID const & riid,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in][optional] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {
@@ -2150,7 +2150,7 @@ SfResult ApplicationHostContainer::FabricGetCodePackageActivator(
 }
 
 SfResult ApplicationHostContainer::FabricBeginGetNodeContext(
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in][optional] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out][nullable_result] */ IFabricAsyncOperationContext **context)
 {

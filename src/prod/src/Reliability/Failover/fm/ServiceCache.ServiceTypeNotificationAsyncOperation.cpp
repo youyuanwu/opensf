@@ -6,7 +6,6 @@
 #include "Common/TraceEventWriter.h"
 #include "Common/Atomics.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Utility.h"
 #include "Common/macro.h"
 
@@ -150,7 +149,7 @@ void ServiceCache::ServiceTypeNotificationAsyncOperation::OnServiceTypeNotificat
     LockedServiceType & lockedServiceType,
     ServiceTypeSPtr & newServiceType)
 {
-    int64 commitDuration;
+    std::int64_t commitDuration;
     ErrorCode error = serviceCache_.fm_.Store.EndUpdateData(*newServiceType, operation, commitDuration);
 
     if (error.IsSuccess())

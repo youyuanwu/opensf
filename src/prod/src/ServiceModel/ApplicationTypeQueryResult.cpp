@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
@@ -78,7 +77,7 @@ void ApplicationTypeQueryResult::ToPublicApi(
 
     // Default parameters
     auto applicationParameters = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
-    applicationParameters->Count = static_cast<uint32>(parameterList_.size());
+    applicationParameters->Count = static_cast<std::uint32_t>(parameterList_.size());
     auto applicationParametersArray = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterList_.size());
 
     int i = 0;

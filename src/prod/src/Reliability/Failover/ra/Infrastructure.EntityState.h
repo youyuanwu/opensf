@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ProcessInfo.h"
 
 namespace Reliability
@@ -126,7 +127,7 @@ namespace Reliability
 
                 mutable Common::RwLock lock_;
                 EntityStateSnapshotType data_;
-                uint32 lockingThreadId_;
+                std::uint32_t lockingThreadId_;
                 Common::atomic_bool isLocked_;
             };
         }

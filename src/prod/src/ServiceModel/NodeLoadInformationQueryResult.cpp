@@ -61,7 +61,7 @@ ErrorCode NodeLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_NODE_L
     nodeLoadMetricInformation_.clear();
     auto item = (FABRIC_NODE_LOAD_METRIC_INFORMATION *)nodeLoadMetricInformationList.Items;
 
-    for(uint i=0; i!= nodeLoadMetricInformationList.Count; ++i)
+    for(unsigned int i=0; i!= nodeLoadMetricInformationList.Count; ++i)
     {
         ServiceModel::NodeLoadMetricInformation nodeLoadMetricInformation;
         nodeLoadMetricInformation.FromPublicApi(*(item+i));

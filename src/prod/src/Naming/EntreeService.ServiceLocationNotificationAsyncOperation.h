@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class EntreeService::ServiceLocationNotificationAsyncOperation : 
@@ -42,7 +44,7 @@ namespace Naming
         void ProcessPsdForCurrentRequestData(
             Common::AsyncOperationSPtr const &,
             PartitionedServiceDescriptorSPtr const &,
-            int64 storeVersion,
+            std::int64_t storeVersion,
             Common::ErrorCode const &);
 
         void WaitForNextBroadcast(Common::AsyncOperationSPtr const &);
@@ -66,7 +68,7 @@ namespace Naming
         bool TryAddFailureToReply(
             ServiceLocationNotificationRequestData const &,
             Common::ErrorCodeValue::Enum const,
-            int64 storeVersion);
+            std::int64_t storeVersion);
 
         void CompleteWithCurrentResultsOrError(
             Common::AsyncOperationSPtr const &,

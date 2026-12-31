@@ -159,7 +159,7 @@ ErrorCode ReplicationTransport::Start(
 
         publishEndpoint_ = L""; // In case Start is called multiple times on the same object
         Common::StringWriter writer(publishEndpoint_);
-        uint16 port = TcpTransportUtility::ParsePortString(endpoint_);
+        std::uint16_t port = TcpTransportUtility::ParsePortString(endpoint_);
         std::wstring host = TcpTransportUtility::ParseHostString(publishAddress);
         auto endpoint = TcpTransportUtility::ConstructAddressString(host, port);
 
@@ -353,7 +353,7 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
                 sequenceNumber, 
                 sequenceNumber, 
                 lastSequenceNumberInBatch, 
-                static_cast<uint64>(size));
+                static_cast<std::uint64_t>(size));
         },
         state);
 
@@ -604,7 +604,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
                 ReplicatorEventSource::Events->TransportMsgCallback(
                     Constants::CopyOperationTrace,
                     sequenceNumber,
-                    static_cast<uint64>(size));
+                    static_cast<std::uint64_t>(size));
             },
                 state);
         }
@@ -690,7 +690,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
             ReplicatorEventSource::Events->TransportMsgCallback(
                 Constants::CopyOperationTrace,
                 sequenceNumber,
-                static_cast<uint64>(size));
+                static_cast<std::uint64_t>(size));
         }
     },
         state);

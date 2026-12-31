@@ -80,7 +80,7 @@ protected:
                 retryTimer_->Cancel();
             }
 
-            int64 delay = HostingConfig::GetConfig().ReserveOverlayNetworkResourceRetryInterval.get_Ticks() * retryCount_;
+            std::int64_t delay = HostingConfig::GetConfig().ReserveOverlayNetworkResourceRetryInterval.get_Ticks() * retryCount_;
 
             WriteInfo(
                 OverlayIPAMProvider,
@@ -169,7 +169,7 @@ protected:
                 retryTimer_->Cancel();
             }
 
-            int64 delay = HostingConfig::GetConfig().ReleaseOverlayNetworkResourceRetryInterval.get_Ticks() * retryCount_;
+            std::int64_t delay = HostingConfig::GetConfig().ReleaseOverlayNetworkResourceRetryInterval.get_Ticks() * retryCount_;
 
             WriteInfo(
                 OverlayIPAMProvider,

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -20,7 +22,7 @@ namespace Reliability
                 {
                 }
 
-                uint64 PendingReplicaCount;
+                std::uint64_t PendingReplicaCount;
                 bool IsComplete;
                 Reliability::FailoverManagerId Owner;
                 Common::TimeSpan Elapsed;

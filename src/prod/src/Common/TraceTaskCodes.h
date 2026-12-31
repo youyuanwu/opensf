@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Common
 {
@@ -15,7 +15,7 @@ namespace Common
         // WARNING: Addition of new TraceTaskCode requires addition of 
         // event source in Trace.cpp:AddEventSource.
         //
-        enum Enum : uint16
+        enum Enum : std::uint16_t
         {
             // common
             Common = 1,

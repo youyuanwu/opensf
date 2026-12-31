@@ -11,7 +11,7 @@ import opensf.common.strings;
 using namespace std;
 using namespace Common;
 
-uint64 TraceKeywords::ParseTestKeyword(wstring const& testKeyword)
+std::uint64_t TraceKeywords::ParseTestKeyword(wstring const& testKeyword)
 {
     if (Common::StringUtility::AreEqualCaseInsensitive(testKeyword, L"Test0"))
     {

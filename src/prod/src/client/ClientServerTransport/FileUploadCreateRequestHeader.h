@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class FileUploadCreateRequestHeader :
@@ -19,7 +21,7 @@ namespace Naming
         DEFAULT_COPY_ASSIGNMENT(FileUploadCreateRequestHeader)
         DEFAULT_MOVE_ASSIGNMENT(FileUploadCreateRequestHeader)
 
-        FileUploadCreateRequestHeader(std::wstring const & serviceName, std::wstring const & storeRelativePath, bool const shouldOverwrite, uint64 fileSize);
+        FileUploadCreateRequestHeader(std::wstring const & serviceName, std::wstring const & storeRelativePath, bool const shouldOverwrite, std::uint64_t fileSize);
 
         __declspec(property(get=get_ServiceName)) std::wstring const & ServiceName;
         std::wstring const & get_ServiceName() { return serviceName_; }
@@ -30,8 +32,8 @@ namespace Naming
         __declspec(property(get=get_ShouldOverwrite)) bool const ShouldOverwrite;
         bool const get_ShouldOverwrite() { return shouldOverwrite_; }
 
-        __declspec(property(get = get_fileSize)) uint64 const FileSize;
-        uint64 const get_fileSize() { return fileSize_; }
+        __declspec(property(get = get_fileSize)) std::uint64_t const FileSize;
+        std::uint64_t const get_fileSize() { return fileSize_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
@@ -41,6 +43,6 @@ namespace Naming
         std::wstring serviceName_;
         std::wstring storeRelativePath_;
         bool shouldOverwrite_;
-        uint64 fileSize_;
+        std::uint64_t fileSize_;
     };
 }

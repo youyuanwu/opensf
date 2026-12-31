@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Hosting2/NodeServiceTypes.h"
 #include "Common/ComImports.h"
 #include "Hosting2/InProcessHostTypes.h"
@@ -283,7 +284,7 @@ export namespace Hosting2
     inline Common::ErrorCode GrantProcessSynchronization(Common::SidSPtr const & sid)
     {
         return Common::SecurityUtility::UpdateProcessAcl(
-            Common::ProcessHandle(reinterpret_cast<HANDLE>(static_cast<intptr_t>(::getpid())), false),
+            Common::ProcessHandle(reinterpret_cast<HANDLE>(static_cast<std::intptr_t>(::getpid())), false),
             sid, opensf::abi::Synchronize);
     }
 

@@ -332,8 +332,8 @@ bool ReplicationManager::ReplicateFile(FileMetadata const & metadata)
         }
     }
 
-    uint failureCount = 0;
-    static uint chaosFileCopyCount = 0;
+    unsigned int failureCount = 0;
+    static unsigned int chaosFileCopyCount = 0;
 
     do
     {

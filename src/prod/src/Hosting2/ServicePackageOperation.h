@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ServicePackageOperation 
@@ -14,7 +16,7 @@ namespace Hosting2
         ServicePackageOperation(
             std::wstring const & packageName, 
             ServiceModel::RolloutVersion const & packageRolloutVersion,
-            int64 const versionInstanceId,
+            std::int64_t const versionInstanceId,
             ServiceModel::ServicePackageDescription const & packageDescription,
             ServiceModel::UpgradeType::Enum const upgradeType = ServiceModel::UpgradeType::Invalid);
         ServicePackageOperation(ServicePackageOperation const & other);
@@ -32,9 +34,9 @@ namespace Hosting2
         ServiceModel::RolloutVersion const & get_PackageRolloutVersion() const { return packageRolloutVersion_; }
         void put_PackageRolloutVersion(ServiceModel::RolloutVersion const & value) { packageRolloutVersion_ = value; }
 
-        __declspec(property(get=get_VersionInstanceId, put=put_VersionInstanceId)) int64 const VersionInstanceId;
-        int64 const get_VersionInstanceId() const { return versionInstanceId_; }
-        void put_VersionInstanceId(int64 const value) { versionInstanceId_ = value; }
+        __declspec(property(get=get_VersionInstanceId, put=put_VersionInstanceId)) std::int64_t const VersionInstanceId;
+        std::int64_t const get_VersionInstanceId() const { return versionInstanceId_; }
+        void put_VersionInstanceId(std::int64_t const value) { versionInstanceId_ = value; }
 
         __declspec(property(get=get_UpgradeType, put=put_UpgradeType)) ServiceModel::UpgradeType::Enum const UpgradeType;
         ServiceModel::UpgradeType::Enum const get_UpgradeType() const { return upgradeType_; }
@@ -49,7 +51,7 @@ namespace Hosting2
         std::wstring packageName_;
         ServiceModel::ServicePackageDescription packageDescription_;
         ServiceModel::RolloutVersion packageRolloutVersion_;
-        int64 versionInstanceId_;
+        std::int64_t versionInstanceId_;
         ServiceModel::UpgradeType::Enum upgradeType_;
     };
 }

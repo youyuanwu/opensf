@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "ServiceModel/Query/QueryNames.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
@@ -35,13 +34,13 @@ vector<QuerySpecificationSPtr> GetServicePartitionReplicaListQuerySpecification:
 
 GetServicePartitionReplicaListQuerySpecification::GetServicePartitionReplicaListQuerySpecification(
     bool FMMQuery)
-    : AggregateHealthParallelQuerySpecificationBase<ServiceModel::ServiceReplicaQueryResult, int64>(
+    : AggregateHealthParallelQuerySpecificationBase<ServiceModel::ServiceReplicaQueryResult, std::int64_t>(
         Query::QueryNames::GetServicePartitionReplicaList,
         Query::QueryAddresses::GetGateway(),
         QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
         QueryArgument(Query::QueryResourceProperties::Replica::ReplicaId, false),
         QueryArgument(Query::QueryResourceProperties::Replica::InstanceId, false),
-        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<uint32>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
+        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false))
 {
     querySpecificationId_ = GetInternalSpecificationId(FMMQuery);
@@ -53,7 +52,7 @@ GetServicePartitionReplicaListQuerySpecification::GetServicePartitionReplicaList
         QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
         QueryArgument(Query::QueryResourceProperties::Replica::ReplicaId, false),
         QueryArgument(Query::QueryResourceProperties::Replica::InstanceId, false),
-        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<uint32>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
+        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false)));
 
     ParallelQuerySpecifications.push_back(
@@ -63,7 +62,7 @@ GetServicePartitionReplicaListQuerySpecification::GetServicePartitionReplicaList
             QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
             QueryArgument(Query::QueryResourceProperties::Replica::ReplicaId, false),
             QueryArgument(Query::QueryResourceProperties::Replica::InstanceId, false),
-            QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<uint32>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
+            QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false)));
 }
 
@@ -104,7 +103,7 @@ bool GetServicePartitionReplicaListQuerySpecification::IsEntityInformationQuery(
 
 Common::ErrorCode GetServicePartitionReplicaListQuerySpecification::AddEntityKeyFromHealthResult(
     /* [in] */ ServiceModel::QueryResult & queryResult,
-    /* [in][out] */ std::map<int64, FABRIC_HEALTH_STATE> & healthStateMap)
+    /* [in][out] */ std::map<std::int64_t, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<ReplicaAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);
@@ -121,7 +120,7 @@ Common::ErrorCode GetServicePartitionReplicaListQuerySpecification::AddEntityKey
     return error;
 }
 
-int64 GetServicePartitionReplicaListQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::ServiceReplicaQueryResult const & entityInformation)
+std::int64_t GetServicePartitionReplicaListQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::ServiceReplicaQueryResult const & entityInformation)
 {
     return entityInformation.Kind == FABRIC_SERVICE_KIND_STATEFUL ? entityInformation.ReplicaId : entityInformation.InstanceId;
 }

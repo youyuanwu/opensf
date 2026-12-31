@@ -50,7 +50,7 @@ Federation::NodeId ReconfigurationAgentTestHelper::get_NodeId() const
     return ra_.NodeId;
 }
 
-void ReconfigurationAgentTestHelper::EnableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, uint64 sequenceNumber)
+void ReconfigurationAgentTestHelper::EnableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, std::uint64_t sequenceNumber)
 {
     // TODO(csu): Add exclusive activation mode
     return ra_.ServiceTypeUpdateProcessorObj.ProcessServiceTypeEnabled(
@@ -59,7 +59,7 @@ void ReconfigurationAgentTestHelper::EnableServiceType(ServiceModel::ServiceType
         ServiceModel::ServicePackageActivationContext());
 }
 
-void ReconfigurationAgentTestHelper::DisableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, uint64 sequenceNumber)
+void ReconfigurationAgentTestHelper::DisableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, std::uint64_t sequenceNumber)
 {
     // TODO(csu): Add exclusive activation mode
     return ra_.ServiceTypeUpdateProcessorObj.ProcessServiceTypeDisabled(
@@ -120,7 +120,7 @@ FailoverUnitSnapshotUPtr ReconfigurationAgentTestHelper::FindFTByPartitionId(Fai
     return make_unique<FailoverUnitSnapshot>(*ft);
 }
 
-void ReconfigurationAgentTestHelper::GetNodeActivationStatus(bool isFmm, bool & isActivatedOut, int64 & currentSequenceNumberOut)
+void ReconfigurationAgentTestHelper::GetNodeActivationStatus(bool isFmm, bool & isActivatedOut, std::int64_t & currentSequenceNumberOut)
 {
     auto info = ra_.NodeStateObj.GetNodeDeactivationState(FailoverManagerId(isFmm)).DeactivationInfo;
     isActivatedOut = info.IsActivated;
@@ -294,7 +294,7 @@ ReplicaMessageStage::Enum ReplicaSnapshot::get_MessageStage() const
     return replica_->MessageStage;
 }
 
-int64 ReplicaSnapshot::get_LastAcknowledgedLSN() const
+std::int64_t ReplicaSnapshot::get_LastAcknowledgedLSN() const
 {
     return replica_->GetLastAcknowledgedLSN();
 }
@@ -309,12 +309,12 @@ ReconfigurationAgentComponent::ReplicaStates::Enum ReplicaSnapshot::get_State() 
     return replica_->State;
 }
 
-int64 ReplicaSnapshot::get_ReplicaId() const
+std::int64_t ReplicaSnapshot::get_ReplicaId() const
 {
     return replica_->ReplicaId;
 }
 
-int64 ReplicaSnapshot::get_InstanceId() const
+std::int64_t ReplicaSnapshot::get_InstanceId() const
 {
     return replica_->InstanceId;
 }

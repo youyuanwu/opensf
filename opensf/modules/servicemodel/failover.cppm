@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Serialization.h"
 
 #include "Common/ActivityId.h"
@@ -37,7 +38,7 @@ module;
 
 export module opensf.servicemodel.failover;
 
-template void Common::TraceEvent::AddEventField<uint64>(std::string &, std::string const &, size_t &);
+template void Common::TraceEvent::AddEventField<std::uint64_t>(std::string &, std::string const &, size_t &);
 
 // Force Clang to parse these delayed bodies with the formatting dependencies.
 template std::wstring Common::detail::wformat_handler::operator()(

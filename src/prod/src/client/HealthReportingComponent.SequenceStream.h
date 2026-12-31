@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     namespace SequenceStreamState
@@ -71,7 +73,7 @@ namespace Client
             bool isGetSequenceStreamProgress);
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
     private:
         void TransitionTo(SequenceStreamState::Enum state);

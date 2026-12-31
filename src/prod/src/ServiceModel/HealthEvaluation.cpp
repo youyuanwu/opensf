@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -142,7 +141,7 @@ void HealthEvaluation::WriteTo(/* [in] */ TextWriter& writer, FormatOptions cons
     writer.Write("{0}", *evaluation_);
 }
 
-void HealthEvaluation::WriteToEtw(uint16 contextSequenceId) const
+void HealthEvaluation::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->HealthEvaluationDescriptionTrace(
         contextSequenceId,

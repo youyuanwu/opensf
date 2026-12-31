@@ -159,22 +159,22 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     KtlLogManager::MemoryThrottleLimits memoryLimits;
     KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits;
 
-    static const int64 oneKB = 1024;
+    static const std::int64_t oneKB = 1024;
     static const Common::Win32Long oneKBL = 1024;
-    int64 value;
+    std::int64_t value;
     Common::Win32Long valueL;
 
     applicationSharedLogSettings_ = make_unique<KtlLogManager::SharedLogContainerSettings>();
     systemServicesSharedLogSettings_ = make_unique<KtlLogManager::SharedLogContainerSettings>();
 
-    const int64 oneMB = 1024 * 1024;
+    const std::int64_t oneMB = 1024 * 1024;
     Common::Win32ULong valueU;
     bool sharedLogIdOk = true;
     Guid g;
 
     std::wstring sharedLogPath;
     std::wstring sharedLogId;
-    int64 sharedLogSizeInMB;
+    std::int64_t sharedLogSizeInMB;
 
     //
     // NodeType settings take precidence over global settings
@@ -339,7 +339,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 #if !defined(PLATFORM_UNIX)
     if (config.AutomaticMemoryConfiguration != 0)
     {
-        int64 memorySizeInBytes = memoryStatusEx.ullTotalPhys;
+        std::int64_t memorySizeInBytes = memoryStatusEx.ullTotalPhys;
 
         memoryLimits.WriteBufferMemoryPoolMin = memorySizeInBytes / 8;
         if (memoryLimits.WriteBufferMemoryPoolMin < KtlLogManager::MemoryThrottleLimits::_DefaultWriteBufferMemoryPoolMinMin)
@@ -363,7 +363,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         // longer latency than throttling. Note that the usable shared
         // log size is discounted by an eighth to account for padding.
         //
-        int64 usablesharedlogsizeinbytes = (sharedLogSizeInMB * oneMB) - (sharedLogSizeInMB * (128 * oneKB));
+        std::int64_t usablesharedlogsizeinbytes = (sharedLogSizeInMB * oneMB) - (sharedLogSizeInMB * (128 * oneKB));
 
         if (memoryLimits.WriteBufferMemoryPoolMin > usablesharedlogsizeinbytes)
         {
@@ -435,7 +435,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         memoryLimits.MaximumDestagingWriteOutstanding = value * oneKB;
     }
 
-    int64 valueI64;
+    std::int64_t valueI64;
 
     valueI64 = config.PeriodicFlushTime.TotalSeconds();
     memoryLimits.PeriodicFlushTimeInSec = static_cast<Common::Win32ULong>(valueI64);

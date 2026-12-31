@@ -65,7 +65,7 @@ CopyStream::CopyStream(
         TracePartitionId,
         ReplicaId,
         L"CopyStream",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 CopyStream::~CopyStream()
@@ -74,7 +74,7 @@ CopyStream::~CopyStream()
         TracePartitionId,
         ReplicaId,
         L"CopyStream",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     ASSERT_IFNOT(
         isDisposed_,
@@ -571,9 +571,9 @@ OperationData::CSPtr CopyStream::GetCopyStateMetadata()
     return result;
 }
 
-int64 Data::LoggingReplicator::CopyStream::GetCopyBatchSizeInBytes()
+std::int64_t Data::LoggingReplicator::CopyStream::GetCopyBatchSizeInBytes()
 {
-    int64 copyBatchSizeInBytes = (transactionalReplicatorConfig_->CopyBatchSizeInKb * 1024);
+    std::int64_t copyBatchSizeInBytes = (transactionalReplicatorConfig_->CopyBatchSizeInKb * 1024);
     if (copyBatchSizeInBytes > maxReplicationMessageSizeInBytes_)
     {
         return 0;

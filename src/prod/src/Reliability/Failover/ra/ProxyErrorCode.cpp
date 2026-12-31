@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
 #include "Common/ApiMonitoring.ApiNameDescription.h"

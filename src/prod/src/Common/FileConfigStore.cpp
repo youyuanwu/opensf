@@ -6,7 +6,6 @@
 #include "Common/FileConfigStore.h"
 #include <stddef.h>
 #include "Common/ConfigEventSource.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Path.h"
 #include "Common/StringCollection.h"
 #include "Common/TimeSpan.h"
@@ -153,7 +152,7 @@ namespace Common
         ConfigEventSource::Events.FileConfigStoreFileReadSuccess(fileNameLocal);
         // TODO: if files are large, read line by line
         // instead of all file content
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         // For now, we don't expect the files to be large.
         ASSERT_IF(fileSize > 100000, "File size is {0}", fileSize);
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class FabricRuntimeContext;
@@ -35,7 +37,7 @@ namespace Hosting2
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             Reliability::ServiceDescription const & serviceDescription,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            /* [out] */ uint64 & sequenceNumber,
+            /* [out] */ std::uint64_t & sequenceNumber,
             /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration);
 
         Common::ErrorCode GetHostId(
@@ -61,9 +63,9 @@ namespace Hosting2
 
         void OnRuntimeUnregistered(RuntimeRegistrationSPtr const & runtimeRegistration);
 
-        void OnServicePackageClosed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, int64 const instanceId);
+        void OnServicePackageClosed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, std::int64_t const instanceId);
 
-        void OnCodePackageClosed(CodePackageInstanceIdentifier const & codePackageInstanceId, int64 const instanceId);
+        void OnCodePackageClosed(CodePackageInstanceIdentifier const & codePackageInstanceId, std::int64_t const instanceId);
 
         Common::ErrorCode UpdateRegistrationsFromCodePackage(CodePackageContext const & existingContext, CodePackageContext const & updatedContext);
 
@@ -78,7 +80,7 @@ namespace Hosting2
       Reliability::ServiceDescription const & serviceDescription,
       ServiceModel::ServicePackageActivationContext const & activationContext,
       bool shouldActivate,
-      /* [out] */ uint64 & sequenceNumber,
+      /* [out] */ std::uint64_t & sequenceNumber,
       /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration);
 
         Common::ErrorCode CreateServiceTypeRegistration(
@@ -89,7 +91,7 @@ namespace Hosting2
             /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration);
 
         Common::ErrorCode DownloadAndActivate(
-            uint64 const sequenceNumber,
+            std::uint64_t const sequenceNumber,
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & servicePackagePublicActivationId,
@@ -97,13 +99,13 @@ namespace Hosting2
 
         void OnDownloadAndActivateCompleted(
             Common::AsyncOperationSPtr const & operation,
-            uint64 const sequenceNumber,
+            std::uint64_t const sequenceNumber,
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & servicePackagePublicActivationId);
 
         Common::ErrorCode FinishDownloadAndActivate(Common::AsyncOperationSPtr const & operation,
-            uint64 const sequenceNumber,
+            std::uint64_t const sequenceNumber,
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & servicePackagePublicActivationId);

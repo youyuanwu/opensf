@@ -117,7 +117,7 @@ void TraceLoads<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteTo(C
 }
 
 template <typename Identifier, typename Item, typename ItemStatus, typename ItemMap, typename ItemStatusMap>
-void TraceLoads<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteToEtw(uint16 contextSequenceId) const
+void TraceLoads<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -188,7 +188,7 @@ void TraceLoadsVector<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::Wri
 }
 
 template <typename Identifier, typename Item, typename ItemStatus, typename ItemMap, typename ItemStatusMap>
-void TraceLoadsVector<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteToEtw(uint16 contextSequenceId) const
+void TraceLoadsVector<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -352,7 +352,7 @@ void TraceDescriptions<Identifier, Item, Description, ItemMap, ItemVector>::Writ
 }
 
 template <typename Identifier, typename Item, typename Description, typename ItemMap, typename ItemVector>
-void TraceDescriptions<Identifier, Item, Description, ItemMap, ItemVector>::WriteToEtw(uint16 contextSequenceId) const
+void TraceDescriptions<Identifier, Item, Description, ItemMap, ItemVector>::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -399,7 +399,7 @@ void TraceVectorDescriptions<Item, Description>::WriteTo(Common::TextWriter& wri
 }
 
 template <typename Item, typename Description>
-void TraceVectorDescriptions<Item, Description>::WriteToEtw(uint16 contextSequenceId) const
+void TraceVectorDescriptions<Item, Description>::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -424,7 +424,7 @@ void  TraceAllBalancingMetricInfo::WriteTo(Common::TextWriter& writer, Common::F
     }
 }
 
-void TraceAllBalancingMetricInfo::WriteToEtw(uint16 contextSequenceId) const
+void TraceAllBalancingMetricInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -476,7 +476,7 @@ void TraceDefragMetricInfo::WriteTo(Common::TextWriter& writer, Common::FormatOp
     }
 }
 
-void TraceDefragMetricInfo::WriteToEtw(uint16 contextSequenceId) const
+void TraceDefragMetricInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }
@@ -484,11 +484,11 @@ void TraceDefragMetricInfo::WriteToEtw(uint16 contextSequenceId) const
 // There needs to be an entry for every instantiation here...
 // it's just to avoid link error.
 
-template class Reliability::LoadBalancingComponent::TraceLoads <uint64, Application, ApplicationLoad, Uint64UnorderedMap<Application>, Uint64UnorderedMap<ApplicationLoad>> ;
-template class Reliability::LoadBalancingComponent::TraceLoadsVector < uint64, Node, ServiceDomainMetric, vector<Node>, map<wstring, ServiceDomainMetric> > ;
+template class Reliability::LoadBalancingComponent::TraceLoads <std::uint64_t, Application, ApplicationLoad, Uint64UnorderedMap<Application>, Uint64UnorderedMap<ApplicationLoad>> ;
+template class Reliability::LoadBalancingComponent::TraceLoadsVector < std::uint64_t, Node, ServiceDomainMetric, vector<Node>, map<wstring, ServiceDomainMetric> > ;
 //Same for this...
 
 template class Reliability::LoadBalancingComponent::TraceVectorDescriptions<Node, NodeDescription>;
-template class Reliability::LoadBalancingComponent::TraceDescriptions<uint64, Application, ApplicationDescription, Uint64UnorderedMap<Application>>;
+template class Reliability::LoadBalancingComponent::TraceDescriptions<std::uint64_t, Application, ApplicationDescription, Uint64UnorderedMap<Application>>;
 template class Reliability::LoadBalancingComponent::TraceDescriptions<std::wstring, ServiceType, ServiceTypeDescription>;
 template class Reliability::LoadBalancingComponent::TraceDescriptions<int, const Service*, ServiceDescription>;

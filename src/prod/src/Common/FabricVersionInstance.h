@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerialization.h"
 #include "Common/FabricVersion.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -27,7 +27,7 @@ namespace Common
         static Global<FabricVersionInstance> Invalid;
 
         FabricVersionInstance();
-        FabricVersionInstance(FabricVersion const & version, uint64 instanceId);
+        FabricVersionInstance(FabricVersion const & version, std::uint64_t instanceId);
         FabricVersionInstance(FabricVersionInstance const & other);
         FabricVersionInstance(FabricVersionInstance && other);
         virtual ~FabricVersionInstance();
@@ -35,8 +35,8 @@ namespace Common
         __declspec(property(get=get_Version)) FabricVersion const & Version;
         FabricVersion const & get_Version() const { return version_; }
 
-        __declspec(property(get=get_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return instanceId_; }
+        __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
 
         FabricVersionInstance const & operator = (FabricVersionInstance const & other);
         FabricVersionInstance const & operator = (FabricVersionInstance && other);
@@ -62,7 +62,7 @@ namespace Common
 
     private:
         FabricVersion version_;
-        uint64 instanceId_;            
+        std::uint64_t instanceId_;
         
     };
 }

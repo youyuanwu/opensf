@@ -81,7 +81,7 @@ namespace Naming
         }
 
         // Can't delete a name that doesn't exist
-        int64 currentSequenceNumber = -1;
+        std::int64_t currentSequenceNumber = -1;
         error = this->Store.TryGetCurrentSequenceNumber(
             txSPtr,
             dataType,

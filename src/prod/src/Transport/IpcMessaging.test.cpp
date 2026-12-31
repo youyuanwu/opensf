@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
+#include <cstdint>
 #include "Transport/IpcDeclarations.h"
 #include "Transport/TransportConfig.h"
 #include "Transport/TransportSecurity.h"
@@ -299,7 +300,7 @@ namespace Transport
         auto& clients = root_->clients_;
 
         std::wstring clientIdArray[] = { L"client0", L"client1" };
-        int32 const numberOfClients = sizeof(clientIdArray) / sizeof(std::wstring);
+        std::int32_t const numberOfClients = sizeof(clientIdArray) / sizeof(std::wstring);
 
         server = OpenServer(addresses[0], addresses[1], false);
         vector<wstring> serverListenAddresses = { server->TransportListenAddress, server->TransportListenAddressTls};
@@ -311,7 +312,7 @@ namespace Transport
             [&](MessageUPtr & message, IpcReceiverContextUPtr & context)
             {
                 bool foundClientId = false;
-                for (int32 i = 0; i < numberOfClients; ++i)
+                for (std::int32_t i = 0; i < numberOfClients; ++i)
                 {
                     if (context->From == clientIdArray[i])
                     {
@@ -445,7 +446,7 @@ namespace Transport
         auto cleanup = Common::OnScopeExit([this] { Cleanup(); });
 
         std::wstring clientIdArray[] = {L"client0", L"client1"};
-        int32 const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
+        std::int32_t const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
 
         auto& server = root_->server_;
         auto& clients = root_->clients_;
@@ -463,7 +464,7 @@ namespace Transport
                 Trace.WriteInfo(TraceType, "server received {0} from {1}", msg->TraceId(), context->From);
 
                 bool foundClientId = false;
-                for (int32 i = 0; i < numberOfClients; ++ i)
+                for (std::int32_t i = 0; i < numberOfClients; ++ i)
                 {
                     if (context->From == clientIdArray[i])
                     {
@@ -651,7 +652,7 @@ namespace Transport
         auto cleanup = Common::OnScopeExit([this] { Cleanup(); });
 
         std::wstring clientIdArray[] = {L"client0", L"client1"};
-        int32 const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
+        std::int32_t const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
 
         auto& server = root_->server_;
         auto& clients = root_->clients_;
@@ -667,7 +668,7 @@ namespace Transport
             [&] (MessageUPtr & message, IpcReceiverContextUPtr & context)
             {
                 bool foundClientId = false;
-                for (int32 i = 0; i < numberOfClients; ++ i)
+                for (std::int32_t i = 0; i < numberOfClients; ++ i)
                 {
                     if (context->From == clientIdArray[i])
                     {

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 import opensf.fabrictypes;
 import opensf.failover.fm.records;
@@ -23,7 +23,7 @@ StoreData::StoreData(StoreData const& other)
 {
 } 
 
-StoreData::StoreData(int64 operationLSN) 
+StoreData::StoreData(std::int64_t operationLSN)
     : operationLSN_(operationLSN),
       persistenceState_(PersistenceState::NoChange)
 {
@@ -35,7 +35,7 @@ StoreData::StoreData(PersistenceState::Enum persistenceState)
 {
 }
 
-StoreData::StoreData(int64 operationLSN, PersistenceState::Enum persistenceState)
+StoreData::StoreData(std::int64_t operationLSN, PersistenceState::Enum persistenceState)
     : operationLSN_(operationLSN),
       persistenceState_(persistenceState)
 {

@@ -183,6 +183,7 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
+    "/Common/IntegerTypes.h",
     "/ServiceModel/PublicFabricTypes.h", "/ServiceModel/InternalFabricTypes.h",
     "/evntprov.h", "/perflib.h", "/winperf.h", "/compat/sdk/security.h", "/windef.h",
     "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",

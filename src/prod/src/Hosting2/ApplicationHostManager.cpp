@@ -278,7 +278,7 @@ private:
         CheckPendingLeaseInvalidatations(operation->Parent, --leaseInvalidatedCount_);
     }
 
-    void CheckPendingLeaseInvalidatations(AsyncOperationSPtr const & thisSPtr, uint64 count)
+    void CheckPendingLeaseInvalidatations(AsyncOperationSPtr const & thisSPtr, std::uint64_t count)
     {
         if(count == 0)
         {
@@ -355,7 +355,7 @@ private:
         CheckIfAllActivatedHostsClosed(operation->Parent, --activatedHostClosedCount_);
     }
 
-    void CheckIfAllActivatedHostsClosed(AsyncOperationSPtr const & thisSPtr, uint64 count)
+    void CheckIfAllActivatedHostsClosed(AsyncOperationSPtr const & thisSPtr, std::uint64_t count)
     {
         if(count == 0)
         {
@@ -1857,7 +1857,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
         auto hostMonitor = ProcessWait::CreateAndStart(
             move(*appHostProcessHandle),
             requestBody.ProcessId,
-            [root, this, hostId](pid_t, ErrorCode const & waitResult, uint32)
+            [root, this, hostId](pid_t, ErrorCode const & waitResult, std::uint32_t)
         {
             this->OnRegisteredApplicationHostTerminated(ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), hostId, waitResult);
         });
@@ -1907,15 +1907,15 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
         TimeSpan initialLeaseTTL;
 
 #ifdef PLATFORM_UNIX
-        int32 leaseTTL_InMilliseconds = 0;
-        int64 currentTime = 0;
+        std::int32_t leaseTTL_InMilliseconds = 0;
+        std::int64_t currentTime = 0;
         if (!hosting_.LeaseAgentObj.GetLeasingApplicationExpirationTimeFromIPC(&leaseTTL_InMilliseconds, &currentTime))
         {
             auto err = opensf::os::last_error();
             WriteWarning(TraceType, "SendStartRegisterApplicationHostReply: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);
         }
 
-        if (numeric_limits<int32>::max() == leaseTTL_InMilliseconds)
+        if (numeric_limits<std::int32_t>::max() == leaseTTL_InMilliseconds)
         {
             initialLeaseTTL = hosting_.LeaseAgentObj.LeaseDuration();
             WriteInfo(TraceType, Root.TraceId, "SendStartRegisterApplicationHostReply: initialLeaseTTL: {0}, GetLeasingApplicationExpirationTimeFromIPC returned MAXLONG TTL, LeaseDuration is used", initialLeaseTTL);
@@ -2359,7 +2359,7 @@ void ApplicationHostManager::OnActivatedApplicationHostTerminated(
 void ApplicationHostManager::OnApplicationHostTerminated(
     ActivityDescription const & activityDescription,
     wstring const & hostId,
-    uint32 exitCode)
+    std::uint32_t exitCode)
 {
     auto state = this->State.Value;
     if (state > FabricComponentState::Opened)

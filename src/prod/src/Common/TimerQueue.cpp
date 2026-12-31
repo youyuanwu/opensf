@@ -22,7 +22,7 @@ namespace timers = opensf::timer_service;
 namespace
 {
     auto trace = make_global<TimerEventSource>();
-    std::atomic<uint64> timerCount{0};
+    std::atomic<std::uint64_t> timerCount{0};
 }
 
 class TimerQueue::Timer

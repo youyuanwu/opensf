@@ -60,7 +60,7 @@ namespace Naming
                 trace_.NotificationAddRsp(
                     traceId_, 
                     entry, 
-                    static_cast<uint64>(currentReplyEstimateSize_));
+                    static_cast<std::uint64_t>(currentReplyEstimateSize_));
                 partitions_.push_back(move(entry));
                 currentCuids_.insert(entry.Locations.ConsistencyUnitId);
                 return true;
@@ -70,7 +70,7 @@ namespace Naming
                 trace_.NotificationMsgSizeLimitRsp(
                     traceId_,  
                     entry, 
-                    static_cast<uint64>(currentReplyEstimateSize_),
+                    static_cast<std::uint64_t>(currentReplyEstimateSize_),
                     replyEntries_);
                 return false;
             }
@@ -120,7 +120,7 @@ namespace Naming
             trace_.NotificationMsgSizeLimitFailure(
                 traceId_, 
                 failure, 
-                static_cast<uint64>(currentReplyEstimateSize_),
+                static_cast<std::uint64_t>(currentReplyEstimateSize_),
                 replyEntries_);
             return false;
         }
@@ -130,10 +130,10 @@ namespace Naming
     {
         trace_.NotificationSendReply(
             traceId_,
-            static_cast<uint64>(partitions_.size()),
-            static_cast<uint64>(failures_.size()),
-            static_cast<uint64>(currentReplyEstimateSize_),
-            static_cast<uint64>(firstNonProcessedRequestIndex));
+            static_cast<std::uint64_t>(partitions_.size()),
+            static_cast<std::uint64_t>(failures_.size()),
+            static_cast<std::uint64_t>(currentReplyEstimateSize_),
+            static_cast<std::uint64_t>(firstNonProcessedRequestIndex));
         return NamingMessage::GetServiceLocationChangeListenerReply(ServiceLocationNotificationReplyBody(
             std::move(partitions_),
             std::move(failures_),

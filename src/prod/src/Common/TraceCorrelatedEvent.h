@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 
@@ -21,12 +21,12 @@ namespace Common
 
     protected:
         TraceCorrelatedEventBase() { }
-        static void TraceConstantString(uint16 contextSequenceId, StringLiteral const & optionalText);
+        static void TraceConstantString(std::uint16_t contextSequenceId, StringLiteral const & optionalText);
 
     public:
 
         virtual void WriteTo(TextWriter&, FormatOptions const&) const {};
-        virtual void WriteToEtw(uint16) const {};
+        virtual void WriteToEtw(std::uint16_t) const {};
     };
 
     template<typename T>
@@ -46,7 +46,7 @@ namespace Common
             object_.WriteTo(w, option);
         }
 
-        void WriteToEtw(uint16 contextSequenceId) const
+        void WriteToEtw(std::uint16_t contextSequenceId) const
         {
             object_.WriteToEtw(contextSequenceId);
         }

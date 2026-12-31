@@ -994,7 +994,7 @@ ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, /* [in][o
                 wformatString(L"Failed to open checksum file '{0}'. Error: {1}", fileName, error.ErrorCodeValueToString()));
         }
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
 
         string text;

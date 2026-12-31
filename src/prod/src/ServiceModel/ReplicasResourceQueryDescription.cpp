@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -29,7 +28,7 @@ ReplicasResourceQueryDescription::ReplicasResourceQueryDescription(
 ReplicasResourceQueryDescription::ReplicasResourceQueryDescription(
     NamingUri && applicationUri,
     NamingUri && serviceName,
-    int64 replicaId)
+    std::int64_t replicaId)
     : applicationUri_(move(applicationUri))
     , serviceName_(move(serviceName))
     , replicaId_(replicaId)

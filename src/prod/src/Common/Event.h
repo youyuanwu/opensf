@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <map>
@@ -13,7 +14,6 @@
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/EventArgs.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/Threadpool.h"
@@ -30,8 +30,8 @@ namespace Common
     public:
 
         typedef std::function<void(TEventArgs const&)> EventHandler;
-        typedef int64 HHandler;
-        static const int64 InvalidHHandler = -1;
+        typedef std::int64_t HHandler;
+        static const std::int64_t InvalidHHandler = -1;
 
         EventT() 
         : closed_(false),

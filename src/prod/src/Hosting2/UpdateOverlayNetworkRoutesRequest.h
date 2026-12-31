@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class UpdateOverlayNetworkRoutesRequest : public Serialization::FabricSerializable
@@ -15,7 +17,7 @@ namespace Hosting2
             std::wstring networkName,
             std::wstring nodeIpAddress,
             std::wstring instanceID,
-            int64 sequenceNumber,
+            std::int64_t sequenceNumber,
             bool isDelta,
             std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr> networkMappingTable);
 
@@ -33,8 +35,8 @@ namespace Hosting2
         __declspec(property(get = get_InstanceID)) std::wstring const & InstanceID;
         std::wstring const & get_InstanceID() const { return instanceID_; }
 
-        __declspec(property(get = get_SequenceNumber)) int64 SequenceNumber;
-        int64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec(property(get = get_SequenceNumber)) std::int64_t SequenceNumber;
+        std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         __declspec(property(get = get_IsDelta)) bool IsDelta;
         bool get_IsDelta() const { return isDelta_; }
@@ -47,7 +49,7 @@ namespace Hosting2
         std::wstring networkName_;
         std::wstring nodeIpAddress_;
         std::wstring instanceID_;
-        int64 sequenceNumber_;
+        std::int64_t sequenceNumber_;
         bool isDelta_;
         std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr> networkMappingTable_;
     };

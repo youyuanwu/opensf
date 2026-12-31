@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/TransportFwd.h"
 
 namespace Transport
@@ -49,7 +50,7 @@ namespace Transport
         Common::TimeSpan delay_;
         double delaySpan_;
         int priority_;
-        int32 applyCount_;
+        std::int32_t applyCount_;
         bool countActive_;
         Common::Random random_;
         Common::StringMap filters_;

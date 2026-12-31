@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     // Base class for unhealthy evaluations that have a list of inner unhealthy evaluations
@@ -45,7 +47,7 @@ namespace ServiceModel
             /* [in][out] */ size_t & currentSize) override;
 
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const override;
-        void WriteToEtw(uint16 contextSequenceId) const override;
+        void WriteToEtw(std::uint16_t contextSequenceId) const override;
 
     protected:
         HealthEvaluationList unhealthyEvaluations_;

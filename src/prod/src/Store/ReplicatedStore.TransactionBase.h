@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStore::TransactionBase
@@ -21,11 +23,11 @@ namespace Store
 
         virtual ~TransactionBase();
 
-        __declspec(property(get=get_TrackerId)) uint64 TrackerId;
-        uint64 get_TrackerId() const { return trackerId_; }
+        __declspec(property(get=get_TrackerId)) std::uint64_t TrackerId;
+        std::uint64_t get_TrackerId() const { return trackerId_; }
         
-        __declspec(property(get=get_MigrationTxKey)) uint64 MigrationTxKey;
-        virtual uint64 get_MigrationTxKey() const = 0;
+        __declspec(property(get=get_MigrationTxKey)) std::uint64_t MigrationTxKey;
+        virtual std::uint64_t get_MigrationTxKey() const = 0;
 
         __declspec(property(get=get_CreationTime)) Common::DateTime CreationTime;
         Common::DateTime get_CreationTime() const { return creationTime_; }
@@ -110,7 +112,7 @@ namespace Store
         // Used by TransactionTracker to track outstanding transactions
         // during primary demotion
         //
-        uint64 trackerId_;
+        std::uint64_t trackerId_;
         Common::DateTime creationTime_;
 
         mutable int enumerationCount_;

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -65,7 +64,7 @@ void ServiceTypeInfo::WriteTo(Common::TextWriter& w, Common::FormatOptions const
     w << wformatString("[ServiceTypeId: {0}, CodePackage: {1}]", versionedServiceTypeId_, codePackageName_);
 }
 
-void ServiceTypeInfo::WriteToEtw(uint16 contextSequenceId) const
+void ServiceTypeInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->ServiceTypeInfo(contextSequenceId, versionedServiceTypeId_, codePackageName_);
 }

@@ -8,7 +8,6 @@
 #include <KtlStatus.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "serialization/inc/Serialization.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
@@ -244,7 +243,7 @@ namespace Common
 
         byte* pointer = (byte*)buffer->GetBuffer();
         size_t size = 0;
-        for (uint i = 0; i < count; ++i)
+        for (unsigned int i = 0; i < count; ++i)
         {
             KMemCpySafe(pointer + size, buffer->QuerySize() - size, bufferList[i].buffer, bufferList[i].length);
             size += bufferList[i].length;

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StringUtility.h"
 #include "RolloutContextType.h"
@@ -142,7 +141,7 @@ ServiceContext::ServiceContext(
     ServiceModelApplicationId const & appId,
     ServiceModelPackageName const & packageName,
     ServiceModelVersion const & packageVersion,
-    uint64 packageInstance,
+    std::uint64_t packageInstance,
     Naming::PartitionedServiceDescriptor const & psd)
     : DeletableRolloutContext(ServiceContextType, replicaActivityId)
     , applicationId_(appId)
@@ -184,7 +183,7 @@ ServiceContext::ServiceContext(
     ServiceModelApplicationId const & appId,
     ServiceModelPackageName const & packageName,
     ServiceModelVersion const & packageVersion,
-    uint64 packageInstance,
+    std::uint64_t packageInstance,
     Naming::PartitionedServiceDescriptor const & psd)
     : DeletableRolloutContext(ServiceContextType, replica, clientRequest)
     , applicationId_(appId)

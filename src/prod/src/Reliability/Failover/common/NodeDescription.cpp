@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/IntegerTypes.h"
 #include "Common/Win32Types.h"
 
 import std;
@@ -48,8 +47,8 @@ NodeDescription::NodeDescription(
     std::wstring const& nodeUpgradeDomainId,
     std::vector<Common::Uri> const& nodeFaultDomainIds,
     std::map<std::wstring, std::wstring> const& nodePropertyMap,
-    std::map<std::wstring, uint> const& nodeCapacityRatioMap,
-    std::map<std::wstring, uint> const& nodeCapacityMap,
+    std::map<std::wstring, unsigned int> const& nodeCapacityRatioMap,
+    std::map<std::wstring, unsigned int> const& nodeCapacityMap,
     std::wstring const& nodeName,
     std::wstring const& nodeType,
     std::wstring const& ipAddressOrFQDN,

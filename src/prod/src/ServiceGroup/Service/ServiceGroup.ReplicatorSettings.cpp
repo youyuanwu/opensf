@@ -69,7 +69,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 		else
 		{
 			ServiceGroupStatefulEventSource::GetEvents().Warning_0_StatefulServiceGroupPackage(
-				reinterpret_cast<uintptr_t>(this),
+				reinterpret_cast<std::uintptr_t>(this),
 				partitionId_,
 				ReplicatorSettingsNames::ReplicatorSettings,
 				ReplicatorSettingsNames::ReplicatorEndpoint
@@ -339,7 +339,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 			Common::StringWriter writer(asText);
 			WriteTo(writer);
 			ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulServiceGroupPackage(
-				reinterpret_cast<uintptr_t>(this),
+				reinterpret_cast<std::uintptr_t>(this),
 				partitionId_,
 				settings_->Flags,
 				asText
@@ -348,7 +348,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 		else
 		{
 			ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulServiceGroupPackage(
-				reinterpret_cast<uintptr_t>(this),
+				reinterpret_cast<std::uintptr_t>(this),
 				partitionId_
 				);
 		}
@@ -505,7 +505,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	if (FAILED(hr))
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name,
 			hr
@@ -538,7 +538,7 @@ ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
     if (FAILED(hr))
     {
         ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulServiceGroupPackage(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             paramPrefix,
             hr
@@ -573,11 +573,11 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	if (!error.IsSuccess()) { return error; }
 	if (!hasValue) { return error; }
 
-	int64 rawValue = 0;
+	std::int64_t rawValue = 0;
 	if (!TryParseInt64(configValue, rawValue))
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_2_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name
 			);
@@ -588,7 +588,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	if (rawValue < 0 || rawValue > 0xFFFFFFFF)
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_3_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name
 			);
@@ -632,7 +632,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	else
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_4_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name
 			);
@@ -706,7 +706,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 		endpoints->Items == NULL)
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_6_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_
 			);
 
@@ -727,7 +727,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 				!StringUtility::AreEqualCaseInsensitive(ReplicatorSettingsConstants::ProtocolScheme.c_str(), endpoint.Protocol))
 			{
 				ServiceGroupStatefulEventSource::GetEvents().Error_7_StatefulServiceGroupPackage(
-					reinterpret_cast<uintptr_t>(this),
+					reinterpret_cast<std::uintptr_t>(this),
 					partitionId_,
 					ReplicatorSettingsConstants::ProtocolScheme
 					);
@@ -740,7 +740,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 				!StringUtility::AreEqualCaseInsensitive(ReplicatorSettingsConstants::EndpointType.c_str(), endpoint.Type))
 			{
 				ServiceGroupStatefulEventSource::GetEvents().Error_8_StatefulServiceGroupPackage(
-					reinterpret_cast<uintptr_t>(this),
+					reinterpret_cast<std::uintptr_t>(this),
 					partitionId_,
 					ReplicatorSettingsConstants::EndpointType
 					);
@@ -774,7 +774,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 
 	// if we get here, no endpoint with the specified name is in the manifest
 	ServiceGroupStatefulEventSource::GetEvents().Error_9_StatefulServiceGroupPackage(
-		reinterpret_cast<uintptr_t>(this),
+		reinterpret_cast<std::uintptr_t>(this),
 		partitionId_,
 		endpointName
 		);

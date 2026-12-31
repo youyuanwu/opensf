@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -35,11 +37,11 @@ namespace Reliability
             __declspec(property(get=get_Queue)) OperationQueue && Queue;
             OperationQueue && get_Queue();
 
-            __declspec (property(get=get_Mask)) uint64 const & Mask;
-            uint64 const & get_Mask() const { return replicationQueue_.Mask; }
+            __declspec (property(get=get_Mask)) std::uint64_t const & Mask;
+            std::uint64_t const & get_Mask() const { return replicationQueue_.Mask; }
             
-            __declspec (property(get=get_ReplicationOperationCount)) uint64 OperationCount;
-            uint64 get_ReplicationOperationCount() const { return replicationQueue_.OperationCount; }
+            __declspec (property(get=get_ReplicationOperationCount)) std::uint64_t OperationCount;
+            std::uint64_t get_ReplicationOperationCount() const { return replicationQueue_.OperationCount; }
 
             __declspec (property(get=get_FirstLSNInReplicationQueue)) FABRIC_SEQUENCE_NUMBER FirstLSNInReplicationQueue;
             FABRIC_SEQUENCE_NUMBER get_FirstLSNInReplicationQueue() const { return replicationQueue_.NextToBeCompletedSequenceNumber; }

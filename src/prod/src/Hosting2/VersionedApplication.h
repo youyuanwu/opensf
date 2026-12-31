@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class VersionedApplication :
@@ -122,7 +124,7 @@ namespace Hosting2
             /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
 
         void OnServiceTypeRegistrationNotFound(
-            uint64 const registrationTableVersion,
+            std::uint64_t const registrationTableVersion,
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId);
         

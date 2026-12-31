@@ -5,7 +5,7 @@
 
 #pragma once 
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -17,7 +17,7 @@ namespace Hosting2
         CertificateAccessDescription(
             ServiceModel::SecretsCertificateDescription const & certificate,
             std::vector<std::wstring> const & userSids,
-            uint32 accessMask);
+            std::uint32_t accessMask);
         CertificateAccessDescription(CertificateAccessDescription const & other);
         CertificateAccessDescription(CertificateAccessDescription && other);
 
@@ -30,8 +30,8 @@ namespace Hosting2
          __declspec(property(get=get_UserSids)) std::vector<std::wstring> const & UserSids;
         std::vector<std::wstring> const & get_UserSids() const { return userSids_; }
 
-        __declspec(property(get=get_AccessMask)) uint32 AccessMask;
-        uint32 get_AccessMask() const { return accessMask_; }
+        __declspec(property(get=get_AccessMask)) std::uint32_t AccessMask;
+        std::uint32_t get_AccessMask() const { return accessMask_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -40,7 +40,7 @@ namespace Hosting2
     private:
         ServiceModel::SecretsCertificateDescription certificate_;
         std::vector<std::wstring> userSids_;
-        uint32 accessMask_;
+        std::uint32_t accessMask_;
     };
 }
 DEFINE_USER_ARRAY_UTILITY(Hosting2::CertificateAccessDescription);

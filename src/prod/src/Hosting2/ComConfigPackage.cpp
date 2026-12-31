@@ -75,7 +75,7 @@ SfResult ComConfigPackage::GetSection(
 SfResult ComConfigPackage::GetValue(
     /* [in] */ wchar_t const * sectionName,
     /* [in] */ wchar_t const * parameterName,
-    /* [out] */ uint8_t *isEncrypted,
+    /* [out] */ std::uint8_t *isEncrypted,
     /* [retval][out] */ wchar_t const **bufferedValue)
 {
     if ((sectionName == nullptr) || (parameterName == nullptr) || (bufferedValue == nullptr))

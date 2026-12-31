@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -14,7 +13,7 @@ using namespace std;
 using namespace Common;
 using namespace Reliability;
 
-void NodeDeactivateRequestMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void NodeDeactivateRequestMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->NodeDeactivateRequestMessageBody(contextSequenceId, sequenceNumber_, isFromFmm_);
 }

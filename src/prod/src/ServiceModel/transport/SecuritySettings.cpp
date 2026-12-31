@@ -8,7 +8,6 @@
 #include <set>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
@@ -487,7 +486,7 @@ SecuritySettings & object)
     {
         auto windowsCredentials = reinterpret_cast<FABRIC_WINDOWS_CREDENTIALS*>(securityCredentials.Value);
         object.remoteSpn_ = windowsCredentials->RemoteSpn;
-        for (uint32 i = 0; i < windowsCredentials->RemoteIdentityCount; ++i)
+        for (std::uint32_t i = 0; i < windowsCredentials->RemoteIdentityCount; ++i)
         {
             object.remoteIdentities_.insert(windowsCredentials->RemoteIdentities[i]);
         }
@@ -499,7 +498,7 @@ SecuritySettings & object)
     {
         auto claimCredentials = reinterpret_cast<FABRIC_CLAIMS_CREDENTIALS*>(securityCredentials.Value);
 
-        for (uint32 i = 0; i < claimCredentials->IssuerThumbprintCount; ++i)
+        for (std::uint32_t i = 0; i < claimCredentials->IssuerThumbprintCount; ++i)
         {
             wchar_t const * const& issuerThumbprint = claimCredentials->IssuerThumbprints[i];
             error = object.defaultX509IssuerThumbprints_.AddThumbprint(issuerThumbprint);
@@ -510,7 +509,7 @@ SecuritySettings & object)
         }
 
         // Public API only support client side settings, thus we do not have to worry about RBAC
-        for (uint32 i = 0; i < claimCredentials->ServerCommonNameCount; i++)
+        for (std::uint32_t i = 0; i < claimCredentials->ServerCommonNameCount; i++)
         {
             if (claimCredentials->ServerCommonNames[i] == nullptr)
             {
@@ -526,7 +525,7 @@ SecuritySettings & object)
         {
             auto claimCredentialsEx1 = reinterpret_cast<FABRIC_CLAIMS_CREDENTIALS_EX1*>(claimCredentials->Reserved);
 
-            for (uint32 i = 0; i < claimCredentialsEx1->ServerThumbprintCount; i++)
+            for (std::uint32_t i = 0; i < claimCredentialsEx1->ServerThumbprintCount; i++)
             {
                 if (claimCredentialsEx1->ServerThumbprints[i] == nullptr)
                 {
@@ -571,7 +570,7 @@ SecuritySettings & object)
         object.x509StoreName_ = wstring(x509SCredentials->CertLoadPath);
         // x509FindValue_ is left empty
 
-        for (uint32 i = 0; i < x509SCredentials->RemoteCertThumbprintCount; ++i)
+        for (std::uint32_t i = 0; i < x509SCredentials->RemoteCertThumbprintCount; ++i)
         {
             wchar_t const * remoteCertThumbprint = x509SCredentials->RemoteCertThumbprints[i];
             error = object.remoteCertThumbprints_.Add(remoteCertThumbprint);
@@ -634,7 +633,7 @@ SecuritySettings & object)
     if (object.x509StoreName_.empty()) { return ErrorCode(ErrorCodeValue::InvalidX509StoreName); }
 #endif
 
-    for (uint32 i = 0; i < x509SCredentials->AllowedCommonNameCount; i++)
+    for (std::uint32_t i = 0; i < x509SCredentials->AllowedCommonNameCount; i++)
     {
         if (x509SCredentials->AllowedCommonNames[i] == nullptr)
         {
@@ -652,7 +651,7 @@ SecuritySettings & object)
     }
 
     FABRIC_X509_CREDENTIALS_EX1 const * x509Ex1 = (FABRIC_X509_CREDENTIALS_EX1 const *)(x509SCredentials->Reserved);
-    for (uint32 i = 0; i < x509Ex1->IssuerThumbprintCount; ++i)
+    for (std::uint32_t i = 0; i < x509Ex1->IssuerThumbprintCount; ++i)
     {
         wchar_t const * issuerThumbprint = x509Ex1->IssuerThumbprints[i];
         error = object.defaultX509IssuerThumbprints_.AddThumbprint(issuerThumbprint);
@@ -681,7 +680,7 @@ SecuritySettings & object)
     }
 
     FABRIC_X509_CREDENTIALS_EX2 const * x509Ex2 = (FABRIC_X509_CREDENTIALS_EX2 const *)(x509Ex1->Reserved);
-    for (uint32 i = 0; i < x509Ex2->RemoteCertThumbprintCount; ++i)
+    for (std::uint32_t i = 0; i < x509Ex2->RemoteCertThumbprintCount; ++i)
     {
         wchar_t const * remoteCertThumbprint = x509Ex2->RemoteCertThumbprints[i];
         error = object.remoteCertThumbprints_.Add(remoteCertThumbprint);
@@ -755,9 +754,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
             x509SCredentials->ProtectionLevel = ProtectionLevel::ToPublic(protectionLevel_);
             x509SCredentials->CertLoadPath = heap.AddString(x509StoreName_);
 
-            x509SCredentials->RemoteCertThumbprintCount = (uint32)remoteCertThumbprints_.Value().size();
+            x509SCredentials->RemoteCertThumbprintCount = (std::uint32_t)remoteCertThumbprints_.Value().size();
             auto remoteCertThumbprints = heap.AddArray<wchar_t const *>(remoteCertThumbprints_.Value().size());
-            uint32 index = 0;
+            std::uint32_t index = 0;
             for (auto const & thumbprint : remoteCertThumbprints_.Value())
             {
                 remoteCertThumbprints[index++] = heap.AddString(thumbprint.PrimaryToString());
@@ -765,9 +764,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
             x509SCredentials->RemoteCertThumbprints = remoteCertThumbprints.GetRawArray();
 
             auto nameList = remoteX509Names_.ToVector();
-            x509SCredentials->RemoteX509NameCount = (uint32)nameList.size();
+            x509SCredentials->RemoteX509NameCount = (std::uint32_t)nameList.size();
             auto remoteX509NameArray = heap.AddArray<FABRIC_X509_NAME>(nameList.size());
-            for (uint32 i = 0; i < x509SCredentials->RemoteX509NameCount; ++i)
+            for (std::uint32_t i = 0; i < x509SCredentials->RemoteX509NameCount; ++i)
             {
                 remoteX509NameArray[i].Name = heap.AddString(nameList[i].first, true);
                 remoteX509NameArray[i].IssuerCertThumbprint = heap.AddString(nameList[i].second, true);
@@ -809,9 +808,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
         ReferencePointer<FABRIC_X509_CREDENTIALS_EX3> x509Ex3RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX3>(); //allocate and zero memory
         x509Ex2.Reserved = x509Ex3RPtr.GetRawPointer();
 
-        x509Ex2.RemoteCertThumbprintCount = (uint32)remoteCertThumbprints_.Value().size();
+        x509Ex2.RemoteCertThumbprintCount = (std::uint32_t)remoteCertThumbprints_.Value().size();
         auto remoteCertThumbprints = heap.AddArray<wchar_t const *>(remoteCertThumbprints_.Value().size());
-        uint32 index = 0;
+        std::uint32_t index = 0;
         for (auto const & thumbprint : remoteCertThumbprints_.Value())
         {
             remoteCertThumbprints[index++] = heap.AddString(thumbprint.PrimaryToString());
@@ -824,9 +823,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
         }
 
         auto nameList = remoteX509Names_.ToVector();
-        x509Ex2.RemoteX509NameCount = (uint32)nameList.size();
+        x509Ex2.RemoteX509NameCount = (std::uint32_t)nameList.size();
         auto remoteX509NameArray = heap.AddArray<FABRIC_X509_NAME>(nameList.size());
-        for (uint32 i = 0; i < x509Ex2.RemoteX509NameCount; ++i)
+        for (std::uint32_t i = 0; i < x509Ex2.RemoteX509NameCount; ++i)
         {
             remoteX509NameArray[i].Name = heap.AddString(nameList[i].first, true);
             remoteX509NameArray[i].IssuerCertThumbprint = heap.AddString(nameList[i].second, true);
@@ -847,9 +846,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
 
         windowsCredentials->RemoteSpn = heap.AddString(remoteSpn_);
 
-        windowsCredentials->RemoteIdentityCount = (uint32)(remoteIdentities_.size());
+        windowsCredentials->RemoteIdentityCount = (std::uint32_t)(remoteIdentities_.size());
         auto remoteIdentities = heap.AddArray<wchar_t const *>(remoteIdentities_.size());
-        uint32 i = 0;
+        std::uint32_t i = 0;
         for (auto iter = remoteIdentities_.cbegin(); iter != remoteIdentities_.cend(); ++iter, ++i)
         {
             remoteIdentities[i] = heap.AddString(*iter);

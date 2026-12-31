@@ -48,5 +48,5 @@ std::string ReplicaCloseMode::AddField(Common::TraceEvent & traceEvent, std::str
 
 void ReplicaCloseMode::FillEventData(Common::TraceEventContext & context) const
 {
-    context.WriteCopy<uint>(static_cast<uint>(name_));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(name_));
 }

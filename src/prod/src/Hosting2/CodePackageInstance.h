@@ -5,12 +5,12 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
-    typedef std::function<void(Common::ErrorCode, int64)> StartCallback;
-    typedef std::function<void(uint32, int64)> TerminationCallback;
+    typedef std::function<void(Common::ErrorCode, std::int64_t)> StartCallback;
+    typedef std::function<void(std::uint32_t, std::int64_t)> TerminationCallback;
     
     class CodePackageInstance :
         public Common::ComponentRoot,
@@ -109,8 +109,8 @@ namespace Hosting2
         __declspec(property(get = get_ServicePackageEnvContext)) ServicePackageInstanceEnvironmentContextSPtr const & EnvContext;
         inline ServicePackageInstanceEnvironmentContextSPtr const & get_ServicePackageEnvContext() const { return this->CodePackageObj.EnvContext; }
 
-        __declspec(property(get=get_InstanceId)) int64 const InstanceId;
-        int64 const get_InstanceId() const { return this->instanceId_; }
+        __declspec(property(get=get_InstanceId)) std::int64_t const InstanceId;
+        std::int64_t const get_InstanceId() const { return this->instanceId_; }
 
         __declspec(property(get = get_ResourceGovernancePolicy)) ServiceModel::ResourceGovernancePolicyDescription const & ResourceGovernancePolicy;
         ServiceModel::ResourceGovernancePolicyDescription const & get_ResourceGovernancePolicy() const 
@@ -124,8 +124,8 @@ namespace Hosting2
             return this->CodePackageObj.Description.ContainerPolicies; 
         }
 
-        __declspec(property(get = get_CountinuousFailureCount)) uint32 ContinuousFailureCount;
-        uint32 get_CountinuousFailureCount() const { return this->codePackageHolder_.RootedObject.GetMaxContinuousFailureCount(); }
+        __declspec(property(get = get_CountinuousFailureCount)) std::uint32_t ContinuousFailureCount;
+        std::uint32_t get_CountinuousFailureCount() const { return this->codePackageHolder_.RootedObject.GetMaxContinuousFailureCount(); }
 
         Common::DateTime GetLastActivationTime();
 
@@ -170,7 +170,7 @@ namespace Hosting2
 
         void OnEntryPointTerminated(
             CodePackageActivationId const & activationId,
-            uint32 exitCode,
+            std::uint32_t exitCode,
             bool ignoreReporting);
 
         void OnHealthCheckStatusChanged(
@@ -231,6 +231,6 @@ namespace Hosting2
         Common::TimerSPtr runTimer_;
         Common::TimeSpan dueTime_;
 
-        int64 const instanceId_;
+        std::int64_t const instanceId_;
     };
 }

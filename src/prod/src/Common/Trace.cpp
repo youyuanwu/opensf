@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Trace.h"
+#include <cstdint>
 #include <atomic>
 #include <map>
 #include <memory>
@@ -17,7 +18,6 @@
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/Parse.h"
 #include "Common/RwLock.h"
@@ -108,14 +108,14 @@ namespace Common
             }
         }
 
-        static uint16 GetTextEventId(LogLevel::Enum level)
+        static std::uint16_t GetTextEventId(LogLevel::Enum level)
         {
-            return static_cast<uint16>(level - LogLevel::Error);
+            return static_cast<std::uint16_t>(level - LogLevel::Error);
         }
 
         TraceEvent & GetTextEvent(LogLevel::Enum level)
         {
-            uint16 index = GetTextEventId(level);
+            std::uint16_t index = GetTextEventId(level);
             if (!events_[index])
             {
                 throw runtime_error("Event not defined!");
@@ -126,7 +126,7 @@ namespace Common
 
         TraceEvent & RegisterEvent(unique_ptr<TraceEvent> && traceEvent)
         {
-            uint16 index = traceEvent->GetLocalId();
+            std::uint16_t index = traceEvent->GetLocalId();
             if (events_[index])
             {
                 if (traceEvent->GetName() != events_[index]->GetName())
@@ -167,7 +167,7 @@ namespace Common
         }
 #endif
 
-        void WriteManifest(TraceManifestGenerator & manifest, uint16 taskId)
+        void WriteManifest(TraceManifestGenerator & manifest, std::uint16_t taskId)
         {
             StringWriterA & taskWriter = manifest.GetTaskWriter();
 
@@ -202,7 +202,7 @@ namespace Common
         { 
         }
 
-        void AddMapValue(uint key, std::string const & value)
+        void AddMapValue(unsigned int key, std::string const & value)
         {
             auto it = mapValues_.find(key);
             if (it != mapValues_.end())
@@ -231,7 +231,7 @@ namespace Common
 
     private:
         std::string mapName_;
-        std::map<uint, std::string> mapValues_;
+        std::map<unsigned int, std::string> mapValues_;
     };
 
     class TraceProvider::BitMapsEntry
@@ -245,7 +245,7 @@ namespace Common
         { 
         }
 
-        void AddMapValue(uint key, std::string const & value)
+        void AddMapValue(unsigned int key, std::string const & value)
         {
             auto it = mapValues_.find(key);
             if (it != mapValues_.end())
@@ -276,7 +276,7 @@ namespace Common
 
     private:
         std::string mapName_;
-        std::map<uint, std::string> mapValues_;
+        std::map<unsigned int, std::string> mapValues_;
     };
 
     TraceProvider::~TraceProvider() = default;
@@ -353,7 +353,7 @@ namespace Common
         }
     }
 
-    void TraceProvider::AddMapValue(StringLiteral nameLiteral, uint key, std::string const & value)
+    void TraceProvider::AddMapValue(StringLiteral nameLiteral, unsigned int key, std::string const & value)
     {
         AcquireWriteLock lock(lock_);
 
@@ -368,7 +368,7 @@ namespace Common
         it->second->AddMapValue(key, value);
     }
 
-    void TraceProvider::AddBitMapValue(StringLiteral nameLiteral, uint key, std::string const & value)
+    void TraceProvider::AddBitMapValue(StringLiteral nameLiteral, unsigned int key, std::string const & value)
     {
         AcquireWriteLock lock(lock_);
 
@@ -403,7 +403,7 @@ namespace Common
 
     TraceTaskCodes::Enum TraceProvider::GetTaskId(std::string const & taskName) const
     {
-        for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
+        for (std::uint16_t i = 0; i < TraceTaskCodes::MaxTask; i++)
         {
             if (sources_[i] &&  taskName == sources_[i]->GetTaskName())
             {
@@ -423,7 +423,7 @@ namespace Common
 
     void TraceProvider::RefreshFilterStates(TraceSinkType::Enum sinkType)
     {
-        for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
+        for (std::uint16_t i = 0; i < TraceTaskCodes::MaxTask; i++)
         {
             if (sources_[i])
             {
@@ -436,7 +436,7 @@ namespace Common
     // TODO - Following code will be removed once fully transitioned to structured traces in Linux
     void TraceProvider::RefreshEnableLinuxStructuredTraces(bool enabled)
     {
-        for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
+        for (std::uint16_t i = 0; i < TraceTaskCodes::MaxTask; i++)
         {
             if (sources_[i])
             {
@@ -448,7 +448,7 @@ namespace Common
 
     TraceEvent & TraceProvider::CreateEvent(
         TraceTaskCodes::Enum taskId,
-        uint16 eventId,
+        std::uint16_t eventId,
         StringLiteral eventName,
         LogLevel::Enum level,
         TraceChannelType::Enum channel,
@@ -529,7 +529,7 @@ namespace Common
             StringUtility::TrimWhitespaces(levelString);
         }
 
-        int64 level;
+        std::int64_t level;
         if (!TryParseInt64(levelString, level))
         {
             return false;
@@ -723,7 +723,7 @@ namespace Common
         }
     }
 
-    StringLiteral TraceProvider::GetKeywordString(uint64 keyword)
+    StringLiteral TraceProvider::GetKeywordString(std::uint64_t keyword)
     {
         switch (keyword)
         {
@@ -749,7 +749,7 @@ namespace Common
         AcquireReadLock lock(lock_);
         {
             StringWriterA & keywordWriter = manifest.GetKeywordWriter();
-            uint64 keyword = 1;
+            std::uint64_t keyword = 1;
             do
             {
                 if ((keywords_ & keyword) == keyword)
@@ -766,7 +766,7 @@ namespace Common
             }
             while (keyword > 1);
 
-            for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
+            for (std::uint16_t i = 0; i < TraceTaskCodes::MaxTask; i++)
             {
                 if (sources_[i])
                 {
@@ -806,14 +806,14 @@ namespace Common
         writer.Close();
     }
 
-    LogLevel::Enum TraceProvider::ConvertLevel(int64 level)
+    LogLevel::Enum TraceProvider::ConvertLevel(std::int64_t level)
     {
-        if (level > static_cast<int64>(LogLevel::Noise))
+        if (level > static_cast<std::int64_t>(LogLevel::Noise))
         {
             return LogLevel::Noise;
         }
 
-        if (level <= static_cast<int64>(LogLevel::Silent))
+        if (level <= static_cast<std::int64_t>(LogLevel::Silent))
         {
             return LogLevel::Silent;
         }

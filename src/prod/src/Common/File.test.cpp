@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/File.h"
+#include <cstdint>
 #include <fcntl.h>
 #include <stddef.h>
 #include <sys/types.h>
 #include <unistd.h>
 #include "Common/ErrorCode.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RealConsole.Linux.h"
 #include <sys/stat.h>
 
@@ -116,7 +116,7 @@ namespace Common
             expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             file.Write(&c, (int)dataSize);
-            expect(file.size() == (int64)dataSize) << fatal;
+            expect(file.size() == (std::int64_t)dataSize) << fatal;
         }
 
         // change permissions so only user can read and write
@@ -190,7 +190,7 @@ namespace Common
             File originalFile;
             auto err = originalFile.TryOpen(original, FileMode::CreateNew);
             expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-            expect(originalFile.size() == (int64)0) << fatal;
+            expect(originalFile.size() == (std::int64_t)0) << fatal;
         }
 
         wstring replacement = fprefix + L"-replacement-" + guid;
@@ -202,7 +202,7 @@ namespace Common
             expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             replacementFile.Write(&c, (int)dataSize);
-            expect(replacementFile.size() == (int64)dataSize) << fatal;
+            expect(replacementFile.size() == (std::int64_t)dataSize) << fatal;
         }
 
         auto err = File::Replace(original, replacement, L"", true);
@@ -210,10 +210,10 @@ namespace Common
 
         expect(!File::Exists(replacement)) << fatal;
 
-        int64 newSize = 0;
+        std::int64_t newSize = 0;
         err = File::GetSize(original, newSize);
         expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-        expect(newSize == (int64)dataSize) << fatal;
+        expect(newSize == (std::int64_t)dataSize) << fatal;
 
         expect(File::Delete2(original).ReadValue() == ErrorCodeValue::Success) << fatal;
     }
@@ -222,7 +222,7 @@ namespace Common
     {
         wstring guid = Guid::NewGuid().ToString();
         wstring original = fprefix + L"-original-" + guid;
-        int64 originalFileSize = 0;
+        std::int64_t originalFileSize = 0;
         {
             File originalFile;
             auto err = originalFile.TryOpen(original, FileMode::CreateNew);
@@ -239,7 +239,7 @@ namespace Common
             expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
             replacementFile.Write(&c, (int)dataSize);
-            expect(replacementFile.size() == (int64)dataSize) << fatal;
+            expect(replacementFile.size() == (std::int64_t)dataSize) << fatal;
         }
 
         wstring backup = fprefix + L"-backup-" + guid;
@@ -248,13 +248,13 @@ namespace Common
 
         expect(!File::Exists(replacement)) << fatal;
 
-        int64 newSize = 0;
+        std::int64_t newSize = 0;
         err = File::GetSize(original, newSize);
         expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-        expect(newSize == (int64)dataSize) << fatal;
+        expect(newSize == (std::int64_t)dataSize) << fatal;
 
         expect(File::Exists(backup)) << fatal;
-        int64 backupFileSize = -1;
+        std::int64_t backupFileSize = -1;
         err = File::GetSize(backup, backupFileSize);
         expect(backupFileSize == originalFileSize) << fatal;
 

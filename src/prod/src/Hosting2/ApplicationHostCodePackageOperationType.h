@@ -5,13 +5,13 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Common { class TextWriter; }
 
 namespace Hosting2::ApplicationHostCodePackageOperationType
 {
-    enum Enum : uint32
+    enum Enum : std::uint32_t
     {
         Invalid = 0,
         Activate = 1,

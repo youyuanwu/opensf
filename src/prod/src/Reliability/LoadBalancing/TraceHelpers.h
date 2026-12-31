@@ -4,10 +4,11 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <functional>
 #include "TraceHelperFwd.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/macro.h"
 #include "Metric.h"
@@ -25,9 +26,9 @@ namespace Reliability
             TraceLoads(
                 ItemMapType const& itemMap,
                 ItemStatusMapType const& itemStatusMap,
-                uint iteration,
+                unsigned int iteration,
                 Identifier * itemPtr,
-                uint maxEntries,
+                unsigned int maxEntries,
                 bool statusHeader = false)
                 : itemMap_(itemMap),
                 itemStatusMap_(itemStatusMap),
@@ -39,14 +40,14 @@ namespace Reliability
             }
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             ItemMapType const& itemMap_;
             ItemStatusMapType const& itemStatusMap_;
             Identifier * itemPtr_;
-            uint iteration_;
-            uint maxEntries_;
+            unsigned int iteration_;
+            unsigned int maxEntries_;
             bool statusHeader_;
         };
 
@@ -59,9 +60,9 @@ namespace Reliability
             TraceLoadsVector(
                 ItemMapType const& itemMap,
                 ItemStatusMapType const& itemStatusMap,
-                uint iteration,
+                unsigned int iteration,
                 Identifier * itemPtr,
-                uint maxEntries,
+                unsigned int maxEntries,
                 bool statusHeader = false)
                 : itemMap_(itemMap),
                 itemStatusMap_(itemStatusMap),
@@ -73,14 +74,14 @@ namespace Reliability
             }
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             ItemMapType const& itemMap_;
             ItemStatusMapType const& itemStatusMap_;
             Identifier * itemPtr_;
-            uint iteration_;
-            uint maxEntries_;
+            unsigned int iteration_;
+            unsigned int maxEntries_;
             bool statusHeader_;
         };
 
@@ -93,7 +94,7 @@ namespace Reliability
             TraceDescriptions(
                 ItemMapType const& itemMap,
                 Identifier * itemPtr,
-                uint maxEntries,
+                unsigned int maxEntries,
                 ItemVectorType const& itemQuorumDomainLogic = std::vector<int>())
                 : itemMap_(itemMap),
                 itemPtr_(itemPtr),
@@ -103,12 +104,12 @@ namespace Reliability
             }
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             ItemMapType const& itemMap_;
             Identifier * itemPtr_;
-            uint maxEntries_;
+            unsigned int maxEntries_;
             ItemVectorType const& itemQuorumDomainLogic_;
         };
 
@@ -120,8 +121,8 @@ namespace Reliability
         public:
             TraceVectorDescriptions(
                 std::vector<Item> const& itemVector,
-                uint64 * itemPtr,
-                uint maxEntries)
+                std::uint64_t * itemPtr,
+                unsigned int maxEntries)
                 : itemVector_(itemVector),
                 itemPtr_(itemPtr),
                 maxEntries_(maxEntries)
@@ -129,12 +130,12 @@ namespace Reliability
             }
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             std::vector<Item> const& itemVector_;
-            uint64 * itemPtr_;
-            uint maxEntries_;
+            std::uint64_t * itemPtr_;
+            unsigned int maxEntries_;
         };
 
         class TraceDefragMetricInfo
@@ -146,7 +147,7 @@ namespace Reliability
             TraceDefragMetricInfo() {}
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             std::wstring metricName;
             std::map<std::vector<std::wstring>, std::pair<size_t, double>> faultDomainItems_;
@@ -162,15 +163,15 @@ namespace Reliability
             double totalClusterLoad_;
 
             std::wstring type_;
-            int32 targetEmptyNodeCount_;
+            std::int32_t targetEmptyNodeCount_;
 
             Metric::DefragDistributionType emptyNodesDistribution_;
             size_t emptyNodeLoadThreshold_;
-            int64 reservationLoad_;
+            std::int64_t reservationLoad_;
 
             double emptyNodesWeight_;
             double nonEmptyNodesWeight_;
-            uint activityThreshold_;
+            unsigned int activityThreshold_;
             double balancingThreshold_;
         };
 
@@ -186,7 +187,7 @@ namespace Reliability
                 double averageLoad_;
                 double totalClusterLoad_;
 
-                uint activityThreshold_;
+                unsigned int activityThreshold_;
                 double balancingThreshold_;
 
                 BalancingMetricData() {}
@@ -194,7 +195,7 @@ namespace Reliability
                     double avgStdDev,
                     double averageLoad,
                     double totalClusterLoad,
-                    uint activityThreshold,
+                    unsigned int activityThreshold,
                     double balancingThreshold)
                 {
                     avgStdDev_ = avgStdDev;
@@ -209,7 +210,7 @@ namespace Reliability
             TraceAllBalancingMetricInfo() {}
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             std::map<std::wstring, BalancingMetricData> items_;
         };

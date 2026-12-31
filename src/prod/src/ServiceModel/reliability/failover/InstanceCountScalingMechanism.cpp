@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "ServiceModel/SchemaNames.h"
@@ -143,23 +142,23 @@ void InstanceCountScalingMechanism::ReadFromXml(XmlReaderUPtr const & xmlReader)
             *SchemaNames::Namespace,
             true);
 
-        int64 minInstanceCount;
+        std::int64_t minInstanceCount;
         wstring attrValueMinCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMinInstanceCount);
-        if (StringUtility::TryFromWString<int64>(attrValueMinCount, minInstanceCount))
+        if (StringUtility::TryFromWString<std::int64_t>(attrValueMinCount, minInstanceCount))
         {
             this->minimumInstanceCount_ = (int)minInstanceCount;
         }
 
-        int64 maxInstanceCount;
+        std::int64_t maxInstanceCount;
         wstring attrValueMaxCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMaxInstanceCount);
-        if (StringUtility::TryFromWString<int64>(attrValueMaxCount, maxInstanceCount))
+        if (StringUtility::TryFromWString<std::int64_t>(attrValueMaxCount, maxInstanceCount))
         {
             this->maximumInstanceCount_ = (int)maxInstanceCount;
         }
 
-        int64 scaleIncrement;
+        std::int64_t scaleIncrement;
         wstring attrValueScaleIncrement = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleIncrement);
-        if (StringUtility::TryFromWString<int64>(attrValueScaleIncrement, scaleIncrement))
+        if (StringUtility::TryFromWString<std::int64_t>(attrValueScaleIncrement, scaleIncrement))
         {
             this->scaleIncrement_ = (int)scaleIncrement;
         }

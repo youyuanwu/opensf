@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     // The base interface for accessing an application host 
@@ -24,7 +26,7 @@ namespace Hosting2
             std::wstring const & serviceName,
             std::vector<byte> const & initializationData,
             Common::Guid const & partitionId,
-            int64 instanceId,
+            std::int64_t instanceId,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;
 
@@ -39,7 +41,7 @@ namespace Hosting2
             std::wstring const & serviceName,
             std::vector<byte> const & initializationData,
             Common::Guid const & partitionId,
-            int64 replicaId,
+            std::int64_t replicaId,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;
 
@@ -49,7 +51,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode GetHostInformation(
             std::wstring & nodeIdOut,
-            uint64 & nodeInstanceIdOut,
+            std::uint64_t & nodeInstanceIdOut,
             std::wstring & hostIdOut,
             std::wstring & nodeNameOut) = 0;
 

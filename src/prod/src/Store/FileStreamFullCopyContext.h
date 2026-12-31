@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class FileStreamFullCopyContext : public ReplicaActivityTraceComponent<Common::TraceTaskCodes::ReplicatedStore>
@@ -14,7 +16,7 @@ namespace Store
             Store::ReplicaActivityId const &,
             Common::File &&,
             ::FABRIC_SEQUENCE_NUMBER,
-            int64 fileSize);
+            std::int64_t fileSize);
 
         __declspec(property(get=get_Lsn)) ::FABRIC_SEQUENCE_NUMBER Lsn;
         ::FABRIC_SEQUENCE_NUMBER get_Lsn() const { return lsn_; }
@@ -28,8 +30,8 @@ namespace Store
         std::wstring traceId_;
         Common::File file_;
         ::FABRIC_SEQUENCE_NUMBER lsn_;
-        int64 fileSize_;
-        int64 totalBytesRead_;
+        std::int64_t fileSize_;
+        std::int64_t totalBytesRead_;
     };
 
     typedef std::shared_ptr<FileStreamFullCopyContext> FileStreamFullCopyContextSPtr;

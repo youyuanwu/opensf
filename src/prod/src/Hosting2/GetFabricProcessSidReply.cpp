@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -21,7 +20,7 @@ GetFabricProcessSidReply::GetFabricProcessSidReply()
 
 GetFabricProcessSidReply::GetFabricProcessSidReply(
     wstring const & fabricProcessSid,
-    uint32 fabricProcessId)
+    std::uint32_t fabricProcessId)
     : fabricProcessSid_(fabricProcessSid),
     fabricProcessId_(fabricProcessId)
 {

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent 
@@ -376,7 +378,7 @@ namespace Reliability
             Common::AsyncOperationSPtr BeginReplicatorOnDataLoss(
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);            
-            ProxyErrorCode EndReplicatorOnDataLoss(Common::AsyncOperationSPtr const & asyncOperation, int64 & lastLSN);
+            ProxyErrorCode EndReplicatorOnDataLoss(Common::AsyncOperationSPtr const & asyncOperation, std::int64_t & lastLSN);
 
             ProxyErrorCode ReplicatorRemoveIdleReplica(Reliability::ReplicaDescription const & idleReplicaDescription);
 
@@ -601,12 +603,12 @@ namespace Reliability
                 {
                 public:
                     Data();
-                    Data(uint value, Common::DateTime timestamp);
+                    Data(unsigned int value, Common::DateTime timestamp);
 
                     ServiceModel::LoadMetricReport ToLoadValue(std::wstring const & metricName) const;
                 private:
                     Common::DateTime timeStamp_;
-                    uint value_;
+                    unsigned int value_;
                 };
 
                 std::map<std::wstring, Data> loads_;

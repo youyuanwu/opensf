@@ -16,11 +16,11 @@ using namespace Reliability::LoadBalancingComponent;
 
 FailoverUnit::FailoverUnit(
     FailoverUnitDescription && fuDescription,
-    vector<uint> && primaryEntries,
-    vector<uint> && secondaryEntries,
-    std::map<Federation::NodeId, std::vector<uint>> && secondaryEntriesMap,
-    uint primaryMoveCost,
-    uint secondaryMoveCost,
+    vector<unsigned int> && primaryEntries,
+    vector<unsigned int> && secondaryEntries,
+    std::map<Federation::NodeId, std::vector<unsigned int>> && secondaryEntriesMap,
+    unsigned int primaryMoveCost,
+    unsigned int secondaryMoveCost,
     bool isServiceOnEveryNode,
     map<Federation::NodeId, ResourceLoad> && resourceMap,
     Common::StopwatchTime nextScalingCheck)
@@ -169,7 +169,7 @@ void FailoverUnit::UpdateSecondaryLoadMap(FailoverUnitDescription const & newFai
         if (hasNewSecondary && !SecondaryEntriesMap.empty())
         {
             size_t numMetrics = SecondaryEntries.size();
-            vector<uint> newSecondaryLoad(numMetrics, 0);
+            vector<unsigned int> newSecondaryLoad(numMetrics, 0);
             vector<bool> newSecondaryLoadReport(numMetrics, false);
             bool useDefaultLoad = isServiceOnEveryNode_ && settings.UseDefaultLoadForServiceOnEveryNode;
             //if there is a secondary replica that doesn't have a load entry in the map, use average load
@@ -178,12 +178,12 @@ void FailoverUnit::UpdateSecondaryLoadMap(FailoverUnitDescription const & newFai
             {
                 for (int i = 0; i < numMetrics; ++i)
                 {
-                    uint64 loadSum = 0;
+                    std::uint64_t loadSum = 0;
                     for (auto itMap = SecondaryEntriesMap.begin(); itMap != SecondaryEntriesMap.end(); ++itMap)
                     {
                         loadSum += itMap->second[i];
                     }
-                    newSecondaryLoad[i] = static_cast<uint>(floor(static_cast<double>(loadSum) / SecondaryEntriesMap.size() + 0.5));
+                    newSecondaryLoad[i] = static_cast<unsigned int>(floor(static_cast<double>(loadSum) / SecondaryEntriesMap.size() + 0.5));
 
                     bool hasReported = false;
                     for (auto itMap = IsSecondaryLoadMapReported.begin(); itMap != IsSecondaryLoadMapReported.end(); ++itMap)
@@ -222,7 +222,7 @@ void FailoverUnit::UpdateSecondaryLoadMap(FailoverUnitDescription const & newFai
     secondaryMoves_.clear();
 }
 
-bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, uint value, SearcherSettings const & settings,
+bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, unsigned int value, SearcherSettings const & settings,
     bool useNodeId, Federation::NodeId const& nodeId, bool isReset,bool isSingletonReplicaService)
 {
     // Update routine for load reporting from nodeId
@@ -231,7 +231,7 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, uint value, 
 
     if (secondaryUpdate)
     {
-        vector<uint> & metrics = (role == ReplicaRole::Primary ? primaryEntries_ : secondaryEntries_);
+        vector<unsigned int> & metrics = (role == ReplicaRole::Primary ? primaryEntries_ : secondaryEntries_);
         vector<bool> & isLoadReported = (role == ReplicaRole::Primary ? isPrimaryLoadReported_ : isSecondaryLoadReported_);
 
         ASSERT_IF(index >= metrics.size(), "Reporting primary/secondary load: Index should be <= metric size");
@@ -262,7 +262,7 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, uint value, 
     if (useNodeId)
     {
         // loads is secondary default load metric vector
-        vector<uint> loads = secondaryEntries_;
+        vector<unsigned int> loads = secondaryEntries_;
         bool hasReplicaOnNode = FuDescription.HasReplicaWithSecondaryLoadOnNode(nodeId);
         if (secondaryEntriesMap_.empty() && hasReplicaOnNode)
         {
@@ -271,7 +271,7 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, uint value, 
             {
                 if (replica.UseSecondaryLoad())
                 {
-                    secondaryEntriesMap_.insert(make_pair(replica.NodeId, vector<uint>(secondaryEntries_)));
+                    secondaryEntriesMap_.insert(make_pair(replica.NodeId, vector<unsigned int>(secondaryEntries_)));
                     isSecondaryLoadMapReported_.insert(make_pair(replica.NodeId, vector<bool>(isSecondaryLoadReported_)));
                 }
             });
@@ -309,9 +309,9 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, uint value, 
     return updated;
 }
 
-uint FailoverUnit::GetSecondaryLoad(size_t metricIndex, Federation::NodeId const& nodeId, SearcherSettings const & settings) const
+unsigned int FailoverUnit::GetSecondaryLoad(size_t metricIndex, Federation::NodeId const& nodeId, SearcherSettings const & settings) const
 {
-    uint load = SecondaryEntries[metricIndex];
+    unsigned int load = SecondaryEntries[metricIndex];
     bool useDefaultLoad = isServiceOnEveryNode_ && settings.UseDefaultLoadForServiceOnEveryNode;
 
     if (settings.UseSeparateSecondaryLoad && !SecondaryEntriesMap.empty())
@@ -345,15 +345,15 @@ uint FailoverUnit::GetSecondaryLoad(size_t metricIndex, Federation::NodeId const
     return load;
 }
 
-uint FailoverUnit::GetSecondaryLoadAverage(size_t metricIndex) const
+unsigned int FailoverUnit::GetSecondaryLoadAverage(size_t metricIndex) const
 {
-    uint64 averageLoad(0);
+    std::uint64_t averageLoad(0);
     for (auto it = SecondaryEntriesMap.begin(); it != SecondaryEntriesMap.end(); ++it)
     {
         averageLoad += it->second[metricIndex];
     }
 
-    return static_cast<uint>(floor(static_cast<double>(averageLoad) / SecondaryEntriesMap.size() + 0.5));
+    return static_cast<unsigned int>(floor(static_cast<double>(averageLoad) / SecondaryEntriesMap.size() + 0.5));
 }
 
 void FailoverUnit::UpdateSecondaryMoves(Federation::NodeId const& src, Federation::NodeId const& dst)
@@ -376,7 +376,7 @@ bool FailoverUnit::HasSecondaryOnNode(Federation::NodeId const& src) const
     return fuDescription_.HasReplicaWithRoleOnNode(src, ReplicaRole::Secondary);
 }
 
-bool FailoverUnit::FindAndUpdateLoad(vector<uint>& metrics, size_t metricIndex, uint value)
+bool FailoverUnit::FindAndUpdateLoad(vector<unsigned int>& metrics, size_t metricIndex, unsigned int value)
 {
     ASSERT_IF(metricIndex >= metrics.size(), "Index should be <= metric size");
 
@@ -389,7 +389,7 @@ bool FailoverUnit::FindAndUpdateLoad(vector<uint>& metrics, size_t metricIndex, 
     return false;
 }
 
-bool FailoverUnit::UpdateMoveCost(ReplicaRole::Enum role, uint value, bool isMoveCostReported)
+bool FailoverUnit::UpdateMoveCost(ReplicaRole::Enum role, unsigned int value, bool isMoveCostReported)
 {
     bool updated = false;
 
@@ -422,7 +422,7 @@ bool FailoverUnit::UpdateMoveCost(ReplicaRole::Enum role, uint value, bool isMov
     return updated;
 }
 
-bool FailoverUnit::IsMoveCostValid(uint moveCost) const
+bool FailoverUnit::IsMoveCostValid(unsigned int moveCost) const
 {
     if (FABRIC_MOVE_COST::FABRIC_MOVE_COST_ZERO == moveCost
         || FABRIC_MOVE_COST::FABRIC_MOVE_COST_LOW == moveCost
@@ -439,9 +439,9 @@ bool FailoverUnit::IsMoveCostReported(ReplicaRole::Enum role) const
     return role == ReplicaRole::Primary ? isPrimaryMoveCostReported_ : isSecondaryMoveCostReported_;
 }
 
-uint FailoverUnit::GetMoveCostValue(ReplicaRole::Enum role, SearcherSettings const & settings) const
+unsigned int FailoverUnit::GetMoveCostValue(ReplicaRole::Enum role, SearcherSettings const & settings) const
 {
-    uint moveCostValue = 0;
+    unsigned int moveCostValue = 0;
 
     switch (role == ReplicaRole::Primary ? primaryMoveCost_ : secondaryMoveCost_)
     {
@@ -510,7 +510,7 @@ void FailoverUnit::CleanupResourceUsage(FailoverUnitDescription const & newFailo
     }
 }
 
-uint FailoverUnit::GetResourcePrimaryLoad(std::wstring const & name) const
+unsigned int FailoverUnit::GetResourcePrimaryLoad(std::wstring const & name) const
 {
     auto primaryReplica = fuDescription_.PrimaryReplica;
     if (primaryReplica != nullptr)
@@ -533,9 +533,9 @@ uint FailoverUnit::GetResourcePrimaryLoad(std::wstring const & name) const
     return 0;
 }
 
-uint FailoverUnit::GetResourceAverageLoad(std::wstring const & metricName) const
+unsigned int FailoverUnit::GetResourceAverageLoad(std::wstring const & metricName) const
 {
-    uint64 averageLoad(0);
+    std::uint64_t averageLoad(0);
     bool isCpu = metricName == *ServiceModel::Constants::SystemMetricNameCpuCores;
     bool isMemory = metricName == *ServiceModel::Constants::SystemMetricNameMemoryInMB;
 
@@ -551,10 +551,10 @@ uint FailoverUnit::GetResourceAverageLoad(std::wstring const & metricName) const
         }
     }
 
-    return static_cast<uint>(floor(static_cast<double>(averageLoad) / resourceLoadMap_.size() + 0.5));
+    return static_cast<unsigned int>(floor(static_cast<double>(averageLoad) / resourceLoadMap_.size() + 0.5));
 }
 
-uint FailoverUnit::GetSecondaryLoadForAutoScaling(uint metricIndex) const
+unsigned int FailoverUnit::GetSecondaryLoadForAutoScaling(unsigned int metricIndex) const
 {
     if (secondaryEntriesMap_.size() > 0)
     {
@@ -563,15 +563,15 @@ uint FailoverUnit::GetSecondaryLoadForAutoScaling(uint metricIndex) const
     return secondaryEntries_[metricIndex];
 }
 
-uint FailoverUnit::GetAverageLoadForAutoScaling(uint metricIndex) const
+unsigned int FailoverUnit::GetAverageLoadForAutoScaling(unsigned int metricIndex) const
 {
-    uint64 averageLoad(0);
+    std::uint64_t averageLoad(0);
 
     auto replicas = this->FuDescription.Replicas.size();
 
     if (replicas == 0)
     {
-        return static_cast<uint>(averageLoad);
+        return static_cast<unsigned int>(averageLoad);
     }
 
     // Primary replica load
@@ -593,7 +593,7 @@ uint FailoverUnit::GetAverageLoadForAutoScaling(uint metricIndex) const
         }
     }
     
-    return static_cast<uint>(floor(static_cast<double>(averageLoad) / replicas + 0.5));
+    return static_cast<unsigned int>(floor(static_cast<double>(averageLoad) / replicas + 0.5));
 }
 
 bool FailoverUnit::IsLoadAvailable(std::wstring const & metricName) const

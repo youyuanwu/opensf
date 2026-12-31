@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -27,7 +26,7 @@ void DynamicBitSet::Grow(size_t count)
 {
     // Handle the case when zero is added to grow enough!
     size_t newBitmapLength = count == 0 ? 1 : (count + BitmapElementSize) / BitmapElementSize;
-    maxElement_ = static_cast<int64>(count);
+    maxElement_ = static_cast<std::int64_t>(count);
     if (newBitmapLength > bitmapLength_)
     {
         bitmapLength_ = static_cast<int>(newBitmapLength);
@@ -90,7 +89,7 @@ void DynamicBitSet::Copy(DynamicBitSet const& other)
 
 void DynamicBitSet::Add(size_t element)
 {
-    if (static_cast<int64>(element) > maxElement_)
+    if (static_cast<std::int64_t>(element) > maxElement_)
     {
         // Grow the container so that we can add this element.
         Grow(element);
@@ -103,7 +102,7 @@ void DynamicBitSet::Add(size_t element)
 
 void DynamicBitSet::Delete(size_t element)
 {
-    if (static_cast<int64>(element) > maxElement_)
+    if (static_cast<std::int64_t>(element) > maxElement_)
     {
         return;
     }

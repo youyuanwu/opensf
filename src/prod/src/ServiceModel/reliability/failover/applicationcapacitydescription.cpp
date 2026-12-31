@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -22,8 +21,8 @@ ApplicationCapacityDescription::ApplicationCapacityDescription()
 {}
 
 ApplicationCapacityDescription::ApplicationCapacityDescription(
-    uint minimumNodes,
-    uint maximumNodes,
+    unsigned int minimumNodes,
+    unsigned int maximumNodes,
     std::vector<Reliability::ApplicationMetricDescription> metrics)
     : minimumNodes_(minimumNodes)
     , maximumNodes_(maximumNodes)
@@ -96,8 +95,8 @@ Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(/* [in] */ const
     maximumNodes_ = nativeDescription->MaximumNodes;
     if (nativeDescription->Metrics != nullptr)
     {
-        uint scaleoutMetricCount = nativeDescription->Metrics->Count;
-        for (uint i = 0; i < scaleoutMetricCount; i++)
+        unsigned int scaleoutMetricCount = nativeDescription->Metrics->Count;
+        for (unsigned int i = 0; i < scaleoutMetricCount; i++)
         {
             Reliability::ApplicationMetricDescription metric;
             ErrorCode error = metric.FromPublicApi(nativeDescription->Metrics->Capacities[i]);

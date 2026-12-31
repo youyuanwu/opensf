@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.fabrictypes;
@@ -75,7 +74,7 @@ namespace Naming
             }
             case FABRIC_PROPERTY_TYPE_INT64:
             {
-                int64* value = reinterpret_cast<int64*>(valueBytes.data());
+                std::int64_t* value = reinterpret_cast<std::int64_t*>(valueBytes.data());
                 propVal = std::make_shared<Int64PropertyValueDescription>(std::move(*value));
                 break;
             }

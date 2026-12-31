@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 #include <string>
 
@@ -35,13 +35,13 @@ namespace Transport
     public:
         MessageId();
         MessageId(MessageId const & rhs);
-        MessageId(Common::Guid const & guid, uint32 index);
+        MessageId(Common::Guid const & guid, std::uint32_t index);
 
         __declspec(property(get=get_Guid)) Common::Guid const & Guid;
-        __declspec(property(get=get_Index)) uint32 Index;
+        __declspec(property(get=get_Index)) std::uint32_t Index;
 
         Common::Guid const & get_Guid() const;
-        uint32 get_Index() const;
+        std::uint32_t get_Index() const;
 
         bool operator == (MessageId const & rhs) const;
         bool operator != (MessageId const rhs) const;
@@ -59,7 +59,7 @@ namespace Transport
 
     private:
         Common::Guid guid_;
-        uint32 index_;
+        std::uint32_t index_;
 
         static Common::Guid const localProcessGuid_;
         static Common::atomic_long localProcessCounter_;

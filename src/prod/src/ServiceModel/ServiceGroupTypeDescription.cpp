@@ -705,7 +705,7 @@ void ServiceGroupTypeDescription::CombineLoadBalancingMetrics(Common::XmlReaderU
 {
     if (this->Description.LoadMetrics.empty())
     {
-        map<wstring, pair<uint, uint> > metrics;
+        map<wstring, pair<unsigned int, unsigned int> > metrics;
 
         for (auto member = begin(Members); member != end(Members); ++member)
         {
@@ -737,14 +737,14 @@ void ServiceGroupTypeDescription::CombineLoadBalancingMetrics(Common::XmlReaderU
 
 }
 
-uint ServiceGroupTypeDescription::CombineMetric(uint lhs, uint rhs, Common::XmlReaderUPtr const & xmlReader)
+unsigned int ServiceGroupTypeDescription::CombineMetric(unsigned int lhs, unsigned int rhs, Common::XmlReaderUPtr const & xmlReader)
 {
     if (lhs > ~rhs)
     {
         Parser::ThrowInvalidContent(
             xmlReader, 
             L"uint", 
-            wformatString(">= {0}", static_cast<uint64>(lhs) + rhs), 
+            wformatString(">= {0}", static_cast<std::uint64_t>(lhs) + rhs),
             L"aggregated default load or move cost would overflow");
     }
 

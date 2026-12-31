@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/SizeEstimationMacros.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
@@ -35,7 +34,7 @@ namespace Naming
 
     EnumeratePropertiesToken::EnumeratePropertiesToken(
         std::wstring const & lastEnumeratedPropertyName,
-        int64 propertiesVersion)
+        std::int64_t propertiesVersion)
         : lastEnumeratedPropertyName_(lastEnumeratedPropertyName)
         , propertiesVersion_(propertiesVersion)
         , isValid_(true)
@@ -60,8 +59,8 @@ namespace Naming
                 wformatString(GET_COMMON_RC(Invalid_Continuation_Token), escapedToken));
         }
         
-        int64 propertiesVersion;
-        bool parseSuccess = StringUtility::TryFromWString<int64>(tokenElements[1], propertiesVersion);
+        std::int64_t propertiesVersion;
+        bool parseSuccess = StringUtility::TryFromWString<std::int64_t>(tokenElements[1], propertiesVersion);
         if (!parseSuccess)
         {
             return ErrorCode(

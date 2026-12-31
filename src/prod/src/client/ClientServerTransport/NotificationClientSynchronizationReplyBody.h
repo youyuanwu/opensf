@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class NotificationClientSynchronizationReplyBody : public ServiceModel::ClientServerMessageBody
@@ -18,20 +20,20 @@ namespace Naming
 
         NotificationClientSynchronizationReplyBody(
             Reliability::GenerationNumber const & generation,
-            std::vector<int64> && versions)
+            std::vector<std::int64_t> && versions)
             : generation_(generation)
             , deletedVersions_(std::move(versions))
         {
         }
 
         Reliability::GenerationNumber const & GetGeneration() { return generation_; }
-        std::vector<int64> && TakeVersions() { return std::move(deletedVersions_); }
+        std::vector<std::int64_t> && TakeVersions() { return std::move(deletedVersions_); }
 
         FABRIC_FIELDS_02(generation_, deletedVersions_);
         
     private:
         Reliability::GenerationNumber generation_;
-        std::vector<int64> deletedVersions_;
+        std::vector<std::int64_t> deletedVersions_;
     };
 }
 

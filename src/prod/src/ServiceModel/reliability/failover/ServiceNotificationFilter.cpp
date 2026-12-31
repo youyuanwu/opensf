@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEventContext.h"
 #include "Common/flags.h"
 
@@ -68,18 +67,18 @@ string ServiceNotificationFilter::AddField(Common::TraceEvent & traceEvent, stri
     string format = "(id={0} name={1} flags={2})";
     size_t index = 0;
 
-    traceEvent.AddEventField<uint64>(format, name + ".filterId", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".filterId", index);
     traceEvent.AddEventField<Uri>(format, name + ".name", index);
-    traceEvent.AddEventField<uint>(format, name + ".flags", index);
+    traceEvent.AddEventField<unsigned int>(format, name + ".flags", index);
 
     return format;
 }
 
 void ServiceNotificationFilter::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<uint64>(filterId_);
+    context.Write<std::uint64_t>(filterId_);
     context.Write<NamingUri>(name_);
-    context.Write<uint>(*flags_);
+    context.Write<unsigned int>(*flags_);
 }
 
 void ServiceNotificationFilter::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const

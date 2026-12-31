@@ -189,30 +189,30 @@ namespace TransportUnitTest
 
         // Machine should have at least one address
         expect(!(localAddresses.empty())) << fatal;
-        Trace.WriteInfo(TraceType, "first local address: {0}, scopeLevel={1}", localAddresses.front(), (uint)localAddresses.front().IpScopeLevel());
-        for (uint i = 1; i < localAddresses.size(); ++i)
+        Trace.WriteInfo(TraceType, "first local address: {0}, scopeLevel={1}", localAddresses.front(), (unsigned int)localAddresses.front().IpScopeLevel());
+        for (unsigned int i = 1; i < localAddresses.size(); ++i)
         {
-            Trace.WriteInfo(TraceType, "local address: {0}, scopeLevel={1}", localAddresses[i], (uint)localAddresses[i].IpScopeLevel());
+            Trace.WriteInfo(TraceType, "local address: {0}, scopeLevel={1}", localAddresses[i], (unsigned int)localAddresses[i].IpScopeLevel());
             expect(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel()) << fatal;
         }
 
         error = TcpTransportUtility::GetLocalAddresses(localAddresses, ResolveOptions::IPv4);
         expect(error.IsSuccess()) << fatal;
         expect(!(localAddresses.empty())) << fatal;
-        Trace.WriteInfo(TraceType, "first IPv4 local address: {0}, scopeLevel={1}", localAddresses.front(), (uint)localAddresses.front().IpScopeLevel());
-        for (uint i = 1; i < localAddresses.size(); ++i)
+        Trace.WriteInfo(TraceType, "first IPv4 local address: {0}, scopeLevel={1}", localAddresses.front(), (unsigned int)localAddresses.front().IpScopeLevel());
+        for (unsigned int i = 1; i < localAddresses.size(); ++i)
         {
-            Trace.WriteInfo(TraceType, "local IPv4 address: {0}, scopeLevel={1}", localAddresses[i], (uint)localAddresses[i].IpScopeLevel());
+            Trace.WriteInfo(TraceType, "local IPv4 address: {0}, scopeLevel={1}", localAddresses[i], (unsigned int)localAddresses[i].IpScopeLevel());
             expect(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel()) << fatal;
         }
 
         error = TcpTransportUtility::GetLocalAddresses(localAddresses, ResolveOptions::IPv6);
         expect(error.IsSuccess()) << fatal;
         expect(!(localAddresses.empty())) << fatal;
-        Trace.WriteInfo(TraceType, "first IPv6 local address: {0}, scopeLevel={1}", localAddresses.front(), (uint)localAddresses.front().IpScopeLevel());
-        for (uint i = 1; i < localAddresses.size(); ++i)
+        Trace.WriteInfo(TraceType, "first IPv6 local address: {0}, scopeLevel={1}", localAddresses.front(), (unsigned int)localAddresses.front().IpScopeLevel());
+        for (unsigned int i = 1; i < localAddresses.size(); ++i)
         {
-            Trace.WriteInfo(TraceType, "local IPv6 address: {0}, scopeLevel={1}", localAddresses[i], (uint)localAddresses[i].IpScopeLevel());
+            Trace.WriteInfo(TraceType, "local IPv6 address: {0}, scopeLevel={1}", localAddresses[i], (unsigned int)localAddresses[i].IpScopeLevel());
             expect(localAddresses[i - 1].IpScopeLevel() >= localAddresses[i].IpScopeLevel()) << fatal;
         }
 

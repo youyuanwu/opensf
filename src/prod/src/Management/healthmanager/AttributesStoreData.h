@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -107,7 +109,7 @@ namespace Management
             virtual AttributesStoreDataSPtr CreateNewAttributesFromCurrent() const = 0;
 
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const = 0;
-            virtual void WriteToEtw(uint16 contextSequenceId) const = 0;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const = 0;
 
         protected:
             EntityStateFlags stateFlags_;

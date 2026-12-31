@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 // This explicit include allows a preprocessing script to expand
 // the SL_CONFIG_PROPERTIES macro into individual CONFIG_ENTRY
 // macros for the fabric setting CSV script to parse.
@@ -261,9 +263,9 @@ namespace Management
         // The batch period extension. When batching period needs to be extended, it will be extended this much every time.  0 means extending CommitBatchingPeriod.
         INTERNAL_CONFIG_ENTRY(int, L"HealthManager/Store", HealthStoreCommitBatchingPeriodExtension, 0, Common::ConfigEntryUpgradePolicy::Static);
         // The store will throttle operations once the number of operations in the replication queue reaches this value
-        INTERNAL_CONFIG_ENTRY(int64, L"HealthManager/Store", HealthStoreThrottleOperationCount, 0, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(std::int64_t, L"HealthManager/Store", HealthStoreThrottleOperationCount, 0, Common::ConfigEntryUpgradePolicy::Static);
         // The store will throttle operations once the memory utilization (bytes) of the replication queue reaches this value
-        INTERNAL_CONFIG_ENTRY(int64, L"HealthManager/Store", HealthStoreThrottleQueueSizeBytes, 0, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(std::int64_t, L"HealthManager/Store", HealthStoreThrottleQueueSizeBytes, 0, Common::ConfigEntryUpgradePolicy::Static);
         
         // DEPRECATED - Not being consumed by the code and present just for upgrade compatibility
         INTERNAL_CONFIG_ENTRY(int, L"HealthManager/Store", HealthStoreTransactionThrottle, 4096, Common::ConfigEntryUpgradePolicy::Static);

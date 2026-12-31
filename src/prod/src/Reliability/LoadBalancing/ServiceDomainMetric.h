@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "Accumulator.h"
 #include "DynamicBitSet.h"
 
@@ -33,30 +35,30 @@ namespace Reliability
             size_t & get_ApplicationCount() { return applicationCount_; }
             void put_ApplicationCount(size_t applicationCount) { applicationCount_ = applicationCount; }
 
-            __declspec (property(get=get_NodeLoadSum)) int64 NodeLoadSum;
-            int64 get_NodeLoadSum() const { return nodeLoadSum_; }
+            __declspec (property(get=get_NodeLoadSum)) std::int64_t NodeLoadSum;
+            std::int64_t get_NodeLoadSum() const { return nodeLoadSum_; }
 
             __declspec (property(get=get_AverageWeight)) double AverageWeight;
             double get_AverageWeight() const { return serviceCount_ == 0 ? 0.0 : std::max(totalWeight_ / serviceCount_, 0.0); }
 
-            __declspec(property(get = get_NodeLoads)) std::map<Federation::NodeId, int64> const& NodeLoads;
-            std::map<Federation::NodeId, int64> const& get_NodeLoads() const { return nodeLoads_; }
+            __declspec(property(get = get_NodeLoads)) std::map<Federation::NodeId, std::int64_t> const& NodeLoads;
+            std::map<Federation::NodeId, std::int64_t> const& get_NodeLoads() const { return nodeLoads_; }
 
-            __declspec(property(get = get_ShouldDisappearNodeLoads)) std::map<Federation::NodeId, int64> const& ShouldDisappearNodeLoads;
-            std::map<Federation::NodeId, int64> const& get_ShouldDisappearNodeLoads() const { return shouldDisappearNodeLoads_; }
+            __declspec(property(get = get_ShouldDisappearNodeLoads)) std::map<Federation::NodeId, std::int64_t> const& ShouldDisappearNodeLoads;
+            std::map<Federation::NodeId, std::int64_t> const& get_ShouldDisappearNodeLoads() const { return shouldDisappearNodeLoads_; }
 
             void IncreaseServiceCount(double metricWeightInService, bool affectsBalancing);
             void DecreaseServiceCount(double metricWeightInService, bool affectsBalancing);
 
-            void AddLoad(Federation::NodeId, uint load, bool shouldDisappear);
-            void DeleteLoad(Federation::NodeId, uint load, bool shouldDisappear);
+            void AddLoad(Federation::NodeId, unsigned int load, bool shouldDisappear);
+            void DeleteLoad(Federation::NodeId, unsigned int load, bool shouldDisappear);
 
-            void AddTotalLoad(uint load);
-            void DeleteTotalLoad(uint load);
+            void AddTotalLoad(unsigned int load);
+            void DeleteTotalLoad(unsigned int load);
 
-            int64 GetLoad(Federation::NodeId node, bool shouldDisappear = false) const;
+            std::int64_t GetLoad(Federation::NodeId node, bool shouldDisappear = false) const;
 
-            void UpdateBlockNodeServiceCount(uint64 nodeIndex, int delta);
+            void UpdateBlockNodeServiceCount(std::uint64_t nodeIndex, int delta);
 
             DynamicBitSet GetBlockNodeList() const;
 
@@ -71,8 +73,8 @@ namespace Reliability
 
         private:
 
-            void AddLoadInternal(Federation::NodeId node, uint load, std::map<Federation::NodeId, int64> & loads);
-            void DeleteLoadInternal(Federation::NodeId node, uint load, std::map<Federation::NodeId, int64> & loads);
+            void AddLoadInternal(Federation::NodeId node, unsigned int load, std::map<Federation::NodeId, std::int64_t> & loads);
+            void DeleteLoadInternal(Federation::NodeId node, unsigned int load, std::map<Federation::NodeId, std::int64_t> & loads);
 
             std::wstring name_;
 
@@ -85,12 +87,12 @@ namespace Reliability
             size_t applicationCount_;
             double totalWeight_;
             // all replicas except MoveInProgress and ToBeDropped replicas load
-            std::map<Federation::NodeId, int64> nodeLoads_;
+            std::map<Federation::NodeId, std::int64_t> nodeLoads_;
             // MoveInProgress and ToBeDropped replicas load
-            std::map<Federation::NodeId, int64> shouldDisappearNodeLoads_;
-            int64 nodeLoadSum_;
+            std::map<Federation::NodeId, std::int64_t> shouldDisappearNodeLoads_;
+            std::int64_t nodeLoadSum_;
             // how many services have been blocked on that node
-            std::map<uint64, int64> blockNodeMap_;
+            std::map<std::uint64_t, std::int64_t> blockNodeMap_;
         };
     }
 }

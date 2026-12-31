@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include "Common/FabricSerialization.h"
 #include "Common/ISizeEstimator.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "ServiceModel/reliability/failover/GenerationNumber.h"
 
@@ -34,7 +34,7 @@ namespace Naming
         {
         }
 
-        ServiceLocationVersion(int64 fmVersion, Reliability::GenerationNumber const & generationNumber, int64 storeVersion)
+        ServiceLocationVersion(std::int64_t fmVersion, Reliability::GenerationNumber const & generationNumber, std::int64_t storeVersion)
           : fmVersion_(fmVersion)
           , storeVersion_(storeVersion)
           , generationNumber_(generationNumber)
@@ -61,14 +61,14 @@ namespace Naming
             return *this;
         }
         
-        __declspec(property(get=get_FMVersion)) int64 FMVersion;
-        inline int64 get_FMVersion() const { return fmVersion_; }
+        __declspec(property(get=get_FMVersion)) std::int64_t FMVersion;
+        inline std::int64_t get_FMVersion() const { return fmVersion_; }
         
         __declspec(property(get=get_Generation)) Reliability::GenerationNumber const & Generation;
         inline Reliability::GenerationNumber const & get_Generation() const { return generationNumber_; }
 
-        __declspec(property(get=get_StoreVersion)) int64 StoreVersion;
-        inline int64 get_StoreVersion() const { return storeVersion_; }
+        __declspec(property(get=get_StoreVersion)) std::int64_t StoreVersion;
+        inline std::int64_t get_StoreVersion() const { return storeVersion_; }
 
         bool IsUnInitialized() const 
         { 
@@ -77,7 +77,7 @@ namespace Naming
                 generationNumber_ == Reliability::GenerationNumber::Zero;
         }
 
-        int64 CompareTo(ServiceLocationVersion const & other) const;
+        std::int64_t CompareTo(ServiceLocationVersion const & other) const;
 
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
@@ -87,15 +87,15 @@ namespace Naming
         
         FABRIC_FIELDS_03(fmVersion_, generationNumber_, storeVersion_);
         
-        static int64 const UnInitializedVersion = -1;
+        static std::int64_t const UnInitializedVersion = -1;
 
         // No dynamic size overhead, just initialize the estimation
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        int64 fmVersion_;
-        int64 storeVersion_;
+        std::int64_t fmVersion_;
+        std::int64_t storeVersion_;
         Reliability::GenerationNumber generationNumber_;
     };
 }

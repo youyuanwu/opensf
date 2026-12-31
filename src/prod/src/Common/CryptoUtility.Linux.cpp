@@ -43,7 +43,6 @@ import opensf.win32.certificates;
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/Path.h"
 #include "Common/ThreadRandom.h"
@@ -494,7 +493,7 @@ X509Context LinuxCryptUtil::LoadCertificate(std::string const& filepath) const
     KFinally([=] { free(subjectName); });
     auto issuerName = X509_NAME_oneline(X509_get_issuer_name(x.get()), nullptr, 0);
     KFinally([=] { free(issuerName); });
-    uint64 certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(x.get()));
+    std::uint64_t certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(x.get()));
 
     WriteInfo(
         TraceType,
@@ -1202,13 +1201,13 @@ ErrorCode LinuxCryptUtil::DeriveKey(ByteBuffer const & input, ByteBuffer & key) 
     key.resize(256/8); // LINUXTODO determize key size based on encryption algorithm
 
     ByteBuffer b1(64, 0x36);
-    for(uint i = 0; i < std::min(input.size(), b1.size()); ++i)
+    for(unsigned int i = 0; i < std::min(input.size(), b1.size()); ++i)
     {    
         b1[i] ^= input[i];
     }
 
     ByteBuffer b2(64, 0x5c);
-    for(uint i = 0; i < std::min(input.size(), b2.size()); ++i)
+    for(unsigned int i = 0; i < std::min(input.size(), b2.size()); ++i)
     {    
         b2[i] ^= input[i];
     }
@@ -1271,7 +1270,7 @@ ErrorCode LinuxCryptUtil::ComputeHash(ByteBuffer const & input, ByteBuffer & out
     return ErrorCode(); 
 }
 
-ErrorCode LinuxCryptUtil::GetOpensslErr(uint64 err) const
+ErrorCode LinuxCryptUtil::GetOpensslErr(std::uint64_t err) const
 {
     if (err == 0) err = ERR_get_error();
 
@@ -1530,7 +1529,7 @@ ErrorCode LinuxCryptUtil::Pkcs7Decrypt(EVP_PKEY* key, PKCS7* p7, ByteBuffer &dec
     return ErrorCodeValue::Success;
 }
 
-vector<pair<X509_NAME const*, uint64>> LinuxCryptUtil::GetPkcs7Recipients(PKCS7* pkcs7)
+vector<pair<X509_NAME const*, std::uint64_t>> LinuxCryptUtil::GetPkcs7Recipients(PKCS7* pkcs7)
 {
     decltype(GetPkcs7Recipients(nullptr)) results;
     auto recipientInfo = pkcs7->d.enveloped->recipientinfo;
@@ -1541,7 +1540,7 @@ vector<pair<X509_NAME const*, uint64>> LinuxCryptUtil::GetPkcs7Recipients(PKCS7*
 
         auto rIssuerName = X509_NAME_oneline(ri->issuer_and_serial->issuer, nullptr, 0);
         KFinally([=] { free(rIssuerName); });
-        uint64 rSerialNo = ASN1_INTEGER_get(ri->issuer_and_serial->serial);
+        std::uint64_t rSerialNo = ASN1_INTEGER_get(ri->issuer_and_serial->serial);
         WriteInfo(
             TraceType,
             "GetPkcs7Recipients: recipient: issuer='{0}', serialno={1:x}",
@@ -1617,7 +1616,7 @@ ErrorCode LinuxCryptUtil::LoadDecryptionCertificate(PKCS7* p7, wstring const & c
         auto certIssuerName = X509_get_issuer_name(cert.get());
         auto nameToPrint = X509_NAME_oneline(certIssuerName, nullptr, 0);
         KFinally([=] { free(nameToPrint); });
-        uint64 certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(cert.get()));
+        std::uint64_t certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(cert.get()));
         WriteInfo(
             TraceType,
             "FindMatchingCertFile: cert: issuer='{0}', serialno={1:x}",
@@ -1722,7 +1721,7 @@ int LinuxCryptUtil::CertCheckEnhancedKeyUsage(wstring const & id, X509 *cert, ch
 ErrorCode LinuxCryptUtil::VerifyCertificate(
     wstring const & id,
     X509_STORE_CTX *storeContext,
-    uint x509CertChainFlags,
+    unsigned int x509CertChainFlags,
     bool shouldIgnoreCrlOffline,
     bool remoteAuthenticatedAsPeer,
     ThumbprintSet const & certThumbprintsToMatch,
@@ -1747,7 +1746,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
 ErrorCode LinuxCryptUtil::VerifyCertificate(
     wstring const & id, 
     STACK_OF(X509)* chain,
-    uint inputCertChainFlags,
+    unsigned int inputCertChainFlags,
     bool shouldIgnoreCrlOffline,
     bool remoteAuthenticatedAsPeer,
     ThumbprintSet const & certThumbprintsToMatch,
@@ -1819,7 +1818,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     }
 
     int status = 1;
-    uint x509Err = 0;
+    unsigned int x509Err = 0;
     if (certChainErrors) //cert chain already verified
     {
         for(auto const & cce : *certChainErrors)
@@ -2024,7 +2023,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     return ErrorCodeValue::CertificateNotMatched;
 }
 
-void LinuxCryptUtil::ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, uint crlCheckingFlag)
+void LinuxCryptUtil::ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, unsigned int crlCheckingFlag)
 {
     if (!CrlOfflineErrCache::CrlCheckingEnabled(crlCheckingFlag))
     {

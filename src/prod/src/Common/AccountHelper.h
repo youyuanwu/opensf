@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <stddef.h>
 #include "Common/ErrorCode.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SecureString.h"
 #include "Common/Thumbprint.h"
 #include "Common/Win32Types.h"
@@ -74,7 +74,7 @@ namespace Common
         static Common::GlobalWString PasswordPrefix;
         static Win32ULong const RandomDigitsInPassword;
         static size_t const MaxCharactersInAccountUsername;
-        static int64 const ExpiryBaselineTicks;
+        static std::int64_t const ExpiryBaselineTicks;
 
         static Common::GlobalWString GroupNameLOCAL;
     };

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -104,7 +103,7 @@ void SequenceStreamId::WriteTo(/* [in] */ Common::TextWriter& writer, FormatOpti
         sourceId_);
 }
 
-void SequenceStreamId::WriteToEtw(uint16 contextSequenceId) const
+void SequenceStreamId::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModelEventSource::Trace->SequenceStreamIdTrace(
         contextSequenceId,

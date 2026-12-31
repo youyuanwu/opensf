@@ -318,7 +318,7 @@ void ScenarioTest::ProcessServiceTypeRegistered(wstring const & ftShortName)
 
 void ScenarioTest::ProcessServiceTypeDisabled(
     wstring const & ftShortName,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServiceModel::ServicePackageActivationMode::Enum activationMode)
 {
     auto & context = GetSingleFTContext(ftShortName);
@@ -335,7 +335,7 @@ void ScenarioTest::ProcessServiceTypeDisabled(
 
 void ScenarioTest::ProcessServiceTypeEnabled(
     wstring const & ftShortName,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServiceModel::ServicePackageActivationMode::Enum activationMode)
 {
     auto & context = GetSingleFTContext(ftShortName);
@@ -405,33 +405,33 @@ void ScenarioTest::ValidateNodeUpAckReceived(bool fromFMM, bool fromFM)
 
 #pragma region Node Activation/Deactivation status
 
-void ScenarioTest::ValidateNodeIsActivated(uint64 expectedSequenceNumber)
+void ScenarioTest::ValidateNodeIsActivated(std::uint64_t expectedSequenceNumber)
 {
     ValidateNodeActivationState(true, expectedSequenceNumber);
 }
 
-void ScenarioTest::ValidateNodeIsDeactivated(uint64 expectedSequenceNumber)
+void ScenarioTest::ValidateNodeIsDeactivated(std::uint64_t expectedSequenceNumber)
 {
     ValidateNodeActivationState(false, expectedSequenceNumber);
 }
 
-void ScenarioTest::ValidateNodeActivationState(bool isActivated, uint64 expectedSequenceNumber)
+void ScenarioTest::ValidateNodeActivationState(bool isActivated, std::uint64_t expectedSequenceNumber)
 {
     ValidateNodeActivationState(true, isActivated, expectedSequenceNumber);
     ValidateNodeActivationState(false, isActivated, expectedSequenceNumber);
 }
 
-void ScenarioTest::ValidateNodeIsActivated(bool isFmm, uint64 expectedSequenceNumber)
+void ScenarioTest::ValidateNodeIsActivated(bool isFmm, std::uint64_t expectedSequenceNumber)
 {
     ValidateNodeActivationState(isFmm, true, expectedSequenceNumber);
 }
 
-void ScenarioTest::ValidateNodeIsDeactivated(bool isFmm, uint64 expectedSequenceNumber)
+void ScenarioTest::ValidateNodeIsDeactivated(bool isFmm, std::uint64_t expectedSequenceNumber)
 {
     ValidateNodeActivationState(isFmm, false, expectedSequenceNumber);
 }
 
-void ScenarioTest::ValidateNodeActivationState(bool isFmm, bool isActivated, uint64 expectedSequenceNumber)
+void ScenarioTest::ValidateNodeActivationState(bool isFmm, bool isActivated, std::uint64_t expectedSequenceNumber)
 {
     auto actual = RA.NodeStateObj.GetNodeDeactivationState(FailoverManagerId(isFmm)).DeactivationInfo;
     Node::NodeDeactivationInfo expected(isActivated, expectedSequenceNumber);
@@ -439,7 +439,7 @@ void ScenarioTest::ValidateNodeActivationState(bool isFmm, bool isActivated, uin
     Verify::Compare(expected, actual, L"Activation State");
 }
 
-void ActivateHelper(ReconfigurationAgent & ra, int64 sequenceNumber, bool isActivated)
+void ActivateHelper(ReconfigurationAgent & ra, std::int64_t sequenceNumber, bool isActivated)
 {
     Node::NodeDeactivationInfo info(isActivated, sequenceNumber);
 
@@ -447,17 +447,17 @@ void ActivateHelper(ReconfigurationAgent & ra, int64 sequenceNumber, bool isActi
     ra.NodeStateObj.GetNodeDeactivationState(*FailoverManagerId::Fm).TryStartChange(L"", info);
 }
 
-void ScenarioTest::ActivateNode(int64 sequenceNumber)
+void ScenarioTest::ActivateNode(std::int64_t sequenceNumber)
 {
     ActivateHelper(RA, sequenceNumber, true);
 }
 
-void ScenarioTest::DeactivateNode(int64 sequenceNumber)
+void ScenarioTest::DeactivateNode(std::int64_t sequenceNumber)
 {
     ActivateHelper(RA, sequenceNumber, false);
 }
 
-void ScenarioTest::SetNodeActivationState(bool isActivated, int64 sequenceNumber)
+void ScenarioTest::SetNodeActivationState(bool isActivated, std::int64_t sequenceNumber)
 {
     ActivateHelper(RA, sequenceNumber, isActivated);
 }
@@ -499,7 +499,7 @@ void ScenarioTest::SetLifeCycleState(StateItemHelper::RALifeCycleState::Enum e)
 
 #pragma region Upgrade
 
-UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElement(ReconfigurationAgent & ra, wstring const & id, uint64 instanceId)
+UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElement(ReconfigurationAgent & ra, wstring const & id, std::uint64_t instanceId)
 {
     UpgradeMessageProcessor::UpgradeMessageProcessorMap const & upgradeMap = ra.UpgradeMessageProcessorObj.Test_UpgradeMap;
 
@@ -513,17 +513,17 @@ UpgradeMessageProcessor::UpgradeElement const * GetUpgradeElement(Reconfiguratio
     return &it->second;
 }
 
-Reliability::ReconfigurationAgentComponent::Upgrade::UpgradeMessageProcessor::UpgradeElement const * ScenarioTest::GetUpgradeElementForApplicationUpgrade(uint64 instanceId)
+Reliability::ReconfigurationAgentComponent::Upgrade::UpgradeMessageProcessor::UpgradeElement const * ScenarioTest::GetUpgradeElementForApplicationUpgrade(std::uint64_t instanceId)
 {
     return GetUpgradeElement(RA, Default::GetInstance().ApplicationIdentifier.ToString(), instanceId);
 }
 
-Reliability::ReconfigurationAgentComponent::Upgrade::UpgradeMessageProcessor::UpgradeElement const * ScenarioTest::GetUpgradeElementForFabricUpgrade(uint64 instanceId)
+Reliability::ReconfigurationAgentComponent::Upgrade::UpgradeMessageProcessor::UpgradeElement const * ScenarioTest::GetUpgradeElementForFabricUpgrade(std::uint64_t instanceId)
 {
     return GetUpgradeElement(RA, *Constants::FabricApplicationId, instanceId);
 }
 
-void ValidateUpgradeIsCompleted(ReconfigurationAgent & ra, wstring const & appId, uint64 instanceId)
+void ValidateUpgradeIsCompleted(ReconfigurationAgent & ra, wstring const & appId, std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(ra, appId, instanceId);
     if (ptr == nullptr)
@@ -535,17 +535,17 @@ void ValidateUpgradeIsCompleted(ReconfigurationAgent & ra, wstring const & appId
     Verify::AreEqualLogOnError(UpgradeStateName::Completed, ptr->Current->CurrentState, L"State");
 }
 
-void ScenarioTest::ValidateFabricUpgradeIsCompleted(uint64 instanceId)
+void ScenarioTest::ValidateFabricUpgradeIsCompleted(std::uint64_t instanceId)
 {
     ValidateUpgradeIsCompleted(RA, *Constants::FabricApplicationId, instanceId);
 }
 
-void ScenarioTest::ValidateApplicationUpgradeIsCompleted(uint64 instanceId)
+void ScenarioTest::ValidateApplicationUpgradeIsCompleted(std::uint64_t instanceId)
 {
     ValidateUpgradeIsCompleted(RA, Default::GetInstance().ApplicationIdentifier.ToString(), instanceId);
 }
 
-void FireCompletionCheckTimer(ScenarioTest & scenarioTest, UpgradeStateName::Enum stateName, wstring const & appId, uint64 instanceId)
+void FireCompletionCheckTimer(ScenarioTest & scenarioTest, UpgradeStateName::Enum stateName, wstring const & appId, std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(scenarioTest.RA, appId, instanceId);
 
@@ -555,24 +555,24 @@ void FireCompletionCheckTimer(ScenarioTest & scenarioTest, UpgradeStateName::Enu
     scenarioTest.DrainJobQueues();
 }
 
-void ScenarioTest::FireApplicationUpgradeCloseCompletionCheckTimer(uint64 instanceId)
+void ScenarioTest::FireApplicationUpgradeCloseCompletionCheckTimer(std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(RA, Default::GetInstance().ApplicationIdentifier.ToString(), instanceId);
     FireCloseCompletionCheckTimerAndDrain(ptr->Current->Test_AsyncOp);
 }
 
-void ScenarioTest::FireApplicationUpgradeDropCompletionCheckTimer(uint64 instanceId)
+void ScenarioTest::FireApplicationUpgradeDropCompletionCheckTimer(std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(RA, Default::GetInstance().ApplicationIdentifier.ToString(), instanceId);
     FireCloseCompletionCheckTimerAndDrain(ptr->Current->Test_AsyncOp);
 }
 
-void ScenarioTest::FireApplicationUpgradeReplicaDownCompletionCheckTimer(uint64 instanceId)
+void ScenarioTest::FireApplicationUpgradeReplicaDownCompletionCheckTimer(std::uint64_t instanceId)
 {
     FireCompletionCheckTimer(*this, UpgradeStateName::ApplicationUpgrade_WaitForReplicaDownCompletionCheck, Default::GetInstance().ApplicationIdentifier.ToString(), instanceId);
 }
 
-void ScenarioTest::FireFabricUpgradeCloseCompletionCheckTimer(uint64 instanceId)
+void ScenarioTest::FireFabricUpgradeCloseCompletionCheckTimer(std::uint64_t instanceId)
 {
     auto ptr = GetUpgradeElement(RA, *Constants::FabricApplicationId, instanceId);
     auto casted = dynamic_pointer_cast<MultipleReplicaCloseAsyncOperation>(ptr->Current->Test_AsyncOp);

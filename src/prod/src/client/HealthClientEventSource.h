@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
 
@@ -18,19 +20,19 @@ namespace Client
         DECLARE_STRUCTURED_TRACE( Dtor, std::wstring);
         DECLARE_STRUCTURED_TRACE( Open, std::wstring);
         DECLARE_STRUCTURED_TRACE( Close, std::wstring);
-        DECLARE_STRUCTURED_TRACE( CloseDropReports, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE( Send, std::wstring, Common::ActivityId, uint64, uint64, uint64, uint64, uint64, bool, Common::DateTime);
+        DECLARE_STRUCTURED_TRACE( CloseDropReports, std::wstring, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE( Send, std::wstring, Common::ActivityId, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, bool, Common::DateTime);
         DECLARE_STRUCTURED_TRACE( SendFailure, std::wstring, Common::ErrorCodeValue::Trace);
-        DECLARE_STRUCTURED_TRACE( Reject, std::wstring, uint64, std::wstring, std::wstring );
-        DECLARE_STRUCTURED_TRACE( ProcessReply, std::wstring, Common::ActivityId, uint64, uint64, int, Common::DateTime);
+        DECLARE_STRUCTURED_TRACE( Reject, std::wstring, std::uint64_t, std::wstring, std::wstring );
+        DECLARE_STRUCTURED_TRACE( ProcessReply, std::wstring, Common::ActivityId, std::uint64_t, std::uint64_t, int, Common::DateTime);
         DECLARE_STRUCTURED_TRACE( SequenceStreamCtor, std::wstring, HealthReportingComponent::SequenceStream);
         DECLARE_STRUCTURED_TRACE( SequenceStreamDtor, std::wstring, HealthReportingComponent::SequenceStream);
-        DECLARE_STRUCTURED_TRACE( SequenceStream, uint16, std::wstring, FABRIC_INSTANCE_ID, SequenceStreamState::Trace, FABRIC_SEQUENCE_NUMBER, std::wstring, uint64);
+        DECLARE_STRUCTURED_TRACE( SequenceStream, std::uint16_t, std::wstring, FABRIC_INSTANCE_ID, SequenceStreamState::Trace, FABRIC_SEQUENCE_NUMBER, std::wstring, std::uint64_t);
         DECLARE_STRUCTURED_TRACE( AddReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_SEQUENCE_NUMBER, bool);
         DECLARE_STRUCTURED_TRACE( IgnoredReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER);
         DECLARE_STRUCTURED_TRACE( CompleteReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_SEQUENCE_NUMBER, Common::ErrorCodeValue::Trace);
-        DECLARE_STRUCTURED_TRACE( PreInitialize, std::wstring, HealthReportingComponent::SequenceStream, uint64);
-        DECLARE_STRUCTURED_TRACE( PostInitialize, std::wstring, int64, int64, HealthReportingComponent::SequenceStream);
+        DECLARE_STRUCTURED_TRACE( PreInitialize, std::wstring, HealthReportingComponent::SequenceStream, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE( PostInitialize, std::wstring, std::int64_t, std::int64_t, HealthReportingComponent::SequenceStream);
         DECLARE_STRUCTURED_TRACE( IgnoredReportDueToInstance, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_INSTANCE_ID, FABRIC_INSTANCE_ID, bool );
         DECLARE_STRUCTURED_TRACE( CleanReports, std::wstring, std::wstring, std::wstring, FABRIC_INSTANCE_ID, FABRIC_INSTANCE_ID, bool );
         DECLARE_STRUCTURED_TRACE( IgnoredReportDueToEntityDeleted, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_INSTANCE_ID );

@@ -264,7 +264,7 @@ namespace Store
             // in the set are down or unhealthy. The minimum target we accept is 3,
             // so a minimum of 2 replicas must be healthy.
             //
-            uint healthyCount = 0;
+            unsigned int healthyCount = 0;
             for (auto const & replica : replicaList)
             {
                 if (replica.HealthState == ::FABRIC_HEALTH_STATE_OK)
@@ -273,7 +273,7 @@ namespace Store
                 }
             }
 
-            uint repairLimit = owner_.allowRepairUpToQuorum_ ? (targetReplicaSetSize_ / 2 + 1) : (targetReplicaSetSize_ - 1);
+            unsigned int repairLimit = owner_.allowRepairUpToQuorum_ ? (targetReplicaSetSize_ / 2 + 1) : (targetReplicaSetSize_ - 1);
 
             if (healthyCount < repairLimit)
             {
@@ -350,7 +350,7 @@ namespace Store
         EseReplicatedStoreRepairPolicy & owner_;
         RepairDescription description_;
         TimeoutHelper timeoutHelper_;
-        uint targetReplicaSetSize_;
+        unsigned int targetReplicaSetSize_;
         RepairAction::Enum repairAction_;
     };
     

@@ -223,7 +223,7 @@ namespace Naming
         }
 
         NameData nameOwnerEntry;
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
         error = this->Store.TryReadData(
             txSPtr,
             Constants::NonHierarchyNameEntryType,
@@ -247,7 +247,7 @@ namespace Naming
         }
 
         PartitionedServiceDescriptor psd;
-        int64 psdSequenceNumber = -1;
+        std::int64_t psdSequenceNumber = -1;
         error = this->Store.TryReadData(txSPtr, Constants::UserServiceDataType, this->NameString, psd, psdSequenceNumber);
 
         if (!error.IsSuccess())

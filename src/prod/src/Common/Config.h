@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #if !defined(PLATFORM_UNIX)
@@ -14,7 +15,6 @@
 #include "Common/ConfigStore.h"
 #include "Common/ErrorCode.h"
 #include "Common/IConfigUpdateSink.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Parse.h"
 #include "Common/SecureString.h"
 #include "Common/StringCollection.h"
@@ -73,7 +73,7 @@ namespace Common
         }
 
         template<>
-        bool TryParse<int64>(int64 & result, std::wstring const & value)
+        bool TryParse<std::int64_t>(std::int64_t & result, std::wstring const & value)
         {
             return TryParseInt64(value, result);
         }
@@ -81,7 +81,7 @@ namespace Common
         template<>
         bool TryParse<int>(int & result, std::wstring const & value)
         {
-            int64 temp;
+            std::int64_t temp;
             if (!TryParseInt64(value, temp))
             {
                 return false;
@@ -92,15 +92,15 @@ namespace Common
         }
 
         template<>
-        bool TryParse<uint>(uint & result, std::wstring const & value)
+        bool TryParse<unsigned int>(unsigned int & result, std::wstring const & value)
         {
-            int64 temp;
+            std::int64_t temp;
             if (!TryParseInt64(value, temp) || temp < 0)
             {
                 return false;
             }
 
-            result = static_cast<uint>(temp);
+            result = static_cast<unsigned int>(temp);
             return true;
         }
         

@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncWaitHandle.h"
 #include "Common/AsyncWorkJobItemState.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
@@ -20,7 +20,7 @@ namespace Common
     class ErrorCode;
 
     // Called by job item to let the caller know that the async work is ready to complete and EndWork must be scheduled
-    using AsyncWorkReadyToCompleteCallback = std::function<void(uint64 sequenceNumber)>;
+    using AsyncWorkReadyToCompleteCallback = std::function<void(std::uint64_t sequenceNumber)>;
 
     // Job item used to execute async work done through the asyn job queue, AsyncWorkJobItem.
     // When a thread is available, it starts work.
@@ -39,8 +39,8 @@ namespace Common
         AsyncWorkJobItem(AsyncWorkJobItem && other);
         AsyncWorkJobItem & operator=(AsyncWorkJobItem && other);
 
-        __declspec(property(get = get_SequenceNumber)) uint64 SequenceNumber;
-        uint64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec(property(get = get_SequenceNumber)) std::uint64_t SequenceNumber;
+        std::uint64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         __declspec(property(get = get_State)) AsyncWorkJobItemState::Enum State;
         AsyncWorkJobItemState::Enum get_State() const { return state_; }
@@ -70,16 +70,16 @@ namespace Common
                 
         // Called by async work callback when ready to complete.
         // It will call into the job queue to let it know the item completed.
-        void OnInnerAsyncWorkReadyToComplete(uint64 sequenceNumber);
+        void OnInnerAsyncWorkReadyToComplete(std::uint64_t sequenceNumber);
 
     private:
         void OnBeginWaitCompleted(
             AsyncOperationSPtr const & operation,
-            uint64 sequenceNumber,
+            std::uint64_t sequenceNumber,
             bool completedSynchronously);
 
         AsyncWorkJobItemState::Enum state_;
-        uint64 sequenceNumber_;
+        std::uint64_t sequenceNumber_;
         StopwatchTime enqueuedTime_;
         TimeSpan workTimeout_;
         AsyncWorkReadyToCompleteCallback jobQueueCallback_;

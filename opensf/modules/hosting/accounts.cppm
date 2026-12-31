@@ -5,6 +5,7 @@
 
 module;
 
+#include <cstdint>
 #include "Hosting2/DeploymentTypes.h"
 #include "Hosting2/SecurityUserTypes.h"
 #include "Hosting2/BuiltinServiceAccount.h"
@@ -133,7 +134,7 @@ export namespace Hosting2
     private:
         static Common::GlobalWString PasswordPrefix;
         static Common::GlobalWString AccountNamePrefix;
-        static uint32 const RandomDigitsInPassword;
+        static std::uint32_t const RandomDigitsInPassword;
         static int const RandomAccountNameLength;
 
         Common::ErrorCode GeneratePasswordForNTLMAuthenticatedUser(

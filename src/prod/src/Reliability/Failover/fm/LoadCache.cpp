@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <queue>
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
@@ -175,7 +174,7 @@ ErrorCode LoadCache::PersistBatchAsync(size_t listIndex)
         TimeSpan::MaxValue,
         [this, transactionSPtr, listIndex] (AsyncOperationSPtr const & contextSPtr) mutable
         {
-            int64 operationLSN = 0;
+            std::int64_t operationLSN = 0;
             ErrorCode result = transactionSPtr->EndCommit(contextSPtr, operationLSN);
 
             auto root = this->fm_.CreateComponentRoot();
@@ -191,7 +190,7 @@ ErrorCode LoadCache::PersistBatchAsync(size_t listIndex)
     return error;
 }
 
-void LoadCache::PersistCallback(size_t listIndex, int64 operationLSN, ErrorCode result)
+void LoadCache::PersistCallback(size_t listIndex, std::int64_t operationLSN, ErrorCode result)
 {
     AcquireExclusiveLock grab(lock_);
 
@@ -209,7 +208,7 @@ void LoadCache::PersistCallback(size_t listIndex, int64 operationLSN, ErrorCode 
     OnPersistCompleted(listIndex, result.IsSuccess(), operationLSN);
 }
 
-void LoadCache::OnPersistCompleted(size_t listIndex, bool isSuccess, int64 operationLSN)
+void LoadCache::OnPersistCompleted(size_t listIndex, bool isSuccess, std::int64_t operationLSN)
 {
     PersistenceListUPtr const & list = activeLists_[listIndex];
     for (auto id : *list)

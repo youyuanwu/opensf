@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -16,7 +15,7 @@ using namespace Reliability::ReplicationComponent;
 
 // SecondaryReplicatorTraceHandler
 // Class used to batch trace information on ack
-SecondaryReplicatorTraceHandler::SecondaryReplicatorTraceHandler(uint64 const & batchSize)
+SecondaryReplicatorTraceHandler::SecondaryReplicatorTraceHandler(std::uint64_t const & batchSize)
     : secondaryReplicatorBatchTracingArraySize_(batchSize)
     , pendingTraceMessageIndex_(0)
     , pendingTraceMessages_()
@@ -89,7 +88,7 @@ void SecondaryReplicatorTraceHandler::IncrementPendingTraceIndex()
 }
 
 ErrorCode SecondaryReplicatorTraceHandler::Test_GetLsnAtIndex(
-    /* [in] */ uint64 index,
+    /* [in] */ std::uint64_t index,
     /* [out] */ FABRIC_SEQUENCE_NUMBER & lowLsn,
     /* [out] */ FABRIC_SEQUENCE_NUMBER & highLsn)
 {

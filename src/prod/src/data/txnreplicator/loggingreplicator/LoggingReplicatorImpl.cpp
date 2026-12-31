@@ -84,7 +84,7 @@ LoggingReplicatorImpl::LoggingReplicatorImpl(
         ReplicaId,
         Common::wformatString("LoggingReplicatorImpl \r\n {0}",
             transactionalReplicatorConfig->ToString()),
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     THROW_ON_CONSTRUCTOR_FAILURE(waitingStreams_);
 
@@ -127,7 +127,7 @@ LoggingReplicatorImpl::~LoggingReplicatorImpl()
         TracePartitionId,
         ReplicaId,
         L"LoggingReplicatorImpl",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     ASSERT_IFNOT(isDisposed_, "Logging replicator is not disposed in destructor");
 }
@@ -1294,7 +1294,7 @@ void LoggingReplicatorImpl::ProcessFlushedRecordsCallback(/* [in] */ LoggedRecor
                 loggedRecords[i]->Psn,
                 loggedRecords[i]->RecordPosition));
 
-        if (static_cast<int64>(flushInfoVector.size()) == transactionalReplicatorConfig_->FlushedRecordsTraceVectorSize)
+        if (static_cast<std::int64_t>(flushInfoVector.size()) == transactionalReplicatorConfig_->FlushedRecordsTraceVectorSize)
         {
             // Trace records and reset vector
             EventSource::Events->FlushedRecordsCallback(

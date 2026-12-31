@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -32,8 +34,8 @@ namespace Management
             __declspec(property(get = get_StoreRelativePath)) std::wstring const & StoreRelativePath;
             std::wstring const & get_StoreRelativePath() const { return storeRelativePath_; }
 
-            __declspec(property(get = get_FileSize)) uint64 FileSize;
-            uint64 const get_FileSize() const { return fileSize_; }
+            __declspec(property(get = get_FileSize)) std::uint64_t FileSize;
+            std::uint64_t const get_FileSize() const { return fileSize_; }
 
             __declspec(property(get = get_SessionId)) Common::Guid const & SessionId;
             Common::Guid const & get_SessionId() const { return sessionId_; }
@@ -55,7 +57,7 @@ namespace Management
             class CreateUploadSessionAsyncOperation;
             std::wstring storeRelativePath_;
             Common::Guid sessionId_;
-            uint64 fileSize_;
+            std::uint64_t fileSize_;
         };
     }
 }

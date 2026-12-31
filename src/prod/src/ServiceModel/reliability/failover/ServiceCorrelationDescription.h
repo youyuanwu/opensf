@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceCorrelationDescription 
@@ -32,7 +34,7 @@ namespace Reliability
         __declspec (property(get=get_Scheme)) FABRIC_SERVICE_CORRELATION_SCHEME Scheme;
         FABRIC_SERVICE_CORRELATION_SCHEME get_Scheme() const { return scheme_; }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_02(serviceName_, scheme_);

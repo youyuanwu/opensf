@@ -194,9 +194,9 @@ void Score::ForEachValidMetric(NodeEntry const* node, std::function<void(size_t,
 void Score::UpdateDomainLoads(
     DomainAccTree & domainLoads,
     Common::TreeNodeIndex const& nodeDomainIndex,
-    int64 nodeLoadOld,
-    int64 nodeLoadNew,
-    int64 nodeCapacity,
+    std::int64_t nodeLoadOld,
+    std::int64_t nodeLoadNew,
+    std::int64_t nodeCapacity,
     size_t totalMetricIndex,
     std::vector<Accumulator> & aggregatedDomainLoads,
     bool updateAggregates)
@@ -212,7 +212,7 @@ void Score::UpdateDomainLoads(
     if (updateAggregates)
     {
         double fdLoadNew = domainLoads.GetNodeByIndex(nodeDomainIndex).Data.AccEntries[totalMetricIndex].Sum;
-        aggregatedDomainLoads[totalMetricIndex].AdjustOneValue((int64)fdLoadOld, (int64)fdLoadNew, nodeCapacity);
+        aggregatedDomainLoads[totalMetricIndex].AdjustOneValue((std::int64_t)fdLoadOld, (std::int64_t)fdLoadNew, nodeCapacity);
     }
 }
 
@@ -221,7 +221,7 @@ void Score::ResetDynamicNodeLoads()
     dynamicNodeLoads_->ResetLoads();
 }
 
-void Score::UpdateDynamicNodeLoads(DynamicNodeLoadSet* nodeLoadSet, int nodeIndex, int64 newNodeLoad, size_t totalMetricIndex)
+void Score::UpdateDynamicNodeLoads(DynamicNodeLoadSet* nodeLoadSet, int nodeIndex, std::int64_t newNodeLoad, size_t totalMetricIndex)
 {
     nodeLoadSet->UpdateNodeLoad(nodeIndex, newNodeLoad, totalMetricIndex);
 }
@@ -247,10 +247,10 @@ void Score::UpdateMetricScores(NodeMetrics const& nodeChanges)
 
         ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
         {
-            int64 loadLevelOld = node->GetLoadLevel(totalMetricIndex);
-            int64 loadLevelNew = node->GetLoadLevel(totalMetricIndex, changes.Values[totalMetricIndex]);
+            std::int64_t loadLevelOld = node->GetLoadLevel(totalMetricIndex);
+            std::int64_t loadLevelNew = node->GetLoadLevel(totalMetricIndex, changes.Values[totalMetricIndex]);
 
-            int64 nodeCapacity = node->GetNodeCapacity(globalMetricIndex);
+            std::int64_t nodeCapacity = node->GetNodeCapacity(globalMetricIndex);
             nodeMetricScores_[totalMetricIndex].AdjustOneValue(loadLevelOld, loadLevelNew, nodeCapacity);
 
             if (isDefragMetric)
@@ -305,9 +305,9 @@ void Score::UpdateMetricScores(NodeMetrics const& newNodeChanges, NodeMetrics co
             {
                 (void)isScopedDefragMetric;
 
-                int64 loadLevelOld = node->GetLoadLevel(totalMetricIndex);
-                int64 loadLevelNew = node->GetLoadLevel(totalMetricIndex, oldChanges.Values[totalMetricIndex]);
-                int64 nodeCapacity = node->GetNodeCapacity(globalMetricIndex);
+                std::int64_t loadLevelOld = node->GetLoadLevel(totalMetricIndex);
+                std::int64_t loadLevelNew = node->GetLoadLevel(totalMetricIndex, oldChanges.Values[totalMetricIndex]);
+                std::int64_t nodeCapacity = node->GetNodeCapacity(globalMetricIndex);
 
                 if (isDefragMetric)
                 {
@@ -346,10 +346,10 @@ void Score::UpdateMetricScores(NodeMetrics const& newNodeChanges, NodeMetrics co
 
         ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
         {
-            int64 loadLevelOld = oldChanges.Values.empty() ?
+            std::int64_t loadLevelOld = oldChanges.Values.empty() ?
                 node->GetLoadLevel(totalMetricIndex) : node->GetLoadLevel(totalMetricIndex, oldChanges.Values[totalMetricIndex]);
-            int64 loadLevelNew = node->GetLoadLevel(totalMetricIndex, newChanges.Values[totalMetricIndex]);
-            int64 nodeCapacity = node->GetNodeCapacity(globalMetricIndex);
+            std::int64_t loadLevelNew = node->GetLoadLevel(totalMetricIndex, newChanges.Values[totalMetricIndex]);
+            std::int64_t nodeCapacity = node->GetNodeCapacity(globalMetricIndex);
             nodeMetricScores_[totalMetricIndex].AdjustOneValue(loadLevelOld, loadLevelNew, nodeCapacity);
 
             if (isDefragMetric)
@@ -401,7 +401,7 @@ void Score::UndoMetricScoresForDynamicLoads(NodeMetrics const& newNodeChanges, N
             if (isDefragMetric && isScopedDefragMetric)
             {
                 // Restore old dynamic load state
-                int64 loadLevelOld = node->GetLoadLevel(totalMetricIndex, oldChanges.Values[totalMetricIndex]);
+                std::int64_t loadLevelOld = node->GetLoadLevel(totalMetricIndex, oldChanges.Values[totalMetricIndex]);
                 UpdateDynamicNodeLoads(dynamicNodeLoads_, node->NodeIndex, loadLevelOld, totalMetricIndex);
             }
         });
@@ -414,7 +414,7 @@ double Score::StdDevCaculationHelper(size_t metricScoreIndex,
     bool isDefrag,
     bool isScopedDefrag,
     Metric::PlacementStrategy const& placementStrategy,
-    int32 emptyNodesTarget,
+    std::int32_t emptyNodesTarget,
     double defragEmptyNodeWeight,
     double defragNonEmptyNodeWeight,
     Metric::DefragDistributionType const& defragDistributionType,
@@ -589,7 +589,7 @@ void Score::CalculateEnergy()
 }
 
 double Score::CalculateFreeNodeScoreHelper(size_t metricScoreIndex,
-    int32 emptyNodesTarget,
+    std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
     size_t reservationLoad)
 {

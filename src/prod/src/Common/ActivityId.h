@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <stddef.h>
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/FabricSerialization.h"
 
@@ -48,7 +48,7 @@ namespace Common
 
         // Creates an activity id with the same GUID as passed in activity id,
         // and index shifted with shiftIndex from the passed in activity id index.
-        ActivityId(ActivityId const &, uint64 shiftIndex);
+        ActivityId(ActivityId const &, std::uint64_t shiftIndex);
         
         __declspec(property(get=get_Guid)) Common::Guid const & Guid;
         Common::Guid const & get_Guid() const { return guid_; }
@@ -56,8 +56,8 @@ namespace Common
         __declspec(property(get=get_IsEmpty)) bool IsEmpty;
         bool get_IsEmpty() const { return guid_ == Guid::Empty(); }
 
-        __declspec(property(get=get_Index)) uint64 Index;
-        uint64 get_Index() const { return index_; }
+        __declspec(property(get=get_Index)) std::uint64_t Index;
+        std::uint64_t get_Index() const { return index_; }
 
         bool operator < (ActivityId const &) const;
         bool operator == (ActivityId const &) const;
@@ -82,6 +82,6 @@ namespace Common
 
     private:
         Common::Guid guid_;
-        uint64 index_;
+        std::uint64_t index_;
     };
 }

@@ -55,7 +55,7 @@ public:
         ActivityDescription const & activityDescription,
         wstring const & parentId,
         vector<wstring> const & appServiceId,
-        uint32 exitCode,
+        std::uint32_t exitCode,
         bool isRootContainer,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -134,7 +134,7 @@ private:
     ActivityDescription activityDescription_;
     wstring parentId_;
     vector<wstring> appServiceId_;
-    uint32 exitCode_;
+    std::uint32_t exitCode_;
     bool isRootContainer_;
 };
 
@@ -242,8 +242,8 @@ class ProcessActivationManager::NotifyDockerProcessTerminationAsyncOperation :
 public:
     NotifyDockerProcessTerminationAsyncOperation(
         ProcessActivationManager & owner,
-        uint32 exitCode,
-        uint32 continuousFailurecount,
+        std::uint32_t exitCode,
+        std::uint32_t continuousFailurecount,
         TimeSpan const& nextStartTime,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -311,11 +311,11 @@ protected:
                 error);
         }
 
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         CheckPendingOperations(operation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -327,8 +327,8 @@ protected:
 private:
     ProcessActivationManager & owner_;
     atomic_uint64 pendingOperationCount_;
-    uint32 exitCode_;
-    uint32 continuousFailurecount_;
+    std::uint32_t exitCode_;
+    std::uint32_t continuousFailurecount_;
     TimeSpan nextStartTime_;
 };
 
@@ -623,11 +623,11 @@ private:
         {
             lastError_.Overwrite(error);
         }
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         CheckPendingOperations(operation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -956,7 +956,7 @@ private:
     wstring const fabricBinFolder_;
     wstring const securityUserId_;
     Transport::IpcReceiverContextUPtr context_;
-    uint32 processId_;
+    std::uint32_t processId_;
     bool isContainerHost_;
     ContainerDescription const containerDescription_;
 };
@@ -1052,7 +1052,7 @@ private:
             return;
         }
         auto error = appService->EndDeactivate(operation);
-        uint32 exitCode = error.IsSuccess() ? ProcessActivator::ProcessDeactivateExitCode : ProcessActivator::ProcessAbortExitCode;
+        std::uint32_t exitCode = error.IsSuccess() ? ProcessActivator::ProcessDeactivateExitCode : ProcessActivator::ProcessAbortExitCode;
 
         owner_.SendApplicationServiceTerminationNotification(parentId_, appServiceId_, exitCode, ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), appService->IsContainerRoot);
         SendDeactivationReplyAndComplete(error, operation->Parent);
@@ -1163,7 +1163,7 @@ private:
         {
             Assert::CodingError("Pending operation count is already 0");
         }
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
 
         if (pendingOperationCount == 0)
         {
@@ -1524,7 +1524,7 @@ private:
     ContainerPodDescription podDescription_;
 #endif
     ProcessActivationManager & owner_;
-    uint32 processId_;
+    std::uint32_t processId_;
     Transport::IpcReceiverContextUPtr context_;
 };
 
@@ -1605,7 +1605,7 @@ protected:
                 nullptr,
                 processDesc,
                 workingDir,
-                [this, thisSPtr](pid_t, Common::ErrorCode const & error, uint32 exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
+                [this, thisSPtr](pid_t, Common::ErrorCode const & error, std::uint32_t exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->FinishActivate(operation, false); },
                 thisSPtr);
@@ -1962,7 +1962,7 @@ private:
         }
     }
 
-    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & waitError, uint32 processExitCode)
+    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & waitError, std::uint32_t processExitCode)
     {
         if (!waitError.IsSuccess())
         {
@@ -2157,7 +2157,7 @@ public:
         owner_(owner),
         context_(move(context))
         {
-            count_.store((uint64)hosts_.size());
+            count_.store((std::uint64_t)hosts_.size());
         }
 
     static ErrorCode GetResourceUsageAsyncOperation::End(AsyncOperationSPtr const & operation)
@@ -2185,7 +2185,7 @@ protected:
             }
             else
             {
-                uint64 pendingCount = --count_;
+                std::uint64_t pendingCount = --count_;
                 if (pendingCount == 0)
                 {
                     SendResponse();
@@ -2224,7 +2224,7 @@ protected:
 
         AcquireWriteLock lock(lock_);
 
-        uint64 pendingCount = --count_;
+        std::uint64_t pendingCount = --count_;
 
         if (!error.IsSuccess())
         {
@@ -3005,11 +3005,11 @@ ProcessActivationManager::ProcessActivationManager(
     auto containerActivator = make_unique<ContainerActivator>(
         root,
         *this,
-        [this](wstring const & appHostId, wstring const & nodeId, uint32 exitCode)
+        [this](wstring const & appHostId, wstring const & nodeId, std::uint32_t exitCode)
         {
             this->OnContainerTerminated(appHostId, nodeId, exitCode);
         },
-        [this](uint32 exitCode, uint32 continuousFailureCount, TimeSpan const& nextStartTime)
+        [this](std::uint32_t exitCode, std::uint32_t continuousFailureCount, TimeSpan const& nextStartTime)
         {
             this->OnContainerEngineTerminated(exitCode, continuousFailureCount, nextStartTime);
         },
@@ -3081,17 +3081,17 @@ void ProcessActivationManager::OnAbort()
 }
 
 void ProcessActivationManager::OnApplicationServiceTerminated(
-    uint32 processId,
+    std::uint32_t processId,
     DateTime const & startTime,
     ErrorCode const & waitResult,
-    uint32 exitCode,
+    std::uint32_t exitCode,
     wstring const & parentId,
     wstring const & appServiceId,
     wstring const & exePath)
 {
     (void)waitResult;
 
-    int32 state = this->State.Value;
+    std::int32_t state = this->State.Value;
     if (state > FabricComponentState::Opened)
     {
         WriteNoise(
@@ -3168,7 +3168,7 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
 void ProcessActivationManager::SendApplicationServiceTerminationNotification(
     wstring const & parentId,
     wstring const & appServiceId,
-    uint32 exitCode,
+    std::uint32_t exitCode,
     ActivityDescription const & activityDescription,
     bool isRootContainer)
 {
@@ -3193,7 +3193,7 @@ void ProcessActivationManager::SendApplicationServiceTerminationNotification(
     ActivityDescription const & activityDescription,
     wstring const & parentId,
     vector<wstring> const & appServiceId,
-    uint32 exitCode,
+    std::uint32_t exitCode,
     bool isRootContainer)
 {
     auto operation = AsyncOperation::CreateAndStart<NotifyServiceTerminationAsyncOperation>(
@@ -3361,10 +3361,10 @@ bool ProcessActivationManager::IsRequestorRegistered(wstring const & requestorId
 }
 
 ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
-    uint32 parentId,
+    std::uint32_t parentId,
     wstring const & nodeId,
     wstring const & callbackAddress,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
 {
     ActivatorRequestorSPtr requestor = nullptr;
     {
@@ -3400,7 +3400,7 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
                 parentId);
             requestor = make_shared<ActivatorRequestor>(
                 ProcessActivationManagerHolder(*this, this->Root.CreateComponentRoot()),
-                [this](uint32 parentId, wstring const & nodeId, ErrorCode waitResult, uint64 nodeInstanceId)
+                [this](std::uint32_t parentId, wstring const & nodeId, ErrorCode waitResult, std::uint64_t nodeInstanceId)
                 {
                     this->OnParentProcessTerminated(parentId, nodeId, waitResult, nodeInstanceId);
                 },
@@ -3450,12 +3450,12 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
 
 
 void ProcessActivationManager::OnParentProcessTerminated(
-    uint32 parentId,
+    std::uint32_t parentId,
     wstring const & nodeId,
     ErrorCode const & waitResult,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
 {
-    int32 state = this->State.Value;
+    std::int32_t state = this->State.Value;
     if (state > FabricComponentState::Opened)
     {
         WriteWarning(
@@ -4149,7 +4149,7 @@ void ProcessActivationManager::SendDeleteApplicationFoldersReply(
 
 ErrorCode ProcessActivationManager::ConfigureFolderACLs(
     vector<wstring> const & folderNames,
-    uint32 const accessMask,
+    std::uint32_t const accessMask,
     vector<wstring> const & additionalSids,
     TimeoutHelper const & timeoutHelper)
 {
@@ -4350,7 +4350,7 @@ ErrorCode ProcessActivationManager::ConfigureFirewallPolicy(
     bool removeRule,
     wstring const & servicePackageId,
     std::vector<Common::Win32Long> const & ports,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -4957,7 +4957,7 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                 }
 
                 vector<wchar_t> buffer(file.size());
-                uint32 bytesRead;
+                std::uint32_t bytesRead;
                 error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), file.size(), bytesRead);
                 if(!error.IsSuccess())
                 {
@@ -5510,7 +5510,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
 
     ErrorCode error(ErrorCodeValue::Success);
 
-    vector<pair<SidSPtr, uint32>> principalPermissions;
+    vector<pair<SidSPtr, std::uint32_t>> principalPermissions;
 
     SidSPtr winfabAdmin;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAdministratorsGroupName, winfabAdmin);
@@ -5962,8 +5962,8 @@ void ProcessActivationManager::ProcessConfigureNodeForDnsServiceMessage(
 
 ErrorCode ProcessActivationManager::TerminateAndCleanup(
     wstring const & nodeId,
-    uint32 processId,
-    uint64 nodeInstanceId)
+    std::uint32_t processId,
+    std::uint64_t nodeInstanceId)
 {
     ActivatorRequestorSPtr activatorRequestor;
     auto err = requestorMap_.Get(nodeId, activatorRequestor);
@@ -6081,7 +6081,7 @@ void ProcessActivationManager::CleanupPortAclsForNode(wstring const & nodeId)
 void ProcessActivationManager::OnContainerTerminated(
     wstring const & appServiceId,
     std::wstring const & nodeId,
-    uint32 exitCode)
+    std::uint32_t exitCode)
 {
     ApplicationServiceSPtr appService;
     auto err = applicationServiceMap_->Remove(nodeId, appServiceId, appService);
@@ -6178,8 +6178,8 @@ void ProcessActivationManager::OnUnmapAllVolumesCompleted(
 #endif
 
 void ProcessActivationManager::OnContainerEngineTerminated(
-    uint32 exitCode,
-    uint32 continuousFailureCount,
+    std::uint32_t exitCode,
+    std::uint32_t continuousFailureCount,
     TimeSpan const& nextStartTime)
 {
     //Step1: Send a notification for AppService termination to Fabric.exe
@@ -6234,7 +6234,7 @@ void ProcessActivationManager::OnContainerEngineTerminated(
     }
 }
 
-void ProcessActivationManager::SendDockerProcessTerminationNotification(uint32 exitCode, uint32 continuousFailureCount, TimeSpan const& nextStartTime)
+void ProcessActivationManager::SendDockerProcessTerminationNotification(std::uint32_t exitCode, std::uint32_t continuousFailureCount, TimeSpan const& nextStartTime)
 {
     auto operation = AsyncOperation::CreateAndStart<NotifyDockerProcessTerminationAsyncOperation>(
         *this,
@@ -6465,7 +6465,7 @@ void ProcessActivationManager::PostStatistics(TimerSPtr const & timer)
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 // Test Methods
-bool ProcessActivationManager::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimitCP, std::vector<uint64> & memoryLimitCP) const
+bool ProcessActivationManager::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimitCP, std::vector<std::uint64_t> & memoryLimitCP) const
 {
     auto & serviceMap = const_cast<ApplicationServiceMap &>(*(applicationServiceMap_.get()));
     auto applicationProcessServices = serviceMap.GetAllServices(false);

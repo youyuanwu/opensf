@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -19,14 +18,14 @@ Metric::Metric(
     double weight,
     double balancingThreshold,
     DynamicBitSet && blockList,
-    uint activityThreshold,
-    int64 clusterTotalCapacity,
-    int64 clusterBufferedCapacity,
-    int64 clusterLoad,
+    unsigned int activityThreshold,
+    std::int64_t clusterTotalCapacity,
+    std::int64_t clusterBufferedCapacity,
+    std::int64_t clusterLoad,
     bool isDefrag,
-    int32 defragEmptyNodeCount,
+    std::int32_t defragEmptyNodeCount,
     size_t defragEmptyNodeLoadThreshold,
-    int64 reservationLoad,
+    std::int64_t reservationLoad,
     DefragDistributionType defragEmptyNodesDistribution,
     double placementHeuristicIncomingLoadFactor,
     double placementHeuristicEmptySpacePercent,

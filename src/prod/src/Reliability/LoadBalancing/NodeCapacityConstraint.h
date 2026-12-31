@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "IConstraint.h"
 
 namespace Reliability
@@ -62,7 +64,7 @@ namespace Reliability
                 NodeEntry const *node,
                 TempSolution const& tempSolution,
                 std::vector<PlacementReplica const*> const& replicas,
-                int64 replicaLoadValue,
+                std::int64_t replicaLoadValue,
                 bool useNodeBufferCapacity,
                 size_t capacityIndex,
                 size_t globalMetricIndex,

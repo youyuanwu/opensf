@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <utility>
 #include "Common/ApiMonitoring.ApiCallDescription.h"
@@ -15,7 +16,6 @@
 #include "Common/ApiMonitoring.MonitoringParameters.h"
 #include "Common/ApiMonitoring.Pointers.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
@@ -41,20 +41,20 @@ namespace Common
 			{
 			public:
 				static ApiCallDescriptionSPtr Create(
-					int64 replicaId)
+					std::int64_t replicaId)
 				{
 					return Create(replicaId, TimeSpan::MaxValue, Stopwatch::Now());
 				}
 
 				static ApiCallDescriptionSPtr Create(
-					int64 replicaId,
+					std::int64_t replicaId,
 					StopwatchTime startTime)
 				{
 					return Create(replicaId, TimeSpan::MaxValue, startTime);
 				}
 
 				static ApiCallDescriptionSPtr Create(
-					int64 replicaId,
+					std::int64_t replicaId,
 					TimeSpan slowDuration,
 					StopwatchTime startTime)
 				{
@@ -62,7 +62,7 @@ namespace Common
 				}
 
 				static ApiCallDescriptionSPtr Create(
-					int64 replicaId,
+					std::int64_t replicaId,
 					bool enableHealth,
 					EnabledTraceFlags::Enum traceFlags,
 					TimeSpan slowDuration)
@@ -71,7 +71,7 @@ namespace Common
 				}
 
 				static ApiCallDescriptionSPtr Create(
-					int64 replicaId,
+					std::int64_t replicaId,
 					bool enableHealth,
 					EnabledTraceFlags::Enum traceFlags,
 					TimeSpan slowDuration,
@@ -81,7 +81,7 @@ namespace Common
 				}
 
 				static ApiCallDescriptionSPtr Create(
-					int64 replicaId,
+					std::int64_t replicaId,
 					bool enableHealth,
 					EnabledTraceFlags::Enum traceFlags,
 					TimeSpan slowDuration,

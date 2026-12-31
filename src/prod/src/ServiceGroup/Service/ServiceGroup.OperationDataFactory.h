@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cstring>
 #include "ServiceGroup.Public.h"
 #include "ServiceGroup.Constants.h"
@@ -86,7 +87,7 @@ namespace ServiceGroup
                 replicaBuffers_ = new (std::nothrow) FABRIC_OPERATION_DATA_BUFFER[segmentSizesCount];
                 if (NULL == replicaBuffers_)
                 {
-                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<uintptr_t>(this));
+                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<std::uintptr_t>(this));
                     return E_OUTOFMEMORY;
                 }
                 for (ULONG index = 0; index < segmentSizesCount; index++)
@@ -120,7 +121,7 @@ namespace ServiceGroup
                     delete[] replicaBuffers_;
                     replicaBuffers_ = NULL;
 
-                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<uintptr_t>(this));
+                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<std::uintptr_t>(this));
                     return hr;
                 }
 
@@ -144,7 +145,7 @@ namespace ServiceGroup
                 replicaBuffers_ = new (std::nothrow) FABRIC_OPERATION_DATA_BUFFER[bufferCount];
                 if (NULL == replicaBuffers_)
                 {
-                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<uintptr_t>(this));
+                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<std::uintptr_t>(this));
                     return E_OUTOFMEMORY;
                 }
                 for (ULONG index = 0; index < bufferCount; index++)
@@ -180,7 +181,7 @@ namespace ServiceGroup
                     delete[] replicaBuffers_;
                     replicaBuffers_ = NULL;
 
-                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<uintptr_t>(this));
+                    ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationDataFactory(reinterpret_cast<std::uintptr_t>(this));
                     return hr;
                 }
 

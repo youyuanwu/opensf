@@ -234,8 +234,8 @@ SecondaryReplicator::SecondaryReplicator(
         dispatchJobQueue_(nullptr),
         replicationAckHeadersSPtr_(),
         copyContextHeadersSPtr_(),
-        replicationTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize)),
-        copyTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize))
+        replicationTraceHandler_(static_cast<std::uint64_t>(config->SecondaryReplicatorBatchTracingArraySize)),
+        copyTraceHandler_(static_cast<std::uint64_t>(config->SecondaryReplicatorBatchTracingArraySize))
 {
     // Do not create the replication queue 
     // because we don't know the starting sequence number.
@@ -322,8 +322,8 @@ SecondaryReplicator::SecondaryReplicator(
         dispatchJobQueue_(nullptr),
         replicationAckHeadersSPtr_(),
         copyContextHeadersSPtr_(),
-        replicationTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize)),
-        copyTraceHandler_(static_cast<uint64>(config->SecondaryReplicatorBatchTracingArraySize))
+        replicationTraceHandler_(static_cast<std::uint64_t>(config->SecondaryReplicatorBatchTracingArraySize)),
+        copyTraceHandler_(static_cast<std::uint64_t>(config->SecondaryReplicatorBatchTracingArraySize))
 {
     ReplicatorEventSource::Events->SecondaryCtor(
         partitionId_, 
@@ -744,7 +744,7 @@ bool SecondaryReplicator::SendAck(bool shouldTrace)
             copyCompletedLSN,
             errorCodeValue,
             message->MessageId.Guid,
-            static_cast<uint32>(message->MessageId.Index),
+            static_cast<std::uint32_t>(message->MessageId.Index),
             pendingReplOpTraces,
             pendingCopyOpTraces,
             config_->ToString());
@@ -761,7 +761,7 @@ bool SecondaryReplicator::SendAck(bool shouldTrace)
             copyCompletedLSN,
             errorCodeValue,
             message->MessageId.Guid,
-            static_cast<uint32>(message->MessageId.Index),
+            static_cast<std::uint32_t>(message->MessageId.Index),
             pendingReplOpTraces,
             pendingCopyOpTraces);
     }
@@ -787,7 +787,7 @@ bool SecondaryReplicator::SendCopyContextOperation(
         operationPtr->SequenceNumber,
         isLast,
         message->MessageId.Guid,
-        static_cast<uint32>(message->MessageId.Index));
+        static_cast<std::uint32_t>(message->MessageId.Index));
     
     KBuffer::SPtr headersStream;
     ISendTarget::SPtr target;

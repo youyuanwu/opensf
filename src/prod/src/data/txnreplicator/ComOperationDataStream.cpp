@@ -26,7 +26,7 @@ ComOperationDataStream::ComOperationDataStream(
         TracePartitionId,
         ReplicaId,
         L"ComOperationDataStream",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 ComOperationDataStream::~ComOperationDataStream()
@@ -35,7 +35,7 @@ ComOperationDataStream::~ComOperationDataStream()
         TracePartitionId,
         ReplicaId,
         L"ComOperationDataStream",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     innerOperationDataStream_->Dispose();
 }

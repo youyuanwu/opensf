@@ -113,7 +113,7 @@ ErrorCode PartitionLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_P
     auto primaryLoadList = queryResult.PrimaryLoadMetricReports;
     auto loadItem =(FABRIC_LOAD_METRIC_REPORT*) primaryLoadList->Items;
 
-    for(uint i=0;i!=primaryLoadList->Count;++i)
+    for(unsigned int i=0;i!=primaryLoadList->Count;++i)
     {
         LoadMetricReport load;
         load.FromPublicApi(*(loadItem+i));
@@ -123,7 +123,7 @@ ErrorCode PartitionLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_P
     auto secondaryLoadList = queryResult.SecondaryLoadMetricReports;
     loadItem =(FABRIC_LOAD_METRIC_REPORT*) secondaryLoadList->Items;             
 
-    for(uint i=0;i!=secondaryLoadList->Count;++i)
+    for(unsigned int i=0;i!=secondaryLoadList->Count;++i)
     {
         LoadMetricReport load;
         load.FromPublicApi(*(loadItem+i));

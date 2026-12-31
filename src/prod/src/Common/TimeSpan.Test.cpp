@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/TimeSpan.h"
+#include <cstdint>
 #include <limits>
 #include <string>
-#include "Common/IntegerTypes.h"
 
 #include "Common/Random.h"
 
@@ -21,12 +21,12 @@ namespace Common
     {
     };
 
-    static int64  const Int64MaxValue = std::numeric_limits<int64>::max();
-    static int64  const Int64MinValue = std::numeric_limits<int64>::min();
+    static std::int64_t  const Int64MaxValue = std::numeric_limits<std::int64_t>::max();
+    static std::int64_t  const Int64MinValue = std::numeric_limits<std::int64_t>::min();
 
-    static int64 const TicksPerMillisecond = 10000;
-    static int64 const TicksPerSecond = TicksPerMillisecond * 1000;
-    static int64 const TicksPerMinute = TicksPerSecond * 60;
+    static std::int64_t const TicksPerMillisecond = 10000;
+    static std::int64_t const TicksPerSecond = TicksPerMillisecond * 1000;
+    static std::int64_t const TicksPerMinute = TicksPerSecond * 60;
 
     static double const MaxMilliseconds = static_cast<double>(Int64MaxValue / TicksPerMillisecond);
     static double const MaxSeconds = static_cast<double>(Int64MaxValue / TicksPerSecond);
@@ -47,7 +47,7 @@ namespace Common
     void Cases::CreateTimeSpanTest()
     {
         //Testing int64.MaxValue
-        int64 const maxValue = std::numeric_limits<int64>::max();
+        std::int64_t const maxValue = std::numeric_limits<std::int64_t>::max();
         int seconds = 5;
         int milliseconds = 477;
         int minutes = 48;
@@ -73,7 +73,7 @@ namespace Common
         expect(timeSpan == TimeSpan::MaxValue) << fatal;
 
         //Testing negative timespan
-        int64 const negativeValue = -837453874837489;
+        std::int64_t const negativeValue = -837453874837489;
         seconds = -27;
         milliseconds = -483;
         minutes = -36;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class GFUMMessageBody : public Serialization::FabricSerializable
@@ -20,7 +22,7 @@ namespace Reliability
             std::vector<FailoverManagerComponent::NodeInfo> && nodes,
             FailoverManagerComponent::FailoverUnit const& failoverUnit,
             Reliability::ServiceDescription const& serviceDescription,
-            int64 endLookupVersion)
+            std::int64_t endLookupVersion)
             : generation_(generation),
               nodes_(std::move(nodes)),
               failoverUnit_(failoverUnit),
@@ -41,8 +43,8 @@ namespace Reliability
         __declspec(property(get = get_ServiceDescription)) Reliability::ServiceDescription const& ServiceDescription;
         Reliability::ServiceDescription const& get_ServiceDescription() const { return serviceDescription_; }
 
-        __declspec (property(get=get_EndLookupVersion)) int64 EndLookupVersion;
-        int64 get_EndLookupVersion() const { return endLookupVersion_; }
+        __declspec (property(get=get_EndLookupVersion)) std::int64_t EndLookupVersion;
+        std::int64_t get_EndLookupVersion() const { return endLookupVersion_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
         {
@@ -82,6 +84,6 @@ namespace Reliability
         std::vector<FailoverManagerComponent::NodeInfo> nodes_;
         FailoverManagerComponent::FailoverUnit failoverUnit_;
         Reliability::ServiceDescription serviceDescription_;
-        int64 endLookupVersion_;
+        std::int64_t endLookupVersion_;
     };
 }

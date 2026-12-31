@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "Management/FaultAnalysisService/FaultAnalysisServiceConfig.h"
 namespace Client
 {
@@ -149,7 +151,7 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginStartNode(
             std::wstring const & nodeName,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             std::wstring const & ipAddressOrFQDN,
             Common::Win32ULong clusterConnectionPort,
             Common::TimeSpan const timeout,
@@ -185,7 +187,7 @@ namespace Client
         Common::AsyncOperationSPtr BeginInternalCreateService(
             Naming::PartitionedServiceDescriptor const &,
             ServiceModel::ServicePackageVersion const&,
-            uint64 packageInstance,
+            std::uint64_t packageInstance,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent);
@@ -307,10 +309,10 @@ namespace Client
             Common::NamingUri const &name,
             Naming::PartitionKey const &key,
             Api::ServicePartitionResolutionChangeCallback const &handler,
-            /* [in][out] */ int64 * callbackHandle);
+            /* [in][out] */ std::int64_t * callbackHandle);
 
         Common::ErrorCode UnRegisterServicePartitionResolutionChangeHandler(
-            int64 callbackHandle);
+            std::int64_t callbackHandle);
 
         Common::AsyncOperationSPtr BeginGetServiceManifest(
             std::wstring const& applicationTypeName,
@@ -327,7 +329,7 @@ namespace Client
         Common::AsyncOperationSPtr BeginReportFault(
             std::wstring const & nodeName,
             Common::Guid const & partitionId,
-            int64 replicaId,
+            std::int64_t replicaId,
             Reliability::FaultType::Enum faultType,
             bool isForce,
             Common::TimeSpan const timeout,
@@ -343,10 +345,10 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndRegisterServiceNotificationFilter(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ uint64 & filterId);
+            /* [out] */ std::uint64_t & filterId);
 
         Common::AsyncOperationSPtr BeginUnregisterServiceNotificationFilter(
-            uint64 filterId,
+            std::uint64_t filterId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
@@ -987,7 +989,7 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginGetReplicaList(
             Common::Guid const &partitionId,
-            int64 replicaOrInstanceIdFilter,
+            std::int64_t replicaOrInstanceIdFilter,
             Common::Win32ULong replicaStatusFilter,
             std::wstring const &continuationToken,
             Common::TimeSpan const timeout,
@@ -1128,7 +1130,7 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginGetReplicaLoadInformation(
             Common::Guid const &partitionId,
-            int64 replicaOrInstanceId,
+            std::int64_t replicaOrInstanceId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent);
@@ -1428,7 +1430,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndCreateRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion);
+            /* [out] */ std::int64_t & commitVersion);
 
         Common::AsyncOperationSPtr BeginCancelRepairTask(
             Management::RepairManager::CancelRepairTaskMessageBody const & requestBody,
@@ -1437,7 +1439,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndCancelRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion);
+            /* [out] */ std::int64_t & commitVersion);
 
         Common::AsyncOperationSPtr BeginForceApproveRepairTask(
             Management::RepairManager::ApproveRepairTaskMessageBody const & requestBody,
@@ -1446,7 +1448,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndForceApproveRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion);
+            /* [out] */ std::int64_t & commitVersion);
 
         Common::AsyncOperationSPtr BeginDeleteRepairTask(
             Management::RepairManager::DeleteRepairTaskMessageBody const & requestBody,
@@ -1463,7 +1465,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndUpdateRepairExecutionState(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion);
+            /* [out] */ std::int64_t & commitVersion);
 
         Common::AsyncOperationSPtr BeginGetRepairTaskList(
             Management::RepairManager::RepairScopeIdentifierBase & scope,
@@ -1484,7 +1486,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndUpdateRepairTaskHealthPolicy(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion);
+            /* [out] */ std::int64_t & commitVersion);
 
         //
         // IHealthClient methods
@@ -2065,7 +2067,7 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginReportStartTaskSuccess(
             std::wstring const &taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
@@ -2074,7 +2076,7 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginReportFinishTaskSuccess(
             std::wstring const &taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
@@ -2083,7 +2085,7 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginReportTaskFailure(
             std::wstring const &taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
@@ -2250,7 +2252,7 @@ namespace Client
             Common::Guid const & targetPartitionId,
             std::wstring const & storeRelativePath,
             Common::Guid const & sessionId,
-            uint64 fileSize,
+            std::uint64_t fileSize,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
@@ -2261,8 +2263,8 @@ namespace Client
             Common::Guid const & targetPartitionId,
             std::wstring const & localSource,
             Common::Guid const & sessionId,
-            uint64 startPosition,
-            uint64 endPosition,
+            std::uint64_t startPosition,
+            std::uint64_t endPosition,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);

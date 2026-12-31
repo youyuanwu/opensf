@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -20,7 +19,7 @@ void GetLSNReplyMessageBody::WriteTo(Common::TextWriter& w, Common::FormatOption
     w << " DeactivationInfo: " << deactivationInfo_;
 }
 
-void GetLSNReplyMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void GetLSNReplyMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->GetLSNReplyMessageBody(contextSequenceId, fudesc_, replica_, deactivationInfo_, errorCode_);
 }

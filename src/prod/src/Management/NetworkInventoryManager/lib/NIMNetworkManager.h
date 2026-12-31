@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 using namespace Common;
 
 namespace Management
@@ -177,7 +179,7 @@ namespace Management
 
             //--------
             // Get the sequence number for the network changes
-            int64 GetSequenceNumber() const;
+            std::int64_t GetSequenceNumber() const;
 
             // Associate/dissociate an app from the network
             void AssociateApplication(

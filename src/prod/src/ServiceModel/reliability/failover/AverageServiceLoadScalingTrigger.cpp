@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
@@ -37,7 +36,7 @@ AverageServiceLoadScalingTrigger::AverageServiceLoadScalingTrigger(
     std::wstring const& metricName,
     double lowerLoadThreshold,
     double upperLoadThreshold,
-    uint scaleIntervalInSeconds, 
+    unsigned int scaleIntervalInSeconds,
     bool useOnlyPrimaryLoad)
     : ScalingTrigger(ScalingTriggerKind::AverageServiceLoad),
       metricName_(metricName),
@@ -182,11 +181,11 @@ void AverageServiceLoadScalingTrigger::ReadFromXml(XmlReaderUPtr const & xmlRead
             this->upperLoadThreshold_ = metricLimitHigh;
         }
 
-        uint64 scaleIntervalSeconds;
+        std::uint64_t scaleIntervalSeconds;
         wstring attrValueScaleInterval = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleInterval);
-        if (StringUtility::TryFromWString<uint64>(attrValueScaleInterval, scaleIntervalSeconds))
+        if (StringUtility::TryFromWString<std::uint64_t>(attrValueScaleInterval, scaleIntervalSeconds))
         {
-            this->scaleIntervalInSeconds_ = (uint32)scaleIntervalSeconds;
+            this->scaleIntervalInSeconds_ = (std::uint32_t)scaleIntervalSeconds;
         }
 
         bool useOnlyPrimaryLoad;

@@ -6,7 +6,6 @@
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
 #include "Common/Win32Types.h"
@@ -99,62 +98,62 @@ Common::TimeSpan ReplicatorSettings::get_PrimaryWaitForPendingQuorumsTimeout() c
     return primaryWaitForPendingQuorumsTimeout_;
 }
 
-int64 ReplicatorSettings::get_InitialReplicationQueueSize() const
+std::int64_t ReplicatorSettings::get_InitialReplicationQueueSize() const
 {
     return initialReplicationQueueSize_;
 }
 
-int64 ReplicatorSettings::get_MaxReplicationQueueSize() const
+std::int64_t ReplicatorSettings::get_MaxReplicationQueueSize() const
 {
     return maxReplicationQueueSize_;
 }
 
-int64 ReplicatorSettings::get_InitialCopyQueueSize() const
+std::int64_t ReplicatorSettings::get_InitialCopyQueueSize() const
 {
     return initialCopyQueueSize_;
 }
 
-int64 ReplicatorSettings::get_MaxCopyQueueSize() const
+std::int64_t ReplicatorSettings::get_MaxCopyQueueSize() const
 {
     return maxCopyQueueSize_;
 }
 
-int64 ReplicatorSettings::get_MaxReplicationQueueMemorySize() const
+std::int64_t ReplicatorSettings::get_MaxReplicationQueueMemorySize() const
 {
     return maxReplicationQueueMemorySize_;
 }
 
-int64 ReplicatorSettings::get_MaxReplicationMessageSize() const
+std::int64_t ReplicatorSettings::get_MaxReplicationMessageSize() const
 {
     return maxReplicationMessageSize_;
 }
 
-int64 ReplicatorSettings::get_InitialPrimaryReplicationQueueSize() const
+std::int64_t ReplicatorSettings::get_InitialPrimaryReplicationQueueSize() const
 {
     return initialPrimaryReplicationQueueSize_;
 }
 
-int64 ReplicatorSettings::get_MaxPrimaryReplicationQueueSize() const
+std::int64_t ReplicatorSettings::get_MaxPrimaryReplicationQueueSize() const
 {
     return maxPrimaryReplicationQueueSize_;
 }
 
-int64 ReplicatorSettings::get_MaxPrimaryReplicationQueueMemorySize() const
+std::int64_t ReplicatorSettings::get_MaxPrimaryReplicationQueueMemorySize() const
 {
     return maxPrimaryReplicationQueueMemorySize_;
 }
 
-int64 ReplicatorSettings::get_InitialSecondaryReplicationQueueSize() const
+std::int64_t ReplicatorSettings::get_InitialSecondaryReplicationQueueSize() const
 {
     return initialSecondaryReplicationQueueSize_;
 }
 
-int64 ReplicatorSettings::get_MaxSecondaryReplicationQueueSize() const
+std::int64_t ReplicatorSettings::get_MaxSecondaryReplicationQueueSize() const
 {
     return maxSecondaryReplicationQueueSize_;
 }
 
-int64 ReplicatorSettings::get_MaxSecondaryReplicationQueueMemorySize() const
+std::int64_t ReplicatorSettings::get_MaxSecondaryReplicationQueueMemorySize() const
 {
     return maxSecondaryReplicationQueueMemorySize_;
 }
@@ -547,11 +546,11 @@ void ReplicatorSettings::ToPublicApi(
 
     if (flags_ & FABRIC_REPLICATOR_RETRY_INTERVAL)
     {
-        replicatorSettings.RetryIntervalMilliseconds = static_cast<uint32>(retryInterval_.TotalMilliseconds());
+        replicatorSettings.RetryIntervalMilliseconds = static_cast<std::uint32_t>(retryInterval_.TotalMilliseconds());
     }
     if (flags_ & FABRIC_REPLICATOR_BATCH_ACKNOWLEDGEMENT_INTERVAL)
     {
-        replicatorSettings.BatchAcknowledgementIntervalMilliseconds = static_cast<uint32>(batchAckInterval_.TotalMilliseconds());
+        replicatorSettings.BatchAcknowledgementIntervalMilliseconds = static_cast<std::uint32_t>(batchAckInterval_.TotalMilliseconds());
     }
     if (flags_ & FABRIC_REPLICATOR_ADDRESS)
     {
@@ -563,19 +562,19 @@ void ReplicatorSettings::ToPublicApi(
     }
     if (flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE)
     {
-        replicatorSettings.InitialReplicationQueueSize = static_cast<uint32>(initialReplicationQueueSize_);
+        replicatorSettings.InitialReplicationQueueSize = static_cast<std::uint32_t>(initialReplicationQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE)
     {
-        replicatorSettings.MaxReplicationQueueSize = static_cast<uint32>(maxReplicationQueueSize_);
+        replicatorSettings.MaxReplicationQueueSize = static_cast<std::uint32_t>(maxReplicationQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_COPY_QUEUE_INITIAL_SIZE)
     {
-        replicatorSettings.InitialCopyQueueSize = static_cast<uint32>(initialCopyQueueSize_);
+        replicatorSettings.InitialCopyQueueSize = static_cast<std::uint32_t>(initialCopyQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_COPY_QUEUE_MAX_SIZE)
     {
-        replicatorSettings.MaxCopyQueueSize = static_cast<uint32>(maxCopyQueueSize_);
+        replicatorSettings.MaxCopyQueueSize = static_cast<std::uint32_t>(maxCopyQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_SECURITY)
     {
@@ -593,11 +592,11 @@ void ReplicatorSettings::ToPublicApi(
 
         if (flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE)
         {
-            ex1Settings->MaxReplicationQueueMemorySize = static_cast<uint32>(maxReplicationQueueMemorySize_);
+            ex1Settings->MaxReplicationQueueMemorySize = static_cast<std::uint32_t>(maxReplicationQueueMemorySize_);
         }
         if (flags_ & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE)
         {
-            ex1Settings->MaxReplicationMessageSize = static_cast<uint32>(maxReplicationMessageSize_);
+            ex1Settings->MaxReplicationMessageSize = static_cast<std::uint32_t>(maxReplicationMessageSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS)
         {
@@ -645,31 +644,31 @@ void ReplicatorSettings::ToPublicApi(
 
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE)
         {
-            ex3Settings->InitialSecondaryReplicationQueueSize = static_cast<uint32>(initialSecondaryReplicationQueueSize_);
+            ex3Settings->InitialSecondaryReplicationQueueSize = static_cast<std::uint32_t>(initialSecondaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE)
         {
-            ex3Settings->MaxSecondaryReplicationQueueSize = static_cast<uint32>(maxSecondaryReplicationQueueSize_);
+            ex3Settings->MaxSecondaryReplicationQueueSize = static_cast<std::uint32_t>(maxSecondaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE)
         {
-            ex3Settings->MaxSecondaryReplicationQueueMemorySize = static_cast<uint32>(maxSecondaryReplicationQueueMemorySize_);
+            ex3Settings->MaxSecondaryReplicationQueueMemorySize = static_cast<std::uint32_t>(maxSecondaryReplicationQueueMemorySize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE)
         {
-            ex3Settings->InitialPrimaryReplicationQueueSize = static_cast<uint32>(initialPrimaryReplicationQueueSize_);
+            ex3Settings->InitialPrimaryReplicationQueueSize = static_cast<std::uint32_t>(initialPrimaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE)
         {
-            ex3Settings->MaxPrimaryReplicationQueueSize = static_cast<uint32>(maxPrimaryReplicationQueueSize_);
+            ex3Settings->MaxPrimaryReplicationQueueSize = static_cast<std::uint32_t>(maxPrimaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE)
         {
-            ex3Settings->MaxPrimaryReplicationQueueMemorySize = static_cast<uint32>(maxPrimaryReplicationQueueMemorySize_);
+            ex3Settings->MaxPrimaryReplicationQueueMemorySize = static_cast<std::uint32_t>(maxPrimaryReplicationQueueMemorySize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT)
         {
-            ex3Settings->PrimaryWaitForPendingQuorumsTimeoutMilliseconds = static_cast<uint32>(primaryWaitForPendingQuorumsTimeout_.TotalMilliseconds());
+            ex3Settings->PrimaryWaitForPendingQuorumsTimeoutMilliseconds = static_cast<std::uint32_t>(primaryWaitForPendingQuorumsTimeout_.TotalMilliseconds());
         }
     }
 
@@ -956,7 +955,7 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
     wstring text;
 
     // find endpoint by name
-    for (uint32 i = 0; i < endpoints->Count; ++i)
+    for (std::uint32_t i = 0; i < endpoints->Count; ++i)
     {
         wstring endpointinfo;
         StringWriter writer(endpointinfo);

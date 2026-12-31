@@ -6,7 +6,6 @@
 #include <stddef.h>
 #include "Common/ActivityId.h"
 #include "Common/ActivityType.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -71,6 +70,6 @@ namespace Common
     void ActivityDescription::FillEventData(TraceEventContext & context) const
     {
         context.Write<Common::ActivityId>(activityId_);
-        context.WriteCopy(static_cast<uint>(activityType_));
+        context.WriteCopy(static_cast<unsigned int>(activityType_));
     }
 }

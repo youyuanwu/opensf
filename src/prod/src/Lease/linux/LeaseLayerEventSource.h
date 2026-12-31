@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
+
 class LeaseLayerEventSource
 {
 public:
@@ -12,7 +15,7 @@ public:
     Common::TraceEventWriter<LONGLONG> UnregisterFromRefCount;
     Common::TraceEventWriter<LONGLONG> UnregisterWaitForZeroRefCount;
     Common::TraceEventWriter<LONGLONG, int, int> LeasingApplicationChangeRef;
-    Common::TraceEventWriter<LONGLONG, uint32> CompletionCallbackIOError;
+    Common::TraceEventWriter<LONGLONG, std::uint32_t> CompletionCallbackIOError;
     Common::TraceEventWriter<LONGLONG> EventPumpIOError;
     Common::TraceEventWriter<LONGLONG, int> LeasingApplicationClosed;
     Common::TraceEventWriter<LONGLONG> FailedToRegisterRefCount;
@@ -28,11 +31,11 @@ public:
     Common::TraceEventWriter<LONGLONG, int> LeasingApplicationChangeRefEventType;
     Common::TraceEventWriter<int, int> UserKernelVersionMismatch;
     //V2
-    Common::TraceEventWriter<std::wstring, uint32, std::wstring, uint32, BOOLEAN> BlockLeaseConnection;
+    Common::TraceEventWriter<std::wstring, std::uint32_t, std::wstring, std::uint32_t, BOOLEAN> BlockLeaseConnection;
     Common::TraceEventWriter<int> InvalidSID;
     Common::TraceEventWriter<int, int> CopySidFaild;
     Common::TraceEventWriter<LONGLONG, int, int> UpdateLeaseDuration;
-    Common::TraceEventWriter<std::wstring, uint32, std::wstring, uint32, int> QueryLeaseDuration;
+    Common::TraceEventWriter<std::wstring, std::uint32_t, std::wstring, std::uint32_t, int> QueryLeaseDuration;
 
     Common::TraceEventWriter<LONGLONG, int> GetContainerLeasingTTL;
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -22,19 +24,19 @@ namespace Reliability
 
                 bool TryUpdateServiceTypeSequenceNumber(
                     ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                    uint64 sequenceNumber);
+                    std::uint64_t sequenceNumber);
                 bool TryUpdatePartitionSequenceNumber(
                     PartitionId& partitionId,
-                    uint64 sequenceNumber);
+                    std::uint64_t sequenceNumber);
 
                 void PerformCleanup();
 
             private:
                 template<class K>
                 bool TryUpdateSequenceNumber(
-                    Infrastructure::ExpiringMap<K, uint64> & map,
+                    Infrastructure::ExpiringMap<K, std::uint64_t> & map,
                     K const& key,
-                    uint64 sequenceNumber)
+                    std::uint64_t sequenceNumber)
                 {
                     auto it = map.find(key);
                     if (it != map.end() && sequenceNumber <= it->second.first)
@@ -56,10 +58,10 @@ namespace Reliability
                 TimeSpanConfigEntry const& stalenessEntryTtl_;
 
                 // Staleness map for service type updates
-                Infrastructure::ExpiringMap<ServiceModel::ServiceTypeIdentifier, uint64> serviceTypeStalenessMap_;
+                Infrastructure::ExpiringMap<ServiceModel::ServiceTypeIdentifier, std::uint64_t> serviceTypeStalenessMap_;
 
                 // Staleness map for partition updates
-                Infrastructure::ExpiringMap<PartitionId, uint64> partitionStalenessMap_;
+                Infrastructure::ExpiringMap<PartitionId, std::uint64_t> partitionStalenessMap_;
             };
         }
     }

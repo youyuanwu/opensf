@@ -35,7 +35,7 @@ Placement::Placement(
     ServicePackagePlacement && servicePackagePlacement,
     size_t quorumBasedServicesCount,
     size_t quorumBasedPartitionsCount,
-    std::set<uint64> && quorumBasedServicesTempCache)
+    std::set<std::uint64_t> && quorumBasedServicesTempCache)
     : balanceChecker_(move(balanceChecker)),
     services_(move(services)),
     partitions_(move(partitions)),
@@ -142,7 +142,7 @@ void Placement::WriteTo(TextWriter& writer, FormatOptions const&) const
     }
 }
 
-void Placement::WriteToEtw(uint16 contextSequenceId) const
+void Placement::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     GetPLBTrace().PlacementRecord(
         contextSequenceId, 
@@ -561,7 +561,7 @@ void Placement::PreparePartitions()
 
 void Placement::PrepareReplicas(set<Common::Guid>const& partialClosureFTs)
 {
-    vector<int64> moveCosts(BalanceCheckerObj->Nodes.size(), 0);
+    vector<std::int64_t> moveCosts(BalanceCheckerObj->Nodes.size(), 0);
 
     for (auto itReplica = allReplicas_.begin(); itReplica != allReplicas_.end(); ++itReplica)
     {
@@ -599,7 +599,7 @@ void Placement::PrepareReplicas(set<Common::Guid>const& partialClosureFTs)
     }
 
     auto defragType = Metric::DefragDistributionType::NumberOfEmptyNodes;
-    int32 numberOfEmptyNodes = 0;
+    std::int32_t numberOfEmptyNodes = 0;
     size_t totalMetricIndex = 0;
     for (auto it = BalanceCheckerObj->LBDomains.begin(); it != BalanceCheckerObj->LBDomains.end(); ++it)
     {
@@ -823,7 +823,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                 }
 
                 vector<NodeEntry const*> sortedNodes;
-                int64 totalEmptyLoad = 0;
+                std::int64_t totalEmptyLoad = 0;
 
                 // Filter avaliable nodes for placement and calculate empty space
                 sortedNodes.reserve(nodes.size());
@@ -853,7 +853,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                     }
                     else if (nodes[nodeIndex].TotalCapacities.Values[capacityIndex] != 0)
                     {
-                        int64 emptyLoad = nodes[nodeIndex].TotalCapacities.Values[capacityIndex] - nodes[nodeIndex].GetLoadLevel(totalIndex);
+                        std::int64_t emptyLoad = nodes[nodeIndex].TotalCapacities.Values[capacityIndex] - nodes[nodeIndex].GetLoadLevel(totalIndex);
                         if (emptyLoad > 0)
                         {
                             // In case of scoped defrag, only include non-empty nodes
@@ -878,9 +878,9 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                 }
 
                 // Calculate incoming new replicas load
-                int64 incomingReplicaLoad = 0;
-                int64 minimumReplicaLoad = -1;
-                int64 maximumServiceReplicaCount = 0;
+                std::int64_t incomingReplicaLoad = 0;
+                std::int64_t minimumReplicaLoad = -1;
+                std::int64_t maximumServiceReplicaCount = 0;
 
                 for (auto replicaIt = newReplicas_.begin(); replicaIt != newReplicas_.end(); ++replicaIt)
                 {
@@ -891,7 +891,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                     }
 
                     auto replicaEntry = replica->Partition->GetReplicaEntry(replica->Role);
-                    int64 currentReplicaLoad = PlacementReplica::GetReplicaLoadValue(replica->Partition, replicaEntry, capacityIndex, globalMetricStartIndex);
+                    std::int64_t currentReplicaLoad = PlacementReplica::GetReplicaLoadValue(replica->Partition, replicaEntry, capacityIndex, globalMetricStartIndex);
                     incomingReplicaLoad += currentReplicaLoad;
                     
                     if (minimumReplicaLoad == -1 || currentReplicaLoad < minimumReplicaLoad)
@@ -902,16 +902,16 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                     // Find the service with maximum number of target replicas. When calculating beneficial nodes for defragmentation there will be at least
                     // maximumServiceReplicaCount beneficial nodes (so all replicas can be placed - since replicas of the same service cannot go on the same node).
                     // Ignore services which have TargetReplicaSetSize = -1 (which means to be placed on all nodes)
-                    int64 currentServiceReplicaCount = replica->Partition->NewReplicaCount;
+                    std::int64_t currentServiceReplicaCount = replica->Partition->NewReplicaCount;
                     if (maximumServiceReplicaCount < currentServiceReplicaCount)
                     {
                         maximumServiceReplicaCount = currentServiceReplicaCount;
                     }
                 }
 
-                int64 replicasIncomingBufferedLoad = static_cast<int64>(static_cast<double>(incomingReplicaLoad) * metric.PlacementHeuristicIncomingLoadFactor);
-                int64 emptySpaceLoad = static_cast<int64>(static_cast<double>(totalEmptyLoad) * metric.PlacementHeuristicEmptySpacePercent);
-                int64 goalEmptyLoad = max(replicasIncomingBufferedLoad, emptySpaceLoad);
+                std::int64_t replicasIncomingBufferedLoad = static_cast<std::int64_t>(static_cast<double>(incomingReplicaLoad) * metric.PlacementHeuristicIncomingLoadFactor);
+                std::int64_t emptySpaceLoad = static_cast<std::int64_t>(static_cast<double>(totalEmptyLoad) * metric.PlacementHeuristicEmptySpacePercent);
+                std::int64_t goalEmptyLoad = max(replicasIncomingBufferedLoad, emptySpaceLoad);
 
                 // Choose beneficial nodes for scoped defrag with packing placement strategy or old defrag
                 if (!metric.DefragmentationScopedAlgorithmEnabled ||
@@ -932,9 +932,9 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
 
                     // Select most loaded nodes with empty space greater than goalEmptyLoad
                     // And make sure that there are at least maximumServiceReplicaCount number of nodes (so all replicas can be placed)
-                    int64 currentEmptyLoad = 0;
+                    std::int64_t currentEmptyLoad = 0;
                     for (size_t i = 0; i < sortedNodes.size() && (currentEmptyLoad < goalEmptyLoad ||
-                        static_cast<int64>(beneficialTargetNodesForPlacement.size()) < maximumServiceReplicaCount); i++)
+                        static_cast<std::int64_t>(beneficialTargetNodesForPlacement.size()) < maximumServiceReplicaCount); i++)
                     {
                         auto node = sortedNodes[i];
 
@@ -953,8 +953,8 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                 else if (metric.placementStrategy == Metric::PlacementStrategy::ReservationAndBalance || metric.placementStrategy == Metric::PlacementStrategy::Reservation)
                 {
                     bool considerHeuristicsFactor = (goalEmptyLoad > 0);
-                    int64 prevNodeLoad = -1;
-                    int64 currentEmptySpace = 0;
+                    std::int64_t prevNodeLoad = -1;
+                    std::int64_t currentEmptySpace = 0;
                     int selectedNodeCount = 0;
 
                     dynamicNodeLoads.ForEachNodeOrdered(totalIndex,
@@ -965,7 +965,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
 
                         if (!isConsideredBeneficialForScopedDefrag[nodeIndex])
                         {
-                            int64 currentNodeLoad = loadEntry->Values[totalIndex];
+                            std::int64_t currentNodeLoad = loadEntry->Values[totalIndex];
 
                             // Choose beneficial nodes for balancing placement strategy
                             // Accumulate the space which can be filled while still respecting balancing
@@ -982,7 +982,7 @@ void Placement::ComputeBeneficialTargetNodesForPlacementPerMetric()
                                 }
 
                                 if (!considerHeuristicsFactor || currentEmptySpace < goalEmptyLoad ||
-                                    static_cast<int64>(beneficialTargetNodesForPlacement.size()) < maximumServiceReplicaCount)
+                                    static_cast<std::int64_t>(beneficialTargetNodesForPlacement.size()) < maximumServiceReplicaCount)
                                 {
                                     beneficialTargetNodesForPlacement.push_back(&nodes[nodeIndex]);
                                     ++selectedNodeCount;
@@ -1040,8 +1040,8 @@ bool Placement::IsSwapBeneficial(PlacementReplica const* replica)
     bool isSwapBeneficial = false;
     for (size_t metricIndex = 0; metricIndex < metricCount; ++metricIndex)
     {
-        int64 primaryLoad = primaryEntry.Values[metricIndex];
-        int64 secondaryLoad = secondaryEntry.Values[metricIndex];
+        std::int64_t primaryLoad = primaryEntry.Values[metricIndex];
+        std::int64_t secondaryLoad = secondaryEntry.Values[metricIndex];
 
         if (primaryLoad == secondaryLoad)
         {
@@ -1058,8 +1058,8 @@ bool Placement::IsSwapBeneficial(PlacementReplica const* replica)
                 size_t totalMetricIndex = lbDomain->MetricStartIndex + metricIndex;
                 auto metric = lbDomain->Metrics[metricIndex];
                 auto loadStat = lbDomain->GetLoadStat(metricIndex);
-                int64 defragCoefficient = metric.IsDefrag ? -1 : 1;
-                int64 tempCoefficient = coefficient * defragCoefficient;
+                std::int64_t defragCoefficient = metric.IsDefrag ? -1 : 1;
+                std::int64_t tempCoefficient = coefficient * defragCoefficient;
                 double loadDiff;
                 if (metric.BalancingByPercentage)
                 {
@@ -1087,8 +1087,8 @@ bool Placement::IsSwapBeneficial(PlacementReplica const* replica)
             size_t metricIndexInGlobalDomain = totalMetricIndexInGlobalDomain - globalDomain->MetricStartIndex;
             auto metric = globalDomain->Metrics[metricIndexInGlobalDomain];
             auto loadStat = globalDomain->GetLoadStat(metricIndexInGlobalDomain);
-            int64 defragCoefficient = metric.IsDefrag ? -1 : 1;
-            int64 tempCoefficient = coefficient * defragCoefficient;
+            std::int64_t defragCoefficient = metric.IsDefrag ? -1 : 1;
+            std::int64_t tempCoefficient = coefficient * defragCoefficient;
 
             double loadDiff;
             if (metric.BalancingByPercentage)
@@ -1296,7 +1296,7 @@ void Placement::VerifyApplicationEntries()
                 for (int i = 0; i < appNodeLoad.Length; ++i)
                 {
                     // calculate the effective load reservation
-                    int64 minLoadDiff = application.GetReservationDiff(i, appNodeLoad.Values[i]);
+                    std::int64_t minLoadDiff = application.GetReservationDiff(i, appNodeLoad.Values[i]);
                     if (minLoadDiff > 0)
                     {
                         appMinNodeLoadDiff.AddLoad(i, minLoadDiff);

@@ -151,7 +151,7 @@ try
 {
     auto const & type = Manifest.Name;
     auto const version = Management::ClusterManager::Constants::InitialApplicationVersionInstance;
-    auto const rollout = ServiceModel::RolloutVersion(static_cast<uint32>(version), 0).ToString();
+    auto const rollout = ServiceModel::RolloutVersion(static_cast<std::uint32_t>(version), 0).ToString();
     auto source = Read(Store.GetApplicationManifestFile(type, Manifest.Version));
     auto manifest = xmlDocGetRootElement(source.get());
     auto instance = Create("ApplicationInstance");

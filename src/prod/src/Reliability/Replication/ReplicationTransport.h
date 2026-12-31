@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ByteBufferTypes.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 
@@ -249,7 +250,7 @@ namespace Reliability
             // Maximum size of a single replication message
             int maxMessageSize_;
             // Maximum size of pending unsent bytes
-            int64 maxPendingUnsentBytes_;
+            std::int64_t maxPendingUnsentBytes_;
         }; // end class ReplicationTransport
                 
         template <class T>

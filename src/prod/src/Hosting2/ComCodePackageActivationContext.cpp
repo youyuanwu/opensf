@@ -188,14 +188,14 @@ SfResult ComCodePackageActivationContext::GetServiceEndpointResource(
 
 SfResult ComCodePackageActivationContext::RegisterCodePackageChangeHandler(
     /* [in] */ IFabricCodePackageChangeHandler * callback,
-    /* [out, retval] */ int64 * callbackHandle)
+    /* [out, retval] */ std::int64_t * callbackHandle)
 {
     if (callback == NULL || callbackHandle == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     ComPointer<IFabricCodePackageChangeHandler> handlerCPtr;
     handlerCPtr.SetAndAddRef(callback);
 
-    int64 handleId = codePackageActivationContextSPtr_->RegisterCodePackageChangeHandler(
+    std::int64_t handleId = codePackageActivationContextSPtr_->RegisterCodePackageChangeHandler(
         handlerCPtr,
         id_);
 
@@ -205,7 +205,7 @@ SfResult ComCodePackageActivationContext::RegisterCodePackageChangeHandler(
 }
 
 SfResult ComCodePackageActivationContext::UnregisterCodePackageChangeHandler(
-    /* [in] */ int64 callbackHandle)
+    /* [in] */ std::int64_t callbackHandle)
 {
     codePackageActivationContextSPtr_->UnregisterCodePackageChangeHandler(callbackHandle);
 
@@ -213,14 +213,14 @@ SfResult ComCodePackageActivationContext::UnregisterCodePackageChangeHandler(
 }
 SfResult ComCodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
     /* [in] */ IFabricConfigurationPackageChangeHandler * callback,
-    /* [out, retval] */ int64 * callbackHandle)
+    /* [out, retval] */ std::int64_t * callbackHandle)
 {
     if (callback == NULL || callbackHandle == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     ComPointer<IFabricConfigurationPackageChangeHandler> handlerCPtr;
     handlerCPtr.SetAndAddRef(callback);
 
-    int64 handleId = codePackageActivationContextSPtr_->RegisterConfigurationPackageChangeHandler(
+    std::int64_t handleId = codePackageActivationContextSPtr_->RegisterConfigurationPackageChangeHandler(
         handlerCPtr,
         id_);
 
@@ -230,7 +230,7 @@ SfResult ComCodePackageActivationContext::RegisterConfigurationPackageChangeHand
 }
 
 SfResult ComCodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(
-    /* [in] */ int64 callbackHandle)
+    /* [in] */ std::int64_t callbackHandle)
 {
     codePackageActivationContextSPtr_->UnregisterConfigurationPackageChangeHandler(callbackHandle);
 
@@ -239,14 +239,14 @@ SfResult ComCodePackageActivationContext::UnregisterConfigurationPackageChangeHa
 
 SfResult ComCodePackageActivationContext::RegisterDataPackageChangeHandler(
     /* [in] */ IFabricDataPackageChangeHandler * callback,
-    /* [out, retval] */ int64 * callbackHandle)
+    /* [out, retval] */ std::int64_t * callbackHandle)
 {
     if (callback == NULL || callbackHandle == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     ComPointer<IFabricDataPackageChangeHandler> handlerCPtr;
     handlerCPtr.SetAndAddRef(callback);
 
-    int64 handleId = codePackageActivationContextSPtr_->RegisterDataPackageChangeHandler(
+    std::int64_t handleId = codePackageActivationContextSPtr_->RegisterDataPackageChangeHandler(
         handlerCPtr,
         id_);
 
@@ -256,7 +256,7 @@ SfResult ComCodePackageActivationContext::RegisterDataPackageChangeHandler(
 }
 
 SfResult ComCodePackageActivationContext::UnregisterDataPackageChangeHandler(
-    /* [in] */ int64 callbackHandle)
+    /* [in] */ std::int64_t callbackHandle)
 {
     codePackageActivationContextSPtr_->UnregisterDataPackageChangeHandler(callbackHandle);
 

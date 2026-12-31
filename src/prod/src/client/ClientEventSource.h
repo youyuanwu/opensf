@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
 
@@ -242,7 +244,7 @@ namespace Client
         DECLARE_CLIENT_TRACE( BeginMoveNextFabricUpgradeDomain2, std::wstring, Common::ActivityId, std::wstring )
         DECLARE_CLIENT_TRACE( BeginStartInfrastructureTask, std::wstring, Common::ActivityId, Management::ClusterManager::InfrastructureTaskDescription )
         DECLARE_CLIENT_TRACE( BeginFinishInfrastructureTask, std::wstring, Common::ActivityId, Management::ClusterManager::TaskInstance )
-        DECLARE_CLIENT_TRACE( EstablishConnectionTimeout, std::wstring, Common::ActivityId, std::wstring, int64 )
+        DECLARE_CLIENT_TRACE( EstablishConnectionTimeout, std::wstring, Common::ActivityId, std::wstring, std::int64_t )
         DECLARE_CLIENT_TRACE( SendRequest, std::wstring, Common::ActivityId, std::wstring, std::wstring, Common::TimeSpan )
         DECLARE_CLIENT_TRACE( RequestComplete, std::wstring, Common::ActivityId, std::wstring, Common::ErrorCode )
         DECLARE_CLIENT_TRACE( BeginRecoverPartitions, std::wstring, Common::ActivityId)
@@ -259,12 +261,12 @@ namespace Client
         DECLARE_CLIENT_TRACE( CacheRemoveEntry, std::wstring, Common::ActivityId, std::wstring, Naming::PartitionInfo, bool, int)
         DECLARE_CLIENT_TRACE( CacheRemoveName, std::wstring, Common::ActivityId, std::wstring)
         DECLARE_CLIENT_TRACE( CacheUpdateWOverflow, std::wstring, Common::ActivityId, Naming::ResolvedServicePartition, Naming::NameRangeTuple)
-        DECLARE_CLIENT_TRACE( ResolveResultCoversPrevious, std::wstring, Common::ActivityId, Naming::ResolvedServicePartition, int64, Naming::ServiceLocationVersion, Naming::ServiceLocationVersion)
+        DECLARE_CLIENT_TRACE( ResolveResultCoversPrevious, std::wstring, Common::ActivityId, Naming::ResolvedServicePartition, std::int64_t, Naming::ServiceLocationVersion, Naming::ServiceLocationVersion)
         DECLARE_CLIENT_TRACE( ResolveInProgress, std::wstring, Common::ActivityId, Naming::PartitionKey, Common::Uri)
         DECLARE_CLIENT_TRACE( ResolveServiceUseCached, std::wstring, Common::ActivityId, Naming::ResolvedServicePartition)
         DECLARE_CLIENT_TRACE( BeginResolveService, std::wstring, Common::ActivityId, Common::Uri, Naming::PartitionKey, bool, bool)
-        DECLARE_CLIENT_TRACE( BeginResolveServiceWPrev, std::wstring, Common::ActivityId, Common::Uri, Naming::PartitionKey, Reliability::GenerationNumber, int64, int64, bool, bool)
-        DECLARE_CLIENT_TRACE( EndResolveServiceSuccess, std::wstring, Common::ActivityId, Reliability::GenerationNumber, int64, int64 )
+        DECLARE_CLIENT_TRACE( BeginResolveServiceWPrev, std::wstring, Common::ActivityId, Common::Uri, Naming::PartitionKey, Reliability::GenerationNumber, std::int64_t, std::int64_t, bool, bool)
+        DECLARE_CLIENT_TRACE( EndResolveServiceSuccess, std::wstring, Common::ActivityId, Reliability::GenerationNumber, std::int64_t, std::int64_t )
         DECLARE_CLIENT_TRACE( BeginGetStagingLocation, std::wstring, Common::ActivityId, Common::Guid)
         DECLARE_CLIENT_TRACE( EndGetStagingLocation, std::wstring, Common::ActivityId, Common::ErrorCode, std::wstring)
         DECLARE_CLIENT_TRACE( BeginUpload, std::wstring, Common::ActivityId, std::wstring, std::wstring, bool, Common::Guid)
@@ -272,10 +274,10 @@ namespace Client
         DECLARE_CLIENT_TRACE( BeginCopy, std::wstring, Common::ActivityId, std::wstring, std::wstring, std::wstring, bool, Common::Guid)
         DECLARE_CLIENT_TRACE( EndCopy, std::wstring, Common::ActivityId, Common::ErrorCode)
         DECLARE_CLIENT_TRACE(BeginResolveSystemService, std::wstring, Common::ActivityId, Common::Uri, Naming::PartitionKey)
-        DECLARE_CLIENT_TRACE(EndResolveSystemServiceSuccess, std::wstring, Common::ActivityId, Reliability::GenerationNumber, int64, int64)
+        DECLARE_CLIENT_TRACE(EndResolveSystemServiceSuccess, std::wstring, Common::ActivityId, Reliability::GenerationNumber, std::int64_t, std::int64_t)
         DECLARE_CLIENT_TRACE(EndResolveSystemServiceFailure, std::wstring, Common::ActivityId, Common::ErrorCode)
         DECLARE_CLIENT_TRACE( BeginListFiles, std::wstring, Common::ActivityId, std::wstring, std::wstring, bool, bool, Common::Guid)
-        DECLARE_CLIENT_TRACE( EndListFiles, std::wstring, Common::ActivityId, Common::ErrorCode, std::wstring, uint64, uint64, uint64)
+        DECLARE_CLIENT_TRACE( EndListFiles, std::wstring, Common::ActivityId, Common::ErrorCode, std::wstring, std::uint64_t, std::uint64_t, std::uint64_t)
         DECLARE_CLIENT_TRACE( BeginDelete, std::wstring, Common::ActivityId, std::wstring, Common::Guid)
         DECLARE_CLIENT_TRACE( EndDelete, std::wstring, Common::ActivityId, Common::ErrorCode)
         DECLARE_CLIENT_TRACE( BeginInternalGetStoreLocation, std::wstring, Common::ActivityId, Common::NamingUri, Common::Guid)
@@ -287,61 +289,61 @@ namespace Client
         DECLARE_CLIENT_TRACE( NotificationUseCached, std::wstring, Common::ActivityId)
         DECLARE_CLIENT_TRACE( NotificationPollGateway, std::wstring, Common::ActivityId)
         DECLARE_CLIENT_TRACE( RSPHasNoName, std::wstring, Common::ActivityId, Naming::ResolvedServicePartition)
-        DECLARE_CLIENT_TRACE( TrackerConstructor, std::wstring, std::wstring, std::wstring, Naming::PartitionKey, int64);
-        DECLARE_CLIENT_TRACE( TrackerAddRequest, std::wstring, Common::ActivityId, int64, ServiceAddressTracker);
+        DECLARE_CLIENT_TRACE( TrackerConstructor, std::wstring, std::wstring, std::wstring, Naming::PartitionKey, std::int64_t);
+        DECLARE_CLIENT_TRACE( TrackerAddRequest, std::wstring, Common::ActivityId, std::int64_t, ServiceAddressTracker);
         DECLARE_CLIENT_TRACE( TrackerUpdateRSP, std::wstring, Common::ActivityId, ServiceAddressTrackerCallbacks, Naming::ResolvedServicePartition);
         DECLARE_CLIENT_TRACE( TrackerUpdateADF, std::wstring, Common::ActivityId, ServiceAddressTrackerCallbacks, Naming::AddressDetectionFailure);
-        DECLARE_CLIENT_TRACE( TrackerRemoveRequest, std::wstring, int64, ServiceAddressTracker);
-        DECLARE_CLIENT_TRACE( TrackerStartPoll, std::wstring, Common::ActivityId, uint64, uint64, uint64, uint64);
+        DECLARE_CLIENT_TRACE( TrackerRemoveRequest, std::wstring, std::int64_t, ServiceAddressTracker);
+        DECLARE_CLIENT_TRACE( TrackerStartPoll, std::wstring, Common::ActivityId, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
         DECLARE_CLIENT_TRACE( TrackerEndPoll, std::wstring, Common::ActivityId, Common::ErrorCode);
         DECLARE_CLIENT_TRACE( TrackerDuplicateUpdate, std::wstring, Common::ActivityId, std::wstring);
         DECLARE_CLIENT_TRACE( TrackerRaiseCallbacks, std::wstring, Common::ActivityId, ServiceAddressTracker, bool);
-        DECLARE_CLIENT_TRACE( TrackerRSPNotRelevant, std::wstring, Common::ActivityId, uint64, Naming::ResolvedServicePartition);
-        DECLARE_CLIENT_TRACE( TrackerADFNotRelevant, std::wstring, Common::ActivityId, uint64, Naming::AddressDetectionFailure);
-        DECLARE_CLIENT_TRACE( TrackerCancelAll, std::wstring, uint64);
-        DECLARE_CLIENT_TRACE( TrackerRaiseCallback, std::wstring, Common::ActivityId, int64);
-        DECLARE_CLIENT_TRACE( TrackerDestructor, int64);
-        DECLARE_CLIENT_TRACE( TrackerMsgSizeLimit, std::wstring, Common::ActivityId, uint64, Naming::ServiceLocationNotificationRequestData, uint64, uint64);
-        DECLARE_CLIENT_TRACE( TrackerTrace, uint16, Common::Uri, Naming::PartitionKey, ServiceAddressTrackerCallbacks);
-        DECLARE_CLIENT_TRACE( TrackerCallbacksWithRSPTrace, uint16, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>, Naming::ResolvedServicePartition);
-        DECLARE_CLIENT_TRACE( TrackerCallbacksWithADFTrace, uint16, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>, Naming::AddressDetectionFailure);
-        DECLARE_CLIENT_TRACE( TrackerCallbacksTrace, uint16, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>);
-        DECLARE_CLIENT_TRACE( HandlerIdTrace, uint16, int64);
+        DECLARE_CLIENT_TRACE( TrackerRSPNotRelevant, std::wstring, Common::ActivityId, std::uint64_t, Naming::ResolvedServicePartition);
+        DECLARE_CLIENT_TRACE( TrackerADFNotRelevant, std::wstring, Common::ActivityId, std::uint64_t, Naming::AddressDetectionFailure);
+        DECLARE_CLIENT_TRACE( TrackerCancelAll, std::wstring, std::uint64_t);
+        DECLARE_CLIENT_TRACE( TrackerRaiseCallback, std::wstring, Common::ActivityId, std::int64_t);
+        DECLARE_CLIENT_TRACE( TrackerDestructor, std::int64_t);
+        DECLARE_CLIENT_TRACE( TrackerMsgSizeLimit, std::wstring, Common::ActivityId, std::uint64_t, Naming::ServiceLocationNotificationRequestData, std::uint64_t, std::uint64_t);
+        DECLARE_CLIENT_TRACE( TrackerTrace, std::uint16_t, Common::Uri, Naming::PartitionKey, ServiceAddressTrackerCallbacks);
+        DECLARE_CLIENT_TRACE( TrackerCallbacksWithRSPTrace, std::uint16_t, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>, Naming::ResolvedServicePartition);
+        DECLARE_CLIENT_TRACE( TrackerCallbacksWithADFTrace, std::uint16_t, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>, Naming::AddressDetectionFailure);
+        DECLARE_CLIENT_TRACE( TrackerCallbacksTrace, std::uint16_t, std::vector<ServiceAddressTrackerCallbacks::HandlerIdWrapper>);
+        DECLARE_CLIENT_TRACE( HandlerIdTrace, std::uint16_t, std::int64_t);
 
         DECLARE_CLIENT_TRACE( BeginInternalGetStoreLocations, std::wstring, Common::ActivityId, Common::Guid)
-        DECLARE_CLIENT_TRACE( EndInternalGetStoreLocations, std::wstring, Common::ActivityId, Common::ErrorCode, int64)
+        DECLARE_CLIENT_TRACE( EndInternalGetStoreLocations, std::wstring, Common::ActivityId, Common::ErrorCode, std::int64_t)
 
         DECLARE_CLIENT_TRACE( PsdCacheMiss, std::wstring, Common::ActivityId, Common::NamingUri, bool);
-        DECLARE_CLIENT_TRACE( PsdCacheInvalidation, std::wstring, Common::ActivityId, Common::NamingUri, int64)
-        DECLARE_CLIENT_TRACE( PsdCacheProcessing, std::wstring, Common::ActivityId, Common::NamingUri, int64, int64);
-        DECLARE_CLIENT_TRACE( PsdCacheRefreshed, std::wstring, Common::ActivityId, Common::NamingUri, int64, int64);
+        DECLARE_CLIENT_TRACE( PsdCacheInvalidation, std::wstring, Common::ActivityId, Common::NamingUri, std::int64_t)
+        DECLARE_CLIENT_TRACE( PsdCacheProcessing, std::wstring, Common::ActivityId, Common::NamingUri, std::int64_t, std::int64_t);
+        DECLARE_CLIENT_TRACE( PsdCacheRefreshed, std::wstring, Common::ActivityId, Common::NamingUri, std::int64_t, std::int64_t);
         DECLARE_CLIENT_TRACE( RspCacheMiss, std::wstring, Common::ActivityId, Common::NamingUri, Naming::PartitionKey, Naming::ServiceLocationVersion);
-        DECLARE_CLIENT_TRACE( RspCacheInvalidation, std::wstring, Common::ActivityId, Common::Guid, Reliability::GenerationNumber, int64, int64, Naming::PartitionKey, Naming::ServiceLocationVersion);
-        DECLARE_CLIENT_TRACE( RspCacheProcessing, std::wstring, Common::ActivityId, Common::Guid, Reliability::GenerationNumber, int64, int64, Naming::PartitionKey, Naming::ServiceLocationVersion);
-        DECLARE_CLIENT_TRACE( NotificationCacheUpdate, std::wstring, Common::ActivityId, int64, Common::Guid, Reliability::GenerationNumber, int64, int64 );
-        DECLARE_CLIENT_TRACE( NotificationCacheUpdateOnRefresh, std::wstring, Common::ActivityId, int64, Common::Guid, Reliability::GenerationNumber, int64, int64 );
+        DECLARE_CLIENT_TRACE( RspCacheInvalidation, std::wstring, Common::ActivityId, Common::Guid, Reliability::GenerationNumber, std::int64_t, std::int64_t, Naming::PartitionKey, Naming::ServiceLocationVersion);
+        DECLARE_CLIENT_TRACE( RspCacheProcessing, std::wstring, Common::ActivityId, Common::Guid, Reliability::GenerationNumber, std::int64_t, std::int64_t, Naming::PartitionKey, Naming::ServiceLocationVersion);
+        DECLARE_CLIENT_TRACE( NotificationCacheUpdate, std::wstring, Common::ActivityId, std::int64_t, Common::Guid, Reliability::GenerationNumber, std::int64_t, std::int64_t );
+        DECLARE_CLIENT_TRACE( NotificationCacheUpdateOnRefresh, std::wstring, Common::ActivityId, std::int64_t, Common::Guid, Reliability::GenerationNumber, std::int64_t, std::int64_t );
 
         DECLARE_CLIENT_TRACE( EndResolveServiceFailure, std::wstring, Common::ActivityId, Common::ErrorCode )
 
         DECLARE_CLIENT_TRACE( BeginUpdateApplicationUpgrade, std::wstring, Common::ActivityId, Common::NamingUri )
         DECLARE_CLIENT_TRACE( BeginUpdateFabricUpgrade, std::wstring, Common::ActivityId )
 
-        DECLARE_CLIENT_TRACE( BeginStartNode, std::wstring, Common::ActivityId, std::wstring, uint64, std::wstring, uint64)
+        DECLARE_CLIENT_TRACE( BeginStartNode, std::wstring, Common::ActivityId, std::wstring, std::uint64_t, std::wstring, std::uint64_t)
         DECLARE_CLIENT_TRACE( BeginRollbackApplicationUpgrade, std::wstring, Common::ActivityId, Common::NamingUri )
         DECLARE_CLIENT_TRACE( BeginRollbackFabricUpgrade, std::wstring, Common::ActivityId )
 
         DECLARE_CLIENT_TRACE( BeginCreateRepairRequest, std::wstring, Common::ActivityId, Management::RepairManager::RepairTask)
-        DECLARE_CLIENT_TRACE( EndCreateRepairRequest, std::wstring, Common::ActivityId, Common::ErrorCode, int64)
-        DECLARE_CLIENT_TRACE( BeginCancelRepairRequest, std::wstring, Common::ActivityId, std::wstring, int64, bool)
-        DECLARE_CLIENT_TRACE( EndCancelRepairRequest, std::wstring, Common::ActivityId, Common::ErrorCode, int64)
-        DECLARE_CLIENT_TRACE( BeginForceApproveRepair, std::wstring, Common::ActivityId, std::wstring, int64)
-        DECLARE_CLIENT_TRACE( EndForceApproveRepair, std::wstring, Common::ActivityId, Common::ErrorCode, int64)
-        DECLARE_CLIENT_TRACE( BeginDeleteRepairRequest, std::wstring, Common::ActivityId, std::wstring, int64)
+        DECLARE_CLIENT_TRACE( EndCreateRepairRequest, std::wstring, Common::ActivityId, Common::ErrorCode, std::int64_t)
+        DECLARE_CLIENT_TRACE( BeginCancelRepairRequest, std::wstring, Common::ActivityId, std::wstring, std::int64_t, bool)
+        DECLARE_CLIENT_TRACE( EndCancelRepairRequest, std::wstring, Common::ActivityId, Common::ErrorCode, std::int64_t)
+        DECLARE_CLIENT_TRACE( BeginForceApproveRepair, std::wstring, Common::ActivityId, std::wstring, std::int64_t)
+        DECLARE_CLIENT_TRACE( EndForceApproveRepair, std::wstring, Common::ActivityId, Common::ErrorCode, std::int64_t)
+        DECLARE_CLIENT_TRACE( BeginDeleteRepairRequest, std::wstring, Common::ActivityId, std::wstring, std::int64_t)
         DECLARE_CLIENT_TRACE( EndDeleteRepairRequest, std::wstring, Common::ActivityId, Common::ErrorCode)
         DECLARE_CLIENT_TRACE( BeginUpdateRepairExecutionState, std::wstring, Common::ActivityId, Management::RepairManager::RepairTask)
-        DECLARE_CLIENT_TRACE( EndUpdateRepairExecutionState, std::wstring, Common::ActivityId, Common::ErrorCode, int64)
-        DECLARE_CLIENT_TRACE( BeginUpdateRepairTaskHealthPolicy, std::wstring, Common::ActivityId, std::wstring, int64 )
-        DECLARE_CLIENT_TRACE( EndUpdateRepairTaskHealthPolicy, std::wstring, Common::ActivityId, Common::ErrorCode, int64 )
+        DECLARE_CLIENT_TRACE( EndUpdateRepairExecutionState, std::wstring, Common::ActivityId, Common::ErrorCode, std::int64_t)
+        DECLARE_CLIENT_TRACE( BeginUpdateRepairTaskHealthPolicy, std::wstring, Common::ActivityId, std::wstring, std::int64_t )
+        DECLARE_CLIENT_TRACE( EndUpdateRepairTaskHealthPolicy, std::wstring, Common::ActivityId, Common::ErrorCode, std::int64_t )
 
         DECLARE_CLIENT_TRACE(BeginSetAcl, std::wstring, Common::ActivityId, Common::Uri, AccessControl::FabricAcl)
         DECLARE_CLIENT_TRACE(BeginGetAcl, std::wstring, Common::ActivityId, Common::Uri)
@@ -349,10 +351,10 @@ namespace Client
         DECLARE_CLIENT_TRACE(BeginUpdateApplication, std::wstring, Common::ActivityId, Common::NamingUri)
 
         DECLARE_CLIENT_TRACE( BeginListUploadSession, std::wstring, Common::ActivityId, std::wstring, Common::Guid, Common::Guid)
-        DECLARE_CLIENT_TRACE( EndListUploadSession, std::wstring, Common::ActivityId, Common::ErrorCode, uint64)
-        DECLARE_CLIENT_TRACE( BeginCreateUploadSession, std::wstring, Common::ActivityId, std::wstring, Common::Guid, uint64, Common::Guid)
+        DECLARE_CLIENT_TRACE( EndListUploadSession, std::wstring, Common::ActivityId, Common::ErrorCode, std::uint64_t)
+        DECLARE_CLIENT_TRACE( BeginCreateUploadSession, std::wstring, Common::ActivityId, std::wstring, Common::Guid, std::uint64_t, Common::Guid)
         DECLARE_CLIENT_TRACE( EndCreateUploadSession, std::wstring, Common::ActivityId, Common::ErrorCode)
-        DECLARE_CLIENT_TRACE( BeginUploadChunk, std::wstring, Common::ActivityId, std::wstring, Common::Guid, uint64, uint64, Common::Guid)
+        DECLARE_CLIENT_TRACE( BeginUploadChunk, std::wstring, Common::ActivityId, std::wstring, Common::Guid, std::uint64_t, std::uint64_t, Common::Guid)
         DECLARE_CLIENT_TRACE( EndUploadChunk, std::wstring, Common::ActivityId, Common::ErrorCode)
         DECLARE_CLIENT_TRACE( BeginDeleteUploadSession, std::wstring, Common::ActivityId, Common::Guid, Common::Guid)
         DECLARE_CLIENT_TRACE( EndDeleteUploadSession, std::wstring, Common::ActivityId, Common::ErrorCode)
@@ -366,13 +368,13 @@ namespace Client
         DECLARE_CLIENT_TRACE( BeginCreateComposeDeployment2, std::wstring, Common::ActivityId, std::wstring)
         DECLARE_CLIENT_TRACE( BeginDeleteComposeDeployment, std::wstring, Common::ActivityId, std::wstring)
         DECLARE_CLIENT_TRACE( AcceptedNotification, std::wstring, Naming::ServiceNotificationPageId, std::wstring, Reliability::ServiceTableEntry)
-        DECLARE_CLIENT_TRACE( BeginUpgradeComposeDeployment, std::wstring, Common::ActivityId, std::wstring, uint64, uint64)
+        DECLARE_CLIENT_TRACE( BeginUpgradeComposeDeployment, std::wstring, Common::ActivityId, std::wstring, std::uint64_t, std::uint64_t)
         DECLARE_CLIENT_TRACE(BeginRollbackComposeDeployment, std::wstring, Common::ActivityId, std::wstring)
         DECLARE_CLIENT_TRACE( BeginDeleteSingleInstanceDeployment, std::wstring, Common::ActivityId, ServiceModel::DeleteSingleInstanceDeploymentDescription )
         DECLARE_CLIENT_TRACE( BeginCreateOrUpdateApplicationResource, std::wstring, Common::ActivityId, std::wstring, size_t)
         DECLARE_CLIENT_TRACE( BeginCreateVolume, std::wstring, Common::ActivityId, std::wstring)
         DECLARE_CLIENT_TRACE( BeginDeleteVolume, std::wstring, Common::ActivityId, std::wstring)
-        DECLARE_CLIENT_TRACE( BeginUploadChunkContent, std::wstring, Common::ActivityId, Common::Guid, uint64, uint64, uint64, Common::Guid);
+        DECLARE_CLIENT_TRACE( BeginUploadChunkContent, std::wstring, Common::ActivityId, Common::Guid, std::uint64_t, std::uint64_t, std::uint64_t, Common::Guid);
         DECLARE_CLIENT_TRACE( EndUploadChunkContent, std::wstring, Common::ActivityId, Common::ErrorCode)
         DECLARE_CLIENT_TRACE( BeginCreateNetwork, std::wstring, Common::ActivityId, std::wstring)
         DECLARE_CLIENT_TRACE( BeginDeleteNetwork, std::wstring, Common::ActivityId, std::wstring)

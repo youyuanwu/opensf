@@ -58,7 +58,7 @@ class TSChangeHandler::StoreItemMetadata
 {
 private:
     StoreItemMetadata(
-        int64 lsn,
+        std::int64_t lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -78,7 +78,7 @@ public:
     virtual ~StoreItemMetadata() { }
 
     static IStoreItemMetadataPtr Create(
-        int64 lsn,
+        std::int64_t lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -102,7 +102,7 @@ public:
     // IStoreItemMetadata
     //
 
-    int64 GetOperationLSN() const override { return lsn_; }
+    std::int64_t GetOperationLSN() const override { return lsn_; }
     std::wstring const & GetType() const override { return type_; }
     std::wstring const & GetKey() const override { return key_; }
     Common::DateTime GetLastModifiedUtc() const override { return fileTime_; }
@@ -122,7 +122,7 @@ public:
     }
 
 private:
-    int64 lsn_;
+    std::int64_t lsn_;
     wstring type_;
     wstring key_;
     DateTime fileTime_;
@@ -168,7 +168,7 @@ public:
     // IStoreItemMetadata
     //
 
-    int64 GetOperationLSN() const override { return metadata_->GetOperationLSN(); }
+    std::int64_t GetOperationLSN() const override { return metadata_->GetOperationLSN(); }
     std::wstring const & GetType() const override { return metadata_->GetType(); }
     std::wstring const & GetKey() const override { return metadata_->GetKey(); }
     Common::DateTime GetLastModifiedUtc() const override { return metadata_->GetLastModifiedUtc(); }
@@ -525,7 +525,7 @@ public:
         wstring && type,
         wstring && key,
         KBuffer::SPtr const & value,
-        int64 lsn,
+        std::int64_t lsn,
         bool isDelete)
         : type_(move(type))
         , key_(move(key))
@@ -538,20 +538,20 @@ public:
     __declspec(property(get=get_Type)) wstring const & Type;
     __declspec(property(get=get_Key)) wstring const & Key;
     __declspec(property(get=get_Value)) KBuffer::SPtr const & Value;
-    __declspec(property(get=get_Lsn)) int64 Lsn;
+    __declspec(property(get=get_Lsn)) std::int64_t Lsn;
     __declspec(property(get=get_IsDelete)) bool IsDelete;
     
     wstring const & get_Type() const { return type_; }
     wstring const & get_Key() const { return key_; }
     KBuffer::SPtr const & get_Value() const { return value_; }
-    int64 get_Lsn() const { return lsn_; }
+    std::int64_t get_Lsn() const { return lsn_; }
     bool get_IsDelete() const { return isDelete_; }
 
 private:
     wstring type_;
     wstring key_;
     KBuffer::SPtr value_;
-    int64 lsn_;
+    std::int64_t lsn_;
     bool isDelete_;
 };
 

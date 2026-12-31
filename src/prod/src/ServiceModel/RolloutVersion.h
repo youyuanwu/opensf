@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include "Common/FabricSerialization.h"
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -24,18 +24,18 @@ namespace ServiceModel
     {
     public:
         RolloutVersion();
-        RolloutVersion(uint32 major, uint32 minor);
+        RolloutVersion(std::uint32_t major, std::uint32_t minor);
         RolloutVersion(RolloutVersion const & other);
         RolloutVersion(RolloutVersion && other);
         virtual ~RolloutVersion();
 
         static const RolloutVersion Zero;
 
-        __declspec(property(get=get_Major)) uint32 Major;
-        uint32 get_Major() const { return major_; }
+        __declspec(property(get=get_Major)) std::uint32_t Major;
+        std::uint32_t get_Major() const { return major_; }
 
-        __declspec(property(get=get_Minor)) uint32 Minor;
-        uint32 get_Minor() const { return minor_; }
+        __declspec(property(get=get_Minor)) std::uint32_t Minor;
+        std::uint32_t get_Minor() const { return minor_; }
 
         RolloutVersion NextMajor() const;
         RolloutVersion NextMinor() const;
@@ -63,7 +63,7 @@ namespace ServiceModel
         void FillEventData(Common::TraceEventContext & context) const;
 
     private:
-        uint32 major_;
-        uint32 minor_;
+        std::uint32_t major_;
+        std::uint32_t minor_;
     };
 }

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -15,9 +15,9 @@ namespace Hosting2
         DENY_COPY(ProcessActivationContext)
 
     public:
-        ProcessActivationContext(uint32 processId, std::wstring cgroupName = L"");
+        ProcessActivationContext(std::uint32_t processId, std::wstring cgroupName = L"");
 
-        static void CreateProcessActivationContext(uint32 processId, std::wstring cgroupName, ProcessActivationContextSPtr& activationContext);
+        static void CreateProcessActivationContext(std::uint32_t processId, std::wstring cgroupName, ProcessActivationContextSPtr& activationContext);
 
         ~ProcessActivationContext();
 
@@ -42,14 +42,14 @@ namespace Hosting2
         __declspec(property(get=get_DesktopHandle)) Common::DesktopHandleUPtr const & DesktopHandleObj;
         inline Common::DesktopHandleUPtr const & get_DesktopHandle() const { return desktopHandle_; };
 
-        __declspec(property(get=get_ProcessId)) uint32 ProcessId;
-        inline uint32 get_ProcessId() const { return processId_; };
+        __declspec(property(get=get_ProcessId)) std::uint32_t ProcessId;
+        inline std::uint32_t get_ProcessId() const { return processId_; };
 
         __declspec(property(get = get_ContainerId)) std::wstring ContainerId;
         inline std::wstring get_ContainerId() const { return containerId_; };
 
-        __declspec(property(get = get_DebuggerProcessId)) uint32 DebuggerProcessId;
-        inline uint32 get_DebuggerProcessId() const { return debuggerProcId_; };
+        __declspec(property(get = get_DebuggerProcessId)) std::uint32_t DebuggerProcessId;
+        inline std::uint32_t get_DebuggerProcessId() const { return debuggerProcId_; };
 
         __declspec(property(get = get_DebuggerThreadHandle)) Common::HandleUPtr const & DebuggerThreadHandle;
         inline Common::HandleUPtr const & get_DebuggerThreadHandle() const { return debuggerThreadHandle_; };
@@ -66,7 +66,7 @@ namespace Hosting2
         __declspec(property(get=get_CgroupName)) std::wstring const & CgroupName;
         inline std::wstring const & get_CgroupName() const { return cgroupName_; }
 
-        virtual Common::ErrorCode TerminateAndCleanup(bool processGracefulExited, uint uExitCode);
+        virtual Common::ErrorCode TerminateAndCleanup(bool processGracefulExited, unsigned int uExitCode);
         virtual Common::ErrorCode ResumeProcess();
 
     private:
@@ -78,8 +78,8 @@ namespace Hosting2
         Common::WorkstationHandleUPtr const workstationHandle_;
         Common::DesktopHandleUPtr const desktopHandle_;
         std::wstring containerId_;
-        uint32 processId_;
-        uint32 debuggerProcId_;
+        std::uint32_t processId_;
+        std::uint32_t debuggerProcId_;
         Common::ProcessHandleUPtr const debuggerProcessHandle_;
         Common::HandleUPtr const debuggerThreadHandle_;
         ProcessConsoleRedirectorSPtr processStdoutRedirector_;

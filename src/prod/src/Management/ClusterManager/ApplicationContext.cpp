@@ -6,7 +6,6 @@
 #include "ServiceModel/ApplicationStatus.h"
 #include <map>
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "RolloutContextType.h"
 #include "RolloutStatus.h"
 #include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
@@ -148,7 +147,7 @@ ApplicationContext::ApplicationContext(
     ClientRequestSPtr const & clientRequest,
     Common::NamingUri const & appName,
     ServiceModelApplicationId const & appId,
-    uint64 globalInstanceCount,
+    std::uint64_t globalInstanceCount,
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
     std::wstring const & appManifestId,
@@ -188,7 +187,7 @@ ApplicationContext::ApplicationContext(
     Store::ReplicaActivityId const &replicaActivityId,
     Common::NamingUri const & appName,
     ServiceModelApplicationId const & appId,
-    uint64 globalInstanceCount,
+    std::uint64_t globalInstanceCount,
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
     std::wstring const & appManifestId,
@@ -337,12 +336,12 @@ bool ApplicationContext::CanAcceptUpgrade(
     return false;
 }
 
-void ApplicationContext::SetApplicationVersion(uint64 applicationVersion)
+void ApplicationContext::SetApplicationVersion(std::uint64_t applicationVersion)
 {
     applicationVersion_ = applicationVersion;
 }
 
-void ApplicationContext::SetApplicationAndTypeVersion(uint64 applicationVersion, ServiceModelVersion const & version)
+void ApplicationContext::SetApplicationAndTypeVersion(std::uint64_t applicationVersion, ServiceModelVersion const & version)
 {
     applicationVersion_ = applicationVersion;
     appTypeVersion_ = version;
@@ -382,7 +381,7 @@ wstring ApplicationContext::GetKeyPrefix(ServiceModelApplicationId const & appId
     return temp;
 }
 
-ErrorCode ApplicationContext::SetUpgradePending(Store::StoreTransaction const & storeTx, uint64 packageInstance) 
+ErrorCode ApplicationContext::SetUpgradePending(Store::StoreTransaction const & storeTx, std::uint64_t packageInstance)
 { 
     isUpgrading_ = true; 
 
@@ -394,7 +393,7 @@ ErrorCode ApplicationContext::SetUpgradePending(Store::StoreTransaction const & 
     return this->UpdateStatus(storeTx, RolloutStatus::Pending);
 }
 
-ErrorCode ApplicationContext::SetUpgradeComplete(Store::StoreTransaction const & storeTx, uint64 packageInstance) 
+ErrorCode ApplicationContext::SetUpgradeComplete(Store::StoreTransaction const & storeTx, std::uint64_t packageInstance)
 { 
     isUpgrading_ = false; 
     packageInstance_ = packageInstance; 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class VersionedCuid
@@ -24,7 +26,7 @@ namespace Reliability
         {
         }
 
-        VersionedCuid(ConsistencyUnitId const & cuid, int64 version, GenerationNumber const & generation)
+        VersionedCuid(ConsistencyUnitId const & cuid, std::int64_t version, GenerationNumber const & generation)
           : consistencyUnitVersion_(version)
           , cuid_(cuid)
           , generation_(generation)
@@ -34,8 +36,8 @@ namespace Reliability
         __declspec(property(get=get_Cuid)) ConsistencyUnitId const & Cuid;
         ConsistencyUnitId const get_Cuid() const { return cuid_; }
 
-        __declspec(property(get=get_ConsistencyUnitVersion)) int64 const & Version;
-        int64 const & get_ConsistencyUnitVersion() const { return consistencyUnitVersion_; }
+        __declspec(property(get=get_ConsistencyUnitVersion)) std::int64_t const & Version;
+        std::int64_t const & get_ConsistencyUnitVersion() const { return consistencyUnitVersion_; }
         
         __declspec(property(get=get_Generation)) GenerationNumber const & Generation;
         GenerationNumber const & get_Generation() const { return generation_; }
@@ -46,7 +48,7 @@ namespace Reliability
         }
     
     private:
-        int64 consistencyUnitVersion_;
+        std::int64_t consistencyUnitVersion_;
         ConsistencyUnitId cuid_;
         GenerationNumber generation_;
     };

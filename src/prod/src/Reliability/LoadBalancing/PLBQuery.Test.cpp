@@ -159,7 +159,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"Metric1/100")));
 
         // Deactivate one node and leave it UP
@@ -170,7 +170,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"Metric1/100")));
 
         fm_->RefreshPLB(Stopwatch::Now());
@@ -237,7 +237,7 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
+            map<wstring, unsigned int>(),
             CreateCapacities(L"Metric1/150,Metric2/100")));
 
         plb.UpdateNode(CreateNodeDescriptionWithPlacementConstraintAndCapacity(3, L"Metric1/150", move(node3Properties)));
@@ -400,8 +400,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
 
         wstring applicationName = wformatString("{0}Application", testName);
-        uint maxNodes = 3;
-        uint minNodes = 0;
+        unsigned int maxNodes = 3;
+        unsigned int minNodes = 0;
         plb.UpdateApplication(ApplicationDescription(wstring(applicationName),
             std::map<std::wstring, ApplicationCapacitiesDescription> (),
             minNodes,
@@ -469,8 +469,8 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         wstring applicationName = wformatString("{0}Application", testName);
-        uint maxNodes = 3;
-        uint minNodes = 0;
+        unsigned int maxNodes = 3;
+        unsigned int minNodes = 0;
         plb.UpdateApplication(ApplicationDescription(wstring(applicationName),
             std::map<std::wstring, ApplicationCapacitiesDescription>(),
             minNodes,
@@ -526,8 +526,8 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         wstring applicationName = wformatString("{0}Application", testName);
-        uint maxNodes = 3;
-        uint minNodes = 2;
+        unsigned int maxNodes = 3;
+        unsigned int minNodes = 2;
         plb.UpdateApplication(ApplicationDescription(wstring(applicationName),
             std::map<std::wstring, ApplicationCapacitiesDescription>(),
             minNodes,
@@ -598,7 +598,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(4));
 
         wstring applicationName = wformatString("{0}Application", testName);
-        uint maxNodes = 3;
+        unsigned int maxNodes = 3;
         plb.UpdateApplication(ApplicationDescription(wstring(applicationName), std::map<std::wstring, ApplicationCapacitiesDescription>(), maxNodes));
 
         wstring testType = wformatString("{0}Type", testName);
@@ -666,7 +666,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(4));
 
         wstring applicationName = wformatString("{0}Application", testName);
-        uint maxNodes = 3;
+        unsigned int maxNodes = 3;
 
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(wstring(applicationName), maxNodes, CreateApplicationCapacities(L"CPU/30/10/0,Memory/6000/1000/0")));
 
@@ -697,8 +697,8 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyApplicationLoadQuery(queryResult, L"Memory", 3000);
 
         // Report load for two of two primaries
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, L"CPU", 7, std::map<Federation::NodeId, uint>()));
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, serviceName, L"Memory", 999, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, L"CPU", 7, std::map<Federation::NodeId, unsigned int>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, serviceName, L"Memory", 999, std::map<Federation::NodeId, unsigned int>()));
         plb.ProcessPendingUpdatesPeriodicTask();
         fm_->RefreshPLB(Stopwatch::Now());
         fm_->RefreshPLB(Stopwatch::Now());
@@ -730,7 +730,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateNode(CreateNodeDescription(4));
 
         wstring applicationName = wformatString("{0}Application", testName);
-        uint maxNodes = 3;
+        unsigned int maxNodes = 3;
         // There is no application at the beginning.
 
         wstring testType = wformatString("{0}Type", testName);

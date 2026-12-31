@@ -55,7 +55,7 @@ IOMonitor::IOMonitor(
         TracePartitionId,
         ReplicaId,
         L"IOMonitor",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 IOMonitor::~IOMonitor()
@@ -64,7 +64,7 @@ IOMonitor::~IOMonitor()
         TracePartitionId,
         ReplicaId,
         L"IOMonitor",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 IOMonitor::SPtr IOMonitor::Create(

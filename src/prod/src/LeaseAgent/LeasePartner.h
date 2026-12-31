@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace LeaseWrapper
 {
     namespace LeaseStates 
@@ -33,7 +35,7 @@ namespace LeaseWrapper
             std::wstring const & remoteId,
             std::wstring const & remoteFaultDomain,
             std::wstring const & remoteLeaseAgentAddress,
-            int64 remoteLeaseAgentInstance);
+            std::int64_t remoteLeaseAgentInstance);
 
         Common::AsyncOperationSPtr Establish(
             LEASE_DURATION_TYPE leaseTimeoutType,
@@ -60,7 +62,7 @@ namespace LeaseWrapper
 
         void OnArbitration();
 
-        void EstablishAfterArbitration(int64 remoteLeaseAgentInstance);
+        void EstablishAfterArbitration(std::int64_t remoteLeaseAgentInstance);
 
         void Abort();
 
@@ -78,7 +80,7 @@ namespace LeaseWrapper
         std::wstring remoteId_; // The id of the remote node with which the lease is to be established.
         std::wstring remoteFaultDomain_;
         std::wstring remoteLeaseAgentAddress_; // The address of the lease agent of the remote node.
-        int64 remoteLeaseAgentInstanceId_; // Remote lease agent instance.
+        std::int64_t remoteLeaseAgentInstanceId_; // Remote lease agent instance.
         LEASE_DURATION_TYPE durationType_;
 
         LeaseStates::Enum state_; // The state of the lease.        

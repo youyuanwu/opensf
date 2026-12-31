@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTime.h"
+#include <cstdint>
 #include "Common/Global.h"
 #include "Common/StringUtility.h"
 #include "Common/TextTraceWriter.h"
@@ -25,8 +26,8 @@ using namespace ReliabilityUnitTest;
 
 void ReliabilityUnitTest::BusyWaitUntil(
     std::function<bool ()> processor, 
-    uint32 pollTimeoutInMs,
-    uint32 waitTimeoutInMs)
+    std::uint32_t pollTimeoutInMs,
+    std::uint32_t waitTimeoutInMs)
 {
     DateTime start = DateTime::Now();
 

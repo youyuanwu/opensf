@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStore::SimpleTransaction : public TransactionBase
@@ -19,7 +21,7 @@ namespace Store
 
         virtual ~SimpleTransaction();
 
-        uint64 get_MigrationTxKey() const override { return parent_.MigrationTxKey; }
+        std::uint64_t get_MigrationTxKey() const override { return parent_.MigrationTxKey; }
         
         bool get_IsEnumerationSupported() const override { return false; };
 

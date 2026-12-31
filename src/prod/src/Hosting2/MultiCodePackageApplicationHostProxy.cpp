@@ -1244,7 +1244,7 @@ void MultiCodePackageApplicationHostProxy::NotifyTermination(
         return;
     }
 
-    uint32 exitCode = static_cast<uint32>(exitCode_.load());
+    std::uint32_t exitCode = static_cast<std::uint32_t>(exitCode_.load());
     bool terminatedExternally = terminatedExternally_.load();
     for (auto iter = hostedCodePackages.cbegin(); iter != hostedCodePackages.cend(); ++iter)
     {

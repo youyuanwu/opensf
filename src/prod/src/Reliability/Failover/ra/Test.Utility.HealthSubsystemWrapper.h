@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -21,8 +23,8 @@ namespace Reliability
                     }
 
                     Reliability::FailoverUnitId FTId;
-                    uint64 ReplicaId;
-                    uint64 InstanceId;
+                    std::uint64_t ReplicaId;
+                    std::uint64_t InstanceId;
                     Health::ReplicaHealthEvent::Enum Type;
                     bool IsStateful;
                     Health::HealthReportDescriptorBase const & Descriptor;
@@ -40,8 +42,8 @@ namespace Reliability
                     Health::ReplicaHealthEvent::Enum type,
                     Reliability::FailoverUnitId const & ftId,
                     bool isStateful,
-                    uint64 replicaId,
-                    uint64 instanceId,
+                    std::uint64_t replicaId,
+                    std::uint64_t instanceId,
                     Health::HealthReportDescriptorBase const & descriptor) override
                 {
                     ReplicaHealthEventInfo info (std::move(descriptor));
@@ -80,8 +82,8 @@ namespace Reliability
                     Health::ReplicaHealthEvent::Enum ,
                     Reliability::FailoverUnitId const & ,
                     bool ,
-                    uint64 ,
-                    uint64 ,
+                    std::uint64_t ,
+                    std::uint64_t ,
                     Health::HealthReportDescriptorBase const &) override
                 {
                     return Common::ErrorCodeValue::Success;
