@@ -1,11 +1,10 @@
 #include "KtlFile.h"
-#include <fcntl.h>
-#include <sys/stat.h>
 
 import std;
-import opensf.os.error;
+import opensf.os.file;
 
 namespace fs = std::filesystem;
+namespace os = opensf::os;
 
 namespace
 {
@@ -15,20 +14,15 @@ namespace
 
     std::error_code attributes(const fs::path& path, FileMetadata& result)
     {
-        struct stat info;
-        if (stat(path.c_str(), &info) != 0) { return opensf::os::errno_code(); }
-        auto timestamp = [](timespec time)
-        {
-            using namespace std::chrono;
-            return FileMetadata::Timestamp{seconds{time.tv_sec}} + nanoseconds{time.tv_nsec};
-        };
+        auto info = os::storage_info(path);
+        if (!info) { return info.error(); }
         result = {
-            .lastAccess = timestamp(info.st_atim),
-            .lastWrite = timestamp(info.st_mtim),
-            .lastChange = timestamp(info.st_ctim),
-            .allocatedBytes = static_cast<std::uint64_t>(info.st_blocks) * 512,
-            .sizeBytes = static_cast<std::uint64_t>(info.st_size),
-            .isDirectory = S_ISDIR(info.st_mode),
+            .lastAccess = info->accessed,
+            .lastWrite = info->modified,
+            .lastChange = info->changed,
+            .allocatedBytes = info->allocated,
+            .sizeBytes = info->size,
+            .isDirectory = info->directory,
         };
         return {};
     }
@@ -77,8 +71,7 @@ namespace
             {
             case Action::CreateDirectory:
                 // Preserve 0775 before umask, without a create-then-chmod race.
-                if (mkdir(path_.c_str(), 0775) != 0) { return opensf::os::errno_code(); }
-                return {};
+                return os::create_directory(path_, fs::perms::all & ~fs::perms::others_write);
             case Action::Remove:
                 if (fs::remove(path_, error)) { return {}; }
                 return error ? error : std::make_error_code(std::errc::no_such_file_or_directory);
@@ -89,12 +82,7 @@ namespace
             case Action::Attributes:
                 return attributes(path_, *attributes_);
             case Action::Rename:
-                if (renameat2(AT_FDCWD, path_.c_str(), AT_FDCWD, destination_.c_str(),
-                              overwrite_ ? 0 : RENAME_NOREPLACE) != 0)
-                {
-                    return opensf::os::errno_code();
-                }
-                return {};
+                return overwrite_ ? os::rename_replace(path_, destination_) : os::rename_no_replace(path_, destination_);
             }
             return std::make_error_code(std::errc::invalid_argument);
         }

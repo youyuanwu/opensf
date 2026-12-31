@@ -1,9 +1,7 @@
 #include "KtlNativeFile.h"
-#include <cstdio>
-#include <sys/stat.h>
 
 import std;
-import opensf.os.error;
+import opensf.os.file;
 
 namespace ktl::file
 {
@@ -41,26 +39,26 @@ namespace ktl::file
 
     std::expected<utf16::string, std::error_code> read_text(const fs::path& path, std::size_t maximumBytes)
     {
-        std::unique_ptr<std::FILE, decltype(&std::fclose)> input(std::fopen(path.c_str(), "rbe"), &std::fclose);
-        if (!input) { return std::unexpected(opensf::os::errno_code()); }
-        struct stat info;
-        if (fstat(fileno(input.get()), &info) != 0)
-        {
-            return std::unexpected(opensf::os::errno_code());
-        }
-        if (S_ISDIR(info.st_mode)) { return std::unexpected(std::make_error_code(std::errc::is_a_directory)); }
+        auto input = opensf::os::file::open(path);
+        if (!input) { return std::unexpected(input.error()); }
+        auto size = input->size();
+        if (!size) { return std::unexpected(size.error()); }
         constexpr auto width = sizeof(utf16::code_unit);
-        if (std::cmp_less(info.st_size, width) || std::cmp_greater(info.st_size, maximumBytes))
+        if (*size < width || *size > maximumBytes)
         {
             return std::unexpected(std::make_error_code(std::errc::file_too_large));
         }
         // Read directly into the final buffer for BOM-tagged UTF-16.
-        auto bytes = static_cast<std::size_t>(info.st_size);
+        auto bytes = static_cast<std::size_t>(*size);
         utf16::string buffer((bytes + width - 1) / width, L'\0');
-        if (std::fread(buffer.data(), 1, bytes, input.get()) != bytes)
+        // KTL distinguishes premature EOF (file_invalid) from a device I/O error.
+        auto remaining = std::as_writable_bytes(std::span(buffer)).first(bytes);
+        while (!remaining.empty())
         {
-            if (std::ferror(input.get())) { return std::unexpected(opensf::os::errno_code()); }
-            return std::unexpected(std::make_error_code(std::errc::bad_message));
+            auto count = input->read(remaining);
+            if (!count) { return std::unexpected(count.error()); }
+            if (!*count) { return std::unexpected(std::make_error_code(std::errc::bad_message)); }
+            remaining = remaining.subspan(*count);
         }
         if (buffer.front() == L'\ufeff')
         {

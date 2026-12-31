@@ -66,6 +66,13 @@ namespace opensf::os
         return fs::path(std::move(buffer));
     }
 
+    std::error_code create_directory(fs::path const & path, fs::perms)
+    {
+        std::error_code error;
+        if (fs::create_directory(path, error)) { return {}; }
+        return error ? error : std::make_error_code(std::errc::file_exists);
+    }
+
     std::error_code remove_directory(fs::path const & path, bool recursive, bool clear_read_only)
     {
         if (::PathIsRootW(path.c_str())) { return std::make_error_code(std::errc::invalid_argument); }
@@ -127,14 +134,36 @@ namespace opensf::os
         return error;
     }
 
+    static file_timestamp timestamp(std::int64_t ticks)
+    {
+        using tick = std::chrono::duration<std::int64_t, std::ratio<1, 10000000>>;
+        return file_timestamp(tick(ticks - 116444736000000000LL));
+    }
+
+    std::expected<file_storage_info, std::error_code> storage_info(fs::path const & path)
+    {
+        auto handle = ::CreateFileW(path.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        if (handle == INVALID_HANDLE_VALUE) { return std::unexpected(file_error()); }
+        FILE_BASIC_INFO basic{};
+        FILE_STANDARD_INFO standard{};
+        auto ok = ::GetFileInformationByHandleEx(handle, FileBasicInfo, &basic, sizeof(basic)) &&
+                  ::GetFileInformationByHandleEx(handle, FileStandardInfo, &standard, sizeof(standard));
+        auto error = ok ? std::error_code{} : file_error();
+        ::CloseHandle(handle);
+        if (error) { return std::unexpected(error); }
+        return file_storage_info{static_cast<std::uint64_t>(standard.EndOfFile.QuadPart),
+            static_cast<std::uint64_t>(standard.AllocationSize.QuadPart), timestamp(basic.LastAccessTime.QuadPart),
+            timestamp(basic.LastWriteTime.QuadPart), timestamp(basic.ChangeTime.QuadPart), standard.Directory != FALSE};
+    }
+
     std::expected<file_metadata, std::error_code> metadata(fs::path const & path)
     {
         WIN32_FILE_ATTRIBUTE_DATA data{};
         if (!::GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data)) { return std::unexpected(file_error()); }
-        auto timestamp = [](FILETIME time) {
+        auto from_filetime = [](FILETIME time) {
             auto ticks = (static_cast<std::int64_t>(time.dwHighDateTime) << 32) | time.dwLowDateTime;
-            using tick = std::chrono::duration<std::int64_t, std::ratio<1, 10000000>>;
-            return file_timestamp(tick(ticks - 116444736000000000LL));
+            return timestamp(ticks);
         };
         auto flags = data.dwFileAttributes;
         return file_metadata{
@@ -142,7 +171,7 @@ namespace opensf::os
             (flags & FILE_ATTRIBUTE_REPARSE_POINT) != 0, (flags & FILE_ATTRIBUTE_READONLY) != 0,
             static_cast<std::uint32_t>(flags & ~(FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_READONLY)),
             (static_cast<std::uint64_t>(data.nFileSizeHigh) << 32) | data.nFileSizeLow,
-            timestamp(data.ftCreationTime), timestamp(data.ftLastAccessTime), timestamp(data.ftLastWriteTime)};
+            from_filetime(data.ftCreationTime), from_filetime(data.ftLastAccessTime), from_filetime(data.ftLastWriteTime)};
     }
 
     std::error_code set_file_attributes(fs::path const & path, bool read_only, std::uint32_t extra)

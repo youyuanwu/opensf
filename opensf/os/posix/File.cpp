@@ -38,6 +38,12 @@ namespace opensf::os
         return fs::path(path && !path->empty() ? *path : "/tmp");
     }
 
+    std::error_code create_directory(fs::path const & path, fs::perms permissions)
+    {
+        if (::mkdir(path.c_str(), static_cast<mode_t>(permissions)) == 0) { return {}; }
+        return {errno, std::generic_category()};
+    }
+
     std::error_code remove_directory(fs::path const & path, bool recursive, bool)
     {
         std::error_code error;
@@ -90,6 +96,24 @@ namespace opensf::os
         return glob.find_first_not_of('*', j) == glob.npos;
     }
 
+    static file_timestamp timestamp(timespec time)
+    {
+        return file_timestamp(std::chrono::seconds(time.tv_sec)) + std::chrono::nanoseconds(time.tv_nsec);
+    }
+
+    std::expected<file_storage_info, std::error_code> storage_info(fs::path const & path)
+    {
+        struct stat info;
+        if (::stat(path.c_str(), &info) != 0) { return std::unexpected(std::error_code(errno, std::generic_category())); }
+        return file_storage_info{static_cast<std::uint64_t>(info.st_size), static_cast<std::uint64_t>(info.st_blocks) * 512,
+#if defined(__APPLE__)
+            timestamp(info.st_atimespec), timestamp(info.st_mtimespec), timestamp(info.st_ctimespec),
+#else
+            timestamp(info.st_atim), timestamp(info.st_mtim), timestamp(info.st_ctim),
+#endif
+            S_ISDIR(info.st_mode)};
+    }
+
     std::expected<file_metadata, std::error_code> metadata(fs::path const & path)
     {
         struct stat info;
@@ -97,9 +121,6 @@ namespace opensf::os
         std::error_code error;
         auto symlink = fs::is_symlink(path, error);
         if (error) { return std::unexpected(error); }
-        auto timestamp = [](timespec time) {
-            return file_timestamp(std::chrono::seconds(time.tv_sec)) + std::chrono::nanoseconds(time.tv_nsec);
-        };
         auto type = S_ISDIR(info.st_mode) ? fs::file_type::directory :
             S_ISREG(info.st_mode) ? fs::file_type::regular : fs::file_type::unknown;
         bool read_only = (info.st_mode & (S_IRUSR | S_IWUSR)) == S_IRUSR;

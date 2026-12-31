@@ -1880,8 +1880,8 @@ retain their throwing string conversions.
 `std::error_code` for filesystem failures and `std::expected` for fallible
 values. Translate to `ktl::StatusCode` at the KTL interface, not in the native
 helpers. Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
-failures. `KTextFile` reads a binary
-file through a scoped `std::FILE`, decodes UTF-8 once or reads BOM-tagged
+failures. `KTextFile` opens and sizes the file through `opensf::os::file`,
+decodes UTF-8 once or reads BOM-tagged
 UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
 Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return
 `std::vector<std::byte>`. `ReadRawBinary` copies all
@@ -1892,12 +1892,13 @@ UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
 entry points use the same Linux implementation. Directory enumeration returns
 `std::vector<std::wstring>` names of regular files or directories, without
 following symlinks. `QueryFullFileAttributes` and its coroutine counterpart
-follow symlinks using `stat` and leave the result unchanged on failure.
+follow symlinks using `opensf::os::storage_info` and leave the result unchanged on failure.
 `KVolumeNamespace::FileMetadata` reports logical and allocated bytes, a
 directory flag, and Unix access, write and status-change times. The change
 time is not a creation time. Removal is nonrecursive.
-`mkdir` retains the requested 0775 mode before umask, and
-`renameat2` supports atomic no-overwrite renames.
+`opensf::os::create_directory` applies mode 0775 before umask on Linux.
+Renames use `opensf::os::rename_replace` or `opensf::os::rename_no_replace`
+so the no-overwrite decision remains atomic.
 
 `KBlockFile` and the physical logger copy path views before queuing work.
 The logger keeps the existing UTF-16 master-block fields, including the

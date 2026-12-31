@@ -85,6 +85,22 @@ int main(int argc, char ** argv)
         expect(owner->read(byte) == 1u && byte[0] == std::byte{'c'});
     };
 
+    "StorageInfoForDirectoriesAndFiles"_test = []
+    {
+        file_fixture test;
+        expect(!os::storage_info(test.path));
+        expect(!os::create_directory(test.path, fs::perms::owner_all)) << fatal;
+        expect(os::create_directory(test.path, fs::perms::owner_all) == std::errc::file_exists);
+        auto directory = os::storage_info(test.path);
+        expect(directory && directory->directory);
+
+        auto path = test.directory / "other";
+        std::ofstream(path) << "data";
+        auto file = os::storage_info(path);
+        expect(file && !file->directory && file->size == 4u) << fatal;
+        expect(file->modified == os::to_system_time(fs::last_write_time(path)));
+    };
+
     "DirectoryReplacementAndRemoval"_test = []
     {
         file_fixture test;

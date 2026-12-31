@@ -17,6 +17,7 @@ namespace opensf::os
     std::filesystem::path native_path(std::filesystem::path path);
     std::expected<std::filesystem::path, std::error_code> qualify_path(std::filesystem::path const & path);
     std::expected<std::filesystem::path, std::error_code> temporary_directory();
+    std::error_code create_directory(std::filesystem::path const & path, std::filesystem::perms permissions);
     std::error_code remove_directory(std::filesystem::path const & path, bool recursive, bool clear_read_only);
     std::error_code replace_directory(std::filesystem::path const & source, std::filesystem::path const & destination);
     std::error_code rename_no_replace(std::filesystem::path const & source, std::filesystem::path const & destination);
@@ -44,6 +45,19 @@ namespace opensf::os
     };
 
     std::expected<file_metadata, std::error_code> metadata(std::filesystem::path const & path);
+
+    // Follow links and report storage allocation and status change, not creation time.
+    struct file_storage_info
+    {
+        std::uint64_t size;
+        std::uint64_t allocated;
+        file_timestamp accessed;
+        file_timestamp modified;
+        file_timestamp changed;
+        bool directory;
+    };
+
+    std::expected<file_storage_info, std::error_code> storage_info(std::filesystem::path const & path);
     std::error_code set_file_attributes(std::filesystem::path const & path, bool read_only, std::uint32_t extra_attributes);
     std::error_code unlink_file(std::filesystem::path const & path, bool clear_read_only);
     std::error_code replace_file(std::filesystem::path const & original, std::filesystem::path const & replacement,

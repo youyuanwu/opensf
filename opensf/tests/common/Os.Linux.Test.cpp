@@ -28,6 +28,17 @@ int main()
         expect(diagnostics.contains("fsuid=") && diagnostics.contains("fsgid="));
     };
 
+    "DirectoryCreationAppliesModeBeforeUmask"_test = []
+    {
+        file_fixture test;
+        auto mask = ::umask(0021);
+        auto error = os::create_directory(test.path, fs::perms::all & ~fs::perms::others_write);
+        ::umask(mask);
+        expect(!error) << fatal;
+        struct stat info{};
+        expect(::stat(test.path.c_str(), &info) == 0 && (info.st_mode & 0777) == 0754);
+    };
+
     "FileOpenWithPermissions"_test = []
     {
         file_fixture test;
