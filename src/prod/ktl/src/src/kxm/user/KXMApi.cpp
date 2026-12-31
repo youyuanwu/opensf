@@ -163,7 +163,7 @@ std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(KXMHandle devic
     if (device == KXM_USER_EMULATION_FD)
     {
         auto& queue = *static_cast<UserCompletionQueue*>(port);
-        return std::get<IoCompletion>(queue.Take());
+        return queue.Take();
     }
     auto event = GetQueuedCompletionStatusK(device, port, timeout);
     if (!event) { return std::unexpected(event.error()); }

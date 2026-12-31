@@ -71,12 +71,6 @@ set( FULL_SOURCES
     ../KTpl.cpp
     ../kfilestream.cpp
 
-    # KXM APIs used by kthreadpool
-    ../kxm/user/KXMApi.cpp
-    ../kxm/user/KXMApiUser.cpp
-    ../kxm/user/KXMApiKernel.cpp
-    ../kxm/user/KxmCompletionQueue.cpp
-
     ../kthreadpool.cpp
 
     ../knetworkendpoint.cpp
@@ -94,8 +88,6 @@ set_source_files_properties(../KtlAsyncFile.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
 
 include_directories("../../inc")
-include_directories("../kxm/common/")
-include_directories("../kxm/user/inc")
 
 ################################### KTL CORE ##################################
 find_package(stduuid CONFIG REQUIRED)

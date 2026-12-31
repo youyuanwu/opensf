@@ -55,10 +55,10 @@ if (BUILD_SF_NATIVE)
 
     # Exercise the public thread and event names after ktl.h removes private PAL macros.
     target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
+    target_link_options(KThreadingTest PRIVATE "LINKER:--wrap=sched_setaffinity")
     target_sources(KCoreTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KStatusInterop.cpp")
-    target_include_directories(KCompletionQueueTest PRIVATE ../src/kxm/common ../src/kxm/user/inc)
     target_link_options(KCompletionQueueTest PRIVATE "LINKER:--wrap=open" "LINKER:--wrap=ioctl")
-    target_link_libraries(KCompletionQueueTest PRIVATE opensf::os_module)
+    target_link_libraries(KCompletionQueueTest PRIVATE ${lib_KxmUser} opensf::os_module)
     target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser} opensf::os_module)
     target_compile_definitions(KTextTest PRIVATE OPENSF_KTL_LTTNG=$<BOOL:${OPENSF_KTL_LTTNG}>)
     if(OPENSF_KTL_LTTNG)

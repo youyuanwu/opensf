@@ -8,6 +8,19 @@
 
 import std;
 
+static std::atomic<unsigned> failPin{0};
+
+extern "C" int __real_sched_setaffinity(pid_t, std::size_t, const cpu_set_t*);
+extern "C" int __wrap_sched_setaffinity(pid_t pid, std::size_t size, const cpu_set_t* mask)
+{
+    if (failPin && --failPin == 0)
+    {
+        errno = EINVAL;
+        return -1;
+    }
+    return __real_sched_setaffinity(pid, size, mask);
+}
+
 static void CheckLocks()
 {
     ktl::TrackedMutex lock;
@@ -120,6 +133,12 @@ static void CheckWorkerAffinity()
     };
 
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    // Fail the second worker when possible. Creation must join any worker already waiting for work.
+    KThreadPool::SPtr failed;
+    failPin = first == last ? 1 : 2;
+    KInvariant(KThreadPool::Create(failed, allocator, KTL_TAG_TEST, 2) == ktl::status::unsuccessful);
+    KInvariant(!failed && failPin == 0);
+
     for (std::uint32_t limit : {0u, 1u})
     {
         KThreadPool::SPtr pool;

@@ -186,6 +186,11 @@ static void CheckUserTransfers()
     auto file = KXMCreateFile(emulated, fd, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != opensf::win32::InvalidHandleValue && port);
     KInvariant(flags == KXMFLAG_USE_FILESYSTEM_ONLY);
+    auto& pool = KtlSystem::GetDefaultKtlSystem().DefaultThreadPool();
+    void* registration = nullptr;
+    auto callback = [](void*, OVERLAPPED*, std::uint32_t, std::uint32_t) { KInvariant(false); };
+    KInvariant(pool.RegisterIoCompletionCallback(file, callback, nullptr, &registration) == ktl::status::not_supported);
+    KInvariant(!registration);
     KInvariant(KXMCreateIoCompletionPort(emulated, file, port, UINTPTR_MAX, 1) == port);
     KInvariant(!KXMCreateIoCompletionPort(emulated, file, port, 0, 1));
     KInvariant(opensf::os::last_error() == opensf::win32::AlreadyAssigned);
@@ -234,7 +239,8 @@ static void CheckUserTransfers()
     file = KXMCreateFile(emulated, source, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != opensf::win32::InvalidHandleValue);
     KInvariant(KXMCreateIoCompletionPort(emulated, file, port, 42, 1) == port);
-    KInvariant(dup2(device, source) == source);
+    int replacement = open("/dev/null", O_RDONLY | O_CLOEXEC);
+    KInvariant(replacement >= 0 && dup2(replacement, source) == source && close(replacement) == 0);
     KInvariant(KXMReadFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
     result = ktl::kxm::Take(emulated, port, opensf::win32::Infinite);
     KInvariant(result && result->Key == 42 && result->Bytes == page && request.Internal == STATUS_SUCCESS);
@@ -247,7 +253,9 @@ static void CheckCompletionErrors()
 {
     ktl::KxmDevice shared;
     auto port = KXMCreateIoCompletionPort(shared.Get(), opensf::win32::InvalidHandleValue, nullptr, 0, 1);
-    KInvariant(port && KXMRegisterCompletionThread(shared.Get(), port));
+    failRegistration = 1;
+    KInvariant(port && !KXMRegisterCompletionThread(shared.Get(), port));
+    KInvariant(KXMRegisterCompletionThread(shared.Get(), port));
 
     auto invalid = ktl::kxm::Take(opensf::win32::InvalidHandleValue, port, 0);
     KInvariant(!invalid && invalid.error() == std::errc::bad_file_descriptor);
@@ -345,8 +353,7 @@ static void CheckDirectBlockTransfers()
         0, data, size)) == STATUS_SUCCESS);
     KInvariant(ktl::SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
 
-    // The caller still completes on its KTL system pool, without bouncing
-    // each packet through the dedicated pool's driver queue.
+    // The caller still completes on its KTL system pool.
     struct CopyCompletion : KSynchronizer
     {
         void OnCompletion(KAsyncContextBase*, KAsyncContextBase&) override
@@ -371,55 +378,29 @@ static void CheckDirectBlockTransfers()
     KInvariant(nextPort == portBefore && ioPosts == before && workPosts == workBefore);
 }
 
-static void CheckDriverQueue(KtlSystem& system)
+static void CheckDedicatedPool(KtlSystem& system)
 {
     auto& pool = system.DefaultThreadPool();
-    KThreadPool::SPtr failed;
-    failRegistration = pool.GetThreadCount() > 1 ? 2 : 1;
-    KInvariant(!ktl::status::succeeded(KThreadPool::Create(failed, system.NonPagedAllocator(), KTL_TAG_TEST, 2)));
-    KInvariant(!failed && ports.size() == 1);
-
     KAutoResetEvent done;
     KThreadPool::ParameterizedWorkItem<KAutoResetEvent&> work(
         done, [](KAutoResetEvent& event) { event.SetEvent(); });
     pool.QueueWorkItem(work);
     KInvariant(done.WaitUntilSet(5000));
 
-    ktl::KxmDevice shared;
-    std::uint32_t flags = KXMFLAG_USE_FILESYSTEM_ONLY;
-    auto file = KXMCreateFile(shared.Get(), device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
-    KInvariant(file != opensf::win32::InvalidHandleValue);
-    void* registration = nullptr;
-    auto callback = [](void* context, OVERLAPPED* request, std::uint32_t error, std::uint32_t bytes)
-    {
-        KInvariant(error == opensf::win32::IoDevice && bytes == 0);
-        KInvariant(static_cast<ktl::StatusCode>(request->Internal) == STATUS_UNEXPECTED_IO_ERROR);
-        static_cast<KAutoResetEvent*>(context)->SetEvent();
-    };
-    KInvariant(ktl::status::succeeded(pool.RegisterIoCompletionCallback(file, callback, &done, &registration)));
-    KXMHandle port;
-    std::uintptr_t key;
-    std::uint32_t workers;
-    KXMGetCompletionPortInfo(file, port, key, workers);
-    KInvariant(workers == pool.GetThreadCount());
-    OVERLAPPED request{};
-    request.Internal = STATUS_UNEXPECTED_IO_ERROR;
-    KInvariant(KXMPostQueuedCompletionStatus(shared.Get(), port, 0, key, &request));
-    KInvariant(done.WaitUntilSet(5000));
-    KInvariant(ktl::status::succeeded(KXMCloseFile(shared.Get(), file)));
-    pool.UnregisterIoCompletionCallback(registration);
+    KInvariant(device == -1 && ports.empty());
 }
 
 int main()
 {
     KInvariant(ktl::status::succeeded(KtlSystem::Initialize()));
-    CheckStandaloneQueue();
+    CheckDedicatedPool(KtlSystem::GetDefaultKtlSystem());
     CheckDirectBlockTransfers();
+    KInvariant(device == -1);
+    CheckStandaloneQueue();
     CheckUserTransfers();
     CheckCompletionErrors();
     CheckEventFileStatus();
     CheckFilesystemWithDriver();
-    CheckDriverQueue(KtlSystem::GetDefaultKtlSystem());
-    KtlSystem::Shutdown();
     KInvariant(ports.empty() && fcntl(device, F_GETFD) == -1 && errno == EBADF);
+    KtlSystem::Shutdown();
 }

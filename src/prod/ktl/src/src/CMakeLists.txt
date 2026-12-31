@@ -9,3 +9,6 @@ target_link_libraries(ktltrace PRIVATE objects_ktltrace)
 set_target_properties(ktltrace PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
 
 add_subdirectory(user)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_subdirectory(kxm/user EXCLUDE_FROM_ALL)
+endif()

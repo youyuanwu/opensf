@@ -23,6 +23,7 @@ add_executable(${exe_KXMBlockFileTest} ${SOURCES1})
 set_property(TARGET ${exe_KXMBlockFileTest} PROPERTY CXX_SCAN_FOR_MODULES ON)
 
 target_link_libraries(${exe_KXMBlockFileTest}
+  ${lib_KxmUser}
   opensf::os_module
   ${lib_ktlfull}
   ${lib_KtlLttng}
@@ -30,13 +31,12 @@ target_link_libraries(${exe_KXMBlockFileTest}
   ${CxxABI}
 )
 target_link_libraries(${exe_KXMBlockFilePerfTest}
+  ${lib_KxmUser}
   ${lib_ktlfull}
   ${lib_KtlLttng}
   ${Cxx}
   ${CxxABI}
 )
-#target_link_libraries(${exe_KXMBlockFileTest} ${lib_KxmUser})
-#target_link_libraries(${exe_KXMBlockFilePerfTest} ${lib_KxmUser})
 
 set_target_properties(${exe_KXMBlockFileTest} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${TEST_OUTPUT_DIR})

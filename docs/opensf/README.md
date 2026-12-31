@@ -1749,14 +1749,15 @@ SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
 deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
-Keep `KXMApi.h` and `KUShared.h` inside the KXM adapter and its driver
-tests. `KXMHandle` retains the `void*` ABI. The invalid handle and user
-emulation tokens remain `-1` and `-2`, respectively. `KThreadPool` uses
-`ktl::CompletionQueue` for work, stop messages and legacy I/O. Its legacy
-callback takes an opaque `ktl::IoRequest*` with the original C++ type
-identity. Keep the [request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
-inside the KXM adapter and its tests. `KBlockFile` packets contain neither
-driver requests nor KTL work items.
+Standalone Linux KXM callers link `KxmUser` explicitly. `ktlfull` does not
+link the adapter or open `/dev/sfkxm`. Keep `KXMApi.h`, `KUShared.h` and the
+[request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h) inside
+the adapter and its tests. `KXMHandle` retains the `void*` ABI. The invalid
+handle and user emulation tokens remain `-1` and `-2`, respectively.
+`KThreadPool` retains the legacy callback signature with an opaque
+`ktl::IoRequest*`, but registration returns `STATUS_NOT_SUPPORTED` and
+unregistration is a no-op. `KBlockFile` packets contain neither driver
+requests nor KTL work items.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
@@ -1785,7 +1786,7 @@ insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
 `check_modules.py` rejects SDK include paths, headers and module mappings
-in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, both SF logger
+in `ktlcore`, `ktlfull`, `KxmUser`, `KtlLoggerUser`, both SF logger
 shims and their tests, `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
@@ -2097,7 +2098,7 @@ Windows wait and I/O registrations use the
 [Windows callback adapter](../../src/prod/src/Common/ThreadpoolCallbacks.Windows.h).
 The [work adapter](../../opensf/threadpool/Work.cpp) supports Common callers
 that need reusable work handles. KTL posts directly to its own pool without
-Win32 work handles. Its system and dedicated I/O workers use `thread_local`
+Win32 work handles. Its system and dedicated workers use `thread_local`
 state for nested work. Detaching a system worker requeues pending local work
 before the caller can block.
 
@@ -2108,22 +2109,20 @@ Keep `JobQueue`, `BatchJobQueue` and `AsyncWorkJobQueue` independent of
 is zero and `opensf.os.process` for the thread ID in queue traces. The
 processor count is not the worker pool size.
 
-Each dedicated KTL pool owns a queue of work items, I/O completions and
-worker-stop messages. Workers drain nested work before taking the next
-global message. Without `/dev/sfkxm`, the queue is an in-process FIFO.
-With the driver, pools share the same open device. Workers
-register before reporting ready and unregister before the pool closes
-the driver queue. `KCompletionQueue` exercises the ioctl path with a
-simulated device, including registration failure and I/O errors.
+Each dedicated KTL pool uses an intrusive FIFO protected by a mutex and a
+counting semaphore. Workers drain nested work before taking the next global
+item. `KCompletionQueue` verifies that pool startup, work dispatch and block
+transfers do not open the simulated KXM device. It exercises the standalone
+adapter separately, including registration failure and I/O errors.
 
 On Linux, the dedicated KTL pool pins one worker per CPU in the creating
 thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
 The limit counts workers, not CPU IDs. Pool creation fails if the mask cannot
 be read or a worker cannot be pinned.
 
-The dedicated pool owns `std::jthread` workers. Only successfully registered
-workers receive stop messages. `Wait()` posts all stops before joining and
-uses `std::call_once` so concurrent callers wait for the same shutdown.
+The dedicated pool owns `std::jthread` workers. `Wait()` releases one extra
+permit per started worker so each exits on an empty queue, including after
+partial startup. `std::call_once` makes concurrent callers wait for the same shutdown.
 The IPC and DNS event loops join before releasing their descriptors.
 Block-file creation already runs on the blocking system pool and needs no
 extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
@@ -3876,7 +3875,7 @@ limits and outstanding writes independently of any external provider.
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
 `statemanager`, `TransactionalReplicator` and `TStore`. The in-process logger
-uses KTL's user-space I/O path when `/dev/sfkxm` is absent. Run the tests as a
+uses KTL's user-space I/O path regardless of `/dev/sfkxm`. Run the tests as a
 regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
 

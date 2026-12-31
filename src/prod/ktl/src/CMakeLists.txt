@@ -81,9 +81,6 @@ add_definitions(-D__SSSE3__)
 add_definitions(-D__SSE3__)
 #add_definitions(-DCONSOLE_TEST)
 
-# enable KXM
-add_definitions(-DUSE_KXM=1)
-
 if(EXISTS "/etc/debian_version")
   set(LINUX_DISTRIBUTION DEBIAN)
   add_definitions(-DLINUX_DISTRIB_DEBIAN)
@@ -96,6 +93,7 @@ message(STATUS "Distribution: ${LINUX_DISTRIBUTION}")
 if (BUILD_SF_NATIVE)
     set(lib_ktlcore ktlcore)
     set(lib_ktlfull ktlfull)
+    set(lib_KxmUser KxmUser)
     set(lib_KtlLoggerUser KtlLoggerUser)
     option(OPENSF_KTL_LTTNG "Emit KTL events through LTTng" ${LINUX})
     include_directories(inc linuxinc)
