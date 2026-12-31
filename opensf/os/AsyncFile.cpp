@@ -34,18 +34,18 @@ namespace opensf::os
         asio::random_access_file file;
         std::mutex mutex;
 
-        template<class Byte>
-        struct transfer : std::enable_shared_from_this<transfer<Byte>>
+        template<class Buffer>
+        struct transfer
         {
-            static constexpr bool reading = !std::is_const_v<Byte>;
-            using buffer = std::conditional_t<reading, asio::mutable_buffer, asio::const_buffer>;
+            static constexpr bool reading = std::is_same_v<Buffer, asio::mutable_buffer>;
 
             std::shared_ptr<state> owner;
             std::uint64_t offset;
             completion done;
             std::stop_token stop;
-            std::vector<buffer> storage;
-            std::span<buffer> remaining;
+            std::array<Buffer, 2> local;
+            std::unique_ptr<Buffer[]> overflow;
+            std::span<Buffer> remaining;
             std::size_t total = 0;
 #if defined(ASIO_HAS_IO_URING)
             // Asio queues same-direction requests per file object on Linux. Borrow
@@ -60,16 +60,26 @@ namespace opensf::os
             asio::random_access_file & stream = owner->file;
 #endif
 
-            transfer(std::shared_ptr<state> owner, std::uint64_t offset, std::span<std::span<Byte> const> buffers,
+            template<class Buffers>
+            transfer(std::shared_ptr<state> owner, std::uint64_t offset, Buffers buffers,
                 completion done, std::stop_token stop)
                 : owner(std::move(owner)), offset(offset), done(std::move(done)), stop(stop)
             {
-                storage.reserve(buffers.size());
+                if (buffers.size() > local.size()) { overflow = std::make_unique<Buffer[]>(buffers.size()); }
+                auto storage = overflow ? overflow.get() : local.data();
+                std::size_t count = 0;
                 for (auto bytes : buffers)
                 {
-                    if (!bytes.empty()) { storage.emplace_back(bytes.data(), bytes.size()); }
+                    if (!bytes.empty()) { storage[count++] = Buffer(bytes.data(), bytes.size()); }
                 }
-                remaining = storage;
+                remaining = {storage, count};
+            }
+
+            static void start(std::shared_ptr<state> const & owner, std::uint64_t offset, auto buffers,
+                completion done, std::stop_token stop)
+            {
+                auto op = std::make_shared<transfer>(owner, offset, buffers, std::move(done), stop);
+                asio::post(owner->pool, [op = std::move(op)] { run(op); });
             }
 
             void advance(std::size_t bytes)
@@ -84,12 +94,8 @@ namespace opensf::os
                 if (bytes) { remaining.front() += bytes; }
             }
 
-            void issue()
+            void issue(auto resume)
             {
-                auto resume = [self = this->shared_from_this()](std::error_code error, std::size_t bytes) {
-                    if (!error && !bytes) { error = reading ? asio::error::eof : std::make_error_code(std::errc::io_error); }
-                    self->run(error, bytes);
-                };
                 std::lock_guard lock(owner->mutex);
 #if defined(ASIO_HAS_IO_URING)
                 if (!stream.is_open()) { stream.assign(owner->file.native_handle()); }
@@ -98,23 +104,30 @@ namespace opensf::os
                 else { stream.async_write_some_at(offset, remaining, std::move(resume)); }
             }
 
-            void run(std::error_code error = {}, std::size_t bytes = 0)
+            static void run(std::shared_ptr<transfer> const & op, std::error_code error = {}, std::size_t bytes = 0)
             {
-                if (bytes) { advance(bytes); }
+                if (bytes) { op->advance(bytes); }
                 if (error == std::errc::interrupted) { error.clear(); }
-                if (!error && !remaining.empty())
+                if (!error && !op->remaining.empty())
                 {
-                    if (stop.stop_requested()) { error = std::make_error_code(std::errc::operation_canceled); }
-                    else if (!std::in_range<std::int64_t>(offset)) { error = std::make_error_code(std::errc::invalid_argument); }
+                    if (op->stop.stop_requested()) { error = std::make_error_code(std::errc::operation_canceled); }
+                    else if (!std::in_range<std::int64_t>(op->offset)) { error = std::make_error_code(std::errc::invalid_argument); }
                     else
                     {
-                        try { issue(); return; }
+                        try
+                        {
+                            op->issue([op](std::error_code ec, std::size_t count) {
+                                if (!ec && !count) { ec = reading ? asio::error::eof : std::make_error_code(std::errc::io_error); }
+                                run(op, ec, count);
+                            });
+                            return;
+                        }
                         catch (std::bad_alloc const &) { error = std::make_error_code(std::errc::not_enough_memory); }
                         catch (std::system_error const & e) { error = e.code(); }
                     }
                 }
                 if (reading && error == asio::error::eof) { error.clear(); }
-                done(error ? normalize_system_error(error) : error, total);
+                op->done(error ? normalize_system_error(error) : error, op->total);
             }
         };
     };
@@ -155,18 +168,22 @@ namespace opensf::os
     }
     catch (std::system_error const & error) { return std::unexpected(normalize_system_error(error.code())); }
 
-    void async_file::async_read_at(std::uint64_t offset, std::span<std::span<std::byte> const> buffers,
+    void async_file::async_read_at(std::uint64_t offset, mutable_buffers buffers,
         completion done, std::stop_token stop)
     {
-        auto op = std::make_shared<state::transfer<std::byte>>(state_, offset, buffers, std::move(done), stop);
-        asio::post(state_->pool, [op = std::move(op)] { op->run(); });
+        state::transfer<asio::mutable_buffer>::start(state_, offset, buffers, std::move(done), stop);
     }
 
-    void async_file::async_write_at(std::uint64_t offset, std::span<std::span<std::byte const> const> buffers,
+    void async_file::async_write_at(std::uint64_t offset, const_buffers buffers,
         completion done, std::stop_token stop)
     {
-        auto op = std::make_shared<state::transfer<std::byte const>>(state_, offset, buffers, std::move(done), stop);
-        asio::post(state_->pool, [op = std::move(op)] { op->run(); });
+        state::transfer<asio::const_buffer>::start(state_, offset, buffers, std::move(done), stop);
+    }
+
+    void async_file::async_write_at(std::uint64_t offset, mutable_buffers buffers,
+        completion done, std::stop_token stop)
+    {
+        state::transfer<asio::const_buffer>::start(state_, offset, buffers, std::move(done), stop);
     }
 
     void async_file::async_flush(completion done, std::stop_token stop)

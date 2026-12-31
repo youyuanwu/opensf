@@ -149,7 +149,7 @@ namespace ktl
     catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
     ktl::StatusCode LinuxBlockFile::Submit(KBlockFile::TransferType type, std::uint64_t offset,
-                                          std::span<std::span<std::byte> const> buffers, void* context, Completion done)
+                                          os::async_file::mutable_buffers buffers, void* context, Completion done)
     try
     {
         auto file = Binding();
@@ -160,12 +160,7 @@ namespace ktl
             done(context, error ? LinuxError::LinuxErrorToNTStatus(error.value())
                                 : bytes ? status::success : status::internal_error);
         };
-        if (type == KBlockFile::eWrite)
-        {
-            std::span<std::byte const> writes[MaxBuffers];
-            std::copy(buffers.begin(), buffers.end(), writes);
-            file->async_write_at(offset, {writes, buffers.size()}, complete);
-        }
+        if (type == KBlockFile::eWrite) { file->async_write_at(offset, buffers, complete); }
         else { file->async_read_at(offset, buffers, complete); }
         return status::pending;
     }

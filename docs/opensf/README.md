@@ -1331,7 +1331,10 @@ Asio pool runs blocking `file::flush` calls without holding the file's
 submission lock, so even same-file transfers can still make progress.
 
 `async_read_at` and `async_write_at` copy the span descriptors, not the data.
-Each operation retains its file. Keep the payload alive until the callback
+Writes accept both mutable and const byte spans, so a read buffer list can
+be submitted unchanged for writing. Lists of one or two descriptors fit
+inside the operation; longer lists use separate storage. Each operation
+retains its file. Keep the payload alive until the callback
 receives the error code and byte count. A short read at EOF is successful. Cancellation
 via `std::stop_token` is checked before each transfer, not during a system
 call; a canceled operation may have transferred data. Operations are

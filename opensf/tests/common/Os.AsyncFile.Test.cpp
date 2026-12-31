@@ -75,6 +75,36 @@ namespace
 int main()
 {
     "NativeFileTransfers"_test = [] { check_transfers(); };
+    "MutableWriteBuffersAreCopiedBeforeSubmissionReturns"_test = [] {
+        file_fixture test;
+        std::ofstream(test.path).close();
+        os::async_file_service service(1);
+        auto file = service.open(test.path, os::file_access::read_write);
+        expect(file.has_value()) << fatal;
+
+        std::array source{std::byte{1}, std::byte{2}, std::byte{3}, std::byte{4}, std::byte{5}};
+        std::latch release(1);
+        file->async_read_at(0, {}, [&](auto, auto) { release.wait(); });
+        std::promise<result> first, second;
+        std::span<std::byte> pair[] = {{&source[0], 1}, {&source[1], 1}};
+        std::span<std::byte> rest[] = {{&source[2], 1}, {}, {&source[3], 1}, {&source[4], 1}};
+        file->async_write_at(0, pair, [&](auto ec, auto bytes) { first.set_value({ec, bytes, {}}); });
+        file->async_write_at(2, rest, [&](auto ec, auto bytes) { second.set_value({ec, bytes, {}}); });
+        std::ranges::fill(pair, std::span<std::byte>{});
+        std::ranges::fill(rest, std::span<std::byte>{});
+        release.count_down();
+        auto a = first.get_future().get();
+        auto b = second.get_future().get();
+        expect(!a.error && a.bytes == 2u && !b.error && b.bytes == 3u);
+
+        std::array<std::byte, 6> target{};
+        std::span<std::byte> reads[] = {{target.data(), 2}, {target.data() + 2, 1}, {target.data() + 3, 3}};
+        auto read = wait([&](auto done) { file->async_read_at(0, reads, done); });
+        expect(!read.error && read.bytes == source.size());
+        expect(std::equal(source.begin(), source.end(), target.begin()));
+        auto empty = wait([&](auto done) { file->async_write_at(0, {}, done); });
+        expect(!empty.error && empty.bytes == 0u);
+    };
     "ShutdownDrainsTransfersStartedByFlushCompletion"_test = [] {
         file_fixture test;
         std::ofstream(test.path) << "x";

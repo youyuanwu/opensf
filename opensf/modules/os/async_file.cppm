@@ -8,13 +8,19 @@ export namespace opensf::os
     {
     public:
         using completion = std::function<void(std::error_code, std::size_t)>;
+        using mutable_buffers = std::span<std::span<std::byte> const>;
+        using const_buffers = std::span<std::span<std::byte const> const>;
 
         // Descriptors are copied. Keep the payload alive until the callback.
         // Operations run independently; submit a flush after the relevant writes complete.
-        void async_read_at(std::uint64_t offset,
-            std::span<std::span<std::byte> const> buffers, completion, std::stop_token = {});
-        void async_write_at(std::uint64_t offset,
-            std::span<std::span<std::byte const> const> buffers, completion, std::stop_token = {});
+        void async_read_at(std::uint64_t offset, mutable_buffers buffers, completion, std::stop_token = {});
+        void async_write_at(std::uint64_t offset, const_buffers buffers, completion, std::stop_token = {});
+        void async_write_at(std::uint64_t offset, mutable_buffers buffers, completion, std::stop_token = {});
+        void async_write_at(std::uint64_t offset, std::initializer_list<std::span<std::byte const>> buffers,
+            completion done, std::stop_token stop = {})
+        {
+            async_write_at(offset, const_buffers(buffers), std::move(done), stop);
+        }
         void async_flush(completion, std::stop_token = {});
 
     private:

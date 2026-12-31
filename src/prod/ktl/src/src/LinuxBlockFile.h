@@ -2,7 +2,6 @@
 
 #include <mutex>
 #include <optional>
-#include <span>
 #include <vector>
 #include <ktl.h>
 #include <KxmFile.h>
@@ -28,7 +27,7 @@ namespace ktl
         static constexpr auto MaxBuffers = MaxIoSize / KBlockFile::BlockSize;
         using Completion = void (*)(void*, ktl::StatusCode);
         ktl::StatusCode Submit(KBlockFile::TransferType type, std::uint64_t offset,
-                              std::span<std::span<std::byte> const> buffers, void* context, Completion done);
+                              opensf::os::async_file::mutable_buffers buffers, void* context, Completion done);
         ktl::StatusCode SubmitFlush(void* context, Completion done);
         ktl::StatusCode Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse);
         ktl::StatusCode GetEndOfFile(std::int64_t& size);
