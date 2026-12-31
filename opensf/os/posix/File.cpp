@@ -14,9 +14,9 @@ namespace opensf::os
 
     bool supports_delete_sharing() noexcept { return false; }
 
-    fs::path native_path(fs::path path)
+    fs::path native_path(fs::path path, path_format format)
     {
-        if (path.native().find('\\') == std::string::npos) { return path; }
+        if (format == path_format::native || path.native().find('\\') == std::string::npos) { return path; }
         auto value = path.native();
         std::ranges::replace(value, '\\', '/');
         return value;

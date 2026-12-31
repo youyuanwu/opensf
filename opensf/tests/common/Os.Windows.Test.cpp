@@ -24,6 +24,9 @@ int main()
         expect(os::native_path(L"\\\\?\\D:\\path") == L"\\\\?\\D:\\path");
         expect(os::native_path(L"D:\\path\\..\\abc") == L"D:\\path\\..\\abc");
         expect(os::native_path(L"D:relative") == L"D:relative");
+        expect(os::native_path(LR"(\??\D:\path)", os::path_format::native) == LR"(\\?\D:\path)");
+        expect(os::native_path(LR"(\??\UNC\server\share\file)", os::path_format::native) ==
+               LR"(\\?\UNC\server\share\file)");
     };
 
     "FlushWindowsVolume"_test = []

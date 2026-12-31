@@ -2,6 +2,7 @@
 #pragma once
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -9,8 +10,8 @@
 class KVolumeNamespace
 {
 public:
-    inline static constexpr const wchar_t* PathSeparator = L"/";
-    inline static constexpr wchar_t PathSeparatorChar = L'/';
+    inline static constexpr wchar_t PathSeparatorChar = std::filesystem::path::preferred_separator;
+    inline static constexpr const wchar_t* PathSeparator = PathSeparatorChar == L'\\' ? L"\\" : L"/";
     using NameArray = std::vector<std::wstring>;
     using Completion = KAsyncContextBase::CompletionCallback;
 
@@ -28,7 +29,7 @@ public:
 
     static ktl::StatusCode CreateFullyQualifiedName(/* [in] */ std::wstring_view directory, /* [in] */ std::wstring_view name, /* [out] */ std::wstring& result);
 
-    // Linux has no volume prefix. Absolute paths are returned intact in relativePath.
+    // Keep the leading separator in relativePath, after any drive or UNC volume.
     static ktl::StatusCode SplitAndNormalizeObjectPath(/* [in] */ std::wstring_view path, /* [out] */ std::wstring& root, /* [out] */ std::wstring& relativePath);
     static ktl::StatusCode SplitObjectPathInPathAndFilename(
         /* [in] */ std::wstring_view path, /* [out] */ std::wstring& directory, /* [out] */ std::wstring& filename);

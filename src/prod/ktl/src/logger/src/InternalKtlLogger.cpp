@@ -17,6 +17,7 @@
 #include "InternalKtlLogger.h"
 
 import std;
+import opensf.os.file;
 
 std::wstring ktl::log::default_path(const opensf::guid& id)
 {
@@ -48,10 +49,15 @@ bool RvdDiskLogConstants::IsValidLogFileName(std::wstring_view name, KGuid& id)
 
 ktl::StatusCode RvdDiskLogConstants::ValidatePath(std::wstring_view path)
 {
-    auto slash = path.find(L'/');
-    if (slash == path.npos) { return ktl::status::invalid_parameter; }
-    std::wstring_view reserved(&DirectoryName());
-    return equal_ascii(path.substr(slash, reserved.size()), reserved) ? ktl::status::access_denied : ktl::status::success;
+    auto separator = opensf::os::native_path_syntax.first_separator(path);
+    if (separator == path.npos) { return ktl::status::invalid_parameter; }
+    auto start = separator + 1;
+    auto end = opensf::os::native_path_syntax.next_separator(path, start);
+    if (end != path.npos && equal_ascii(path.substr(start, end - start), &RawDirectoryNameStr()))
+    {
+        return ktl::status::access_denied;
+    }
+    return ktl::status::success;
 }
 
 #pragma prefast(push)

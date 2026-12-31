@@ -133,7 +133,7 @@ ktl::StatusCode KVolumeNamespace::CreateFullyQualifiedName(
     try
     {
         std::wstring path(directory);
-        if (!path.ends_with(L'/')) { path += L'/'; }
+        if (path.empty() || !os::native_path_syntax.is_separator(path.back())) { path += PathSeparatorChar; }
         path += name;
         result = std::move(path);
         return ktl::status::success;
@@ -145,7 +145,7 @@ ktl::StatusCode KVolumeNamespace::SplitAndNormalizeObjectPath(
     /* [in] */ std::wstring_view path, /* [out] */ std::wstring& root, /* [out] */ std::wstring& relativePath)
 try
 {
-    auto separator = path.find(L'/');
+    auto separator = os::native_path_syntax.first_separator(path);
     if (separator == path.npos)
     {
         root.clear();
@@ -153,7 +153,8 @@ try
         return ktl::status::invalid_parameter;
     }
     std::wstring prefix;
-    if (separator) { prefix.append(L"/").append(path.substr(0, separator)); }
+    if (separator && !os::native_path_syntax.volume_length(path)) { prefix += PathSeparatorChar; }
+    prefix.append(path.substr(0, separator));
     relativePath = path.substr(separator);
     root = std::move(prefix);
     return ktl::status::success;
@@ -164,7 +165,7 @@ ktl::StatusCode KVolumeNamespace::SplitObjectPathInPathAndFilename(
     /* [in] */ std::wstring_view path, /* [out] */ std::wstring& directory, /* [out] */ std::wstring& filename)
 try
 {
-    auto separator = path.rfind(L'/');
+    auto separator = os::native_path_syntax.last_separator(path);
     if (separator == path.npos)
     {
         directory.clear();

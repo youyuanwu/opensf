@@ -6,6 +6,17 @@ import std;
 
 namespace opensf::utf16
 {
+    bool is_valid(view input) noexcept
+    {
+        for (std::size_t i = 0; i < input.size();)
+        {
+            UChar32 codepoint;
+            U16_NEXT(input.data(), i, input.size(), codepoint);
+            if (U_IS_SURROGATE(codepoint)) { return false; }
+        }
+        return true;
+    }
+
     std::expected<std::size_t, std::errc> decode(std::string_view input, std::span<code_unit> output) noexcept
     {
         std::size_t written = 0;

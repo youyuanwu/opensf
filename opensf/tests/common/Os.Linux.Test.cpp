@@ -15,6 +15,13 @@ int main()
     using namespace boost::ut;
     using opensf::tests::file_fixture;
 
+    "NativePathsPreserveBackslashesWithoutChangingPortableDefaults"_test = []
+    {
+        fs::path name = R"(dir/file\name)";
+        expect(os::native_path(name) == "dir/file/name");
+        expect(os::native_path(name, os::path_format::native) == name);
+    };
+
     "DriveLetterVolumeFlushIsUnsupported"_test = []
     {
         expect(os::flush_volume(L'C') == std::errc::operation_not_supported);

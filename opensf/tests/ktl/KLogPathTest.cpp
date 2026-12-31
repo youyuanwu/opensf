@@ -83,6 +83,9 @@ static void CheckLogPath(KAllocator& allocator)
         RvdLogManager::AsyncQueryLogId::SPtr query;
         KInvariant(ktl::status::succeeded(manager->CreateAsyncQueryLogIdContext(query)));
         RvdLogId found;
+        query->StartQueryLogId(L"/rVdLoG/reserved.log", found, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_ACCESS_DENIED);
+        query->Reuse();
         query->StartQueryLogId(path, found, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && found.Get() == id.Get());
         RvdLogManager::AsyncOpenLog::SPtr open;

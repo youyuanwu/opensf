@@ -24,6 +24,11 @@ static void CheckPaths()
     std::wstring path = L"/dir/file";
     KInvariant(ktl::status::succeeded(Volume::SplitAndNormalizeObjectPath(path, directory, filename)));
     KInvariant(directory.empty() && filename == path);
+    path = LR"(dir/file\name)";
+    KInvariant(ktl::status::succeeded(Volume::SplitAndNormalizeObjectPath(path, path, filename)));
+    KInvariant(path == L"/dir" && filename == LR"(/file\name)");
+    KInvariant(ktl::status::succeeded(Volume::SplitObjectPathInPathAndFilename(filename, directory, filename)));
+    KInvariant(directory == L"/" && filename == LR"(file\name)");
 }
 
 static void CheckFiles(KAllocator& allocator)
@@ -33,7 +38,7 @@ static void CheckFiles(KAllocator& allocator)
     fs::path root(temporary);
     KFinally([&] { fs::remove_all(root); });
     auto dir = root / "dir";
-    auto file = root / "file-\xf0\x9f\x8c\x8d";
+    auto file = root / "file\\name-\xf0\x9f\x8c\x8d";
     auto other = root / "other";
     auto path = Utf8To16(root.native());
     auto child = Utf8To16(dir.native());
@@ -49,7 +54,7 @@ static void CheckFiles(KAllocator& allocator)
     Volume::NameArray names;
     KInvariant(Volume::QueryFiles(path, names, allocator, sync) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
-    KInvariant(names.size() == 1 && names[0] == L"file-\U0001f30d");
+    KInvariant(names.size() == 1 && names[0] == L"file\\name-\U0001f30d");
     KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(path, names, allocator)) == STATUS_SUCCESS);
     KInvariant(names.size() == 1 && names[0] == L"dir");
     auto source = Utf8To16(file.native()), destination = Utf8To16(other.native());

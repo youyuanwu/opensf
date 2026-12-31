@@ -6,6 +6,11 @@ import std;
 
 namespace opensf::os
 {
+    std::filesystem::path native_path(std::filesystem::path path)
+    {
+        return native_path(std::move(path), path_format::portable);
+    }
+
     namespace
     {
         namespace io = LLFIO_V2_NAMESPACE;

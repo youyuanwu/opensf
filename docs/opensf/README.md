@@ -1453,8 +1453,11 @@ installer calls `opensf::os::flush_volume` to flush a drive after extraction.
 helpers `Common::File`, `Common::Directory` and `Common::Path` share to
 convert UTF-16 paths and error codes, read metadata and apply SF rename
 rules. `PathFromUtf16` converts text without changing path components.
-`NativePath` also applies native separators and Windows extended path
-prefixes for filesystem access.
+`NativePath` uses the default `opensf::os::native_path` behavior: accept both
+separators and apply Windows extended path prefixes for filesystem access.
+Pass `opensf::os::path_format::native` for native input instead. This preserves
+literal backslashes on POSIX and translates the NT `\??\` prefix to `\\?\`
+on Windows.
 Linux remote copies use `ScpFileTransfer::Copy`
 separately from local `File::Copy`.
 
@@ -1917,8 +1920,12 @@ Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return
 decoded code units, including a BOM; `ReadBinary` consumes only unread units.
 
 `KVolumeNamespace` accepts UTF-16 views and copies each path into an owned
-UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
-entry points use the same Linux implementation. Directory enumeration returns
+`std::filesystem::path` before queuing work. KTL passes UTF-8 on POSIX and
+UTF-16 on Windows to `opensf::os::native_path` with `path_format::native`.
+The [OS path rules](../../opensf/os/Path.h) recognize drive and UNC volumes
+and both Windows separators without rewriting the caller's log path.
+Callback and coroutine entry points share the same implementation.
+Directory enumeration returns
 `std::vector<std::wstring>` names of regular files or directories, without
 following symlinks. `QueryFullFileAttributes` and its coroutine counterpart
 follow symlinks using `opensf::os::storage_info` and leave the result unchanged on failure.

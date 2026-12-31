@@ -29,6 +29,21 @@ int main(int argc, char ** argv)
 
     using namespace boost::ut;
 
+    "PathSyntaxKeepsVolumePrefixesAndLiteralBackslashes"_test = []
+    {
+        using namespace std::literals;
+        constexpr os::path_syntax windows{L'\\'}, posix{L'/'};
+        for (auto path : {LR"(C:\dir/file)"sv, LR"(\\server\share\dir/file)"sv, LR"(\\?\C:\dir/file)"sv,
+                          LR"(\??\C:\dir/file)"sv, LR"(\\?\UNC\server\share\dir/file)"sv, LR"(\\?\Volume{1234}\dir/file)"sv})
+        {
+            expect(windows.first_separator(path) == path.size() - LR"(\dir/file)"sv.size());
+            expect(windows.last_separator(path) == path.size() - L"/file"sv.size());
+        }
+        expect(windows.last_separator(LR"(\\server\share)"sv) == std::wstring_view::npos);
+        expect(windows.last_separator(LR"(C:/dir\file)"sv) == 6u);
+        expect(posix.last_separator(LR"(C:/dir\file)"sv) == 2u);
+    };
+
     "FileTransfersKeepPositionAcrossResizeAndMove"_test = []
     {
         file_fixture test;
