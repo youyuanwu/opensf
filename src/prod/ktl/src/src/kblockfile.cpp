@@ -1348,7 +1348,7 @@ ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParamete
         KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
         return status;
     }
-        
+
     _FileName = std::move(name);
     _IsWriteThrough = parameters.WriteThrough;
     _IsSparseFile = parameters.Sparse;
