@@ -118,7 +118,7 @@ void DnsRemoteQueryOp::OnStateEnter_InitNetworkParams()
 
 void DnsRemoteQueryOp::OnStateEnter_NextDnsServer()
 {
-    const KArray<ULONG>& arrDnsServers = _networkParams.DnsServers();
+    const KArray<std::uint32_t>& arrDnsServers = _networkParams.DnsServers();
 
     if (_currentDnsServerIndex < arrDnsServers.Count())
     {
@@ -134,7 +134,7 @@ void DnsRemoteQueryOp::OnStateEnter_NextDnsServer()
 void DnsRemoteQueryOp::OnStateEnter_TransportOpen()
 {
     // Port is dynamically assigned
-    USHORT port = 0;
+    std::uint16_t port = 0;
 
     UdpListenerCallback completionCallback(this, &DnsRemoteQueryOp::OnUdpListenerClosed);
     bool fSuccess = _spUdpListener->StartListener(
@@ -173,7 +173,7 @@ void DnsRemoteQueryOp::OnStateEnter_SendQuery()
 
 void DnsRemoteQueryOp::OnStateEnter_StartReceiveResponseOp()
 {
-    const ULONG timeoutInMs = _params.RecursiveQueryTimeoutInSeconds * 1000;
+    const std::uint32_t timeoutInMs = _params.RecursiveQueryTimeoutInSeconds * 1000;
 
     // Start read op
     ISocketAddress::SPtr spAddress;
@@ -214,13 +214,13 @@ void DnsRemoteQueryOp::OnStateEnter_ShouldTryNextDnsServer()
     // unable to answer due to a timeout or internal failure.
     // We also don't support truncated responses since we only support UDP protocol.
 
-    USHORT id, flags, qCount, aCount, nsCount, adCount;
+    std::uint16_t id, flags, qCount, aCount, nsCount, adCount;
     bool fSuccess = _dnsParser.GetHeader(/*out*/id, /*out*/flags, /*out*/qCount, /*out*/aCount, /*out*/nsCount, /*out*/adCount,
         *_spBuffer, _numberOfBytesInBuffer);
 
     if (fSuccess)
     {
-        USHORT rc = DnsFlags::GetResponseCode(flags);
+        std::uint16_t rc = DnsFlags::GetResponseCode(flags);
         fSuccess = DnsFlags::IsSuccessResponseCode(rc);
     }
 
@@ -236,7 +236,7 @@ void DnsRemoteQueryOp::OnStateEnter_ShouldTryNextDnsServer()
 
     _tracer.Trace(DnsTraceLevel_Noise,
         "DnsRemoteQueryOp activityId {0}, query completed, server {1}, flags {2}, number of answers {3}",
-        WSTR(_activityId), _currentDnsServiceIp, (ULONG)flags, (ULONG)aCount);
+        WSTR(_activityId), _currentDnsServiceIp, static_cast<std::uint32_t>(flags), static_cast<std::uint32_t>(aCount));
 
     ChangeStateAsync(!fSuccess);
 }
@@ -304,7 +304,7 @@ void DnsRemoteQueryOp::OnUdpListenerClosed(
 
 void DnsRemoteQueryOp::OnDnsQueryCompleted(
     /* [in] */ NTSTATUS status,
-    /* [in] */ ULONG bytesSent
+    /* [in] */ std::uint32_t bytesSent
 )
 {
     bool fSuccess = (status == STATUS_SUCCESS);
@@ -320,7 +320,7 @@ void DnsRemoteQueryOp::OnDnsQueryCompleted(
 void DnsRemoteQueryOp::OnRemoteDnsQueryCompleted(
     /* [in] */ NTSTATUS status,
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG bytesRead
+    /* [in] */ std::uint32_t bytesRead
 )
 {
     (void)status;

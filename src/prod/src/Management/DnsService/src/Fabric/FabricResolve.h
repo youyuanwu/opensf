@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include <mutex>
 
 namespace DNS
@@ -57,7 +58,7 @@ namespace DNS
         virtual void CloseAsync() override;
 
         virtual IFabricResolveOp::SPtr CreateResolveOp(
-            /* [in] */ ULONG fabricQueryTimeoutInSeconds,
+            /* [in] */ std::uint32_t fabricQueryTimeoutInSeconds,
             /* [in] */ const KString::SPtr& spStrPartitionPrefix,
             /* [in] */ const KString::SPtr& spStrPartitionSuffix,
             /* [in] */ bool fIsPartitionedQueryEnabled

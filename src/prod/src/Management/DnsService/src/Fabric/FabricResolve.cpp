@@ -85,7 +85,7 @@ void FabricResolve::CloseAsync()
 }
 
 IFabricResolveOp::SPtr FabricResolve::CreateResolveOp(
-    /* [in] */ ULONG fabricQueryTimeoutInSeconds,
+    /* [in] */ std::uint32_t fabricQueryTimeoutInSeconds,
     /* [in] */ const KString::SPtr& spStrPartitionPrefix,
     /* [in] */ const KString::SPtr& spStrPartitionSuffix,
     /* [in] */ bool fIsPartitionedQueryEnabled

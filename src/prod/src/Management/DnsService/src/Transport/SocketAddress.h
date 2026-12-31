@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 import opensf.asio;
 
@@ -32,8 +33,8 @@ namespace DNS
 
     public:
         void Set(
-            /* [in] */ ULONG address,
-            /* [in] */ USHORT port
+            /* [in] */ std::uint32_t address,
+            /* [in] */ std::uint16_t port
         );
 
     private:

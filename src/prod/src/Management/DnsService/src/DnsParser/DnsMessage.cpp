@@ -15,8 +15,8 @@ using namespace DNS;
 void DnsMessage::Create(
     /* [out] */ DnsMessage::SPtr& spMessage,
     /* [in] */ KAllocator& allocator,
-    /* [in] */ USHORT id,
-    /* [in] */ USHORT flags
+    /* [in] */ std::uint16_t id,
+    /* [in] */ std::uint16_t flags
 )
 {
     spMessage = _new(TAG, allocator) DnsMessage(id, flags);
@@ -24,8 +24,8 @@ void DnsMessage::Create(
 }
 
 DnsMessage::DnsMessage(
-    /* [in] */ USHORT id,
-    /* [in] */ USHORT flags
+    /* [in] */ std::uint16_t id,
+    /* [in] */ std::uint16_t flags
 ) : _id(id),
 _flags(flags),
 _arrQuestions(GetThisAllocator()),
@@ -91,7 +91,7 @@ KString::SPtr DnsMessage::ToString() const
         _id, DnsFlags::GetResponseCode(_flags), _flags, duration.Milliseconds()).c_str());
 
     KHashTable<KString::SPtr, AnswersForSingleQuestion::SPtr> ht(256, K_DefaultHashFunction, CompareKString, GetThisAllocator());
-    for (ULONG i = 0; i < _arrQuestions.Count(); i++)
+    for (std::uint32_t i = 0; i < _arrQuestions.Count(); i++)
     {
         DnsQuestionRecord& record = static_cast<DnsQuestionRecord&>(*_arrQuestions[i]);
         KString::SPtr spNameStr(&record.Name());
@@ -104,7 +104,7 @@ KString::SPtr DnsMessage::ToString() const
         }
     }
 
-    for (ULONG i = 0; i < _arrAnswers.Count(); i++)
+    for (std::uint32_t i = 0; i < _arrAnswers.Count(); i++)
     {
         IDnsRecord& record = *_arrAnswers[i];
 

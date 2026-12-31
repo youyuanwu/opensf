@@ -17,7 +17,7 @@ void DnsAnswerRecordSrv::Create(
     /* [in] */ KAllocator& allocator,
     /* [in] */ IDnsRecord& question,
     /* [in] */ KString& strHost,
-    /* [in] */ USHORT port
+    /* [in] */ std::uint16_t port
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerRecordSrv(question, strHost, port);
@@ -27,7 +27,7 @@ void DnsAnswerRecordSrv::Create(
 DnsAnswerRecordSrv::DnsAnswerRecordSrv(
     /* [in] */ IDnsRecord& question,
     /* [in] */ KString& strHost,
-    /* [in] */ USHORT port
+    /* [in] */ std::uint16_t port
 ) : DnsAnswerRecordBase(DnsRecordTypeSrv, question),
 _port(port),
 _spHost(&strHost)
@@ -40,7 +40,7 @@ DnsAnswerRecordSrv::~DnsAnswerRecordSrv()
 
 bool DnsAnswerRecordSrv::Serialize(
     /* [in] */ BinaryWriter& writer,
-    /* [in] */ ULONG ttl
+    /* [in] */ std::uint32_t ttl
 ) const
 {
     if (!__super::Serialize(writer, ttl))
@@ -54,19 +54,18 @@ bool DnsAnswerRecordSrv::Serialize(
         return false;
     }
 
-    USHORT rdLength = static_cast<USHORT>((3 * sizeof(USHORT)) + spDnsText->LengthInBytes());
-
-    if (!writer.WriteUInt16(rdLength))
+    auto const rdLength = 3 * sizeof(std::uint16_t) + spDnsText->LengthInBytes();
+    if (rdLength > UINT16_MAX || !writer.WriteUInt16(static_cast<std::uint16_t>(rdLength)))
     {
         return false;
     }
 
-    if (!writer.WriteUInt16(static_cast<USHORT>(0)))
+    if (!writer.WriteUInt16(0))
     {
         return false;
     }
 
-    if (!writer.WriteUInt16(static_cast<USHORT>(0)))
+    if (!writer.WriteUInt16(0))
     {
         return false;
     }

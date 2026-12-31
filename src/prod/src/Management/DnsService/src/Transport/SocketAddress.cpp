@@ -24,8 +24,8 @@ void DNS::CreateSocketAddress(
 void DNS::CreateSocketAddress(
     /* [out] */ ISocketAddress::SPtr& spAddress,
     /* [in] */ KAllocator& allocator,
-    /* [in] */ ULONG address,
-    /* [in] */ USHORT port
+    /* [in] */ std::uint32_t address,
+    /* [in] */ std::uint16_t port
 )
 {
     SocketAddress::SPtr sp;
@@ -55,8 +55,8 @@ SocketAddress::~SocketAddress()
 }
 
 void SocketAddress::Set(
-    /* [in] */ ULONG address,
-    /* [in] */ USHORT port
+    /* [in] */ std::uint32_t address,
+    /* [in] */ std::uint16_t port
 )
 {
     // The existing DNS interface supplies both fields in network byte order.

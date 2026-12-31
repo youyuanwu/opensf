@@ -47,7 +47,7 @@ void UdpReadOp::StartRead(
     /* [out] */ KBuffer& buffer,
     /* [out] */ ISocketAddress& address,
     /* [in] */ UdpReadOpCompletedCallback completionCallback,
-    /* [in] */ ULONG timeoutInMs
+    /* [in] */ std::uint32_t timeoutInMs
 )
 {
     _callback = completionCallback;
@@ -118,8 +118,8 @@ void UdpReadOp::OnCompleted()
 }
 
 void UdpReadOp::IOCP_Completion(
-    /* [in] */ ULONG status,
-    /* [in] */ ULONG bytesTransferred
+    /* [in] */ std::uint32_t status,
+    /* [in] */ std::uint32_t bytesTransferred
 )
 {
     _bytesTransferred = bytesTransferred;

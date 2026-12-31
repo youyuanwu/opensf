@@ -44,7 +44,7 @@ FabricGetDnsNameOp::~FabricGetDnsNameOp()
 
 void FabricGetDnsNameOp::OnStart()
 {
-    static ULONG timeout = 5000;
+    static std::uint32_t timeout = 5000;
 
     FabricAsyncOperationCallback callback(this, &FabricGetDnsNameOp::OnFabricGetServiceDescriptionCompleted);
     OperationCallback::Create(/*out*/_spSync, GetThisAllocator(), callback);

@@ -91,9 +91,9 @@ void DnsResolveFqdnOp::OnStateEnter_Start()
 {
     _currentSuffixIndex = 0;
 
-    ULONG ndots = 0;
+    std::uint32_t ndots = 0;
     KString& strQuestion = *_spQuestionStr;
-    for (ULONG i = 0; i < strQuestion.Length(); i++)
+    for (std::uint32_t i = 0; i < strQuestion.Length(); i++)
     {
         if (strQuestion[i] == L'.')
         {
@@ -164,7 +164,7 @@ void DnsResolveFqdnOp::OnStateEnter_SendQuery()
 
     DnsRemoteQueryOp::Create(/*out*/_spQuery, GetThisAllocator(), _tracer, _netIoManager, _dnsParser, _networkParams, _params);
 
-    ULONG bufferSizeInBytes = __min(UINT16_MAX - 1, _params.MaxMessageSizeInKB * 1024);
+    std::uint32_t bufferSizeInBytes = __min(UINT16_MAX - 1, _params.MaxMessageSizeInKB * 1024);
     KBuffer::SPtr spBuffer;
     if (STATUS_SUCCESS != KBuffer::Create(bufferSizeInBytes, /*out*/spBuffer, GetThisAllocator()))
     {
@@ -177,7 +177,7 @@ void DnsResolveFqdnOp::OnStateEnter_SendQuery()
     ChangeStateAsync(true);
 
     thread_local std::random_device entropy;
-    auto id = std::uniform_int_distribution<USHORT>(0, UINT16_MAX - 1)(entropy);
+    auto id = std::uniform_int_distribution<std::uint16_t>(0, UINT16_MAX - 1)(entropy);
     IDnsMessage::SPtr spMessage = _dnsParser.CreateQuestionMessage(id, *_spModifiedQuestionStr, DnsRecordTypeA);
 
     _spQuery->StartRemoteQuery(this/*parent*/, _activityId, *spBuffer, *spMessage, callback);
@@ -239,7 +239,7 @@ void DnsResolveFqdnOp::StartResolve(
 
 void DnsResolveFqdnOp::OnDnsRemoteQueryCompleted(
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG numberOfBytesInBuffer,
+    /* [in] */ std::uint32_t numberOfBytesInBuffer,
     /* [in][optional] */ PVOID context
 )
 {

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -26,42 +27,42 @@ namespace DNS
         // IDnsParser Impl.
         virtual bool Serialize(
             /* [out] */ KBuffer& buffer,
-            /* [out] */ ULONG& numberOfBytesWritten,
+            /* [out] */ std::uint32_t& numberOfBytesWritten,
             /* [in] */ IDnsMessage& message,
-            /* [in] */ ULONG ttl,
+            /* [in] */ std::uint32_t ttl,
             /* [in] */ DnsTextEncodingType encodingType
         ) const override;
 
         virtual bool Deserialize(
             /* [out] */ IDnsMessage::SPtr& message,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytes,
+            /* [in] */ std::uint32_t numberOfBytes,
             /* [in] */ bool fIncludeUnsupportedRecords = false
         ) const override;
 
         virtual bool GetHeader(
-            /* [out] */ USHORT& id,
-            /* [out] */ USHORT& flags,
-            /* [out] */ USHORT& questionCount,
-            /* [out] */ USHORT& answerCount,
-            /* [out] */ USHORT& nsCount,
-            /* [out] */ USHORT& adCount,
+            /* [out] */ std::uint16_t& id,
+            /* [out] */ std::uint16_t& flags,
+            /* [out] */ std::uint16_t& questionCount,
+            /* [out] */ std::uint16_t& answerCount,
+            /* [out] */ std::uint16_t& nsCount,
+            /* [out] */ std::uint16_t& adCount,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytes
+            /* [in] */ std::uint32_t numberOfBytes
         ) const override;
 
         virtual bool SetHeader(
             /* [in] */ KBuffer& buffer,
-            /* [in] */ USHORT id,
-            /* [in] */ USHORT flags,
-            /* [in] */ USHORT qdCount,
-            /* [in] */ USHORT anCount,
-            /* [in] */ USHORT nsCount,
-            /* [in] */ USHORT adCount
+            /* [in] */ std::uint16_t id,
+            /* [in] */ std::uint16_t flags,
+            /* [in] */ std::uint16_t qdCount,
+            /* [in] */ std::uint16_t anCount,
+            /* [in] */ std::uint16_t nsCount,
+            /* [in] */ std::uint16_t adCount
         ) const override;
 
         virtual IDnsMessage::SPtr CreateQuestionMessage(
-            /* [in] */ USHORT id,
+            /* [in] */ std::uint16_t id,
             /* [in] */ KString& strQuestion,
             /* [in] */ DnsRecordType type,
             /* [in] */ DnsTextEncodingType encodingType
@@ -69,7 +70,7 @@ namespace DNS
 
         virtual IDnsRecord::SPtr CreateRecordA(
             /* [in] */ IDnsRecord& question,
-            /* [in] */ ULONG address
+            /* [in] */ std::uint32_t address
         ) const override;
 
         virtual IDnsRecord::SPtr CreateRecordTxt(
@@ -80,7 +81,7 @@ namespace DNS
         virtual IDnsRecord::SPtr CreateRecordSrv(
             /* [in] */ IDnsRecord& question,
             /* [in] */ KString& strHost,
-            /* [in] */ USHORT port
+            /* [in] */ std::uint16_t port
         ) const override;
     };
 }

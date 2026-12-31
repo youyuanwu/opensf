@@ -9,34 +9,34 @@ import std;
 
 using namespace DNS;
 
-void DnsFlags::SetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag)
+void DnsFlags::SetFlag(/* [out] */ std::uint16_t& flags, DNS_FLAG flag)
 {
     flags |= flag;
 }
 
-void DnsFlags::UnsetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag)
+void DnsFlags::UnsetFlag(/* [out] */ std::uint16_t& flags, DNS_FLAG flag)
 {
     flags &= ~flag;
 }
 
-bool DnsFlags::IsFlagSet(/* [in] */ USHORT flags, DNS_FLAG flag)
+bool DnsFlags::IsFlagSet(/* [in] */ std::uint16_t flags, DNS_FLAG flag)
 {
     return ((flags & flag) == flag);
 }
 
-void DnsFlags::SetResponseCode(/* [out] */ USHORT& flags, DNS_RESPONSE_CODE code)
+void DnsFlags::SetResponseCode(/* [out] */ std::uint16_t& flags, DNS_RESPONSE_CODE code)
 {
     flags &= ~0xf;
     flags |= (code & 0xf);
 }
 
-USHORT DnsFlags::GetResponseCode(/* [in] */ USHORT flags)
+std::uint16_t DnsFlags::GetResponseCode(/* [in] */ std::uint16_t flags)
 {
     flags &= 0xf;
     return flags;
 }
 
-bool DnsFlags::IsSuccessResponseCode(/* [in] */ USHORT rc)
+bool DnsFlags::IsSuccessResponseCode(/* [in] */ std::uint16_t rc)
 {
     return (rc == DnsFlags::RC_NOERROR || rc == DnsFlags::RC_NXDOMAIN);
 }

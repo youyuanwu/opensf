@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include <mutex>
 #include "DnsResolveFqdnOp.h"
 
@@ -118,13 +119,13 @@ namespace DNS
         // Fabric Ops and answers, has to cleaned up on Reuse
         KArray<IFabricResolveOp::SPtr> _arrFabricOps;
         std::mutex _lockFabricResolveOps;
-        ULONG _pendingFabricResolveOps;
+        std::uint32_t _pendingFabricResolveOps;
 
     private:
         // FQDN Ops, has to be cleaned up on Reuse
         KArray<DnsResolveFqdnOp::SPtr> _arrFqdnOps;
         std::mutex _lockFqdnOps;
-        ULONG _pendingFqdnOps;
+        std::uint32_t _pendingFqdnOps;
 
     private:
         class DnsAnswer :
@@ -151,16 +152,16 @@ namespace DNS
             IDnsRecord& Question() const { return *_spQuestion; }
             KString& RawAnswer() const { return *_spRawAnswer; }
             KString& Host() const { return *_spHostStr; }
-            ULONG HostIpAddress() const { return _hostIpAddress; } // network byte order
-            ULONG Port() const { return _port; }
+            std::uint32_t HostIpAddress() const { return _hostIpAddress; } // network byte order
+            std::uint32_t Port() const { return _port; }
 
-            void SetHostIpAddress(/* [in] */ ULONG address) { _hostIpAddress = address; }
+            void SetHostIpAddress(/* [in] */ std::uint32_t address) { _hostIpAddress = address; }
 
         private:
             static void FindHostAndPort(
                 /* [in] */ KStringView strRawUri,
                 /* [out] */ KStringView& strHost,
-                /* [out] */ ULONG& port
+                /* [out] */ std::uint32_t& port
             );
 
         private:
@@ -168,8 +169,8 @@ namespace DNS
             IDnsRecord::SPtr _spQuestion;
             KString::SPtr _spRawAnswer;
             KString::SPtr _spHostStr;
-            ULONG _hostIpAddress; // network byte order
-            ULONG _port;
+            std::uint32_t _hostIpAddress; // network byte order
+            std::uint32_t _port;
         };
 
         // Has to be cleaned up on Reuse

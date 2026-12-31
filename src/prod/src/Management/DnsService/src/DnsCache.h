@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include <shared_mutex>
 
 namespace DNS
@@ -43,7 +44,7 @@ namespace DNS
     public:
         PublicNameCache(
             /* [in] */ KAllocator& allocator,
-            /* [in] */ ULONG maxSize
+            /* [in] */ std::uint32_t maxSize
         );
 
         ~PublicNameCache();
@@ -55,7 +56,7 @@ namespace DNS
 
     private:
         KAllocator& _allocator;
-        ULONG _maxSize;
+        std::uint32_t _maxSize;
         KNodeList<PublicNameEntry> _lru;
         KHashTable<KString::SPtr, PublicNameEntry::SPtr> _ht;
     };
@@ -71,12 +72,12 @@ namespace DNS
         static void Create(
             /* [out] */ DnsCache::SPtr& spCache,
             /* [in] */ KAllocator& allocator,
-            /* [in] */ ULONG maxSize
+            /* [in] */ std::uint32_t maxSize
         );
 
     private:
         DnsCache(
-            /* [in] */ ULONG maxSize
+            /* [in] */ std::uint32_t maxSize
         );
 
     public:

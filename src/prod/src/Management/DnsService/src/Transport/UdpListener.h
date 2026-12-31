@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 import opensf.asio;
 
@@ -40,7 +41,7 @@ namespace DNS
         // IUdpListener Impl.
         virtual bool StartListener(
             /* [in][optional] */ KAsyncContextBase* const parent,
-            /* [in][out] */ USHORT& port,
+            /* [in][out] */ std::uint16_t& port,
             /* [in] */ UdpListenerCallback completionCallback
         ) override;
 
@@ -50,12 +51,12 @@ namespace DNS
             /* [out] */ KBuffer& buffer,
             /* [out] */ ISocketAddress& addressFrom,
             /* [in] */ UdpReadOpCompletedCallback readCallback,
-            /* [in] */ ULONG timeoutInMs
+            /* [in] */ std::uint32_t timeoutInMs
         ) override;
 
         virtual void WriteAsync(
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytesToWrite,
+            /* [in] */ std::uint32_t numberOfBytesToWrite,
             /* [in] */ ISocketAddress& addressTo,
             /* [in] */ UdpWriteOpCompletedCallback writeCallback
         ) override;
@@ -76,7 +77,7 @@ namespace DNS
     private:
         INetIoManager::SPtr _spManager;
         IDnsTracer::SPtr _spTracer;
-        USHORT _port;
+        std::uint16_t _port;
         UdpListenerCallback _openCallback;
         UdpListenerCallback _closeCallback;
         asio::ip::udp::socket _socket;

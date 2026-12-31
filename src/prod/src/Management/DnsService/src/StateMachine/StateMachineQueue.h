@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -16,7 +17,7 @@ namespace DNS
         Count
     };
 
-    enum SmMessage : ULONG
+    enum SmMessage : std::uint32_t
     {
         SmMsgSuccess = 1,
         SmMsgFailure,

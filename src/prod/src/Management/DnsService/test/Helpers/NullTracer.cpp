@@ -27,19 +27,19 @@ Common::VariableArgument ToVA(
     }
 
     case KVariant::Type_BOOLEAN:
-        return Common::VariableArgument(static_cast<BOOLEAN>(arg));
+        return Common::VariableArgument(static_cast<std::uint8_t>(arg));
 
     case KVariant::Type_LONG:
-        return Common::VariableArgument(static_cast<LONG>(arg));
+        return Common::VariableArgument(static_cast<std::int32_t>(arg));
 
     case KVariant::Type_ULONG:
-        return Common::VariableArgument(static_cast<ULONG>(arg));
+        return Common::VariableArgument(static_cast<std::uint32_t>(arg));
 
     case KVariant::Type_LONGLONG:
-        return Common::VariableArgument(static_cast<LONGLONG>(arg));
+        return Common::VariableArgument(static_cast<std::int64_t>(arg));
 
     case KVariant::Type_ULONGLONG:
-        return Common::VariableArgument(static_cast<ULONGLONG>(arg));
+        return Common::VariableArgument(static_cast<std::uint64_t>(arg));
 
     case KVariant::Type_GUID:
         return Common::VariableArgument(Common::Guid(static_cast<GUID>(arg)));
@@ -105,28 +105,28 @@ void NullTracer::Trace(
 }
 
 void NullTracer::TracesDnsServiceStartingOpen(
-    __in ULONG port
+    __in std::uint32_t port
 )
 {
     UNREFERENCED_PARAMETER(port);
 }
 
 void NullTracer::TraceDnsExchangeOpRemoteResolve(
-    __in ULONG count
+    __in std::uint32_t count
 )
 {
     UNREFERENCED_PARAMETER(count);
 }
 
 void NullTracer::TraceDnsExchangeOpReadQuestion(
-    __in ULONG count
+    __in std::uint32_t count
 )
 {
     UNREFERENCED_PARAMETER(count);
 }
 
 void NullTracer::TraceDnsExchangeOpFabricResolve(
-    __in ULONG count
+    __in std::uint32_t count
 )
 {
     UNREFERENCED_PARAMETER(count);

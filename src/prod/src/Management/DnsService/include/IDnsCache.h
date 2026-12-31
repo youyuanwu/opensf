@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "IDnsTracer.h"
 
 namespace DNS
@@ -68,6 +69,6 @@ namespace DNS
     void CreateDnsCache(
         /* [out] */ IDnsCache::SPtr& spCache,
         /* [in] */ KAllocator& allocator,
-        /* [in] */ ULONG maxSize
+        /* [in] */ std::uint32_t maxSize
     );
 }

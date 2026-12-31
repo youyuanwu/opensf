@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include <mutex>
 #include "DnsHealthMonitor.h"
 #include "DnsNodeCacheMonitor.h"
@@ -46,7 +47,7 @@ namespace DNS
     public:
         // IDnsService Impl.
         virtual bool Open(
-            /* [in][out] */ USHORT& port,
+            /* [in][out] */ std::uint16_t& port,
             /* [in] */ DnsServiceCallback callback
         );
 
@@ -102,7 +103,7 @@ namespace DNS
 
         bool _fActive;
         std::mutex _lockExchangeOp;
-        USHORT _port;
+        std::uint16_t _port;
         KArray<DnsExchangeOp::SPtr> _arrOps;
 
         DnsServiceCallback _completionCallback;

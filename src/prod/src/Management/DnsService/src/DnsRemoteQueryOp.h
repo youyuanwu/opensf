@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -41,7 +42,7 @@ namespace DNS
             ) override;
 
     public:
-        typedef KDelegate<void(/* [in] */ KBuffer&, /* [in] */ ULONG, /* [in][optional] */ PVOID)> DnsRemoteQueryOpCallback;
+        typedef KDelegate<void(/* [in] */ KBuffer&, /* [in] */ std::uint32_t, /* [in][optional] */ PVOID)> DnsRemoteQueryOpCallback;
 
     public:
         static void Create(
@@ -91,12 +92,12 @@ namespace DNS
         void OnRemoteDnsQueryCompleted(
             /* [in] */ NTSTATUS status,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG bytesRead
+            /* [in] */ std::uint32_t bytesRead
         );
 
         void OnDnsQueryCompleted(
             /* [in] */ NTSTATUS status,
-            /* [in] */ ULONG bytesSent
+            /* [in] */ std::uint32_t bytesSent
         );
 
         void OnUdpListenerClosed(
@@ -114,11 +115,11 @@ namespace DNS
         IDnsMessage::SPtr _spResultMessage;
         DnsRemoteQueryOpCallback _callback;
         KBuffer::SPtr _spBuffer;
-        ULONG _numberOfBytesInBuffer;
+        std::uint32_t _numberOfBytesInBuffer;
         PVOID _context;
 
-        ULONG _currentDnsServerIndex;
-        ULONG _currentDnsServiceIp;
+        std::uint32_t _currentDnsServerIndex;
+        std::uint32_t _currentDnsServiceIp;
         IUdpListener::SPtr _spUdpListener;
     };
 }

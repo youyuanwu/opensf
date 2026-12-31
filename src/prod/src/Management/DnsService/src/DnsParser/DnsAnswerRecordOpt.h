@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "DnsAnswerRecordBase.h"
 
 namespace DNS
@@ -20,27 +21,27 @@ namespace DNS
             /* [out] */ DnsAnswerRecordOpt::SPtr& spRecord,
             /* [in] */ KAllocator& allocator,
             /* [in] */ IDnsRecord& question,
-            /* [in] */ USHORT size
+            /* [in] */ std::uint16_t size
         );
 
     private:
         DnsAnswerRecordOpt(
             /* [in] */ IDnsRecord& question,
-            /* [in] */ USHORT size
+            /* [in] */ std::uint16_t size
         );
 
     public:
         virtual PVOID ValuePtr() override { return static_cast<PVOID>(&_size); }
         virtual KString::SPtr DebugString() const override { return nullptr; }
 
-        USHORT Size() const { return _size; }
+        std::uint16_t Size() const { return _size; }
 
         bool Serialize(
             /* [in] */ BinaryWriter& writer,
-            /* [in] */ ULONG ttl = 0
+            /* [in] */ std::uint32_t ttl = 0
         ) const;
 
     private:
-        USHORT _size;
+        std::uint16_t _size;
     };
 }

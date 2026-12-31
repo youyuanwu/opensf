@@ -15,7 +15,7 @@ void DNS::CreateNetIoManager(
     /* [out] */ INetIoManager::SPtr& spManager,
     /* [in] */ KAllocator& allocator,
     /* [in] */ const IDnsTracer::SPtr& spTracer,
-    /* [in] */ ULONG numberOfConcurrentQueries
+    /* [in] */ std::uint32_t numberOfConcurrentQueries
 )
 {
     NetIoManager::SPtr sp;
@@ -29,7 +29,7 @@ void NetIoManager::Create(
     /* [out] */ NetIoManager::SPtr& spManager,
     /* [in] */ KAllocator& allocator,
     /* [in] */ const IDnsTracer::SPtr& spTracer,
-    /* [in] */ ULONG numberOfConcurrentQueries
+    /* [in] */ std::uint32_t numberOfConcurrentQueries
 )
 {
     spManager = _new(TAG, allocator) NetIoManager(spTracer, numberOfConcurrentQueries);
@@ -38,7 +38,7 @@ void NetIoManager::Create(
 
 NetIoManager::NetIoManager(
     /* [in] */ const IDnsTracer::SPtr& spTracer,
-    /* [in] */ ULONG numberOfConcurrentQueries
+    /* [in] */ std::uint32_t numberOfConcurrentQueries
 ) : _efd(-1),
 _spTracer(spTracer),
 _htSockets(numberOfConcurrentQueries, K_DefaultHashFunction, GetThisAllocator())
@@ -115,7 +115,7 @@ void NetIoManager::OnCompleted()
 
     K_LOCK_BLOCK(_lockSockets)
     {
-        ULONG_PTR h;
+        std::uintptr_t h;
         Queues queues;
         _htSockets.Reset();
         while (STATUS_SUCCESS == _htSockets.Next(/*out*/h, /*out*/queues))
@@ -191,7 +191,7 @@ bool NetIoManager::RegisterSocket(
             return false;
         }
 
-        ULONG_PTR h = (ULONG_PTR)socket;
+        std::uintptr_t h = static_cast<std::uintptr_t>(socket);
         Queues queues;
         queues.ReadQueue = _new(TAG, GetThisAllocator()) Queue();
         queues.WriteQueue = _new(TAG, GetThisAllocator()) Queue();
@@ -211,7 +211,7 @@ void NetIoManager::UnregisterSocket(
 {
     K_LOCK_BLOCK(_lockSockets)
     {
-        ULONG_PTR h = (ULONG_PTR)socket;
+        std::uintptr_t h = static_cast<std::uintptr_t>(socket);
         Queues queues;
         if (STATUS_SUCCESS == _htSockets.Get(h, /*out*/queues))
         {
@@ -250,7 +250,7 @@ void NetIoManager::UnregisterSocket(
 int NetIoManager::ReadInternal(
     /* [in] */ int socket,
     /* [in] */ IUdpAsyncOp& overlapOp,
-    /* [out] */ ULONG& bytesRead
+    /* [out] */ std::uint32_t& bytesRead
 )
 {
     bytesRead = 0;
@@ -259,7 +259,7 @@ int NetIoManager::ReadInternal(
     KBuffer::SPtr spBuffer = overlapOp.GetBuffer();
     ISocketAddress::SPtr spAddress = overlapOp.GetAddress();
 
-    int count = recvfrom(socket, spBuffer->GetBuffer(), spBuffer->QuerySize(), 0 /*flags*/,
+    auto const count = recvfrom(socket, spBuffer->GetBuffer(), spBuffer->QuerySize(), 0 /*flags*/,
         static_cast<sockaddr*>(spAddress->Address()), spAddress->SizePtr());
 
     if (count < 0)
@@ -268,7 +268,7 @@ int NetIoManager::ReadInternal(
     }
     else
     {
-        bytesRead = count;
+        bytesRead = static_cast<std::uint32_t>(count);
     }
 
     return result;
@@ -277,7 +277,7 @@ int NetIoManager::ReadInternal(
 int NetIoManager::ReadAsync(
     /* [in] */ int socket,
     /* [in] */ IUdpAsyncOp& overlapOp,
-    /* [out] */ ULONG& bytesRead
+    /* [out] */ std::uint32_t& bytesRead
 )
 {
     int result = ReadInternal(socket, overlapOp, bytesRead);
@@ -305,7 +305,7 @@ int NetIoManager::ReadAsync(
     K_LOCK_BLOCK(_lockSockets)
     {
         Queues queues;
-        ULONG_PTR h = (ULONG_PTR)socket;
+        std::uintptr_t h = static_cast<std::uintptr_t>(socket);
         if (STATUS_SUCCESS != _htSockets.Get(h, /*out*/queues))
         {
             Tracer().Trace(DnsTraceLevel_Warning, "DNS NetIoManager, failed to ReadAsync, socket not found in the map.");
@@ -326,9 +326,9 @@ int NetIoManager::ReadAsync(
 int NetIoManager::WriteInternal(
     /* [in] */ int socket,
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG count,
+    /* [in] */ std::uint32_t count,
     /* [in] */ ISocketAddress& address,
-    /* [out] */ ULONG& bytesWritten
+    /* [out] */ std::uint32_t& bytesWritten
 )
 {
     auto sent = sendto(socket, buffer.GetBuffer(), count, 0/*flags*/,
@@ -338,17 +338,17 @@ int NetIoManager::WriteInternal(
         bytesWritten = 0;
         return errno;
     }
-    bytesWritten = static_cast<ULONG>(sent);
+    bytesWritten = static_cast<std::uint32_t>(sent);
     return 0;
 }
 
 int NetIoManager::WriteAsync(
     /* [in] */ int socket,
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG count,
+    /* [in] */ std::uint32_t count,
     /* [in] */ ISocketAddress& address,
     /* [in] */ IUdpAsyncOp& overlapOp,
-    /* [out] */ ULONG& bytesWritten
+    /* [out] */ std::uint32_t& bytesWritten
 )
 {
     bytesWritten = 0;
@@ -374,7 +374,7 @@ int NetIoManager::WriteAsync(
     K_LOCK_BLOCK(_lockSockets)
     {
         Queues queues;
-        ULONG_PTR h = (ULONG_PTR)socket;
+        std::uintptr_t h = static_cast<std::uintptr_t>(socket);
         if (STATUS_SUCCESS != _htSockets.Get(h, /*out*/queues))
         {
             Tracer().Trace(DnsTraceLevel_Warning, "DNS NetIoManager, failed to WriteAsync, socket not found in the map.");
@@ -407,8 +407,8 @@ void NetIoManager::HandleEpollEvents()
 {
     typedef struct epoll_event EPOLLEVENT;
 
-    const ULONG MaxEvents = 256;
-    ULONG bufferSize = sizeof(EPOLLEVENT) * MaxEvents;
+    const std::uint32_t MaxEvents = 256;
+    std::uint32_t bufferSize = sizeof(EPOLLEVENT) * MaxEvents;
     KBuffer::SPtr spBuffer;
     KBuffer::Create(bufferSize, spBuffer, GetThisAllocator());
 
@@ -438,7 +438,7 @@ void NetIoManager::HandleEpollEvents()
             K_LOCK_BLOCK(_lockSockets)
             {
                 Queues queues;
-                ULONG_PTR h = (ULONG_PTR)ev.data.fd;
+                std::uintptr_t h = static_cast<std::uintptr_t>(ev.data.fd);
                 if (STATUS_SUCCESS != _htSockets.Get(h, /*out*/queues))
                 {
                     Tracer().Trace(DnsTraceLevel_Warning,
@@ -454,13 +454,13 @@ void NetIoManager::HandleEpollEvents()
                     while (!readQueue.IsEmpty() && !fReadDone)
                     {
                         IUdpAsyncOp::SPtr spOp = readQueue.Peek();
-                        ULONG bytesRead;
+                        std::uint32_t bytesRead;
                         int result = ReadInternal(ev.data.fd, *spOp, /*out*/bytesRead);
                         if ((result != EAGAIN) && (result != EWOULDBLOCK))
                         {
                             Tracer().Trace(DnsTraceLevel_Noise,
                                 "DNS NetIoManager MainLoop EPOLLIN, successfully read data from socket {0}, bytesRead {1}, error {2}",
-                                ev.data.fd, bytesRead, (LONG)result);
+                                ev.data.fd, bytesRead, result);
 
                             spOp->IOCP_Completion(result, bytesRead);
                             readQueue.Deq();
@@ -472,7 +472,7 @@ void NetIoManager::HandleEpollEvents()
 
                             Tracer().Trace(DnsTraceLevel_Noise,
                                 "DNS NetIoManager MainLoop EPOLLIN, no more data to read for socket {0}, error {1}",
-                                ev.data.fd, (LONG)result);
+                                ev.data.fd, result);
                         }
                     }
 
@@ -492,7 +492,7 @@ void NetIoManager::HandleEpollEvents()
                     while (!writeQueue.IsEmpty() && !fWriteDone)
                     {
                         IUdpAsyncOp::SPtr spOp = writeQueue.Peek();
-                        ULONG bytesWritten = 0;
+                        std::uint32_t bytesWritten = 0;
 
                         int result = WriteInternal(
                             ev.data.fd,
@@ -513,7 +513,7 @@ void NetIoManager::HandleEpollEvents()
 
                             Tracer().Trace(DnsTraceLevel_Noise,
                                 "DNS NetIoManager MainLoop EPOLLOUT, can't write to socket {0}, error",
-                                ev.data.fd, (LONG)result);
+                                ev.data.fd, result);
                         }
                     }
 

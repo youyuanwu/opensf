@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include <mutex>
 
 #include <thread>
@@ -26,13 +27,13 @@ namespace DNS
             /* [out] */ NetIoManager::SPtr& spManager,
             /* [in] */ KAllocator& allocator,
             /* [in] */ const IDnsTracer::SPtr& spTracer,
-            /* [in] */ ULONG numberOfConcurrentQueries
+            /* [in] */ std::uint32_t numberOfConcurrentQueries
         );
 
     private:
         NetIoManager(
             /* [in] */ const IDnsTracer::SPtr& spTracer,
-            /* [in] */ ULONG numberOfConcurrentQueries
+            /* [in] */ std::uint32_t numberOfConcurrentQueries
         );
 
     public:
@@ -60,16 +61,16 @@ namespace DNS
         virtual int ReadAsync(
             /* [in] */ int socket,
             /* [in] */ IUdpAsyncOp& overlapOp,
-            /* [out] */ ULONG& bytesRead
+            /* [out] */ std::uint32_t& bytesRead
         ) override;
 
         virtual int WriteAsync(
             /* [in] */ int socket,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG count,
+            /* [in] */ std::uint32_t count,
             /* [in] */ ISocketAddress& address,
             /* [in] */ IUdpAsyncOp& overlapOp,
-            /* [out] */ ULONG& bytesWritten
+            /* [out] */ std::uint32_t& bytesWritten
         ) override;
 #endif
 
@@ -89,15 +90,15 @@ namespace DNS
         int ReadInternal(
             /* [in] */ int socket,
             /* [in] */ IUdpAsyncOp& overlapOp,
-            /* [out] */ ULONG& bytesRead
+            /* [out] */ std::uint32_t& bytesRead
         );
 
         int WriteInternal(
             /* [in] */ int socket,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG count,
+            /* [in] */ std::uint32_t count,
             /* [in] */ ISocketAddress& address,
-            /* [out] */ ULONG& bytesWritten
+            /* [out] */ std::uint32_t& bytesWritten
         );
 #endif
 
@@ -113,7 +114,7 @@ namespace DNS
             Queue::SPtr ReadQueue;
             Queue::SPtr WriteQueue;
         };
-        KHashTable<ULONG_PTR, Queues> _htSockets;
+        KHashTable<std::uintptr_t, Queues> _htSockets;
         std::mutex _lockSockets;
     };
 }

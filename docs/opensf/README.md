@@ -3000,8 +3000,14 @@ opening a socket. Each TXT chunk carries at most 255 octets, excluding
 its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
-The parser and UDP code use ABI scalars and typed socket errors without
-importing COM. The DNS resolver, health reporting and `FabricDnsService` host use
+Use `std::uint16_t` for DNS IDs, flags, wire counts and SRV ports, and
+`std::uint32_t` for IPv4 addresses, TTLs and buffer byte counts. Reject
+record counts above `UINT16_MAX` before writing the header. The OPT record
+advertises at most `UINT16_MAX` bytes even when the backing buffer is larger.
+
+The parser and UDP code use typed socket errors without importing COM.
+Keep Winsock and COM output pointers in their SDK types. The DNS resolver,
+health reporting and `FabricDnsService` host use
 `DnsComImports.h` to import `opensf.fabricclient.internal` and
 `opensf.fabricruntime`. Resolution
 needs `IInternalFabricServiceManagementClient2`; the runtime API is public.

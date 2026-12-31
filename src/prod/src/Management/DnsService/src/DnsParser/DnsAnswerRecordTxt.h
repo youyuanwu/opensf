@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "DnsAnswerRecordBase.h"
 
 namespace DNS
@@ -37,7 +38,7 @@ namespace DNS
 
         bool Serialize(
             /* [in] */ BinaryWriter& writer,
-            /* [in] */ ULONG ttl
+            /* [in] */ std::uint32_t ttl
         ) const;
 
     private:

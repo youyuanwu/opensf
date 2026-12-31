@@ -14,7 +14,7 @@ using namespace DNS;
 void DNS::CreateDnsCache(
     /* [out] */ IDnsCache::SPtr& spCache,
     /* [in] */ KAllocator& allocator,
-    /* [in] */ ULONG maxSize
+    /* [in] */ std::uint32_t maxSize
 )
 {
     DnsCache::SPtr sp;
@@ -27,7 +27,7 @@ void DNS::CreateDnsCache(
 void DnsCache::Create(
     /* [out] */ DnsCache::SPtr& spCache,
     /* [in] */ KAllocator& allocator,
-    /* [in] */ ULONG maxSize
+    /* [in] */ std::uint32_t maxSize
 )
 {
     spCache = _new(TAG, allocator) DnsCache(maxSize);
@@ -35,7 +35,7 @@ void DnsCache::Create(
 }
 
 DnsCache::DnsCache(
-    /* [in] */ ULONG maxSize
+    /* [in] */ std::uint32_t maxSize
 ) :
 _htDnsToFabric(997, K_DefaultHashFunction, CompareKString, GetThisAllocator()),
 _htFabricToDns(997, K_DefaultHashFunction, CompareKString, GetThisAllocator()),
@@ -168,7 +168,7 @@ void DnsCache::Put(
     {
         std::shared_lock lock(_lockNotifications);
 
-        for (ULONG i = 0; i < _arrNotifications.Count(); i++)
+        for (std::uint32_t i = 0; i < _arrNotifications.Count(); i++)
         {
             _arrNotifications[i]->OnDnsCachePut(dnsName);
         }
@@ -181,7 +181,7 @@ void DnsCache::RegisterNotification(
 {
     std::lock_guard lock(_lockNotifications);
 
-    for (ULONG i = 0; i < _arrNotifications.Count(); i++)
+    for (std::uint32_t i = 0; i < _arrNotifications.Count(); i++)
     {
         if (_arrNotifications[i].RawPtr() == &notification)
         {
@@ -200,7 +200,7 @@ void DnsCache::UnregisterNotification(
 {
     std::lock_guard lock(_lockNotifications);
 
-    for (ULONG i = 0; i < _arrNotifications.Count(); i++)
+    for (std::uint32_t i = 0; i < _arrNotifications.Count(); i++)
     {
         if (_arrNotifications[i].RawPtr() == &notification)
         {
@@ -218,13 +218,13 @@ void DnsCache::EnsureSize()
     double saturation = static_cast<double>(_htDnsToFabric.Count()) / static_cast<double>(_htDnsToFabric.Size());
     if (saturation > SaturationLimit)
     {
-        _htDnsToFabric.Resize(static_cast<ULONG>(_htDnsToFabric.Size() * IncreaseFactor));
+        _htDnsToFabric.Resize(static_cast<std::uint32_t>(_htDnsToFabric.Size() * IncreaseFactor));
     }
 
     saturation = static_cast<double>(_htFabricToDns.Count()) / static_cast<double>(_htFabricToDns.Size());
     if (saturation > SaturationLimit)
     {
-        _htFabricToDns.Resize(static_cast<ULONG>(_htFabricToDns.Size() * IncreaseFactor));
+        _htFabricToDns.Resize(static_cast<std::uint32_t>(_htFabricToDns.Size() * IncreaseFactor));
     }
 }
 
@@ -251,7 +251,7 @@ PublicNameEntry::~PublicNameEntry()
 
 PublicNameCache::PublicNameCache(
     /* [in] */ KAllocator& allocator,
-    /* [in] */ ULONG maxSize
+    /* [in] */ std::uint32_t maxSize
 ) : _allocator(allocator),
 _maxSize(maxSize),
 _ht(maxSize, K_DefaultHashFunction, CompareKString, allocator),

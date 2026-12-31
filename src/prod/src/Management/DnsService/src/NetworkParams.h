@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -30,7 +31,7 @@ namespace DNS
 
     public:
         // INetworkParams Impl.
-        virtual const KArray<ULONG>& DnsServers() const override { return _arrDnsServers; }
+        virtual const KArray<std::uint32_t>& DnsServers() const override { return _arrDnsServers; }
         virtual const KArray<KString::SPtr> DnsSearchList() const override { return _arrDnsSearchList; }
 
     public:
@@ -43,12 +44,12 @@ namespace DNS
         );
 
         static void GetDnsServerList(
-            /* [out] */ KArray<ULONG>& arrDnsServers,
+            /* [out] */ KArray<std::uint32_t>& arrDnsServers,
             /* [in] */ KAllocator& allocator
         );
 
     private:
-        KArray<ULONG> _arrDnsServers;
+        KArray<std::uint32_t> _arrDnsServers;
         KArray<KString::SPtr> _arrDnsSearchList;
         IDnsTracer& _tracer;
     };

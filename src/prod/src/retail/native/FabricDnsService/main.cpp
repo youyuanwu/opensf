@@ -16,18 +16,18 @@ using namespace DNS;
 
 IDnsTracer* g_pTracer = nullptr;
 
-BOOLEAN FailFastHandler(
+std::uint8_t FailFastHandler(
     /* [in] */ LPCSTR condition,
     /* [in] */ LPCSTR file,
-    /* [in] */ ULONG line
+    /* [in] */ std::uint32_t line
 )
 {
     (void)condition;
 
     g_pTracer->Trace(DnsTraceLevel_Error, 
         "DNS FailFastHandler condition {0} line {1}:{2}",
-        KMemRef(static_cast<ULONG>(0), (PVOID)condition),
-        KMemRef(static_cast<ULONG>(0), (PVOID)file),
+        KMemRef(static_cast<std::uint32_t>(0), (PVOID)condition),
+        KMemRef(static_cast<std::uint32_t>(0), (PVOID)file),
         line);
 
     Common::ProcessTerminationService::ExitWithCode(1);

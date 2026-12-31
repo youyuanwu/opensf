@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -20,28 +21,28 @@ namespace DNS
         static void Create(
             /* [out] */ DnsMessage::SPtr& spMessage,
             /* [in] */ KAllocator& allocator,
-            /* [in] */ USHORT id,
-            /* [in] */ USHORT flags
+            /* [in] */ std::uint16_t id,
+            /* [in] */ std::uint16_t flags
         );
 
     private:
         DnsMessage(
-            /* [in] */ USHORT id,
-            /* [in] */ USHORT flags
+            /* [in] */ std::uint16_t id,
+            /* [in] */ std::uint16_t flags
         );
 
     public:
         // IDnsMessage Impl.
-        virtual USHORT Id() const override { return _id; }
-        virtual USHORT Flags() const override { return _flags; }
-        virtual void SetFlags(USHORT flags) override { _flags = flags; }
+        virtual std::uint16_t Id() const override { return _id; }
+        virtual std::uint16_t Flags() const override { return _flags; }
+        virtual void SetFlags(std::uint16_t flags) override { _flags = flags; }
         virtual KArray<IDnsRecord::SPtr>& Questions() override { return _arrQuestions; }
         virtual KArray<IDnsRecord::SPtr>& Answers() override { return _arrAnswers; }
         virtual KString::SPtr ToString() const override;
 
     private:
-        USHORT _id;
-        USHORT _flags;
+        std::uint16_t _id;
+        std::uint16_t _flags;
         KDateTime _time;
         KArray<IDnsRecord::SPtr> _arrQuestions;
         KArray<IDnsRecord::SPtr> _arrAnswers;

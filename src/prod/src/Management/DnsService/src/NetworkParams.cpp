@@ -45,7 +45,7 @@ void NetworkParams::Initialize()
 
 /*static*/
 void NetworkParams::GetDnsServerList(
-    /* [out] */ KArray<ULONG>& arrDnsServers,
+    /* [out] */ KArray<std::uint32_t>& arrDnsServers,
     /* [in] */ KAllocator& allocator
 )
 {

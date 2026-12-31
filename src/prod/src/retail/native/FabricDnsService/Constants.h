@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -13,9 +14,9 @@ namespace DNS
     static const WCHAR NumberOfConcurrentQueriesName[] = L"NumberOfConcurrentQueries";
     static const WCHAR MaxMessageSizeInKBName[] = L"MaxMessageSizeInKB";
 
-    static const ULONG DEFAULT_MESSAGE_SIZE_KB = 8;
-    static const ULONG DEFAULT_NUMBER_OF_CONCURRENT_QUERIES = 100;
-    static const USHORT DEFAULT_PORT = 53;
+    static const std::uint32_t DEFAULT_MESSAGE_SIZE_KB = 8;
+    static const std::uint32_t DEFAULT_NUMBER_OF_CONCURRENT_QUERIES = 100;
+    static const std::uint16_t DEFAULT_PORT = 53;
 
     static const WCHAR FabricSchemeName[] = L"fabric:";
 }

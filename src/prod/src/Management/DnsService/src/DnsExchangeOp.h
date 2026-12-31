@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "DnsRemoteQueryOp.h"
 #include "DnsResolveOp.h"
 
@@ -90,7 +91,7 @@ namespace DNS
         void OnUdpReadCompleted(
             /* [in] */ NTSTATUS status,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG bytesRead
+            /* [in] */ std::uint32_t bytesRead
         );
 
         void OnDnsResolveCompleted(
@@ -99,13 +100,13 @@ namespace DNS
 
         void OnDnsRemoteQueryCompleted(
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytesInBuffer,
+            /* [in] */ std::uint32_t numberOfBytesInBuffer,
             /* [in][optional] */ PVOID context
             );
 
         void OnUdpWriteCompleted(
             /* [in] */ NTSTATUS status,
-            /* [in] */ ULONG bytesSent
+            /* [in] */ std::uint32_t bytesSent
         );
 
     private:
@@ -119,7 +120,7 @@ namespace DNS
         KLocalString<64> _activityId;
         IDnsMessage::SPtr _spMessage;
         KBuffer::SPtr _spBuffer;
-        ULONG _bytesWrittenToBuffer;
+        std::uint32_t _bytesWrittenToBuffer;
 
         DnsResolveOp::SPtr _spDnsResolveOp;
         DnsRemoteQueryOp::SPtr _spDnsRemoteQueryOp;

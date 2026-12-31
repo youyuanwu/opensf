@@ -12,7 +12,7 @@ import std;
 using namespace DNS;
 
 DnsAnswerRecordBase::DnsAnswerRecordBase(
-    /* [in] */ USHORT type,
+    /* [in] */ std::uint16_t type,
     /* [in] */ IDnsRecord& question
 ) : _type(type),
 _question(question)
@@ -25,8 +25,8 @@ DnsAnswerRecordBase::~DnsAnswerRecordBase()
 
 bool DnsAnswerRecordBase::Serialize(
     /* [in] */ BinaryWriter& writer,
-    /* [in] */ ULONG ttl,
-    /* [in] */ USHORT nClass
+    /* [in] */ std::uint32_t ttl,
+    /* [in] */ std::uint16_t nClass
 ) const
 {
     KStringA::SPtr spDnsText;
@@ -64,8 +64,8 @@ bool DnsAnswerRecordBase::Serialize(
 
 /*static*/
 bool DnsAnswerRecordBase::DeserializeHeader(
-    /* [out] */ USHORT& type,
-    /* [out] */ USHORT& rdLength,
+    /* [out] */ std::uint16_t& type,
+    /* [out] */ std::uint16_t& rdLength,
     /* [in] */ BinaryReader& reader
 )
 {
@@ -80,13 +80,13 @@ bool DnsAnswerRecordBase::DeserializeHeader(
         return false;
     }
 
-    USHORT nClass;
+    std::uint16_t nClass;
     if (!reader.ReadUInt16(/*out*/nClass))
     {
         return false;
     }
 
-    ULONG ttl;
+    std::uint32_t ttl;
     if (!reader.ReadUInt32(/*out*/ttl))
     {
         return false;
@@ -104,7 +104,7 @@ void DnsAnswerUnsupportedRecord::Create(
     /* [out] */ DnsAnswerUnsupportedRecord::SPtr& spRecord,
     /* [in] */ KAllocator& allocator,
     /* [in] */ IDnsRecord& question,
-    /* [in] */ USHORT type
+    /* [in] */ std::uint16_t type
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerUnsupportedRecord(question, type);
@@ -113,7 +113,7 @@ void DnsAnswerUnsupportedRecord::Create(
 
 DnsAnswerUnsupportedRecord::DnsAnswerUnsupportedRecord(
     /* [in] */ IDnsRecord& question,
-    /* [in] */ USHORT type
+    /* [in] */ std::uint16_t type
 ) : DnsAnswerRecordBase(type, question)
 {
 }

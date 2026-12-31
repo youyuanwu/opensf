@@ -39,7 +39,7 @@ UdpWriteOp::~UdpWriteOp()
 void UdpWriteOp::StartWrite(
     /* [in][optional] */ KAsyncContextBase* const parent,
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG numberOfBytesToWrite,
+    /* [in] */ std::uint32_t numberOfBytesToWrite,
     /* [in] */ ISocketAddress& address,
     /* [in] */ UdpWriteOpCompletedCallback callback
 )
@@ -103,8 +103,8 @@ void UdpWriteOp::OnCompleted()
 }
 
 void UdpWriteOp::IOCP_Completion(
-    /* [in] */ ULONG status,
-    /* [in] */ ULONG bytesTransferred
+    /* [in] */ std::uint32_t status,
+    /* [in] */ std::uint32_t bytesTransferred
 )
 {
     _bytesTransferred = bytesTransferred;

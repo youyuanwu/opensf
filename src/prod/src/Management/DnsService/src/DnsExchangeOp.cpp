@@ -129,7 +129,7 @@ void DnsExchangeOp::OnStateEnter_ReadQuestionFailed()
     // Check if this looks like a valid DNS request that failed to be parsed for some reason.
     // If the header looks like the DNS header, send back the response.
     // Otherwise, drop the message.
-    USHORT id, flags, qCount, aCount, nsCount, adCount;
+    std::uint16_t id, flags, qCount, aCount, nsCount, adCount;
     bool fSuccess = _dnsParser.GetHeader(/*out*/id, /*out*/flags, /*out*/qCount, /*out*/aCount,
         /*out*/nsCount, /*out*/adCount, *_spBuffer, _bytesWrittenToBuffer);
 
@@ -158,7 +158,7 @@ void DnsExchangeOp::OnStateEnter_FabricResolveSucceeded()
 
     IDnsMessage& message = *_spMessage;
 
-    USHORT flags = message.Flags();
+    std::uint16_t flags = message.Flags();
     DnsFlags::SetResponseCode(/*out*/flags, DnsFlags::RC_NOERROR);
     DnsFlags::SetFlag(/*out*/flags, DnsFlags::AUTHORITY);
     message.SetFlags(flags);
@@ -180,7 +180,7 @@ void DnsExchangeOp::OnStateEnter_RemoteResolve()
 {
     IDnsMessage& message = *_spMessage;
 
-    USHORT flags = message.Flags();
+    std::uint16_t flags = message.Flags();
     DnsFlags::UnsetFlag(/*out*/flags, DnsFlags::RESPONSE);
     DnsFlags::SetFlag(/*out*/flags, DnsFlags::RECURSION_DESIRED);
     DnsFlags::SetResponseCode(/*out*/flags, DnsFlags::RC_NOERROR);
@@ -195,7 +195,7 @@ void DnsExchangeOp::OnStateEnter_RemoteResolveSucceeded()
     //Tracing requests resolved by public DNS
     _tracer.TraceDnsExchangeOpRemoteResolve(1);
 
-    USHORT id, flags, qCount, aCount, nsCount, adCount;
+    std::uint16_t id, flags, qCount, aCount, nsCount, adCount;
     bool fSuccess = _dnsParser.GetHeader(/*out*/id, /*out*/flags, /*out*/qCount, /*out*/aCount,
         /*out*/nsCount, /*out*/adCount, *_spBuffer, _bytesWrittenToBuffer);
 
@@ -208,7 +208,7 @@ void DnsExchangeOp::OnStateEnter_RemoteResolveSucceeded()
 
         _tracer.Trace(DnsTraceLevel_Info,
             "DnsExchangeOp activityId {0}, processed query recursive, answer count {1}, message (not showing answers) {2}",
-            WSTR(_activityId), (ULONG)aCount, WSTR(*spMessageStr));
+            WSTR(_activityId), static_cast<std::uint32_t>(aCount), WSTR(*spMessageStr));
     }
 
     ChangeStateAsync(true);
@@ -223,7 +223,7 @@ void DnsExchangeOp::OnStateEnter_SerializeFabricAnswer()
 {
     IDnsMessage& message = *_spMessage;
 
-    USHORT flags = message.Flags();
+    std::uint16_t flags = message.Flags();
     DnsFlags::SetFlag(/*out*/flags, DnsFlags::RESPONSE);
     _params.IsRecursiveQueryEnabled ? DnsFlags::SetFlag(/*out*/flags, DnsFlags::RECURSION_AVAILABLE) :
         DnsFlags::UnsetFlag(/*out*/flags, DnsFlags::RECURSION_AVAILABLE);
@@ -259,7 +259,7 @@ void DnsExchangeOp::OnStateEnter_CreateInternalErrorAnswer()
 {
     IDnsMessage& requestMessage = *_spMessage;
 
-    USHORT flags = requestMessage.Flags();
+    std::uint16_t flags = requestMessage.Flags();
     DnsFlags::SetFlag(/*out*/flags, DnsFlags::RESPONSE);
     _params.IsRecursiveQueryEnabled ? DnsFlags::SetFlag(/*out*/flags, DnsFlags::RECURSION_AVAILABLE) :
         DnsFlags::UnsetFlag(/*out*/flags, DnsFlags::RECURSION_AVAILABLE);
@@ -273,7 +273,7 @@ void DnsExchangeOp::OnStateEnter_CreateInternalErrorAnswer()
 
 void DnsExchangeOp::OnStateEnter_CreateBadRequestAnswer()
 {
-    USHORT id, flags, qCount, aCount, nsCount, adCount;
+    std::uint16_t id, flags, qCount, aCount, nsCount, adCount;
     if (!_dnsParser.GetHeader(/*out*/id, /*out*/flags, /*out*/qCount, /*out*/aCount, /*out*/nsCount, /*out*/adCount,
         *_spBuffer, _bytesWrittenToBuffer))
     {
@@ -329,7 +329,7 @@ void DnsExchangeOp::StartExchange(
     _activityId.FromGUID(aid);
     _activityId.SetNullTerminator();
 
-    ULONG bufferSizeInBytes = __min(UINT16_MAX - 1, _params.MaxMessageSizeInKB * 1024);
+    std::uint32_t bufferSizeInBytes = __min(UINT16_MAX - 1, _params.MaxMessageSizeInKB * 1024);
     if (STATUS_SUCCESS != KBuffer::Create(bufferSizeInBytes, /*out*/_spBuffer, GetThisAllocator()))
     {
         _tracer.Trace(DnsTraceLevel_Error, "Failed to allocate buffer");
@@ -337,7 +337,7 @@ void DnsExchangeOp::StartExchange(
     }
 
     _tracer.Trace(DnsTraceLevel_Noise, "New DnsExchangeOp activityId {0} bufferSize {1} IsRecursiveQueryEnabled {2}",
-        WSTR(_activityId), bufferSizeInBytes, (BOOLEAN)_params.IsRecursiveQueryEnabled);
+        WSTR(_activityId), bufferSizeInBytes, static_cast<std::uint8_t>(_params.IsRecursiveQueryEnabled));
 
     Start(parent, callbackPtr);
 }
@@ -345,7 +345,7 @@ void DnsExchangeOp::StartExchange(
 void DnsExchangeOp::OnUdpReadCompleted(
     /* [in] */ NTSTATUS status,
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG bytesRead
+    /* [in] */ std::uint32_t bytesRead
 )
 {
     IDnsMessage::SPtr spMessage;
@@ -385,7 +385,7 @@ void DnsExchangeOp::OnDnsResolveCompleted(
     /* [in] */ IDnsMessage& message
 )
 {
-    USHORT flags = message.Flags();
+    std::uint16_t flags = message.Flags();
     bool fSuccess = (DnsFlags::GetResponseCode(flags) == DnsFlags::RC_NOERROR);
 
     ChangeStateAsync(fSuccess);
@@ -393,7 +393,7 @@ void DnsExchangeOp::OnDnsResolveCompleted(
 
 void DnsExchangeOp::OnDnsRemoteQueryCompleted(
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG numberOfBytesInBuffer,
+    /* [in] */ std::uint32_t numberOfBytesInBuffer,
     /* [in][optional] */ PVOID context
 )
 {
@@ -405,7 +405,7 @@ void DnsExchangeOp::OnDnsRemoteQueryCompleted(
 
 void DnsExchangeOp::OnUdpWriteCompleted(
     /* [in] */ NTSTATUS status,
-    /* [in] */ ULONG bytesSent
+    /* [in] */ std::uint32_t bytesSent
 )
 {
     if ((status != STATUS_SUCCESS) || (bytesSent == 0))

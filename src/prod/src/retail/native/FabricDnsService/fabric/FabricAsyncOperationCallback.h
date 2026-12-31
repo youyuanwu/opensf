@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -33,7 +34,7 @@ namespace DNS
 
     public:
         bool Wait(
-            /* [in] */ ULONG timeoutInMilliseconds
+            /* [in] */ std::uint32_t timeoutInMilliseconds
             );
 
     private:

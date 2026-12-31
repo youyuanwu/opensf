@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS
 {
@@ -12,7 +13,7 @@ namespace DNS
         K_SHARED_INTERFACE(INetworkParams);
 
     public:
-        virtual const KArray<ULONG>& DnsServers() const = 0;
+        virtual const KArray<std::uint32_t>& DnsServers() const = 0;
         virtual const KArray<KString::SPtr> DnsSearchList() const = 0;
     };
 }

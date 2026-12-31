@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 #include "UdpOverlap.h"
 
@@ -45,7 +46,7 @@ namespace DNS
         void StartWrite(
             /* [in][optional] */ KAsyncContextBase* const parent,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytesToWrite,
+            /* [in] */ std::uint32_t numberOfBytesToWrite,
             /* [in] */ ISocketAddress& address,
             /* [in] */ UdpWriteOpCompletedCallback callback
         );
@@ -53,13 +54,13 @@ namespace DNS
     private:
         // IUdpAsyncOp Impl.
         virtual void IOCP_Completion(
-            /* [in] */ ULONG status,
-            /* [in] */ ULONG bytesTransferred
+            /* [in] */ std::uint32_t status,
+            /* [in] */ std::uint32_t bytesTransferred
         ) override;
 
         virtual KBuffer::SPtr GetBuffer() override { return _spBuffer; }
 
-        virtual ULONG GetBufferDataLength() override { return _numberOfBytesToWrite; }
+        virtual std::uint32_t GetBufferDataLength() override { return _numberOfBytesToWrite; }
 
         virtual ISocketAddress::SPtr GetAddress() override { return _spAddress; }
 
@@ -68,7 +69,7 @@ namespace DNS
         INetIoManager& _netIoManager;
         ISocketAddress::SPtr _spAddress;
         KBuffer::SPtr _spBuffer;
-        ULONG _numberOfBytesToWrite;
+        std::uint32_t _numberOfBytesToWrite;
         ULONG _bytesTransferred;
         UdpWriteOpCompletedCallback _callback;
 #if !defined(PLATFORM_UNIX)
