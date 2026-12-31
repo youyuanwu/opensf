@@ -1,4 +1,5 @@
 #include <cstring>
+#include "Common/ComXmlFileStream.h"
 #include "Common/ComProxyXmlLiteReader.h"
 #include "Common/ComProxyXmlLiteWriter.h"
 
@@ -13,6 +14,29 @@ namespace
     {
         using namespace boost::ut;
         using namespace Common;
+
+        "XmlStream/FileBackedStream"_test = []
+        {
+            auto path = File::GetTempFileNameW();
+            temporary_file cleanup(path);
+            ComPointer<IStream> stream;
+            expect(ComXmlFileStream::Open(path, true, stream).IsSuccess()) << fatal;
+            ComPointer<ISequentialStream> sequential;
+            expect(stream->QueryInterface(IID_ISequentialStream, sequential.VoidInitializationAddress()) == S_OK) << fatal;
+            expect(sequential->Write("abc", 3, nullptr) == S_OK) << fatal;
+            sequential.Release();
+            STATSTG stat{};
+            expect(stream->Stat(&stat, STATFLAG_NONAME) == S_OK && stat.cbSize.QuadPart == 3u);
+            stream.Release();
+            expect(ComXmlFileStream::Open(path, false, stream).IsSuccess()) << fatal;
+            LARGE_INTEGER offset{};
+            offset.QuadPart = -1;
+            expect(stream->Seek(offset, STREAM_SEEK_SET, nullptr) == opensf::win32::FromWin32(opensf::win32::NegativeSeek));
+            ULARGE_INTEGER position{};
+            expect(stream->Seek(offset, STREAM_SEEK_END, &position) == S_OK && position.QuadPart == 2u);
+            char byte{};
+            expect(stream->Read(&byte, 1, nullptr) == S_OK && byte == 'c');
+        };
 
         "XmlStream/ReaderValueChunks"_test = []
         {

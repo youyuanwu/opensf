@@ -9,7 +9,6 @@ src/prod/src/Common/ComProxyXmlLiteReader.cpp 7
 src/prod/src/Common/ComProxyXmlLiteWriter.cpp 3
 src/prod/src/Common/ComUnknownBase.Test.cpp 3
 src/prod/src/Common/ComUtility.cpp 2
-src/prod/src/Common/ComXmlFileStream.cpp 2
 src/prod/src/Common/Config.Test.cpp 1
 src/prod/src/Common/ConfigStore.cpp 1
 src/prod/src/Common/ContainerEnvironment.cpp 1

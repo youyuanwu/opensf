@@ -4,174 +4,72 @@
 // ------------------------------------------------------------
 
 #include "Common/ComXmlFileStream.h"
-#include <ktl.h>
-#include <stddef.h>
-#include <unistd.h>
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/File.h"
-#include "Common/File.Linux.h"
 #include "Common/StringLiteral.h"
 
 import std;
-import opensf.os.error;
 import opensf.common.tracing;
 
 using namespace Common;
 
 StringLiteral const TraceType_XmlFileStream = "XmlFileStream";
 
-ComXmlFileStream::ComXmlFileStream(HANDLE hFile) 
-    : hFile_(hFile)
+ComXmlFileStream::ComXmlFileStream(File && file) : file_(std::move(file))
 {
-    hFile_ = hFile;
 }
 
-ComXmlFileStream::~ComXmlFileStream()
+ErrorCode ComXmlFileStream::Open(std::wstring fileName, bool fWrite, ComPointer<IStream> & xmlFileStream)
 {
-    if (hFile_ != opensf::win32::InvalidHandleValue)
+    File file;
+    auto error = file.TryOpen(fileName, fWrite ? FileMode::Create : FileMode::Open,
+        fWrite ? FileAccess::Write : FileAccess::Read, FileShare::Read, FileAttributes::Normal);
+    if (!error.IsSuccess())
     {
-#if !defined(PLATFORM_UNIX)
-        ::CloseHandle(hFile_);
-#else
-        close((int)hFile_);
-#endif
+        WriteWarning(TraceType_XmlFileStream, "Open failed: file={0} error={1}", fileName, error);
+        return ErrorCodeValue::OperationFailed;
     }
+
+    xmlFileStream = make_com<ComXmlFileStream, IStream>(std::move(file));
+    return ErrorCodeValue::Success;
 }
 
-Common::ErrorCode ComXmlFileStream::Open(
-    std::wstring fileName, 
-    bool fWrite, 
-    /* [out] */ ComPointer<IStream> & xmlFileStream)
+HRESULT STDMETHODCALLTYPE ComXmlFileStream::Read(void * pv, ULONG cb, ULONG * pcbRead)
 {
-    HANDLE hFile = ::CreateFileW(
-        fileName.c_str(), 
-        fWrite ? Common::FileAccess::Write : Common::FileAccess::Read,
-        Common::FileShare::Read,
-        NULL, 
-        fWrite ? FileMode::Create : FileMode::Open, Common::FileAttributes::Normal,
-        NULL);
-
-    if (hFile == opensf::win32::InvalidHandleValue)
-    {
-        WriteWarning(
-            TraceType_XmlFileStream,
-            "CreateFileW failed: file={0} error={1}",
-            fileName,
-            opensf::os::last_error());
-
-        return ErrorCode(ErrorCodeValue::OperationFailed);
-    }
-
-    try
-    {
-        xmlFileStream = make_com<ComXmlFileStream, IStream>(hFile);
-    }
-    catch(...)
-    {
-#if !defined(PLATFORM_UNIX)
-        ::CloseHandle(hFile);
-#else
-        close((int)hFile);
-#endif
-        throw;
-    }
-
-    return ErrorCode(ErrorCodeValue::Success);
+    Win32ULong count = 0;
+    auto error = file_.TryRead2(pv, static_cast<int>(std::min<ULONG>(cb, std::numeric_limits<int>::max())), count);
+    if (pcbRead) { *pcbRead = count; }
+    return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
-HRESULT STDMETHODCALLTYPE ComXmlFileStream::Read(void* pv, ULONG cb, ULONG* pcbRead)
+HRESULT STDMETHODCALLTYPE ComXmlFileStream::Write(void const * pv, ULONG cb, ULONG * pcbWritten)
 {
-    BOOL rc = ::ReadFile(hFile_, pv, cb, pcbRead, NULL);
-    if (rc)
-    {
-        return ComUtility::OnPublicApiReturn(S_OK);
-    }
-    else
-    {
-        auto error = opensf::os::last_error();
-        WriteWarning(
-            TraceType_XmlFileStream,
-            "ReadFile failed {0}",
-            error);
-
-        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
-    }
+    Win32ULong count = 0;
+    auto error = file_.TryWrite2(pv, static_cast<int>(std::min<ULONG>(cb, std::numeric_limits<int>::max())), count);
+    if (pcbWritten) { *pcbWritten = count; }
+    return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
-HRESULT STDMETHODCALLTYPE ComXmlFileStream::Write(void const* pv, ULONG cb, ULONG* pcbWritten)
+HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(LARGE_INTEGER distance, DWORD origin, ULARGE_INTEGER * newPosition)
 {
-    BOOL rc = WriteFile(hFile_, pv, cb, pcbWritten, NULL);
-    if (rc)
+    SeekOrigin::Enum method;
+    switch (origin)
     {
-        return ComUtility::OnPublicApiReturn(S_OK);
+    case STREAM_SEEK_SET: method = SeekOrigin::Begin; break;
+    case STREAM_SEEK_CUR: method = SeekOrigin::Current; break;
+    case STREAM_SEEK_END: method = SeekOrigin::End; break;
+    default: return ComUtility::OnPublicApiReturn(opensf::win32::InvalidFunction);
     }
-    else
-    {
-        auto error = opensf::os::last_error();
-        WriteWarning(
-            TraceType_XmlFileStream,
-            "WriteFile failed {0}",
-            error);
 
-        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
-    }
+    std::int64_t position;
+    auto error = file_.TrySeek(distance.QuadPart, method, position);
+    if (error.IsSuccess() && newPosition) { newPosition->QuadPart = position; }
+    return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
-HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(
-    LARGE_INTEGER liDistanceToMove, 
-    DWORD dwOrigin,
-    ULARGE_INTEGER* lpNewFilePointer)
-{ 
-    DWORD dwMoveMethod;
-
-    switch(dwOrigin)
-    {
-    case STREAM_SEEK_SET:
-        dwMoveMethod = SeekOrigin::Begin;
-        break;
-    case STREAM_SEEK_CUR:
-        dwMoveMethod = SeekOrigin::Current;
-        break;
-    case STREAM_SEEK_END:
-        dwMoveMethod = SeekOrigin::End;
-        break;
-    default:   
-        return ComUtility::OnPublicApiReturn(opensf::win32::InvalidFunction);
-        break;
-    }
-
-    if (::SetFilePointerEx(hFile_, liDistanceToMove, (PLARGE_INTEGER) lpNewFilePointer,
-        dwMoveMethod) == 0)
-    {
-         auto error = opensf::os::last_error();
-         WriteWarning(
-            TraceType_XmlFileStream,
-            "SetFilePointerEx failed {0}",
-            error);
-
-        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
-    }
-    else
-    {
-        return ComUtility::OnPublicApiReturn(S_OK);
-    }
-}
-
-HRESULT STDMETHODCALLTYPE ComXmlFileStream::Stat(STATSTG* pStatstg, DWORD ) 
+HRESULT STDMETHODCALLTYPE ComXmlFileStream::Stat(STATSTG * stat, DWORD)
 {
-    if (::GetFileSizeEx(hFile_, (PLARGE_INTEGER) &pStatstg->cbSize) == 0)
-    {
-        auto error = opensf::os::last_error();
-            WriteWarning(
-            TraceType_XmlFileStream,
-            "GetFileSizeEx failed {0}",
-            error);
-
-        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(error));
-    }
-    else
-    {
-        return ComUtility::OnPublicApiReturn(S_OK);
-    }
+    if (!stat) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    std::int64_t size;
+    auto error = file_.GetSize(size);
+    if (error.IsSuccess()) { stat->cbSize.QuadPart = size; }
+    return ComUtility::OnPublicApiReturn(error.ToHResult());
 }

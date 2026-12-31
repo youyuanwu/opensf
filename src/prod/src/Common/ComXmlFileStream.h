@@ -5,8 +5,9 @@
 
 #pragma once
 
-#include "Common/XmlImports.h"
 #include <string>
+#include "Common/File.h"
+#include "Common/XmlImports.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"
@@ -29,8 +30,8 @@ namespace Common
         END_COM_INTERFACE_LIST()
 
     public:
-        ComXmlFileStream(HANDLE hFile);
-        virtual ~ComXmlFileStream();
+        explicit ComXmlFileStream(File && file);
+        virtual ~ComXmlFileStream() = default;
 
         static Common::ErrorCode Open(
             std::wstring fileName, 
@@ -38,7 +39,7 @@ namespace Common
             /* [out] */ ComPointer<IStream> & xmlFileStream);
 
     private:
-        HANDLE hFile_;
+        File file_;
 
         // ISequentialStream Interface
     public:

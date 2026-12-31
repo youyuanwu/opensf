@@ -7,10 +7,7 @@
 
 #include <Unknwn.h>
 
-// 0c733a30-2a1c-11ce-ade5-00aa0044773d
-extern "C" const IID IID_ISequentialStream;
-
-struct ISequentialStream : public IUnknown
+struct __declspec(uuid("0c733a30-2a1c-11ce-ade5-00aa0044773d")) ISequentialStream : public IUnknown
 {
   public:
     virtual /* [local] */ HRESULT STDMETHODCALLTYPE Read(
@@ -23,6 +20,8 @@ struct ISequentialStream : public IUnknown
         /* [in] */ ULONG cb,
         /* [out] */ ULONG *pcbWritten) = 0;
 };
+
+extern "C" inline constexpr IID IID_ISequentialStream = __uuidof(ISequentialStream);
 
 typedef struct tagSTATSTG
 {
@@ -53,10 +52,7 @@ typedef enum tagSTATFLAG
     STATFLAG_NOOPEN = 2
 } STATFLAG;
 
-// 0000000c-0000-0000-C000-000000000046
-extern "C" const IID IID_IStream;
-
-struct IStream : public ISequentialStream
+struct __declspec(uuid("0000000c-0000-0000-C000-000000000046")) IStream : public ISequentialStream
 {
   public:
     virtual /* [local] */ HRESULT STDMETHODCALLTYPE Seek(
@@ -95,6 +91,8 @@ struct IStream : public ISequentialStream
     virtual HRESULT STDMETHODCALLTYPE Clone(
         /* [out] */ IStream * *ppstm) = 0;
 };
+
+extern "C" inline constexpr IID IID_IStream = __uuidof(IStream);
 
 /* interface IMalloc */
 /* [uuid][object][local] */

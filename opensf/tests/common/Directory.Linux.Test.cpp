@@ -1,4 +1,6 @@
 #include <cstdlib>
+#include <fcntl.h>
+#include <unistd.h>
 #include "Common/DateTime.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
@@ -46,6 +48,79 @@ namespace
 
     const boost::ut::suite<"NativeDirectory"> tests = []
     {
+        "NativeDirectory/DescriptorOwnership"_test = []
+        {
+            TestDirectory test;
+            auto root = StringUtility::Utf8ToUtf16(test.root.native());
+            File owner;
+            expect(owner.TryOpen(root + L"/first", Common::FileMode::CreateNew, Common::FileAccess::ReadWrite).IsSuccess()) << fatal;
+            owner.Write("abc", 3);
+            File borrowed(owner.GetHandle());
+            expect(borrowed.Close2().IsSuccess() && !borrowed.IsValid());
+            expect(owner.size() == 3);
+
+            File other;
+            expect(other.TryOpen(root + L"/second", Common::FileMode::CreateNew).IsSuccess()) << fatal;
+            other = std::move(owner);
+            expect(!owner.IsValid() && other.size() == 3);
+            expect(owner.TryOpen(root + L"/second").IsSuccess()) << fatal;
+            File moved(std::move(other));
+            expect(!other.IsValid() && moved.size() == 3);
+            expect(File::Delete2(root + L"/first").IsSuccess()) << fatal;
+            expect(moved.Seek(0, Common::SeekOrigin::Begin) == 0 && moved.ReadByte() == 'a');
+        };
+
+        "NativeDirectory/ExportedHandleOutlivesFile"_test = []
+        {
+            TestDirectory test;
+            std::ofstream(test.root / "data") << "abc";
+            auto path = StringUtility::Utf8ToUtf16((test.root / "data").native());
+            File::NativeHandle handle{};
+            {
+                File file;
+                expect(file.Open(path, FABRIC_FILE_MODE_OPEN_EXISTING, FABRIC_FILE_ACCESS_READ,
+                    FABRIC_FILE_SHARE_READ, &handle).IsSuccess()) << fatal;
+                expect(handle != file.GetHandle());
+            }
+            auto fd = static_cast<int>(reinterpret_cast<std::intptr_t>(handle));
+            expect(fcntl(fd, F_GETFD) == FD_CLOEXEC);
+            char value{};
+            expect(read(fd, &value, 1) == 1 && value == 'a');
+            expect(close(fd) == 0);
+        };
+
+        "NativeDirectory/FailedOpenPreservesContents"_test = []
+        {
+            TestDirectory test;
+            std::ofstream(test.root / "data") << "abc";
+            auto path = StringUtility::Utf8ToUtf16((test.root / "data").native());
+            File owner;
+            expect(owner.TryOpen(path).IsSuccess()) << fatal;
+            File writer;
+            auto error = writer.TryOpen(path, Common::FileMode::Create, Common::FileAccess::Write);
+            expect(error.IsWin32Error(opensf::win32::SharingViolation));
+            expect(!writer.IsValid() && owner.size() == 3);
+            Common::Win32ULong count = 1;
+            char byte{};
+            expect(owner.TryRead2(&byte, -1, count).IsWin32Error(opensf::win32::InvalidParameter));
+            expect(count == 0u);
+            owner.Close();
+            expect(writer.TryOpen(path, Common::FileMode::Truncate, Common::FileAccess::Read).IsSuccess()) << fatal;
+            expect(writer.size() == 0 && writer.TryWrite("x", 1) == 0);
+        };
+
+        "NativeDirectory/TemporaryFileKeepsReplacement"_test = []
+        {
+            TestDirectory test;
+            auto path = StringUtility::Utf8ToUtf16((test.root / "tmp").native());
+            {
+                Common::temporary_file temporary(path);
+                fs::rename(test.root / "tmp", test.root / "moved");
+                std::ofstream(test.root / "tmp") << "replacement";
+            }
+            expect(File::Exists(path));
+        };
+
         "NativeDirectory/CopyProtectsExistingFiles"_test = []
         {
             TestDirectory test;

@@ -1377,8 +1377,12 @@ native build. Both the unsuffixed and `W`-suffixed directory and temporary
 path calls use the existing Unicode entry points. Keep raw Linux file calls
 in [File.Linux.h](../../src/prod/src/Common/File.Linux.h) and its adapters.
 Use `opensf.win32.records` for the file records. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
-accessing the find record. `File::NativeHandle` preserves the opaque handle
-type; constructing a `File` from an existing handle borrows it.
+accessing the find record. On Linux `Common::File` owns a move-only descriptor.
+`GetHandle()` exposes a borrowed `File::NativeHandle`; constructing a `File`
+from it borrows the descriptor and closing that wrapper only detaches it.
+The `Open` overloads used by `FabricFileOpen` and `FabricFileOpenEx` instead
+return a close-on-exec duplicate that the caller owns. XML streams own a
+`File` and use `TrySeek` to report seek failures through COM.
 
 On Linux, Common converts SF paths to UTF-8 before using `std::filesystem`
 for directory creation, enumeration and path-based metadata. `File::Search`

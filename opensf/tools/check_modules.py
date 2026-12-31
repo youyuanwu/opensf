@@ -262,7 +262,6 @@ TRANSACTION_RUNTIME_FIXTURES = {
 }
 FILE_ADAPTERS = (
     "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
-    "/Common/ComXmlFileStream.cpp", "/Common/RealConsole.Linux.cpp",
 )
 XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",

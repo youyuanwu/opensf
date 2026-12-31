@@ -209,6 +209,7 @@ namespace Common
 #endif
 
         std::int64_t Seek(std::int64_t offset, Common::SeekOrigin::Enum origin);
+        ErrorCode TrySeek(std::int64_t offset, SeekOrigin::Enum origin, std::int64_t & position);
 
         static ErrorCode GetAttributes(const std::wstring& path, FileAttributes::Enum & attributes);
         static ErrorCode SetAttributes(const std::wstring& path, FileAttributes::Enum fileAttributes);
@@ -219,15 +220,7 @@ namespace Common
 
         void Flush();
 
-        ~File()
-        {
-            //DTOR_BEGIN
-            if (isHandleOwned_)
-            {
-                Close();
-            }
-            //DTOR_END
-        }
+        ~File();
 
         int ReadByte();
 
@@ -237,10 +230,8 @@ namespace Common
         bool StartsWith(std::wstring const & value) { return StringAtPosition(value, 0); }
         bool Contains(std::wstring const & value);
 
-        //// SIN: refactor until you don't need this method
-        // ISSUE:2006/07/25-jonfisch  I needed this for MiniDumpWriteDump and didn't feel like 
-        // writing wrappers, so sue me :).
-        NativeHandle GetHandle() { return handle_; }
+        // Borrowed until this file is closed or reopened.
+        NativeHandle GetHandle() const;
 
         static std::wstring GetTempFileNameW(std::wstring const& path = L"");
 #if defined(PLATFORM_UNIX)
@@ -315,8 +306,28 @@ namespace Common
         class FileFind;
 
         std::wstring fileName_;
+#if defined(PLATFORM_UNIX)
+        class Descriptor
+        {
+        public:
+            Descriptor() = default;
+            explicit Descriptor(int value, bool owned = true) : value_(value), owned_(owned) {}
+            Descriptor(Descriptor && other) noexcept;
+            Descriptor & operator=(Descriptor && other) noexcept;
+            ~Descriptor();
+
+            int Get() const noexcept { return value_; }
+            int Close() noexcept;
+
+        private:
+            int value_ = -1;
+            bool owned_ = false;
+        };
+        Descriptor descriptor_;
+#else
         NativeHandle handle_;
         bool isHandleOwned_;
+#endif
     };
 
     ///
@@ -331,8 +342,7 @@ namespace Common
         ~temporary_file();
 
     private:
-        File::NativeHandle file_handle_;
-        std::wstring const & file_name_;
+        File file_;
     };
 
 } // end namespace Common

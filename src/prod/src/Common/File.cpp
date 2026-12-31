@@ -272,294 +272,6 @@ std::error_code RenamePath(fs::path const & source, fs::path const & destination
     return error;
 }
 
-HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
-                          LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition,
-                          DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)
-{
-    if (lpFileName == NULL)
-    {
-        opensf::os::set_last_error(opensf::win32::PathNotFound);
-        return opensf::win32::InvalidHandleValue;
-    }
-    std::string pathA = FileNormalizePath(lpFileName);
-
-    std::map<DWORD, int> FlagMap = {
-            {0, 0},
-            {Common::FileAccess::Read, O_RDONLY},
-            {Common::FileAccess::Write, O_WRONLY},
-            {Common::FileAccess::ReadWrite, O_RDWR}
-    };
-    std::map<DWORD, int> FlagMapEx = {
-            {Common::FileMode::Create, O_CREAT | O_TRUNC},
-            {Common::FileMode::CreateNew, O_CREAT | O_EXCL},
-            {Common::FileMode::Open, 0},
-            {Common::FileMode::OpenOrCreate, O_CREAT},
-            {Common::FileMode::Truncate, O_TRUNC}
-    };
-    if (FlagMap.find(dwDesiredAccess) == FlagMap.end() || FlagMapEx.find(dwCreationDisposition) == FlagMapEx.end())
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidParameter);
-        return opensf::win32::InvalidHandleValue;
-    }
-    int oflags = FlagMap[dwDesiredAccess] | FlagMapEx[dwCreationDisposition] | O_CLOEXEC;
-
-    if (dwFlagsAndAttributes & Common::FileAttributes::NoBuffering )
-    {
-        oflags |= O_DIRECT;
-    }
-
-    struct stat stat_data;
-    if (stat(pathA.c_str(), &stat_data) == 0 && (stat_data.st_mode & S_IFDIR))
-    {
-        opensf::os::set_last_error(opensf::win32::AccessDenied);
-        return opensf::win32::InvalidHandleValue;
-    }
-
-    int cflags = (S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-    int fd = open(pathA.c_str(), oflags, cflags);
-
-    if (fd < 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return opensf::win32::InvalidHandleValue;
-    }
-
-    int lock_mode = (dwShareMode == 0) ? LOCK_EX : LOCK_SH;
-    if (flock(fd, lock_mode | LOCK_NB) != 0)
-    {
-        DWORD error = opensf::os::errno_code() == std::errc::operation_would_block
-            ? opensf::win32::SharingViolation : FileGetLastErrorFromErrno();
-        close(fd);
-        opensf::os::set_last_error(error);
-        return opensf::win32::InvalidHandleValue;
-    }
-    if (fcntl(fd, F_SETFD, 1) != 0)
-    {
-        DWORD error = FileGetLastErrorFromErrno();
-        close(fd);
-        opensf::os::set_last_error(error);
-        return opensf::win32::InvalidHandleValue;
-    }
-    return (HANDLE)fd;
-}
-
-BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD lpNumberOfBytesRead, LPOVERLAPPED lpOverlapped)
-{
-    if (NULL != lpNumberOfBytesRead)
-    {
-        *lpNumberOfBytesRead = 0;
-    }
-    else
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidParameter);
-        return false;
-    }
-
-    if (opensf::win32::InvalidHandleValue == hFile)
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidHandle);
-        return false;
-    }
-    else if (NULL == lpBuffer)
-    {
-        opensf::os::set_last_error(opensf::win32::NoAccess);
-        return false;
-    }
-
-    bool readSucceeded = false;
-    while(true)
-    {
-        auto const res = read((int)hFile, lpBuffer, nNumberOfBytesToRead);
-        if (res >= 0)
-        {
-            *lpNumberOfBytesRead = static_cast<DWORD>(res);
-            readSucceeded = true;
-            break;
-        }
-        else if (opensf::os::errno_code() != std::errc::interrupted)
-        {
-            opensf::os::set_last_error(FileGetLastErrorFromErrno());
-            break;
-        }
-    }
-    return readSucceeded;
-}
-
-BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDWORD lpNumberOfBytesWritten, LPOVERLAPPED lpOverlapped)
-{
-    if (NULL != lpNumberOfBytesWritten) {
-        *lpNumberOfBytesWritten = 0;
-    }
-    else {
-        opensf::os::set_last_error(opensf::win32::InvalidParameter);
-        return false;
-    }
-    if (hFile == opensf::win32::InvalidHandleValue || hFile == 0) {
-        opensf::os::set_last_error(opensf::win32::InvalidHandle);
-        return false;
-    }
-
-    bool writeSucceeded = false;
-    while (true) {
-        auto const res = write((int)hFile, lpBuffer, nNumberOfBytesToWrite);
-        if (res >= 0) {
-            *lpNumberOfBytesWritten = static_cast<DWORD>(res);
-            writeSucceeded = true;
-            break;
-        }
-        else if (opensf::os::errno_code() != std::errc::interrupted) {
-            opensf::os::set_last_error(FileGetLastErrorFromErrno());
-            break;
-        }
-    }
-    return writeSucceeded;
-}
-
-BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEGER lpNewFilePointer, DWORD dwMoveMethod)
-{
-    int seek_whence;
-    switch (dwMoveMethod)
-    {
-    case Common::SeekOrigin::Begin: seek_whence = SEEK_SET; break;
-    case Common::SeekOrigin::Current: seek_whence = SEEK_CUR; break;
-    case Common::SeekOrigin::End: seek_whence = SEEK_END; break;
-    default:
-        opensf::os::set_last_error(opensf::win32::InvalidParameter);
-        return false;
-    }
-
-    auto const fd = static_cast<int>(reinterpret_cast<std::intptr_t>(hFile));
-    off_t const seek_offset = liDistanceToMove.QuadPart;
-    off_t const old_offset = lseek(fd, 0, SEEK_CUR);
-    if (old_offset == -1)
-    {
-        opensf::os::set_last_error(opensf::win32::AccessDenied);
-        return false;
-    }
-    if ((seek_whence == SEEK_SET && seek_offset < 0) || (seek_whence == SEEK_CUR && seek_offset < -old_offset))
-    {
-        opensf::os::set_last_error(opensf::win32::NegativeSeek);
-        return false;
-    }
-    else if (seek_whence == SEEK_END && seek_offset < 0)
-    {
-        struct stat fileData;
-        if (fstat(fd, &fileData) == -1)
-        {
-            opensf::os::set_last_error(opensf::win32::AccessDenied);
-            return false;
-        }
-        if (seek_offset < -fileData.st_size)
-        {
-            opensf::os::set_last_error(opensf::win32::NegativeSeek);
-            return false;
-        }
-    }
-    auto const seek_res = lseek(fd, seek_offset, seek_whence);
-    if (seek_res < 0)
-    {
-        opensf::os::set_last_error(opensf::win32::AccessDenied);
-        return false;
-    }
-    if (lpNewFilePointer) lpNewFilePointer->QuadPart = seek_res;
-    return true;
-}
-
-BOOL GetFileSizeEx(HANDLE hFile,PLARGE_INTEGER lpFileSize)
-{
-    if (opensf::win32::InvalidHandleValue == hFile)
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidHandle);
-        return false;
-    }
-    if (NULL == lpFileSize)
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidParameter);
-        return false;
-    }
-    struct stat stat_data;
-    if (fstat((int)hFile, &stat_data) != 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-    lpFileSize->QuadPart = stat_data.st_size;
-    opensf::os::set_last_error(0);
-    return true;
-}
-
-BOOL SetEndOfFile(HANDLE hFile)
-{
-    if (opensf::win32::InvalidHandleValue == hFile)
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidHandle);
-        return false;
-    }
-    off_t curr = lseek((int)hFile, 0, SEEK_CUR);
-    if (curr < 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-    if (ftruncate((int)hFile, curr) != 0)
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-    return true;
-}
-
-BOOL GetFileTime(HANDLE hFile, LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime)
-{
-    if (opensf::win32::InvalidHandleValue == hFile)
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidHandle);
-        return false;
-    }
-    struct stat stat_data;
-    if ( fstat((int)hFile, &stat_data) != 0 )
-    {
-        opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        return false;
-    }
-
-    if (lpCreationTime)
-    {
-        *lpCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
-    }
-    if (lpLastWriteTime)
-    {
-        *lpLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
-    }
-    if (lpLastAccessTime)
-    {
-        *lpLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
-    }
-    return true;
-}
-
-BOOL FlushFileBuffers(HANDLE hFile)
-{
-    if (opensf::win32::InvalidHandleValue == hFile)
-    {
-        opensf::os::set_last_error(opensf::win32::InvalidHandle);
-        return false;
-    }
-    BOOL succ = false;
-    while(true)
-    {
-        if (fsync((int)hFile) == 0)
-        {
-            succ = true; break;
-        }
-        if (opensf::os::errno_code() != std::errc::interrupted)
-        {
-            opensf::os::set_last_error(FileGetLastErrorFromErrno());
-        }
-    };
-    return succ;
-}
-
 #endif
 
 namespace Common
@@ -684,6 +396,154 @@ namespace Common
     // ** File
     //
 
+#if defined(PLATFORM_UNIX)
+    namespace
+    {
+        ErrorCode IoError(DWORD code)
+        {
+            opensf::os::set_last_error(code);
+            return ErrorCode::FromWin32Error(code);
+        }
+
+        template<class Operation>
+        auto RetryInterrupted(Operation operation)
+        {
+            auto result = operation();
+            while (result == -1 && opensf::os::errno_is(std::errc::interrupted))
+            {
+                result = operation();
+            }
+            return result;
+        }
+    }
+
+    File::Descriptor::Descriptor(Descriptor && other) noexcept
+        : value_(std::exchange(other.value_, -1)), owned_(std::exchange(other.owned_, false))
+    {
+    }
+
+    File::Descriptor & File::Descriptor::operator=(Descriptor && other) noexcept
+    {
+        if (this != &other)
+        {
+            Close();
+            value_ = std::exchange(other.value_, -1);
+            owned_ = std::exchange(other.owned_, false);
+        }
+        return *this;
+    }
+
+    File::Descriptor::~Descriptor() { Close(); }
+
+    int File::Descriptor::Close() noexcept
+    {
+        auto fd = std::exchange(value_, -1);
+        // Never retry close on Linux: the descriptor number may already have been reused.
+        return std::exchange(owned_, false) && fd >= 0 ? ::close(fd) : 0;
+    }
+
+    File::File() = default;
+    File::File(File &&) = default;
+    File & File::operator=(File &&) = default;
+    File::~File() = default;
+
+    File::File(NativeHandle handle)
+        : descriptor_(static_cast<int>(reinterpret_cast<std::intptr_t>(
+            Common::CheckHandle(opensf::win32::InvalidHandleValue, handle, "handle"))), false)
+    {
+    }
+
+    File::NativeHandle File::GetHandle() const
+    {
+        return reinterpret_cast<NativeHandle>(static_cast<std::intptr_t>(descriptor_.Get()));
+    }
+
+    bool File::IsValid() const { return descriptor_.Get() >= 0; }
+    void File::Close() { descriptor_.Close(); }
+
+    ErrorCode File::Close2()
+    {
+        if (descriptor_.Close() != 0) { return IoError(FileGetLastErrorFromErrno()); }
+        return ErrorCodeValue::Success;
+    }
+
+    // Opening a trace file can call this under the trace lock. Do not trace here.
+    ErrorCode File::TryOpen(std::wstring const & fname, FileMode::Enum mode, FileAccess::Enum access,
+        FileShare::Enum share, FileAttributes::Enum attributes)
+    {
+        Close();
+        fileName_ = fname;
+        int flags = O_CLOEXEC;
+        switch (access)
+        {
+        case FileAccess::None:
+        case FileAccess::Read: flags |= O_RDONLY; break;
+        case FileAccess::Write: flags |= O_WRONLY; break;
+        case FileAccess::ReadWrite: flags |= O_RDWR; break;
+        default: return IoError(opensf::win32::InvalidParameter);
+        }
+        switch (mode)
+        {
+        case FileMode::Create:
+        case FileMode::OpenOrCreate: flags |= O_CREAT; break;
+        case FileMode::CreateNew: flags |= O_CREAT | O_EXCL; break;
+        case FileMode::Open:
+        case FileMode::Truncate: break;
+        default: return IoError(opensf::win32::InvalidParameter);
+        }
+        if (attributes & FileAttributes::NoBuffering) { flags |= O_DIRECT; }
+
+        auto path = FileNormalizePath(fname.c_str());
+        Descriptor opened(RetryInterrupted([&] { return ::open(path.c_str(), flags, 0644); }));
+        int fd = opened.Get();
+        if (fd < 0) { return IoError(FileGetLastErrorFromErrno()); }
+        struct stat info;
+        if (fstat(fd, &info) != 0) { return IoError(FileGetLastErrorFromErrno()); }
+        if (S_ISDIR(info.st_mode)) { return IoError(opensf::win32::AccessDenied); }
+
+        int lock = share == FileShare::None ? LOCK_EX : LOCK_SH;
+        if (RetryInterrupted([&] { return flock(fd, lock | LOCK_NB); }) != 0)
+        {
+            return IoError(opensf::os::errno_is(std::errc::operation_would_block)
+                ? opensf::win32::SharingViolation : FileGetLastErrorFromErrno());
+        }
+        // O_TRUNC would destroy the old contents before the sharing check.
+        if (mode == FileMode::Create || mode == FileMode::Truncate)
+        {
+            if ((flags & O_ACCMODE) == O_RDONLY)
+            {
+                // Linux allows O_RDONLY | O_TRUNC, but ftruncate requires a writable fd.
+                // Resolve the locked file, not a pathname that another process may have replaced.
+                std::error_code error;
+                fs::resize_file("/proc/self/fd/" + std::to_string(fd), 0, error);
+                if (error) { return IoError(FileErrorFromErrno(error.value())); }
+            }
+            else if (RetryInterrupted([&] { return ftruncate(fd, 0); }) != 0)
+            {
+                return IoError(FileGetLastErrorFromErrno());
+            }
+        }
+        descriptor_ = std::move(opened);
+        return ErrorCodeValue::Success;
+    }
+
+    void File::GetWriteTime(FILETIME & fileWriteTime)
+    {
+        struct stat info;
+        if (fstat(descriptor_.Get(), &info) != 0)
+        {
+            THROW_SYSTEM_ERROR(WinError(FileGetLastErrorFromErrno()), "Cannot get file write time");
+        }
+        fileWriteTime = DateTimeInterop::ToFileTime(DateTime::FromUnixTime(info.st_mtime, info.st_mtim.tv_nsec));
+    }
+#else
+    File::~File()
+    {
+        if (isHandleOwned_) { Close(); }
+    }
+
+    File::NativeHandle File::GetHandle() const { return handle_; }
+
     File::File()
         : fileName_()
         , handle_(opensf::win32::InvalidHandleValue)
@@ -722,7 +582,7 @@ namespace Common
 
         return *this;
     }
-
+#endif
 
     ErrorCode File::Open(std::wstring const & fname, FABRIC_FILE_MODE fileMode, FABRIC_FILE_ACCESS fileAccess, FABRIC_FILE_SHARE fileShare, ::HANDLE * fileHandle)
     {
@@ -731,6 +591,8 @@ namespace Common
 
     ErrorCode File::Open(std::wstring const & fname, FABRIC_FILE_MODE fileMode, FABRIC_FILE_ACCESS fileAccess, FABRIC_FILE_SHARE fileShare, FABRIC_FILE_ATTRIBUTES fileAttributes, ::HANDLE * fileHandle)
     {
+        if (!fileHandle) { return ErrorCode::FromWin32Error(opensf::win32::InvalidParameter); }
+        *fileHandle = opensf::win32::InvalidHandleValue;
         auto error = TryOpen(fname, FileMode::Enum(fileMode), FileAccess::Enum(fileAccess), FileShare::Enum(fileShare), FileAttributes::Enum(fileAttributes));
         if (!error.IsSuccess())
         {
@@ -740,7 +602,9 @@ namespace Common
 #if !defined(PLATFORM_UNIX)
         ::DuplicateHandle(::GetCurrentProcess(), handle_, ::GetCurrentProcess(), fileHandle, 0, false, DUPLICATE_SAME_ACCESS);
 #else
-        *fileHandle = handle_;
+        auto duplicate = RetryInterrupted([&] { return fcntl(descriptor_.Get(), F_DUPFD_CLOEXEC, 3); });
+        if (duplicate < 0) { return IoError(FileGetLastErrorFromErrno()); }
+        *fileHandle = reinterpret_cast<NativeHandle>(static_cast<std::intptr_t>(duplicate));
 #endif
         if (*fileHandle == opensf::win32::InvalidHandleValue)
         {
@@ -752,6 +616,7 @@ namespace Common
         }
     }
 
+#if !defined(PLATFORM_UNIX)
     //
     // !!! Don't do tracing in TryOpen, because the file may be a trace file, and it may lead to deadlock.
     // !!! [Windows 8 Bugs:207669] Microsoft.Fabric.Test hangs if text file tracing is enabled
@@ -782,11 +647,7 @@ namespace Common
     {
         if (opensf::win32::InvalidHandleValue != handle_)
         {
-#if !defined(PLATFORM_UNIX)
             CHK_WBOOL( ::CloseHandle( handle_ ));
-#else
-            int res = close((int)handle_);
-#endif
 
             handle_ = opensf::win32::InvalidHandleValue;
         }
@@ -796,14 +657,10 @@ namespace Common
     {
         if (opensf::win32::InvalidHandleValue != handle_)
         {
-#if !defined(PLATFORM_UNIX)
             if (!::CloseHandle(handle_))
             {
                 return ErrorCode::FromWin32Error();
             }
-#else
-            close((int)handle_);
-#endif
 
             handle_ = opensf::win32::InvalidHandleValue;
         }
@@ -819,6 +676,7 @@ namespace Common
 
         return;
     }
+#endif
 
 #if defined(PLATFORM_UNIX)
     bool File::Exists(std::wstring const & path)
@@ -955,22 +813,48 @@ namespace Common
 
     int File::ReadByte()
     {
-        unsigned char value;
+        std::byte value;
         DWORD bytesRead;
-        CHK_WBOOL(::ReadFile(handle_, &value, 1, &bytesRead, nullptr));
-        return bytesRead == 1 ? value : -1;
+        CHK_WBOOL(TryRead2(&value, 1, bytesRead).IsSuccess());
+        return bytesRead == 1 ? std::to_integer<int>(value) : -1;
     }
 
     int File::TryRead(/* [out][byte_count(count)][bytes_written(return)] */ void* buffer, int count)
     {
-        ::DWORD bytesRead = 0;
-        if (!::ReadFile(handle_, buffer, count, &bytesRead, nullptr))
-        {
-            return 0;
-        }
+        DWORD bytesRead = 0;
+        return TryRead2(buffer, count, bytesRead).IsSuccess() ? static_cast<int>(bytesRead) : 0;
+    }
 
-        return bytesRead;
-    };
+    int File::TryWrite(void const * buffer, int count)
+    {
+        DWORD bytesWritten = 0;
+        return TryWrite2(buffer, count, bytesWritten).IsSuccess() ? static_cast<int>(bytesWritten) : 0;
+    }
+
+#if defined(PLATFORM_UNIX)
+    ErrorCode File::TryRead2(void * buffer, int count, DWORD & bytesRead)
+    {
+        bytesRead = 0;
+        if (count == 0) { return ErrorCodeValue::Success; }
+        if (count < 0) { return IoError(opensf::win32::InvalidParameter); }
+        if (!buffer) { return IoError(opensf::win32::NoAccess); }
+        auto read = RetryInterrupted([&] { return ::read(descriptor_.Get(), buffer, count); });
+        if (read < 0) { return IoError(FileGetLastErrorFromErrno()); }
+        bytesRead = static_cast<DWORD>(read);
+        return ErrorCodeValue::Success;
+    }
+
+    ErrorCode File::TryWrite2(void const * buffer, int count, DWORD & bytesWritten)
+    {
+        bytesWritten = 0;
+        if (count < 0) { return IoError(opensf::win32::InvalidParameter); }
+        if (!buffer && count) { return IoError(opensf::win32::NoAccess); }
+        auto written = RetryInterrupted([&] { return ::write(descriptor_.Get(), buffer, count); });
+        if (written < 0) { return IoError(FileGetLastErrorFromErrno()); }
+        bytesWritten = static_cast<DWORD>(written);
+        return ErrorCodeValue::Success;
+    }
+#else
 
     ErrorCode File::TryRead2(/* [out][byte_count(count)][bytes_written(bytesRead)] */ void* buffer, int count, DWORD &bytesRead)
     {
@@ -991,14 +875,6 @@ namespace Common
         }
     };
 
-    int File::TryWrite(/* [in][byte_count(count)] */ const void* buffer, int count)
-    {
-        ::DWORD bytesWritten = 0;
-        ::WriteFile(handle_, buffer, (DWORD)count, &bytesWritten, nullptr);
-
-        return bytesWritten;
-    }
-
     ErrorCode File::TryWrite2(/* [in][byte_count(count)] */ const void* buffer, int count, DWORD & bytesWritten)
     {
         if(!WriteFile(handle_, buffer, (DWORD)count, &bytesWritten, nullptr))
@@ -1008,6 +884,7 @@ namespace Common
 
         return ErrorCodeValue::Success;
     }
+#endif
 
     ErrorCode File::RemoveReadOnlyAttribute(const std::wstring& path)
     {
@@ -1179,6 +1056,16 @@ namespace Common
 
     ErrorCode File::GetSize(std::int64_t & size) const
     {
+#if defined(PLATFORM_UNIX)
+        struct stat info;
+        if (fstat(descriptor_.Get(), &info) != 0)
+        {
+            size = 0;
+            return IoError(FileGetLastErrorFromErrno());
+        }
+        size = info.st_size;
+        return ErrorCodeValue::Success;
+#else
         ::LARGE_INTEGER length;
         if (GetFileSizeEx(handle_, &length) == 0)
         {
@@ -1188,6 +1075,7 @@ namespace Common
 
         size = length.QuadPart;
         return ErrorCode();
+#endif
     }
 
     ErrorCode File::GetSize(std::wstring const & fname, /* [out] */ std::int64_t & size)
@@ -1253,7 +1141,42 @@ namespace Common
         return size;
     }
 
-#if !defined(PLATFORM_UNIX)
+    std::int64_t File::Seek(std::int64_t offset, SeekOrigin::Enum origin)
+    {
+        std::int64_t position;
+        CHK_WBOOL(TrySeek(offset, origin, position).IsSuccess());
+        return position;
+    }
+
+#if defined(PLATFORM_UNIX)
+    ErrorCode File::TrySeek(std::int64_t offset, SeekOrigin::Enum origin, std::int64_t & position)
+    {
+        int whence;
+        switch (origin)
+        {
+        case SeekOrigin::Begin: whence = SEEK_SET; break;
+        case SeekOrigin::Current: whence = SEEK_CUR; break;
+        case SeekOrigin::End: whence = SEEK_END; break;
+        default: return IoError(opensf::win32::InvalidParameter);
+        }
+        auto result = lseek(descriptor_.Get(), offset, whence);
+        if (result < 0)
+        {
+            return IoError(offset < 0 && opensf::os::errno_is(std::errc::invalid_argument)
+                ? opensf::win32::NegativeSeek : opensf::win32::AccessDenied);
+        }
+        position = result;
+        return ErrorCodeValue::Success;
+    }
+
+    void File::Flush()
+    {
+        if (RetryInterrupted([&] { return fsync(descriptor_.Get()); }) != 0)
+        {
+            THROW_SYSTEM_ERROR(WinError(FileGetLastErrorFromErrno()), "Cannot flush file");
+        }
+    }
+#else
     void File::resize(std::int64_t position)
     {
         ::LARGE_INTEGER oldPosition, delta;
@@ -1261,15 +1184,15 @@ namespace Common
         CHK_WBOOL(SetFilePointerEx(handle_, delta, &oldPosition, FILE_BEGIN));
         CHK_WBOOL(SetEndOfFile(handle_));
     }
-#endif
 
-    std::int64_t File::Seek(std::int64_t offset, Common::SeekOrigin::Enum origin)
+    ErrorCode File::TrySeek(std::int64_t offset, SeekOrigin::Enum origin, std::int64_t & position)
     {
         ::LARGE_INTEGER newPosition, delta;
         delta.QuadPart = offset;
 
-        CHK_WBOOL( SetFilePointerEx(handle_, delta, &newPosition, (int)origin) );
-        return newPosition.QuadPart;
+        if (!SetFilePointerEx(handle_, delta, &newPosition, (int)origin)) { return ErrorCode::FromWin32Error(); }
+        position = newPosition.QuadPart;
+        return ErrorCodeValue::Success;
     }
 
     void File::Flush()
@@ -1277,7 +1200,6 @@ namespace Common
         CHK_WBOOL( ::FlushFileBuffers(handle_) );
     }
 
-#if !defined(PLATFORM_UNIX)
     ErrorCode File::FlushVolume(const WCHAR driveLetter)
     {
         if (driveLetter == NULL)
@@ -1413,41 +1335,26 @@ namespace Common
 #endif
     }
 
+#if defined(PLATFORM_UNIX)
     temporary_file::temporary_file(std::wstring const & fileName)
-        : file_handle_(opensf::win32::InvalidHandleValue),
-        file_name_(fileName)
     {
-        //
-        // Open the file handle, marking the file to be deleted upon close.
-        //
-        auto ntPath = Path::ConvertToNtPath(fileName);
-        file_handle_
-            = CreateFileW(ntPath.c_str(), Common::FileAccess::All, Common::FileShare::ReadWriteDelete, NULL, Common::FileMode::OpenOrCreate, Common::FileAttributes::Temporary | Common::FileAttributes::DeleteOnClose, NULL);
-        std::error_code err = opensf::os::last_error_code();
-        system_error_if(file_handle_ == opensf::win32::InvalidHandleValue, err, "Cannot create temporary file at {0}", fileName);
+        auto error = file_.TryOpen(fileName, FileMode::CreateNew, FileAccess::ReadWrite,
+            FileShare::ReadWriteDelete, FileAttributes::Temporary);
+        if (!error.IsSuccess()) { THROW_LAST_ERROR("Cannot create temporary file"); }
     }
 
     temporary_file::~temporary_file()
     {
-        if (file_handle_ != opensf::win32::InvalidHandleValue)
+        auto name = FileNormalizePath(file_.FileName.c_str());
+        auto fd = static_cast<int>(reinterpret_cast<std::intptr_t>(file_.GetHandle()));
+        struct stat opened, current;
+        if (fstat(fd, &opened) == 0 && lstat(name.c_str(), &current) == 0 &&
+            opened.st_dev == current.st_dev && opened.st_ino == current.st_ino)
         {
-#if !defined(PLATFORM_UNIX)
-            if (!CloseHandle(file_handle_))
-            {
-                std::error_code err = opensf::os::last_error_code();
-                FAIL_CODING_ERROR_FMT("Cannot close file handle of temp file at {0} because of {1}", file_name_, err);
-            }
-#else
-            if (0 != close((int)file_handle_))
-            {
-                auto error = opensf::os::errno_code();
-                FAIL_CODING_ERROR_FMT("Cannot close file handle of temp file at {0} because of {1}", file_name_, error.value());
-            }
-#endif
+            unlink(name.c_str());
         }
     }
 
-#if defined(PLATFORM_UNIX)
     class ScpSessionManagerSingleton
     {
         DENY_COPY(ScpSessionManagerSingleton)
@@ -1976,6 +1883,15 @@ namespace Common
         return ErrorCodeValue::Success;
     }
 #else
+    temporary_file::temporary_file(std::wstring const & fileName)
+    {
+        auto error = file_.TryOpen(fileName, FileMode::OpenOrCreate, FileAccess::All, FileShare::ReadWriteDelete,
+            static_cast<FileAttributes::Enum>(FileAttributes::Temporary | FileAttributes::DeleteOnClose));
+        if (!error.IsSuccess()) { THROW_LAST_ERROR("Cannot create temporary file"); }
+    }
+
+    temporary_file::~temporary_file() = default;
+
     ErrorCode File::Copy(const std::wstring & src, const std::wstring & dest, bool overwrite)
     {
         BOOL result = ::CopyFileW(Path::ConvertToNtPath(src).c_str(), Path::ConvertToNtPath(dest).c_str(), !overwrite);
