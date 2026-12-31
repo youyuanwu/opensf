@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -76,28 +76,10 @@ void PartitionLoadInformationQueryResult::ToPublicApi(
     queryResult.PartitionId = partitionId_.AsGUID();
 
     auto primaryLoadsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
-    primaryLoadsList->Count = static_cast<Common::Win32ULong>(primaryLoadMetricReports_.size());
-
-    auto primaryLoadsArray = heap.AddArray<FABRIC_LOAD_METRIC_REPORT>(primaryLoadMetricReports_.size());
-    int i = 0;
-    for (auto iter = primaryLoadMetricReports_.begin(); iter != primaryLoadMetricReports_.end(); ++iter)
-    {
-        iter->ToPublicApi(heap, primaryLoadsArray[i]);
-        i++;
-    }
-    primaryLoadsList->Items = primaryLoadsArray.GetRawArray();
+    ToPublicApiArray(heap, primaryLoadMetricReports_, primaryLoadsList->Count, primaryLoadsList->Items);
 
     auto secondaryLoadsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
-    secondaryLoadsList->Count = static_cast<Common::Win32ULong>(secondaryLoadMetricReports_.size());
-
-    auto secondaryLoadsArray = heap.AddArray<FABRIC_LOAD_METRIC_REPORT>(secondaryLoadMetricReports_.size());
-    i = 0;
-    for (auto iter = secondaryLoadMetricReports_.begin(); iter != secondaryLoadMetricReports_.end(); ++iter)
-    {
-        iter->ToPublicApi(heap, secondaryLoadsArray[i]);
-        i++;
-    }
-    secondaryLoadsList->Items = secondaryLoadsArray.GetRawArray();
+    ToPublicApiArray(heap, secondaryLoadMetricReports_, secondaryLoadsList->Count, secondaryLoadsList->Items);
 
     queryResult.PrimaryLoadMetricReports = primaryLoadsList.GetRawPointer();
     queryResult.SecondaryLoadMetricReports = secondaryLoadsList.GetRawPointer();

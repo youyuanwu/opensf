@@ -5,7 +5,7 @@
 
 #include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -77,17 +77,7 @@ void ClusterLoadInformationQueryResult::ToPublicApi(
     publicClusterLoadInformationQueryResult.LastBalancingStartTimeUtc = Common::DateTimeInterop::ToFileTime(lastBalancingStartTimeUtc_);
     publicClusterLoadInformationQueryResult.LastBalancingEndTimeUtc = Common::DateTimeInterop::ToFileTime(lastBalancingEndTimeUtc_);
     auto loadMetricInformationList = heap.AddItem<::FABRIC_LOAD_METRIC_INFORMATION_LIST>();
-    loadMetricInformationList->Count = static_cast<Common::Win32ULong>(loadMetricInformation_.size());
-    auto loadMetricInformationArray = heap.AddArray<FABRIC_LOAD_METRIC_INFORMATION>(loadMetricInformation_.size());
-    int i = 0;
-
-    for (auto iter = loadMetricInformation_.begin(); iter != loadMetricInformation_.end(); ++iter)
-    {
-        iter->ToPublicApi(heap, loadMetricInformationArray[i]);
-        i++;
-    }
-
-    loadMetricInformationList->Items = loadMetricInformationArray.GetRawArray();
+    ToPublicApiArray(heap, loadMetricInformation_, loadMetricInformationList->Count, loadMetricInformationList->Items);
     publicClusterLoadInformationQueryResult.LoadMetricInformation = loadMetricInformationList.GetRawPointer();
 
     publicClusterLoadInformationQueryResult.Reserved = nullptr;

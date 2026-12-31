@@ -6057,12 +6057,12 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
     }
 
     wstring applicationTypeDefinitionKindFilterArg;
-    DWORD applicationTypeDefinitionKindFilter = static_cast<DWORD>(FABRIC_APPLICATION_TYPE_DEFINITION_KIND_FILTER_DEFAULT);
+    std::uint32_t applicationTypeDefinitionKindFilter = FABRIC_APPLICATION_TYPE_DEFINITION_KIND_FILTER_DEFAULT;
     bool checkDefinitionKindFilter = false;
 
     if (queryArgs.TryGetValue(QueryResourceProperties::Deployment::ApplicationTypeDefinitionKindFilter, applicationTypeDefinitionKindFilterArg))
     {
-        if (!StringUtility::TryFromWString<DWORD>(applicationTypeDefinitionKindFilterArg, applicationTypeDefinitionKindFilter))
+        if (!StringUtility::TryFromWString(applicationTypeDefinitionKindFilterArg, applicationTypeDefinitionKindFilter))
         {
             return ErrorCode(
                 ErrorCodeValue::InvalidArgument,
@@ -7672,16 +7672,6 @@ bool ClusterManagerReplica::IsExclusiveFilterHelper(bool const isValid, bool & h
     }
 }
 
-bool ClusterManagerReplica::IsStatusFilterDefaultOrAll(DWORD replicaStatusFilter)
-{
-    if ((replicaStatusFilter == (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT) ||
-        (replicaStatusFilter == (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_ALL))
-    {
-        return true;
-    }
-    return false;
-}
-
 ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const & queryArgs, Store::ReplicaActivityId const & replicaActivityId)
 {
     wstring infrastructureManifestPath;
@@ -7754,10 +7744,10 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
     ListPager<NodeQueryResult> nodeQueryResultList;
     nodeQueryResultList.SetMaxResults(maxResults);
     wstring nodeStatusFilterString;
-    DWORD nodeStatusFilter = (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT;
+    std::uint32_t nodeStatusFilter = FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT;
     if (queryArgs.TryGetValue(QueryResourceProperties::Node::NodeStatusFilter, nodeStatusFilterString))
     {
-        if (!StringUtility::TryFromWString<DWORD>(nodeStatusFilterString, nodeStatusFilter))
+        if (!StringUtility::TryFromWString(nodeStatusFilterString, nodeStatusFilter))
         {
             WriteInfo(
                 TraceComponent,
@@ -7765,13 +7755,10 @@ ServiceModel::QueryResult ClusterManagerReplica::GetNodes(QueryArgumentMap const
                 nodeStatusFilterString);
             return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("Invalid value for nodeStatusFilter argument: {0}", nodeStatusFilterString));
         }
-        else
+        if (nodeStatusFilter != FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT &&
+            nodeStatusFilter != FABRIC_QUERY_NODE_STATUS_FILTER_ALL)
         {
-            if (!IsStatusFilterDefaultOrAll(nodeStatusFilter))
-            {
-                // return empty list.
-                return QueryResult(move(nodeQueryResultList));
-            }
+            return QueryResult(move(nodeQueryResultList));
         }
     }
 

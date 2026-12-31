@@ -303,25 +303,24 @@ wstring XmlReader::ReadOuterXml()
     STATSTG streamData = {0};
     hr = memoryStream->Stat(&streamData, STATFLAG_NONAME);
     ThrowIfNotSuccess(hr, L"memoryStream->Stat");
-    ULONG size = streamData.cbSize.LowPart;
+    auto const size = streamData.cbSize.QuadPart;
+    if (!std::in_range<ULONG>(size) || size % sizeof(wchar_t) != 0)
+    {
+        throw XmlException(ErrorCode(ErrorCodeValue::XmlInvalidContent));
+    }
 
-    LPWSTR content = (WCHAR*) new BYTE[size + sizeof(WCHAR)];
-    LARGE_INTEGER position;
-    position.QuadPart = 0;
-
-    hr = memoryStream->Seek(position, STREAM_SEEK_SET, NULL);
-    if (hr != S_OK)  { delete[] content; }
+    LARGE_INTEGER position{};
+    hr = memoryStream->Seek(position, STREAM_SEEK_SET, nullptr);
     ThrowIfNotSuccess(hr, L"memoryStream->Seek");
 
-    ULONG read;
-    hr = memoryStream->Read(content, size, &read);
-    if (hr != S_OK)  { delete[] content; }
+    wstring result(size / sizeof(wchar_t), L'\0');
+    ULONG read = 0;
+    hr = memoryStream->Read(result.data(), static_cast<ULONG>(size), &read);
     ThrowIfNotSuccess(hr, L"memoryStream->Read");
-
-    content[size / sizeof(WCHAR)] = L'\0';
-    wstring result(content);
-    delete[] content;
-    
+    if (read != size)
+    {
+        throw XmlException(ErrorCode(ErrorCodeValue::XmlInvalidContent));
+    }
     return result;
 }
 

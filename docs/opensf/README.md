@@ -1429,6 +1429,18 @@ replication segment sizes, backup indexes and health counters unsigned
 Use the SDK type at the call boundary, for example `Common::Win32ULong`
 for a buffer count passed by pointer to `IFabricOperation::GetData`.
 
+Check ServiceModel list sizes before allocating SDK arrays. For `void`
+exporters, use [PublicApiList.h](../../src/prod/src/ServiceModel/PublicApiList.h):
+`ToPublicApiArray` uses one checked count for allocation, iteration and
+publication. `ToPublicApiListWithNullableItems` preserves a null `Items`
+pointer for empty lists. Exporters returning `ErrorCode` should return
+arithmetic overflow instead of throwing or truncating the list.
+
+The Linux XML memory writer stores UTF-8 in libxml, but its `IStream`
+reports and seeks in **UTF-16 bytes**. Use the decoded byte length for
+`Stat` and `Read`, and check the full `cbSize.QuadPart` before converting
+to a single COM read count.
+
 For implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 [Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve

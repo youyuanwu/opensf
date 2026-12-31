@@ -7,6 +7,7 @@
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TextWriter.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -251,14 +252,14 @@ void ApplicationHealthPolicy::ToPublicApi(
     // ServiceHealthPolicy Map
     auto publicServiceTypeHealthPolicies = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP>();
     publicAppHealthPolicy.ServiceTypeHealthPolicyMap = publicServiceTypeHealthPolicies.GetRawPointer();
-    publicServiceTypeHealthPolicies->Count = static_cast<decltype(publicServiceTypeHealthPolicies->Count)>(this->ServiceTypeHealthPolicies.size());
+    publicServiceTypeHealthPolicies->Count = CheckedPublicApiCount(ServiceTypeHealthPolicies.size());
     
     if (publicServiceTypeHealthPolicies->Count > 0)
     {
         auto mapItems = heap.AddArray<FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM>(publicServiceTypeHealthPolicies->Count);
         publicServiceTypeHealthPolicies->Items = mapItems.GetRawArray();
 
-        int index = 0;
+        std::size_t index = 0;
         for (auto const & entry : this->ServiceTypeHealthPolicies)
         {
             entry.second.ToPublicApiMapItem(heap, entry.first, mapItems[index++]);

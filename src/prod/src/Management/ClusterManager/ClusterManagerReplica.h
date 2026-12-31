@@ -836,8 +836,6 @@ namespace Management
             static std::wstring ToWString(FABRIC_REPLICA_ROLE);
             static bool IsExclusiveFilterHelper(bool const isValid, bool & hasFilterSet);
 
-            static bool IsStatusFilterDefaultOrAll(DWORD replicaStatusFilter);
-
             std::wstring workingDir_;
             Reliability::FederationWrapper & federation_;
             Reliability::ServiceResolver & resolver_;

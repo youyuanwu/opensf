@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -78,16 +78,7 @@ void ReplicaLoadInformationQueryResult::ToPublicApi(
     queryResult.ReplicaOrInstanceId = replicaOrInstanceId_;
 
     auto loadMetricReportsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
-    loadMetricReportsList->Count = static_cast<Common::Win32ULong>(loadMetricReports_.size());
-
-    auto loadMetricReportsArray = heap.AddArray<FABRIC_LOAD_METRIC_REPORT>(loadMetricReports_.size());
-    int i = 0;
-    for (auto iter = loadMetricReports_.begin(); iter != loadMetricReports_.end(); ++iter)
-    {
-        iter->ToPublicApi(heap, loadMetricReportsArray[i]);
-        i++;
-    }
-    loadMetricReportsList->Items = loadMetricReportsArray.GetRawArray();
+    ToPublicApiArray(heap, loadMetricReports_, loadMetricReportsList->Count, loadMetricReportsList->Items);
 
     queryResult.LoadMetricReports = loadMetricReportsList.GetRawPointer();
 }

@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -92,17 +92,8 @@ void ApplicationLoadInformationQueryResult::ToPublicApi(
     publicApplicationLoadInformationQueryResult.NodeCount = nodeCount_;
 
     auto applicationLoadMetricInformationList = heap.AddItem<::FABRIC_APPLICATION_LOAD_METRIC_INFORMATION_LIST>();
-    applicationLoadMetricInformationList->Count = static_cast<Common::Win32ULong>(applicationLoadMetricInformation_.size());
-    auto applicationLoadMetricInformationArray = heap.AddArray<FABRIC_APPLICATION_LOAD_METRIC_INFORMATION>(applicationLoadMetricInformation_.size());
-    int index = 0;
-
-    for (auto metric : applicationLoadMetricInformation_)
-    {
-        metric.ToPublicApi(heap, applicationLoadMetricInformationArray[index]);
-        index++;
-    }
-
-    applicationLoadMetricInformationList->LoadMetrics = applicationLoadMetricInformationArray.GetRawArray();
+    ToPublicApiArray(heap, applicationLoadMetricInformation_,
+        applicationLoadMetricInformationList->Count, applicationLoadMetricInformationList->LoadMetrics);
     publicApplicationLoadInformationQueryResult.ApplicationLoadMetricInformation = applicationLoadMetricInformationList.GetRawPointer();
 
     publicApplicationLoadInformationQueryResult.Reserved = nullptr;
