@@ -581,7 +581,7 @@ bool NativeImageStoreExecutor::GenerateFile(std::wstring const & fileName, bool 
     auto result = File::write_file(fileName, std::as_bytes(std::span(fileContent)));
     if (!result)
     {
-        TestSession::WriteError(TraceSource, "Write of '{0}' failed. Error={1}.", fileName, File::ToError(result.error()));
+        TestSession::WriteError(TraceSource, "Write of '{0}' failed. Error={1}.", fileName, result.error());
         return false;
     }
     return true;
@@ -650,12 +650,12 @@ bool NativeImageStoreExecutor::IsFileContentEqual(std::wstring const & filePath1
 ErrorCode NativeImageStoreExecutor::TryReadFile(std::wstring const & fileName, __out vector<byte> & fileContent)
 {
     auto file = File::open(fileName);
-    if (!file) { return File::ToError(file.error()); }
+    if (!file) { return file.error(); }
     auto size = file->size();
-    if (!size) { return File::ToError(size.error()); }
+    if (!size) { return size.error(); }
     vector<byte> buffer(*size);
     auto read = file->read_exact(std::as_writable_bytes(std::span(buffer)));
-    if (!read) { return File::ToError(read.error()); }
+    if (!read) { return read.error(); }
     fileContent = std::move(buffer);
     return ErrorCodeValue::Success;
 }

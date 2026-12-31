@@ -216,7 +216,7 @@ ErrorCode FabricEnvironment::GetFabricVersion(/* [out] */ std::wstring & fabricV
     auto text = File::read_text(versionFile);
     if (!text)
     {
-        auto error = File::ToError(text.error());
+        auto error = text.error();
         return error;
     }
 

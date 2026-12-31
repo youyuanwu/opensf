@@ -6088,10 +6088,9 @@ bool FabricTestDispatcher::PrepareUpgradeFabric(StringCollection const & params)
     {
         wstring pathToTemplate = Path::Combine(Environment::GetExecutablePath(), L"ClusterManifest-FabricUpgrade.xml");
         auto fileReader = File::open(pathToTemplate, {FileMode::Open, FileAccess::Read, FileShare::ReadWrite});
-        auto error = File::ToError(fileReader);
-        if (!error.IsSuccess())
+        if (!fileReader)
         {
-            TestSession::WriteError(TraceSource, "read file {0} error {1}", pathToTemplate, error);
+            TestSession::WriteError(TraceSource, "read file {0} error {1}", pathToTemplate, fileReader.error());
             return false;
         }
         size_t size = static_cast<size_t>(File::require(fileReader->size()));

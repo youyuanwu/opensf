@@ -47,8 +47,7 @@ namespace Common
             }
 
             auto file = File::open(this->path_, {FileMode::OpenOrCreate, FileAccess::ReadWrite, FileShare::None});
-            auto error = File::ToError(file);
-            if (!error.IsSuccess())
+            if (!file)
             {
                 return false;
             }
@@ -140,13 +139,11 @@ namespace Common
 
         {
             auto fileWriter = File::open(file, {FileMode::OpenOrCreate, FileAccess::Write, FileShare::None});
-            auto error = File::ToError(fileWriter);
-            expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+            expect(fileWriter.has_value()) << fatal;
         }
 
         auto fileReader = File::open(file, {FileMode::Open, FileAccess::Read, FileShare::Read});
-        auto error = File::ToError(fileReader);
-        expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;
+        expect(fileReader.has_value()) << fatal;
     }
 
 

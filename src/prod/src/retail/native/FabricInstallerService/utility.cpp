@@ -376,7 +376,7 @@ ErrorCode Utility::WriteValidationFile(wstring const & outFilePath, const vector
     contentSize++;
     *writePtr = '\n'; // EOF marker
 
-    auto error = File::ToError(File::write_file(outFilePath, std::as_bytes(std::span(fileContents).first(contentSize))));
+    auto error = File::write_file(outFilePath, std::as_bytes(std::span(fileContents).first(contentSize))).error_or(ErrorCodeValue::Success);
     if (!error.IsSuccess())
     {
         WriteError(
@@ -396,7 +396,7 @@ ErrorCode Utility::ReadUpgradeValidationFile(wstring const & readFilePath, vecto
 {
     const wstring MethodId = L"ReadUpgradeValidationFile";
     auto contents = File::read_file(readFilePath, FileShare::None);
-    if (!contents) { return File::ToError(contents.error()); }
+    if (!contents) { return contents.error(); }
     auto fileSize = contents->size();
     if (fileSize < (sizeof(size_t)+sizeof(unsigned char))) // Num files + EOF
     {

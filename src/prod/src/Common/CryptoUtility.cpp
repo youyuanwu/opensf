@@ -1908,7 +1908,7 @@ ErrorCode CryptoUtility::GetCertificate(std::wstring const & certFilePath, CertC
     certContext.reset();
 
     auto contents = File::read_file(certFilePath, FileShare::None);
-    if (!contents) { return File::ToError(contents.error()); }
+    if (!contents) { return contents.error(); }
     auto const & buffer = *contents;
     if (buffer.size() > MAXDWORD) { return ErrorCodeValue::InvalidArgument; }
     ErrorCode error;

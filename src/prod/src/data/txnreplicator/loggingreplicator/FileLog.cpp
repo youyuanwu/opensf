@@ -76,7 +76,7 @@ public:
 
         BytesRead = 0;
         if (Count > Buffer.QuerySize()) { co_return STATUS_INVALID_PARAMETER; }
-        auto ec = Common::File::ToError(logFile_.read_exact({static_cast<std::byte *>(Buffer.GetBuffer()), Count}));
+        auto ec = logFile_.read_exact({static_cast<std::byte *>(Buffer.GetBuffer()), Count}).error_or(Common::ErrorCodeValue::Success);
         if (!ec.IsSuccess())
         {
             WriteWarning(
@@ -115,7 +115,7 @@ private:
     {
         auto file = Common::File::open(fileName, {Common::FileMode::OpenOrCreate,
             Common::FileAccess::ReadWrite, Common::FileShare::ReadWrite, Common::FileAttributes::SparseFile});
-        auto ec = Common::File::ToError(file);
+        auto ec = file.error_or(Common::ErrorCodeValue::Success);
         if (file) { logFile_ = std::move(*file); }
 
         WriteInfo(
@@ -165,7 +165,7 @@ Awaitable<NTSTATUS> FileLog::OpenAsync(
 
     auto file = Common::File::open(logFileName.operator PWCHAR(), {Common::FileMode::OpenOrCreate,
         Common::FileAccess::ReadWrite, Common::FileShare::ReadWrite, Common::FileAttributes::SparseFile});
-    auto ec = Common::File::ToError(file);
+    auto ec = file.error_or(Common::ErrorCodeValue::Success);
     if (file) { logFile_ = std::move(*file); }
 
     WriteInfo(
@@ -178,7 +178,7 @@ Awaitable<NTSTATUS> FileLog::OpenAsync(
     if (ec.IsSuccess())
     {
         // Set the position to the tail of the log
-        ec = Common::File::ToError(logFile_.seek(0, Common::SeekOrigin::End));
+        ec = logFile_.seek(0, Common::SeekOrigin::End).error_or(Common::ErrorCodeValue::Success);
     }
 
     co_return ec.ToHResult();
@@ -193,7 +193,7 @@ Awaitable<NTSTATUS> FileLog::CloseAsync(
 
 void FileLog::Abort()
 {
-    auto ec = Common::File::ToError(logFile_.close());
+    auto ec = logFile_.close().error_or(Common::ErrorCodeValue::Success);
 
     WriteInfo(
         TraceComponent,
@@ -307,7 +307,7 @@ Awaitable<NTSTATUS> FileLog::AppendAsync(
         OffsetIntoBuffer);
 
     if (Count > Buffer.QuerySize()) { co_return STATUS_INVALID_PARAMETER; }
-    auto ec = Common::File::ToError(logFile_.write_all({static_cast<std::byte const *>(Buffer.GetBuffer()), Count}));
+    auto ec = logFile_.write_all({static_cast<std::byte const *>(Buffer.GetBuffer()), Count}).error_or(Common::ErrorCodeValue::Success);
     if (!ec.IsSuccess())
     {
         WriteWarning(
@@ -326,13 +326,13 @@ Awaitable<NTSTATUS> FileLog::AppendAsync(
 Awaitable<NTSTATUS> FileLog::FlushAsync(
     __in CancellationToken const &)
 {
-    co_return Common::File::ToError(logFile_.flush()).ToHResult();
+    co_return logFile_.flush().error_or(Common::ErrorCodeValue::Success).ToHResult();
 }
 
 Awaitable<NTSTATUS> FileLog::FlushWithMarkerAsync(
     __in CancellationToken const &)
 {
-    co_return Common::File::ToError(logFile_.flush()).ToHResult();
+    co_return logFile_.flush().error_or(Common::ErrorCodeValue::Success).ToHResult();
 }
 
 Awaitable<NTSTATUS> FileLog::TruncateHead(
@@ -343,7 +343,7 @@ Awaitable<NTSTATUS> FileLog::TruncateHead(
     info.BeyondFinalZero.QuadPart = StreamOffset;
 
     BOOL result = DeviceIoControl(
-        logFile_.GetHandle(),
+        reinterpret_cast<HANDLE>(logFile_.GetHandle()),
         FSCTL_SET_ZERO_DATA,
         (void*)&info,
         sizeof(info),
@@ -368,8 +368,8 @@ Awaitable<NTSTATUS> FileLog::TruncateTail(
     __in CancellationToken const &)
 {
     auto resized = logFile_.resize(StreamOffset);
-    if (!resized) { co_return Common::File::ToError(resized.error()).ToHResult(); }
-    co_return Common::File::ToError(logFile_.seek(StreamOffset, Common::SeekOrigin::Begin)).ToHResult();
+    if (!resized) { co_return resized.error().ToHResult(); }
+    co_return logFile_.seek(StreamOffset, Common::SeekOrigin::Begin).error_or(Common::ErrorCodeValue::Success).ToHResult();
 }
 
 Awaitable<NTSTATUS> FileLog::WaitCapacityNotificationAsync(

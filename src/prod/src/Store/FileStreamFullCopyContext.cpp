@@ -46,7 +46,7 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
 
     if (totalBytesRead_ >= fileSize_)
     {
-        auto error = File::ToError(file_.close());
+        auto error = file_.close().error_or(ErrorCodeValue::Success);
         
         if (error.IsSuccess()) 
         { 
@@ -72,7 +72,7 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
     if (!targetCopyOperationSize) { return ErrorCodeValue::InvalidArgument; }
     auto bytesRead = std::min<std::uint64_t>(targetCopyOperationSize, fileSize_ - totalBytesRead_);
     ByteBuffer buffer(bytesRead);
-    auto error = File::ToError(file_.read_exact(buffer));
+    auto error = file_.read_exact(buffer).error_or(ErrorCodeValue::Success);
 
     if (!error.IsSuccess()) 
     { 

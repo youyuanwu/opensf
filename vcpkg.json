@@ -1,6 +1,7 @@
 {
   "name": "opensf",
   "dependencies": [
+    "llfio",
     "magic-enum",
     "reproc",
     {

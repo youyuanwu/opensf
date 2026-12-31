@@ -1238,9 +1238,41 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime, processor count and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
 | `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
+| `opensf.os.file` | Move-only files, byte-span transfers, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
-| `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
+| `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
+
+Use `std::filesystem` for ordinary path operations. Use `opensf::os::file`
+when an operation needs an open file, sharing protection or durability:
+
+```cpp
+import std;
+import opensf.os.file;
+
+std::expected<void, std::error_code> save(
+    std::filesystem::path const & path, std::span<std::byte const> bytes)
+{
+    namespace os = opensf::os;
+    auto file = os::file::open(path, {os::file_access::read_write,
+        os::file_creation::create_always, os::file_lock::exclusive});
+    if (!file) { return std::unexpected(file.error()); }
+    if (auto written = file->write_all(bytes); !written) { return written; }
+    if (auto flushed = file->flush(); !flushed) { return flushed; }
+    return file->close();
+}
+```
+
+The [module interface](../../opensf/modules/os/file.cppm) exports only
+standard C++ types and OpenSF declarations. The implementation uses the
+header-only LLFIO target privately so standalone and SF builds each compile
+it with their own `wchar_t` ABI. LLFIO transfers use explicit offsets;
+`file` maintains the sequential position and synchronizes it with the
+kernel when a native handle is shared. `borrow` never closes the supplied
+handle; `adopt` takes ownership. Acquire locks before truncation.
+`rename_no_replace` and `exchange_paths` require atomic native operations,
+not a check followed by a rename or a link/unlink fallback. Windows returns
+`operation_not_supported` for exchange.
 
 `Common/StackTrace.h` needs only `<string>` on Linux. It keeps `CONTEXT`
 opaque for compatibility. Capture frames through `opensf.os.diagnostics`
@@ -1296,7 +1328,13 @@ SF-specific bridges such as PID-backed `Handle` and Windows jobs belong in
 Common's selected `ProcessUtility.Linux.cpp` and `ProcessUtility.Windows.cpp`,
 not in portable process code. The native SF graph itself still targets Linux.
 
-After configuring `linux-dev`, build the same OS test without the SF headers,
+Keep SF file behavior in [File.test.cpp](../../src/prod/src/Common/File.test.cpp)
+without platform conditionals. The shared `OpenSF.Os.Test` exercises the OS
+contracts. CMake adds `OpenSF.Os.Linux.Test` for descriptor flags, permissions,
+direct I/O and access diagnostics, or `OpenSF.Os.Windows.Test` for native
+handle duplication, sharing and volume flushing.
+
+After configuring `linux-dev`, build the same OS tests without the SF headers,
 platform definitions, short `wchar_t` or PAL runtime:
 
 ```sh
@@ -1308,7 +1346,7 @@ ctest --test-dir out/build/os-dev --output-on-failure
 ```
 
 For a standalone toolchain provide CMake 4.5 or newer, C++23 `import std`, Asio,
-reproc++, whereami and (for tests) bext-ut. The standalone project does not
+LLFIO, reproc++, whereami and (for tests) bext-ut. The standalone project does not
 need stdexec or the Linux SF dependencies.
 
 ### Tracking platform checks
@@ -1376,17 +1414,22 @@ Keep `windows.h` independent of file and process records. `Common/Path.h`,
 native build. Both the unsuffixed and `W`-suffixed directory and temporary
 path calls use the existing Unicode entry points.
 
-Keep [File.cpp](../../src/prod/src/Common/File.cpp) free of platform
-conditionals. It owns file lifetimes, whole-buffer transfers and shared
-`std::filesystem` operations. CMake selects [File.Linux.cpp](../../src/prod/src/Common/File.Linux.cpp)
-or [File.Windows.cpp](../../src/prod/src/Common/File.Windows.cpp) for native
-handles, sharing, durable flushes and OS-specific metadata. File and directory
-operations share the path and error adapters in
-[FilePlatform.h](../../src/prod/src/Common/FilePlatform.h). Linux remote
-copies use `ScpFileTransfer::Copy` separately from local `File::Copy`.
+Keep [File.h](../../src/prod/src/Common/File.h) and
+[File.cpp](../../src/prod/src/Common/File.cpp) platform independent.
+Common translates SF options, paths and error codes and uses `std::filesystem`
+for traversal. The [OS file module](../../opensf/modules/os/file.cppm) owns
+native operations. It preserves write-only access and 0644 creation before
+umask on Linux and the requested sharing mask on Windows. The Windows
+installer calls `opensf::os::flush_volume` to flush a drive after extraction.
+
+[FileAdapters.h](../../src/prod/src/Common/FileAdapters.h) declares the
+helpers `Common::File` and `Common::Directory` share to convert UTF-16 paths
+and error codes, populate `FileProperties` and apply SF rename rules.
+Linux remote copies use `ScpFileTransfer::Copy`
+separately from local `File::Copy`.
 
 `Common::File::open(path, options)` returns a move-only file in
-`std::expected<File, std::error_code>`. Pass a native `std::filesystem::path`
+`Common::Result<File>`. Pass a native `std::filesystem::path`
 or an SF UTF-16 string. Use `read` and `write` with byte spans when the caller
 needs a partial count, and `read_exact` or `write_all` when the entire buffer
 must transfer. A successful zero-byte read on a nonempty span means EOF;
@@ -1395,9 +1438,15 @@ and `read_text` handle whole files. `read_text` accepts a byte limit checked
 before allocation. Use `flush()` explicitly for durable writes and `close()`
 when close errors matter; otherwise destruction closes the file.
 
-Translate failures with `File::ToError` at SF boundaries. `File::require`
-is for existing throwing callers. `GetHandle()` borrows a native handle
-(`int` on Linux); constructing a `File` from it borrows rather than adopts it.
+`Common::Result<T>` is `std::expected<T, Common::ErrorCode>`, available
+from [Result.h](../../src/prod/src/Common/Result.h) or `opensf.common.error`.
+`Common::File` translates `std::error_code` from `opensf::os` at the API
+boundary. Use `if (!result) { return result.error(); }` to propagate a
+failure, or `result.error_or(ErrorCodeValue::Success)` when only the status
+matters. `File::require` throws `std::system_error` for legacy callers.
+`GetHandle()` returns a borrowed
+`std::intptr_t` token; convert it to the OS type only at a native call.
+Constructing a `File` from it borrows rather than adopts it.
 `FabricFileOpen` and `FabricFileOpenEx` return a caller-owned duplicate
 (close-on-exec on Linux). XML streams own a `File` and translate counts,
 seek offsets and errors at the COM boundary.
@@ -1420,10 +1469,10 @@ recognizes backslashes and colons when extracting filenames on Linux.
 
 Directory copies skip SF lock files. File copies lock the destination before
 truncating it and apply permissions before `IN_CLOSE_WRITE`, which
-`std::filesystem::copy_file` cannot guarantee. Use `std::filesystem::rename`
-for ordinary replacement and Linux `renameat2` for atomic no-overwrite moves
-or exchanging nonempty directory trees. Directory deletion honors `recursive`
-and does not follow symlinks. File deletion uses `unlink` so it cannot remove
+`std::filesystem::copy_file` cannot guarantee. Use `opensf::os::rename_no_replace`
+and `exchange_paths` for atomic no-overwrite moves and directory exchange.
+Directory deletion honors `recursive` and does not follow symlinks.
+File deletion uses `opensf::os::unlink_file` so it cannot remove
 an empty directory.
 
 Use `Common::FileMode`,

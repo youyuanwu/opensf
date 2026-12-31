@@ -293,7 +293,7 @@ private:
         if (!File::Exists(chunkFileLocation))
         {
             auto file = File::open(chunkFileLocation, {FileMode::CreateNew, FileAccess::Write, FileShare::Write});
-            error = File::ToError(file);
+            error = file.error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -306,9 +306,9 @@ private:
                 return error;
             }
 
-            auto writeError = File::ToError(file->write_all(writeBuffer));
-            if (writeError.IsSuccess()) { writeError = File::ToError(file->flush()); }
-            if (writeError.IsSuccess()) { writeError = File::ToError(file->close()); }
+            auto writeError = file->write_all(writeBuffer).error_or(ErrorCodeValue::Success);
+            if (writeError.IsSuccess()) { writeError = file->flush().error_or(ErrorCodeValue::Success); }
+            if (writeError.IsSuccess()) { writeError = file->close().error_or(ErrorCodeValue::Success); }
             if (!writeError.IsSuccess())
             {
                 WriteWarning(

@@ -793,7 +793,7 @@ namespace Store
         else
         {
             auto size = File::size(filePath_);
-            if (!size) { return File::ToError(size.error()); }
+            if (!size) { return size.error(); }
             fileSize = static_cast<int64>(*size);
             return ErrorCodeValue::Success;
         }

@@ -12,6 +12,8 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 
 find_package(asio CONFIG REQUIRED)
+find_package(Threads REQUIRED)
+find_package(llfio CONFIG REQUIRED)
 find_package(reproc++ CONFIG REQUIRED)
 find_package(unofficial-whereami CONFIG REQUIRED)
 # The pinned whereami target does not publish its include directory.
@@ -34,28 +36,39 @@ target_sources(opensf_os_module
         "${modules}/os/diagnostics.cppm"
         "${modules}/os/environment.cppm"
         "${modules}/os/error.cppm"
+        "${modules}/os/file.cppm"
         "${modules}/os/identity.cppm"
         "${modules}/os/process.cppm"
         "${modules}/os/system.cppm"
-    PRIVATE Environment.cpp Error.cpp RunProcess.cpp System.cpp)
-target_link_libraries(opensf_os_module PRIVATE asio::asio reproc++ unofficial::whereami::whereami)
+    PRIVATE Environment.cpp Error.cpp File.cpp RunProcess.cpp System.cpp)
+# Compile LLFIO with the consumer's wchar_t ABI, including the standalone OS build.
+target_link_libraries(opensf_os_module PRIVATE asio::asio llfio::hl reproc++ unofficial::whereami::whereami)
 if(WIN32)
     set(backend windows)
     target_compile_definitions(opensf_os_module PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(opensf_os_module PRIVATE advapi32 netapi32 shell32 ole32 uuid)
+    target_link_libraries(opensf_os_module PRIVATE advapi32 netapi32 shell32 shlwapi ole32 uuid)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
     set(backend posix)
 else()
     message(FATAL_ERROR "No opensf.os backend for ${CMAKE_SYSTEM_NAME}")
 endif()
+set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal
+    # guard would require static TLS space for the entire shared library.
+    set_property(SOURCE File.cpp APPEND PROPERTY COMPILE_DEFINITIONS WG14_SIGNALS_HAVE_ASYNC_SAFE_THREAD_LOCAL=0)
+endif()
 target_sources(opensf_os_module PRIVATE
-    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/Error.cpp ${backend}/Identity.cpp
+    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/Error.cpp ${backend}/File.cpp ${backend}/Identity.cpp
     ${backend}/Process.cpp ${backend}/System.cpp)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND BUILD_TESTING)
     include(../tests/Ut.cmake)
-    add_executable(OpenSF.Os.Test ../tests/common/Os.Test.cpp)
-    target_link_libraries(OpenSF.Os.Test PRIVATE OpenSFTestModules opensf::os_module)
-    add_test(NAME OpenSF.Os.Test COMMAND OpenSF.Os.Test)
-    set_tests_properties(OpenSF.Os.Test PROPERTIES TIMEOUT 15)
+    foreach(name IN LISTS OPENSF_OS_TESTS)
+        set(target "OpenSF.${name}.Test")
+        add_executable(${target} "../tests/common/${name}.Test.cpp")
+        target_link_libraries(${target} PRIVATE OpenSFTestModules opensf::os_module)
+        add_test(NAME ${target} COMMAND ${target})
+        set_tests_properties(${target} PROPERTIES TIMEOUT 15)
+    endforeach()
 endif()

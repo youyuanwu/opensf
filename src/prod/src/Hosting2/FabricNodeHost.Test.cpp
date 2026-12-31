@@ -38,7 +38,7 @@ bool TestFabricNodeHost::Open(Common::FabricNodeConfigSPtr && config, IFabricUpg
 
     auto hostingTestDir = L"Hosting2.Test";
     config->WorkingDir = Path::Combine(hostingTestDir, L"Data");
-    config->WorkingDir = Path::Combine(config->WorkingDir, File::GetTempFileName());
+    config->WorkingDir = Path::Combine(config->WorkingDir, File::GetTempFileNameW());
     
     // V2 store stack doesn't support relative paths
     //

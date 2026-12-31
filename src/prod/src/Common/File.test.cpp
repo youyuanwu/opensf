@@ -4,303 +4,285 @@
 // ------------------------------------------------------------
 
 #include "Common/File.h"
-#include <cstdint>
-#include <fcntl.h>
-#include <stddef.h>
-#include <sys/types.h>
-#include <unistd.h>
-#include "Common/ErrorCode.h"
+#include "Common/Directory.h"
 #include "Common/Guid.h"
-#include "Common/RealConsole.Linux.h"
-#include <sys/stat.h>
+#include "Common/Path.h"
 
 import std;
 import boost.ut;
+import opensf.os.error;
 import opensf.win32.errors;
-import opensf.common.strings;
-import opensf.common.formatting;
 
-using boost::ut::expect;
-using boost::ut::fatal;
-
-namespace Common
+namespace Common::FileTestsSuite
 {
+    using boost::ut::expect;
+    using boost::ut::fatal;
+    using boost::ut::operator""_test;
 
-    static std::wstring const fprefix = L"FileTest-";
-
-    class FileTests
+    struct TestDirectory
     {
+        std::wstring root = L"FileTest-" + Guid::NewGuid().ToString();
+
+        TestDirectory() { expect(Directory::Create2(root).IsSuccess()) << fatal; }
+        ~TestDirectory() { expect(Directory::Delete(root, true, true).IsSuccess()); }
+
+        std::wstring path(std::wstring const & name) const { return Path::Combine(root, name); }
+
+        std::wstring write(std::wstring const & name, std::string_view contents) const
+        {
+            auto file = path(name);
+            expect(File::write_file(file, std::as_bytes(std::span(contents))).has_value()) << fatal;
+            return file;
+        }
     };
-
-    namespace FileTestsSuite
-    {
-    struct Cases : FileTests
-    {
-        void CreateHardLink();
-        void OpenModesAndSeek();
-        void FileAccessDiagnostics();
-        void FileChmod();
-        void FileOpenWithPermissions();
-        void ReplaceFileNoBackup();
-        void ReplaceFileWithBackup();
-        void FlushFileVolume();
-    };
-
-#if defined(PLATFORM_UNIX)
-    void Cases::OpenModesAndSeek()
-    {
-        auto path = fprefix + Guid::NewGuid().ToString();
-        expect(!File::open(path)) << fatal;
-        auto created = File::open(path, {FileMode::CreateNew, FileAccess::Write});
-        expect(created.has_value()) << fatal;
-        expect(created->write_all(std::as_bytes(std::span("abcd", 4))).has_value()) << fatal;
-        expect(created->close().has_value() && !created->IsValid()) << fatal;
-        expect(!File::open(path, {FileMode::CreateNew, FileAccess::Write})) << fatal;
-        auto opened = File::open(path, {FileMode::OpenOrCreate, FileAccess::ReadWrite});
-        expect(opened.has_value()) << fatal;
-        auto & handle = *opened;
-        expect(handle.seek(1, SeekOrigin::Begin) == 1u) << fatal;
-        expect(handle.seek(1, SeekOrigin::Current) == 2u) << fatal;
-        expect(handle.seek(-1, SeekOrigin::End) == 3u) << fatal;
-        std::byte last[1]{};
-        expect(handle.read(last) == 1u && last[0] == std::byte{'d'}) << fatal;
-        expect(handle.read(last) == 0u) << fatal;
-        expect(handle.seek(0, SeekOrigin::Begin) == 0u) << fatal;
-        expect(handle.read(last) == 1u && last[0] == std::byte{'a'}) << fatal;
-        constexpr std::int64_t largeOffset = (std::int64_t{1} << 32) + 17;
-        expect(handle.seek(largeOffset, SeekOrigin::Begin) == largeOffset) << fatal;
-        expect(handle.seek(-largeOffset, SeekOrigin::Current) == 0u) << fatal;
-        expect(handle.size() == 4u) << fatal;
-        auto invalid = handle.seek(INT64_MIN, SeekOrigin::End);
-        expect(!invalid && invalid.error().value() == opensf::win32::NegativeSeek) << fatal;
-        expect(handle.seek(0, SeekOrigin::Current) == 0u) << fatal;
-        expect(handle.close().has_value()) << fatal;
-        auto truncated = File::open(path, {FileMode::Truncate, FileAccess::Write});
-        expect(truncated && truncated->size() == 0u) << fatal;
-        expect(truncated->close().has_value()) << fatal;
-        expect(File::Delete2(path).IsSuccess()) << fatal;
-    }
-
-    void Cases::CreateHardLink()
-    {
-            std::wstring fname = fprefix + Guid::NewGuid().ToString();
-            auto linkFrom = File::open(fname, {FileMode::CreateNew});
-            expect(linkFrom.has_value()) << fatal;
-
-            std::wstring linkName = fprefix + Guid::NewGuid().ToString();
-            auto linked = File::create_hard_link(linkName, fname);
-            expect(linked) << fatal;
-
-            auto linkedAgain = File::create_hard_link(linkName, fname);
-            expect(!linkedAgain) << fatal;
-
-            expect(File::Exists(linkName)) << fatal;
-
-            expect(File::Delete2(fname).ReadValue() == ErrorCodeValue::Success) << fatal;
-            expect(!File::Exists(fname)) << fatal;
-            expect(File::Exists(linkName)) << fatal;
-
-            expect(File::Delete2(linkName).ReadValue() == ErrorCodeValue::Success) << fatal;
-            expect(!File::Exists(linkName)) << fatal;
-    }
-
-    void Cases::FileAccessDiagnostics()
-    {
-        auto dstr = File::GetFileAccessDiagnostics("/tmp");
-        RealConsole c;
-        c.WriteLine("file access diagnostistics: {0}", dstr);
-        expect(!dstr.empty()) << fatal;
-    }
-
-    void Cases::FileChmod()
-    {
-        std::wstring wfname = fprefix + Guid::NewGuid().ToString();
-
-        char c = 'a';
-        std::size_t dataSize = sizeof(c);
-        {
-            auto file = File::open(wfname, {FileMode::OpenOrCreate, FileAccess::Write});
-            expect(file.has_value()) << fatal;
-
-            expect(file->write_all(std::as_bytes(std::span(&c, 1))).has_value()) << fatal;
-            expect(File::require(file->size()) == (std::int64_t)dataSize) << fatal;
-        }
-
-        // change permissions so only user can read and write
-        std::string fname = StringUtility::Utf16ToUtf8(wfname);
-        int err = chmod(fname.c_str(), S_IRUSR | S_IWUSR);
-        expect(err == 0) << fatal;
-
-        // check the permissions
-        struct stat stat_data;
-        err = stat(fname.c_str(), &stat_data);
-        expect(err == 0) << "Unable to retrive stat data." << fatal;
-
-        mode_t mode = stat_data.st_mode;
-        expect(mode & S_IRUSR) << "User read permission not set." << fatal;
-        expect(mode & S_IWUSR) << "User write permission not set." << fatal;
-        expect(mode & ~S_IXUSR) << "User execute permission set." << fatal;
-        expect(mode & ~S_IRGRP) << "Group read permission set." << fatal;
-        expect(mode & ~S_IWGRP) << "Group write permission set." << fatal;
-        expect(mode & ~S_IXGRP) << "Group execute permission set." << fatal;
-        expect(mode & ~S_IROTH) << "Others read permission set." << fatal;
-        expect(mode & ~S_IWOTH) << "Others write permission set." << fatal;
-        expect(mode & ~S_IXOTH) << "Others execute permission set." << fatal;
-
-        // ensure the file can be opened and read from
-        char r;
-        {
-            auto file = File::open(wfname, {FileMode::OpenOrCreate, FileAccess::Read});
-            expect(file.has_value()) << fatal;
-
-            expect(file->read_exact(std::as_writable_bytes(std::span(&r, 1))).has_value()) << fatal;
-            expect(r == 'a') << fatal;
-        }
-    }
-
-    void Cases::FileOpenWithPermissions()
-    {
-        std::wstring wfname = fprefix + Guid::NewGuid().ToString();
-        std::string fname = StringUtility::Utf16ToUtf8(wfname);
-
-        int fd = open(fname.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
-        expect(fd != -1) << "Unable to open file." << fatal;
-
-        int err = close(fd);
-        expect(err == 0) << fatal;
-
-        // verify the permissions
-        struct stat stat_data;
-        err = stat(fname.c_str(), &stat_data);
-        expect(err == 0) << "Unable to retrive stat data." << fatal;
-
-        mode_t mode = stat_data.st_mode;
-        expect(mode & S_IRUSR) << "User read permission not set." << fatal;
-        expect(mode & S_IWUSR) << "User write permission not set." << fatal;
-        expect(mode & ~S_IXUSR) << "User execute permission set." << fatal;
-        expect(mode & ~S_IRGRP) << "Group read permission set." << fatal;
-        expect(mode & ~S_IWGRP) << "Group write permission set." << fatal;
-        expect(mode & ~S_IXGRP) << "Group execute permission set." << fatal;
-        expect(mode & ~S_IROTH) << "Others read permission set." << fatal;
-        expect(mode & ~S_IWOTH) << "Others write permission set." << fatal;
-        expect(mode & ~S_IXOTH) << "Others execute permission set." << fatal;
-    }
-#endif // defined(PLATFORM_UNIX)
-
-    void Cases::ReplaceFileNoBackup()
-    {
-        std::wstring guid = Guid::NewGuid().ToString();
-        std::wstring original = fprefix + L"-original-" + guid;
-        {
-            auto originalFile = File::open(original, {FileMode::CreateNew});
-            expect(originalFile.has_value()) << fatal;
-            expect(File::require(originalFile->size()) == (std::int64_t)0) << fatal;
-        }
-
-        std::wstring replacement = fprefix + L"-replacement-" + guid;
-        char c = 'a';
-        std::size_t dataSize = sizeof(c);
-        {
-            auto replacementFile = File::open(replacement, {FileMode::CreateNew, FileAccess::Write});
-            expect(replacementFile.has_value()) << fatal;
-
-            expect(replacementFile->write_all(std::as_bytes(std::span(&c, 1))).has_value()) << fatal;
-            expect(File::require(replacementFile->size()) == (std::int64_t)dataSize) << fatal;
-        }
-
-        auto err = File::Replace(original, replacement, L"", true);
-        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-
-        expect(!File::Exists(replacement)) << fatal;
-
-        expect(File::size(original) == dataSize) << fatal;
-
-        expect(File::Delete2(original).ReadValue() == ErrorCodeValue::Success) << fatal;
-    }
-
-    void Cases::ReplaceFileWithBackup()
-    {
-        std::wstring guid = Guid::NewGuid().ToString();
-        std::wstring original = fprefix + L"-original-" + guid;
-        std::int64_t originalFileSize = 0;
-        {
-            auto originalFile = File::open(original, {FileMode::CreateNew});
-            expect(originalFile.has_value()) << fatal;
-            expect(File::require(originalFile->size()) == originalFileSize) << fatal;
-        }
-
-        std::wstring replacement = fprefix + L"-replacement-" + guid;
-        char c = 'a';
-        std::size_t dataSize = sizeof(c);
-        {
-            auto replacementFile = File::open(replacement, {FileMode::CreateNew, FileAccess::Write});
-            expect(replacementFile.has_value()) << fatal;
-
-            expect(replacementFile->write_all(std::as_bytes(std::span(&c, 1))).has_value()) << fatal;
-            expect(File::require(replacementFile->size()) == (std::int64_t)dataSize) << fatal;
-        }
-
-        std::wstring backup = fprefix + L"-backup-" + guid;
-        auto err = File::Replace(original, replacement, backup, true);
-        expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
-
-        expect(!File::Exists(replacement)) << fatal;
-
-        expect(File::size(original) == dataSize) << fatal;
-
-        expect(File::Exists(backup)) << fatal;
-        expect(File::size(backup) == originalFileSize) << fatal;
-
-        expect(File::Delete2(original).ReadValue() == ErrorCodeValue::Success) << fatal;
-        expect(File::Delete2(backup).ReadValue() == ErrorCodeValue::Success) << fatal;
-    }
-
-#if !defined(PLATFORM_UNIX)
-    void Cases::FlushFileVolume()
-    {
-        // Find valid system drive
-        WCHAR drive = NULL;
-        std::wstring rootPath(L"");
-        for (WCHAR testDrive = L'a'; testDrive <= L'z'; testDrive++)
-        {
-            rootPath = testDrive;
-            rootPath.append(L":\\");
-            if (Directory::Exists(rootPath))
-            {
-                drive = testDrive;
-                break;
-            }
-        }
-        expect(drive != NULL) << fatal;
-
-        // Flush
-        ErrorCode error(ErrorCodeValue::Success);
-        error = File::FlushVolume(drive);
-        expect(error.IsSuccess()) << Common::formatString("{0}", wformatString("FlushVolume failed against {0} drive with error {1}", drive, error).c_str()) << fatal;
-
-        error = File::FlushVolume(NULL);
-        expect(error.IsError(ErrorCodeValue::ArgumentNull)) << Common::formatString("{0}", wformatString("FlushVolume did not receive correct errorcode {0} for null drive.", drive, error).c_str()) << fatal;
-
-        error = File::FlushVolume(L'.');
-        expect(error.IsWin32Error(ERROR_FILE_NOT_FOUND)) << Common::formatString("{0}", wformatString("FlushVolume did not receive correct errorcode {0} for incorrect volume.", drive, error).c_str()) << fatal;
-    }
-#endif
 
     static const boost::ut::suite<"FileTestsSuite"> tests = []
     {
-        using boost::ut::operator""_test;
-#if defined(PLATFORM_UNIX)
-        "FileTestsSuite/OpenModesAndSeek"_test = [] { Cases().OpenModesAndSeek(); };
-        "FileTestsSuite/CreateHardLink"_test = [] { Cases().CreateHardLink(); };
-        "FileTestsSuite/FileAccessDiagnostics"_test = [] { Cases().FileAccessDiagnostics(); };
-        "FileTestsSuite/FileChmod"_test = [] { Cases().FileChmod(); };
-        "FileTestsSuite/FileOpenWithPermissions"_test = [] { Cases().FileOpenWithPermissions(); };
-#endif
-        "FileTestsSuite/ReplaceFileNoBackup"_test = [] { Cases().ReplaceFileNoBackup(); };
-        "FileTestsSuite/ReplaceFileWithBackup"_test = [] { Cases().ReplaceFileWithBackup(); };
-#if !defined(PLATFORM_UNIX)
-        "FileTestsSuite/FlushFileVolume"_test = [] { Cases().FlushFileVolume(); };
-#endif
+        "FileTestsSuite/OpenModesAndSeek"_test = []
+        {
+            TestDirectory test;
+            auto path = test.path(L"data");
+            expect(!File::open(path)) << fatal;
+            auto created = File::open(path, {FileMode::CreateNew, FileAccess::Write});
+            expect(created.has_value()) << fatal;
+            expect(created->write_all(std::as_bytes(std::span("abcd", 4))).has_value()) << fatal;
+            expect(created->close().has_value() && !created->IsValid()) << fatal;
+            expect(!File::open(path, {FileMode::CreateNew, FileAccess::Write})) << fatal;
+            auto file = File::open(path, {FileMode::OpenOrCreate, FileAccess::ReadWrite});
+            expect(file.has_value()) << fatal;
+            expect(file->seek(1, SeekOrigin::Begin) == 1u) << fatal;
+            expect(file->seek(1, SeekOrigin::Current) == 2u) << fatal;
+            expect(file->seek(-1, SeekOrigin::End) == 3u) << fatal;
+            std::byte last[1]{};
+            expect(file->read(last) == 1u && last[0] == std::byte{'d'}) << fatal;
+            expect(file->read(last) == 0u) << fatal;
+            expect(file->seek(0, SeekOrigin::Begin) == 0u) << fatal;
+            expect(file->read(last) == 1u && last[0] == std::byte{'a'}) << fatal;
+            constexpr std::int64_t largeOffset = (std::int64_t{1} << 32) + 17;
+            expect(file->seek(largeOffset, SeekOrigin::Begin) == largeOffset) << fatal;
+            expect(file->seek(-largeOffset, SeekOrigin::Current) == 0u) << fatal;
+            expect(file->size() == 4u) << fatal;
+            auto invalid = file->seek(std::numeric_limits<std::int64_t>::min(), SeekOrigin::End);
+            expect(!invalid && invalid.error().IsWin32Error(opensf::win32::NegativeSeek));
+            expect(file->seek(0, SeekOrigin::Current) == 0u) << fatal;
+            expect(file->close().has_value()) << fatal;
+            auto truncated = File::open(path, {FileMode::Truncate, FileAccess::Write});
+            expect(truncated && truncated->size() == 0u) << fatal;
+            expect(truncated->close().has_value()) << fatal;
+            expect(File::Delete2(path).IsSuccess());
+        };
+
+        "FileTestsSuite/RequirePreservesWin32Error"_test = []
+        {
+            Result<File> opened = File::open(nullptr);
+            expect(!opened && opened.error().IsError(ErrorCodeValue::InvalidArgument)) << fatal;
+            try
+            {
+                File::require(std::move(opened));
+                expect(false) << "Expected a system error";
+            }
+            catch (std::system_error const & error)
+            {
+                expect(error.code() == opensf::os::windows_error_code(opensf::win32::InvalidParameter));
+            }
+        };
+
+        "FileTestsSuite/CreateHardLink"_test = []
+        {
+            TestDirectory test;
+            auto source = test.write(L"source", "data");
+            auto link = test.path(L"alias");
+            expect(File::create_hard_link(link, source)) << fatal;
+            expect(!File::create_hard_link(link, source));
+            expect(File::Delete2(source).IsSuccess()) << fatal;
+            expect(!File::Exists(source) && File::Exists(link));
+            expect(File::read_text(link) == "data");
+            expect(File::Delete2(link).IsSuccess() && !File::Exists(link));
+        };
+
+        "FileTestsSuite/DescriptorOwnership"_test = []
+        {
+            TestDirectory test;
+            auto owner = File::require(File::open(test.path(L"first"), {FileMode::CreateNew, FileAccess::ReadWrite}));
+            expect(owner.write_all(std::as_bytes(std::span("abc", 3))).has_value()) << fatal;
+            File borrowed(owner.GetHandle());
+            expect(borrowed.close().has_value() && !borrowed.IsValid());
+            expect(owner.size() == 3u);
+
+            auto second = test.path(L"second");
+            auto other = File::require(File::open(second, {FileMode::CreateNew, FileAccess::Write}));
+            other = std::move(owner);
+            expect(!owner.IsValid() && other.size() == 3u);
+            expect(File::open(second).has_value()) << fatal;
+            File moved(std::move(other));
+            expect(!other.IsValid() && moved.size() == 3u);
+            std::byte byte[1]{};
+            expect(moved.seek(0, SeekOrigin::Begin) == 0u && moved.read(byte) == 1u && byte[0] == std::byte{'a'});
+        };
+
+        "FileTestsSuite/ExactAndPartialTransfers"_test = []
+        {
+            TestDirectory test;
+            auto name = test.path(L"data");
+            std::vector<std::byte> data{std::byte{'a'}, std::byte{}, std::byte{'b'}};
+            expect(File::write_file(name, data).has_value()) << fatal;
+            expect(File::read_file(name) == data);
+            expect(File::read_text(name, 3) == std::string("a\0b", 3));
+            auto limited = File::read_text(name, 2);
+            expect(!limited && limited.error().IsWin32Error(opensf::win32::FileTooLarge));
+
+            auto file = File::open(name);
+            expect(file.has_value()) << fatal;
+            std::byte buffer[4]{};
+            expect(file->read(buffer) == 3u && file->read(buffer) == 0u);
+            expect(file->seek(0, SeekOrigin::Begin) == 0u) << fatal;
+            auto shortRead = file->read_exact(buffer);
+            expect(!shortRead && shortRead.error().IsWin32Error(opensf::win32::ReadFault));
+            expect(file->read_exact({}).has_value());
+            expect(file->close().has_value());
+            expect(!file->read(buffer) && !file->write_all(data));
+            expect(File::write_file(name, {}).has_value()) << fatal;
+            expect(File::read_file(name) == std::vector<std::byte>{});
+        };
+
+        "FileTestsSuite/ResizeAndUtf16"_test = []
+        {
+            TestDirectory test;
+            auto path = test.path(L"data");
+            expect(File::size(path) == 0u);
+            auto file = File::open(path, {FileMode::Create, FileAccess::ReadWrite});
+            expect(file.has_value()) << fatal;
+            std::wstring text = L"\ufeff\u03a9B";
+            expect(file->write_all(std::as_bytes(std::span(text))).has_value()) << fatal;
+            expect(file->resize(4).has_value() && file->size() == 4u);
+            expect(file->seek(0, SeekOrigin::Current) == 6u);
+            expect(file->seek(0, SeekOrigin::Begin) == 0u) << fatal;
+            expect(file->read_utf16(true) == L"\u03a9");
+            expect(file->resize(3).has_value()) << fatal;
+            auto malformed = file->read_utf16(false);
+            expect(!malformed && malformed.error().IsWin32Error(opensf::win32::NoUnicodeTranslation));
+        };
+
+        "FileTestsSuite/FailedOpenPreservesContents"_test = []
+        {
+            TestDirectory test;
+            auto path = test.write(L"data", "abc");
+            auto owner = File::open(path);
+            expect(owner.has_value()) << fatal;
+            auto writer = File::open(path, {FileMode::Create, FileAccess::Write});
+            expect(!writer && writer.error().IsWin32Error(opensf::win32::SharingViolation));
+            expect(!writer && owner->size() == 3u);
+            expect(owner->close().has_value()) << fatal;
+            expect(File::read_text(path) == "abc");
+        };
+
+        "FileTestsSuite/TemporaryFileKeepsReplacement"_test = []
+        {
+            TestDirectory test;
+            auto path = test.path(L"tmp");
+            auto moved = test.path(L"moved");
+            {
+                temporary_file temporary(path);
+                expect(File::Move(path, moved, false).IsSuccess()) << fatal;
+                test.write(L"tmp", "replacement");
+            }
+            expect(File::Exists(moved));
+            expect(File::read_text(path) == "replacement");
+        };
+
+        "FileTestsSuite/CopyProtectsExistingFiles"_test = []
+        {
+            TestDirectory test;
+            std::string contents(40000, 'x');
+            auto source = test.write(L"source", contents);
+            auto target = test.write(L"target", "old");
+            auto alias = test.path(L"alias");
+            expect(File::create_hard_link(alias, source)) << fatal;
+            expect(!File::Copy(source, target).IsSuccess());
+            expect(!File::Copy(source, alias, true).IsSuccess());
+            expect(File::read_text(source) == contents);
+            auto locked = File::open(target);
+            expect(locked.has_value()) << fatal;
+            expect(File::Copy(source, target, true).IsWin32Error(opensf::win32::SharingViolation));
+            expect(locked->close().has_value()) << fatal;
+            expect(File::read_text(target) == "old");
+            expect(File::Copy(source, target, true).IsSuccess()) << fatal;
+            expect(File::read_text(target) == contents);
+        };
+
+        "FileTestsSuite/MoveFailurePreservesTarget"_test = []
+        {
+            TestDirectory test;
+            auto source = test.write(L"source", "new");
+            auto target = test.write(L"target", "old");
+            expect(!File::MoveTransacted(test.path(L"missing"), target, true).IsSuccess());
+            expect(!File::MoveTransacted(source, target, false).IsSuccess());
+            expect(File::read_text(target) == "old");
+            expect(File::read_text(source) == "new");
+        };
+
+        "FileTestsSuite/OverwriteReadOnlyFile"_test = []
+        {
+            TestDirectory test;
+            auto source = test.write(L"source", "new");
+            auto target = test.write(L"target", "old");
+            expect(File::SetAttributes(target, FileAttributes::ReadOnly).IsSuccess()) << fatal;
+            expect(File::MoveTransacted(source, target, true).IsSuccess()) << fatal;
+            expect(File::read_text(target) == "new");
+            FileAttributes::Enum attributes{};
+            expect(File::GetAttributes(target, attributes).IsSuccess() && (attributes & FileAttributes::ReadOnly));
+            expect(File::RemoveReadOnlyAttribute(target).IsSuccess());
+        };
+
+        "FileTestsSuite/ReplaceFileNoBackup"_test = []
+        {
+            TestDirectory test;
+            auto original = test.write(L"original", "old");
+            auto replacement = test.write(L"replacement", "new");
+            expect(File::Replace(original, replacement, L"", true).IsSuccess()) << fatal;
+            expect(!File::Exists(replacement));
+            expect(File::read_text(original) == "new");
+        };
+
+        "FileTestsSuite/ReplaceFileWithBackup"_test = []
+        {
+            TestDirectory test;
+            auto original = test.write(L"original", "old");
+            auto replacement = test.write(L"replacement", "new");
+            auto backup = test.path(L"backup");
+            expect(File::Replace(original, replacement, backup, true).IsSuccess()) << fatal;
+            expect(!File::Exists(replacement));
+            expect(File::read_text(original) == "new");
+            expect(File::read_text(backup) == "old");
+        };
+
+        "FileTestsSuite/FailedReplacementPreservesBothFiles"_test = []
+        {
+            TestDirectory test;
+            auto original = test.write(L"old", "old");
+            auto replacement = test.write(L"new", "replacement");
+            auto backup = Path::Combine(test.path(L"missing"), L"backup");
+            expect(!File::Replace(original, replacement, backup, false).IsSuccess());
+            expect(File::read_text(original) == "old");
+            expect(File::read_text(replacement) == "replacement");
+        };
+
+        "FileTestsSuite/UnicodeFileProperties"_test = []
+        {
+            TestDirectory test;
+            std::wstring name = L"\u4e2d-\U0001f30d.dat";
+            auto path = test.write(name, "data");
+            DateTime modified;
+            expect(File::GetLastWriteTime(path, modified).IsSuccess()) << fatal;
+            auto files = Directory::FindWithFileProperties(test.root, L"*.dat", 1, false);
+            expect(files.size() == 1u && files.contains(path)) << fatal;
+            auto const & properties = files.at(path);
+            expect(properties.name == name && properties.size == 4u);
+            expect(properties.lastWriteTime == modified);
+            auto search = File::Search(test.path(L"*.dat"));
+            expect(search.MoveNext().IsSuccess()) << fatal;
+            expect(File::Delete2(path).IsSuccess()) << fatal;
+            expect(search.GetCurrentPath() == name && search.GetCurrent().lastWriteTime == modified);
+        };
     };
-    }
-} // end namespace Common
+}

@@ -5,27 +5,22 @@
 
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <expected>
 #include <filesystem>
 #include <span>
 #include <string>
-#include <system_error>
 #include <utility>
 #include <vector>
-#include "Common/ErrorCode.h"
 #include "Common/FileProperties.h"
+#include "Common/Result.h"
 #include "Common/SeekOrigin.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"
 
 import opensf.fabrictypes.internal;
-
-#if defined(PLATFORM_UNIX)
-#pragma push_macro("GetTempFileName")
-#undef GetTempFileName
-#endif
+import opensf.os.file;
 
 namespace Common
 {
@@ -134,11 +129,7 @@ namespace Common
         File& operator = (const File&) = delete;
 
     public:
-#if defined(PLATFORM_UNIX)
-        using NativeHandle = int;
-#else
-        using NativeHandle = void *;
-#endif
+        using NativeHandle = std::intptr_t;
         File();
 
         File(File &&) noexcept;
@@ -147,9 +138,6 @@ namespace Common
         explicit File(NativeHandle handle);
 
         File& operator = (File &&) noexcept;
-
-        template<class T>
-        using Result = std::expected<T, std::error_code>;
 
         static Result<File> open(std::filesystem::path const & path, FileOpenOptions options = {});
         static Result<File> open(std::wstring const & path, FileOpenOptions options = {});
@@ -185,18 +173,10 @@ namespace Common
             return write_file(std::wstring(path), data);
         }
 
-        static ErrorCode ToError(std::error_code error);
-
-        template<class T>
-        static ErrorCode ToError(Result<T> const & result)
-        {
-            return result ? ErrorCode::Success() : ToError(result.error());
-        }
-
         template<class T>
         static T require(Result<T> result)
         {
-            if (!result) { throw std::system_error(result.error()); }
+            if (!result) { ThrowError(result.error()); }
             return *std::move(result);
         }
 
@@ -208,9 +188,7 @@ namespace Common
         static ErrorCode GetAttributes(const std::wstring& path, FileAttributes::Enum & attributes);
         static ErrorCode SetAttributes(const std::wstring& path, FileAttributes::Enum fileAttributes);
         static ErrorCode RemoveReadOnlyAttribute(const std::wstring& path);
-#if defined(PLATFORM_UNIX)
         static ErrorCode AllowAccessToAll(const std::wstring& path);
-#endif
 
         ~File();
 
@@ -218,9 +196,6 @@ namespace Common
         NativeHandle GetHandle() const;
 
         static std::wstring GetTempFileNameW(std::wstring const& path = L"");
-#if defined(PLATFORM_UNIX)
-        static std::wstring GetTempFileName(std::wstring const & path = L"") { return GetTempFileNameW(path); }
-#endif
 
         static ErrorCode Copy(
             const std::wstring& sourceFileName,
@@ -256,13 +231,7 @@ namespace Common
 
         static bool create_hard_link(std::wstring const & fileName, std::wstring const & existingFileName);
 
-#if !defined(PLATFORM_UNIX)
-        static ErrorCode FlushVolume(wchar_t driveLetter);
-#endif
-
         static ErrorCode Touch(std::wstring const & fileName);
-
-        static std::string GetFileAccessDiagnostics(std::string const & path);
 
         class SearchResults
         {
@@ -284,11 +253,10 @@ namespace Common
         static SearchResults Search(std::wstring pattern);
 
     private:
-        static NativeHandle InvalidHandle() noexcept;
-        static Result<void> CloseNative(NativeHandle handle);
+        [[noreturn]] static void ThrowError(ErrorCode const & error);
+
         std::wstring fileName_;
-        NativeHandle handle_ = InvalidHandle();
-        bool owned_ = false;
+        opensf::os::file file_;
     };
 
     ///
@@ -300,14 +268,8 @@ namespace Common
         DENY_COPY(temporary_file);
     public:
         explicit temporary_file(std::wstring const & fileName);
-        ~temporary_file();
-
     private:
-        File file_;
+        opensf::os::file file_;
     };
 
 } // end namespace Common
-
-#if defined(PLATFORM_UNIX)
-#pragma pop_macro("GetTempFileName")
-#endif

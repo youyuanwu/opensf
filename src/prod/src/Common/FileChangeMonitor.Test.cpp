@@ -215,19 +215,16 @@ void FileChangeMonitorTest::WriteToFile(std::wstring const & filePath, std::wstr
     std::wstring tempFilePath = Path::Combine(directoryName, tempFileName);
 
     auto file = File::open(tempFilePath, {FileMode::Create, FileAccess::Write, FileShare::ReadWrite});
-    auto error = File::ToError(file);
-    if (!error.IsSuccess())
+    if (!file)
     {
         File::Delete(tempFilePath, Common::NOTHROW());
-        FAIL_TEST("Failed to open '{0}' due to {1}", filePath, error);
+        FAIL_TEST("Failed to open '{0}' due to {1}", filePath, file.error());
     }
-    
 
-    error = File::ToError(file->write_all(std::as_bytes(std::span(fileText))));
-    if (!error.IsSuccess())
+    if (auto written = file->write_all(std::as_bytes(std::span(fileText))); !written)
     {
         File::Delete(tempFilePath, Common::NOTHROW());
-        FAIL_TEST("Failed to write '{0}' due to {1}", filePath, error);
+        FAIL_TEST("Failed to write '{0}' due to {1}", filePath, written.error());
     }
 
     File::require(file->flush());
@@ -240,10 +237,9 @@ void FileChangeMonitorTest::WriteToFile(std::wstring const & filePath, std::wstr
 std::wstring FileChangeMonitorTest::ReadFromFile(std::wstring const & filePath)
 {
     auto file = File::open(filePath, {FileMode::Open, FileAccess::Read});
-    auto error = File::ToError(file);
-    if (!error.IsSuccess())
+    if (!file)
     {
-        FAIL_TEST("Failed to open '{0}' due to {1}", filePath, error);
+        FAIL_TEST("Failed to open '{0}' due to {1}", filePath, file.error());
     }
 
     return File::require(file->read_utf16(false));

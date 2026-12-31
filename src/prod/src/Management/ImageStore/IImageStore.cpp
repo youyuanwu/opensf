@@ -987,7 +987,7 @@ ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, /* [in][o
         auto text = File::read_text(fileName);
         if (!text)
         {
-            auto error = File::ToError(text.error());
+            auto error = text.error();
             Trace.WriteError("IImageStore.ReadChecksumFile", fileName, "Failed to open '{0}': error={1}", fileName, error);
             return ErrorCode(ErrorCodeValue::FileNotFound,
                 wformatString(L"Failed to open checksum file '{0}'. Error: {1}", fileName, error.ErrorCodeValueToString()));

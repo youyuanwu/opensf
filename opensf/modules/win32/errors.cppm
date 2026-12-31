@@ -25,6 +25,7 @@ export namespace opensf::win32
     inline constexpr auto DirNotEmpty = ERROR_DIR_NOT_EMPTY;
     inline constexpr auto DiskFull = ERROR_DISK_FULL;
     inline constexpr auto FileNotFound = ERROR_FILE_NOT_FOUND;
+    inline constexpr auto FileTooLarge = ERROR_FILE_TOO_LARGE;
     inline constexpr auto FilenameExcedRange = ERROR_FILENAME_EXCED_RANGE;
     inline constexpr auto GenFailure = ERROR_GEN_FAILURE;
     inline constexpr auto InsufficientBuffer = ERROR_INSUFFICIENT_BUFFER;
@@ -39,6 +40,7 @@ export namespace opensf::win32
     inline constexpr auto NetNameDeleted = ERROR_NETNAME_DELETED;
     inline constexpr auto NoAccess = ERROR_NOACCESS;
     inline constexpr auto NoMoreFiles = ERROR_NO_MORE_FILES;
+    inline constexpr auto NoUnicodeTranslation = ERROR_NO_UNICODE_TRANSLATION;
     inline constexpr auto NotEnoughMemory = ERROR_NOT_ENOUGH_MEMORY;
     inline constexpr auto NotFound = ERROR_NOT_FOUND;
     inline constexpr auto OpenFailed = ERROR_OPEN_FAILED;
@@ -46,6 +48,7 @@ export namespace opensf::win32
     inline constexpr auto OutOfMemory = ERROR_OUTOFMEMORY;
     inline constexpr auto PathNotFound = ERROR_PATH_NOT_FOUND;
     inline constexpr auto ProcessAborted = ERROR_PROCESS_ABORTED;
+    inline constexpr auto ReadFault = ERROR_READ_FAULT;
     inline constexpr auto Retry = ERROR_RETRY;
     inline constexpr auto RevisionMismatch = ERROR_REVISION_MISMATCH;
     inline constexpr auto SharingViolation = ERROR_SHARING_VIOLATION;

@@ -1667,7 +1667,7 @@ bool FederationTestDispatcher::SetTicketStore(StringCollection const & params)
     auto written = File::write_file(fileName, std::as_bytes(std::span(tickets)));
     if (!written)
     {
-        TestSession::WriteError(TraceSource, "Failed to write ticket file {0}:{1}", fileName, File::ToError(written.error()));
+        TestSession::WriteError(TraceSource, "Failed to write ticket file {0}:{1}", fileName, written.error());
         return false;
     }
     return true;

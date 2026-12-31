@@ -11,7 +11,7 @@ import opensf.win32.records;
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/File.h"
-#include "Common/FilePlatform.h"
+#include "Common/FileAdapters.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
 #include "Common/macro.h"
@@ -29,8 +29,6 @@ import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-#include "Common/File.Linux.h"
-
 namespace Common
 {
 
@@ -43,12 +41,12 @@ namespace Common
     {
         namespace fs = std::filesystem;
 
-        using FilePlatform::NativePath;
-        using FilePlatform::SfPath;
+        using FileAdapters::NativePath;
+        using FileAdapters::SfPath;
 
         DWORD DirectoryError(std::error_code error)
         {
-            return FilePlatform::ToWin32Error(error);
+            return FileAdapters::ToWin32Error(error);
         }
 
         DWORD CreateDirectories(std::wstring const & path)
@@ -339,7 +337,7 @@ namespace Common
     ErrorCode Directory::MoveFile(const std::wstring& source, const std::wstring& destination, bool overwrite)
     {
 #if defined(PLATFORM_UNIX)
-        auto error = FilePlatform::RenamePath(NativePath(source), NativePath(destination), overwrite, fs::file_type::directory);
+        auto error = FileAdapters::RenamePath(NativePath(source), NativePath(destination), overwrite, fs::file_type::directory);
         return ErrorCode::FromWin32Error(DirectoryError(error));
 #else
         auto uncSrc = Path::ConvertToNtPath(source);
@@ -416,7 +414,7 @@ namespace Common
             path = L".";
         }
 
-        std::wstring tempFilePath = File::GetTempFileName(path);
+        std::wstring tempFilePath = File::GetTempFileNameW(path);
 
         if(tempFilePath.length() > opensf::win32::MaxPath)
         {
@@ -617,10 +615,9 @@ namespace Common
     {                
         std::map<std::wstring, FileProperties> fileList;
 
-#if defined(PLATFORM_UNIX)
         std::queue<fs::path> directoriesToSearch;
         directoriesToSearch.push(NativePath(path));
-        auto pattern = StringUtility::Utf16ToUtf8(filePattern);
+        auto pattern = NativePath(filePattern);
 
         while (!directoriesToSearch.empty())
         {
@@ -639,64 +636,15 @@ namespace Common
                     directoriesToSearch.push(it->path());
                     continue;
                 }
-                if (type == fs::file_type::regular && FilePlatform::GlobMatch(it->path().filename().c_str(), pattern.c_str()))
+                if (type == fs::file_type::regular && opensf::os::file_name_matches(it->path().filename(), pattern))
                 {
                     FileProperties data;
-                    if (!FilePlatform::ReadProperties(*it, data)) { continue; }
+                    if (!FileAdapters::ReadProperties(*it, data)) { continue; }
                     fileList.emplace(SfPath(it->path()), std::move(data));
                     if (fileList.size() == expectedFileCount) { return fileList; }
                 }
             }
         }
-#else
-        std::queue<std::wstring> directoriesToSearch;
-        directoriesToSearch.push(path);
-
-        while(!directoriesToSearch.empty())
-        {
-            std::wstring currentDirectory = directoriesToSearch.front();
-            directoriesToSearch.pop();
-
-            std::wstring fileSearchPattern = Path::Combine(currentDirectory, filePattern);
-            auto findFiles = File::Search(std::move(fileSearchPattern));
-
-            ErrorCode err;
-            while ((err = findFiles.MoveNext()).IsSuccess())
-            {
-                if (!(findFiles.GetCurrentAttributes() & Common::FileAttributes::Directory))
-                {
-                    fileList.emplace(Path::Combine(currentDirectory, findFiles.GetCurrentPath()), findFiles.GetCurrent());
-
-                    if(fileList.size() == expectedFileCount)
-                    {
-                        return fileList;
-                    }
-                }
-            }
-
-            if(findRecursively)
-            {
-                std::wstring directorySearchPattern = Path::Combine(currentDirectory, L"*");
-                auto findDirectories = File::Search(std::move(directorySearchPattern));
-
-                ErrorCode err2;
-                while ((err2 = findDirectories.MoveNext()).IsSuccess())
-                {
-                    auto const & currentName = findDirectories.GetCurrentPath();
-                    if (currentName == L"." || currentName == L"..")
-                    {
-                        // Skip ., ..
-                        continue;
-                    }
-
-                    if (findDirectories.GetCurrentAttributes() & Common::FileAttributes::Directory)
-                    {
-                        directoriesToSearch.push(Path::Combine(currentDirectory, currentName));
-                    }
-                }
-            }
-        }
-#endif
 
         return fileList;
     }
@@ -902,7 +850,7 @@ namespace Common
                     L"GetDirectorySize",
                     "GetDirectorySize could not get size of file={0} error={1}. Cumulative size may be inaccurate.",
                     file,
-                    File::ToError(size.error()));
+                    size.error());
 
                 continue;
             }

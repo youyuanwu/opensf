@@ -973,7 +973,7 @@ namespace Store
 
             if (fullCopyFileUPtr_)
             {
-                auto error = File::ToError(fullCopyFileUPtr_->close());
+                auto error = fullCopyFileUPtr_->close().error_or(ErrorCodeValue::Success);
 
                 if (!error.IsSuccess())
                 {
@@ -1022,7 +1022,7 @@ namespace Store
             if (!file)
             {
                 errorMessage = wformatString("failed to open {0}", archiveFileName);
-                return File::ToError(file.error());
+                return file.error();
             }
             fullCopyFileUPtr_ = std::make_unique<File>(std::move(*file));
         } // IsFirstChunk
@@ -1037,7 +1037,7 @@ namespace Store
            return error;
         }
 
-        error = File::ToError(fullCopyFileUPtr_->write_all(buffer));
+        error = fullCopyFileUPtr_->write_all(buffer).error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess())
         {
             errorMessage = wformatString("failed to write {0}", archiveFileName);
@@ -1056,7 +1056,7 @@ namespace Store
         if (copyOperationData->IsLastChunk)
         {
             auto fileSize = fullCopyFileUPtr_->size();
-            error = File::ToError(fileSize);
+            error = fileSize.error_or(ErrorCodeValue::Success);
 
             if (!error.IsSuccess())
             {
@@ -1065,7 +1065,7 @@ namespace Store
                 return error;
             }
 
-            error = File::ToError(fullCopyFileUPtr_->close());
+            error = fullCopyFileUPtr_->close().error_or(ErrorCodeValue::Success);
 
             if (!error.IsSuccess())
             {

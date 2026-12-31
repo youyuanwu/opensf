@@ -5,6 +5,8 @@
 
 #include "stdafx.h"
 
+import opensf.os.file;
+
 using namespace Api;
 using namespace std;
 using namespace Common;
@@ -771,14 +773,16 @@ private:
                 wchar_t drive = Path::GetDriveLetter(fabricRoot);
 
                 WriteInfo(TraceType, "Flushing volume file buffer for drive \'{0}\'.", drive);
-                error = File::FlushVolume(drive);
+                error = drive ? ErrorCode::FromWin32Error(opensf::os::flush_volume(drive).value())
+                              : ErrorCode(ErrorCodeValue::ArgumentNull);
                 if (!error.IsSuccess())
                 {
                     WriteTrace(
                         error.ToLogLevel(),
                         TraceType,
                         fabricUpgradeManager_.TraceId,
-                        "ExtractFabric FlushVolume: Error:{0}",
+                        "ExtractFabric failed to flush volume '{0}:' with error {1}.",
+                        drive,
                         error);
                 }
             }

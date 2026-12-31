@@ -80,7 +80,7 @@ namespace Common
         void VerifyFileContent(wstring fileName, wstring expectedBaseContent, wstring TestDirectory)
         {
             auto fileReader = File::open(fileName, {Common::FileMode::Open, Common::FileAccess::Read, Common::FileShare::Read});
-            auto error = File::ToError(fileReader);
+            auto error = fileReader.error_or(ErrorCodeValue::Success);
             VERIFY_IS_TRUE(error.IsSuccess(), wformatString("File {0} not opened because {1}", fileName, error).c_str());
             int64 fileSize = File::require(fileReader->size());
             size_t size = static_cast<size_t>(fileSize);

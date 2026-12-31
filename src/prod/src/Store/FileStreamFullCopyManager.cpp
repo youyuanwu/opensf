@@ -59,32 +59,29 @@ public:
         result.reset();
 
         auto archiveFile = File::open(fileName_, {FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::Normal});
-        auto error = File::ToError(archiveFile);
-
-        if (!error.IsSuccess())
+        if (!archiveFile)
         {
             WriteWarning(
                 TraceComponent,
                 "{0}: failed to open {1}: error={2}",
                 traceId,
                 fileName_,
-                error);
+                archiveFile.error());
 
-            return error;
+            return archiveFile.error();
         }
 
         auto length = archiveFile->size();
-        error = File::ToError(length);
-        if (!error.IsSuccess())
+        if (!length)
         {
             WriteWarning(
                 TraceComponent,
                 "{0}: failed to get size {1}: error={2}",
                 traceId,
                 fileName_,
-                error);
+                length.error());
 
-            return error;
+            return length.error();
         }
 
         result = std::make_shared<FileStreamFullCopyContext>(

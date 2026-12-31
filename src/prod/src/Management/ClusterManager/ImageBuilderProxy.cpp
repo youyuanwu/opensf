@@ -711,7 +711,7 @@ private:
         if (File::Exists(progressFilename))
         {
             auto progressFile = File::open(progressFilename, {.share = FileShare::Read});
-            auto error = File::ToError(progressFile);
+            auto error = progressFile.error_or(ErrorCodeValue::Success);
             if (error.IsSuccess())
             {
                 std::wstring result;
@@ -749,7 +749,7 @@ private:
                         error);
                 }
 
-                auto innerError = File::ToError(progressFile->close());
+                auto innerError = progressFile->close().error_or(ErrorCodeValue::Success);
 
                 if (innerError.IsSuccess())
                 {
@@ -4103,20 +4103,19 @@ ErrorCode ImageBuilderProxy::ReadImageBuilderOutput(
     /* [in] */ bool isBOMPresent)
 {
     auto file = File::open(inputFile, {.share = FileShare::Read});
-    auto error = File::ToError(file);
-    if (!error.IsSuccess())
+    if (!file)
     {
         WriteInfo(
             TraceComponent, 
             "{0} failed to open '{1}' for read: error={2}",
             NodeTraceComponent::TraceId,
             inputFile,
-            error);
+            file.error());
 
         return ErrorCodeValue::CMImageBuilderRetryableError;
     }
 
-    error = ReadFromFile(*file, result, isBOMPresent);
+    auto error = ReadFromFile(*file, result, isBOMPresent);
 
     if (!error.IsSuccess())
     {
@@ -4151,7 +4150,7 @@ ErrorCode ImageBuilderProxy::WriteToFile(
     if (!written)
     {
         WriteInfo(TraceComponent, "{0} failed to write to '{1}': {2}",
-            NodeTraceComponent::TraceId, fileName, File::ToError(written.error()));
+            NodeTraceComponent::TraceId, fileName, written.error());
         return ErrorCodeValue::CMImageBuilderRetryableError;
     }
     return ErrorCodeValue::Success;
@@ -4174,10 +4173,10 @@ ErrorCode ImageBuilderProxy::WriteFilenameList(
     if (!written)
     {
         WriteInfo(TraceComponent, "{0} failed to write to '{1}': {2}",
-            NodeTraceComponent::TraceId, inputFile, File::ToError(written.error()));
+            NodeTraceComponent::TraceId, inputFile, written.error());
         return ErrorCodeValue::CMImageBuilderRetryableError;
     }
-    return File::ToError(file->close());
+    return file->close().error_or(ErrorCodeValue::Success);
 }
 
 ErrorCode ImageBuilderProxy::DeleteFiles(

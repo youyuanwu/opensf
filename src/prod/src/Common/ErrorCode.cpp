@@ -49,7 +49,7 @@ ErrorCode::ErrorCode(ErrorCode const& other)
 {
 }
 
-ErrorCode::ErrorCode(ErrorCode && other)
+ErrorCode::ErrorCode(ErrorCode && other) noexcept
     : value_(other.ReadValue()),
       message_(std::move(other.message_)),
       messageTid_(std::move(other.messageTid_)),
@@ -134,7 +134,7 @@ ErrorCode & ErrorCode::Reset(ErrorCodeValue::Enum newValue)
     return *this;
 }
 
-ErrorCodeValue::Enum ErrorCode::ReadValue() const
+ErrorCodeValue::Enum ErrorCode::ReadValue() const noexcept
 {
     read_ = true;
     return value_;

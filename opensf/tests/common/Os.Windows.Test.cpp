@@ -1,0 +1,67 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <shlobj.h>
+#include "OsFileFixture.h"
+
+import std;
+import boost.ut;
+import opensf.os;
+
+namespace os = opensf::os;
+
+int main()
+{
+    using namespace boost::ut;
+    using opensf::tests::file_fixture;
+
+    "FlushWindowsVolume"_test = []
+    {
+        wchar_t directory[MAX_PATH]{};
+        auto length = ::GetWindowsDirectoryW(directory, MAX_PATH);
+        expect(length > 2 && length < MAX_PATH && directory[1] == L':') << fatal;
+        auto error = os::flush_volume(directory[0]);
+        if (::IsUserAnAdmin()) { expect(!error); }
+        else { expect(error == std::error_code(ERROR_ACCESS_DENIED, std::system_category())); }
+    };
+
+    "FlushVolumeRejectsInvalidDrive"_test = []
+    {
+        expect(os::flush_volume(0) == std::errc::invalid_argument);
+        expect(os::flush_volume(L'.') == std::error_code(ERROR_FILE_NOT_FOUND, std::system_category()));
+    };
+
+    "FileSharingPermitsReadersButDeniesWriters"_test = []
+    {
+        file_fixture test;
+        std::ofstream(test.path) << "original";
+        auto owner = os::file::open(test.path, {.share = os::file_share::read});
+        expect(owner.has_value()) << fatal;
+        expect(os::file::open(test.path, {.share = os::file_share::read}).has_value());
+        auto writer = os::file::open(test.path, {.access = os::file_access::write,
+            .creation = os::file_creation::create_always, .share = os::file_share::all});
+        expect(!writer && writer.error() == std::error_code(ERROR_SHARING_VIOLATION, std::system_category()));
+        expect(owner->size() == 8u);
+    };
+
+    "DuplicateHandleOutlivesFile"_test = []
+    {
+        file_fixture test;
+        std::ofstream(test.path) << "abc";
+        HANDLE duplicate;
+        {
+            auto file = os::file::open(test.path);
+            expect(file.has_value()) << fatal;
+            auto copy = file->duplicate_handle();
+            expect(copy.has_value()) << fatal;
+            expect(*copy != file->native_handle());
+            duplicate = reinterpret_cast<HANDLE>(*copy);
+        }
+        DWORD flags{};
+        expect(::GetHandleInformation(duplicate, &flags) && !(flags & HANDLE_FLAG_INHERIT));
+        char value{};
+        DWORD count{};
+        expect(::ReadFile(duplicate, &value, 1, &count, nullptr) && count == 1 && value == 'a');
+        expect(::CloseHandle(duplicate) != FALSE);
+    };
+}

@@ -342,7 +342,7 @@ ErrorCode ProcessConsoleRedirector::WriteFile()
     writeOverlapped_.OffsetHigh = 0xFFFFFFFF;
     
     if (!::WriteFile(
-            redirectedFile_->GetHandle(),
+            reinterpret_cast<HANDLE>(redirectedFile_->GetHandle()),
             buffer_,
             bytesRead_,
             nullptr,
@@ -564,7 +564,7 @@ ErrorCode ProcessConsoleRedirector::CreateFileForRedirection(bool isOpening)
     auto file = File::open(fileName_, {FileMode::Create, FileAccess::Write, FileShare::Read, FileAttributes::Overlapped});
     if (!file)
     {
-        auto error = File::ToError(file.error());
+        auto error = file.error();
         WriteWarning(
             TraceType,
             "Error while creating file {0}. Console will not be redirected. Error code : {1} Continue to read pipe",

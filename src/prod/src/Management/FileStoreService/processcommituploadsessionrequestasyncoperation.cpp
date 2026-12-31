@@ -245,15 +245,14 @@ private:
 
         // Validate file size after joining all the staged files
         auto mergedFile = File::open(this->joinedFileName_, {.share = FileShare::Read});
-        auto openError = File::ToError(mergedFile);
-        if (!openError.IsSuccess())
+        if (!mergedFile)
         {
             WriteWarning(
                 TraceComponent,
                 this->requestManager_.TraceId,
                 "Can't validate size for file {0}. Open file failed with {1}.",
                 this->joinedFileName_,
-                openError);
+                mergedFile.error());
         }
         else
         {

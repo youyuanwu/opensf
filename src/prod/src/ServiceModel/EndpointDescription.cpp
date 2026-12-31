@@ -343,7 +343,7 @@ bool EndpointDescription::ReadFromFile(std::wstring const& fileName, std::vector
         auto text = File::read_text(fileName);
         if (!text)
         {
-            auto error = File::ToError(text.error());
+            auto error = text.error();
             Trace.WriteError("EndpointDescription.ReadFromFile", "Failed to open '{0}' with error={1}.", fileName, error);
             return false;
         }

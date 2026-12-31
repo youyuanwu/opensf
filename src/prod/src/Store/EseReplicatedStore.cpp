@@ -238,7 +238,7 @@ namespace Store
             auto markerFilename = this->GetPartialCopyCompletionMarkerFilename();
 
             constexpr std::byte marker[]{std::byte{}};
-            auto error = File::ToError(File::write_file(markerFilename, marker));
+            auto error = File::write_file(markerFilename, marker).error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(

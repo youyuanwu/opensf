@@ -319,7 +319,7 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     while (++retryCount < retryMaxCount)
     {
         auto file = File::open(fileName, {.share = FileShare::Read});
-        auto error = File::ToError(file);
+        auto error = file.error_or(ErrorCodeValue::Success);
         if (error.IsSuccess())
         {
             fileHandle = std::move(*file);

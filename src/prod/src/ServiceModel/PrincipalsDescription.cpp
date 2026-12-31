@@ -385,7 +385,7 @@ bool PrincipalsDescription::ReadSIDsFromFile(std::wstring const& fileName, std::
         auto text = File::read_text(fileName);
         if (!text)
         {
-            auto error = File::ToError(text.error());
+            auto error = text.error();
             Trace.WriteError("EndpointDescription::ReadSIDsFromFile", fileName, "Failed to open '{0}': error={1}", error);
             return false;
         }

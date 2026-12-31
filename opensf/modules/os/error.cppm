@@ -8,6 +8,8 @@ export namespace opensf::os
     void set_last_error(std::uint32_t value) noexcept;
     std::error_code last_error_code() noexcept;
     std::error_code windows_error_code(int value) noexcept;
+    // Preserve native Windows values and normalize POSIX system errors to errc.
+    std::error_code normalize_system_error(std::error_code error) noexcept;
 
     // Capture a C runtime failure, not a translated SF error.
     std::error_code errno_code() noexcept;

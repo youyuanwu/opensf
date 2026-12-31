@@ -224,10 +224,10 @@ set( LINUX_SOURCES
 )
 
 if(WIN32)
-    set(common_os_sources ../Environment.Windows.cpp ../File.Windows.cpp ../ProcessUtility.Windows.cpp
+    set(common_os_sources ../Environment.Windows.cpp ../ProcessUtility.Windows.cpp
         ../SecurityPrincipalHelper.Windows.cpp ../StructuredTrace.Windows.cpp)
 else()
-    set(common_os_sources ../Environment.Linux.cpp ../File.Linux.cpp ../ScpFileTransfer.cpp ../ProcessUtility.Linux.cpp
+    set(common_os_sources ../Environment.Linux.cpp ../ScpFileTransfer.cpp ../ProcessUtility.Linux.cpp
         ../SecurityPrincipalHelper.Linux.cpp ../LinuxAccounts.cpp ../StructuredTrace.Linux.cpp)
     set(common_os_libraries PkgConfig::LIBSSH2)
 endif()
@@ -273,7 +273,7 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${eager_modules})
     target_link_libraries(objects_Common PRIVATE SfFormatting opensf::common_com_module opensf::os_module opensf::asio_module)
-    target_link_libraries(${lib_Common} PUBLIC SfFormatting PRIVATE opensf::asio_module)
+    target_link_libraries(${lib_Common} PUBLIC SfFormatting opensf::os_module PRIVATE opensf::asio_module)
     opensf_eager_sources(
         ../ActivityId.cpp
         ../ActivityDescription.cpp
@@ -444,7 +444,7 @@ if(BUILD_SF_NATIVE)
     endforeach()
     target_link_libraries(${lib_Common}
         PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE OpenSFWorkerPool OpenSFTimerService opensf::os_module ZLIB::ZLIB ${common_os_libraries} PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
+        PRIVATE OpenSFWorkerPool OpenSFTimerService ZLIB::ZLIB ${common_os_libraries} PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} minizip z)

@@ -50,7 +50,7 @@ namespace Common
             IsReaderLock ? FileAccess::Read : FileAccess::Write, IsReaderLock ? FileShare::Read : FileShare::None});
         if (!reader)
         {
-            auto error = File::ToError(reader.error());
+            auto error = reader.error();
             Trace.WriteWarning(FileLockSource, "Failed to acquire ReaderLock for path {0}. LockType = {1} Error = {2}", path_, operation_, error);
             if (error.IsWin32Error(ERROR_SHARING_VIOLATION)) { return ErrorCodeValue::SharingAccessLockViolation; }
             return error;
@@ -69,7 +69,7 @@ namespace Common
             auto writer = File::open(writerLockPath, {FileMode::OpenOrCreate, FileAccess::Write});
             if (!writer)
             {
-                auto error = File::ToError(writer.error());
+                auto error = writer.error();
                 Trace.WriteInfo(FileLockSource, "Failed to acquire WriterLock for path {0}. LockType = {1} Error = {2}", path_, operation_, error);
                 if (error.IsWin32Error(ERROR_SHARING_VIOLATION)) { return ErrorCodeValue::SharingAccessLockViolation; }
                 return error;

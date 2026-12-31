@@ -23,7 +23,7 @@ ErrorCode ComXmlFileStream::Open(std::wstring fileName, bool fWrite, ComPointer<
         fWrite ? FileAccess::Write : FileAccess::Read, FileShare::Read, FileAttributes::Normal});
     if (!file)
     {
-        WriteWarning(TraceType_XmlFileStream, "Open failed: file={0} error={1}", fileName, File::ToError(file.error()));
+        WriteWarning(TraceType_XmlFileStream, "Open failed: file={0} error={1}", fileName, file.error());
         return ErrorCodeValue::OperationFailed;
     }
 
@@ -37,7 +37,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Read(void * pv, ULONG cb, ULONG * pc
     if (!pv && cb) { return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::NoAccess)); }
     auto count = file_.read({static_cast<std::byte *>(pv), cb});
     if (pcbRead && count) { *pcbRead = static_cast<ULONG>(*count); }
-    return ComUtility::OnPublicApiReturn(File::ToError(count).ToHResult());
+    return ComUtility::OnPublicApiReturn(count.error_or(ErrorCodeValue::Success).ToHResult());
 }
 
 HRESULT STDMETHODCALLTYPE ComXmlFileStream::Write(void const * pv, ULONG cb, ULONG * pcbWritten)
@@ -46,7 +46,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Write(void const * pv, ULONG cb, ULO
     if (!pv && cb) { return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::NoAccess)); }
     auto count = file_.write({static_cast<std::byte const *>(pv), cb});
     if (pcbWritten && count) { *pcbWritten = static_cast<ULONG>(*count); }
-    return ComUtility::OnPublicApiReturn(File::ToError(count).ToHResult());
+    return ComUtility::OnPublicApiReturn(count.error_or(ErrorCodeValue::Success).ToHResult());
 }
 
 HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(LARGE_INTEGER distance, DWORD origin, ULARGE_INTEGER * newPosition)
@@ -62,7 +62,7 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(LARGE_INTEGER distance, DWORD o
 
     auto position = file_.seek(distance.QuadPart, method);
     if (position && newPosition) { newPosition->QuadPart = *position; }
-    return ComUtility::OnPublicApiReturn(File::ToError(position).ToHResult());
+    return ComUtility::OnPublicApiReturn(position.error_or(ErrorCodeValue::Success).ToHResult());
 }
 
 HRESULT STDMETHODCALLTYPE ComXmlFileStream::Stat(STATSTG * stat, DWORD)
@@ -70,5 +70,5 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Stat(STATSTG * stat, DWORD)
     if (!stat) { return ComUtility::OnPublicApiReturn(E_POINTER); }
     auto size = file_.size();
     if (size) { stat->cbSize.QuadPart = *size; }
-    return ComUtility::OnPublicApiReturn(File::ToError(size).ToHResult());
+    return ComUtility::OnPublicApiReturn(size.error_or(ErrorCodeValue::Success).ToHResult());
 }

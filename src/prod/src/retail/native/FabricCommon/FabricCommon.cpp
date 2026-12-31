@@ -674,9 +674,9 @@ void EnsureDllModule()
     *fileHandle = opensf::win32::InvalidHandleValue;
     auto file = File::open(parsed_path, {FileMode::Enum(fileMode), FileAccess::Enum(fileAccess),
         FileShare::Enum(fileShare), FileAttributes::Enum(fileAttributes)});
-    if (!file) { return ComUtility::OnPublicApiReturn(File::ToError(file.error()).ToHResult()); }
+    if (!file) { return ComUtility::OnPublicApiReturn(file.error().ToHResult()); }
     auto handle = file->duplicate_handle();
-    if (!handle) { return ComUtility::OnPublicApiReturn(File::ToError(handle.error()).ToHResult()); }
+    if (!handle) { return ComUtility::OnPublicApiReturn(handle.error().ToHResult()); }
     *fileHandle = reinterpret_cast<HANDLE>(*handle);
     return ComUtility::OnPublicApiReturn(S_OK);
 }
@@ -793,10 +793,10 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
     auto file = File::open(parsed_path, {.share = FileShare::Read});
-    if (!file) { return ComUtility::OnPublicApiReturn(File::ToError(file.error()).ToHResult()); }
+    if (!file) { return ComUtility::OnPublicApiReturn(file.error().ToHResult()); }
     auto length = file->size();
     if (length) { *size = static_cast<std::int64_t>(*length); }
-    return ComUtility::OnPublicApiReturn(File::ToError(length).ToHResult());
+    return ComUtility::OnPublicApiReturn(length.error_or(ErrorCodeValue::Success).ToHResult());
 }
 
 /* [entry] */ HRESULT FabricFileGetLastWriteTime(
@@ -808,10 +808,10 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
     auto file = File::open(parsed_path);
-    if (!file) { return ComUtility::OnPublicApiReturn(File::ToError(file.error()).ToHResult()); }
+    if (!file) { return ComUtility::OnPublicApiReturn(file.error().ToHResult()); }
     auto time = file->last_write_time();
     if (time) { *lastWriteTime = DateTimeInterop::ToFileTime(*time); }
-    return ComUtility::OnPublicApiReturn(File::ToError(time).ToHResult());
+    return ComUtility::OnPublicApiReturn(time.error_or(ErrorCodeValue::Success).ToHResult());
 }
 
 #if !defined(PLATFORM_UNIX)

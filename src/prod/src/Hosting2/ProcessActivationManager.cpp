@@ -4948,14 +4948,14 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                 if (!file)
                 {
                     WriteWarning(TraceType_ActivationManager, Root.TraceId, "Failed to open {0}. Error={1}.",
-                        privKeyPath, File::ToError(file.error()));
+                        privKeyPath, file.error());
                     return;
                 }
                 auto text = file->read_utf16(false);
                 if (!text)
                 {
                     WriteWarning(TraceType_ActivationManager, Root.TraceId, "Failed to read {0}. Error={1}.",
-                        privKeyPath, File::ToError(text.error()));
+                        privKeyPath, text.error());
                     return;
                 }
                 password = SecureString(std::move(*text));

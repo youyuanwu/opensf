@@ -67,6 +67,7 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.os.error;
+import opensf.os.diagnostics;
 
 #ifndef OPENSSL_THREADS
 static_assert(false, "OPENSSL_THREADS is not supported");
@@ -571,7 +572,7 @@ ErrorCode LinuxCryptUtil::InstallCoreFxCertificate(std::string const & userName,
         {
             if (ThreadRandom::Next(8) == 0)
             {
-                auto diagInfo = File::GetFileAccessDiagnostics(x509InstallPath);
+                auto diagInfo = opensf::os::file_access_diagnostics(x509InstallPath);
                 if (!diagInfo.empty())
                 {
                     WriteInfo(TraceType, "InstallCoreFxCertificate({0}) failed due to permission: {1}", x509InstallPath, diagInfo);
@@ -1421,7 +1422,7 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(std::string const & privateKeyFilePath,
         {
             if (ThreadRandom::Next(8) == 0)
             {
-                auto diagInfo = File::GetFileAccessDiagnostics(privateKeyFilePath);
+                auto diagInfo = opensf::os::file_access_diagnostics(privateKeyFilePath);
                 if (!diagInfo.empty())
                 {
                     WriteInfo(TraceType, "ReadPrivateKey({0}) failed due to permission: {1}", privateKeyFilePath, diagInfo);

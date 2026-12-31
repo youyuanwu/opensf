@@ -952,7 +952,7 @@ protected:
         auto size = File::size(tmpServicePath);
         if (!size)
         {
-            error = File::ToError(size.error());
+            error = size.error();
             WriteError(TraceType, owner_.Root.TraceId, "SwapUpdaterService: getting size of tmp service file failed with err {0}", error);
             return error;
         }
@@ -1140,7 +1140,7 @@ ErrorCode FabricUpgradeImpl::EndUpgrade(
 ErrorCode FabricUpgradeImpl::ReadFabricDeployerTempFile(std::wstring const & filePath, std::wstring & fileContent)
 {
     auto file = File::open(filePath, {FileMode::Open, FileAccess::Read, FileShare::Read});
-    auto error = File::ToError(file);
+    auto error = file.error_or(ErrorCodeValue::Success);
     if (!error.IsSuccess())
     {
         TraceWarning(

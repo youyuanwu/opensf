@@ -187,7 +187,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::Validate()
 ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(std::wstring const &filePath, /* [out] */ ByteBuffer &fileContents)
 {
     auto contents = File::read_file(filePath);
-    if (!contents) { return File::ToError(contents.error()); }
+    if (!contents) { return contents.error(); }
     fileContents = std::move(*contents);
     return ErrorCodeValue::Success;
 }

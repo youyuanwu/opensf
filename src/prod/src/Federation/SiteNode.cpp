@@ -1379,7 +1379,7 @@ std::uint64_t SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation:
     }
     else
     {
-        WriteWarning(TraceState, "Return code {0} when OpenOrCreate file {1} in function SiteNode::RetrieveInstanceID", File::ToError(file.error()), fullpath );
+        WriteWarning(TraceState, "Return code {0} when OpenOrCreate file {1} in function SiteNode::RetrieveInstanceID", file.error(), fullpath );
     }
 
     std::uint64_t curTicks = DateTime::Now().get_Ticks();
@@ -1393,7 +1393,7 @@ std::uint64_t SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation:
         {
             if (auto written = file->write_all(data); !written)
             {
-                WriteWarning(TraceState, "Failed to write instance ID: {0}", File::ToError(written.error()));
+                WriteWarning(TraceState, "Failed to write instance ID: {0}", written.error());
             }
         }
         else

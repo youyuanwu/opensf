@@ -2359,7 +2359,7 @@ ErrorCode ClusterManagementHandler::ReadFileToBufferSyncForLinux(std::wstring co
     auto contents = File::read_file(path);
     if (!contents)
     {
-        auto error = File::ToError(contents.error());
+        auto error = contents.error();
         WriteWarning(TraceType, "Failed to read file '{0}': error {1}.", path, error);
         return error;
     }

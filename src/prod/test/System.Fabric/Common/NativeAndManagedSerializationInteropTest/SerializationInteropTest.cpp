@@ -54,7 +54,7 @@ namespace NativeAndManagedSerializationInteropTest
     ErrorCode DeserializeFromFile(T &item, const wstring &fileIn)
     {
         auto contents = Common::File::read_file(fileIn, Common::FileShare::None);
-        if (!contents) { return Common::File::ToError(contents.error()); }
+        if (!contents) { return contents.error(); }
         auto bufferUPtr = std::make_unique<ByteBuffer>(std::move(*contents));
         auto er = JsonHelper::Deserialize(item, bufferUPtr);
 

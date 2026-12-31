@@ -153,7 +153,7 @@ private:
         if (!File::Exists(stagingFullPath_))
         {
             auto file = File::open(stagingFullPath_, {FileMode::CreateNew, FileAccess::Write, FileShare::Write});
-            error = File::ToError(file);
+            error = file.error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -168,9 +168,9 @@ private:
             }
 
             auto bytesWritten = uploadChunkContentRequest_.ChunkContent.size();
-            error = File::ToError(file->write_all(uploadChunkContentRequest_.ChunkContent));
-            if (error.IsSuccess()) { error = File::ToError(file->flush()); }
-            if (error.IsSuccess()) { error = File::ToError(file->close()); }
+            error = file->write_all(uploadChunkContentRequest_.ChunkContent).error_or(ErrorCodeValue::Success);
+            if (error.IsSuccess()) { error = file->flush().error_or(ErrorCodeValue::Success); }
+            if (error.IsSuccess()) { error = file->close().error_or(ErrorCodeValue::Success); }
             if (!error.IsSuccess())
             {
                 WriteWarning(

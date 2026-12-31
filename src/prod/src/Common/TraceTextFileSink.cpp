@@ -236,7 +236,7 @@ namespace Common
         auto file = File::open(fileName, {FileMode::Create, FileAccess::Write, FileShare::Read});
         if (!file)
         {
-            auto error = File::ToError(file.error());
+            auto error = file.error();
             TraceConsoleSink::Write(LogLevel::Error, wformatString("Unable to open text trace file '{0}': {1}", fileName, error));
             throw std::runtime_error(formatString("Unable to open text trace file '{0}': {1}", fileName, error));
         }

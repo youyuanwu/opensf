@@ -652,7 +652,7 @@ namespace Common
         auto text = File::read_text(versionFile);
         if (!text)
         {
-            auto error = File::ToError(text.error());
+            auto error = text.error();
             WriteError(TraceType, "Could not read FabricVersion. Unable to start trace sessions: ErrorCode={0}", error);
             return error.ToHResult();
         }

@@ -120,13 +120,13 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
         if(File::Exists(filePath))
         {
             auto file = File::open(filePath, {.share = FileShare::Read});
-            if (!file) { return File::ToError(file.error()); }
+            if (!file) { return file.error(); }
             auto lastWriteTime = file->last_write_time();
-            if (!lastWriteTime) { return File::ToError(lastWriteTime.error()); }
+            if (!lastWriteTime) { return lastWriteTime.error(); }
             auto size = file->size();
-            if (!size) { return File::ToError(size.error()); }
+            if (!size) { return size.error(); }
             auto closed = file->close();
-            if (!closed) { return File::ToError(closed.error()); }
+            if (!closed) { return closed.error(); }
             fileInfo = StoreFileInfo(metadata.StoreRelativeLocation, metadata.CurrentVersion, *size, *lastWriteTime);
             return ErrorCodeValue::Success;
         }

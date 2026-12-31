@@ -87,7 +87,7 @@ namespace TestCommon
             auto helpText = File::read_text(fileNameLocal, 1000000);
             if (!helpText)
             {
-                WriteWarning("FileError", "Could not read file: {0} error={1}", fileNameLocal, File::ToError(helpText.error()));
+                WriteWarning("FileError", "Could not read file: {0} error={1}", fileNameLocal, helpText.error());
                 return;
             }
             StringWriter(text).Write(*helpText);

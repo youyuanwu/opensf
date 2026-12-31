@@ -94,7 +94,7 @@ namespace Store
                 srcPath);
 
             auto size = File::size(srcPath);
-            if (!size) { return File::ToError(size.error()); }
+            if (!size) { return size.error(); }
             openFileSize_ = static_cast<int64>(*size);
             return ErrorCodeValue::Success;
         }
@@ -116,7 +116,7 @@ namespace Store
         }
 
         auto before = File::size(srcPath);
-        auto error = File::ToError(before);
+        auto error = before.error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess()) 
         { 
             WriteWarning(
@@ -221,7 +221,7 @@ namespace Store
         if (error.IsSuccess())
         {
             auto after = File::size(srcPath);
-            error = File::ToError(after);
+            error = after.error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess()) 
             { 
                 WriteWarning(
@@ -662,7 +662,7 @@ namespace Store
         auto path = Path::Combine(eseDirectory_, StoreConfig::GetConfig().ComputeLogFileSizeSource);
 
         auto size = File::size(path);
-        if (!size) { return File::ToError(size.error()); }
+        if (!size) { return size.error(); }
         auto existingLogFileSize = static_cast<int64>(*size);
 
         if (existingLogFileSize <= 0 || existingLogFileSize % 1024 != 0)

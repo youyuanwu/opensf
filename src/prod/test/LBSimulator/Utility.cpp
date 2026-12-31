@@ -153,10 +153,9 @@ StringCollection Utility::SplitWithParentheses(wstring const& input, wstring con
 void Utility::LoadFile(wstring const & fileName, wstring & fileTextW)
 {
     auto fileReader = File::open(fileName, {FileMode::OpenOrCreate, FileAccess::Read, FileShare::ReadWrite});
-    auto error = File::ToError(fileReader);
-    if (!error.IsSuccess())
+    if (!fileReader)
     {
-        RealConsole().WriteLine("Failed to open {0}: {1}", fileName, error);
+        RealConsole().WriteLine("Failed to open {0}: {1}", fileName, fileReader.error());
         return;
     }
 

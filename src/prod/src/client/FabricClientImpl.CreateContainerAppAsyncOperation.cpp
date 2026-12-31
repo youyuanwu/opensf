@@ -51,18 +51,16 @@ FabricClientImpl::CreateContainerAppAsyncOperation::CreateContainerAppAsyncOpera
 void FabricClientImpl::CreateContainerAppAsyncOperation::OnStartOperation(AsyncOperationSPtr const &thisSPtr)
 {
     auto composeFile = File::open(composeFilePath_, {FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::SequentialScan});
-    auto error = File::ToError(composeFile);
-
-    if (!error.IsSuccess())
+    if (!composeFile)
     {
         WriteInfo(
             TraceComponent, 
             "{0}: Failed to open ComposeFile '{1}', Error: {2}", 
             this->ActivityId,
             composeFilePath_,
-            error);
+            composeFile.error());
 
-        TryComplete(thisSPtr, error);
+        TryComplete(thisSPtr, composeFile.error());
         return;
     }
 
@@ -70,23 +68,22 @@ void FabricClientImpl::CreateContainerAppAsyncOperation::OnStartOperation(AsyncO
     if (!overridesFilePath_.empty())
     {
         auto opened = File::open(overridesFilePath_, {.share = FileShare::Read, .attributes = FileAttributes::SequentialScan});
-        error = File::ToError(opened);
-        if (!error.IsSuccess())
+        if (!opened)
         {
             WriteInfo(
                 TraceComponent, 
                 "{0}: Failed to open Overrides file - filename : '{1}', error : {2}", 
                 this->ActivityId,
                 composeFilePath_,
-                error);
+                opened.error());
 
-            TryComplete(thisSPtr, error);
+            TryComplete(thisSPtr, opened.error());
             return;
         }
         overridesFile = std::move(*opened);
     }
 
-    error = ReadFileContents(*composeFile, overridesFile);
+    auto error = ReadFileContents(*composeFile, overridesFile);
     if (!error.IsSuccess())
     {
         TryComplete(thisSPtr, error);
@@ -125,13 +122,13 @@ void FabricClientImpl::CreateContainerAppAsyncOperation::OnCreateContainerAppCom
 ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(File &composeFile, File &overridesFile)
 {
     auto length = composeFile.size();
-    if (!length) { return File::ToError(length.error()); }
+    if (!length) { return length.error(); }
     auto composeFileSize = *length;
     std::uint64_t overridesFileSize = 0;
     if (overridesFile.IsValid())
     {
         auto overridesLength = overridesFile.size();
-        if (!overridesLength) { return File::ToError(overridesLength.error()); }
+        if (!overridesLength) { return overridesLength.error(); }
         overridesFileSize = *overridesLength;
     }
 
@@ -153,11 +150,11 @@ ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(F
 
     composeFileContents_.resize(composeFileSize);
     auto read = composeFile.read_exact(composeFileContents_);
-    if (!read) { return File::ToError(read.error()); }
+    if (!read) { return read.error(); }
     if (overridesFile.IsValid())
     {
         overridesFileContents_.resize(overridesFileSize);
-        return File::ToError(overridesFile.read_exact(overridesFileContents_));
+        return overridesFile.read_exact(overridesFileContents_).error_or(ErrorCodeValue::Success);
     }
     return ErrorCodeValue::Success;
 }

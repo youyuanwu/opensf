@@ -6211,7 +6211,7 @@ namespace Store
         auto dataFileName = Path::Combine(dir, *BackupRestoreData::FileName);
 
         std::span bytes(static_cast<std::byte const *>(bufferSPtr->GetBuffer()), bufferSPtr->QuerySize());
-        error = File::ToError(File::write_file(dataFileName, bytes));
+        error = File::write_file(dataFileName, bytes).error_or(ErrorCodeValue::Success);
 
         if (!error.IsSuccess())
         {
@@ -6487,17 +6487,16 @@ namespace Store
         }
 
         auto contents = File::read_file(dataFileName);
-        auto error = File::ToError(contents);
-        if (!error.IsSuccess())
+        if (!contents)
         {
             WriteWarning(
                 TraceComponent, 
                 "{0} Failed to open restore data from '{1}': {2}",
                 this->TraceId,
                 dataFileName,
-                error);
+                contents.error());
 
-            return error;
+            return contents.error();
         }
 
         if (contents->empty())
@@ -6511,7 +6510,7 @@ namespace Store
             return ErrorCodeValue::OperationFailed;
         }
 
-        error = FabricSerializer::Deserialize(restoreData, *contents);
+        auto error = FabricSerializer::Deserialize(restoreData, *contents);
         if (!error.IsSuccess())
         {
             WriteWarning(

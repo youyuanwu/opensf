@@ -140,7 +140,7 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
     if(error.IsSuccess())
     {
         auto outputFile = File::open(tempOutputFileName, {FileMode::Open, FileAccess::Read});
-        error = File::ToError(outputFile);
+        error = outputFile.error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess())
         {
             IImageStore::WriteError(
@@ -152,7 +152,7 @@ ErrorCode AzureImageStore::OnDoesContentExistInStore(
         }
         
         auto text = outputFile->read_utf16(true);
-        if (!text) { return File::ToError(text.error()); }
+        if (!text) { return text.error(); }
 
         if (timeoutHelper.GetRemainingTime() <= Common::TimeSpan::Zero)
         {
@@ -375,7 +375,7 @@ std::wstring AzureImageStore::PrepareCommandLine(
     auto written = File::write_file(inputFile, std::as_bytes(std::span(fileContent)));
     if (!written)
     {
-        IImageStore::WriteError(AzureImageStoreLiteral, "Unable to write file tags: {0}", File::ToError(written.error()));
+        IImageStore::WriteError(AzureImageStoreLiteral, "Unable to write file tags: {0}", written.error());
         return L"";
     }
 

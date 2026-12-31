@@ -136,12 +136,12 @@ bool CachedFileTest::SetupTestCase()
             [] (/* [in] */ std::wstring const & filePath, /* [out] */ std::wstring & content)
         {
             auto file = File::open(filePath);
-            if (!file) { return File::ToError(file.error()); }
+            if (!file) { return file.error(); }
             auto size = file->size();
-            if (!size) { return File::ToError(size.error()); }
+            if (!size) { return size.error(); }
             if (*size % sizeof(wchar_t)) { return ErrorCode(ErrorCodeValue::InvalidArgument); }
             content.resize(*size / sizeof(wchar_t));
-            return File::ToError(file->read_exact(std::as_writable_bytes(std::span(content))));
+            return file->read_exact(std::as_writable_bytes(std::span(content))).error_or(ErrorCodeValue::Success);
         },
         cachedFile_);
 
@@ -176,10 +176,10 @@ ErrorCode CachedFileTest::WriteToFile(std::wstring const & filePath, std::wstrin
             std::this_thread::sleep_for(std::chrono::seconds(10));
         }
         auto file = File::open(tempFilePath, {FileMode::Create, FileAccess::Write, FileShare::ReadWrite});
-        error = File::ToError(file);
+        error = file.error_or(ErrorCodeValue::Success);
         if (error.IsSuccess())
         {
-            error = File::ToError(file->write_all(std::as_bytes(std::span(fileText))));
+            error = file->write_all(std::as_bytes(std::span(fileText))).error_or(ErrorCodeValue::Success);
             if (error.IsSuccess())
             {
                 File::require(file->flush());

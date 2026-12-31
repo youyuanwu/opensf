@@ -260,9 +260,6 @@ NATIVE_REPLICA_TARGETS = {
 TRANSACTION_RUNTIME_FIXTURES = {
     "TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp", "TestComStateProviderFactory.cpp",
 }
-FILE_ADAPTERS = (
-    "/Common/File.Linux.cpp", "/Common/Directory.cpp",
-)
 XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
     "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
@@ -687,8 +684,7 @@ def main():
             forbidden += ("/Common/JsonInterface.h",)
         if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
             forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
-        if not source.as_posix().endswith(FILE_ADAPTERS):
-            forbidden += ("/Common/File.Linux.h",)
+        forbidden += ("/Common/File.Linux.h",)
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")
         if target != "opensf_common_xml_interfaces_module":

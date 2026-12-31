@@ -105,7 +105,7 @@ protected:
             {
                 auto file = File::open(tempLocation_, {FileMode::CreateNew, FileAccess::Write, FileShare::Write});
                 if (file) { fileUPtr_ = std::make_unique<File>(std::move(*file)); }
-                else { error = File::ToError(file.error()); }
+                else { error = file.error(); }
             }
         }
 
@@ -194,10 +194,10 @@ private:
 
             ASSERT_IFNOT(fileUPtr_, "The file handle should be present");
 
-            writeError = File::ToError(fileUPtr_->write_all(writeBuffer));
+            writeError = fileUPtr_->write_all(writeBuffer).error_or(ErrorCodeValue::Success);
             if (isLast)
             {
-                if (writeError.IsSuccess()) { writeError = File::ToError(fileUPtr_->close()); }
+                if (writeError.IsSuccess()) { writeError = fileUPtr_->close().error_or(ErrorCodeValue::Success); }
                 fileUPtr_.reset();
             }
         }

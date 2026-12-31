@@ -86,7 +86,7 @@ ErrorCode FileWriterLock::Acquire(TimeSpan timeout)
     auto err = FileLock<false>::Acquire(timeout);
     if (!err.IsSuccess()) return err;
 
-    err = File::ToError(File::open(WriteOngoingMarkerPath(path_), {FileMode::OpenOrCreate, FileAccess::Write}));
+    err = File::open(WriteOngoingMarkerPath(path_), {FileMode::OpenOrCreate, FileAccess::Write}).error_or(ErrorCodeValue::Success);
 
     if (!err.IsSuccess())
     {

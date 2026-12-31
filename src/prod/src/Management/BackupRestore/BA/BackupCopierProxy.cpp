@@ -806,7 +806,7 @@ ErrorCode BackupCopierProxy::ReadBackupCopierOutput(
     __in bool isBOMPresent)
 {
     auto file = File::open(inputFile, {.share = FileShare::Read});
-    auto error = File::ToError(file);
+    auto error = file.error_or(Common::ErrorCodeValue::Success);
     if (!error.IsSuccess())
     {
         WriteInfo(

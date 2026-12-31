@@ -225,7 +225,7 @@ private:
         }
 
         auto file = File::open(sourceFullPath_, {FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::SequentialScan});
-        error = File::ToError(file);
+        error = file.error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -240,7 +240,7 @@ private:
         }
 
         auto length = file->size();
-        if (!length) { TryComplete(thisSPtr, File::ToError(length.error())); return; }
+        if (!length) { TryComplete(thisSPtr, length.error()); return; }
         fileSize_ = static_cast<std::int64_t>(*length);
         std::size_t maxAllowedBytes = Utility::GetMessageContentThreshold();
         std::int64_t remainingBytesToSend = fileSize_;
@@ -257,7 +257,7 @@ private:
         {
             auto bytesRead = std::min(maxAllowedBytes, static_cast<std::size_t>(remainingBytesToSend));
             auto buffer = std::make_shared<ByteBuffer>(bytesRead);
-            error = File::ToError(file->read_exact(*buffer));
+            error = file->read_exact(*buffer).error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -468,7 +468,7 @@ public:
             // The lifetime of sendChunkBasedAsyncOperation_ is valid till the operation is completed
             sendChunkBasedAsyncOperation_ = AsyncOperation::Get<SendChunkBasedAsyncOperation>(thisSPtr->Parent);
             auto opened = File::open(sendChunkBasedAsyncOperation_->sourceFullPath_, {.share = FileShare::Read, .attributes = FileAttributes::SequentialScan});
-            auto error = File::ToError(opened);
+            auto error = opened.error_or(ErrorCodeValue::Success);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -612,8 +612,8 @@ public:
             }
 
             auto position = file_.seek(startPosition_, Common::SeekOrigin::Begin);
-            if (!position) { return File::ToError(position.error()); }
-            return File::ToError(file_.read_exact(buffer));
+            if (!position) { return position.error(); }
+            return file_.read_exact(buffer).error_or(ErrorCodeValue::Success);
         }
 
         // This job is not completed until either chunk is successfully sent or got non-retyable error during send.
@@ -1579,7 +1579,7 @@ private:
         }
 
         auto opened = File::open(sourceFullPath_, {.share = FileShare::Read, .attributes = FileAttributes::SequentialScan});
-        error = File::ToError(opened);
+        error = opened.error_or(ErrorCodeValue::Success);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -1595,7 +1595,7 @@ private:
 
         file_ = std::move(*opened);
         auto length = file_.size();
-        if (!length) { TryComplete(thisSPtr, File::ToError(length.error())); return; }
+        if (!length) { TryComplete(thisSPtr, length.error()); return; }
         fileSize_ = static_cast<std::int64_t>(*length);
         error = SendFileCreateMessage();
         if (!error.IsSuccess())

@@ -81,6 +81,9 @@ jobs:
       - name: Check native module boundaries and PAL header dependencies
         run: python3 opensf/tools/check_modules.py
 
+      - name: Check FabricCommon loads into an existing process
+        run: python3 -c 'import ctypes; ctypes.CDLL("./out/build/linux-dev/lib/libFabricCommon.so").FabricFileOpen'
+
       - name: Check for unused compatibility SDK names
         run: python3 opensf/tools/check_sdk.py
 

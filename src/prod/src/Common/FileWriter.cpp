@@ -30,7 +30,7 @@ Common::ErrorCode FileWriter::TryOpen(
 {
     file_.close();
     auto file = File::open(fileName, {FileMode::Create, FileAccess::Write, share, attributes});
-    if (!file) { return File::ToError(file.error()); }
+    if (!file) { return file.error(); }
     file_ = std::move(*file);
     return ErrorCodeValue::Success;
 }

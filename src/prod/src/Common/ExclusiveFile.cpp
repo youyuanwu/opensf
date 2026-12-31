@@ -34,12 +34,13 @@ namespace Common
         {
             Sleep(100);
             if (timeoutHelper.IsExpired) { break; }
+            file.error().ReadValue();
             file = File::open(path_, {FileMode::OpenOrCreate, FileAccess::ReadWrite, FileShare::Read});
         }
 
         if (!file)
         {
-            auto error = File::ToError(file.error());
+            auto error = file.error();
             WriteWarning(ExclusiveFileSource, id_, "Failed to create exclusive file {0}, error = {1}.", path_, error);
             return ErrorCodeValue::Timeout;
         }

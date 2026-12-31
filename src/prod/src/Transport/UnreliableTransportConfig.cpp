@@ -276,7 +276,7 @@ ErrorCode UnreliableTransportConfig::ReadTextFile(std::wstring const & fileName,
     if (!contents)
     {
         UnreliableTransport::WriteError(TraceType, "Failed to read settings file {0}: {1}",
-            fileName, File::ToError(contents.error()));
+            fileName, contents.error());
         return ErrorCodeValue::UnspecifiedError;
     }
     text = std::move(*contents);
@@ -299,7 +299,7 @@ ErrorCode UnreliableTransportConfig::WriteTextFile(std::wstring const & fileName
     if (!written)
     {
         UnreliableTransport::WriteError(TraceType, "Failed to write settings file {0}: {1}",
-            fileName, File::ToError(written.error()));
+            fileName, written.error());
         return ErrorCodeValue::UnspecifiedError;
     }
 

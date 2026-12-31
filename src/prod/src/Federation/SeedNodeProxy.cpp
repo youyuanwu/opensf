@@ -54,18 +54,16 @@ ErrorCode SeedNodeProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
     std::wstring filePath = Path::Combine(ownerConfig.WorkingDir, VoteId.ToString() + L".tkt");
 
     auto file = File::open(filePath, {FileMode::OpenOrCreate, FileAccess::ReadWrite});
-    auto error = File::ToError(file);
-
-    if (!error.IsSuccess())
+    if (!file)
     {
         WriteError(TraceTicketFile,
             "{0} failed to open file {1}: {2}",
-            VoteId, filePath, error);
+            VoteId, filePath, file.error());
         return ErrorCodeValue::VoteStoreAccessError;
     }
 
     store_ = std::move(*file);
-    error = LoadTickets(state);
+    auto error = LoadTickets(state);
     if (!error.IsSuccess())
     {
         store_.close();

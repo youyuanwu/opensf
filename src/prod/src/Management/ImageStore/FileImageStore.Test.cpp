@@ -106,7 +106,7 @@ void FileImageStoreTests::GenerateLargeFile(std::wstring const & fileName)
         Array[i] = i;
     }
     auto f = File::open(fileName, {FileMode::Create, FileAccess::Write, FileShare::None});
-    auto error = File::ToError(f);
+    auto error = f.error_or(ErrorCodeValue::Success);
     Trace.WriteInfo(TraceTag,
         L"GenerateLargeFile",
         "Opened file {0}:{1}", 
